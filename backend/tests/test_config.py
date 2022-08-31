@@ -1,0 +1,27 @@
+from tempfile import NamedTemporaryFile
+
+from app.config import Settings
+
+
+def _assert_default_settings(s: Settings) -> None:
+    assert s.LOG_LEVEL == "INFO"
+    assert s.LOG_FORMAT == "plain"
+    assert s.HOSTNAME == "example.com"
+    assert s.DATABASE_URL == "postgresql://test:secret@localhost:5432/test"
+    assert s.DATABASE_WITH_SSL is False
+    assert s.DATABASE_SSL_CLIENT_CERT_FILE is None
+    assert s.DATABASE_SSL_CLIENT_KEY_FILE is None
+    assert s.DATABASE_SSL_SERVER_CA_FILE is None
+    assert s.DATABASE_HOSTADDR is None
+    assert s.OTEL_ENABLED is False
+    assert s.OTEL_EXPORTER_OTLP_ENDPOINT is None
+    assert s.OTEL_EXPORTER_OTLP_HEADERS is None
+    assert s.OTEL_SERVICE_NAME == "reliably"
+
+
+def test_load_from_env_file(envvars: bytes) -> None:
+    with NamedTemporaryFile() as f:
+        f.write(envvars)
+        f.seek(0)
+        s = Settings(_env_file=f.name)
+        _assert_default_settings(s)

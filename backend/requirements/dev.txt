@@ -1,0 +1,17 @@
+-r ./base.txt
+
+mypy
+types-ujson
+sqlalchemy[mypy]
+coverage
+black
+flake8
+isort
+pytest
+pytest-cov
+pytest-sugar
+pytest-httpx
+types-tabulate
+types-ujson
+trustme
+faker

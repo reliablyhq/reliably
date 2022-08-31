@@ -1,0 +1,128 @@
+import json
+import logging
+from datetime import datetime
+
+from opentelemetry.instrumentation.logging.constants import (
+    DEFAULT_LOGGING_FORMAT,
+)
+
+from app.config import Settings
+from app.log import (
+    DEFAULT_FMT,
+    HighPrecisionDateTimeFormatter,
+    JsonHighPrecisionDateTimeFormatter,
+    _generate_logger_config,
+    _get_log_level,
+    _json_dumps,
+)
+
+
+def test_parse_all_log_levels():
+    _get_log_level("INFO") == logging.INFO
+    _get_log_level("DEBUG") == logging.DEBUG
+    _get_log_level("WARNING") == logging.WARNING
+    _get_log_level("ERROR") == logging.ERROR
+
+
+def test_must_be_a_valid_log_level():
+    _get_log_level("BOOM") == logging.NOTSET
+
+
+def test_json_dump_drop_cls_kwarg():
+    o = {"hello": "world"}
+    assert json.loads(_json_dumps(o, cls="hello")) == o
+
+
+def test_configure_logging_with_plain_formatter(settings: Settings):
+    c = _generate_logger_config(settings)
+
+    assert c["disable_existing_loggers"] is False
+
+    fmt = c["formatters"]["plain"]
+    assert fmt["class"] == "app.log.HighPrecisionDateTimeFormatter"
+    assert fmt["format"] == DEFAULT_FMT
+
+    assert c["handlers"]["default"] == {
+        "level": logging.INFO,
+        "class": "logging.StreamHandler",
+        "formatter": "plain",
+    }
+
+    lgs = c["loggers"]
+    assert lgs[""] == {"handlers": ["default"], "level": logging.INFO}
+
+    assert lgs["uvicorn.access"] == {
+        "handlers": ["default"],
+        "propagate": False,
+        "level": logging.INFO,
+    }
+
+
+def test_configure_logging_with_otel_enabled(settings: Settings):
+    settings.OTEL_ENABLED = True
+    c = _generate_logger_config(settings)
+
+    assert c["disable_existing_loggers"] is False
+
+    fmt = c["formatters"]["plain"]
+    assert fmt["class"] == "app.log.HighPrecisionDateTimeFormatter"
+    assert fmt["format"] == DEFAULT_LOGGING_FORMAT
+
+    assert c["handlers"]["default"] == {
+        "level": logging.INFO,
+        "class": "logging.StreamHandler",
+        "formatter": "plain",
+    }
+
+    lgs = c["loggers"]
+    assert lgs[""] == {"handlers": ["default"], "level": logging.INFO}
+
+    assert lgs["uvicorn.access"] == {
+        "handlers": ["default"],
+        "propagate": False,
+        "level": logging.INFO,
+    }
+
+
+def test_high_precision_timer_for_plain_formatter():
+    r = logging.LogRecord(
+        "blah", logging.INFO, __file__, 10, "boom", None, None
+    )
+
+    f = HighPrecisionDateTimeFormatter()
+    s = f.formatTime(r)
+    d = datetime.fromisoformat(s)
+    assert d.microsecond != 0
+
+
+def test_high_precision_timer_for_plain_formatter_with_fmt():
+    r = logging.LogRecord(
+        "blah", logging.INFO, __file__, 10, "boom", None, None
+    )
+
+    f = HighPrecisionDateTimeFormatter()
+    s = f.formatTime(r, datefmt="%d/%m/%y %H:%M")
+    d = datetime.strptime(s, "%d/%m/%y %H:%M")
+    assert d.microsecond == 0
+
+
+def test_high_precision_timer_for_json_formatter():
+    r = logging.LogRecord(
+        "blah", logging.INFO, __file__, 10, "boom", None, None
+    )
+
+    f = JsonHighPrecisionDateTimeFormatter()
+    s = f.formatTime(r)
+    d = datetime.fromisoformat(s)
+    assert d.microsecond != 0
+
+
+def test_high_precision_timer_for_json_formatter_with_fmt():
+    r = logging.LogRecord(
+        "blah", logging.INFO, __file__, 10, "boom", None, None
+    )
+
+    f = JsonHighPrecisionDateTimeFormatter()
+    s = f.formatTime(r, datefmt="%d/%m/%y %H:%M")
+    d = datetime.strptime(s, "%d/%m/%y %H:%M")
+    assert d.microsecond == 0

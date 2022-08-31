@@ -1,0 +1,41 @@
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import AnyUrl, BaseSettings, PostgresDsn
+
+__all__ = ["get_settings", "Settings"]
+
+
+class Settings(BaseSettings):
+    class Config:
+        env_file = ".env"
+        env_file_encoding = "utf-8"
+
+    # Log settings
+    LOG_LEVEL: Literal["INFO", "DEBUG", "ERROR", "WARNING"] = "INFO"
+    LOG_FORMAT: Literal["plain", "json"] = "plain"
+
+    HOSTNAME: str
+
+    # Database settings
+    DATABASE_URL: PostgresDsn
+    DATABASE_WITH_SSL: bool = False
+    DATABASE_SSL_CLIENT_CERT_FILE: str | None
+    DATABASE_SSL_CLIENT_KEY_FILE: str | None
+    DATABASE_SSL_SERVER_CA_FILE: str | None
+    DATABASE_HOSTADDR: str | None
+
+    # Configs of our observability stack
+    OTEL_ENABLED: bool = False
+    OTEL_EXPORTER_OTLP_ENDPOINT: AnyUrl | None
+    OTEL_EXPORTER_OTLP_HEADERS: str | None
+    OTEL_SERVICE_NAME: str = "reliably"
+
+
+@lru_cache()
+def get_settings() -> Settings:  # pragma: no cover
+    """
+    Read settings from the default `.env` file or from the process
+    environment variables.
+    """
+    return Settings()
