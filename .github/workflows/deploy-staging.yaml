@@ -10,7 +10,7 @@ on:
 jobs:
   call_project_deploy:
     environment: staging
-    uses: ./.github/workflows/project_deploy.yaml
+    uses: ./.github/workflows/project-deploy.yaml
     with:
       DOMAIN: dev.reliably.com
       GOOGLE_REGION: europe-west1
