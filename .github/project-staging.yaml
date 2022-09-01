@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - basic-project
-      # TODO: switch back to main after testing in branch
-      # - main
     tags-ignore:
       - "**"
 
