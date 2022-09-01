@@ -19,6 +19,8 @@ on:
         required: true
       GCP_SA_KEY:
         required: true
+      RELIABLY_PROJECT_ID:
+        required: true
 
 jobs:
   build_and_push:
