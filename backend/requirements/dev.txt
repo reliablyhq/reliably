@@ -15,3 +15,5 @@ types-tabulate
 types-ujson
 trustme
 faker
+pytest-docker
+pytest-alembic

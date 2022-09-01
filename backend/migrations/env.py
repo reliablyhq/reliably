@@ -21,14 +21,11 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-settings = MigrationSettings()
-config.set_main_option('sqlalchemy.url', str(settings.DATABASE_URL))
-
 target_metadata = meta
 import_models()
 
 
-def engine_config():
+def engine_config(settings: MigrationSettings):
     cfg = {}
     
     if settings.DATABASE_WITH_SSL:
@@ -50,17 +47,24 @@ def include_object(object, name, type_, reflected, compare_to):
 
 
 def run_migrations_online() -> None:
-    engine = engine_from_config(
-        config.get_section(config.config_ini_section),
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
-        **engine_config()
-    )
+    # if part of a unit test, the engine is already set
+    engine = context.config.attributes.get("connection", None)
 
-    SQLAlchemyInstrumentor().instrument(
-        engine=engine, enable_commenter=True, commenter_options={})
+    # otherwise, we create one as we are running a migration live
+    if not engine:
+        settings = MigrationSettings()
+        config.set_main_option('sqlalchemy.url', str(settings.DATABASE_URL))
+        engine = engine_from_config(
+            config.get_section(config.config_ini_section),
+            prefix="sqlalchemy.",
+            poolclass=pool.NullPool,
+            **engine_config(settings)
+        )
 
-    setup_exporter(settings)
+        if settings.OTEL_ENABLED:
+            SQLAlchemyInstrumentor().instrument(
+                engine=engine, enable_commenter=True, commenter_options={})
+            setup_exporter(settings)
 
     with engine.connect() as connection:
         context.configure(

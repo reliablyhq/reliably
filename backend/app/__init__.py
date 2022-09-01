@@ -9,7 +9,7 @@ from app.routers import load_routers
 __all__ = ["create_app"]
 
 
-def create_app() -> FastAPI:
+def create_app() -> FastAPI:  # pragma: no cover
     """
     Factory to create and initialize our application.
 
