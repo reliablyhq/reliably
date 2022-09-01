@@ -60,8 +60,8 @@ jobs:
     - name: terraform init
       working-directory: ${{ env.TF_DIR }}
       run: terraform init \
-        -backend-config "bucket=reliably-tf-backends" \
-        -backend-config "prefix=${{ secrets.RELIABLY_PROJECT_ID }}/state"
+-backend-config "bucket=reliably-tf-backends" \
+-backend-config "prefix=${{ secrets.RELIABLY_PROJECT_ID }}/state"
     - name: terraform validate
       working-directory: ${{ env.TF_DIR }}
       run: terraform validate
