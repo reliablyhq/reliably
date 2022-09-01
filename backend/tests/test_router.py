@@ -4,12 +4,15 @@ from fastapi.routing import APIRoute
 
 def test_load_all_routers(app: FastAPI) -> None:
     EXPECTED_ROUTES = [
-        "/user/",
+        APIRoute("/user/", lambda: None),
+        APIRoute("/user/{user_id}", lambda: None),
     ]
 
     for r in app.router.routes:
         if isinstance(r, APIRoute):
-            assert r.path in EXPECTED_ROUTES
-            EXPECTED_ROUTES.remove(r.path)
+            for er in EXPECTED_ROUTES[:]:
+                if r.path == er.path:
+                    EXPECTED_ROUTES.remove(er)
+                    break
 
     assert EXPECTED_ROUTES == []

@@ -7,7 +7,7 @@ def _assert_default_settings(s: Settings) -> None:
     assert s.LOG_LEVEL == "INFO"
     assert s.LOG_FORMAT == "plain"
     assert s.HOSTNAME == "example.com"
-    assert s.DATABASE_URL == "postgresql://test:secret@localhost:5432/test"
+    assert s.DATABASE_URL == "postgresql://test:secret@127.0.0.1:5432/test"
     assert s.DATABASE_WITH_SSL is False
     assert s.DATABASE_SSL_CLIENT_CERT_FILE is None
     assert s.DATABASE_SSL_CLIENT_KEY_FILE is None

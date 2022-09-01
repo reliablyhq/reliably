@@ -45,10 +45,10 @@ def index(db: Session = Depends(get_db)) -> List[models.User]:
         },
         status.HTTP_404_NOT_FOUND: {
             "description": "User was not found",
-        }
+        },
     },
 )
-def index(user_id: UUID4, db: Session = Depends(get_db)) -> models.User:
+def get(user_id: UUID4, db: Session = Depends(get_db)) -> models.User:
     user = crud.get_user(db, user_id)
     if not user:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
