@@ -1,0 +1,21 @@
+name: reliably staging project deploy
+
+on:
+  push:
+    branches:
+      - basic-project
+    tags-ignore:
+      - "**"
+
+jobs:
+  call_project_deploy:
+    environment: staging
+    uses: ./.github/workflows/project_deployment.yaml
+    with:
+      DOMAIN: dev.reliably.com
+      GOOGLE_REGION: europe-west1
+    secrets:
+      PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
+      BILLING_ACCOUNT: ${{ secrets.BILLING_ACCOUNT }}
+      ORG_ID: ${{ secrets.ORG_ID }}
+      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
