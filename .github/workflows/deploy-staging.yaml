@@ -11,7 +11,7 @@ jobs:
   call_project_deploy:
     uses: ./.github/workflows/project-deploy.yaml
     with:
-      # Note: PROJECT_ID should be included as a secret in the GH environment, and the environment name should be the variable for PROJECT_ENV
+      # Note: RELIABLY_PROJECT_ID should be included as a secret in the GH environment, and the environment name should be the variable for PROJECT_ENV
       # We can't currently use 'environment' and 'uses' alongside each other in GH, so 'environment' is defined inside the callable workflow
       PROJECT_ENV: staging
       DOMAIN: dev.reliably.com
