@@ -17,6 +17,7 @@ jobs:
       DOMAIN: dev.reliably.com
       GOOGLE_REGION: europe-west1
     secrets:
+      RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
       BILLING_ACCOUNT: ${{ secrets.BILLING_ACCOUNT }}
       ORG_ID: ${{ secrets.ORG_ID }}
       GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
