@@ -9,9 +9,10 @@ on:
       GOOGLE_REGION:
         required: true
         type: string
-    secrets:
-      PROJECT_ID:
+      PROJECT_ENV:
         required: true
+        type: string
+    secrets:
       BILLING_ACCOUNT:
         required: true
       ORG_ID:
@@ -19,13 +20,11 @@ on:
       GCP_SA_KEY:
         required: true
 
-env:
-  IMAGE_NAME: eu.gcr.io/${{ secrets.PROJECT_ID }}/reliably:${{ github.sha }}
-
 jobs:
   build_and_push:
     name: build and push
     runs-on: ubuntu-latest
+    environment: ${{ inputs.PROJECT_ENV }}
     steps:
     - uses: actions/checkout@v2
     - name: Set up Cloud SDK
@@ -39,11 +38,12 @@ jobs:
       # TO-DO: once there is code, push into container with below command and update make file
       # - run: make build-and-push-image
       env:
-        IMAGE_NAME: ${{ env.IMAGE_NAME }}
+        IMAGE_NAME: eu.gcr.io/${{ secrets.PROJECT_ID }}/reliably:${{ github.sha }}
 
   deploy:
     name: deploy
     runs-on: ubuntu-latest
+    environment: ${{ inputs.PROJECT_ENV }}
     needs:
     - build_and_push
     env:
@@ -67,7 +67,7 @@ jobs:
       working-directory: ${{ env.TF_DIR }}
       run: terraform plan
         -out .tfplan
-        -var google_region=${{ secrets.GOOGLE_REGION }}
+        -var google_region=${{ inputs.GOOGLE_REGION }}
         -var google_billing_acount=${{ secrets.BILLING_ACCOUNT }}
         -var google_project=${{ secrets.PROJECT_ID }}
         -var google_org_id=${{ secrets.ORG_ID }}
