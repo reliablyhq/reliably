@@ -9,7 +9,6 @@ on:
 
 jobs:
   call_project_deploy:
-    environment: staging
     uses: ./.github/workflows/project-deploy.yaml
     with:
       DOMAIN: dev.reliably.com
