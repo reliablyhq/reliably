@@ -16,8 +16,6 @@ on:
         required: true
       ORG_ID:
         required: true
-      BILLING_ACCOUNT:
-        required: true
       GCP_SA_KEY:
         required: true
 
