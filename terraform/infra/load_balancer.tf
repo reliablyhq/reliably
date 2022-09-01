@@ -13,7 +13,7 @@ module "lb-http" {
   url_map           = google_compute_url_map.default.id
 
   ssl                             = true
-  managed_ssl_certificate_domains = ["app.reliably.com"]
+  managed_ssl_certificate_domains = [var.domain]
   https_redirect                  = true
   backends = {
     default = {

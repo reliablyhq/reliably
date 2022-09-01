@@ -1,4 +1,4 @@
-name: reliably project deploy
+name: reliably staging project deploy
 
 on:
   push:
@@ -13,6 +13,7 @@ env:
   PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
   BILLING_ACCOUNT: ${{ secrets.GCP_BILLING_ACCOUNT }}
   ORG_ID: ${{ secrets.GCP_ORG_ID }}
+  DOMAIN: dev.reliably.com
   IMAGE_NAME: eu.gcr.io/${{ secrets.GCP_PROJECT_ID }}/reliably:${{ github.sha }}
   GOOGLE_REGION: europe-west1
 
@@ -65,6 +66,7 @@ jobs:
         -var google_billing_acount=${{ env.BILLING_ACCOUNT }}
         -var google_project=${{ env.PROJECT_ID }}
         -var google_org_id=${{ env.ORG_ID }}
+        -var domain=${{ env.DOMAIN }}
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
       run: terraform apply .tfplan
