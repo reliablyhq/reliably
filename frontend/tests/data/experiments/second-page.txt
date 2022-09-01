@@ -1,0 +1,983 @@
+{
+  "items": [
+    {
+      "title": "Quia reiciendis quibusdam quisquam tenetur doloribus est esse enim.",
+      "description": "Quam ipsum non sed perspiciatis voluptas.",
+      "contributions": {
+        "reliability": "high",
+        "availability": "high",
+        "performance": "medium",
+        "security": "none"
+      },
+      "tags": [
+        "kubernetes",
+        "openfaas",
+        "cloudnative"
+      ],
+      "uuid": "b72043d4-c3a3-4d53-88e3-51e5fb8a4987",
+      "configuration": {
+        "prometheus_base_url": "http://superb-carpet.biz"
+      },
+      "secrets": {
+        "global": {
+          "auth": "Basic XYZ"
+        }
+      },
+      "extensions": [
+        {
+          "name": "reliably",
+          "objective_id": "e93cdad4-4c94-4ba9-9abb-260f834da1ef",
+          "createdAt": "2022-08-30T11:57:44.875Z",
+          "createdBy": "Carmine.Abernathy",
+          "lastExecution": "2022-08-31T09:26:01.806Z",
+          "lastStatuses": [
+            "deviated",
+            "completed",
+            "interrupted",
+            "aborted",
+            ""
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "name": "tracing",
+          "provider": {
+            "type": "python",
+            "module": "chaostracing.control"
+          }
+        },
+        {
+          "name": "reliably",
+          "provider": {
+            "type": "reliably",
+            "module": "reliably.control"
+          }
+        }
+      ],
+      "steady-state-hypothesis": {
+        "title": "eum molestiae sint",
+        "probes": [
+          {
+            "type": "probe",
+            "name": "voluptatem-voluptatem-nisi",
+            "tolerance": 200,
+            "provider": {
+              "type": "http",
+              "secrets": [
+                "global"
+              ],
+              "url": "http://gargantuan-settler.com",
+              "headers": {
+                "Authorization": "${auth}"
+              }
+            }
+          },
+          {
+            "type": "probe",
+            "name": "nihil-itaque-aliquam",
+            "tolerance": 200,
+            "provider": {
+              "type": "http",
+              "timeout": [
+                3,
+                5
+              ],
+              "secrets": [
+                "global"
+              ],
+              "url": "http://gleeful-month.name",
+              "method": "POST",
+              "headers": {
+                "Content-Type": "application/json",
+                "Authorization": "${auth}"
+              },
+              "arguments": {
+                "city": "Paris"
+              }
+            }
+          }
+        ]
+      },
+      "method": [
+        {
+          "type": "action",
+          "name": "et-quas-maxime",
+          "background": true,
+          "provider": {
+            "type": "process",
+            "path": "quis",
+            "arguments": "-cpus 2 attack -targets=data/scenario.txt -workers=2 -connections=1 -rate=3 -timeout=3s -duration=30s -output=result.bin"
+          }
+        },
+        {
+          "type": "action",
+          "name": "error-reprehenderit-quae",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.pod.actions",
+            "func": "terminate_pods",
+            "arguments": {
+              "ns": "openfaas-fn",
+              "label_selector": "faas_function=astre",
+              "rand": true
+            }
+          },
+          "pauses": {
+            "before": 5
+          }
+        },
+        {
+          "type": "probe",
+          "name": "reiciendis-eveniet-impedit",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.pod.probes",
+            "func": "read_pod_logs",
+            "arguments": {
+              "label_selector": "app=gateway",
+              "last": "35s",
+              "ns": "openfaas"
+            }
+          }
+        },
+        {
+          "type": "probe",
+          "name": "eveniet-magnam-inventore",
+          "provider": {
+            "type": "python",
+            "module": "chaosprometheus.probes",
+            "func": "query_interval",
+            "secrets": [
+              "global"
+            ],
+            "arguments": {
+              "query": "gateway_function_invocation_total{function_name='astre'}",
+              "start": "1 minute ago",
+              "end": "now",
+              "step": 1
+            }
+          }
+        }
+      ],
+      "rollbacks": [],
+      "id": "11"
+    },
+    {
+      "title": "Dicta nobis sed at veritatis dolores.",
+      "description": "Tenetur beatae nemo consequatur deserunt animi est non maiores voluptates.",
+      "contributions": {
+        "reliability": "high",
+        "availability": "high",
+        "performance": "medium",
+        "security": "none"
+      },
+      "tags": [
+        "kubernetes",
+        "openfaas",
+        "cloudnative"
+      ],
+      "uuid": "d37214ab-685e-4ca8-97d1-0a777fff6b87",
+      "configuration": {
+        "prometheus_base_url": "http://flimsy-pacemaker.com"
+      },
+      "secrets": {
+        "global": {
+          "auth": "Basic XYZ"
+        }
+      },
+      "extensions": [
+        {
+          "name": "reliably",
+          "objective_id": "a1a99d5a-6e34-45d3-9bd7-1d3e45b4eb51",
+          "createdAt": "2022-08-30T15:39:34.893Z",
+          "createdBy": "Johann_Hand",
+          "lastExecution": "2022-08-30T23:43:56.655Z",
+          "lastStatuses": [
+            "deviated",
+            "completed",
+            "interrupted",
+            "aborted",
+            ""
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "name": "tracing",
+          "provider": {
+            "type": "python",
+            "module": "chaostracing.control"
+          }
+        },
+        {
+          "name": "reliably",
+          "provider": {
+            "type": "reliably",
+            "module": "reliably.control"
+          }
+        }
+      ],
+      "steady-state-hypothesis": {
+        "title": "accusantium qui fuga",
+        "probes": [
+          {
+            "type": "probe",
+            "name": "similique-necessitatibus-impedit",
+            "tolerance": 200,
+            "provider": {
+              "type": "http",
+              "secrets": [
+                "global"
+              ],
+              "url": "http://quirky-air.biz",
+              "headers": {
+                "Authorization": "${auth}"
+              }
+            }
+          },
+          {
+            "type": "probe",
+            "name": "quia-est-quia",
+            "tolerance": 200,
+            "provider": {
+              "type": "http",
+              "timeout": [
+                3,
+                5
+              ],
+              "secrets": [
+                "global"
+              ],
+              "url": "http://whole-minor.name",
+              "method": "POST",
+              "headers": {
+                "Content-Type": "application/json",
+                "Authorization": "${auth}"
+              },
+              "arguments": {
+                "city": "Paris"
+              }
+            }
+          }
+        ]
+      },
+      "method": [
+        {
+          "type": "action",
+          "name": "in-sit-sunt",
+          "background": true,
+          "provider": {
+            "type": "process",
+            "path": "aliquid",
+            "arguments": "-cpus 2 attack -targets=data/scenario.txt -workers=2 -connections=1 -rate=3 -timeout=3s -duration=30s -output=result.bin"
+          }
+        },
+        {
+          "type": "action",
+          "name": "iusto-et-expedita",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.pod.actions",
+            "func": "terminate_pods",
+            "arguments": {
+              "ns": "openfaas-fn",
+              "label_selector": "faas_function=astre",
+              "rand": true
+            }
+          },
+          "pauses": {
+            "before": 5
+          }
+        },
+        {
+          "type": "probe",
+          "name": "autem-blanditiis-veniam",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.pod.probes",
+            "func": "read_pod_logs",
+            "arguments": {
+              "label_selector": "app=gateway",
+              "last": "35s",
+              "ns": "openfaas"
+            }
+          }
+        },
+        {
+          "type": "probe",
+          "name": "assumenda-cum-sapiente",
+          "provider": {
+            "type": "python",
+            "module": "chaosprometheus.probes",
+            "func": "query_interval",
+            "secrets": [
+              "global"
+            ],
+            "arguments": {
+              "query": "gateway_function_invocation_total{function_name='astre'}",
+              "start": "1 minute ago",
+              "end": "now",
+              "step": 1
+            }
+          }
+        }
+      ],
+      "rollbacks": [],
+      "id": "12"
+    },
+    {
+      "title": "Est praesentium dicta.",
+      "description": "In ut pariatur repudiandae voluptatibus et.",
+      "contributions": {
+        "reliability": "high",
+        "availability": "high",
+        "performance": "medium",
+        "security": "none"
+      },
+      "tags": [
+        "kubernetes",
+        "openfaas",
+        "cloudnative"
+      ],
+      "uuid": "0a64a0fd-306c-4b9f-b01f-bc79d4e9b224",
+      "configuration": {
+        "prometheus_base_url": "https://disastrous-disdain.net"
+      },
+      "secrets": {
+        "global": {
+          "auth": "Basic XYZ"
+        }
+      },
+      "extensions": [
+        {
+          "name": "reliably",
+          "objective_id": "d7e921d3-580f-47ed-a2a3-8dfcb6f721d0",
+          "createdAt": "2022-08-30T18:05:18.029Z",
+          "createdBy": "Napoleon.Jerde16",
+          "lastExecution": "2022-08-30T16:45:01.889Z",
+          "lastStatuses": [
+            "deviated",
+            "completed",
+            "interrupted",
+            "aborted",
+            ""
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "name": "tracing",
+          "provider": {
+            "type": "python",
+            "module": "chaostracing.control"
+          }
+        },
+        {
+          "name": "reliably",
+          "provider": {
+            "type": "reliably",
+            "module": "reliably.control"
+          }
+        }
+      ],
+      "steady-state-hypothesis": {
+        "title": "et in qui",
+        "probes": [
+          {
+            "type": "probe",
+            "name": "aut-qui-et",
+            "tolerance": 200,
+            "provider": {
+              "type": "http",
+              "secrets": [
+                "global"
+              ],
+              "url": "http://wobbly-credit.org",
+              "headers": {
+                "Authorization": "${auth}"
+              }
+            }
+          },
+          {
+            "type": "probe",
+            "name": "maxime-qui-sint",
+            "tolerance": 200,
+            "provider": {
+              "type": "http",
+              "timeout": [
+                3,
+                5
+              ],
+              "secrets": [
+                "global"
+              ],
+              "url": "https://decisive-sunshine.info",
+              "method": "POST",
+              "headers": {
+                "Content-Type": "application/json",
+                "Authorization": "${auth}"
+              },
+              "arguments": {
+                "city": "Paris"
+              }
+            }
+          }
+        ]
+      },
+      "method": [
+        {
+          "type": "action",
+          "name": "explicabo-eum-accusamus",
+          "background": true,
+          "provider": {
+            "type": "process",
+            "path": "tempore",
+            "arguments": "-cpus 2 attack -targets=data/scenario.txt -workers=2 -connections=1 -rate=3 -timeout=3s -duration=30s -output=result.bin"
+          }
+        },
+        {
+          "type": "action",
+          "name": "mollitia-aliquid-magnam",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.pod.actions",
+            "func": "terminate_pods",
+            "arguments": {
+              "ns": "openfaas-fn",
+              "label_selector": "faas_function=astre",
+              "rand": true
+            }
+          },
+          "pauses": {
+            "before": 5
+          }
+        },
+        {
+          "type": "probe",
+          "name": "dolor-ea-aut",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.pod.probes",
+            "func": "read_pod_logs",
+            "arguments": {
+              "label_selector": "app=gateway",
+              "last": "35s",
+              "ns": "openfaas"
+            }
+          }
+        },
+        {
+          "type": "probe",
+          "name": "ut-alias-vero",
+          "provider": {
+            "type": "python",
+            "module": "chaosprometheus.probes",
+            "func": "query_interval",
+            "secrets": [
+              "global"
+            ],
+            "arguments": {
+              "query": "gateway_function_invocation_total{function_name='astre'}",
+              "start": "1 minute ago",
+              "end": "now",
+              "step": 1
+            }
+          }
+        }
+      ],
+      "rollbacks": [],
+      "id": "13"
+    },
+    {
+      "title": "Aliquid dolorum est ea voluptas.",
+      "description": "Ipsam libero aliquid consequatur cupiditate et ipsum sit tempora.",
+      "contributions": {
+        "reliability": "high",
+        "availability": "high",
+        "performance": "medium",
+        "security": "none"
+      },
+      "tags": [
+        "kubernetes",
+        "openfaas",
+        "cloudnative"
+      ],
+      "uuid": "a0c97738-0597-484e-a788-622003e8fa4a",
+      "configuration": {
+        "prometheus_base_url": "https://trim-anime.info"
+      },
+      "secrets": {
+        "global": {
+          "auth": "Basic XYZ"
+        }
+      },
+      "extensions": [
+        {
+          "name": "reliably",
+          "objective_id": "41a0a241-2e6d-4a4c-bdce-f129caa45480",
+          "createdAt": "2022-08-31T01:08:22.463Z",
+          "createdBy": "Albertha.Buckridge",
+          "lastExecution": "2022-08-31T06:28:36.615Z",
+          "lastStatuses": [
+            "deviated",
+            "completed",
+            "interrupted",
+            "aborted",
+            ""
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "name": "tracing",
+          "provider": {
+            "type": "python",
+            "module": "chaostracing.control"
+          }
+        },
+        {
+          "name": "reliably",
+          "provider": {
+            "type": "reliably",
+            "module": "reliably.control"
+          }
+        }
+      ],
+      "steady-state-hypothesis": {
+        "title": "possimus ut qui",
+        "probes": [
+          {
+            "type": "probe",
+            "name": "nihil-voluptatem-nulla",
+            "tolerance": 200,
+            "provider": {
+              "type": "http",
+              "secrets": [
+                "global"
+              ],
+              "url": "http://previous-cultivar.com",
+              "headers": {
+                "Authorization": "${auth}"
+              }
+            }
+          },
+          {
+            "type": "probe",
+            "name": "omnis-accusantium-magnam",
+            "tolerance": 200,
+            "provider": {
+              "type": "http",
+              "timeout": [
+                3,
+                5
+              ],
+              "secrets": [
+                "global"
+              ],
+              "url": "https://frightening-tattler.info",
+              "method": "POST",
+              "headers": {
+                "Content-Type": "application/json",
+                "Authorization": "${auth}"
+              },
+              "arguments": {
+                "city": "Paris"
+              }
+            }
+          }
+        ]
+      },
+      "method": [
+        {
+          "type": "action",
+          "name": "ea-quas-dolores",
+          "background": true,
+          "provider": {
+            "type": "process",
+            "path": "dolores",
+            "arguments": "-cpus 2 attack -targets=data/scenario.txt -workers=2 -connections=1 -rate=3 -timeout=3s -duration=30s -output=result.bin"
+          }
+        },
+        {
+          "type": "action",
+          "name": "quia-tempora-voluptatem",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.pod.actions",
+            "func": "terminate_pods",
+            "arguments": {
+              "ns": "openfaas-fn",
+              "label_selector": "faas_function=astre",
+              "rand": true
+            }
+          },
+          "pauses": {
+            "before": 5
+          }
+        },
+        {
+          "type": "probe",
+          "name": "sed-ut-eos",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.pod.probes",
+            "func": "read_pod_logs",
+            "arguments": {
+              "label_selector": "app=gateway",
+              "last": "35s",
+              "ns": "openfaas"
+            }
+          }
+        },
+        {
+          "type": "probe",
+          "name": "quia-ex-corporis",
+          "provider": {
+            "type": "python",
+            "module": "chaosprometheus.probes",
+            "func": "query_interval",
+            "secrets": [
+              "global"
+            ],
+            "arguments": {
+              "query": "gateway_function_invocation_total{function_name='astre'}",
+              "start": "1 minute ago",
+              "end": "now",
+              "step": 1
+            }
+          }
+        }
+      ],
+      "rollbacks": [],
+      "id": "14"
+    },
+    {
+      "title": "Eum omnis officiis autem eaque maiores rerum suscipit voluptas nobis.",
+      "description": "Explicabo et reprehenderit placeat.",
+      "contributions": {
+        "reliability": "high",
+        "availability": "high",
+        "performance": "medium",
+        "security": "none"
+      },
+      "tags": [
+        "kubernetes",
+        "openfaas",
+        "cloudnative"
+      ],
+      "uuid": "7165bf8a-6ac6-4ca9-8977-ccf5a9a64ca6",
+      "configuration": {
+        "prometheus_base_url": "https://every-crust.info"
+      },
+      "secrets": {
+        "global": {
+          "auth": "Basic XYZ"
+        }
+      },
+      "extensions": [
+        {
+          "name": "reliably",
+          "objective_id": "c5803b89-4cb1-4d36-bb40-616fb02680cd",
+          "createdAt": "2022-08-30T23:57:29.783Z",
+          "createdBy": "Isabel.Crooks",
+          "lastExecution": "2022-08-30T23:57:36.008Z",
+          "lastStatuses": [
+            "deviated",
+            "completed",
+            "interrupted",
+            "aborted",
+            ""
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "name": "tracing",
+          "provider": {
+            "type": "python",
+            "module": "chaostracing.control"
+          }
+        },
+        {
+          "name": "reliably",
+          "provider": {
+            "type": "reliably",
+            "module": "reliably.control"
+          }
+        }
+      ],
+      "steady-state-hypothesis": {
+        "title": "iusto delectus corporis",
+        "probes": [
+          {
+            "type": "probe",
+            "name": "harum-numquam-distinctio",
+            "tolerance": 200,
+            "provider": {
+              "type": "http",
+              "secrets": [
+                "global"
+              ],
+              "url": "http://ignorant-neglect.biz",
+              "headers": {
+                "Authorization": "${auth}"
+              }
+            }
+          },
+          {
+            "type": "probe",
+            "name": "minus-quo-pariatur",
+            "tolerance": 200,
+            "provider": {
+              "type": "http",
+              "timeout": [
+                3,
+                5
+              ],
+              "secrets": [
+                "global"
+              ],
+              "url": "https://worst-dentist.org",
+              "method": "POST",
+              "headers": {
+                "Content-Type": "application/json",
+                "Authorization": "${auth}"
+              },
+              "arguments": {
+                "city": "Paris"
+              }
+            }
+          }
+        ]
+      },
+      "method": [
+        {
+          "type": "action",
+          "name": "culpa-est-iste",
+          "background": true,
+          "provider": {
+            "type": "process",
+            "path": "unde",
+            "arguments": "-cpus 2 attack -targets=data/scenario.txt -workers=2 -connections=1 -rate=3 -timeout=3s -duration=30s -output=result.bin"
+          }
+        },
+        {
+          "type": "action",
+          "name": "debitis-vitae-aliquam",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.pod.actions",
+            "func": "terminate_pods",
+            "arguments": {
+              "ns": "openfaas-fn",
+              "label_selector": "faas_function=astre",
+              "rand": true
+            }
+          },
+          "pauses": {
+            "before": 5
+          }
+        },
+        {
+          "type": "probe",
+          "name": "autem-sit-nesciunt",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.pod.probes",
+            "func": "read_pod_logs",
+            "arguments": {
+              "label_selector": "app=gateway",
+              "last": "35s",
+              "ns": "openfaas"
+            }
+          }
+        },
+        {
+          "type": "probe",
+          "name": "dolor-adipisci-tempore",
+          "provider": {
+            "type": "python",
+            "module": "chaosprometheus.probes",
+            "func": "query_interval",
+            "secrets": [
+              "global"
+            ],
+            "arguments": {
+              "query": "gateway_function_invocation_total{function_name='astre'}",
+              "start": "1 minute ago",
+              "end": "now",
+              "step": 1
+            }
+          }
+        }
+      ],
+      "rollbacks": [],
+      "id": "15"
+    },
+    {
+      "title": "Consectetur ab voluptatem et.",
+      "description": "Beatae facilis molestiae quo ut sunt eaque ut rerum et.",
+      "contributions": {
+        "reliability": "high",
+        "availability": "high",
+        "performance": "medium",
+        "security": "none"
+      },
+      "tags": [
+        "kubernetes",
+        "openfaas",
+        "cloudnative"
+      ],
+      "uuid": "a0e0950d-7ad7-4c87-8f54-f3b9f35f86a2",
+      "configuration": {
+        "prometheus_base_url": "http://thorny-disease.net"
+      },
+      "secrets": {
+        "global": {
+          "auth": "Basic XYZ"
+        }
+      },
+      "extensions": [
+        {
+          "name": "reliably",
+          "objective_id": "31a7bb82-6420-40d8-9e84-a063772e7cb9",
+          "createdAt": "2022-08-30T19:39:51.904Z",
+          "createdBy": "Anthony76",
+          "lastExecution": "2022-08-31T06:33:04.321Z",
+          "lastStatuses": [
+            "deviated",
+            "completed",
+            "interrupted",
+            "aborted",
+            ""
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "name": "tracing",
+          "provider": {
+            "type": "python",
+            "module": "chaostracing.control"
+          }
+        },
+        {
+          "name": "reliably",
+          "provider": {
+            "type": "reliably",
+            "module": "reliably.control"
+          }
+        }
+      ],
+      "steady-state-hypothesis": {
+        "title": "eos quidem debitis",
+        "probes": [
+          {
+            "type": "probe",
+            "name": "accusantium-neque-est",
+            "tolerance": 200,
+            "provider": {
+              "type": "http",
+              "secrets": [
+                "global"
+              ],
+              "url": "https://hairy-masterpiece.net",
+              "headers": {
+                "Authorization": "${auth}"
+              }
+            }
+          },
+          {
+            "type": "probe",
+            "name": "nam-saepe-expedita",
+            "tolerance": 200,
+            "provider": {
+              "type": "http",
+              "timeout": [
+                3,
+                5
+              ],
+              "secrets": [
+                "global"
+              ],
+              "url": "https://jolly-complement.org",
+              "method": "POST",
+              "headers": {
+                "Content-Type": "application/json",
+                "Authorization": "${auth}"
+              },
+              "arguments": {
+                "city": "Paris"
+              }
+            }
+          }
+        ]
+      },
+      "method": [
+        {
+          "type": "action",
+          "name": "magnam-modi-rerum",
+          "background": true,
+          "provider": {
+            "type": "process",
+            "path": "sunt",
+            "arguments": "-cpus 2 attack -targets=data/scenario.txt -workers=2 -connections=1 -rate=3 -timeout=3s -duration=30s -output=result.bin"
+          }
+        },
+        {
+          "type": "action",
+          "name": "assumenda-assumenda-voluptatem",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.pod.actions",
+            "func": "terminate_pods",
+            "arguments": {
+              "ns": "openfaas-fn",
+              "label_selector": "faas_function=astre",
+              "rand": true
+            }
+          },
+          "pauses": {
+            "before": 5
+          }
+        },
+        {
+          "type": "probe",
+          "name": "sunt-vero-laborum",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.pod.probes",
+            "func": "read_pod_logs",
+            "arguments": {
+              "label_selector": "app=gateway",
+              "last": "35s",
+              "ns": "openfaas"
+            }
+          }
+        },
+        {
+          "type": "probe",
+          "name": "pariatur-earum-perspiciatis",
+          "provider": {
+            "type": "python",
+            "module": "chaosprometheus.probes",
+            "func": "query_interval",
+            "secrets": [
+              "global"
+            ],
+            "arguments": {
+              "query": "gateway_function_invocation_total{function_name='astre'}",
+              "start": "1 minute ago",
+              "end": "now",
+              "step": 1
+            }
+          }
+        }
+      ],
+      "rollbacks": [],
+      "id": "16"
+    }
+  ],
+  "count": 16
+}

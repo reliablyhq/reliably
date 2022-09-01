@@ -1,0 +1,43 @@
+---
+import Head from "@/components/astro/Head.astro";
+import SiteHeader from "@/components/_ui/SiteHeader.astro";
+import LoadingBar from "@/components/_ui/LoadingBar.vue";
+
+export interface Props {
+	title: string;
+  description: string;
+}
+
+const { title } = Astro.props as Props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+		<title>{title}</title>
+	</head>
+	<body>
+    <LoadingBar client:load />
+    <SiteHeader />
+    <main class="appMain">
+      <slot />
+    </main>
+	</body>
+</html>
+
+<style lang="scss" scoped>
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+}
+
+.appMain {
+  padding: var(--space-medium) 0;
+}
+</style>

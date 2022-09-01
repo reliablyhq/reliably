@@ -1,0 +1,25 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHeader from "@/components/_ui/PageHeader.astro";
+import ExecutionsList from "@/components/executions/ExecutionsList.vue";
+
+import type { PageHeaderAction } from "@/types/ui-types";
+
+// const actions: PageHeaderAction[] = [
+//   {
+//     label: "New Experiment",
+//     to: "/experiments/new"
+//   }
+// ];
+---
+<BaseLayout
+  title="Executions"
+  description="A list of your Chaos Toolkit experiments runs"
+>
+  <div class="container">
+    <PageHeader title="Executions" />
+    <section class="executions">
+      <ExecutionsList client:load />
+    </section>
+  </div>
+</BaseLayout>

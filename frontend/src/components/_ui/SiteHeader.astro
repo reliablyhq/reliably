@@ -1,0 +1,112 @@
+---
+import AppNavLink from "@/components/_ui/AppNavLink.astro";
+import type { NavLink } from "@/types/ui-types";
+import { removeTrailingSlash } from "@/utils/strings";
+
+import { Icon } from 'astro-icon';
+
+const productLinks: NavLink[] = [
+  { path: "/support/", label: "Support" },
+  { path: "https://reliably.com/docs/", label: "Docs" },
+  { path: "/logout/", label: "Logout" },
+];
+
+const appLinks: NavLink[] = [
+  { path: "/", label: "Dashboard" },
+  { path: "/experiments", label: "Experiments" },
+  { path: "/executions/", label: "Executions" },
+  { path: "/objectives/", label: "Objectives" },
+];
+
+const currentPath = Astro.url.pathname;
+const isHeaderLinkActive = (itemHref: string) => {
+  if (itemHref === "/") {
+    return currentPath === "/" ? "page" : false;
+  } else {
+    return currentPath.startsWith(removeTrailingSlash(itemHref)) ? "page" : false;
+  }
+}
+---
+<header class="siteHeader">
+  <div class="productHeader">
+    <div class="container productHeader__wrapper">
+      <a href="/" class="productHeader__logo">
+        <Icon name="reliably-logo" />
+        <span class="screen-reader-text">Reliably</span>
+      </a>
+      <nav class="productHeader__nav">
+        {productLinks.map(({ path, label }) => (
+          <a
+            href={path}
+            target={path.startsWith("http") ? "_blank" : "_self"}
+            rel={path.startsWith("http") ? "noreferer noopener" : ""}
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+    </div>
+  </div>
+  <div class="appHeader">
+    <div class="container">
+      <nav class="appHeader__nav">
+        {appLinks.map((link) => (
+          <AppNavLink link={link} />
+        ))}
+      </nav>
+    </div>
+  </div>
+</header>
+
+<style lang="scss" scoped>
+.siteHeader {
+
+  .productHeader{
+    padding-top: 1rem;
+    padding-bottom: .6rem;
+
+    background-color: var(--grey-100);
+
+    &__wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    &__logo {
+      color: var(--text-color);
+
+      svg {
+        height: 2.8rem;
+      }
+    }
+
+    &__nav {
+      a {
+        display: inline-block;
+        margin-left: var(--space-small);
+
+        color: var(--text-color);
+        font-size: 1.4rem;
+        text-decoration: none;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+
+    }
+  }
+
+  .appHeader {
+    padding-top: var(--space-small);
+    padding-bottom: .1rem;
+
+    background-color: var(--grey-100);
+    &__nav {
+      display: flex;
+      gap: var(--space-small);
+    }
+  }
+}
+</style>

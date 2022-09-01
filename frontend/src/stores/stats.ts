@@ -1,0 +1,56 @@
+import { map, action } from "nanostores";
+import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
+
+import type { Stats, StatsApiJsonResponse } from "@/types/stats";
+
+export const stats = map<Stats>({
+  experiments: null,
+  executions: null,
+  objectives: null,
+  state: "empty",
+});
+
+const updateStats = action(stats, "updateStats", async (store, data: Stats) => {
+  store.set(data);
+  return store.get();
+});
+
+const fetchStats = async () => {
+  stats.setKey("state", "loading");
+  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/stats/1`;
+  try {
+    const response = await fetch(url);
+    const json: StatsApiJsonResponse = await response.json();
+    let data: Stats = {
+      experiments: json.experiments,
+      executions: json.executions,
+      objectives: json.objectives,
+      state: "ready",
+    };
+    updateStats(data);
+  } catch (e) {
+    // console.error("Stats could not be updated");
+    // console.error(e);
+    stats.setKey("state", "error");
+  }
+};
+
+// This is the method to call from components
+export const loadStats = async () => {
+  increaseLoaderCounter();
+  let currentStats: Stats = stats.get();
+  /* c8 ignore start */
+  // I'll find out how to test this later ;)
+  if (currentStats.state === "loading") {
+    // Do nothing.
+    // All components expecting data will be updated when stats are ready
+    decreaseLoaderCounter();
+    return;
+  }
+  /* c8 ignore stop */
+  try {
+    await fetchStats();
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
