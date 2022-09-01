@@ -1,0 +1,83 @@
+---
+import type { NavLink } from "@/types/ui-types";
+import { removeTrailingSlash } from "@/utils/strings";
+
+export interface Props {
+  link: NavLink;
+}
+
+const { link } = Astro.props;
+
+const currentPath = Astro.url.pathname;
+const isHeaderLinkActive = () => {
+  if (link.path === "/") {
+    return currentPath === "/" ? "page" : false;
+  } else {
+    return currentPath.startsWith(removeTrailingSlash(link.path)) ? "page" : false;
+  }
+}
+---
+<a
+  href={link.path}
+  class="appNavLink"
+  data-before={link.label}
+  aria-current={isHeaderLinkActive()}
+>
+  {link.label}
+</a>
+
+<style lang="scss" scoped>
+.appNavLink {
+  position: relative;
+
+  display: inline-block;
+  padding: .4rem .6rem;
+
+  border-radius: var(--border-radius-s);
+
+  color: var(--page-nav-link);
+  text-decoration: none;
+
+  &::before {
+    content: attr(data-before);
+
+    display: block;
+    height: 1px;
+    overflow: hidden;
+
+    color: transparent;
+    font-weight: 500;
+
+    visibility: hidden;
+  }
+
+  &::after {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    top: calc(100% - 0.1rem);
+
+    display: block;
+    height: 0.2rem;
+    width: 100%;
+
+    background-color: transparent;
+  }
+
+  &[aria-current="page"] {
+    color: var(--page-nav-link-active);
+    font-weight: 500;
+
+    &::after {
+      background-color: var(--pink-500);
+    }
+  }
+
+  &:hover {
+    background-color: var(--grey-200);
+
+    text-decoration: none;
+  }
+}
+</style>

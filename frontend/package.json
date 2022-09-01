@@ -1,0 +1,40 @@
+{
+  "name": "@reliably/astro-ui",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "test": "uvu -r tsm tests",
+    "test:coverage": "c8 --include=src npm test",
+    "test:report": "c8 report --reporter=text-lcov > coverage.lcov",
+    "ts-coverage": "typescript-coverage-report"
+  },
+  "devDependencies": {
+    "@astrojs/vue": "^1.0.0",
+    "astro": "^1.0.6",
+    "c8": "^7.12.0",
+    "fetch-mock": "^9.11.0",
+    "prettier": "^2.7.1",
+    "prettier-plugin-astro": "^0.5.0",
+    "sass": "^1.54.4",
+    "typescript-coverage-report": "^0.6.4",
+    "uvu": "^0.5.6",
+    "vue": "^3.2.37"
+  },
+  "dependencies": {
+    "@nanostores/vue": "^0.6.0",
+    "@vueuse/core": "^9.1.1",
+    "astro-icon": "^0.7.3",
+    "chart.js": "^3.9.1",
+    "dayjs": "^1.11.5",
+    "nanostores": "^0.6.0",
+    "shiki": "^0.11.1",
+    "tsm": "^2.2.2",
+    "vue-chartjs": "^4.1.1"
+  }
+}

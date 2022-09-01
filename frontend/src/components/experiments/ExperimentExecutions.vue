@@ -1,0 +1,70 @@
+<template>
+  <ul class="experimentsList tableList">
+    <li class="tableList__row tableList__row--header">
+      <div class="tableList__cell tableList__cell--center"></div>
+      <div class="tableList__cell">Experiment</div>
+      <div class="tableList__cell">Last Execution</div>
+    </li>
+    <ExperimentPreview
+      v-for="experiment in exps"
+      :experiment="experiment"
+      :key="experiment.id"
+      class="tableList__row"
+    />
+  </ul>
+  <Pager :page="pagerData" />
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref } from "vue";
+import type { Experiment } from "@/types/experiments";
+import type { PagerData } from "@/types/pager";
+
+import { experiments, fetchExperiments } from "@/stores/experiments";
+
+import ExperimentPreview from "@/components/experiments/ExperimentPreview.vue";
+import Pager from "@/components/_ui/Pager.vue";
+
+const page = ref<number | undefined>(undefined);
+const pagerData = ref<PagerData>({
+  currentPage: 1,
+  lastPage: 1,
+  urlBase: "",
+});
+const total = ref<number | undefined>(undefined);
+const exps = ref<Experiment[]>([]);
+
+const getCurrentPage = () => {
+  let location = window.location;
+  let params = new URLSearchParams(location.search);
+  if (params.has("page")) {
+    page.value = parseInt(params.get("page")!);
+  } else {
+    page.value = 1;
+  }
+};
+
+const getExperiments = async () => {
+  await fetchExperiments(page.value!);
+  let storeData = experiments.get();
+  exps.value = storeData.experiments;
+  total.value = storeData.total;
+};
+
+const getpagerData = () => {
+  let pager: PagerData = {
+    currentPage: page.value!,
+    lastPage: Math.ceil(total.value! / 10),
+    urlBase: "/experiments?page=",
+  };
+  pagerData.value = pager;
+};
+
+onMounted(async () => {
+  getCurrentPage();
+  await getExperiments();
+  getpagerData();
+});
+</script>
+
+<style lang="scss" scoped></style>

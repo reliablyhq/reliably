@@ -1,0 +1,146 @@
+export interface ExperimentsApiJsonResponse {
+  items: Experiment[];
+  count: number;
+}
+export interface Experiment {
+  id: string;
+  title: string;
+  description: string;
+  contributions: Contributions;
+  tags: string[];
+  uuid: string;
+  configuration: { [key: string]: string };
+  secrets: { [key: string]: Secret };
+  extensions: Extension[];
+  controls: Control[];
+  "steady-state-hypothesis": {
+    title: string;
+    probes?: Probe[];
+  };
+  method: (Action | Probe)[];
+  rollbacks?: Action[];
+}
+
+export interface ExperimentReliablyExtension {
+  name: string;
+  objective_id: string;
+  createdAt: string | Date;
+  createdBy: string;
+  lastExecution: string | Date;
+  lastStatuses: ("deviated" | "completed" | "interrupted" | "aborted" | "")[];
+}
+
+export interface ExperimentsPage {
+  page: number;
+  experiments: Experiment[];
+  total: number;
+  isReady: boolean;
+}
+
+// export enum ContributionTypes {
+//   Low = "low",
+//   Medium = "medium",
+//   High = "high",
+//   None = "none",
+// }
+export type ContributionTypes = "none" | "low" | "medium" | "high";
+
+export interface Contributions {
+  [key: string]: ContributionTypes;
+}
+
+interface Secret {
+  [key: string]: StringSecrect | EnvSecret | VaultSecret;
+}
+
+interface StringSecrect {
+  [key: string]: string;
+}
+
+interface EnvSecret {
+  [key: string]: {
+    type: "env";
+    key: string;
+  };
+}
+
+interface VaultSecret {
+  [key: string]: {
+    type: "vault";
+    key: string;
+  };
+}
+
+export interface Extension {
+  name: string;
+  [key: string]: string;
+}
+
+export interface Control {
+  name: string;
+  provider: Provider;
+  scope: "before" | "after";
+  automatic: boolean;
+}
+
+export interface Probe {
+  type: "probe";
+  name: "string";
+  tolerance: ScalarTolerance | ToleranceArray | Object;
+  provider: Provider;
+  secret?: string;
+  configuration?: string;
+  background?: boolean;
+  controls?: Control[];
+}
+
+type ScalarTolerance = string | number | boolean;
+type ToleranceArray = ScalarTolerance[];
+interface ProbeTolerance {
+  type: "probe";
+  name: string;
+  provider: Provider;
+}
+
+type Provider = PythonProvider | HttpProvider | ProcessProvider;
+
+interface PythonProvider {
+  type: "python";
+  module: "string";
+  func: "string";
+  arguments?: Object;
+}
+
+interface HttpProvider {
+  type: "http";
+  url: string;
+  method?: string;
+  headers?: Object;
+  expected_status?: number;
+  arguments?: { [key: string]: string };
+  timeout?: number | [number, number];
+}
+
+interface ProcessProvider {
+  type: "process";
+  path: string;
+  arguments?: unknown[];
+  timeout: number;
+}
+
+export interface Action {
+  type: "action";
+  name: string;
+  provider: Provider;
+  controls: Control[];
+  secret?: string;
+  configuration?: string;
+  background: boolean;
+  pauses?: Pauses;
+  ref?: string;
+}
+
+interface Pauses {
+  before?: number;
+  after?: number;
+}

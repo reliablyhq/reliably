@@ -1,0 +1,30 @@
+.pageHeader {
+  display: flex;
+  align-items: top;
+  margin-bottom: var(--space-medium);
+
+  &__title {
+    margin-top: 0;
+    margin-bottom: 0;
+
+    small {
+      color: var(--text-color-dim);
+      font-weight: 400;
+    }
+  }
+
+  &__description {
+    margin: 0;
+
+    color: var(--text-color-dim);
+    font-size: 2rem;
+  }
+
+  &__actions {
+    margin-left: auto;
+
+    a + a {
+      margin-left: var(--space-small);
+    }
+  }
+}

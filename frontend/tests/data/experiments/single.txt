@@ -1,0 +1,163 @@
+{
+  "title": "Libero aut consequatur sit ipsam quae adipisci sed.",
+  "description": "Reprehenderit dolores recusandae in consectetur quia voluptatem earum alias qui.",
+  "contributions": {
+    "reliability": "high",
+    "availability": "high",
+    "performance": "medium",
+    "security": "none"
+  },
+  "tags": [
+    "kubernetes",
+    "openfaas",
+    "cloudnative"
+  ],
+  "uuid": "6e2b5a25-596d-4f1e-b620-e561cc460323",
+  "configuration": {
+    "prometheus_base_url": "https://worldly-saloon.info"
+  },
+  "secrets": {
+    "global": {
+      "auth": "Basic XYZ"
+    }
+  },
+  "extensions": [
+    {
+      "name": "reliably",
+      "objective_id": "20e58d09-b24d-4076-b4b1-f32ef8655e9c",
+      "createdAt": "2022-08-30T14:09:37.376Z",
+      "createdBy": "Thea_Bednar47",
+      "lastExecution": "2022-08-30T13:10:23.476Z",
+      "lastStatuses": [
+        "deviated",
+        "completed",
+        "interrupted",
+        "aborted",
+        ""
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "name": "tracing",
+      "provider": {
+        "type": "python",
+        "module": "chaostracing.control"
+      }
+    },
+    {
+      "name": "reliably",
+      "provider": {
+        "type": "reliably",
+        "module": "reliably.control"
+      }
+    }
+  ],
+  "steady-state-hypothesis": {
+    "title": "reprehenderit aut officiis",
+    "probes": [
+      {
+        "type": "probe",
+        "name": "voluptas-enim-dicta",
+        "tolerance": 200,
+        "provider": {
+          "type": "http",
+          "secrets": [
+            "global"
+          ],
+          "url": "https://digital-painting.info",
+          "headers": {
+            "Authorization": "${auth}"
+          }
+        }
+      },
+      {
+        "type": "probe",
+        "name": "saepe-sunt-sunt",
+        "tolerance": 200,
+        "provider": {
+          "type": "http",
+          "timeout": [
+            3,
+            5
+          ],
+          "secrets": [
+            "global"
+          ],
+          "url": "https://high-campaigning.org",
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "${auth}"
+          },
+          "arguments": {
+            "city": "Paris"
+          }
+        }
+      }
+    ]
+  },
+  "method": [
+    {
+      "type": "action",
+      "name": "sit-voluptas-inventore",
+      "background": true,
+      "provider": {
+        "type": "process",
+        "path": "id",
+        "arguments": "-cpus 2 attack -targets=data/scenario.txt -workers=2 -connections=1 -rate=3 -timeout=3s -duration=30s -output=result.bin"
+      }
+    },
+    {
+      "type": "action",
+      "name": "est-unde-et",
+      "provider": {
+        "type": "python",
+        "module": "chaosk8s.pod.actions",
+        "func": "terminate_pods",
+        "arguments": {
+          "ns": "openfaas-fn",
+          "label_selector": "faas_function=astre",
+          "rand": true
+        }
+      },
+      "pauses": {
+        "before": 5
+      }
+    },
+    {
+      "type": "probe",
+      "name": "incidunt-cum-id",
+      "provider": {
+        "type": "python",
+        "module": "chaosk8s.pod.probes",
+        "func": "read_pod_logs",
+        "arguments": {
+          "label_selector": "app=gateway",
+          "last": "35s",
+          "ns": "openfaas"
+        }
+      }
+    },
+    {
+      "type": "probe",
+      "name": "minus-aut-veritatis",
+      "provider": {
+        "type": "python",
+        "module": "chaosprometheus.probes",
+        "func": "query_interval",
+        "secrets": [
+          "global"
+        ],
+        "arguments": {
+          "query": "gateway_function_invocation_total{function_name='astre'}",
+          "start": "1 minute ago",
+          "end": "now",
+          "step": 1
+        }
+      }
+    }
+  ],
+  "rollbacks": [],
+  "id": "1"
+}

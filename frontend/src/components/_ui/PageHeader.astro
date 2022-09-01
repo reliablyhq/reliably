@@ -1,0 +1,21 @@
+---
+import type { PageHeaderAction } from "@/types/ui-types";
+
+export interface Props {
+  title: string;
+  actions?: PageHeaderAction[];
+}
+
+const { title, actions, type } = Astro.props;
+---
+<header class="pageHeader">
+  <h1 class="pageHeader__title">{title}</h1>
+
+  {actions !== undefined && actions.length > 0 && (
+    <div class="pageHeader__actions">
+        {actions.map((action: PageHeaderAction) => (
+          <a href={action.to} class="button button--primary">{action.label}</a>
+        ))}
+    </div>
+  )}
+</header>
