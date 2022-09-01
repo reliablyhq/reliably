@@ -4,8 +4,8 @@ on:
   push:
     branches:
       - basic-project
-  tags-ignore:
-    - "**"
+    tags-ignore:
+      - "**"
 
 jobs:
   call_project_deploy:
