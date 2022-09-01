@@ -59,7 +59,9 @@ jobs:
     - uses: hashicorp/setup-terraform@v1
     - name: terraform init
       working-directory: ${{ env.TF_DIR }}
-      run: terraform init
+      run: terraform init \
+        -backend-config "bucket=reliably-tf-backends" \
+        -backend-config "prefix=${{ secrets.RELIABLY_PROJECT_ID }}/state"
     - name: terraform validate
       working-directory: ${{ env.TF_DIR }}
       run: terraform validate

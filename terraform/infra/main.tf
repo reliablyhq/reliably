@@ -12,10 +12,7 @@ terraform {
     }
   }
 
-  backend "gcs" {
-    bucket  = "reliably-tf-backends"
-    prefix  = "${var.google_project}/state"
-  }
+  backend "gcs" {}
 }
 
 provider "google" {
