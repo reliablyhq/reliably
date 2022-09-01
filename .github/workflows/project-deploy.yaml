@@ -12,19 +12,14 @@ on:
     secrets:
       PROJECT_ID:
         required: true
-        type: string
       BILLING_ACCOUNT:
         required: true
-        type: string
       ORG_ID:
         required: true
-        type: string
       BILLING_ACCOUNT:
         required: true
-        type: string
       GCP_SA_KEY:
         required: true
-        type: string
 
 env:
   IMAGE_NAME: eu.gcr.io/${{ secrets.PROJECT_ID }}/reliably:${{ github.sha }}
