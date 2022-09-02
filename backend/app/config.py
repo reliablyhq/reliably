@@ -31,6 +31,11 @@ class Settings(BaseSettings):
     OTEL_EXPORTER_OTLP_HEADERS: str | None
     OTEL_SERVICE_NAME: str = "reliably"
 
+    # Crypto
+    CRYPTO_PROVIDER: Literal["gcloud-kms", "cryptography", "none"]
+    CRYPTO_GCLOUD_KMS_KEY_NAME: str | None
+    CRYPTO_CRYPTOGRAPHY_SECRET_KEY: str | None
+
 
 @lru_cache()
 def get_settings() -> Settings:  # pragma: no cover
