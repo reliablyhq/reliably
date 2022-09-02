@@ -1,0 +1,36 @@
+name: reliably front-end test, build, and deploy
+
+on:
+  push:
+    paths:
+      - "frontend/**"
+    branches: [main]
+  pull_request:
+    paths:
+      - "frontend/**"
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        # node-version: [10.x, 12.x, 14.x, 15.x]
+        node-version: [16.x, 18.x]
+
+    steps:
+      - uses: actions/checkout@v3
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Install
+        working-directory: ./frontend
+        run: npm ci
+      - name: Run uvu ests
+        working-directory: ./frontend
+        run: npm run test:coverage
+      - name: TypeScript Coverage
+        working-directory: ./frontend
+        run: npm run ts-coverage
