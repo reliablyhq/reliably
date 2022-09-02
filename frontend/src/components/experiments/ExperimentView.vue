@@ -99,7 +99,7 @@
     </section>
     <section id="run">
       <h2>Run this experiment</h2>
-      <p>We'll put some nice content here..........</p>
+      <p>We'll put some nice content here...........</p>
     </section>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />

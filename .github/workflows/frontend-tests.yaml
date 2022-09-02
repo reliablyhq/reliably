@@ -35,6 +35,9 @@ jobs:
         run: |
           npm run test:coverage > test-log.txt
           body="$(cat test-log.txt)"
+          body="${body//'%'/'%25'}"
+          body="${body//$'\n'/'%0A'}"
+          body="${body//$'\r'/'%0D'}"
           yolo="🤖 Hello, I am a bot speaking on behalf of **mperrien**"
           echo "::set-output name=body::$body"
       - name: Comment uvu output
