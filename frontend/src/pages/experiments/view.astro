@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import PageHeader from "@/components/_ui/PageHeader.astro";
 import ExperimentView from "@/components/experiments/ExperimentView.vue";
 
 import type { PageHeaderAction } from "@/types/ui-types";
@@ -10,18 +9,16 @@ const { id } = Astro.params;
 const actions: PageHeaderAction[] = [
   {
     label: "New Experiment",
-    to: "/experiments/new"
-  }
+    to: "/experiments/new",
+  },
 ];
 ---
+
 <BaseLayout
-  title="Try updating this from the store, maybe"
+  title="Experiment · Reliably"
   description="A Chaos Toolkit experiments"
 >
   <div class="container">
-    
-    
-      <ExperimentView id={id} client:load />
-    
+    <ExperimentView id={id} client:load />
   </div>
 </BaseLayout>

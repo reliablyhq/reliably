@@ -150,6 +150,22 @@ const getExperiment = async () => {
   exp.value = experiment.get() as Experiment;
 };
 
+const setMetaData = () => {
+  let title = "Experiment · Reliably";
+  let description = "View your Chaos Toolkit experiment details";
+  if (exp.value !== undefined) {
+    title = `${exp.value.title} · Reliably`;
+    description = exp.value.description;
+  }
+  document.title = title;
+  const meta: HTMLElement | null = document.querySelector(
+    "meta[name='description']"
+  );
+  if (meta instanceof HTMLMetaElement) {
+    meta.content = description;
+  }
+};
+
 const reliablyData = computed<ExperimentReliablyExtension | null>(() => {
   if (exp.value === undefined) {
     return null;
@@ -188,6 +204,7 @@ onMounted(async () => {
   isLoading.value = true;
   getCurrentId();
   await getExperiment();
+  setMetaData();
   isLoading.value = false;
 });
 </script>

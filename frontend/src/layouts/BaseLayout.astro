@@ -4,40 +4,40 @@ import SiteHeader from "@/components/_ui/SiteHeader.astro";
 import LoadingBar from "@/components/_ui/LoadingBar.vue";
 
 export interface Props {
-	title: string;
+  title: string;
   description: string;
 }
 
-const { title } = Astro.props as Props;
+const { title, description } = Astro.props as Props;
 ---
 
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
-		<title>{title}</title>
-	</head>
-	<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body>
     <LoadingBar client:load />
     <SiteHeader />
     <main class="appMain">
       <slot />
     </main>
-	</body>
+    <style lang="scss" scoped>
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      .appMain {
+        padding: var(--space-medium) 0;
+      }
+    </style>
+  </body>
 </html>
-
-<style lang="scss" scoped>
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-}
-
-.appMain {
-  padding: var(--space-medium) 0;
-}
-</style>
