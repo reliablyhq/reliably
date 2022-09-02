@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from faker import Faker
 
 from app.account import models

@@ -14,8 +14,8 @@ def valid_user(
     user_id: UUID4 = None,
     user: schemas.UserIdentifier = None,
 ) -> models.User:
-    user_id = user_id or user.user_id
-    user = crud.get_user(db, user_id)
-    if not user:
+    user_id = user_id or user.user_id  # type: ignore
+    db_user = crud.get_user(db, user_id)
+    if not db_user:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
-    return user
+    return db_user

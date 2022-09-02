@@ -1,11 +1,11 @@
 import uuid
 
+import pytest
 from faker import Faker
 from fastapi import HTTPException
-import pytest
 
-from app.organization import crud, schemas, validators
 from app.database import SessionLocal
+from app.organization import crud, schemas, validators
 
 
 def test_unknown_org_raises_401(db: SessionLocal):

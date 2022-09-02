@@ -1,8 +1,5 @@
-import uuid
-
 from faker import Faker
 
-from app.account import models as account_models
 from app.organization import models
 
 
