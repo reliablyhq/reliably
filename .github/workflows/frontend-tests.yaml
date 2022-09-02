@@ -34,7 +34,7 @@ jobs:
         # run: npm run test:coverage
         run: |
           body="hello"
-          echo "::set-outputname=body::$body"
+          echo "::set-output name=body::$body"
       - name: Comment uvu output
         uses: peter-evans/create-or-update-comment@v2
         with:
