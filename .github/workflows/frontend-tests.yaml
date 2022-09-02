@@ -34,7 +34,7 @@ jobs:
         # run: npm run test:coverage
         run: |
           npm run test:coverage > test-log.txt
-          body="$(cat comment-body.txt)"
+          body="$(cat test-log.txt)"
           yolo="🤖 Hello, I am a bot speaking on behalf of **mperrien**"
           echo "::set-output name=body::$body"
       - name: Comment uvu output
