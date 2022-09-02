@@ -5,13 +5,13 @@ on:
     paths:
       - "frontend/**"
     branches:
-      - "main"
+      - main
       - "workflow-work"
   pull_request:
     paths:
       - "frontend/**"
     branches:
-      - "main"
+      - main
 
 jobs:
   build:
