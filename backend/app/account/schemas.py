@@ -2,7 +2,7 @@ from pydantic import UUID4
 
 from app.schemas import BaseSchema
 
-__all__ = ["User", "UserCreate"]
+__all__ = ["User", "UserCreate", "UserIdentifier"]
 
 
 class UserBase(BaseSchema):  # pragma: no cover
@@ -19,3 +19,7 @@ class User(UserBase):
 
 class UserCreate(UserBase):
     pass
+
+
+class UserIdentifier(BaseSchema):  # pragma: no cover
+    user_id: UUID4

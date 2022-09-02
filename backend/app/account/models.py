@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, text
+from sqlalchemy import Column, DateTime, String, text, func
 from sqlalchemy.dialects.postgresql import UUID
 
 from app.database import Base
@@ -17,3 +17,4 @@ class User(Base):
     )
     username = Column(String, unique=True, index=True)
     email = Column(String, unique=True, index=True)
+    created_date = Column(DateTime, server_default=func.now())

@@ -40,7 +40,7 @@ def index(db: Session = Depends(get_db)) -> List[models.User]:
     summary="Retrieve one user by its identifier",
     responses={
         status.HTTP_200_OK: {
-            "model": List[schemas.User],
+            "model": schemas.User,
             "description": "Ok Response",
         },
         status.HTTP_404_NOT_FOUND: {

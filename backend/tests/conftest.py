@@ -37,6 +37,7 @@ def envvars() -> bytes:
     HOSTNAME="example.com"
     DATABASE_URL="postgresql://test:secret@127.0.0.1:5432/test"
     OTEL_ENABLED=false
+    CRYPTO_PROVIDER="none"
     """.replace(
         "    ", ""
     ).encode(
