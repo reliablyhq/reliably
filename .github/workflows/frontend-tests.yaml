@@ -6,7 +6,6 @@ on:
       - "frontend/**"
     branches:
       - main
-      - "workflow-work"
   pull_request:
     paths:
       - "frontend/**"
