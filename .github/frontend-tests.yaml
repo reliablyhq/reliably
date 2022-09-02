@@ -4,11 +4,13 @@ on:
   push:
     paths:
       - "frontend/**"
-    branches: [main]
+    branches:
+      - "main"
   pull_request:
     paths:
       - "frontend/**"
-    branches: [main]
+    branches:
+      - "main"
 
 jobs:
   build:
