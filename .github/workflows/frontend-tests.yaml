@@ -2,16 +2,16 @@ name: reliably front-end tests
 
 on:
   push:
-    # paths:
-    # - "frontend/**"
-    # branches:
-    # - main
-    # - "workflow-work"
+    paths:
+      - "frontend/**"
+    branches:
+      - main
+      - "workflow-work"
   pull_request:
-    # paths:
-    # - "frontend/**"
-    # branches:
-    # - main
+    paths:
+      - "frontend/**"
+    branches:
+      - main
 
 jobs:
   build:
