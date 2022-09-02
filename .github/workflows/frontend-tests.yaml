@@ -31,8 +31,10 @@ jobs:
       - id: uvu
         name: Run uvu tests
         working-directory: ./frontend
+        # run: npm run test:coverage
         run: |
-          body="$(npm run test:coverage)"
+          body="hello"
+          body="${body ' world'}"
           echo "::set-outputname=body::$body"
       - name: Comment uvu output
         uses: peter-evans/create-or-update-comment@v2
@@ -43,8 +45,8 @@ jobs:
         name: TypeScript Coverage
         working-directory: ./frontend
         run: npm run ts-coverage
-      - name: Comment ts-coverage output
-        uses: peter-evans/create-or-update-comment@v2
-        with:
-          issue-number: $PR_NUMBER
-          body: ${{ steps.ts-coverage.outputs.body }}
+      # - name: Comment ts-coverage output
+      #   uses: peter-evans/create-or-update-comment@v2
+      #   with:
+      #     issue-number: $PR_NUMBER
+      #     body: ${{ steps.ts-coverage.outputs.body }}
