@@ -1,3 +1,4 @@
+import pytest
 from cryptography.fernet import Fernet
 
 from app.config import Settings
@@ -16,3 +17,17 @@ def test_encrypt_with_cryptography(settings: Settings) -> None:
     settings.CRYPTO_PROVIDER = "cryptography"
     settings.CRYPTO_CRYPTOGRAPHY_SECRET_KEY = Fernet.generate_key()
     decrypt(encrypt("hello", settings), settings) == "hello"
+
+
+def test_encrypt_with_cryptography_requires_a_key(settings: Settings) -> None:
+    settings.CRYPTO_PROVIDER = "cryptography"
+
+    with pytest.raises(ValueError):
+        encrypt("hello", settings)
+
+
+def test_decrypt_with_cryptography_requires_a_key(settings: Settings) -> None:
+    settings.CRYPTO_PROVIDER = "cryptography"
+
+    with pytest.raises(ValueError):
+        decrypt(b"hello", settings)

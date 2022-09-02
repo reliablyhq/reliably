@@ -1,7 +1,6 @@
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import UUID4
 from sqlalchemy.orm import Session
 
 from app import account
@@ -29,7 +28,7 @@ router = APIRouter(prefix="/organization")
     },
 )
 def index(db: Session = Depends(get_db)) -> List[models.Organization]:
-    return crud.get_user_orgs(db)
+    return []
 
 
 @router.get(
@@ -50,7 +49,7 @@ def index(db: Session = Depends(get_db)) -> List[models.Organization]:
     },
 )
 def get(
-    org: models.Organization = Depends(validators.valid_org)
+    org: models.Organization = Depends(validators.valid_org),
 ) -> models.Organization:
     return org
 
@@ -99,12 +98,11 @@ def create(
         },
     },
 )
-def get(
+def get_users(
     org: models.Organization = Depends(validators.valid_org),
-    db: Session = Depends(get_db)
-) -> models.Organization:
-    return crud.get_org_users(db, org.id)
-
+    db: Session = Depends(get_db),
+) -> List[account.models.User]:
+    return crud.get_org_users(db, org.id)  # type: ignore
 
 
 @router.post(
@@ -127,8 +125,8 @@ def get(
 def add_user(
     user: account.models.User = Depends(account.validators.valid_user),
     org: models.Organization = Depends(validators.valid_org),
-    db: Session = Depends(get_db)
-) -> models.Organization:
+    db: Session = Depends(get_db),
+) -> None:
     crud.add_user(db, org, user)
 
 
@@ -152,7 +150,6 @@ def add_user(
 def remove_user(
     user: account.models.User = Depends(account.validators.valid_user),
     org: models.Organization = Depends(validators.valid_org),
-    db: Session = Depends(get_db)
-) -> models.Organization:
+    db: Session = Depends(get_db),
+) -> None:
     crud.remove_user(db, org, user)
-

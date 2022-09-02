@@ -1,6 +1,7 @@
 from datetime import datetime
-from pydantic import UUID4
 from typing import List
+
+from pydantic import UUID4
 
 from app import account
 from app.schemas import BaseSchema

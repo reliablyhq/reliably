@@ -1,15 +1,21 @@
-from typing import cast, List
+from typing import List, cast
 
 from pydantic import UUID4
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import account
+
 from . import errors, models, schemas
 
 __all__ = [
-    "create_org", "get_org", "delete_org", "add_user", "get_org_users",
-    "remove_user", "get_user_orgs",
+    "create_org",
+    "get_org",
+    "delete_org",
+    "add_user",
+    "get_org_users",
+    "remove_user",
+    "get_user_orgs",
 ]
 
 
@@ -31,8 +37,9 @@ def create_org(
 def get_org(db: Session, org_id: UUID4) -> models.Organization:
     return cast(
         models.Organization,
-        db.query(models.Organization).filter(
-            models.Organization.id == str(org_id)).first()
+        db.query(models.Organization)
+        .filter(models.Organization.id == str(org_id))
+        .first(),
     )
 
 
@@ -44,25 +51,35 @@ def delete_org(db: Session, org_id: UUID4) -> None:
 
 
 def get_org_users(db: Session, org_id: UUID4) -> List[account.models.User]:
-    return db.query(account.models.User).filter(
-        account.models.User.id.in_(
-            db.query(models.OrganizationUsers.user_id).filter(
-                models.OrganizationUsers.org_id == str(org_id))
+    return (
+        db.query(account.models.User)
+        .filter(
+            account.models.User.id.in_(
+                db.query(models.OrganizationUsers.user_id).filter(
+                    models.OrganizationUsers.org_id == str(org_id)
+                )
             )
-        ).all()
+        )
+        .all()
+    )
 
 
 def get_user_orgs(db: Session, user_id: UUID4) -> List[models.Organization]:
-    return db.query(models.Organization).filter(
-        models.Organization.id.in_(
-            db.query(models.OrganizationUsers.org_id).filter(
-                models.OrganizationUsers.user_id == str(user_id))
+    return (
+        db.query(models.Organization)
+        .filter(
+            models.Organization.id.in_(
+                db.query(models.OrganizationUsers.org_id).filter(
+                    models.OrganizationUsers.user_id == str(user_id)
+                )
+            )
         )
-    ).all()
+        .all()
+    )
 
 
 def add_user(
-    db: Session, org: schemas.Organization, user: account.schemas.User
+    db: Session, org: models.Organization, user: account.models.User
 ) -> None:
     db_org_user = models.OrganizationUsers(org_id=org.id, user_id=user.id)
     db.add(db_org_user)
@@ -70,11 +87,14 @@ def add_user(
 
 
 def remove_user(
-    db: Session, org: schemas.Organization, user: account.schemas.User
+    db: Session, org: models.Organization, user: account.models.User
 ) -> None:
-    org_user = db.query(models.OrganizationUsers).filter(
-        models.Organization.id == str(org.id)).filter(
-            account.models.User.id == str(user.id)).first()
+    org_user = (
+        db.query(models.OrganizationUsers)
+        .filter(models.Organization.id == str(org.id))
+        .filter(account.models.User.id == str(user.id))
+        .first()
+    )
     if org_user:
         db.delete(org_user)
         db.commit()

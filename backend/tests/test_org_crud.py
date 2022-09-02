@@ -3,9 +3,10 @@ import uuid
 import pytest
 from faker import Faker
 
-from app.account import crud as account_crud, schemas as account_schemas
-from app.organization import crud, errors, schemas
+from app.account import crud as account_crud
+from app.account import schemas as account_schemas
 from app.database import SessionLocal
+from app.organization import crud, errors, schemas
 
 
 def test_get_user_organizations(db: SessionLocal, fake: Faker):

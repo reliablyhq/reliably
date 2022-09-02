@@ -4,20 +4,13 @@ from faker import Faker
 from fastapi.testclient import TestClient
 
 
-def test_get_organizations_of_an_user(
-    client: TestClient, fake: Faker
-) -> None:
+def test_get_organizations_of_an_user(client: TestClient, fake: Faker) -> None:
     pass
 
 
-
-def test_get_org_returns_a_single_org(
-    client: TestClient, fake: Faker
-) -> None:
+def test_get_org_returns_a_single_org(client: TestClient, fake: Faker) -> None:
     name = fake.company()
-    response = client.post(
-        "/organization/", json={"name": name}
-    )
+    response = client.post("/organization/", json={"name": name})
     assert response.status_code == 201
     org = response.json()
 
@@ -33,14 +26,10 @@ def test_cannot_create_two_orgs_with_same_name(
     client: TestClient, fake: Faker
 ) -> None:
     company = fake.company()
-    response = client.post(
-        "/organization/", json={"name": company}
-    )
+    response = client.post("/organization/", json={"name": company})
     assert response.status_code == 201
 
-    response = client.post(
-        "/organization/", json={"name": company}
-    )
+    response = client.post("/organization/", json={"name": company})
     assert response.status_code == 409
 
 
@@ -61,9 +50,7 @@ def test_can_add_and_remove_users_to_an_organization(
     user = response.json()
 
     name = fake.company()
-    response = client.post(
-        "/organization/", json={"name": name}
-    )
+    response = client.post("/organization/", json={"name": name})
     assert response.status_code == 201
     org = response.json()
 
@@ -77,9 +64,7 @@ def test_can_add_and_remove_users_to_an_organization(
     users = response.json()
     assert len(users) == 1
 
-    response = client.delete(
-        f"/organization/{org['id']}/users/{user['id']}"
-    )
+    response = client.delete(f"/organization/{org['id']}/users/{user['id']}")
     assert response.status_code == 200
 
     response = client.get(f"/organization/{org['id']}/users")
