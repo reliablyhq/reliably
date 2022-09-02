@@ -12,6 +12,9 @@ on:
     branches:
       - main
 
+env:
+  PR_NUMBER: ${{ github.event.number }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,9 +28,23 @@ jobs:
       - name: Install dependencies
         working-directory: ./frontend
         run: npm ci
-      - name: Run uvu tests
+      - id: uvu
+        name: Run uvu tests
         working-directory: ./frontend
-        run: npm run test:coverage
-      - name: TypeScript Coverage
+        run: |
+          body="$(npm run test:coverage)"
+          echo "::set-outputname=body::$body"
+      - name: Comment uvu output
+        uses: peter-evans/create-or-update-comment@v2
+        with:
+          issue-number: $PR_NUMBER
+          body: ${{ steps.uvu.outputs.body }}
+      - id: ts-coverage
+        name: TypeScript Coverage
         working-directory: ./frontend
         run: npm run ts-coverage
+      - name: Comment ts-coverage output
+        uses: peter-evans/create-or-update-comment@v2
+        with:
+          issue-number: $PR_NUMBER
+          body: ${{ steps.ts-coverage.outputs.body }}
