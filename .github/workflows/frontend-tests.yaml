@@ -40,6 +40,7 @@ jobs:
         with:
           issue-number: $PR_NUMBER
           body: ${{ steps.uvu.outputs.body }}
+          token: ${{ secrets.FRONTEND_WORKFLOW_PAT }}
       - id: ts-coverage
         name: TypeScript Coverage
         working-directory: ./frontend
