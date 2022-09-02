@@ -33,7 +33,9 @@ jobs:
         working-directory: ./frontend
         # run: npm run test:coverage
         run: |
-          body="🤖 Hello, I am a bot speaking on behalf of **mperrien**"
+          npm run test:coverage > test-log.txt
+          body="$(cat comment-body.txt)"
+          yolo="🤖 Hello, I am a bot speaking on behalf of **mperrien**"
           echo "::set-output name=body::$body"
       - name: Comment uvu output
         uses: peter-evans/create-or-update-comment@v2
