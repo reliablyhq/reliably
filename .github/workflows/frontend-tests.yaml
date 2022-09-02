@@ -33,7 +33,7 @@ jobs:
         working-directory: ./frontend
         # run: npm run test:coverage
         run: |
-          body="hello"
+          body="🤖 Hello, I am a bot speaking on behalf of **mperrien**"
           echo "::set-output name=body::$body"
       - name: Comment uvu output
         uses: peter-evans/create-or-update-comment@v2
