@@ -39,7 +39,7 @@ jobs:
         uses: peter-evans/create-or-update-comment@v2
         with:
           # issue-number: $PR_NUMBER
-          issue-number: ${{ PR_NUMBER }}
+          issue-number: ${{ env.PR_NUMBER }}
           body: ${{ steps.uvu.outputs.body }}
           token: ${{ secrets.FRONTEND_WORKFLOW_PAT }}
       - id: ts-coverage
