@@ -46,7 +46,7 @@ jobs:
           body="${body//$'\n'/'%0A'}"
           body="${body//$'\r'/'%0D'}"
           msg2="
-          Play these tests locally with npm run test:coverage for more details."
+          Play these tests locally with **npm run test:coverage** for more details."
           echo "::set-output name=body::$body"
       - name: Comment uvu output
         uses: peter-evans/create-or-update-comment@v2
@@ -70,7 +70,7 @@ jobs:
           Here is your TypeScript coverage:
           "
           msg2="
-          Check your TypeScript coverage locally with npm run ts-coverage."
+          Check your TypeScript coverage locally with **npm run ts-coverage**."
           body="${msg}${body}${msg2}"
           body="${body//'%'/'%25'}"
           body="${body//$'\n'/'%0A'}"
