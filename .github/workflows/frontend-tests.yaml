@@ -51,7 +51,7 @@ jobs:
           Here is your TypeScript coverage:
           "
           body="${body}${msg2}"
-          npm run ts-coverage > ts-coverage.txt
+          npm run ts-coverage:report
           sed -i '$d' ts-coverage.txt
           sed -i 's/\x1b\[[0-9;]*m//g' ts-coverage.txt
           body="${body}$(cat ts-coverage.txt)"
