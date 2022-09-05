@@ -3,7 +3,7 @@ name: reliably staging project deploy
 on:
   push:
     branches:
-      - main
+      - basic-project
     tags-ignore:
       - "**"
 

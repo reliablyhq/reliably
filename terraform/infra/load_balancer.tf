@@ -1,8 +1,9 @@
-resource "google_compute_url_map" "default" {
-  project         = google_project.project.project_id
-  name            = "${ google_project.project.id }-urlmap"
+# If there is more than one backend service in future, use a url map for path rules
+# resource "google_compute_url_map" "default" {
+#   project         = google_project.project.project_id
+#   name            = "${ google_project.project.id }-urlmap"
 
-}
+# }
 
 module "lb-http" {
   source            = "GoogleCloudPlatform/lb-http/google//modules/serverless_negs"
@@ -10,7 +11,7 @@ module "lb-http" {
 
   project           = google_project.project.id
   name              = "${ google_project.project.id }-lb"
-  url_map           = google_compute_url_map.default.id
+#   url_map           = google_compute_url_map.default.id
 
   ssl                             = true
   managed_ssl_certificate_domains = [var.domain]
