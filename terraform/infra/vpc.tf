@@ -6,6 +6,8 @@ module "vpc" {
     network_name = "${google_project.project.project_id}-vpc"
     routing_mode = "GLOBAL"
 
+    depends_on = [google_project_service.service]
+
     subnets = [
         {
             subnet_name           = "${google_project.project.project_id}-subnet"

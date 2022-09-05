@@ -3,7 +3,7 @@ name: reliably staging project deploy
 on:
   push:
     branches:
-      - basic-project
+      - main
     tags-ignore:
       - "**"
 
@@ -11,8 +11,7 @@ jobs:
   call_project_deploy:
     uses: ./.github/workflows/project-deploy.yaml
     with:
-      # Note: because of a quick we can't currently use 'environment' and 'uses' alongside each other in GH, so 'environment' is defined inside
-      # the callable workflow, and the environment secrets need to be required in the caller also, even though we're stating the environment in the job.
+      # Note: because of a quirk in Github Actions, environment variables used in GH Environments, need to be declared here AND in the callable workflow
       PROJECT_ENV: staging
       DOMAIN: dev.reliably.com
       GOOGLE_REGION: europe-west1
