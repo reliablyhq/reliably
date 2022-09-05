@@ -64,7 +64,7 @@ jobs:
           sed -i '$d' ts-coverage.txt
           body="$(cat ts-coverage.txt)"
           formatter="
-          '```'
+          \\`\\`\\`'
           "
           body="${formatter}${body}${formatter}"
           msg="🤖 Hello, this is **mperrien**'s bot again.
