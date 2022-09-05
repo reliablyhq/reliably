@@ -38,7 +38,7 @@ jobs:
           "
           msg2="
 
-          Run these tests locally with <code>npm run test:coverage<code> for more details."
+          Run these tests locally with <code>npm run test:coverage</code> for more details."
           npm run test:coverage
           npm run test:report
           sed -i '1d' c8-coverage.txt
@@ -59,7 +59,7 @@ jobs:
         working-directory: ./frontend
         run: |
           npm run ts-coverage > ts-coverage.txt
-          sed -i '1,3d' ts-coverage.txt
+          sed -i '1,4d' ts-coverage.txt
           sed -i '$d' ts-coverage.txt
           sed -i '1i~~~' ts-coverage.txt
           echo '~~~' >> ts-coverage.txt
@@ -69,7 +69,7 @@ jobs:
           Here is your TypeScript coverage:
           "
           msg2="
-          Check your TypeScript coverage locally with <code>npm run ts-coverage<code>."
+          Check your TypeScript coverage locally with <code>npm run ts-coverage</code>."
           body="${msg}${body}${msg2}"
           body="${body//'%'/'%25'}"
           body="${body//$'\n'/'%0A'}"
