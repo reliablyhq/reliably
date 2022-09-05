@@ -69,7 +69,7 @@ jobs:
           Here is your TypeScript coverage:
           "
           msg2="
-          Check your TypeScript coverage locally with **npm run ts-coverage**."
+          Check your TypeScript coverage locally with <code>npm run ts-coverage<code>."
           body="${msg}${body}${msg2}"
           body="${body//'%'/'%25'}"
           body="${body//$'\n'/'%0A'}"
