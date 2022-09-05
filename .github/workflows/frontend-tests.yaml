@@ -46,17 +46,17 @@ jobs:
           body="${body//$'\n'/'%0A'}"
           body="${body//$'\r'/'%0D'}"
           msg2="
-          Play these tests locally with `npm run test:coverage` for more details."
-          body="${body}${msg2}"
-          npm run ts-coverage > ts-coverage.txt
-          msg3="
+          Play these tests locally with `npm run test:coverage` for more details.
+
           Here is your TypeScript coverage:
           "
+          body="${body}${msg2}"
+          npm run ts-coverage > ts-coverage.txt
           sed -i '$d' ts-coverage.txt
-          body="${body}${msg3}$(cat ts-coverage.txt)"
-          msg4="
+          body="${body}$(cat ts-coverage.txt)"
+          msg3="
           Check your TypeScript coverage locally with `npm run ts-coverage`."
-          body="${body}${msg4}"
+          body="${body}${msg3}"
           echo "::set-output name=body::$body"
       - name: Comment uvu output
         uses: peter-evans/create-or-update-comment@v2
