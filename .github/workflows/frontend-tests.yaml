@@ -31,7 +31,6 @@ jobs:
       - id: uvu
         name: Run uvu tests
         working-directory: ./frontend
-        # run: npm run test:coverage
         run: |
           msg="🤖 Hello, I'm a bot speaking on behalf of **mperrien**.
 
@@ -52,7 +51,6 @@ jobs:
       - name: Comment uvu output
         uses: peter-evans/create-or-update-comment@v2
         with:
-          # issue-number: $PR_NUMBER
           issue-number: ${{ env.PR_NUMBER }}
           body: ${{ steps.uvu.outputs.body }}
           token: ${{ secrets.FRONTEND_WORKFLOW_PAT }}
@@ -80,7 +78,6 @@ jobs:
       - name: Comment ts-coverage output
         uses: peter-evans/create-or-update-comment@v2
         with:
-          # issue-number: $PR_NUMBER
           issue-number: ${{ env.PR_NUMBER }}
           body: ${{ steps.ts-coverage.outputs.body }}
           token: ${{ secrets.FRONTEND_WORKFLOW_PAT }}
