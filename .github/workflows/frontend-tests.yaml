@@ -74,4 +74,6 @@ jobs:
         uses: peter-evans/create-or-update-comment@v2
         with:
           # issue-number: $PR_NUMBER
+          issue-number: ${{ env.PR_NUMBER }}
           body: ${{ steps.ts-coverage.outputs.body }}
+          token: ${{ secrets.FRONTEND_WORKFLOW_PAT }}
