@@ -10,7 +10,7 @@ module "lb-http" {
   version           = "~> 4.4"
 
   project           = google_project.project.id
-  name              = "reliably-lb"
+  name              = "reliably-loadbalancer"
 #   url_map           = google_compute_url_map.default.id
 
   ssl                             = true
