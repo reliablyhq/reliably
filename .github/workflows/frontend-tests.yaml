@@ -63,7 +63,7 @@ jobs:
           sed -i '1,3d' ts-coverage.txt
           sed -i '$d' ts-coverage.txt
           body="$(cat ts-coverage.txt)"
-          msg="🤖 Hello, this is **mperrien**'s \\\`bot\\\` again.
+          msg="🤖 Hello, this is **mperrien**'s \\`bot\\` again.
 
           Here is your TypeScript coverage:
           "
