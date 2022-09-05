@@ -59,15 +59,12 @@ jobs:
         name: TypeScript Coverage
         working-directory: ./frontend
         run: |
-          msg="🤖 Hello, it's **mperrien**'s bot again!
-          Here is your TypeScript coverage:
-          "
+          msg="🤖 Hello, it's **mperrien**'s bot again! Here is your TypeScript coverage:"
           npm run ts-coverage:report
           sed -i '1,3d' ts-coverage.txt
           sed -i '$d' ts-coverage.txt
           body="${msg}$(cat ts-coverage.txt)"
-          msg2="
-          Check your TypeScript coverage locally with npm run ts-coverage."
+          msg2="Check your TypeScript coverage locally with npm run ts-coverage."
           body="${body}${msg2}"
           echo "::set-output name=body::$body"
       - name: Comment ts-coverage output
