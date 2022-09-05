@@ -1,4 +1,4 @@
-name: reliably front-end tests
+name: reliably front-end tests (Pull Request)
 
 on:
   pull_request:
@@ -13,7 +13,6 @@ env:
 jobs:
   tests:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v3
       - name: Use Node.js 18.x
