@@ -38,7 +38,7 @@ jobs:
           "
           msg2="
 
-          Run these tests locally with **npm run test:coverage** for more details."
+          Run these tests locally with <code>npm run test:coverage<code> for more details."
           npm run test:coverage
           npm run test:report
           sed -i '1d' c8-coverage.txt
