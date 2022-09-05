@@ -29,12 +29,13 @@ jobs:
         working-directory: ./frontend
         run: npm ci
       - id: uvu
-        name: Run uvu tests
+        name: Run uvu tests and ts-coverage
         working-directory: ./frontend
         # run: npm run test:coverage
         run: |
           msg="🤖 Hello, I'm a bot speaking on behalf of **mperrien**.
-          This is your test coverage report.
+
+          This is your test coverage report:
           "
           npm run test:coverage
           npm run test:report
@@ -43,7 +44,19 @@ jobs:
           body="${msg}$(cat c8-coverage.txt)"
           body="${body//'%'/'%25'}"
           body="${body//$'\n'/'%0A'}"
-          body="${body//$'\r'/'%0D'}" 
+          body="${body//$'\r'/'%0D'}"
+          msg2="
+          Play these tests locally with `npm run test:coverage` for more details."
+          body="${body}${msg2}"
+          npm run ts-coverage > ts-coverage.txt
+          msg3="
+          Here is your TypeScript coverage:
+          "
+          sed -i '$d' ts-coverage.txt
+          body="${body}${msg3}$(cat ts-coverage.txt)"
+          msg4="
+          Check your TypeScript coverage locally with `npm run ts-coverage`."
+          body="${body}${msg4}"
           echo "::set-output name=body::$body"
       - name: Comment uvu output
         uses: peter-evans/create-or-update-comment@v2
@@ -52,10 +65,10 @@ jobs:
           issue-number: ${{ env.PR_NUMBER }}
           body: ${{ steps.uvu.outputs.body }}
           token: ${{ secrets.FRONTEND_WORKFLOW_PAT }}
-      - id: ts-coverage
-        name: TypeScript Coverage
-        working-directory: ./frontend
-        run: npm run ts-coverage
+      # - id: ts-coverage
+      #   name: TypeScript Coverage
+      #   working-directory: ./frontend
+      #   run: npm run ts-coverage
       # - name: Comment ts-coverage output
       #   uses: peter-evans/create-or-update-comment@v2
       #   with:
