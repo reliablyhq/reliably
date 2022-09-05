@@ -60,7 +60,12 @@ jobs:
         working-directory: ./frontend
         run: |
           npm run ts-coverage > ts-coverage.txt
-          msg="🤖"
+          sed -i '1d' c8-coverage.txt
+          sed -i '$d' c8-coverage.txt
+          msg="🤖 Hello, this is **mperrien**'s bot again.
+
+          Here is your TypeScript coverage:
+          "
           body="${msg}$(cat ts-coverage.txt)"
           body="${body//'%'/'%25'}"
           body="${body//$'\n'/'%0A'}"
