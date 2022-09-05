@@ -1,20 +1,18 @@
-from typing import Generator
+from typing import AsyncIterator
 
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import SessionLocal
 
 __all__ = ["get_db"]
 
 
-def get_db() -> Generator[Session, None, None]:
+async def get_db() -> AsyncIterator[AsyncSession]:
     """
-    Yields a session to access to the database
+    Yields a session to access to the database and open an explicit transaction.
 
     Close the session upon completion.
     """
-    try:
-        db = SessionLocal()
-        yield db
-    finally:
-        db.close()
+    async with SessionLocal() as db:
+        async with db.begin():
+            yield db

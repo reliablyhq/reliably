@@ -1,8 +1,9 @@
 from typing import List, cast
 
 from pydantic import UUID4
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import account
 
@@ -19,82 +20,87 @@ __all__ = [
 ]
 
 
-def create_org(
-    db: Session, org: schemas.OrganizationCreate
+async def create_org(
+    db: AsyncSession, org: schemas.OrganizationCreate
 ) -> models.Organization:
     db_org = models.Organization(name=org.name)
 
     try:
         db.add(db_org)
-        db.commit()
-        db.refresh(db_org)
+        await db.commit()
     except IntegrityError:
         raise errors.OrgAlreadyExistError()
 
     return db_org
 
 
-def get_org(db: Session, org_id: UUID4) -> models.Organization:
+async def get_org(db: AsyncSession, org_id: UUID4) -> models.Organization:
     return cast(
-        models.Organization,
-        db.query(models.Organization)
-        .filter(models.Organization.id == str(org_id))
-        .first(),
+        models.Organization, await db.get(models.Organization, str(org_id))
     )
 
 
-def delete_org(db: Session, org_id: UUID4) -> None:
-    org = get_org(db, org_id)
-    if org:
-        db.delete(org)
-        db.commit()
+async def delete_org(db: AsyncSession, org_id: UUID4) -> None:
+    await db.execute(
+        delete(models.Organization).where(models.Organization.id == org_id)
+    )
+    await db.commit()
 
 
-def get_org_users(db: Session, org_id: UUID4) -> List[account.models.User]:
+async def get_org_users(
+    db: AsyncSession, org_id: UUID4
+) -> List[account.models.User]:
     return (
-        db.query(account.models.User)
-        .filter(
-            account.models.User.id.in_(
-                db.query(models.OrganizationUsers.user_id).filter(
-                    models.OrganizationUsers.org_id == str(org_id)
+        (
+            await db.execute(
+                select(account.models.User).filter(
+                    account.models.User.id.in_(
+                        select(models.OrganizationUsers.user_id).filter(
+                            models.OrganizationUsers.org_id == str(org_id)
+                        )
+                    )
                 )
             )
         )
+        .scalars()
         .all()
     )
 
 
-def get_user_orgs(db: Session, user_id: UUID4) -> List[models.Organization]:
+async def get_user_orgs(
+    db: AsyncSession, user_id: UUID4
+) -> List[models.Organization]:
     return (
-        db.query(models.Organization)
-        .filter(
-            models.Organization.id.in_(
-                db.query(models.OrganizationUsers.org_id).filter(
-                    models.OrganizationUsers.user_id == str(user_id)
+        (
+            await db.execute(
+                select(models.Organization).filter(
+                    models.Organization.id.in_(
+                        select(models.OrganizationUsers.org_id).filter(
+                            models.OrganizationUsers.user_id == str(user_id)
+                        )
+                    )
                 )
             )
         )
+        .scalars()
         .all()
     )
 
 
-def add_user(
-    db: Session, org: models.Organization, user: account.models.User
+async def add_user(
+    db: AsyncSession, org: models.Organization, user: account.models.User
 ) -> None:
     db_org_user = models.OrganizationUsers(org_id=org.id, user_id=user.id)
     db.add(db_org_user)
-    db.commit()
+    await db.commit()
 
 
-def remove_user(
-    db: Session, org: models.Organization, user: account.models.User
+async def remove_user(
+    db: AsyncSession, org: models.Organization, user: account.models.User
 ) -> None:
-    org_user = (
-        db.query(models.OrganizationUsers)
-        .filter(models.Organization.id == str(org.id))
-        .filter(account.models.User.id == str(user.id))
-        .first()
+    await db.execute(
+        delete(models.OrganizationUsers)
+        .where(models.OrganizationUsers.org_id == str(org.id))
+        .where(models.OrganizationUsers.user_id == str(user.id))
     )
-    if org_user:
-        db.delete(org_user)
-        db.commit()
+    await db.commit()

@@ -53,7 +53,8 @@ def run_migrations_online() -> None:
     # otherwise, we create one as we are running a migration live
     if not engine:
         settings = MigrationSettings()
-        config.set_main_option('sqlalchemy.url', str(settings.DATABASE_URL))
+        config.set_main_option(
+            'sqlalchemy.url', str(settings.DATABASE_URL).replace('+asyncpg', ''))
         engine = engine_from_config(
             config.get_section(config.config_ini_section),
             prefix="sqlalchemy.",

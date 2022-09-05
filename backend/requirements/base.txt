@@ -2,7 +2,9 @@ pydantic
 pydantic[dotenv]
 alembic
 httpx
-sqlalchemy
+anyio
+asyncpg
+sqlalchemy[asyncio]
 ujson
 fastapi
 uvicorn

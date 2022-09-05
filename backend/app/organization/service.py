@@ -1,7 +1,7 @@
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import account
 from app.dependencies import get_db
@@ -27,7 +27,9 @@ router = APIRouter(prefix="/organization")
         }
     },
 )
-def index(db: Session = Depends(get_db)) -> List[models.Organization]:
+async def index(
+    db: AsyncSession = Depends(get_db),
+) -> List[models.Organization]:
     return []
 
 
@@ -48,7 +50,7 @@ def index(db: Session = Depends(get_db)) -> List[models.Organization]:
         },
     },
 )
-def get(
+async def get(
     org: models.Organization = Depends(validators.valid_org),
 ) -> models.Organization:
     return org
@@ -72,11 +74,11 @@ def get(
         },
     },
 )
-def create(
-    org: schemas.OrganizationCreate, db: Session = Depends(get_db)
+async def create(
+    org: schemas.OrganizationCreate, db: AsyncSession = Depends(get_db)
 ) -> models.Organization:
     try:
-        return crud.create_org(db=db, org=org)
+        return await crud.create_org(db=db, org=org)
     except errors.OrgAlreadyExistError:
         raise HTTPException(status.HTTP_409_CONFLICT)
 
@@ -98,11 +100,11 @@ def create(
         },
     },
 )
-def get_users(
+async def get_users(
     org: models.Organization = Depends(validators.valid_org),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ) -> List[account.models.User]:
-    return crud.get_org_users(db, org.id)  # type: ignore
+    return await crud.get_org_users(db, org.id)  # type: ignore
 
 
 @router.post(
@@ -122,12 +124,12 @@ def get_users(
         },
     },
 )
-def add_user(
+async def add_user(
     user: account.models.User = Depends(account.validators.valid_user),
     org: models.Organization = Depends(validators.valid_org),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ) -> None:
-    crud.add_user(db, org, user)
+    await crud.add_user(db, org, user)
 
 
 @router.delete(
@@ -147,9 +149,9 @@ def add_user(
         },
     },
 )
-def remove_user(
+async def remove_user(
     user: account.models.User = Depends(account.validators.valid_user),
     org: models.Organization = Depends(validators.valid_org),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ) -> None:
-    crud.remove_user(db, org, user)
+    await crud.remove_user(db, org, user)

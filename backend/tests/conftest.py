@@ -4,13 +4,20 @@ from tempfile import NamedTemporaryFile
 import alembic
 import psycopg2
 import pytest
+from async_asgi_testclient import TestClient
 from faker import Faker
 from fastapi import FastAPI
-from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
 
 from app import create_app
 from app.config import Settings
-from app.database import SessionLocal
+
+pytestmark = pytest.mark.anyio
+
+
+@pytest.fixture
+def anyio_backend(request):
+    return "asyncio"
 
 
 @pytest.fixture(scope="session")
@@ -35,7 +42,7 @@ def dependencies(docker_ip: str, docker_services) -> None:
 def envvars() -> bytes:
     return """
     HOSTNAME="example.com"
-    DATABASE_URL="postgresql://test:secret@127.0.0.1:5432/test"
+    DATABASE_URL="postgresql+asyncpg://test:secret@127.0.0.1:5432/test"
     OTEL_ENABLED=false
     CRYPTO_PROVIDER="none"
     """.replace(
@@ -54,13 +61,16 @@ def settings(envvars: bytes) -> Settings:
 
 
 @pytest.fixture
-def app(settings: Settings) -> FastAPI:
+def application(settings: Settings) -> FastAPI:
     return create_app()
 
 
 @pytest.fixture
-def alembic_engine(app: FastAPI):
-    return app.db_engine
+def alembic_engine(settings: Settings):
+    url = settings.DATABASE_URL.replace("+asyncpg", "")
+    engine = create_engine(url, echo=True, future=True)
+    yield engine
+    engine.dispose()
 
 
 @pytest.fixture
@@ -83,21 +93,10 @@ def init_db(alembic_engine, alembic_runner) -> None:
 
 
 @pytest.fixture
-def db_ready(dependencies: None, init_db: None) -> None:
-    pass
-
-
-@pytest.fixture
-def db(db_ready: None) -> SessionLocal:
-    """
-    Yields a session to the db. Ensure the db is properly started in a
-    a container and populated with the appropriate tables.
-    """
-    try:
-        db = SessionLocal()
-        yield db
-    finally:
-        db.close()
+def stack_ready(
+    dependencies: None, init_db: None, application: FastAPI
+) -> None:
+    yield
 
 
 @pytest.fixture
@@ -108,5 +107,8 @@ def fake() -> Faker:
 
 
 @pytest.fixture
-def client(db_ready: None, app: FastAPI) -> TestClient:
-    return TestClient(app)
+async def client(stack_ready: None, application: FastAPI) -> TestClient:
+    scope = {"client": ("127.0.0.1", "8090")}
+
+    async with TestClient(application, scope=scope) as client:
+        yield client

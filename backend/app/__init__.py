@@ -9,7 +9,7 @@ from app.routers import load_routers
 __all__ = ["create_app"]
 
 
-def create_app() -> FastAPI:  # pragma: no cover
+def create_app() -> FastAPI:
     """
     Factory to create and initialize our application.
 
@@ -24,7 +24,7 @@ def create_app() -> FastAPI:  # pragma: no cover
 
     load_routers(app)
 
-    if settings.OTEL_ENABLED:
+    if settings.OTEL_ENABLED:  # pragma: no cover
         instrument_app(app)
         setup_exporter(settings)
 
