@@ -62,6 +62,9 @@ jobs:
           npm run ts-coverage > ts-coverage.txt
           msg="🤖"
           body="${msg}$(cat ts-coverage.txt)"
+          body="${body//'%'/'%25'}"
+          body="${body//$'\n'/'%0A'}"
+          body="${body//$'\r'/'%0D'}"
           msg2="Check your TypeScript coverage locally with npm run ts-coverage."
           body="${body}${msg2}"
           echo "yolo"
