@@ -16,7 +16,7 @@ env:
   PR_NUMBER: ${{ github.event.number }}
 
 jobs:
-  build:
+  tests:
     runs-on: ubuntu-latest
 
     steps:
@@ -32,19 +32,52 @@ jobs:
         name: Run uvu tests
         working-directory: ./frontend
         run: |
-          body="$(npm run test:coverage)"
-          echo "::set-outputname=body::$body"
+          msg="🤖 Hello, I'm a bot speaking on behalf of **mperrien**.
+
+          This is your test coverage report:
+          "
+          msg2="
+
+          Run these tests locally with <code>npm run test:coverage</code> for more details."
+          npm run test:coverage
+          npm run test:report
+          sed -i '1d' c8-coverage.txt
+          sed -i '$d' c8-coverage.txt
+          body="${msg}$(cat c8-coverage.txt)${msg2}"
+          body="${body//'%'/'%25'}"
+          body="${body//$'\n'/'%0A'}"
+          body="${body//$'\r'/'%0D'}"
+          echo "::set-output name=body::$body"
       - name: Comment uvu output
         uses: peter-evans/create-or-update-comment@v2
         with:
-          issue-number: $PR_NUMBER
+          issue-number: ${{ env.PR_NUMBER }}
           body: ${{ steps.uvu.outputs.body }}
+          token: ${{ secrets.FRONTEND_WORKFLOW_PAT }}
       - id: ts-coverage
         name: TypeScript Coverage
         working-directory: ./frontend
-        run: npm run ts-coverage
+        run: |
+          npm run ts-coverage > ts-coverage.txt
+          sed -i '1,4d' ts-coverage.txt
+          sed -i '$d' ts-coverage.txt
+          sed -i '1i~~~' ts-coverage.txt
+          echo '~~~' >> ts-coverage.txt
+          body="$(cat ts-coverage.txt)"
+          msg="🤖 Hello, this is **mperrien**'s bot again.
+
+          Here is your TypeScript coverage:
+          "
+          msg2="
+          Check your TypeScript coverage locally with <code>npm run ts-coverage</code>."
+          body="${msg}${body}${msg2}"
+          body="${body//'%'/'%25'}"
+          body="${body//$'\n'/'%0A'}"
+          body="${body//$'\r'/'%0D'}"
+          echo "::set-output name=body::$body"
       - name: Comment ts-coverage output
         uses: peter-evans/create-or-update-comment@v2
         with:
-          issue-number: $PR_NUMBER
+          issue-number: ${{ env.PR_NUMBER }}
           body: ${{ steps.ts-coverage.outputs.body }}
+          token: ${{ secrets.FRONTEND_WORKFLOW_PAT }}

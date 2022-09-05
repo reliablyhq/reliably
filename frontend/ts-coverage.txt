@@ -1,0 +1,21 @@
+
+┌────────────────────────────┬───────────────────┬─────────────┬───────────────┬───────────────┐
+│ filenames (16)             │ percent (100.00%) │ total (903) │ covered (903) │ uncovered (0) │
+│ ---                        │               --- │         --- │           --- │           --- │
+│ src/stores/loader.ts       │           100.00% │          26 │            26 │             0 │
+│ tests/loader.test.ts       │           100.00% │          40 │            40 │             0 │
+│ src/env.d.ts               │           100.00% │           0 │             0 │             0 │
+│ src/types/executions.ts    │           100.00% │          17 │            17 │             0 │
+│ src/stores/executions.ts   │           100.00% │          86 │            86 │             0 │
+│ src/types/experiments.ts   │           100.00% │         135 │           135 │             0 │
+│ src/stores/experiments.ts  │           100.00% │          81 │            81 │             0 │
+│ src/types/stats.ts         │           100.00% │          18 │            18 │             0 │
+│ src/stores/stats.ts        │           100.00% │          63 │            63 │             0 │
+│ src/types/pager.ts         │           100.00% │           4 │             4 │             0 │
+│ src/types/ui-types.ts      │           100.00% │          22 │            22 │             0 │
+│ src/utils/contributions.ts │           100.00% │          26 │            26 │             0 │
+│ src/utils/strings.ts       │           100.00% │          18 │            18 │             0 │
+│ tests/executions.test.ts   │           100.00% │         185 │           185 │             0 │
+│ tests/experiments.test.ts  │           100.00% │         107 │           107 │             0 │
+│ tests/stats.test.ts        │           100.00% │          75 │            75 │             0 │
+└────────────────────────────┴───────────────────┴─────────────┴───────────────┴───────────────┘
