@@ -61,9 +61,9 @@ data "google_iam_policy" "noauth" {
 }
 
 resource "google_cloud_run_service_iam_policy" "noauth" {
-  location = google_cloud_run_service.current_service.location
-  project  = google_cloud_run_service.current_service.project
-  service  = google_cloud_run_service.current_service.name
+  location = google_cloud_run_service.backend_service.location
+  project  = google_cloud_run_service.backend_service.project
+  service  = google_cloud_run_service.backend_service.name
 
   policy_data = data.google_iam_policy.noauth.policy_data
 }
