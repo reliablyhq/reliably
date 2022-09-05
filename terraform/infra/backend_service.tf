@@ -3,11 +3,10 @@ resource "google_cloud_run_service" "backend_service" {
   location                   = var.google_region
   autogenerate_revision_name = true
   template {
-  metadata {
-    annotations = {
-      "run.googleapis.com/ingress" = "internal-and-cloud-load-balancing"
-    }
-  }
+    metadata {
+        annotations = {
+        "run.googleapis.com/ingress" = "internal-and-cloud-load-balancing"
+        }
     }
     spec {
       containers {
