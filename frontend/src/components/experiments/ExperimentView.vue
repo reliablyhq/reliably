@@ -102,7 +102,7 @@
       <p>We'll put some nice content here.</p>
     </section>
   </article>
-  <NoData v-else message="We couldn't find an experiment with this ID.." />
+  <NoData v-else message="We couldn't find an experiment with this ID..." />
 </template>
 
 <script setup lang="ts">
