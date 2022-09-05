@@ -100,7 +100,7 @@
     <section id="run">
       <h2>Run this experiment</h2>
       <p>
-        We'll put some nice content here.....................................
+        We'll put some nice content here......................................
       </p>
     </section>
   </article>
