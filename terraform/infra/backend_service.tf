@@ -2,11 +2,18 @@ resource "google_cloud_run_service" "backend_service" {
   name                       = "reliably-backend"
   location                   = var.google_region
   autogenerate_revision_name = true
-  template {
+
     metadata {
         annotations = {
         "run.googleapis.com/ingress" = "internal-and-cloud-load-balancing"
         }
+    }
+
+  template {
+    metadata {
+      annotations = {
+        "run.googleapis.com/launch-stage" = "BETA"
+      }
     }
     spec {
       containers {
