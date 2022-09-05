@@ -13,7 +13,7 @@
     "test:coverage": "c8 --include=src npm test",
     "test:report": "c8 report --reporter=text > c8-coverage.txt",
     "ts-coverage": "typescript-coverage-report",
-    "ts-coverage:report": "npm ts-coverage > ts-coverage.txt"
+    "ts-coverage:report": "npm run ts-coverage > ts-coverage.txt"
   },
   "devDependencies": {
     "@astrojs/vue": "^1.0.0",
