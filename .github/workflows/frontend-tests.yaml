@@ -59,8 +59,7 @@ jobs:
         name: TypeScript Coverage
         working-directory: ./frontend
         run: |
-          msg="🤖 Hello, it's **mperrien**'s bot again.
-
+          msg="🤖 Hello, it's **mperrien**'s bot again!
           Here is your TypeScript coverage:
           "
           npm run ts-coverage:report
