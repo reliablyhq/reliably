@@ -35,7 +35,7 @@ jobs:
         run: |
           msg="🤖 Hello, I am a bot speaking on behalf of **mperrien**.\nThis is your test coverage report.\n"
           npm run test:coverage > test-log.txt
-          body="${body}$(cat test-log.txt)"
+          body="${msg}$(cat test-log.txt)"
           body="${body//'%'/'%25'}"
           body="${body//$'\n'/'%0A'}"
           body="${body//$'\r'/'%0D'}" 
