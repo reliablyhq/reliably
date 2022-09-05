@@ -11,7 +11,7 @@
     "astro": "astro",
     "test": "uvu -r tsm tests",
     "test:coverage": "c8 --include=src npm test",
-    "test:report": "c8 report --reporter=text > c8-coverage.txt",
+    "test:report": "c8 report --reporter=text-summary > c8-coverage.txt",
     "ts-coverage": "typescript-coverage-report"
   },
   "devDependencies": {

@@ -33,11 +33,12 @@ jobs:
         working-directory: ./frontend
         # run: npm run test:coverage
         run: |
-          msg="🤖 Hello, I am a bot speaking on behalf of **mperrien**.
+          msg="🤖 Hello, I'm a bot speaking on behalf of **mperrien**.
           This is your test coverage report.
           "
-          npm run test:coverage > test-log.txt
-          body="${msg}$(cat test-log.txt)"
+          npm run test:coverage
+          npm run test-report
+          body="${msg}$(cat c8-coverage.txt)"
           body="${body//'%'/'%25'}"
           body="${body//$'\n'/'%0A'}"
           body="${body//$'\r'/'%0D'}" 
