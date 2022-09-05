@@ -34,8 +34,8 @@ jobs:
         # run: npm run test:coverage
         run: |
           npm run test:coverage
-          c8 report > c8-report.txt
-          body="$(cat c8-report.txt)"
+          npm run test:report
+          body="$(cat c8-coverage.txt)"
           yolo="🤖 Hello, I am a bot speaking on behalf of **mperrien**"
           echo "::set-output name=body::$body"
       - name: Comment uvu output
