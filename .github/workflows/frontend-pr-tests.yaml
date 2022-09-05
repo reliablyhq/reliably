@@ -1,4 +1,4 @@
-name: reliably front-end tests (Pull Request)
+name: Front-end Tests (Pull Request)
 
 on:
   pull_request:

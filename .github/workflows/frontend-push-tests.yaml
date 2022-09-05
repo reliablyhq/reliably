@@ -1,4 +1,4 @@
-name: reliably front-end tests (Pull/Merge)
+name: Front-end Tests (Pull/Merge)
 
 on:
   push:
