@@ -3,13 +3,11 @@ resource "google_cloud_run_service" "backend_service" {
   location                   = var.google_region
   autogenerate_revision_name = true
   template {
-    metadata {
-      annotations = {
-        "run.googleapis.com/ingress"              = "internal-and-cloud-load-balancing"
-        "run.googleapis.com/vpc-access-egress"    = "all-traffic"
-        "run.googleapis.com/vpc-access-connector" = google_vpc_access_connector.connector.id
-        "run.googleapis.com/launch-stage" = "BETA"
-      }
+  metadata {
+    annotations = {
+      "run.googleapis.com/ingress" = "internal-and-cloud-load-balancing"
+    }
+  }
     }
     spec {
       containers {
