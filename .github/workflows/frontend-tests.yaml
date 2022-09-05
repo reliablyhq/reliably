@@ -70,6 +70,7 @@ jobs:
           msg2="
           Check your TypeScript coverage locally with npm run ts-coverage."
           body="${body}${msg2}"
+          echo "::set-output name=body::$body"
       - name: Comment ts-coverage output
         uses: peter-evans/create-or-update-comment@v2
         with:
