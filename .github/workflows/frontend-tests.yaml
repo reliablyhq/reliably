@@ -38,8 +38,8 @@ jobs:
           "
           npm run test:coverage
           npm run test:report
-          sed -i '1d' <file>
-          sed -i '$d' <file>
+          sed -i '1d' c8-coverage.txt
+          sed -i '$d' c8-coverage.txt
           body="${msg}$(cat c8-coverage.txt)"
           body="${body//'%'/'%25'}"
           body="${body//$'\n'/'%0A'}"
