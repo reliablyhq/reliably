@@ -2,7 +2,7 @@ from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import UUID4
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.dependencies import get_db
 
@@ -27,8 +27,8 @@ router = APIRouter(prefix="/user")
         }
     },
 )
-def index(db: Session = Depends(get_db)) -> List[models.User]:
-    return crud.get_users(db)
+async def index(db: AsyncSession = Depends(get_db)) -> List[models.User]:
+    return await crud.get_users(db)
 
 
 @router.get(
@@ -48,8 +48,10 @@ def index(db: Session = Depends(get_db)) -> List[models.User]:
         },
     },
 )
-def get(user_id: UUID4, db: Session = Depends(get_db)) -> models.User:
-    user = crud.get_user(db, user_id)
+async def get(
+    user_id: UUID4, db: AsyncSession = Depends(get_db)
+) -> models.User:
+    user = await crud.get_user(db, user_id)
     if not user:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
     return user
@@ -73,10 +75,10 @@ def get(user_id: UUID4, db: Session = Depends(get_db)) -> models.User:
         },
     },
 )
-def create(
-    user: schemas.UserCreate, db: Session = Depends(get_db)
+async def create(
+    user: schemas.UserCreate, db: AsyncSession = Depends(get_db)
 ) -> models.User:
     try:
-        return crud.create_user(db=db, user=user)
+        return await crud.create_user(db=db, user=user)
     except errors.UserAlreadyExistError:
         raise HTTPException(status.HTTP_409_CONFLICT)

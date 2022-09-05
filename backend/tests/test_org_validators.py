@@ -8,15 +8,22 @@ from app.database import SessionLocal
 from app.organization import crud, schemas, validators
 
 
-def test_unknown_org_raises_401(db: SessionLocal):
+@pytest.mark.anyio
+async def test_unknown_org_raises_401(stack_ready):
     with pytest.raises(HTTPException):
-        validators.valid_org(uuid.uuid4(), db)
+        async with SessionLocal() as db:
+            await validators.valid_org(uuid.uuid4(), db)
 
 
-def test_returns_user(db: SessionLocal, fake: Faker):
+@pytest.mark.anyio
+async def test_returns_user(stack_ready, fake: Faker):
     name = fake.name()
-    org = crud.create_org(db, schemas.OrganizationCreate(name=name))
 
-    o = validators.valid_org(org.id, db)
+    async with SessionLocal() as db:
+        org = await crud.create_org(db, schemas.OrganizationCreate(name=name))
+
+    async with SessionLocal() as db:
+        o = await validators.valid_org(org.id, db)
+
     assert o.id == org.id
     assert o.name == org.name

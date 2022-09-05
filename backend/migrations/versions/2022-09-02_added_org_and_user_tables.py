@@ -1,8 +1,8 @@
 """Added org and user tables
 
-Revision ID: b65396bee59a
+Revision ID: 8cc71496ad89
 Revises: 
-Create Date: 2022-09-02 16:07:24.572201
+Create Date: 2022-09-02 22:16:24.609237
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
-revision = 'b65396bee59a'
+revision = '8cc71496ad89'
 down_revision = None
 branch_labels = None
 depends_on = None

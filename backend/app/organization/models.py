@@ -8,6 +8,7 @@ __all__ = ["Organization", "OrganizationUsers"]
 
 class Organization(Base):
     __tablename__ = "organization"
+    __mapper_args__ = {"eager_defaults": True}
 
     id = Column(
         UUID,
