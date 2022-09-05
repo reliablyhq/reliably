@@ -8,7 +8,7 @@ resource "google_cloud_run_service" "backend_service" {
         "run.googleapis.com/ingress"              = "internal-and-cloud-load-balancing"
         "run.googleapis.com/vpc-access-egress"    = "all-traffic"
         "run.googleapis.com/vpc-access-connector" = google_vpc_access_connector.connector.id
-        # "run.googleapis.com/launch-stage" = "BETA"
+        "run.googleapis.com/launch-stage" = "BETA"
       }
     }
     spec {
