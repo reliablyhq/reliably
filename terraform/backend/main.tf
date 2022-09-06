@@ -24,3 +24,9 @@ provider "google-beta" {
   project = var.google_project
   region  = var.google_region
 }
+
+data "google_project" "project" {
+
+  project_id = var.google_project
+
+}

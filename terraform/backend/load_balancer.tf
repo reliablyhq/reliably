@@ -9,7 +9,7 @@ module "lb-http" {
   source            = "GoogleCloudPlatform/lb-http/google//modules/serverless_negs"
   version           = "~> 4.4"
 
-  project           = google_project.project.number
+  project           = data.google_project.project.number
   name              = "main-lb"
 #   url_map           = google_compute_url_map.default.id
 
