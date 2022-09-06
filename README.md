@@ -14,7 +14,9 @@ In order to include an additional environment deployment (dev env, single-tenant
     - Then, edit the variables to point to the GH Environment you created and define the domain/subdomain you will need (`PROJECT_ENV`, `DOMAIN`).
     - Note: you may hard code `PROJECT_ENV` just like `DOMAIN`, but you might not want your project name in the code and bear in mind GH Environments also support certain branch restrictions that may be leveraged in future.
 3. Copy the file you just created into the same workflows directory, and name it: `[ENVNAME]-deploy-backend.yaml`. Update the variables the same as in step 2.
-4. Test that your environment is deploying by pushing a scenario as defined in your `on` section. Bear in mind, this repo uses GH's reusable workflows, so the file you created references another file with the actual deployment code. Your environment's deployment will stay up to date with this underlying workflow.
+4. Test that your environment is deploying by pushing a scenario as defined in your `on` section. Bear in mind, this repo uses GH's reusable workflows, so the file you created references another file with the actual deployment code (no need to change this underlying file). Your environment's deployment will stay up to date with this underlying workflow.
+5. If the behaviour for deployment defined in your new `on` clause of your YAML workflow is exactly the same in the backend and main files, then you can merge these as two steps of a single workflow file.
 ### Additional Notes
 
 - If upon first deployment of a new project, there are reported issues with Google APIs, these may not have propagated yet. A simple re-run of failed jobs on the GH pipeline should work. There is a `depends_on` clause that helps prevent this, however it is worth noting.
+- If too many single-tenant clients are being created and it's making the workflow files hard to manage, another approach to deploying these will likely be required.
