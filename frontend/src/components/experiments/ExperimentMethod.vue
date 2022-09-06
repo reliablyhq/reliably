@@ -14,6 +14,9 @@
           {{ item.type }}
         </span>
       </button>
+      <span v-if="index < method.length - 1" role="decoration">
+        <WorkflowArrow />
+      </span>
     </li>
   </ul>
   <ModalWindow
@@ -34,6 +37,8 @@ import { toRefs, ref } from "vue";
 import type { Action, Probe } from "@/types/experiments";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
+
+import WorkflowArrow from "@/components/svg/WorkflowArrow.vue";
 
 const props = defineProps<{
   method: (Action | Probe)[];
@@ -57,6 +62,12 @@ const closeModal = () => {
 
 <style lang="scss" scoped>
 .experimentMethodList {
+  gap: var(--workflow-arrow-spacing) !important;
+
+  li {
+    display: flex;
+    align-items: center;
+  }
   .experimentMethodItem {
     &__type {
       display: inline-block;

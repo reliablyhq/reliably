@@ -8,6 +8,9 @@
       >
         {{ item.name }}
       </button>
+      <span v-if="index < content.length - 1" role="decoration">
+        <WorkflowArrow />
+      </span>
     </li>
   </ul>
   <ModalWindow
@@ -29,6 +32,8 @@ import type { Control, Extension, Action } from "@/types/experiments";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 
+import WorkflowArrow from "@/components/svg/WorkflowArrow.vue";
+
 const props = defineProps<{
   content: Control[] | Extension[] | Action[];
 }>();
@@ -48,3 +53,14 @@ const closeModal = () => {
   displayModal.value = false;
 };
 </script>
+
+<style lang="scss" scoped>
+.experimentItems {
+  gap: var(--workflow-arrow-spacing) !important;
+
+  li {
+    display: flex;
+    align-items: center;
+  }
+}
+</style>
