@@ -1,0 +1,60 @@
+name: reliably main project infra deploy
+
+on:
+  workflow_call:
+    inputs:
+      DOMAIN:
+        required: true
+        type: string
+      GOOGLE_REGION:
+        required: true
+        type: string
+      PROJECT_ENV:
+        required: true
+        type: string
+    secrets:
+      BILLING_ACCOUNT:
+        required: true
+      ORG_ID:
+        required: true
+      GCP_SA_KEY:
+        required: true
+      RELIABLY_PROJECT_ID:
+        required: true
+
+jobs:
+  deploy_main_infra:
+    name: deploy main infra
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.PROJECT_ENV }}
+    env:
+      TF_DIR: terraform/main
+    steps:
+    - uses: actions/checkout@v2
+    - name: Set up Cloud SDK
+      uses: google-github-actions/setup-gcloud@v0
+      with:
+        project_id: ${{ secrets.RELIABLY_PROJECT_ID }}
+        service_account_key: ${{ secrets.GCP_SA_KEY }}
+        export_default_credentials: true
+    - uses: hashicorp/setup-terraform@v1
+    - name: terraform init
+      working-directory: ${{ env.TF_DIR }}
+      run: terraform init
+        -backend-config "bucket=reliably-tf-backends"
+        -backend-config "prefix=${{ secrets.RELIABLY_PROJECT_ID }}/main/state"
+    - name: terraform validate
+      working-directory: ${{ env.TF_DIR }}
+      run: terraform validate
+    - name: terraform plan
+      working-directory: ${{ env.TF_DIR }}
+      run: terraform plan
+        -out .tfplan
+        -var google_region=${{ inputs.GOOGLE_REGION }}
+        -var google_billing_acount=${{ secrets.BILLING_ACCOUNT }}
+        -var google_project=${{ secrets.RELIABLY_PROJECT_ID }}
+        -var google_org_id=${{ secrets.ORG_ID }}
+        -var domain=${{ inputs.DOMAIN }}
+    - name: terraform apply
+      working-directory: ${{ env.TF_DIR }}
+      run: terraform apply .tfplan

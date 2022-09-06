@@ -1,24 +1,11 @@
-# Reliably Monorepo
+# Reliably Mono-repo
 
-## TO-DO:
+## Overview
 
-### Terraform
-- Separate project/bucket for Terraform state of all projects
-- Project
-- IAM Roles
-- VPC
-- Load Balancer
-- GCP Managed Secrets
-- TLS
-- Output IP of LB for DNS updates later
-- Cloud Run*
-- Cloud SQL - Postgres latest*
+This repo contains the frontend, backend, and infrastructure required to run Reliably. It uses Github Environments to define the required project to be deployed, which is created from scratch automatically with Terraform.
 
-*Separate Terraform for api
+## New Project Creation
 
 ### Additional Notes
 
-- Easily deployed in new projects/environments
-- Protect against accidental deletion of PSQL with Terraform permissions, configuration options, recovery, etc...
-- Consider options for scalable data storage (non-application data)
-- Logging/Monitoring with GCP Ops, Tracing with Onicom/OpenTracing
+- If upon first deployment of a new project, there are reported issues with Google APIs, these may not have propagated yet. A simple re-run of failed jobs on the GH pipeline should work. There is a `depends_on` clause that helps prevent this, however it is worth noting.

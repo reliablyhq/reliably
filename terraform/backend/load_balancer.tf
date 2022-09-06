@@ -1,0 +1,46 @@
+# If there is more than one backend service in future, use a url map for path rules
+# resource "google_compute_url_map" "default" {
+#   project         = google_project.project.project_id
+#   name            = "${ google_project.project.id }-urlmap"
+
+# }
+
+module "lb-http" {
+  source            = "GoogleCloudPlatform/lb-http/google//modules/serverless_negs"
+  version           = "~> 4.4"
+
+  project           = google_project.project.number
+  name              = "main-lb"
+#   url_map           = google_compute_url_map.default.id
+
+  ssl                             = true
+  managed_ssl_certificate_domains = [var.domain]
+  https_redirect                  = true
+  backends = {
+    default = {
+      description                     = null
+      enable_cdn                      = false
+      custom_request_headers          = null
+      custom_response_headers         = null
+      security_policy                 = null
+
+
+      log_config = {
+        enable = true
+        sample_rate = 1.0
+      }
+
+      groups = [
+        {
+          group = google_compute_region_network_endpoint_group.backend_service.id
+        }
+      ]
+
+      iap_config = {
+        enable               = false
+        oauth2_client_id     = null
+        oauth2_client_secret = null
+      }
+    }
+  }
+}
