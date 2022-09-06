@@ -3,7 +3,7 @@ name: reliably staging main infra deploy
 on:
   push:
     branches:
-      - basic-project
+      - main
     paths: 
       - 'terraform/main/**'
     tags-ignore:
