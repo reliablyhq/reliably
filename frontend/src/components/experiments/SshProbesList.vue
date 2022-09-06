@@ -1,6 +1,6 @@
 <template>
-  <ul class="sshProbes list-reset pills">
-    <li v-for="(probe, index) in probes" :key="index">
+  <ol class="sshProbes list-reset pills">
+    <li v-for="(probe, index) in probes" :key="index" class="sshProbes__item">
       <button
         @click.prevent="displayContent(probe)"
         class="sshProbe pill"
@@ -11,8 +11,11 @@
           {{ probe.tolerance }}
         </span>
       </button>
+      <span v-if="index < probes.length - 1" role="decoration">
+        <WorkflowArrow />
+      </span>
     </li>
-  </ul>
+  </ol>
   <ModalWindow
     v-if="displayModal"
     :isLarge="true"
@@ -31,6 +34,8 @@ import { toRefs, ref } from "vue";
 import type { Probe } from "@/types/experiments";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
+
+import WorkflowArrow from "@/components/svg/WorkflowArrow.vue";
 
 const props = defineProps<{
   probes: Probe[];
@@ -54,6 +59,13 @@ const closeModal = () => {
 
 <style lang="scss" scoped>
 .sshProbes {
+  gap: var(--workflow-arrow-spacing) !important;
+
+  &__item {
+    display: flex;
+    align-items: center;
+  }
+
   .sshProbe {
     &__tolerance {
       display: inline-block;
