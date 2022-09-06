@@ -26,7 +26,7 @@ const objectives = computed<DashboardNumber[]>(() => {
     return [
       {
         legend: "",
-        value: "",
+        value: "-",
       },
     ];
   }

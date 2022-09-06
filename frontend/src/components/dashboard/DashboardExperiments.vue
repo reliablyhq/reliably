@@ -34,7 +34,7 @@ const experiments = computed<DashboardNumber[]>(() => {
     return [
       {
         legend: "",
-        value: "",
+        value: "-",
       },
     ];
   }
@@ -44,15 +44,15 @@ const executions = computed<DashboardNumber[]>(() => {
   let experimentsStats: DashboardNumber[] = [
     {
       legend: "Today",
-      value: "",
+      value: "-",
     },
     {
       legend: "This week",
-      value: "",
+      value: "-",
     },
     {
       legend: "This month",
-      value: "",
+      value: "-",
     },
   ];
   if (statsStore.value.state === "ready") {
