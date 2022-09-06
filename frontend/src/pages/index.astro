@@ -1,0 +1,37 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import DashboardExperiments from "@/components/dashboard/DashboardExperiments.vue"
+import DashboardObjectives from "@/components/dashboard/DashboardObjectives.vue";
+---
+
+<BaseLayout
+  title="Reliably Dashboard"
+  description="This is the Reliably dashboard"
+>
+	<div class="container dashboard">
+    <section class="dashboardItem dashboardItem--wide">
+      <DashboardExperiments client:load />
+    </section>
+    <section class="dashboardItem">
+      <DashboardObjectives client:load />
+    </section>
+  </div>
+</BaseLayout>
+
+<style lang="scss" scoped>
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-medium);
+
+  .dashboardItem {
+    padding: var(--space-small) 0;
+
+    background-color: var(--section-background);
+    border-radius: var(--border-radius-s);
+    &--wide {
+      grid-column: 1 / span 4;
+    }
+  }
+}
+</style>

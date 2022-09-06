@@ -1,0 +1,17 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHeader from "@/components/_ui/PageHeader.astro";
+import ExperimentForm from "@/components/experiments/ExperimentForm.vue";
+---
+
+<BaseLayout
+  title="New Experiment · Reliably"
+  description="Create a new Chaos Toolkit experiment"
+>
+  <div class="container">
+    <PageHeader title="New Experiments" />
+    <section class="experiments">
+      <ExperimentForm client:load />
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,82 @@
+:root {
+  // Typography
+  --body-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial,
+    sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  --monospace-font: Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
+  --heading-font: Barlow, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Helvetica, Arial, sans-serif;
+  --base-font-size: 1.6rem;
+
+  --text-color: var(--grey-800);
+  --text-color-bright: var(--grey-900);
+  --text-color-dim: var(--grey-600);
+  --link-color: var(--pink-500);
+  --button-color: var(--grey-800);
+
+  // Brand
+  --accentColorPrimary: var(--yellow-500);
+  --accentColorSecondary: var(--pink-500);
+
+  // Layout
+  --max-width: 132rem;
+
+  // Vertical Rythm
+  --space-small: 1.6rem;
+  --space-medium: 3rem;
+  --space-large: 6rem;
+
+  // Border radiuses
+  --border-radius-s: 0.4rem;
+  --border-radius-m: 0.6rem;
+  --border-radius-l: 1rem;
+
+  // Section
+  --section-background: var(--grey-100);
+  --section-separator-color: var(--grey-300);
+
+  // Tables
+  --table-background: var(--grey-100);
+  --table-header-color: var(--grey-200);
+  --table-separator-color: var(--section-separator-color);
+
+  // Status
+  --statusColor-ok: #2da44e;
+  --statusColor-warning: #d19a05;
+  --statusColor-ko: #b51515;
+  --statusColor-danger: #8618a8;
+  --statusColor-unknown: var(--grey-700);
+
+  // Buttons
+  --button-primary-background: var(--pink-500);
+  --button-primary-text: white;
+  --button-secondary-background: var(--yellow-500);
+  --button-secondary-text: var(--yellow-900);
+  --button-icon-background: var(--grey-200);
+  --button-icon-hover-background: var(--grey-400);
+
+  // Tags
+  --tag-background: var(--pink-100);
+  --tag-text-color: var(--pink-900);
+
+  // Pills (probes, extensions, controls, etc.)
+  --pill-background: var(--grey-200);
+  --pill-background-hover: var(--grey-400);
+
+  --probe-tolerance-background: var(--statusColor-ok);
+  --probe-tolerance-text: white;
+
+  --experiment-method-action-background: var(--blue-100);
+  --experiment-method-action-text: var(--blue-900);
+  --experiment-method-probe-background: var(--yellow-500);
+  --experiment-method-probe-text: var(--yellow-900);
+
+  // Modal
+  --modal-background: rgba(255, 255, 255, 0.8);
+  --modal-content-background: white;
+  --modal-header-background: var(--yellow-500);
+  --modal-close-background: var(--yellow-600);
+
+  // Experiment Page
+  --workflow-arrow-color: var(--grey-600);
+  --workflow-arrow-spacing: 0.6rem;
+}

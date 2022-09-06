@@ -1,0 +1,30 @@
+name: Front-end Tests (Pull/Merge)
+
+on:
+  push:
+    paths:
+      - "frontend/**"
+    branches:
+      - main
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Use Node.js 18.x
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18.x
+      - name: Install dependencies
+        working-directory: ./frontend
+        run: npm ci
+      - id: uvu
+        name: Run uvu tests
+        working-directory: ./frontend
+        run: npm run test:coverage
+      - id: ts-coverage
+        name: TypeScript Coverage
+        working-directory: ./frontend
+        run: |
+          npm run ts-coverage

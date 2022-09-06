@@ -1,0 +1,24 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ExperimentView from "@/components/experiments/ExperimentView.vue";
+
+import type { PageHeaderAction } from "@/types/ui-types";
+
+const { id } = Astro.params;
+
+const actions: PageHeaderAction[] = [
+  {
+    label: "New Experiment",
+    to: "/experiments/new",
+  },
+];
+---
+
+<BaseLayout
+  title="Experiment · Reliably"
+  description="A Chaos Toolkit experiments"
+>
+  <div class="container">
+    <ExperimentView id={id} client:load />
+  </div>
+</BaseLayout>

@@ -1,0 +1,126 @@
+.button {
+  position: relative;
+
+  display: inline-block;
+  padding: 0.8rem 1.6rem;
+
+  border: none;
+  border-radius: var(--border-radius-s);
+  cursor: pointer;
+
+  // color: var(--button-color);
+  font-size: 1.4rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition: all 0.3s ease-in-out;
+
+  &::after {
+    // Inspiration for this shadow and the way it's animated comes from
+    // these two articles:
+    // https://tobiasahlin.com/blog/layered-smooth-box-shadows/
+    // https://tobiasahlin.com/blog/how-to-animate-box-shadow/
+    // The shadow itself was generated using https://shadows.brumm.af/
+    content: "";
+
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+
+    display: block;
+    height: 100%;
+    width: 100%;
+
+    border-radius: var(--border-radius-s);
+    box-shadow: 0px 0.2px 0.2px rgba(0, 0, 0, 0.042),
+      0px 0.4px 0.5px rgba(0, 0, 0, 0.061), 0px 0.7px 1px rgba(0, 0, 0, 0.075),
+      0px 1.2px 1.8px rgba(0, 0, 0, 0.089), 0px 2.1px 3.3px rgba(0, 0, 0, 0.108),
+      0px 5px 8px rgba(0, 0, 0, 0.15);
+    opacity: 0;
+
+    transition: opacity 0.3s ease-in-out;
+  }
+
+  &:hover {
+    text-decoration: none;
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  &--primary {
+    background-color: var(--button-primary-background);
+
+    color: var(--button-primary-text);
+  }
+
+  &--secondary {
+    background-color: var(--button-secondary-background);
+
+    color: var(--button-secondary-text);
+  }
+
+  &--icon {
+    // A button that is just an SVG icon. Should come with a tooltip.
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.6rem;
+    width: 3.6rem;
+    padding: 0;
+
+    background-color: var(--button-icon-background);
+    border: none;
+    border-radius: 50%;
+    box-shadow: none;
+
+    color: var(--text-color);
+
+    &:after {
+      display: none;
+    }
+
+    &:hover {
+      background-color: var(--button-icon-hover-background);
+      // box-shadow: none;
+    }
+
+    svg {
+      height: 2rem;
+      width: 2rem;
+    }
+  }
+
+  // &--tertiary {
+  //   background-color: white;
+  // }
+
+  // &--transparent {
+  //   background-color: transparent;
+
+  //   color: var(--text-color);
+
+  //   &:hover {
+  //     box-shadow: none;
+
+  //     text-decoration: underline;
+  //   }
+  // }
+
+  &.disabled,
+  &:disabled {
+    background-color: var(--grey-200) !important;
+    cursor: not-allowed;
+    opacity: 0.8;
+
+    color: var(--grey-700);
+
+    &:hover {
+      box-shadow: none;
+    }
+  }
+}
