@@ -3,7 +3,7 @@ name: reliably staging backend deploy
 on:
   push:
     branches:
-      - main
+      - terra-fix
     paths: ['terraform/backend/**', 'backend/**']
     tags-ignore:
       - "**"
