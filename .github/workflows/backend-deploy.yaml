@@ -39,7 +39,7 @@ jobs:
     - name: configure docker
       run: gcloud auth configure-docker
       env:
-        IMAGE_NAME: eu.gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably:${{ github.sha }}
+        IMAGE_NAME: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably:${{ github.sha }}
 
   deploy_backend:
     name: deploy backend
