@@ -1,0 +1,26 @@
+terraform {
+
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "~> 3.66"
+    }
+
+    google-beta = {
+      source  = "hashicorp/google"
+      version = "~> 3.66"
+    }
+  }
+
+  backend "gcs" {}
+}
+
+provider "google" {
+  project = var.google_project
+  region  = var.google_region
+}
+
+provider "google-beta" {
+  project = var.google_project
+  region  = var.google_region
+}

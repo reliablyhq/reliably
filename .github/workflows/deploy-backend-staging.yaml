@@ -1,18 +1,20 @@
-name: reliably prod project deploy
+name: reliably staging backend deploy
 
 on:
   push:
-  # TODO: we probably need to be stricter here, otherwise any tags send to prod
-    tags:
+    branches:
+      - basic-project
+    paths: ['terraform/backend/**', 'backend/**']
+    tags-ignore:
       - "**"
 
 jobs:
   call_project_deploy:
-    uses: ./.github/workflows/project-deploy.yaml
+    uses: ./.github/workflows/backend-deploy.yaml
     with:
       # Note: because of a quirk in Github Actions, environment variables used in GH Environments, need to be declared here AND in the callable workflow
-      PROJECT_ENV: production
-      DOMAIN: app.reliably.com
+      PROJECT_ENV: staging
+      DOMAIN: dev.reliably.com
       GOOGLE_REGION: europe-west1
     secrets:
       RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
