@@ -38,7 +38,6 @@ const loginSubmitHandler = async (provider: string) => {
   await tryLogin(provider);
 
   if (isUserLoggedIn && userToken.value) {
-    console.log("loggedin");
     hasLoginFailed.value = false;
     location.replace("/");
   } else {
