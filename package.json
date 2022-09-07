@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "@nanostores/persistent": "^0.6.2"
+  }
+}
