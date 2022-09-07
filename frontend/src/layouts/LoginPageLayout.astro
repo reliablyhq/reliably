@@ -7,6 +7,9 @@ export interface Props {
 }
 
 const { title, description } = Astro.props as Props;
+
+const url = new URL(Astro.request.url);
+const currentPath = url.pathname;
 ---
 
 <!DOCTYPE html>
@@ -20,8 +23,10 @@ const { title, description } = Astro.props as Props;
   </head>
   <body>
     <script>
-      if (localStorage.getItem("authentication_token")) {
-        window.location.replace("/");
+      if (window.location.pathname === "/login") {
+        if (localStorage.getItem("authentication_token")) {
+          window.location.replace("/");
+        }
       }
     </script>
     <main class="loginMain">
