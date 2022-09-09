@@ -1,11 +1,13 @@
-from typing import List, cast
+from typing import List, Tuple, cast
 
+from authlib.oidc.core import UserInfo
 from pydantic import UUID4
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import account
+from app.database import SessionLocal
 
 from . import errors, models, schemas
 
@@ -17,6 +19,8 @@ __all__ = [
     "get_org_users",
     "remove_user",
     "get_user_orgs",
+    "create_org_and_user_from_registration",
+    "does_user_belong_to_org",
 ]
 
 
@@ -32,6 +36,40 @@ async def create_org(
         raise errors.OrgAlreadyExistError()
 
     return db_org
+
+
+async def create_org_and_user_from_registration(
+    db: AsyncSession, info: UserInfo
+) -> Tuple[models.Organization, account.models.User]:
+    name = info.preferred_username
+    db_user = account.models.User(
+        email=info.email, username=name, openid_profile=dict(info)
+    )
+    db_org = models.Organization(name=name)
+
+    try:
+        db.add(db_org)
+        db.add(db_user)
+        await db.commit()
+
+        org_id = db_org.id
+        user_id = db_user.id
+
+        # db session is invalid now that we have committed so we create
+        # a local session here
+        async with SessionLocal() as session:
+            db_org_user = models.OrganizationUsers(
+                org_id=org_id, user_id=user_id
+            )
+            session.add(db_org_user)
+            await session.commit()
+    except IntegrityError as x:
+        print(x)
+        if "users" in x.statement:
+            raise account.errors.UserAlreadyExistError()
+        raise errors.OrgAlreadyExistError()
+
+    return (db_org, db_user)
 
 
 async def get_org(db: AsyncSession, org_id: UUID4) -> models.Organization:
@@ -104,3 +142,14 @@ async def remove_user(
         .where(models.OrganizationUsers.user_id == str(user.id))
     )
     await db.commit()
+
+
+async def does_user_belong_to_org(
+    db: AsyncSession, org_id: UUID4, user_id: UUID4
+) -> bool:
+    result = await db.execute(
+        select(models.OrganizationUsers)
+        .where(models.OrganizationUsers.org_id == str(org_id))
+        .where(models.OrganizationUsers.user_id == str(user_id))
+    )
+    return result.scalar() is not None

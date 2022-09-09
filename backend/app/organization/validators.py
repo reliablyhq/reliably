@@ -2,7 +2,7 @@ from fastapi import Depends, HTTPException, status
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.dependencies import get_db
+from app.dependencies.database import get_db
 
 from . import crud, models
 

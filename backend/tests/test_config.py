@@ -8,7 +8,7 @@ def _assert_default_settings(s: Settings) -> None:
     assert s.LOG_FORMAT == "plain"
     assert s.HOSTNAME == "example.com"
     assert (
-        s.DATABASE_URL == "postgresql+asyncpg://test:secret@127.0.0.1:5432/test"
+        s.DATABASE_URL == "postgresql+asyncpg://test:secret@localhost:5432/test"
     )
     assert s.DATABASE_WITH_SSL is False
     assert s.DATABASE_SSL_CLIENT_CERT_FILE is None
@@ -19,6 +19,7 @@ def _assert_default_settings(s: Settings) -> None:
     assert s.OTEL_EXPORTER_OTLP_ENDPOINT is None
     assert s.OTEL_EXPORTER_OTLP_HEADERS is None
     assert s.OTEL_SERVICE_NAME == "reliably"
+    assert s.CRYPTO_PROVIDER == "none"
 
 
 def test_load_from_env_file(envvars: bytes) -> None:

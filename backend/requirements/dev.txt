@@ -1,5 +1,6 @@
 -r ./base.txt
 
+alembic
 mypy
 types-ujson
 sqlalchemy[mypy]

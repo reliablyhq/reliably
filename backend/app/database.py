@@ -1,6 +1,7 @@
 import ssl
 from typing import Dict
 
+import ujson
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -51,7 +52,12 @@ def create_db_engine(settings: Settings) -> AsyncEngine:
     Initialize the SQLAlchemy engine and bind it to the session factory.
     """
     engine = create_async_engine(
-        settings.DATABASE_URL, pool_pre_ping=True, future=True, echo=False
+        settings.DATABASE_URL,
+        pool_pre_ping=True,
+        future=True,
+        echo=False,
+        json_deserializer=ujson.loads,
+        json_serializer=ujson.dumps,
     )
     SessionLocal.configure(bind=engine)
     return engine

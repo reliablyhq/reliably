@@ -1,8 +1,9 @@
 pydantic
 pydantic[dotenv]
-alembic
+authlib
 httpx
 anyio
+itsdangerous
 asyncpg
 sqlalchemy[asyncio]
 ujson
@@ -17,6 +18,7 @@ opentelemetry-instrumentation-sqlalchemy
 opentelemetry-instrumentation-psycopg2
 opentelemetry-instrumentation-httpx
 opentelemetry-instrumentation-logging
+opentelemetry-instrumentation-asyncpg
 opentelemetry-exporter-otlp-proto-http
 opentelemetry-propagator-b3
 opentelemetry-semantic-conventions

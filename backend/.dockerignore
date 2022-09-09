@@ -1,0 +1,11 @@
+.env
+coverage.xml
+tests/
+.mypy_cache/
+.pytest_cache/
+mypy.ini
+.coverage
+.coveragerc
+__pycache__/
+*.py[cod]
+*$py.class
