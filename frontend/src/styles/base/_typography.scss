@@ -29,6 +29,19 @@ h2 {
   font-size: 2rem;
 }
 
+a {
+  color: var(--link-color);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:visited {
+    color: var(--link-color-visited);
+  }
+}
+
 dd {
   margin-left: 0;
 }

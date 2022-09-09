@@ -45,7 +45,10 @@
     transition: opacity 0.3s ease-in-out;
   }
 
-  &:hover {
+  &:hover,
+  &:focus {
+    outline: none;
+
     text-decoration: none;
 
     &::after {
@@ -54,15 +57,31 @@
   }
 
   &--primary {
-    background-color: var(--button-primary-background);
+    &,
+    &:visited {
+      background-color: var(--button-primary-background);
 
-    color: var(--button-primary-text);
+      color: var(--button-primary-text);
+    }
+
+    &:hover,
+    &:focus {
+      background-color: var(--button-primary-background-hover);
+    }
   }
 
   &--secondary {
-    background-color: var(--button-secondary-background);
+    &,
+    &:visited {
+      background-color: var(--button-secondary-background);
 
-    color: var(--button-secondary-text);
+      color: var(--button-secondary-text);
+    }
+
+    &:hover,
+    &:focus {
+      background-color: var(--button-secondary-background-hover);
+    }
   }
 
   &--icon {
@@ -86,7 +105,7 @@
     }
 
     &:hover {
-      background-color: var(--button-icon-hover-background);
+      background-color: var(--button-icon-background-hover);
       // box-shadow: none;
     }
 

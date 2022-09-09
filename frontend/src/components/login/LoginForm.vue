@@ -1,20 +1,20 @@
 <template>
   <section class="login" :class="{ 'login--error': hasLoginFailed }">
     <ReliablyLogo class="logo" />
-    <button
+    <a
+      href="/api/login/with/github"
       class="loginButton loginButton--github button"
-      @click.prevent="loginSubmitHandler('github')"
     >
       <GithubLogo />
-      Log in with GitHub
-    </button>
-    <button
+      {{ actionVerb }} with GitHub
+    </a>
+    <a
+      href="/api/login/with/google"
       class="loginButton loginButton--google button"
-      @click.prevent="loginSubmitHandler('google')"
     >
       <GoogleG />
-      Log in with Google
-    </button>
+      {{ actionVerb }} with Google
+    </a>
     <p v-if="hasLoginFailed" class="login__error">
       We couldn't log you in. Please try again.
     </p>
@@ -22,28 +22,39 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
-import { useStore } from "@nanostores/vue";
-import { isLoggedIn, authenticationToken, tryLogin } from "@/stores/user";
+import { toRefs, ref, computed, onMounted } from "vue";
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 import GoogleG from "@/components/svg/GoogleG.vue";
 import ReliablyLogo from "@/components/svg/ReliablyLogo.vue";
 
+const props = defineProps<{
+  register?: boolean;
+}>();
+const { register } = toRefs(props);
+
 const hasLoginFailed = ref(false);
-const isUserLoggedIn = useStore(isLoggedIn);
-const userToken = useStore(authenticationToken);
-
-const loginSubmitHandler = async (provider: string) => {
-  await tryLogin(provider);
-
-  if (isUserLoggedIn && userToken.value) {
-    hasLoginFailed.value = false;
-    location.replace("/");
-  } else {
-    hasLoginFailed.value = true;
+const getLoginStatus = () => {
+  let location = window.location;
+  let params = new URLSearchParams(location.search);
+  if (params.has("s")) {
+    if (params.get("s") === "failed") {
+      hasLoginFailed.value = true;
+    }
   }
 };
+
+const actionVerb = computed<string>(() => {
+  if (register !== undefined && register.value === true) {
+    return "Register";
+  } else {
+    return "Log in";
+  }
+});
+
+onMounted(() => {
+  getLoginStatus();
+});
 </script>
 
 <style lang="scss" scoped>
@@ -89,6 +100,8 @@ const loginSubmitHandler = async (provider: string) => {
 
     &--google {
       background-color: var(--google-background);
+
+      color: var(--text-color);
     }
   }
 

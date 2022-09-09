@@ -13,10 +13,13 @@ const isHeaderLinkActive = () => {
   if (link.path === "/") {
     return currentPath === "/" ? "page" : false;
   } else {
-    return currentPath.startsWith(removeTrailingSlash(link.path)) ? "page" : false;
+    return currentPath.startsWith(removeTrailingSlash(link.path))
+      ? "page"
+      : false;
   }
-}
+};
 ---
+
 <a
   href={link.path}
   class="appNavLink"
@@ -27,57 +30,62 @@ const isHeaderLinkActive = () => {
 </a>
 
 <style lang="scss" scoped>
-.appNavLink {
-  position: relative;
+  .appNavLink {
+    position: relative;
 
-  display: inline-block;
-  padding: .4rem .6rem;
+    display: inline-block;
+    padding: 0.4rem 0.6rem;
 
-  border-radius: var(--border-radius-s);
+    border-radius: var(--border-radius-s);
 
-  color: var(--page-nav-link);
-  text-decoration: none;
+    color: var(--page-nav-link);
+    text-decoration: none;
 
-  &::before {
-    content: attr(data-before);
+    &::before {
+      content: attr(data-before);
 
-    display: block;
-    height: 1px;
-    overflow: hidden;
+      display: block;
+      height: 1px;
+      overflow: hidden;
 
-    color: transparent;
-    font-weight: 500;
+      color: transparent;
+      font-weight: 500;
 
-    visibility: hidden;
-  }
-
-  &::after {
-    content: "";
-
-    position: absolute;
-    left: 0;
-    top: calc(100% - 0.1rem);
-
-    display: block;
-    height: 0.2rem;
-    width: 100%;
-
-    background-color: transparent;
-  }
-
-  &[aria-current="page"] {
-    color: var(--page-nav-link-active);
-    font-weight: 500;
+      visibility: hidden;
+    }
 
     &::after {
-      background-color: var(--pink-500);
+      content: "";
+
+      position: absolute;
+      left: 0;
+      top: calc(100% - 0.1rem);
+
+      display: block;
+      height: 0.2rem;
+      width: 100%;
+
+      background-color: transparent;
+    }
+
+    &[aria-current="page"] {
+      color: var(--page-nav-link-active);
+      font-weight: 500;
+
+      &::after {
+        background-color: var(--pink-500);
+      }
+    }
+
+    &:hover {
+      background-color: var(--grey-200);
+
+      text-decoration: none;
+    }
+
+    &:hover,
+    &:visited {
+      color: var(--page-nav-link);
     }
   }
-
-  &:hover {
-    background-color: var(--grey-200);
-
-    text-decoration: none;
-  }
-}
 </style>
