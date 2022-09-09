@@ -1,7 +1,9 @@
-export interface User {
+export type User = {
+  id: string;
+  email: string;
   username: string;
   workspace: string;
-}
+};
 
 export interface UserJsonResponse {
   // Fake data from https://jsonplaceholder.typicode.com/users/1

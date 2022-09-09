@@ -24,13 +24,15 @@ const currentPath = url.pathname;
   <body>
     <script>
       if (window.location.pathname === "/login") {
-        if (localStorage.getItem("authentication_token")) {
+        if (localStorage.getItem("reliablyOrgToken")) {
           window.location.replace("/");
         }
       }
     </script>
     <main class="loginMain">
-      <slot />
+      <section class="container loginPage">
+        <slot />
+      </section>
     </main>
     <style lang="scss" scoped>
       html {
@@ -43,3 +45,14 @@ const currentPath = url.pathname;
     </style>
   </body>
 </html>
+
+<style lang="scss" scoped>
+  .loginPage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: var(--space-medium) 0;
+  }
+</style>

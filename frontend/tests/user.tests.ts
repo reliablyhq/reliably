@@ -12,7 +12,7 @@ import {
 } from "@nanostores/persistent";
 import {
   isLoggedIn,
-  authenticationToken,
+  organizationToken,
   tryLogin,
   tryLogout,
 } from "../src/stores/user";
@@ -20,12 +20,12 @@ import type { UserJsonResponse } from "@/types/user";
 
 test.before.each(() => {
   useTestStorageEngine();
-  setTestStorageKey("authentication_token", "");
+  setTestStorageKey("reliablyOrgToken", "");
 });
 
 test.after.each(() => {
   cleanTestStorage();
-  cleanStores(isLoggedIn, authenticationToken);
+  cleanStores(isLoggedIn, organizationToken);
 });
 
 test("isLoggedIn is false by default", async () => {
@@ -71,13 +71,13 @@ test("isLoggedIn is false after login fails", async () => {
   assert.equal(x, expected);
 });
 
-test("authenticationToken is empty by default", async () => {
+test("organizationToken is empty by default", async () => {
   const expected: string = "";
-  const x = authenticationToken.get();
+  const x = organizationToken.get();
   assert.equal(x, expected);
 });
 
-test("authenticationToken is set after login", async () => {
+test("organizationToken is set after login", async () => {
   const loginApiResponse: UserJsonResponse = JSON.parse(
     readFileSync(join(__dirname, "./data/user/user.txt"), "utf-8")
   ) as unknown as UserJsonResponse;
@@ -88,22 +88,22 @@ test("authenticationToken is set after login", async () => {
   );
   const expected: string = "yolo";
   await tryLogin("github");
-  const x = authenticationToken.get();
+  const x = organizationToken.get();
   assert.equal(x, expected);
 });
 
-test("authenticationToken is empty after logout", async () => {
+test("organizationToken is empty after logout", async () => {
   const expected: string = "";
   await tryLogin("github");
   await tryLogout();
-  const x = authenticationToken.get();
+  const x = organizationToken.get();
   assert.equal(x, expected);
 });
 
-test("authenticationToken is empty after login fails", async () => {
+test("organizationToken is empty after login fails", async () => {
   const expected: string = "";
   await tryLogin("google");
-  const x = authenticationToken.get();
+  const x = organizationToken.get();
   assert.equal(x, expected);
 });
 
