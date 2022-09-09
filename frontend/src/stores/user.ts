@@ -1,4 +1,3 @@
-
 // Do not remove the (empty) line above it helps with code coverage in c8
 import { atom, action, actionFor, task } from "nanostores";
 // Since we need to use "localStorage", we need nanostores persistent
@@ -50,6 +49,7 @@ export const tryLogin = async (context: string) => {
           window.location.replace("/login");
         } else {
           /* c8 ignore stop */
+          // TODO Better catch this error
           throw new Error(response.statusText);
         }
       }
