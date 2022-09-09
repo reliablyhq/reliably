@@ -3,11 +3,11 @@ resource "google_cloud_run_service" "backend_service" {
   location                   = var.google_region
   autogenerate_revision_name = true
 
-    metadata {
-        annotations = {
-        "run.googleapis.com/ingress" = "internal-and-cloud-load-balancing"
-        }
+  metadata {
+    annotations = {
+      "run.googleapis.com/ingress" = "internal-and-cloud-load-balancing"
     }
+  }
 
   template {
     metadata {
@@ -17,9 +17,8 @@ resource "google_cloud_run_service" "backend_service" {
     }
     spec {
       containers {
-        # TODO: replace with image name variable once that image is working
-        # image = var.image_name
-        image = "gcr.io/cloudrun/hello"
+        image = var.image_name
+        #image = "gcr.io/cloudrun/hello"
         resources {
           limits = {
             "cpu"    = "1.0",
