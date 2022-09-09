@@ -1,6 +1,8 @@
 name: reliably staging backend deploy
 
 on:
+  workflow_dispatch:
+
   push:
     branches:
       - main
