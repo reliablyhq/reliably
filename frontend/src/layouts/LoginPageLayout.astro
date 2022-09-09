@@ -24,7 +24,7 @@ const currentPath = url.pathname;
   <body>
     <script>
       if (window.location.pathname === "/login") {
-        if (localStorage.getItem("reliablyOrgToken")) {
+        if (localStorage.getItem("reliably:context")) {
           window.location.replace("/");
         }
       }

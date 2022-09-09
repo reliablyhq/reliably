@@ -1,3 +1,4 @@
+
 // Do not remove the (empty) line above it helps with code coverage in c8
 import { atom, action, actionFor, task } from "nanostores";
 // Since we need to use "localStorage", we need nanostores persistent
@@ -5,7 +6,7 @@ import { persistentAtom, persistentMap } from "@nanostores/persistent";
 import type { User, UserJsonResponse } from "@/types/user";
 
 export const isLoggedIn = atom<boolean>(false);
-export const organizationToken = persistentAtom<string>("reliablyOrgToken", "");
+export const organizationToken = persistentAtom<string>("reliably:context", "");
 export const user = persistentMap<User>("user:", {
   id: "",
   email: "",
@@ -32,15 +33,23 @@ export const updateUserEmail = action(
 );
 
 export const tryLogin = async (context: string) => {
+  user.set({
+    id: "",
+    username: "",
+    email: "",
+    workspace: "",
+  });
   await task(async () => {
     try {
       const response = await fetch(
         "https://jsonplaceholder.typicode.com/users/1"
       );
       if (!response.ok) {
+        /* c8 ignore start */
         if (response.status === 401) {
           window.location.replace("/login");
         } else {
+          /* c8 ignore stop */
           throw new Error(response.statusText);
         }
       }
@@ -67,8 +76,14 @@ export const tryLogin = async (context: string) => {
 
 export const tryLogout = async () => {
   await task(async () => {
-    // clear the organizationToken
+    // clear the organizationToken and user
     organizationToken.set("");
+    user.set({
+      id: "",
+      email: "",
+      username: "",
+      workspace: "",
+    });
     // set the state of isLoggedIn to false
     mutateIsLoggedIn(false);
   });
