@@ -40,6 +40,9 @@ jobs:
       env:
         IMAGE_NAME: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
     - uses: actions/checkout@v2
+    - uses: isbang/compose-action@v1.2.0
+      with:
+        compose-file: "./backend/docker-compose.yml"
     - name: Set up Python
       uses: actions/setup-python@v2
       with:
