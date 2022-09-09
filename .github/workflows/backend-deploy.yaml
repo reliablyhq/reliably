@@ -61,6 +61,8 @@ jobs:
     - name: meta for the container image
       uses: docker/metadata-action@v3
       with:
+        images: |
+          gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend
         labels: |
           org.opencontainers.image.version=${{steps.latest_tag.outputs.git_latest_tag}}
     - name: build container image
