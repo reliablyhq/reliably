@@ -23,7 +23,6 @@ on:
         required: true
 
 jobs:
-  # TO-DO: once there is code, complete the build_and_push section with the Fast API backend image
   build_and_push:
     name: build and push
     runs-on: ubuntu-latest
@@ -39,7 +38,41 @@ jobs:
     - name: configure docker
       run: gcloud auth configure-docker
       env:
-        IMAGE_NAME: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably:${{ github.sha }}
+        IMAGE_NAME: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
+    - uses: actions/checkout@v2
+    - name: Set up Python
+      uses: actions/setup-python@v2
+      with:
+        python-version: '3.10'
+    - name: Install dependencies
+      working-directory: ./backend
+      run: |
+        make install-dev
+    - name: Lint the code
+      working-directory: ./backend
+      run: |
+        make lint
+    - name: Run the tests
+      working-directory: ./backend
+      run: |
+        make tests
+    - name: Meta for the container image
+      uses: docker/metadata-action@v3
+      with:
+        images: |
+          gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
+        tags: |
+          type=raw,value=basic
+        labels: |
+          org.opencontainers.image.version=${{steps.latest_tag.outputs.git_latest_tag}}
+    - name: Build and push chaostoolkit-basic
+      uses: docker/build-push-action@v2
+      with:
+        context: ./backend
+        push: ${{ github.event_name != 'pull_request' }}
+        file: ./Dockerfile
+        tags: ${{ steps.metabasic.outputs.tags }}
+        labels: ${{ steps.metabasic.outputs.labels }}
 
   deploy_backend:
     name: deploy backend
