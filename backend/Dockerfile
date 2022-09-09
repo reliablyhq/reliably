@@ -32,9 +32,11 @@ RUN groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc
 COPY --from=build-venv --chown=svc:svc /home/svc /home/svc/
 
 WORKDIR /home/svc
+COPY ./entrypoint.sh entrypoint.sh
 COPY app app
 USER 1001
 ENV PATH="/home/svc/.venv/bin:${PATH}"
+ENV PORT 8090
 
-ENTRYPOINT ["uvicorn"]
-CMD ["--port", "8090", "--host", "0.0.0.0", "app.main:app"]
+ENTRYPOINT ["./entrypoint.sh"]
+CMD ["uvicorn", "--host", "0.0.0.0", "app.main:app"]
