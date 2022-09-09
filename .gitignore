@@ -211,3 +211,6 @@ npm-debug.log
 yarn-error.log
 
 # End of https://www.toptal.com/developers/gitignore/api/python,terraform,vuejs
+
+# never store env files, they may contain sensitive data
+backend/.env*
