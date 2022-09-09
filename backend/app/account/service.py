@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.dependencies import get_db
+from app.dependencies.database import get_db
 
 from . import crud, errors, models, schemas
 
@@ -14,7 +14,7 @@ router = APIRouter(prefix="/user")
 
 
 @router.get(
-    "/",
+    "",
     response_model=List[schemas.User],
     status_code=status.HTTP_200_OK,
     description="Retrieve all users",
@@ -58,7 +58,7 @@ async def get(
 
 
 @router.post(
-    "/",
+    "",
     response_model=schemas.User,
     status_code=status.HTTP_201_CREATED,
     description="Add a new user user",

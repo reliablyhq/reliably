@@ -1,6 +1,7 @@
 import uuid
 
 import pytest
+from authlib.oidc.core import UserInfo
 from faker import Faker
 
 from app.account import crud, errors, schemas
@@ -18,7 +19,9 @@ async def test_get_users_return_all_users(stack_ready, fake: Faker):
     username = fake.name()
     email = fake.company_email()
 
-    u = schemas.UserCreate(username=username, email=email)
+    u = schemas.UserCreate(
+        username=username, email=email, openid={"sub": "xyz"}
+    )
 
     async with SessionLocal() as db:
         user = await crud.create_user(db, u)
@@ -38,13 +41,37 @@ async def test_get_user(stack_ready, fake: Faker):
     username = fake.name()
     email = fake.company_email()
 
-    u = schemas.UserCreate(username=username, email=email)
+    u = schemas.UserCreate(
+        username=username, email=email, openid={"sub": "xyz"}
+    )
 
     async with SessionLocal() as db:
         user = await crud.create_user(db, u)
 
     async with SessionLocal() as db:
         fetched_user = await crud.get_user(db, user.id)
+
+    assert fetched_user.id == user.id
+    assert fetched_user.username == user.username
+    assert fetched_user.email == user.email
+
+
+@pytest.mark.anyio
+async def test_get_user_by_openid(stack_ready, fake: Faker):
+    username = fake.name()
+    email = fake.company_email()
+
+    u = schemas.UserCreate(
+        username=username, email=email, openid=UserInfo({"sub": "xyz"})
+    )
+
+    async with SessionLocal() as db:
+        user = await crud.create_user(db, u)
+
+    async with SessionLocal() as db:
+        fetched_user = await crud.get_user_by_openid(
+            db, UserInfo({"sub": "xyz"})
+        )
 
     assert fetched_user.id == user.id
     assert fetched_user.username == user.username
@@ -62,12 +89,16 @@ async def test_cannot_create_user_with_same_email(stack_ready, fake: Faker):
     username = fake.name()
     email = fake.company_email()
 
-    u = schemas.UserCreate(username=username, email=email)
+    u = schemas.UserCreate(
+        username=username, email=email, openid={"sub": "xyz"}
+    )
     async with SessionLocal() as db:
         await crud.create_user(db, u)
 
     username = fake.name()
-    u = schemas.UserCreate(username=username, email=email)
+    u = schemas.UserCreate(
+        username=username, email=email, openid={"sub": "xyz"}
+    )
 
     with pytest.raises(errors.UserAlreadyExistError):
         async with SessionLocal() as db:
@@ -79,12 +110,16 @@ async def test_cannot_create_user_with_same_username(stack_ready, fake: Faker):
     username = fake.name()
     email = fake.company_email()
 
-    u = schemas.UserCreate(username=username, email=email)
+    u = schemas.UserCreate(
+        username=username, email=email, openid={"sub": "xyz"}
+    )
     async with SessionLocal() as db:
         await crud.create_user(db, u)
 
     email = fake.company_email()
-    u = schemas.UserCreate(username=username, email=email)
+    u = schemas.UserCreate(
+        username=username, email=email, openid={"sub": "xyz"}
+    )
 
     with pytest.raises(errors.UserAlreadyExistError):
         async with SessionLocal() as db:

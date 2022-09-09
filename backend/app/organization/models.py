@@ -1,4 +1,14 @@
-from sqlalchemy import Column, DateTime, Identity, Integer, String, func, text
+from sqlalchemy import (
+    Boolean,
+    Column,
+    DateTime,
+    Identity,
+    Integer,
+    String,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import UUID
 
 from app.database import Base
@@ -17,14 +27,16 @@ class Organization(Base):
         server_default=text("gen_random_uuid()"),
     )
     name = Column(String, nullable=False, index=True, unique=True)
-    created_date = Column(DateTime, server_default=func.now())
+    created_date = Column(DateTime(timezone=True), server_default=func.now())
 
 
 # we don't want strict foreignkey many-to-many relationships here.
 # we just want to record the association in a loose way
 class OrganizationUsers(Base):
     __tablename__ = "organization_users"
+    __table_args__ = (UniqueConstraint("org_id", "user_id"),)
 
     id = Column(Integer, Identity(cycle=True), primary_key=True)
     org_id = Column("org_id", UUID, nullable=False, index=True)
     user_id = Column("user_id", UUID, nullable=False, index=True)
+    owner = Column(Boolean, nullable=False, default=False)

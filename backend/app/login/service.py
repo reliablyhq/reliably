@@ -1,0 +1,126 @@
+from base64 import b64encode
+from typing import Callable, Dict, Tuple
+
+import ujson
+from authlib.integrations.starlette_client import StarletteOAuth2App
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import RedirectResponse
+from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import Request
+
+from app import account, organization
+from app.database import SessionLocal
+from app.dependencies.database import get_db
+
+from . import oauth
+from .providers.github import GitHub
+from .providers.github import map_userinfo as map_github_user_info
+
+router = APIRouter(prefix="/login")
+OAUTH_PROVIDERS = {"github": GitHub}
+
+
+@router.get(
+    "/with/{provider}",
+    response_model=None,
+    status_code=status.HTTP_302_FOUND,
+    description="Redirect to the appropriate OpenID provider to allow/deny",
+    tags=["Auth"],
+    summary="Redirect to the OpenID provider",
+    responses={
+        status.HTTP_302_FOUND: {
+            "model": None,
+            "description": "Redirects to OpenID provider authentication page",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Unsupported OpenID provider",
+        },
+    },
+)
+async def login_with_provider(request: Request, provider: str) -> None:
+    if provider not in OAUTH_PROVIDERS:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+    client = oauth.create_client(provider)
+    if client is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+    state: Dict[str, str] = {}
+    redirect_uri = request.url_for(f"auth_with_{provider}")
+    response = await client.authorize_redirect(
+        request,
+        redirect_uri=redirect_uri,
+        state=b64encode(ujson.dumps(state).encode("utf-8")).decode("utf-8"),
+    )
+
+    # some reverse proxies fail when content length is missing
+    # they believe the connection was interrupted. It's a debatable point in
+    # HTTP standards
+    response.headers["content-length"] = "0"
+
+    return response
+
+
+@router.get(
+    "/with/github/authorized",
+    response_class=RedirectResponse,
+    status_code=status.HTTP_302_FOUND,
+    description="Redirected to the authenticated page from GitHub",
+    tags=["Auth"],
+    summary="Redirect to an authenticated page",
+)
+async def auth_with_github(
+    request: Request,
+    code: str,
+    state: str = None,
+    id_token: str = None,
+    db: AsyncSession = Depends(get_db),
+) -> str:
+    org, user = await auth_with(
+        request, oauth.github, map_github_user_info, code, state, id_token, db
+    )
+    request.session["user"] = str(user.id)  # type: ignore
+    return f"/?context={org.id}"
+
+
+async def auth_with(
+    request: Request,
+    remote: StarletteOAuth2App,
+    user_info_mapper: Callable,
+    code: str,
+    state: str = None,
+    id_token: str = None,
+    db: AsyncSession = Depends(get_db),
+) -> Tuple[organization.models.Organization, account.models.User | None]:
+    if code:
+        token = await remote.authorize_access_token(request)
+        if id_token:
+            token["id_token"] = id_token
+    elif id_token:
+        token = {"id_token": id_token}
+    else:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+
+    if "id_token" in token:
+        data = await remote.parse_id_token(request, token)
+    else:
+        remote.token = token
+        data = await remote.userinfo(token=token)
+
+    user_info = user_info_mapper(data)
+    try:
+        return await organization.crud.create_org_and_user_from_registration(
+            db, user_info
+        )
+    except (
+        account.errors.UserAlreadyExistError,
+        organization.errors.OrgAlreadyExistError,
+    ):
+        async with SessionLocal() as db:
+            user = await account.crud.get_user_by_openid(
+                db, user_info
+            )  # type : ignore
+            orgs = await organization.crud.get_user_orgs(
+                db, user.id  # type: ignore
+            )
+            return orgs[0], user

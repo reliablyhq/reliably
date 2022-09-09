@@ -1,0 +1,22 @@
+from typing import List
+
+from app import account, organization, token
+from app.schemas import BaseSchema
+
+__all__ = ["Info", "Tokens"]
+
+
+class Info(BaseSchema):
+    profile: account.schemas.UserBase
+    orgs: List[organization.schemas.Organization]
+
+    class Config:
+        orm_mode = True
+
+
+class Tokens(BaseSchema):
+    org: organization.schemas.Organization
+    tokens: List[token.schemas.TokenMeta]
+
+    class Config:
+        orm_mode = True

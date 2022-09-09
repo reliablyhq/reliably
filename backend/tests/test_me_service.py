@@ -1,0 +1,44 @@
+from typing import Dict
+
+import pytest
+from async_asgi_testclient import TestClient
+
+
+@pytest.mark.anyio
+async def test_me_info(
+    client: TestClient, authed: None, session_cookie: Dict[str, str]
+) -> None:
+    authed_org, authed_user, _ = authed
+
+    response = await client.get("/me/info", cookies=session_cookie)
+    assert response.status_code == 200, response.json()
+    info = response.json()
+    assert "profile" in info
+    assert info["profile"]["username"] == authed_user.username
+    assert info["profile"]["email"] == authed_user.email
+
+    assert "orgs" in info
+    assert len(info["orgs"]) == 1
+    assert info["orgs"][0]["id"] == str(authed_org.id)
+    assert info["orgs"][0]["name"] == authed_org.name
+
+
+@pytest.mark.anyio
+async def test_me_tokens(
+    client: TestClient, authed: None, session_cookie: Dict[str, str]
+) -> None:
+    authed_org, _, authed_token = authed
+
+    response = await client.get("/me/tokens", cookies=session_cookie)
+    assert response.status_code == 200, response.json()
+    tokens = response.json()
+    assert len(tokens) == 1
+
+    assert "org" in tokens[0]
+    assert tokens[0]["org"]["id"] == str(authed_org.id)
+    assert tokens[0]["org"]["name"] == authed_org.name
+
+    assert "tokens" in tokens[0]
+    assert len(tokens[0]["tokens"]) == 1
+    assert tokens[0]["tokens"][0]["id"] == str(authed_token.id)
+    assert tokens[0]["tokens"][0]["name"] == authed_token.name
