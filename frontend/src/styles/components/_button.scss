@@ -57,9 +57,12 @@
   }
 
   &--primary {
-    background-color: var(--button-primary-background);
+    &,
+    &:visited {
+      background-color: var(--button-primary-background);
 
-    color: var(--button-primary-text);
+      color: var(--button-primary-text);
+    }
 
     &:hover,
     &:focus {
@@ -68,9 +71,12 @@
   }
 
   &--secondary {
-    background-color: var(--button-secondary-background);
+    &,
+    &:visited {
+      background-color: var(--button-secondary-background);
 
-    color: var(--button-secondary-text);
+      color: var(--button-secondary-text);
+    }
 
     &:hover,
     &:focus {
