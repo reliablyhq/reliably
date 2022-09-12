@@ -34,12 +34,27 @@ resource "google_sql_database_instance" "db" {
   }
 }
 
+resource "google_sql_database" "db" {
+  name      = var.database
+  project   = google_project.project.project_id
+  instance  = google_sql_database_instance.db.name
+  charset   = "UTF8"
+  collation = "en_US.UTF8"
+}
 
+# create ssl cert on db instance
+resource "google_sql_ssl_cert" "client_cert" {
+  project     = google_project.project.project_id
+  common_name = "reliably_db_cert"
+  instance    = google_sql_database_instance.db.name
+}
+
+# store cert in secret
 resource "google_secret_manager_secret" "db_ca_cert" {
-  secret_id = "psql_server_ca_cert"
+  secret_id = "psql_server_ssl_cert"
 
   labels = {
-    label = "cloudsql psql CA Cert"
+    label = "cloudsql ssl cert"
   }
 
   replication {
@@ -54,7 +69,7 @@ resource "google_secret_manager_secret" "db_ca_cert" {
 resource "google_secret_manager_secret_version" "db_ca_cert_version" {
   secret = google_secret_manager_secret.db_ca_cert.id
 
-  secret_data = google_sql_database_instance.db.server_ca_cert.0.cert
+  secret_data = google_sql_ssl_cert.client_cert.cert
 }
 
 
@@ -62,12 +77,12 @@ resource "google_secret_manager_secret_version" "db_ca_cert_version" {
 # Create a Cloud SQL Users
 ################################################################################
 
-# dbadmin user secret
-resource "google_secret_manager_secret" "dbadmin_user" {
-  secret_id = "dbadmin_user"
+# migration user secret
+resource "google_secret_manager_secret" "migration_user" {
+  secret_id = "migration_user"
 
   labels = {
-    label = "cloudsql dbadmin user"
+    label = "cloudsql migration user"
   }
 
   replication {
@@ -79,18 +94,18 @@ resource "google_secret_manager_secret" "dbadmin_user" {
   }
 }
 
-resource "google_secret_manager_secret_version" "dbadmin_user_version" {
+resource "google_secret_manager_secret_version" "migration_user_version" {
   secret = google_secret_manager_secret.db_ca_cert.id
 
-  secret_data = "dbadmin"
+  secret_data = "migration"
 }
 
-# dbadmin user password secret
-resource "google_secret_manager_secret" "dbadmin_secret" {
-  secret_id = "dbadmin_secret"
+# migration user password secret
+resource "google_secret_manager_secret" "migration_secret" {
+  secret_id = "migration_secret"
 
   labels = {
-    label = "cloudsql dbadmin secret"
+    label = "cloudsql migration secret"
   }
 
   replication {
@@ -102,23 +117,21 @@ resource "google_secret_manager_secret" "dbadmin_secret" {
   }
 }
 
-resource "random_password" "dbadmin_password" {
-  length           = 16
-  special          = true
-  override_special = "!#$%&*()-_=+[]{}<>:?"
+resource "random_id" "db_migration_password" {
+  byte_length = 8
 }
 
-resource "google_secret_manager_secret_version" "dbadmin_secret_version" {
+resource "google_secret_manager_secret_version" "migration_secret_version" {
   secret = google_secret_manager_secret.db_ca_cert.id
 
-  secret_data = random_password.dbadmin_password.result
+  secret_data = random_id.db_migration_password
 }
 
 
-resource "google_sql_user" "dbadmin_user" {
+resource "google_sql_user" "migration_user" {
   instance = google_sql_database_instance.db.name
-  name     = google_secret_manager_secret_version.dbadmin_user_version.secret_data
-  password = google_secret_manager_secret_version.dbadmin_secret_version.secret_data
+  name     = google_secret_manager_secret_version.migration_user_version.secret_data
+  password = random_id.db_migration_password
 }
 
 # app user secret
@@ -161,23 +174,21 @@ resource "google_secret_manager_secret" "app_user_secret" {
   }
 }
 
-resource "random_password" "app_password" {
-  length           = 16
-  special          = true
-  override_special = "!#$%&*()-_=+[]{}<>:?"
+resource "random_id" "db_app_password" {
+  byte_length = 8
 }
 
 resource "google_secret_manager_secret_version" "app_user_secret_version" {
   secret = google_secret_manager_secret.db_ca_cert.id
 
-  secret_data = random_password.app_password.result
+  secret_data = random_id.db_app_password.hex
 }
 
 
 resource "google_sql_user" "app_user" {
   instance = google_sql_database_instance.db.name
   name     = google_secret_manager_secret_version.app_user_version.secret_data
-  password = google_secret_manager_secret_version.app_user_secret_version.secret_data
+  password = random_id.db_app_password.hex
 }
 
 
@@ -185,17 +196,26 @@ resource "google_sql_user" "app_user" {
 # Grant Previliges
 ################################################################################
 
-resource "postgresql_grant" "dbadmin_grant_privileges_on_db" {
-  # count       = length(var.jnr_eng_member_roles)
-  #for_each    = toset( ["table", "sequence"] )
-  database    = "finance"
-  role        = var.jnr_eng_member_roles[count.index]
-  schema      = "public"
-  object_type = "table"
+resource "postgresql_grant" "app_grant_privileges_on_db" {
+  database    = var.database
+  role        = google_secret_manager_secret_version.app_user_version.secret_data
+  object_type = "database"
   objects     = []
-  privileges  = ["SELECT"]
-
+  privileges  = ["SELECT", "INSERT", "DELETE", "CONNECT", "EXECUTE", "USAGE"]
     depends_on = [
-    google_sql_user.jnr_eng_member_roles,
+      google_secret_manager_secret_version.app_user_version,
   ]
 }
+
+
+resource "postgresql_grant" "migration_grant_privileges_on_db" {
+  database    = var.database
+  role        = google_secret_manager_secret_version.migration_secret_version.secret_data
+  object_type = "database"
+  objects     = []
+  privileges  = ["SELECT", "INSERT", "DELETE", "CONNECT", "EXECUTE", "USAGE", "CHANGE", "UPDATE", "TRIGGER"]
+    depends_on = [
+      google_secret_manager_secret_version.migration_secret_version,
+  ]
+}
+  
