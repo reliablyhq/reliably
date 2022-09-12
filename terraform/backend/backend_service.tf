@@ -18,7 +18,6 @@ resource "google_cloud_run_service" "backend_service" {
     spec {
       containers {
         image = var.image_name
-        #image = "gcr.io/cloudrun/hello"
         resources {
           limits = {
             "cpu"    = "1.0",
