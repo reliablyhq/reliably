@@ -63,7 +63,7 @@ jobs:
         labels: ${{ steps.metabasic.outputs.labels }}
 
   run_migration:
-    name: deploy backend
+    name: run sql migration
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     needs:
