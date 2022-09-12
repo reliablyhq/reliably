@@ -1,8 +1,12 @@
 import ssl
 from typing import Dict
 
-from sqlalchemy import create_engine
-from sqlalchemy.engine.base import Engine
+import ujson
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    create_async_engine,
+)
 from sqlalchemy.orm import registry, sessionmaker
 from sqlalchemy.orm.decl_api import DeclarativeMeta
 from sqlalchemy.schema import MetaData
@@ -17,7 +21,12 @@ __all__ = [
 ]
 
 
-SessionLocal = sessionmaker(autocommit=False, autoflush=False)
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    expire_on_commit=False,
+    class_=AsyncSession,
+)
 meta = MetaData(
     naming_convention={
         "ix": "ix_%(column_0_label)s",
@@ -38,11 +47,18 @@ class Base(metaclass=DeclarativeMeta):
     __init__ = mapper_registry.constructor
 
 
-def create_db_engine(settings: Settings) -> Engine:
+def create_db_engine(settings: Settings) -> AsyncEngine:
     """
     Initialize the SQLAlchemy engine and bind it to the session factory.
     """
-    engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True)
+    engine = create_async_engine(
+        settings.DATABASE_URL,
+        pool_pre_ping=True,
+        future=True,
+        echo=False,
+        json_deserializer=ujson.loads,
+        json_serializer=ujson.dumps,
+    )
     SessionLocal.configure(bind=engine)
     return engine
 

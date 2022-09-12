@@ -1,5 +1,5 @@
-from sqlalchemy import Column, String, text
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Column, DateTime, Index, String, func, text
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from app.database import Base
 
@@ -8,6 +8,12 @@ __all__ = ["User"]
 
 class User(Base):
     __tablename__ = "users"
+    __mapper_args__ = {"eager_defaults": True}
+    __table_args__ = (
+        Index(
+            "ix_users_openid_profile", "openid_profile", postgresql_using="gin"
+        ),
+    )
 
     id = Column(
         UUID,
@@ -17,3 +23,5 @@ class User(Base):
     )
     username = Column(String, unique=True, index=True)
     email = Column(String, unique=True, index=True)
+    created_date = Column(DateTime(timezone=True), server_default=func.now())
+    openid_profile = Column(JSONB, nullable=False)

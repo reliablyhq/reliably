@@ -1,16 +1,29 @@
+import json
 import os
+from base64 import b64encode
 from tempfile import NamedTemporaryFile
+from typing import Dict, Tuple
 
 import alembic
+import itsdangerous
 import psycopg2
 import pytest
+from async_asgi_testclient import TestClient
+from authlib.oidc.core import UserInfo
 from faker import Faker
 from fastapi import FastAPI
-from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
 
-from app import create_app
+from app import account, create_app, organization, token
 from app.config import Settings
 from app.database import SessionLocal
+
+pytestmark = pytest.mark.anyio
+
+
+@pytest.fixture
+def anyio_backend(request):
+    return "asyncio"
 
 
 @pytest.fixture(scope="session")
@@ -34,32 +47,43 @@ def dependencies(docker_ip: str, docker_services) -> None:
 @pytest.fixture
 def envvars() -> bytes:
     return """
-    HOSTNAME="example.com"
-    DATABASE_URL="postgresql://test:secret@127.0.0.1:5432/test"
-    OTEL_ENABLED=false
-    """.replace(
-        "    ", ""
-    ).encode(
+HOSTNAME="example.com"
+DATABASE_URL="postgresql+asyncpg://test:secret@localhost:5432/test"
+OTEL_ENABLED=false
+CRYPTO_PROVIDER="none"
+OAUTH_GITHUB_ENABLED="true"
+OAUTH_GITHUB_CLIENT_ID="abc"
+OAUTH_GITHUB_CLIENT_SECRET="xyz"
+    """.strip().encode(
         "utf-8"
     )
 
 
 @pytest.fixture
-def settings(envvars: bytes) -> Settings:
+def envfile(envvars: bytes) -> Settings:
     with NamedTemporaryFile() as f:
+        print(envvars.decode("utf-8"))
         f.write(envvars)
         f.seek(0)
-        return Settings(_env_file=f.name)
+        yield f.name
 
 
 @pytest.fixture
-def app(settings: Settings) -> FastAPI:
-    return create_app()
+def settings(envfile: str) -> Settings:
+    return Settings(_env_file=envfile)
 
 
 @pytest.fixture
-def alembic_engine(app: FastAPI):
-    return app.db_engine
+def application(envfile: str) -> FastAPI:
+    return create_app(envfile)
+
+
+@pytest.fixture
+def alembic_engine(settings: Settings):
+    url = settings.DATABASE_URL.replace("+asyncpg", "")
+    engine = create_engine(url, echo=False, future=True)
+    yield engine
+    engine.dispose()
 
 
 @pytest.fixture
@@ -82,21 +106,10 @@ def init_db(alembic_engine, alembic_runner) -> None:
 
 
 @pytest.fixture
-def db_ready(dependencies: None, init_db: None) -> None:
-    pass
-
-
-@pytest.fixture
-def db(db_ready: None) -> SessionLocal:
-    """
-    Yields a session to the db. Ensure the db is properly started in a
-    a container and populated with the appropriate tables.
-    """
-    try:
-        db = SessionLocal()
-        yield db
-    finally:
-        db.close()
+def stack_ready(
+    dependencies: None, init_db: None, application: FastAPI
+) -> None:
+    yield
 
 
 @pytest.fixture
@@ -107,5 +120,41 @@ def fake() -> Faker:
 
 
 @pytest.fixture
-def client(db_ready: None, app: FastAPI) -> TestClient:
-    return TestClient(app)
+async def client(stack_ready: None, application: FastAPI) -> TestClient:
+    scope = {"client": ("127.0.0.1", "8090")}
+
+    async with TestClient(application, scope=scope) as client:
+        yield client
+
+
+@pytest.fixture
+async def authed(
+    stack_ready: None, fake: Faker
+) -> Tuple[
+    organization.models.Organization, account.models.User, token.models.Token
+]:
+    async with SessionLocal() as db:
+        (
+            org,
+            user,
+        ) = await organization.crud.create_org_and_user_from_registration(
+            db,
+            UserInfo(
+                preferred_username=fake.name(), email=fake.company_email()
+            ),
+        )
+
+        async with SessionLocal() as db:
+            tc = token.schemas.TokenCreate(name="hello")
+            t = await token.crud.create_token(db, org.id, user.id, tc)
+            yield org, user, t
+
+
+@pytest.fixture
+def session_cookie(authed) -> Dict[str, str]:
+    _, authed_user, _ = authed
+
+    data = b64encode(json.dumps({"user": str(authed_user.id)}).encode("utf-8"))
+    signer = itsdangerous.TimestampSigner("secret")
+    s = signer.sign(data)
+    return {"session": s.decode("utf-8")}

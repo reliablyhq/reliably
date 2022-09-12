@@ -3,13 +3,15 @@ from opentelemetry import trace  # type: ignore
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import (
     OTLPSpanExporter,
 )
+from opentelemetry.instrumentation.asyncpg import AsyncPGInstrumentor
 from opentelemetry.instrumentation.fastapi import (  # type: ignore
     FastAPIInstrumentor,
 )
 from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 from opentelemetry.instrumentation.logging import LoggingInstrumentor
 from opentelemetry.instrumentation.psycopg2 import Psycopg2Instrumentor
-from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
+
+# from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
@@ -26,14 +28,15 @@ def instrument_app(app: FastAPI) -> None:  # pragma: no cover
     """
     LoggingInstrumentor().instrument(set_logging_format=False)
     FastAPIInstrumentor.instrument_app(app)
+    AsyncPGInstrumentor().instrument()
     Psycopg2Instrumentor().instrument(
         enable_commenter=True, commenter_options={}
     )
-    SQLAlchemyInstrumentor().instrument(
-        engine=app.db_engine,  # type: ignore
-        enable_commenter=True,
-        commenter_options={},
-    )
+    # SQLAlchemyInstrumentor().instrument(
+    #     engine=app.db_engine,  # type: ignore
+    #     enable_commenter=True,
+    #     commenter_options={},
+    # )
     HTTPXClientInstrumentor().instrument()
 
 

@@ -19,8 +19,15 @@ const { title, description } = Astro.props as Props;
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <script>
+      if (!localStorage.getItem("reliably:context")) {
+        document.location.replace("/login");
+      } else {
+        document.querySelector("body")!.classList.remove("loggedOut");
+      }
+    </script>
   </head>
-  <body>
+  <body class="loggedOut">
     <LoadingBar client:load />
     <SiteHeader />
     <main class="appMain">
@@ -33,6 +40,10 @@ const { title, description } = Astro.props as Props;
 
       body {
         margin: 0;
+
+        &.loggedOut {
+          visibility: hidden;
+        }
       }
 
       .appMain {

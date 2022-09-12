@@ -11,11 +11,19 @@
   --text-color-bright: var(--grey-900);
   --text-color-dim: var(--grey-600);
   --link-color: var(--pink-500);
+  --link-color-visited: var(--pink-600);
   --button-color: var(--grey-800);
 
   // Brand
   --accentColorPrimary: var(--yellow-500);
   --accentColorSecondary: var(--pink-500);
+
+  // Status
+  --statusColor-ok: #2da44e;
+  --statusColor-warning: #d19a05;
+  --statusColor-ko: #b51515;
+  --statusColor-danger: #8618a8;
+  --statusColor-unknown: var(--grey-700);
 
   // Layout
   --max-width: 132rem;
@@ -39,20 +47,15 @@
   --table-header-color: var(--grey-200);
   --table-separator-color: var(--section-separator-color);
 
-  // Status
-  --statusColor-ok: #2da44e;
-  --statusColor-warning: #d19a05;
-  --statusColor-ko: #b51515;
-  --statusColor-danger: #8618a8;
-  --statusColor-unknown: var(--grey-700);
-
   // Buttons
   --button-primary-background: var(--pink-500);
+  --button-primary-background-hover: var(--pink-600);
   --button-primary-text: white;
   --button-secondary-background: var(--yellow-500);
+  --button-secondary-background-hover: var(--yellow-600);
   --button-secondary-text: var(--yellow-900);
   --button-icon-background: var(--grey-200);
-  --button-icon-hover-background: var(--grey-400);
+  --button-icon-background-hover: var(--grey-400);
 
   // Tags
   --tag-background: var(--pink-100);
@@ -76,7 +79,22 @@
   --modal-header-background: var(--yellow-500);
   --modal-close-background: var(--yellow-600);
 
+  // Forms
+  --form-input-background: white;
+  --form-input-background-disabled: var(--grey-100);
+  --form-input-border: var(--grey-300);
+  --form-input-focus: var(--pink-500);
+
+  // infoBox
+  --infoxBox-background: var(--grey-900);
+  --infoxBox-color: var(--grey-100);
+
   // Experiment Page
   --workflow-arrow-color: var(--grey-600);
   --workflow-arrow-spacing: 0.6rem;
+
+  // Login
+  --github-background: rgb(36, 41, 47);
+  --github-color: white;
+  --google-background: white;
 }

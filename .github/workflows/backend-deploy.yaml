@@ -23,7 +23,6 @@ on:
         required: true
 
 jobs:
-  # TO-DO: once there is code, complete the build_and_push section with the Fast API backend image
   build_and_push:
     name: build and push
     runs-on: ubuntu-latest
@@ -36,10 +35,44 @@ jobs:
         project_id: ${{ secrets.RELIABLY_PROJECT_ID }}
         service_account_key: ${{ secrets.GCP_SA_KEY }}
         export_default_credentials: true
+    - name: set up Docker Buildx
+      uses: docker/setup-buildx-action@v1
     - name: configure docker
       run: gcloud auth configure-docker
       env:
-        IMAGE_NAME: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably:${{ github.sha }}
+        IMAGE_NAME: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
+    - uses: actions/checkout@v2
+    - name: set up Python
+      uses: actions/setup-python@v2
+      with:
+        python-version: '3.10'
+    - name: install dependencies
+      working-directory: ./backend
+      run: |
+        make install-dev
+    - name: lint the code
+      working-directory: ./backend
+      run: |
+        make lint
+    - name: run the tests
+      working-directory: ./backend
+      run: |
+        make tests
+    - name: meta for the container image
+      uses: docker/metadata-action@v3
+      with:
+        images: |
+          gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend
+        labels: |
+          org.opencontainers.image.version=${{steps.latest_tag.outputs.git_latest_tag}}
+    - name: build container image
+      uses: docker/build-push-action@v2
+      with:
+        context: ./backend
+        push: ${{ github.event_name != 'pull_request' }}
+        file: ./backend/Dockerfile
+        tags: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
+        labels: ${{ steps.metabasic.outputs.labels }}
 
   deploy_backend:
     name: deploy backend
@@ -75,6 +108,7 @@ jobs:
         -var google_project=${{ secrets.RELIABLY_PROJECT_ID }}
         -var google_org_id=${{ secrets.ORG_ID }}
         -var domain=${{ inputs.DOMAIN }}
+        -var image_name=gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
       run: terraform apply .tfplan

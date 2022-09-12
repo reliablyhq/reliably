@@ -1,8 +1,11 @@
+from datetime import datetime
+
+from authlib.oidc.core import UserInfo
 from pydantic import UUID4
 
 from app.schemas import BaseSchema
 
-__all__ = ["User", "UserCreate"]
+__all__ = ["User", "UserCreate", "UserIdentifier"]
 
 
 class UserBase(BaseSchema):  # pragma: no cover
@@ -12,10 +15,15 @@ class UserBase(BaseSchema):  # pragma: no cover
 
 class User(UserBase):
     id: UUID4
+    created_date: datetime
 
     class Config:
         orm_mode = True
 
 
 class UserCreate(UserBase):
-    pass
+    openid: UserInfo | None
+
+
+class UserIdentifier(BaseSchema):  # pragma: no cover
+    user_id: UUID4

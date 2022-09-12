@@ -1,18 +1,48 @@
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
+ROUTES = """
+/api/v1/user/{user_id}
+/api/v1/user
+/api/v1/organization
+/api/v1/organization/{org_id}/
+/api/v1/organization/{org_id}/users
+/api/v1/organization/{org_id}/users
+/api/v1/organization/{org_id}/users/{user_id}
+/api/v1/organization/{org_id}/tokens
+/api/v1/organization/{org_id}/tokens
+/api/v1/organization/{org_id}/tokens/{token_id}
+/api/v1/organization/{org_id}/tokens/{token_id}
 
-def test_load_all_routers(app: FastAPI) -> None:
-    EXPECTED_ROUTES = [
-        APIRoute("/user/", lambda: None),
-        APIRoute("/user/{user_id}", lambda: None),
-    ]
+/login/with/{provider}
+/login/with/github/authorized
+/me/info
+/me/tokens
+/organization/{org_id}/
+/organization/{org_id}/users
+/organization/{org_id}/users
+/organization/{org_id}/users/{user_id}
+/organization/{org_id}/tokens
+/organization/{org_id}/tokens
+/organization/{org_id}/tokens/{token_id}
+/organization/{org_id}/tokens/{token_id}
+"""
 
-    for r in app.router.routes:
+
+def test_load_all_routers(application: FastAPI) -> None:
+    EXPECTED_ROUTES = []
+
+    for r in ROUTES.split("\n"):
+        r = r.strip()
+        if not r:
+            continue
+        EXPECTED_ROUTES.append(APIRoute(r, lambda: None))
+
+    for r in application.router.routes:
         if isinstance(r, APIRoute):
             for er in EXPECTED_ROUTES[:]:
                 if r.path == er.path:
                     EXPECTED_ROUTES.remove(er)
                     break
 
-    assert EXPECTED_ROUTES == []
+    assert EXPECTED_ROUTES == [], print(list(r.path for r in EXPECTED_ROUTES))

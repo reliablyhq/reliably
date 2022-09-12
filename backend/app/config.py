@@ -31,11 +31,23 @@ class Settings(BaseSettings):
     OTEL_EXPORTER_OTLP_HEADERS: str | None
     OTEL_SERVICE_NAME: str = "reliably"
 
+    # Crypto
+    CRYPTO_PROVIDER: Literal["gcloud-kms", "cryptography", "none"]
+    CRYPTO_GCLOUD_KMS_KEY_NAME: str | None
+    CRYPTO_CRYPTOGRAPHY_SECRET_KEY: str | None
+
+    SESSION_SECRET_KEY: str = "secret"
+
+    # OAuth
+    OAUTH_GITHUB_ENABLED: bool = False
+    OAUTH_GITHUB_CLIENT_ID: str | None
+    OAUTH_GITHUB_CLIENT_SECRET: str | None
+
 
 @lru_cache()
-def get_settings() -> Settings:  # pragma: no cover
+def get_settings(env_file_path: str = ".env") -> Settings:  # pragma: no cover
     """
     Read settings from the default `.env` file or from the process
     environment variables.
     """
-    return Settings()
+    return Settings(_env_file=env_file_path)  # type: ignore

@@ -1,9 +1,53 @@
-from fastapi import FastAPI
+from fastapi import APIRouter, Depends, FastAPI
+
+from app.config import Settings
+from app.dependencies.auth import (
+    validate_auth,
+    with_admin_user,
+    with_user_in_org,
+)
 
 __all__ = ["load_routers"]
 
 
-def load_routers(app: FastAPI) -> None:
+def load_routers(app: FastAPI, settings: Settings) -> None:
     from app.account.service import router as user_router
+    from app.login.service import router as login_router
+    from app.me.service import router as me_router
+    from app.organization.service import router as org_router
+    from app.organization.service import top_level_router
+    from app.token.service import router as token_router
 
-    app.include_router(user_router)
+    api_router = APIRouter(
+        prefix="/api/v1", dependencies=[Depends(validate_auth)]
+    )
+
+    admin_api_router = APIRouter(
+        prefix="", dependencies=[Depends(with_admin_user)]
+    )
+    admin_api_router.include_router(user_router)
+
+    regular_api_router = APIRouter(
+        prefix="/organization/{org_id}",
+        dependencies=[Depends(with_user_in_org)],
+    )
+    regular_api_router.include_router(org_router)
+    regular_api_router.include_router(token_router)
+
+    web_router = APIRouter(prefix="")
+
+    regular_web_router = APIRouter(
+        prefix="/organization/{org_id}",
+        dependencies=[Depends(with_user_in_org)],
+    )
+    regular_web_router.include_router(org_router, include_in_schema=False)
+    regular_web_router.include_router(token_router, include_in_schema=False)
+
+    api_router.include_router(admin_api_router)
+    api_router.include_router(regular_api_router)
+    api_router.include_router(top_level_router)
+    web_router.include_router(login_router)
+    web_router.include_router(regular_web_router)
+    web_router.include_router(me_router)
+    app.include_router(api_router)
+    app.include_router(web_router)

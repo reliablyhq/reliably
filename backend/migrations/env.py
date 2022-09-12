@@ -2,8 +2,7 @@ from logging.config import fileConfig
 
 from alembic import context
 from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
+from sqlalchemy import engine_from_config, pool
 
 from app.config import Settings
 from app.database import create_connect_args, meta
@@ -27,7 +26,7 @@ import_models()
 
 def engine_config(settings: MigrationSettings):
     cfg = {}
-    
+
     if settings.DATABASE_WITH_SSL:
         cfg["connect_args"] = create_connect_args(settings)
 
@@ -40,7 +39,7 @@ def include_object(object, name, type_, reflected, compare_to):
     needs manual creation in the alembic revision as well as
     SQLAlchemy table definition at code level
     """
-    if type_ == 'table' and name and name.endswith('_view'):
+    if type_ == "table" and name and name.endswith("_view"):
         return False
 
     return True
@@ -53,7 +52,9 @@ def run_migrations_online() -> None:
     # otherwise, we create one as we are running a migration live
     if not engine:
         settings = MigrationSettings()
-        config.set_main_option('sqlalchemy.url', str(settings.DATABASE_URL))
+        config.set_main_option(
+            "sqlalchemy.url", str(settings.DATABASE_URL).replace("+asyncpg", "")
+        )
         engine = engine_from_config(
             config.get_section(config.config_ini_section),
             prefix="sqlalchemy.",
@@ -63,7 +64,8 @@ def run_migrations_online() -> None:
 
         if settings.OTEL_ENABLED:
             SQLAlchemyInstrumentor().instrument(
-                engine=engine, enable_commenter=True, commenter_options={})
+                engine=engine, enable_commenter=True, commenter_options={}
+            )
             setup_exporter(settings)
 
     with engine.connect() as connection:
@@ -71,7 +73,7 @@ def run_migrations_online() -> None:
             connection=connection,
             target_metadata=target_metadata,
             render_as_batch=True,
-            include_object=include_object
+            include_object=include_object,
         )
 
         with context.begin_transaction():

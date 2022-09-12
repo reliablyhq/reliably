@@ -1,0 +1,155 @@
+from typing import List, Tuple, cast
+
+from authlib.oidc.core import UserInfo
+from pydantic import UUID4
+from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app import account
+from app.database import SessionLocal
+
+from . import errors, models, schemas
+
+__all__ = [
+    "create_org",
+    "get_org",
+    "delete_org",
+    "add_user",
+    "get_org_users",
+    "remove_user",
+    "get_user_orgs",
+    "create_org_and_user_from_registration",
+    "does_user_belong_to_org",
+]
+
+
+async def create_org(
+    db: AsyncSession, org: schemas.OrganizationCreate
+) -> models.Organization:
+    db_org = models.Organization(name=org.name)
+
+    try:
+        db.add(db_org)
+        await db.commit()
+    except IntegrityError:
+        raise errors.OrgAlreadyExistError()
+
+    return db_org
+
+
+async def create_org_and_user_from_registration(
+    db: AsyncSession, info: UserInfo
+) -> Tuple[models.Organization, account.models.User]:
+    name = info.preferred_username
+    db_user = account.models.User(
+        email=info.email, username=name, openid_profile=dict(info)
+    )
+    db_org = models.Organization(name=name)
+
+    try:
+        db.add(db_org)
+        db.add(db_user)
+        await db.commit()
+
+        org_id = db_org.id
+        user_id = db_user.id
+
+        # db session is invalid now that we have committed so we create
+        # a local session here
+        async with SessionLocal() as session:
+            db_org_user = models.OrganizationUsers(
+                org_id=org_id, user_id=user_id
+            )
+            session.add(db_org_user)
+            await session.commit()
+    except IntegrityError as x:
+        print(x)
+        if "users" in x.statement:
+            raise account.errors.UserAlreadyExistError()
+        raise errors.OrgAlreadyExistError()
+
+    return (db_org, db_user)
+
+
+async def get_org(db: AsyncSession, org_id: UUID4) -> models.Organization:
+    return cast(
+        models.Organization, await db.get(models.Organization, str(org_id))
+    )
+
+
+async def delete_org(db: AsyncSession, org_id: UUID4) -> None:
+    await db.execute(
+        delete(models.Organization).where(models.Organization.id == org_id)
+    )
+    await db.commit()
+
+
+async def get_org_users(
+    db: AsyncSession, org_id: UUID4
+) -> List[account.models.User]:
+    return (
+        (
+            await db.execute(
+                select(account.models.User).filter(
+                    account.models.User.id.in_(
+                        select(models.OrganizationUsers.user_id).filter(
+                            models.OrganizationUsers.org_id == str(org_id)
+                        )
+                    )
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+
+
+async def get_user_orgs(
+    db: AsyncSession, user_id: UUID4
+) -> List[models.Organization]:
+    return (
+        (
+            await db.execute(
+                select(models.Organization).filter(
+                    models.Organization.id.in_(
+                        select(models.OrganizationUsers.org_id).filter(
+                            models.OrganizationUsers.user_id == str(user_id)
+                        )
+                    )
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+
+
+async def add_user(
+    db: AsyncSession, org: models.Organization, user: account.models.User
+) -> None:
+    db_org_user = models.OrganizationUsers(org_id=org.id, user_id=user.id)
+    db.add(db_org_user)
+    await db.commit()
+
+
+async def remove_user(
+    db: AsyncSession, org: models.Organization, user: account.models.User
+) -> None:
+    await db.execute(
+        delete(models.OrganizationUsers)
+        .where(models.OrganizationUsers.org_id == str(org.id))
+        .where(models.OrganizationUsers.user_id == str(user.id))
+    )
+    await db.commit()
+
+
+async def does_user_belong_to_org(
+    db: AsyncSession, org_id: UUID4, user_id: UUID4
+) -> bool:
+    result = await db.execute(
+        select(models.OrganizationUsers)
+        .where(models.OrganizationUsers.org_id == str(org_id))
+        .where(models.OrganizationUsers.user_id == str(user_id))
+    )
+    return result.scalar() is not None

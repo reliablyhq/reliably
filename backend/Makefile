@@ -17,8 +17,8 @@ lint:
 
 .PHONY: format
 format:
-	isort --profile black app/ tests/
-	black --line-length=80 app/ tests/
+	isort --profile black app/ tests/ migrations
+	black --line-length=80 app/ tests/ migrations
 
 .PHONY: tests
 tests:

@@ -1,6 +1,8 @@
 name: reliably prod backend deploy
 
 on:
+  workflow_dispatch:
+
   push:
   # TODO: we probably need to be stricter here, otherwise any tags send to prod
     paths: ['terraform/backend/**', 'backend/**']
