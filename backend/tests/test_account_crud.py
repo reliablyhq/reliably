@@ -37,6 +37,24 @@ async def test_get_users_return_all_users(stack_ready, fake: Faker):
 
 
 @pytest.mark.anyio
+async def test_count_users(stack_ready, fake: Faker):
+    username = fake.name()
+    email = fake.company_email()
+
+    u = schemas.UserCreate(
+        username=username, email=email, openid={"sub": "xyz"}
+    )
+
+    async with SessionLocal() as db:
+        user = await crud.create_user(db, u)
+        assert user.id is not None
+
+    async with SessionLocal() as db:
+        count = await crud.count_users(db)
+        assert count == 1
+
+
+@pytest.mark.anyio
 async def test_get_user(stack_ready, fake: Faker):
     username = fake.name()
     email = fake.company_email()

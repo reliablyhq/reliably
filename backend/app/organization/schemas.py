@@ -6,7 +6,7 @@ from pydantic import UUID4
 from app import account
 from app.schemas import BaseSchema
 
-__all__ = ["Organization", "OrganizationCreate", "OrganizationUsers"]
+__all__ = ["Organization", "OrganizationCreate", "OrganizationUsers", "Organizations"]
 
 
 class Organization(BaseSchema):
@@ -32,3 +32,8 @@ class OrganizationCreate(BaseSchema):
 
 class OrganizationUserInvite(BaseSchema):
     user_id: UUID4
+
+
+class Organizations(BaseSchema):
+    count: int
+    items: List[Organization]

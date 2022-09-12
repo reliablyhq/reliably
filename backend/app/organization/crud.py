@@ -2,7 +2,7 @@ from typing import List, Tuple, cast
 
 from authlib.oidc.core import UserInfo
 from pydantic import UUID4
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -86,7 +86,7 @@ async def delete_org(db: AsyncSession, org_id: UUID4) -> None:
 
 
 async def get_org_users(
-    db: AsyncSession, org_id: UUID4
+    db: AsyncSession, org_id: UUID4, page: int = 0, limit: int = 10
 ) -> List[account.models.User]:
     return (
         (
@@ -98,6 +98,8 @@ async def get_org_users(
                         )
                     )
                 )
+                .offset(page)
+                .limit(limit)
             )
         )
         .scalars()
@@ -106,7 +108,7 @@ async def get_org_users(
 
 
 async def get_user_orgs(
-    db: AsyncSession, user_id: UUID4
+    db: AsyncSession, user_id: UUID4, page: int = 0, limit: int = 10
 ) -> List[models.Organization]:
     return (
         (
@@ -118,6 +120,8 @@ async def get_user_orgs(
                         )
                     )
                 )
+                .offset(page)
+                .limit(limit)
             )
         )
         .scalars()
@@ -153,3 +157,15 @@ async def does_user_belong_to_org(
         .where(models.OrganizationUsers.user_id == str(user_id))
     )
     return result.scalar() is not None
+
+
+async def count_users_in_org(
+    db: AsyncSession, org_id: UUID4
+) -> int:
+    return (await db.execute(
+        select(
+            func.count(models.OrganizationUsers.user_id)
+        ).where(
+            models.OrganizationUsers.org_id == str(org_id)
+        )
+    )).scalar_one()

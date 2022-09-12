@@ -4,11 +4,11 @@ from authlib.oidc.core import UserInfo
 from pydantic import UUID4
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
+from sqlalchemy import select, func
 
 from . import errors, models, schemas
 
-__all__ = ["create_user", "get_user", "get_users", "get_user_by_openid"]
+__all__ = ["create_user", "get_user", "get_users", "get_user_by_openid", "count_users"]
 
 
 async def create_user(
@@ -31,10 +31,20 @@ async def get_user(db: AsyncSession, user_id: UUID4) -> models.User | None:
 
 
 async def get_users(
-    db: AsyncSession, skip: int = 0, limit: int = 100
+    db: AsyncSession, page: int = 0, limit: int = 10
 ) -> List[models.User]:
-    results = await db.execute(select(models.User).offset(skip).limit(limit))
+    results = await db.execute(select(models.User).offset(page).limit(limit))
     return results.scalars().all()
+
+
+async def count_users(
+    db: AsyncSession
+) -> int:
+    return (await db.execute(
+        select(
+            func.count(models.User.id)
+        )
+    )).scalar_one()
 
 
 async def get_user_by_openid(

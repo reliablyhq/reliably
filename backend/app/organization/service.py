@@ -1,6 +1,7 @@
-from typing import List
+import sys
+from typing import Dict, List
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import account
@@ -75,14 +76,14 @@ async def get(
 
 @router.get(
     "/users",
-    response_model=List[account.schemas.User],
+    response_model=account.schemas.Users,
     status_code=status.HTTP_200_OK,
     description="Retrieve all users of the organization",
     tags=["User", "Organization"],
     summary="Retrieve organization's users",
     responses={
         status.HTTP_200_OK: {
-            "model": List[account.schemas.User],
+            "model": account.schemas.Users,
             "description": "Ok Response",
         },
         status.HTTP_404_NOT_FOUND: {
@@ -91,10 +92,18 @@ async def get(
     },
 )
 async def get_users(
+    page: int | None = Query(0, gt=0, le=sys.maxsize),
+    limit: int | None = Query(10, gt=0, le=10),
     org: models.Organization = Depends(validators.valid_org),
     db: AsyncSession = Depends(get_db),
-) -> List[account.models.User]:
-    return await crud.get_org_users(db, org.id)  # type: ignore
+) -> Dict[str, int | List[account.models.User]]:
+    count = await crud.count_users_in_org(db, org.id)
+    users = await crud.get_org_users(
+        db, org.id, page=page, limit=limit)  # type: ignore
+    return {
+        "count": count,
+        "items": users
+    }
 
 
 @router.post(
@@ -143,6 +152,8 @@ async def add_user(
     },
 )
 async def remove_user(
+    page: int | None = Query(0, gt=0, le=sys.maxsize),
+    limit: int | None = Query(10, gt=0, le=10),
     user: account.models.User = Depends(account.validators.valid_user),
     org: models.Organization = Depends(validators.valid_org),
     db: AsyncSession = Depends(get_db),

@@ -1,6 +1,7 @@
-from typing import List
+import sys
+from typing import Dict, List
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,24 +19,31 @@ router = APIRouter(prefix="/tokens")
 
 @router.get(
     "",
-    response_model=List[schemas.Token],
+    response_model=schemas.Tokens,
     status_code=status.HTTP_200_OK,
     description="Retrieve all user's tokens in a given organization",
     tags=["Token"],
     summary="Retrieve all user's tokens",
     responses={
         status.HTTP_200_OK: {
-            "model": List[schemas.Token],
+            "model": schemas.Tokens,
             "description": "Ok Response",
         }
     },
 )
 async def index(
+    page: int | None = Query(0, gt=0, le=sys.maxsize),
+    limit: int | None = Query(10, gt=0, le=10),
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
     user: account.models.User = Depends(with_user_in_org),
-) -> List[models.Token]:
-    return await crud.get_tokens(db, org.id, user.id)  # type: ignore
+) -> Dict[str, int | List[models.Token]]:
+    count = await crud.count_tokens(db, user.id)
+    tokens = await crud.get_tokens(db, org.id, user.id, page=page, limit=limit)  # type: ignore
+    return {
+        "count": count,
+        "items": tokens
+    }
 
 
 @router.post(

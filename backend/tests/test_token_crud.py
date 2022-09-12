@@ -153,3 +153,19 @@ async def test_delete_token(stack_ready, fake: Faker):
         async with SessionLocal() as db:
             t = await crud.get_token(db, uuid4())
             assert t is None
+
+
+@pytest.mark.anyio
+async def test_count_tokens(stack_ready, fake: Faker):
+    async with SessionLocal() as db:
+        uid = uuid4()
+        oid = uuid4()
+        tok = await crud.create_token(
+            db, oid, uid, schemas.TokenCreate(name=fake.name())
+        )
+        assert tok.id is not None
+        assert tok.token is not None
+        assert len(tok.token) == 32
+
+        async with SessionLocal() as db:
+            assert await crud.count_tokens(db, uid) == 1
