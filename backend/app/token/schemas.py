@@ -1,10 +1,11 @@
 from datetime import datetime
+from typing import List
 
 from pydantic import UUID4, SecretBytes
 
 from app.schemas import BaseSchema
 
-__all__ = ["Token", "TokenCreate", "TokenMeta"]
+__all__ = ["Token", "TokenCreate", "TokenMeta", "Tokens"]
 
 
 class Token(BaseSchema):
@@ -33,3 +34,8 @@ class TokenMeta(BaseSchema):
 
 class TokenCreate(BaseSchema):
     name: str
+
+
+class Tokens(BaseSchema):
+    count: int
+    items: List[Token]

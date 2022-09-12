@@ -16,9 +16,10 @@ async def test_get_users_returns_a_list_of_users(
     assert response.status_code == 200
 
     users = response.json()
-    assert len(users) == 1
-    assert users[0]["email"] == authed_user.email
-    assert users[0]["username"] == authed_user.username
+    assert users["count"] == 1
+    assert len(users["items"]) == 1
+    assert users["items"][0]["email"] == authed_user.email
+    assert users["items"][0]["username"] == authed_user.username
 
 
 @pytest.mark.anyio
@@ -106,3 +107,52 @@ async def test_user_not_found_returns_404(
 
     response = await client.get(f"/api/v1/user/{uuid4()}", headers=headers)
     assert response.status_code == 404
+
+
+@pytest.mark.anyio
+async def test_paginate_users(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    _, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    username = fake.name()
+    email = fake.company_email()
+    response = await client.post(
+        "/api/v1/user",
+        json={"username": username, "email": email, "openid": {"sub": "xyz"}},
+        headers=headers,
+    )
+    assert response.status_code == 201
+
+    username = fake.name()
+    email = fake.company_email()
+    response = await client.post(
+        "/api/v1/user",
+        json={"username": username, "email": email, "openid": {"sub": "abc"}},
+        headers=headers,
+    )
+    assert response.status_code == 201
+
+    username = fake.name()
+    email = fake.company_email()
+    response = await client.post(
+        "/api/v1/user",
+        json={"username": username, "email": email, "openid": {"sub": "def"}},
+        headers=headers,
+    )
+    assert response.status_code == 201
+
+    response = await client.get(f"/api/v1/user?limit=1", headers=headers)
+    assert response.status_code == 200
+
+    r = response.json()
+    assert r["count"] == 4
+    assert len(r["items"]) == 1
+
+    response = await client.get(f"/api/v1/user?page=1", headers=headers)
+    assert response.status_code == 200
+
+    r = response.json()
+    assert r["count"] == 4
+    assert len(r["items"]) == 3

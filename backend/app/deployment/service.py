@@ -1,0 +1,139 @@
+import sys
+from typing import Dict, List
+
+from fastapi import APIRouter, Depends, HTTPException, status, Query
+from pydantic import UUID4
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app import organization
+from app.dependencies.database import get_db
+from app.dependencies.org import valid_org
+
+from . import crud, errors, models, schemas
+
+__all__ = ["router"]
+
+router = APIRouter(prefix="/deployments")
+
+
+@router.get(
+    "",
+    response_model=schemas.Deployments,
+    status_code=status.HTTP_200_OK,
+    description="Retrieve all organization's deployments",
+    tags=["Deployment"],
+    summary="Retrieve all organization's deployments",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.Deployments,
+            "description": "Ok Response",
+        }
+    },
+)
+async def index(
+    page: int | None = Query(0, gt=0, le=sys.maxsize),
+    limit: int | None = Query(10, gt=0, le=10),
+    db: AsyncSession = Depends(get_db),
+    org: organization.models.Organization = Depends(valid_org),
+) -> Dict[str, int | List[models.Deployment]]:
+    count = await crud.count_deployments(db ,org.id)
+    deployments = await crud.get_deployments(db, org.id, page=page, limit=limit)
+    return {
+        "count": count,
+        "items": deployments
+    }
+
+
+@router.post(
+    "",
+    response_model=schemas.Deployment,
+    status_code=status.HTTP_201_CREATED,
+    description="Add a new deployment",
+    tags=["Deployment"],
+    summary="Add a new deployment",
+    responses={
+        status.HTTP_201_CREATED: {
+            "model": schemas.Deployment,
+            "description": "Created",
+        },
+        status.HTTP_409_CONFLICT: {
+            "model": str,
+            "description": "Name already used",
+        },
+    },
+)
+async def create(
+    dep: schemas.DeploymentCreate,
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> models.Deployment:
+    try:
+        d = await crud.create_deployment(
+            db, org.id, dep
+        )
+        print(d.definition)
+        return d
+
+    except errors.DeploymentAlreadyExistsError:
+        raise HTTPException(status.HTTP_409_CONFLICT)
+
+
+@router.get(
+    "/{dep_id}",
+    response_model=schemas.Deployment,
+    status_code=status.HTTP_200_OK,
+    description="Retrieve an deployment in an organinzation",
+    tags=["Deployment"],
+    summary="Retrieve an deployment",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.Deployment,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Token was not found",
+        },
+    },
+)
+async def get(
+    dep_id: UUID4,
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> models.Deployment:
+    if not await crud.does_deployment_belong_to_org(
+        db, org.id, dep_id
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    dep = await crud.get_deployment(db, dep_id)
+    if not dep:  # pragma: no cover
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    return dep
+
+
+@router.delete(
+    "/{dep_id}",
+    response_model=None,
+    status_code=status.HTTP_200_OK,
+    description="Delete the given deployment",
+    tags=["Deployment"],
+    summary="Delete the given deployment",
+    responses={
+        status.HTTP_200_OK: {
+            "model": None,
+            "description": "Ok Response",
+        },
+    },
+)
+async def delete(
+    dep_id: UUID4,
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    if not await crud.does_deployment_belong_to_org(
+        db, org.id, dep_id,
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    await crud.delete_deployment(db, dep_id)

@@ -65,10 +65,12 @@ async def test_get_user_tokens(
     )
     assert response.status_code == 200
     tokens = response.json()
-    assert len(tokens) == 1
-    tokens[0]["id"] == authed_token.id
-    tokens[0]["name"] == authed_token.name
-    tokens[0]["token"] == authed_token.token.decode("utf-8")
+
+    assert tokens["count"] == 1
+    assert len(tokens["items"]) == 1
+    tokens["items"][0]["id"] == authed_token.id
+    tokens["items"][0]["name"] == authed_token.name
+    tokens["items"][0]["token"] == authed_token.token.decode("utf-8")
 
 
 @pytest.mark.anyio
@@ -185,3 +187,109 @@ async def test_cannot_delete_token_from_someone_else_in_your_org(
         headers=headers,
     )
     assert response.status_code == 404
+
+
+@pytest.mark.anyio
+async def test_token_page_must_be_positive_or_zero(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/tokens?page=-1",
+        headers=headers,
+    )
+    assert response.status_code == 422
+
+
+@pytest.mark.anyio
+async def test_token_limit_must_be_positive_or_zero(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/tokens?limit=-1",
+        headers=headers,
+    )
+    assert response.status_code == 422
+
+
+@pytest.mark.anyio
+async def test_token_limit_cannot_be_greater_than_10(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/tokens?limit=20",
+        headers=headers,
+    )
+    assert response.status_code == 422
+
+
+
+@pytest.mark.anyio
+async def test_paginate_tokens(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.name()
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/tokens",
+        headers=headers,
+        json={"name": name}
+    )
+    assert response.status_code == 201
+
+    name = fake.name()
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/tokens",
+        headers=headers,
+        json={"name": name},
+    )
+    assert response.status_code == 201
+
+    name = fake.name()
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/tokens",
+        headers=headers,
+        json={"name": name},
+    )
+    assert response.status_code == 201
+
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/tokens?limit=1",
+        headers=headers
+    )
+    assert response.status_code == 200, response.json()
+    tokens = response.json()
+
+    assert tokens["count"] == 4
+    assert len(tokens["items"]) == 1
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/tokens?page=1",
+        headers=headers,
+    )
+    assert response.status_code == 200, response.json()
+    tokens = response.json()
+
+    assert tokens["count"] == 4
+    assert len(tokens["items"]) == 3
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/tokens?page=1&limit=2",
+        headers=headers,
+    )
+    assert response.status_code == 200, response.json()
+    tokens = response.json()
+
+    assert tokens["count"] == 4
+    assert len(tokens["items"]) == 2

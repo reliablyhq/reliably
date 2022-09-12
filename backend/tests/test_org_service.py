@@ -65,7 +65,8 @@ async def test_cannot_add_a_user_more_than_once_in_an_org(
     )
     assert response.status_code == 200
     users = response.json()
-    assert len(users) == 1
+    assert users["count"] == 1
+    assert len(users["items"]) == 1
 
 
 @pytest.mark.anyio
@@ -107,6 +108,13 @@ async def test_can_add_and_remove_users_to_an_organization(
     _, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
+    name = fake.company()
+    response = await client.post(
+        "/api/v1/organization", json={"name": name}, headers=headers
+    )
+    assert response.status_code == 201
+    org = response.json()
+
     username = fake.name()
     email = fake.company_email()
 
@@ -116,26 +124,20 @@ async def test_can_add_and_remove_users_to_an_organization(
         )
         user_id = str(user.id)
 
-    name = fake.company()
-    response = await client.post(
-        "/api/v1/organization", json={"name": name}, headers=headers
-    )
-    assert response.status_code == 201
-    org = response.json()
-
     response = await client.post(
         f"/api/v1/organization/{org['id']}/users",
         json={"user_id": user_id},
         headers=headers,
     )
-    assert response.status_code == 200, response.json()
+    assert response.status_code == 200
 
     response = await client.get(
         f"/api/v1/organization/{org['id']}/users", headers=headers
     )
     assert response.status_code == 200
     users = response.json()
-    assert len(users) == 2
+    assert users["count"] == 2
+    assert len(users["items"]) == 2
 
     response = await client.delete(
         f"/api/v1/organization/{org['id']}/users/{user_id}", headers=headers
@@ -147,4 +149,93 @@ async def test_can_add_and_remove_users_to_an_organization(
     )
     assert response.status_code == 200
     users = response.json()
-    assert len(users) == 1
+    assert users["count"] == 1
+    assert len(users["items"]) == 1
+
+
+
+@pytest.mark.anyio
+async def test_paginate_org_users(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    _, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.company()
+    response = await client.post(
+        "/api/v1/organization", json={"name": name}, headers=headers
+    )
+    assert response.status_code == 201
+    org = response.json()
+
+    username = fake.name()
+    email = fake.company_email()
+
+    async with SessionLocal() as db:
+        user = await account.crud.create_user(
+            db, account.schemas.UserCreate(username=username, email=email)
+        )
+        user_id = str(user.id)
+
+    response = await client.post(
+        f"/api/v1/organization/{org['id']}/users",
+        json={"user_id": user_id},
+        headers=headers,
+    )
+    assert response.status_code == 200
+
+    username = fake.name()
+    email = fake.company_email()
+
+    async with SessionLocal() as db:
+        user = await account.crud.create_user(
+            db, account.schemas.UserCreate(username=username, email=email)
+        )
+        user_id = str(user.id)
+
+    response = await client.post(
+        f"/api/v1/organization/{org['id']}/users",
+        json={"user_id": user_id},
+        headers=headers,
+    )
+    assert response.status_code == 200
+
+    username = fake.name()
+    email = fake.company_email()
+
+    async with SessionLocal() as db:
+        user = await account.crud.create_user(
+            db, account.schemas.UserCreate(username=username, email=email)
+        )
+        user_id = str(user.id)
+
+    response = await client.post(
+        f"/api/v1/organization/{org['id']}/users",
+        json={"user_id": user_id},
+        headers=headers,
+    )
+    assert response.status_code == 200
+
+    response = await client.get(
+        f"/api/v1/organization/{org['id']}/users?limit=1", headers=headers
+    )
+    assert response.status_code == 200
+    users = response.json()
+    assert users["count"] == 4
+    assert len(users["items"]) == 1
+
+    response = await client.get(
+        f"/api/v1/organization/{org['id']}/users?page=1", headers=headers
+    )
+    assert response.status_code == 200
+    users = response.json()
+    assert users["count"] == 4
+    assert len(users["items"]) == 3
+
+    response = await client.get(
+        f"/api/v1/organization/{org['id']}/users?page=1&limit=2", headers=headers
+    )
+    assert response.status_code == 200
+    users = response.json()
+    assert users["count"] == 4
+    assert len(users["items"]) == 2

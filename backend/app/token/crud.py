@@ -2,7 +2,7 @@ import secrets
 from typing import List, cast
 
 from pydantic import UUID4
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, select, update, func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -15,6 +15,7 @@ __all__ = [
     "delete_token",
     "get_by_token_value",
     "revoke_token",
+    "count_tokens",
 ]
 
 
@@ -49,12 +50,14 @@ async def get_by_token_value(db: AsyncSession, token: bytes) -> models.Token:
 
 
 async def get_tokens(
-    db: AsyncSession, org_id: UUID4, user_id: UUID4
+    db: AsyncSession, org_id: UUID4, user_id: UUID4, page: int = 0, limit: int = 10
 ) -> List[models.Token]:
     results = await db.execute(
         select(models.Token)
         .where(models.Token.org_id == str(org_id))
         .where(models.Token.user_id == str(user_id))
+        .offset(page)
+        .limit(limit)
     )
 
     return results.scalars().all()
@@ -87,3 +90,15 @@ async def does_token_belong_to_user(
         .where(models.Token.user_id == str(user_id))
     )
     return result.scalar() is not None
+
+
+async def count_tokens(
+    db: AsyncSession, user_id: UUID4
+) -> int:
+    return (await db.execute(
+        select(
+            func.count(models.Token.user_id)
+        ).where(
+            models.Token.user_id == str(user_id)
+        )
+    )).scalar_one()

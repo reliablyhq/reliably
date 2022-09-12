@@ -1,3 +1,5 @@
+import uuid
+
 import pytest
 from authlib.oidc.core import UserInfo
 from faker import Faker
@@ -178,3 +180,12 @@ async def test_fail_if_user_already_exists(stack_ready, fake: Faker):
     with pytest.raises(account.errors.UserAlreadyExistError):
         async with SessionLocal() as db:
             await crud.create_org_and_user_from_registration(db, user_info)
+
+
+@pytest.mark.anyio
+async def test_count_user_in_orgs(stack_ready, authed):
+    authed_org, _, _ = authed
+    async with SessionLocal() as db:
+        count = await crud.count_users_in_org(db, authed_org.id)
+
+    assert count == 1

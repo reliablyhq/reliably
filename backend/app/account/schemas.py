@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import List
 
 from authlib.oidc.core import UserInfo
 from pydantic import UUID4
@@ -27,3 +28,8 @@ class UserCreate(UserBase):
 
 class UserIdentifier(BaseSchema):  # pragma: no cover
     user_id: UUID4
+
+
+class Users(BaseSchema):
+    count: int
+    items: List[User]
