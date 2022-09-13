@@ -124,14 +124,14 @@ resource "random_id" "db_migration_password" {
 resource "google_secret_manager_secret_version" "migration_secret_version" {
   secret = google_secret_manager_secret.db_ca_cert.id
 
-  secret_data = random_id.db_migration_password
+  secret_data = random_id.db_migration_password.hex
 }
 
 
 resource "google_sql_user" "migration_user" {
   instance = google_sql_database_instance.db.name
   name     = google_secret_manager_secret_version.migration_user_version.secret_data
-  password = random_id.db_migration_password
+  password = random_id.db_migration_password.hex
 }
 
 # app user secret
@@ -201,7 +201,7 @@ provider "postgresql" {
   database   = var.database
   host     = google_sql_database_instance.db.connection_name
   username = google_secret_manager_secret_version.migration_user_version.secret_data
-  password = random_id.db_migration_password
+  password = random_id.db_migration_password.hex
 }
 
 resource "postgresql_grant" "app_grant_privileges_on_db" {
