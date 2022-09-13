@@ -8,7 +8,7 @@ resource "google_sql_database_instance" "db" {
   depends_on       = [google_service_networking_connection.private_vpc_connection]
 
   settings {
-    tier              = "db-g1-small"
+    tier              = var.db_tier
     availability_type = "REGIONAL"
 
     location_preference {
