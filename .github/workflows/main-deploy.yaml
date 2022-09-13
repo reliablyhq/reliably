@@ -12,6 +12,9 @@ on:
       PROJECT_ENV:
         required: true
         type: string
+      DB_TIER:
+        required: true
+        type: string
     secrets:
       BILLING_ACCOUNT:
         required: true
