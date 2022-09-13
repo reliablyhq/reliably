@@ -28,38 +28,38 @@ jobs:
     - name: configure docker
       run: gcloud auth configure-docker
       env:
-        IMAGE_NAME: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
+        IMAGE_NAME: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/sqlmigration:${{ github.sha }}
     - uses: actions/checkout@v2
     - name: set up Python
       uses: actions/setup-python@v2
       with:
         python-version: '3.10'
     - name: install dependencies
-      working-directory: ./backend
+      working-directory: ./backend/migrations
       run: |
         make install-dev
     - name: lint the code
-      working-directory: ./backend
+      working-directory: ./backend/migrations
       run: |
         make lint
     - name: run the tests
-      working-directory: ./backend
+      working-directory: ./backend/migrations
       run: |
         make tests
     - name: meta for the container image
       uses: docker/metadata-action@v3
       with:
         images: |
-          gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend
+          gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/sqlmigration
         labels: |
           org.opencontainers.image.version=${{steps.latest_tag.outputs.git_latest_tag}}
     - name: build container image
       uses: docker/build-push-action@v2
       with:
-        context: ./backend
+        context: ./backend/migrations
         push: ${{ github.event_name != 'pull_request' }}
-        file: ./backend/Dockerfile
-        tags: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
+        file: ./backend/migrations/Dockerfile
+        tags: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/sqlmigration:${{ github.sha }}
         labels: ${{ steps.metabasic.outputs.labels }}
 
   run_migration:
@@ -77,7 +77,7 @@ jobs:
         service_account_key: ${{ secrets.GCP_SA_KEY }}
     - name: Create and Execute Cloud Run Job
       run: gcloud beta run jobs create migration-${{ github.sha }}
-        --image gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
+        --image gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/sqlmigration:${{ github.sha }}
         --max-retries 0
         --execute-now
         --wait
