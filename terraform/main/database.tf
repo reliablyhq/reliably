@@ -4,7 +4,7 @@
 resource "google_sql_database_instance" "db" {
   project          = google_project.project.project_id
   database_version = "POSTGRES_14"
-  region           = var.region
+  region           = var.google_region
   depends_on       = [google_service_networking_connection.private_vpc_connection]
 
   settings {
