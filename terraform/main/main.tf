@@ -10,17 +10,12 @@ terraform {
       source  = "hashicorp/google"
       version = "~> 3.66"
     }
+
+    postgresql = {
+      source = "cyrilgdn/postgresql"
+      version = "1.15.0"
+    }
   }
 
   backend "gcs" {}
-}
-
-provider "google" {
-  project = var.google_project
-  region  = var.google_region
-}
-
-provider "google-beta" {
-  project = var.google_project
-  region  = var.google_region
 }
