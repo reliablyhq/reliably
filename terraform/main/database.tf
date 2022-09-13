@@ -213,7 +213,7 @@ resource "postgresql_grant" "migration_grant_privileges_on_db" {
   role        = google_secret_manager_secret_version.migration_secret_version.secret_data
   object_type = "database"
   objects     = []
-  privileges  = ["SELECT", "INSERT", "DELETE", "CONNECT", "EXECUTE", "USAGE", "CHANGE", "UPDATE", "TRIGGER"]
+  privileges  = ["CREATE", "SELECT", "INSERT", "DELETE", "CONNECT", "EXECUTE", "USAGE", "CHANGE", "UPDATE", "TRIGGER"]
     depends_on = [
       google_secret_manager_secret_version.migration_secret_version,
   ]
