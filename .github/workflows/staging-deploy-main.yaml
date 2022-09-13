@@ -15,7 +15,7 @@ jobs:
     with:
       # Note: because of a quirk in Github Actions, environment variables used in GH Environments, need to be declared here AND in the callable workflow
       PROJECT_ENV: staging
-      DOMAIN: dev.reliably.com
+      DOMAIN: app.reliably.dev
       GOOGLE_REGION: europe-west1
       DB_TIER: db-g1-small
     secrets:

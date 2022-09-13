@@ -196,6 +196,7 @@ resource "google_sql_user" "app_user" {
 # Grant Previliges
 ################################################################################
 
+
 provider "postgresql" {
   database   = var.database
   host     = google_sql_database_instance.db.connection_name
