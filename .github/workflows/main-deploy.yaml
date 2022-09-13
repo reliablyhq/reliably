@@ -55,6 +55,8 @@ jobs:
         -var google_project=${{ secrets.RELIABLY_PROJECT_ID }}
         -var google_org_id=${{ secrets.ORG_ID }}
         -var domain=${{ inputs.DOMAIN }}
+        -var db_tier=${{ inputs.DB_TIER }}
+
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
       run: terraform apply .tfplan
