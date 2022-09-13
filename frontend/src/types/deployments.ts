@@ -22,6 +22,5 @@ interface DeploymentDefinition {
   type: string;
   repo: string;
   name: string;
-  username: string;
   token: string;
 }

@@ -48,19 +48,6 @@
         </p>
       </div>
       <div class="inputWrapper">
-        <label for="deploymentUser">Username (required)</label>
-        <input
-          type="text"
-          name="user"
-          id="user"
-          v-model="definitionUser"
-          required
-        />
-        <p class="inputWrapper__help">
-          A user with access to the repository and the environment
-        </p>
-      </div>
-      <div class="inputWrapper">
         <label for="deploymentToken">Token (required)</label>
         <input
           type="text"
@@ -95,7 +82,6 @@ const deploymentName = ref<string>("");
 const definitionType = ref<string>("");
 const definitionRepo = ref<string>("");
 const definitionEnv = ref<string>("");
-const definitionUser = ref<string>("");
 const definitionToken = ref<string>("");
 
 const isSubmitDisabled = computed<boolean>(() => {
@@ -104,7 +90,6 @@ const isSubmitDisabled = computed<boolean>(() => {
     definitionType.value === "" ||
     definitionRepo.value === "" ||
     definitionEnv.value === "" ||
-    definitionUser.value === "" ||
     definitionToken.value === ""
   );
 });
@@ -116,7 +101,6 @@ const proceed = () => {
       type: definitionType.value,
       repo: definitionRepo.value,
       name: definitionEnv.value,
-      username: definitionUser.value,
       token: definitionToken.value,
     },
   };

@@ -28,9 +28,6 @@
       </a>
       <small>Environment: {{ deployment.definition.name }}</small>
     </div>
-    <div class="tableList__cell deploymentPreview__user">
-      <span>{{ deployment.definition.username }}</span>
-    </div>
   </li>
 </template>
 
