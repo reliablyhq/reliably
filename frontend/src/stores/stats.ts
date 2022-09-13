@@ -1,7 +1,12 @@
 import { map, action } from "nanostores";
+
+import { useStore } from "@nanostores/vue";
+import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 
 import type { Stats, StatsApiJsonResponse } from "@/types/stats";
+
+const context = useStore(organizationToken);
 
 export const stats = map<Stats>({
   experiments: null,
@@ -17,7 +22,7 @@ const updateStats = action(stats, "updateStats", async (store, data: Stats) => {
 
 const fetchStats = async () => {
   stats.setKey("state", "loading");
-  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/stats/1`;
+  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/stats`;
   try {
     const response = await fetch(url);
     const json: StatsApiJsonResponse = await response.json();

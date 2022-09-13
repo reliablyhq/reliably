@@ -47,8 +47,7 @@ const fakeExperimentId = computed<string>(() => {
 .executionPreview {
   &__meta {
     a {
-      // font-size: 1.8rem;
-
+      font-size: 1.8rem;
       text-decoration: none;
 
       &:hover {

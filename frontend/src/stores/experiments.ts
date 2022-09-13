@@ -1,4 +1,3 @@
-
 // Do not remove the (empty) line above it helps with code coverage in c8
 import { atom, map, action } from "nanostores";
 
@@ -8,7 +7,11 @@ import type {
   ExperimentsPage,
 } from "@/types/experiments";
 
+import { useStore } from "@nanostores/vue";
+import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
+
+const context = useStore(organizationToken);
 
 // Experiments List
 export const experiments = map<ExperimentsPage>({
@@ -29,7 +32,7 @@ export const updateExperiments = action(
 
 export const fetchExperiments = async (page: number) => {
   increaseLoaderCounter();
-  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/experiments?page=${page}&limit=10&sortBy=extensions[0].lastExecution&order=desc`;
+  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/experiments?page=${page}&limit=10&sortBy=extensions[0].lastExecution&order=desc`;
   const response = await fetch(url);
   const e: ExperimentsApiJsonResponse = await response.json();
   let data: ExperimentsPage = {
@@ -56,7 +59,7 @@ export const updateExperiment = action(
 
 export const fetchExperiment = async (id: string) => {
   increaseLoaderCounter();
-  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/experiments/${id}`;
+  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/experiments/${id}`;
   const response = await fetch(url);
   const e: Experiment = await response.json();
   updateExperiment(e);

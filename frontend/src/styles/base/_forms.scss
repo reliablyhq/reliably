@@ -1,4 +1,35 @@
 .form {
+  fieldset {
+    position: relative;
+
+    margin: 0;
+    padding: 0;
+
+    border: none;
+
+    & + fieldset {
+      padding-top: var(--space-large);
+
+      border-top: 0.1rem solid var(--form-input-border);
+
+      legend {
+        position: absolute;
+        top: var(--space-small);
+      }
+    }
+
+    legend {
+      margin-bottom: var(--space-small);
+      padding: 0;
+
+      color: var(--form-legend-color);
+      // color: var(--text-color-dim);
+      // font-size: 1.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+  }
+
   .inputWrapper {
     max-width: 40rem;
 
@@ -29,6 +60,7 @@
       border-radius: var(--border-radius-m);
 
       color: var(--text-color);
+      font-size: 1.6rem;
 
       &:focus {
         outline: 2px solid var(--form-input-focus);

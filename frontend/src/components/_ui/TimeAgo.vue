@@ -1,5 +1,5 @@
 <template>
-  <time :datetime="timestamp" :title="humanReadable">
+  <time :datetime="timeString" :title="humanReadable">
     {{ timeAgo }}
   </time>
 </template>
@@ -10,9 +10,17 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 
 const props = defineProps<{
-  timestamp: string;
+  timestamp: string | Date;
 }>();
 const { timestamp } = toRefs(props);
+
+const timeString = computed<string>(() => {
+  if (typeof timestamp.value === "string") {
+    return timestamp.value;
+  } else {
+    return timestamp.value.toDateString();
+  }
+});
 
 const timeAgo = computed<string>(() => {
   dayjs.extend(relativeTime);

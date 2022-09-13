@@ -28,3 +28,8 @@ export interface DashboardNumber {
   legend: string;
   value: string;
 }
+
+export interface Repository {
+  organization: string;
+  repository: string;
+}

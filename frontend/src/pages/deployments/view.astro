@@ -1,0 +1,10 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import DeploymentView from "@/components/deployments/DeploymentView.vue";
+---
+
+<BaseLayout title="Deployment · Reliably" description="A Reliably deployment">
+  <div class="container">
+    <DeploymentView client:load />
+  </div>
+</BaseLayout>

@@ -1,0 +1,27 @@
+export interface Deployment {
+  name: string;
+  definition: DeploymentDefinition;
+  id?: string;
+  org_id?: string;
+  created_date?: Date | string;
+}
+
+export interface DeploymentsApiJsonResponse {
+  items: Deployment[];
+  count: number;
+}
+
+export interface DeploymentsPage {
+  page: number;
+  deployments: Deployment[];
+  total: number;
+  isReady: boolean;
+}
+
+interface DeploymentDefinition {
+  type: string;
+  repo: string;
+  name: string;
+  username: string;
+  token: string;
+}

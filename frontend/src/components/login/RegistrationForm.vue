@@ -76,10 +76,10 @@ const getContext = () => {
   }
 };
 
-const username = ref<string>(useUser.value.username);
-const email = ref<string>(useUser.value.email);
+const username = ref<string>(useUser.value.profile.username);
+const email = ref<string>(useUser.value.profile.email);
 const hasEmail = computed<boolean>(() => {
-  return useUser.value.email !== "";
+  return useUser.value.profile.email !== "";
 });
 
 const proceed = async () => {
