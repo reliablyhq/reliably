@@ -5,7 +5,7 @@ on:
 
   push:
   # TODO: we probably need to be stricter here, otherwise any tags send to prod
-    paths: ['terraform/backend/**', 'backend/**']
+    paths: ['terraform/backend/**', 'backend/**', '.github/workflows/prod-deploy-backend.yaml']
     tags:
       - "**"
 
