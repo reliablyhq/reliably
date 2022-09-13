@@ -12,5 +12,5 @@ variable "db_tier" {
 
 variable "database" {
     description = "database name"
-    default = "public"
+    default = "reliably"
 }
