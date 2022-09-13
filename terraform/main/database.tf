@@ -52,11 +52,6 @@ resource "google_sql_ssl_cert" "client_cert" {
 # store cert in secret
 resource "google_secret_manager_secret" "db_ca_cert" {
   secret_id = "psql_server_ssl_cert"
-
-  labels = {
-    label = "cloudsql ssl cert"
-  }
-
   replication {
     user_managed {
       replicas {
@@ -80,11 +75,6 @@ resource "google_secret_manager_secret_version" "db_ca_cert_version" {
 # migration user secret
 resource "google_secret_manager_secret" "migration_user" {
   secret_id = "migration_user"
-
-  labels = {
-    label = "cloudsql migration user"
-  }
-
   replication {
     user_managed {
       replicas {
@@ -103,11 +93,6 @@ resource "google_secret_manager_secret_version" "migration_user_version" {
 # migration user password secret
 resource "google_secret_manager_secret" "migration_secret" {
   secret_id = "migration_secret"
-
-  labels = {
-    label = "cloudsql migration secret"
-  }
-
   replication {
     user_managed {
       replicas {
@@ -137,11 +122,6 @@ resource "google_sql_user" "migration_user" {
 # app user secret
 resource "google_secret_manager_secret" "app_user" {
   secret_id = "app_user"
-
-  labels = {
-    label = "cloudsql app user"
-  }
-
   replication {
     user_managed {
       replicas {
@@ -159,12 +139,7 @@ resource "google_secret_manager_secret_version" "app_user_version" {
 
 # app user password secret
 resource "google_secret_manager_secret" "app_user_secret" {
-  secret_id = "app_secret"
-
-  labels = {
-    label = "cloudsql app user secret"
-  }
-
+  secret_id = "app_user_secret"
   replication {
     user_managed {
       replicas {
