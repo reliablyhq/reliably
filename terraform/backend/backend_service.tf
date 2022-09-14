@@ -51,7 +51,7 @@ resource "google_cloud_run_service" "backend_service" {
         }
         env {
           name  = "SQLALCHEMY_DATABASE_URI"
-          value = "projects/${google_project.project.project_id}/secrets/reliably_db_uri/versions/latest"
+          value = "projects/${google_project.project.project_id}/secrets/psql_uri/versions/latest"
         }
         env {
           name  = "DATABASE_SSL_SERVER_CA_FILE"
@@ -59,11 +59,11 @@ resource "google_cloud_run_service" "backend_service" {
         }
         env {
           name  = "DATABASE_SSL_CLIENT_CERT_FILE"
-          value = "projects/${google_project.project.project_id}/secrets/reliably_db_cert/versions/latest"
+          value = "projects/${google_project.project.project_id}/secrets/psql_client_ssl_cert/versions/latest"
         }
         env {
           name  = "DATABASE_SSL_CLIENT_KEY_FILE"
-          value = "projects/${google_project.project.project_id}/secrets/reliably_db_key/versions/latest"
+          value = "projects/${google_project.project.project_id}/secrets/psql_client_ssl_key/versions/latest"
         }
 
         env {
@@ -72,15 +72,15 @@ resource "google_cloud_run_service" "backend_service" {
         }
         env {
           name  = "OTEL_EXPORTER_OTLP_ENDPOINT"
-          value = "projects/${google_project.project.project_id}/secrets/reliably_otel_endpoint/versions/latest"
+          value = "projects/${google_project.project.project_id}/secrets/otel_endpoint/versions/latest"
         }
         env {
           name  = "OTEL_EXPORTER_OTLP_HEADERS"
-          value = "projects/${google_project.project.project_id}/secrets/reliably_otel_api_key/versions/latest"
+          value = "projects/${google_project.project.project_id}/secrets/otel_api_key/versions/latest"
         }
         env {
           name  = "SESSION_SECRET_KEY"
-          value = "projects/${google_project.project.project_id}/secrets/reliably_session_key/versions/latest"
+          value = "projects/${google_project.project.project_id}/secrets/session_key/versions/latest"
         }
         env {
           name  = "OAUTH_GITHUB_ENABLED"
@@ -88,11 +88,11 @@ resource "google_cloud_run_service" "backend_service" {
         }
         env {
           name  = "OAUTH_GITHUB_CLIENT_ID"
-          value = "projects/${google_project.project.project_id}/secrets/reliably_oauth_github_client_id/versions/latest"
+          value = "projects/${google_project.project.project_id}/secrets/oauth_github_client_id/versions/latest"
         }
         env {
           name  = "OAUTH_GITHUB_CLIENT_SECRET"
-          value = "projects/${google_project.project.project_id}/secrets/reliably_oauth_github_client_secret/versions/latest"
+          value = "projects/${google_project.project.project_id}/secrets/oauth_github_client_secret/versions/latest"
         }
       }
     }
