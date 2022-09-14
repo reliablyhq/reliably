@@ -52,15 +52,11 @@ resource "google_cloud_run_service" "backend_service" {
         }
         env {
           name  = "DATABASE_URL"
-          value = var.domain
+          value = "projects/${google_project.project.project_id}/secrets/psql_uri/versions/latest"
         }
         env {
           name  = "DATABASE_WITH_SSL"
           value = "1"
-        }
-        env {
-          name  = "SQLALCHEMY_DATABASE_URI"
-          value = "projects/${google_project.project.project_id}/secrets/psql_uri/versions/latest"
         }
         env {
           name  = "DATABASE_SSL_SERVER_CA_FILE"

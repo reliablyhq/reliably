@@ -1,4 +1,6 @@
+import os
 import ssl
+import tempfile
 from typing import Dict
 
 import ujson
@@ -70,9 +72,9 @@ def create_connect_args(settings: Settings) -> Dict[str, str | None]:
     """
     connect_args = {}
     if settings.DATABASE_WITH_SSL:
-        connect_args["sslcert"] = settings.DATABASE_SSL_CLIENT_CERT_FILE
-        connect_args["sslkey"] = settings.DATABASE_SSL_CLIENT_KEY_FILE
-        connect_args["sslrootcert"] = settings.DATABASE_SSL_SERVER_CA_FILE
+        connect_args["sslcert"] = get_or_make_file(settings.DATABASE_SSL_CLIENT_CERT_FILE)
+        connect_args["sslkey"] = get_or_make_file(settings.DATABASE_SSL_CLIENT_KEY_FILE)
+        connect_args["sslrootcert"] = get_or_make_file(settings.DATABASE_SSL_SERVER_CA_FILE)
 
         connect_args["sslmode"] = "allow"
         if connect_args["sslcert"] and not connect_args["sslrootcert"]:
@@ -95,16 +97,25 @@ def create_ssl_context(settings: Settings) -> ssl.SSLContext | None:
     if not settings.DATABASE_WITH_SSL:
         return None
 
-    chain_file = settings.DATABASE_SSL_SERVER_CA_FILE
+    chain_file = get_or_make_file(settings.DATABASE_SSL_SERVER_CA_FILE)
     ctx = ssl.create_default_context(ssl.Purpose.SERVER_AUTH, cafile=chain_file)
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
 
-    crt_file = settings.DATABASE_SSL_CLIENT_CERT_FILE
-    key_file = settings.DATABASE_SSL_CLIENT_KEY_FILE
+    crt_file = get_or_make_file(settings.DATABASE_SSL_CLIENT_CERT_FILE)
+    key_file = get_or_make_file(settings.DATABASE_SSL_CLIENT_KEY_FILE)
     if crt_file and key_file:
         ctx.verify_mode = ssl.CERT_REQUIRED
         ctx.load_cert_chain(certfile=crt_file, keyfile=key_file)
         ctx.check_hostname = False
 
     return ctx
+
+
+def get_or_make_file(candidate: str) -> str:
+    if not os.path.isfile(candidate):
+        f, path = tempfile.mkstemp(text=True)
+        f.write(candidate)
+        f.seek(0)
+        return path
+    return candidate

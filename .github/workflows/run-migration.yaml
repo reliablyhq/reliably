@@ -6,6 +6,7 @@ on:
       environment:
         type: environment
         description: Select an environment
+        required: true
 
 env:
   GOOGLE_REGION: europe-west1
@@ -16,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v3
     - name: Set up Cloud SDK
       uses: google-github-actions/setup-gcloud@v0
       with:
@@ -29,23 +30,6 @@ jobs:
       run: gcloud auth configure-docker
       env:
         IMAGE_NAME: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/sqlmigration:${{ github.sha }}
-    - uses: actions/checkout@v2
-    - name: set up Python
-      uses: actions/setup-python@v2
-      with:
-        python-version: '3.10'
-    - name: install dependencies
-      working-directory: ./backend/migrations
-      run: |
-        make install-dev
-    - name: lint the code
-      working-directory: ./backend/migrations
-      run: |
-        make lint
-    - name: run the tests
-      working-directory: ./backend/migrations
-      run: |
-        make tests
     - name: meta for the container image
       uses: docker/metadata-action@v3
       with:
@@ -59,17 +43,17 @@ jobs:
         context: ./backend/migrations
         push: ${{ github.event_name != 'pull_request' }}
         file: ./backend/migrations/Dockerfile
-        tags: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/sqlmigration:${{ github.sha }}
+        tags: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/dbmigration:${{ github.sha }}
         labels: ${{ steps.metabasic.outputs.labels }}
 
   run_migration:
-    name: run sql migration
+    name: run database migration
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     needs:
     - build_and_push
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v3
     - name: Set up Cloud SDK
       uses: google-github-actions/setup-gcloud@v0
       with:
@@ -77,7 +61,13 @@ jobs:
         service_account_key: ${{ secrets.GCP_SA_KEY }}
     - name: Create and Execute Cloud Run Job
       run: gcloud beta run jobs create migration-${{ github.sha }}
-        --image gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/sqlmigration:${{ github.sha }}
+        --image gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/dbmigration:${{ github.sha }}
         --max-retries 0
         --execute-now
+        --set-env-vars "LOG_FORMAT=json"
+        --set-env-vars "DATABASE_WITH_SSL=1"
+        --set-secrets DATABASE_URL=psql_migration_uri:latest
+        --set-secrets DATABASE_SSL_SERVER_CA_FILE=psql_server_ssl_cert:latest
+        --set-secrets DATABASE_SSL_CLIENT_CERT_FILE=psql_client_ssl_cert:latest
+        --set-secrets DATABASE_SSL_CLIENT_KEY_FILE=psql_client_ssl_key:latest
         --wait
