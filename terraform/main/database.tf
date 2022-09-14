@@ -331,17 +331,17 @@ resource "postgresql_grant" "migration_grant_privileges_on_functions" {
   ]
 }
 
-resource "postgresql_grant" "migration_grant_privileges_on_sequence" {
-  database    = var.database
-  role        = google_secret_manager_secret_version.migration_user_name_version.secret_data
-  object_type = "sequence"
-  schema      = "public"
-  objects     = []
-  privileges  = ["EXECUTE"]
-  depends_on = [
-    google_secret_manager_secret_version.migration_user_name_version,
-  ]
-}
+# resource "postgresql_grant" "migration_grant_privileges_on_sequence" {
+#   database    = var.database
+#   role        = google_secret_manager_secret_version.migration_user_name_version.secret_data
+#   object_type = "sequence"
+#   schema      = "public"
+#   objects     = []
+#   privileges  = ["EXECUTE"]
+#   depends_on = [
+#     google_secret_manager_secret_version.migration_user_name_version,
+#   ]
+# }
 
 resource "postgresql_grant" "migration_grant_privileges_on_procedure" {
   database    = var.database

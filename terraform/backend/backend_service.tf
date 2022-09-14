@@ -1,3 +1,7 @@
+data "google_secret_manager_secret_version" "db_connection_name" {
+  secret = "psql_connection_name"
+}
+
 resource "google_cloud_run_service" "backend_service" {
   name                       = "reliably-backend"
   location                   = var.google_region
@@ -101,7 +105,7 @@ resource "google_cloud_run_service" "backend_service" {
         # see https://github.com/hashicorp/terraform-provider-google/issues/6294
         "run.googleapis.com/vpc-access-egress"    = "private-ranges-only"
         "run.googleapis.com/vpc-access-connector" = google_vpc_access_connector.connector.id
-        "run.googleapis.com/cloudsql-instances"   = google_sql_database_instance.main.connection_name
+        "run.googleapis.com/cloudsql-instances"   = google_secret_manager_secret_version.db_connection_name.secret_data
         "run.googleapis.com/client-name"          = "terraform"
       }
     }
