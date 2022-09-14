@@ -201,7 +201,7 @@ resource "google_secret_manager_secret" "db_migration_uri" {
 resource "google_secret_manager_secret_version" "db_migration_uri_version" {
   secret = google_secret_manager_secret.db_migration_uri.id
 
-  secret_data = "postgresql://${google_secret_manager_secret_version.migration_user_name_version.secret_data}:${random_id.db_migration_password.hex}@127.0.0.1:5432/${google_sql_database_instance.db.name}"
+  secret_data = "postgresql://${google_secret_manager_secret_version.migration_user_name_version.secret_data}:${random_id.db_migration_password.hex}@127.0.0.1:5432/${var.database}"
 }
 
 
@@ -267,7 +267,7 @@ resource "google_secret_manager_secret" "db_uri" {
 resource "google_secret_manager_secret_version" "db_uri_version" {
   secret = google_secret_manager_secret.db_uri.id
 
-  secret_data = "postgresql+async://${google_secret_manager_secret_version.app_user_name_version.secret_data}:${random_id.db_app_password.hex}@127.0.0.1:5432/${google_sql_database_instance.db.name}"
+  secret_data = "postgresql+async://${google_secret_manager_secret_version.app_user_name_version.secret_data}:${random_id.db_app_password.hex}@127.0.0.1:5432/${var.database}"
 }
 
 
