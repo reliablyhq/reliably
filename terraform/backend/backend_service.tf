@@ -104,7 +104,7 @@ resource "google_cloud_run_service" "backend_service" {
       annotations = {
         # see https://github.com/hashicorp/terraform-provider-google/issues/6294
         "run.googleapis.com/vpc-access-egress"    = "private-ranges-only"
-        "run.googleapis.com/vpc-access-connector" = google_vpc_access_connector.connector.id
+        "run.googleapis.com/vpc-access-connector" = "projects/${google_project.project.project_id}/locations/${var.google_region}/connectors/api"
         "run.googleapis.com/cloudsql-instances"   = google_secret_manager_secret_version.db_connection_name.secret_data
         "run.googleapis.com/client-name"          = "terraform"
       }
