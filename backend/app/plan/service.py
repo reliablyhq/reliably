@@ -1,15 +1,15 @@
 import sys
 from typing import Dict, List
 
-from fastapi import APIRouter, Depends, HTTPException, status, Query
-from pydantic import UUID4
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import organization
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 
-from . import crud, errors, models, schemas
+from . import crud, models, schemas, validators
+from .providers import schedule_plan
 
 __all__ = ["router"]
 
@@ -36,12 +36,11 @@ async def index(
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, int | List[models.Plan]]:
-    plans = await crud.get_plans(db, org.id, page=page, limit=limit)
-    count = await crud.count_plans(db, org.id)
-    return {
-        "count": count,
-        "items": plans
-    }
+    plans = await crud.get_plans(
+        db, org.id, page=page, limit=limit  # type: ignore
+    )
+    count = await crud.count_plans(db, org.id)  # type: ignore
+    return {"count": count, "items": plans}
 
 
 @router.post(
@@ -64,12 +63,13 @@ async def index(
 )
 async def create(
     plan: schemas.PlanCreate,
+    background_tasks: BackgroundTasks,
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> models.Plan:
-    return await crud.create_plan(
-        db, org.id, plan
-    )
+    p = await crud.create_plan(db, org.id, plan)  # type: ignore
+    background_tasks.add_task(schedule_plan, schemas.Plan.from_orm(p))
+    return p
 
 
 @router.get(
@@ -85,24 +85,13 @@ async def create(
             "description": "Ok Response",
         },
         status.HTTP_404_NOT_FOUND: {
-            "description": "Token was not found",
+            "description": "Plan was not found",
         },
     },
 )
 async def get(
-    plan_id: UUID4,
-    org: organization.models.Organization = Depends(valid_org),
-    db: AsyncSession = Depends(get_db),
-) -> schemas.Plan:
-    if not await crud.does_plan_belong_to_org(
-        db, org.id, plan_id
-    ):
-        raise HTTPException(status.HTTP_404_NOT_FOUND)
-
-    plan = await crud.get_plan(db, plan_id)
-    if not plan:  # pragma: no cover
-        raise HTTPException(status.HTTP_404_NOT_FOUND)
-
+    plan: models.Plan = Depends(validators.valid_plan),
+) -> models.Plan:
     return plan
 
 
@@ -121,13 +110,34 @@ async def get(
     },
 )
 async def delete(
-    plan_id: UUID4,
-    org: organization.models.Organization = Depends(valid_org),
+    plan: models.Plan = Depends(validators.valid_plan),
     db: AsyncSession = Depends(get_db),
 ) -> None:
-    if not await crud.does_plan_belong_to_org(
-        db, org.id, plan_id
-    ):
-        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    await crud.delete_plan(db, plan.id)  # type: ignore
 
-    await crud.delete_plan(db, plan_id)
+
+@router.put(
+    "/{plan_id}/status",
+    response_model=None,
+    status_code=status.HTTP_200_OK,
+    description="Set the status of the plan",
+    tags=["Plan"],
+    summary="Set the status of the plan",
+    responses={
+        status.HTTP_200_OK: {
+            "model": None,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Plan was not found",
+        },
+    },
+)
+async def set_status(
+    status: schemas.PlanNewStatus,
+    plan: models.Plan = Depends(validators.valid_plan),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    await crud.set_status(
+        db, plan.id, status.status, status.error  # type: ignore
+    )

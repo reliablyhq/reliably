@@ -1,0 +1,37 @@
+from datetime import datetime
+from typing import Any, Dict, List
+
+import ujson
+from pydantic import UUID4, Json, validator
+
+from app.schemas import BaseSchema
+
+__all__ = ["Experiment", "ExperimentCreate", "Experiments"]
+
+
+class ExperimentBase(BaseSchema):  # pragma: no cover
+    definition: Json[Dict[str, Any]]  # type: ignore
+
+    @validator("definition", pre=True)
+    def ensure_json_string(cls, v, **kwargs) -> Json:  # type: ignore
+        if isinstance(v, dict):
+            v = ujson.dumps(v)
+        return v
+
+
+class Experiment(ExperimentBase):
+    id: UUID4
+    org_id: UUID4
+    created_date: datetime
+
+    class Config:
+        orm_mode = True
+
+
+class ExperimentCreate(ExperimentBase):
+    pass
+
+
+class Experiments(BaseSchema):
+    count: int
+    items: List[Experiment]

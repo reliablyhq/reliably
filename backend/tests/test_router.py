@@ -21,6 +21,11 @@ ROUTES = """
 /api/v1/organization/{org_id}/plans
 /api/v1/organization/{org_id}/plans/{plan_id}
 /api/v1/organization/{org_id}/plans/{plan_id}
+/api/v1/organization/{org_id}/plans/{plan_id}/status
+/api/v1/organization/{org_id}/experiments
+/api/v1/organization/{org_id}/experiments
+/api/v1/organization/{org_id}/experiments/{exp_id}
+/api/v1/organization/{org_id}/experiments/{exp_id}
 
 /login/with/{provider}
 /login/with/github/authorized
@@ -42,6 +47,11 @@ ROUTES = """
 /organization/{org_id}/plans
 /organization/{org_id}/plans/{plan_id}
 /organization/{org_id}/plans/{plan_id}
+/organization/{org_id}/plans/{plan_id}/status
+/organization/{org_id}/experiments
+/organization/{org_id}/experiments
+/organization/{org_id}/experiments/{exp_id}
+/organization/{org_id}/experiments/{exp_id}
 """
 
 
@@ -61,4 +71,6 @@ def test_load_all_routers(application: FastAPI) -> None:
                     EXPECTED_ROUTES.remove(er)
                     break
 
-    assert len(EXPECTED_ROUTES) == 0, print(list(r.path for r in EXPECTED_ROUTES))
+    assert len(EXPECTED_ROUTES) == 0, print(
+        list(r.path for r in EXPECTED_ROUTES)
+    )

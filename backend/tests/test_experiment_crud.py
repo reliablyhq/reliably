@@ -1,0 +1,143 @@
+import uuid
+
+import pytest
+import ujson
+from faker import Faker
+
+from app.database import SessionLocal
+from app.experiment import crud, schemas
+
+
+@pytest.mark.anyio
+async def test_get_experiments_returns_nothing_when_no_experiments_exist(
+    stack_ready,
+):
+    org_id = uuid.uuid4()
+    async with SessionLocal() as db:
+        assert await crud.get_experiments(db, org_id) == []
+
+
+@pytest.mark.anyio
+async def test_get_experiments_return_all_experiments(stack_ready, fake: Faker):
+    org_id = str(uuid.uuid4())
+
+    dc = schemas.ExperimentCreate(
+        definition=ujson.dumps({"title": "hello world"})
+    )
+
+    async with SessionLocal() as db:
+        exp = await crud.create_experiment(db, org_id, dc)
+        assert exp.id is not None
+
+    async with SessionLocal() as db:
+        exps = await crud.get_experiments(db, org_id)
+
+    assert len(exps) == 1
+    assert exps[0].id == exp.id
+    assert str(exps[0].org_id) == org_id
+    assert exps[0].definition == exp.definition
+
+
+@pytest.mark.anyio
+async def test_count_experiments(stack_ready, fake: Faker):
+    org_id = str(uuid.uuid4())
+
+    dc = schemas.ExperimentCreate(
+        definition=ujson.dumps({"title": "hello world"})
+    )
+
+    async with SessionLocal() as db:
+        exp = await crud.create_experiment(db, org_id, dc)
+        assert exp.id is not None
+
+    async with SessionLocal() as db:
+        count = await crud.count_experiments(db, org_id)
+
+    assert count == 1
+
+
+@pytest.mark.anyio
+async def test_get_experiment(stack_ready, fake: Faker):
+    org_id = str(uuid.uuid4())
+    dc = schemas.ExperimentCreate(
+        definition=ujson.dumps({"title": "hello world"})
+    )
+
+    async with SessionLocal() as db:
+        exp = await crud.create_experiment(db, org_id, dc)
+        assert exp.id is not None
+
+    async with SessionLocal() as db:
+        db_exp = await crud.get_experiment(db, exp.id)
+
+    assert db_exp.id == exp.id
+    assert db_exp.org_id == org_id
+    assert db_exp.definition == exp.definition
+
+
+@pytest.mark.anyio
+async def test_get_user_returns_nothing_when_user_not_found(stack_ready):
+    async with SessionLocal() as db:
+        assert await crud.get_experiment(db, uuid.uuid4()) is None
+
+
+@pytest.mark.anyio
+async def test_delete_experiment(stack_ready, fake: Faker):
+    org_id = str(uuid.uuid4())
+
+    dc = schemas.ExperimentCreate(
+        definition=ujson.dumps({"title": "hello world"})
+    )
+
+    async with SessionLocal() as db:
+        exp = await crud.create_experiment(db, org_id, dc)
+        assert exp.id is not None
+
+    async with SessionLocal() as db:
+        exp = await crud.get_experiment(db, exp.id)
+        assert exp is not None
+
+    async with SessionLocal() as db:
+        exps = await crud.get_experiments(db, org_id)
+        assert len(exps) == 1
+
+    async with SessionLocal() as db:
+        await crud.delete_experiment(db, exp.id)
+
+    async with SessionLocal() as db:
+        exp = await crud.get_experiment(db, exp.id)
+        assert exp is None
+
+    async with SessionLocal() as db:
+        exps = await crud.get_experiments(db, org_id)
+        assert len(exps) == 0
+
+
+@pytest.mark.anyio
+async def test_does_experiment_belong_to_org(stack_ready, fake: Faker):
+    org_id = str(uuid.uuid4())
+
+    dc = schemas.ExperimentCreate(
+        definition=ujson.dumps({"title": "hello world"})
+    )
+
+    async with SessionLocal() as db:
+        exp = await crud.create_experiment(db, org_id, dc)
+        assert exp.id is not None
+
+    async with SessionLocal() as db:
+        assert (
+            await crud.does_experiment_belong_to_org(db, org_id, exp.id) is True
+        )
+
+    async with SessionLocal() as db:
+        assert (
+            await crud.does_experiment_belong_to_org(db, org_id, uuid.uuid4())
+            is False
+        )
+
+    async with SessionLocal() as db:
+        assert (
+            await crud.does_experiment_belong_to_org(db, uuid.uuid4(), exp.id)
+            is False
+        )

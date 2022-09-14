@@ -1,12 +1,8 @@
 import secrets
-import uuid
 
 import pytest
 from async_asgi_testclient import TestClient
 from faker import Faker
-
-from app import deployment
-from app.database import SessionLocal
 
 
 @pytest.mark.anyio
@@ -17,21 +13,22 @@ async def test_create_deployment(
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
     name = fake.name()
-    repo = fake.url()
+    repo = "https://github.com/my/repo"
     gh_dep_name = fake.name()
-    username = fake.user_name()
     token = secrets.token_hex(16)
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/deployments",
         headers=headers,
-        json={"name": name, "definition": {
-            "type": "github",
-            "repo": repo,
-            "name": gh_dep_name,
-            "token": token,
-            "username": username
-        }},
+        json={
+            "name": name,
+            "definition": {
+                "type": "github",
+                "repo": repo,
+                "name": gh_dep_name,
+                "token": token,
+            },
+        },
     )
     assert response.status_code == 201
     dep = response.json()
@@ -47,34 +44,37 @@ async def test_create_deployment_with_a_used_name_will_fail(
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
     name = fake.name()
-    repo = fake.url()
+    repo = "https://github.com/my/repo"
     gh_dep_name = fake.name()
-    username = fake.user_name()
     token = secrets.token_hex(16)
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/deployments",
         headers=headers,
-        json={"name": name, "definition": {
-            "type": "github",
-            "repo": repo,
-            "name": gh_dep_name,
-            "token": token,
-            "username": username
-        }},
+        json={
+            "name": name,
+            "definition": {
+                "type": "github",
+                "repo": repo,
+                "name": gh_dep_name,
+                "token": token,
+            },
+        },
     )
     assert response.status_code == 201
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/deployments",
         headers=headers,
-        json={"name": name, "definition": {
-            "type": "github",
-            "repo": repo,
-            "name": gh_dep_name,
-            "token": token,
-            "username": username
-        }},
+        json={
+            "name": name,
+            "definition": {
+                "type": "github",
+                "repo": repo,
+                "name": gh_dep_name,
+                "token": token,
+            },
+        },
     )
     assert response.status_code == 409
 
@@ -87,21 +87,22 @@ async def test_delete_deployment(
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
     name = fake.name()
-    repo = fake.url()
+    repo = "https://github.com/my/repo"
     gh_dep_name = fake.name()
-    username = fake.user_name()
     token = secrets.token_hex(16)
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/deployments",
         headers=headers,
-        json={"name": name, "definition": {
-            "type": "github",
-            "repo": repo,
-            "name": gh_dep_name,
-            "token": token,
-            "username": username
-        }},
+        json={
+            "name": name,
+            "definition": {
+                "type": "github",
+                "repo": repo,
+                "name": gh_dep_name,
+                "token": token,
+            },
+        },
     )
     assert response.status_code == 201
     d = response.json()
@@ -135,21 +136,22 @@ async def test_cannot_get_deployment_from_another_org(
     org = response.json()
 
     name = fake.name()
-    repo = fake.url()
+    repo = "https://github.com/my/repo"
     gh_dep_name = fake.name()
-    username = fake.user_name()
     token = secrets.token_hex(16)
 
     response = await client.post(
         f"/api/v1/organization/{org['id']}/deployments",
         headers=headers,
-        json={"name": name, "definition": {
-            "type": "github",
-            "repo": repo,
-            "name": gh_dep_name,
-            "token": token,
-            "username": username
-        }},
+        json={
+            "name": name,
+            "definition": {
+                "type": "github",
+                "repo": repo,
+                "name": gh_dep_name,
+                "token": token,
+            },
+        },
     )
     assert response.status_code == 201
     d = response.json()
@@ -160,7 +162,6 @@ async def test_cannot_get_deployment_from_another_org(
         headers=headers,
     )
     assert response.status_code == 404
-
 
     response = await client.get(
         f"/api/v1/organization/{org['id']}/deployments/{dep_id}",
@@ -184,21 +185,22 @@ async def test_cannot_delete_deployment_from_another_org(
     org = response.json()
 
     name = fake.name()
-    repo = fake.url()
+    repo = "https://github.com/my/repo"
     gh_dep_name = fake.name()
-    username = fake.user_name()
     token = secrets.token_hex(16)
 
     response = await client.post(
         f"/api/v1/organization/{org['id']}/deployments",
         headers=headers,
-        json={"name": name, "definition": {
-            "type": "github",
-            "repo": repo,
-            "name": gh_dep_name,
-            "token": token,
-            "username": username
-        }},
+        json={
+            "name": name,
+            "definition": {
+                "type": "github",
+                "repo": repo,
+                "name": gh_dep_name,
+                "token": token,
+            },
+        },
     )
     assert response.status_code == 201
     d = response.json()
@@ -210,13 +212,11 @@ async def test_cannot_delete_deployment_from_another_org(
     )
     assert response.status_code == 404
 
-
     response = await client.delete(
         f"/api/v1/organization/{org['id']}/deployments/{dep_id}",
         headers=headers,
     )
     assert response.status_code == 200
-
 
 
 @pytest.mark.anyio
@@ -227,21 +227,22 @@ async def test_list_deployments(
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
     name = fake.name()
-    repo = fake.url()
+    repo = "https://github.com/my/repo"
     gh_dep_name = fake.name()
-    username = fake.user_name()
     token = secrets.token_hex(16)
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/deployments",
         headers=headers,
-        json={"name": name, "definition": {
-            "type": "github",
-            "repo": repo,
-            "name": gh_dep_name,
-            "token": token,
-            "username": username
-        }},
+        json={
+            "name": name,
+            "definition": {
+                "type": "github",
+                "repo": repo,
+                "name": gh_dep_name,
+                "token": token,
+            },
+        },
     )
     assert response.status_code == 201
     d = response.json()
@@ -266,21 +267,22 @@ async def test_paginate_deploymens(
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
     name = fake.name()
-    repo = fake.url()
+    repo = "https://github.com/my/repo"
     gh_dep_name = fake.name()
-    username = fake.user_name()
     token = secrets.token_hex(16)
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/deployments",
         headers=headers,
-        json={"name": name, "definition": {
-            "type": "github",
-            "repo": repo,
-            "name": gh_dep_name,
-            "token": token,
-            "username": username
-        }},
+        json={
+            "name": name,
+            "definition": {
+                "type": "github",
+                "repo": repo,
+                "name": gh_dep_name,
+                "token": token,
+            },
+        },
     )
     assert response.status_code == 201
 
@@ -288,13 +290,15 @@ async def test_paginate_deploymens(
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/deployments",
         headers=headers,
-        json={"name": name, "definition": {
-            "type": "github",
-            "repo": repo,
-            "name": gh_dep_name,
-            "token": token,
-            "username": username
-        }},
+        json={
+            "name": name,
+            "definition": {
+                "type": "github",
+                "repo": repo,
+                "name": gh_dep_name,
+                "token": token,
+            },
+        },
     )
     assert response.status_code == 201
 
@@ -302,19 +306,22 @@ async def test_paginate_deploymens(
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/deployments",
         headers=headers,
-        json={"name": name, "definition": {
-            "type": "github",
-            "repo": repo,
-            "name": gh_dep_name,
-            "token": token,
-            "username": username
-        }},
+        json={
+            "name": name,
+            "definition": {
+                "type": "github",
+                "repo": repo,
+                "name": gh_dep_name,
+                "token": token,
+            },
+        },
     )
     assert response.status_code == 201
 
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/deployments",
-        headers=headers, query_string={"limit": 1}
+        headers=headers,
+        query_string={"limit": 1},
     )
     assert response.status_code == 200, response.json()
     deployments = response.json()

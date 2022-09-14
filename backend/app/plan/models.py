@@ -10,9 +10,7 @@ class Plan(Base):
     __tablename__ = "plans"
     __mapper_args__ = {"eager_defaults": True}
     __table_args__ = (
-        Index(
-            "ix_plans_definition", "definition", postgresql_using="gin"
-        ),
+        Index("ix_plans_definition", "definition", postgresql_using="gin"),
     )
 
     id = Column(
@@ -23,4 +21,7 @@ class Plan(Base):
     )
     created_date = Column(DateTime(timezone=True), server_default=func.now())
     org_id = Column(UUID, nullable=False, index=True)
+    ref = Column(String, nullable=False, index=True, unique=True)
+    status = Column(String, nullable=False, index=True)
+    error = Column(String)
     definition = Column(JSONB, nullable=False)

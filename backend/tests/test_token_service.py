@@ -231,7 +231,6 @@ async def test_token_limit_cannot_be_greater_than_10(
     assert response.status_code == 422
 
 
-
 @pytest.mark.anyio
 async def test_paginate_tokens(
     client: TestClient, authed: None, fake: Faker
@@ -243,14 +242,6 @@ async def test_paginate_tokens(
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/tokens",
         headers=headers,
-        json={"name": name}
-    )
-    assert response.status_code == 201
-
-    name = fake.name()
-    response = await client.post(
-        f"/api/v1/organization/{str(authed_org.id)}/tokens",
-        headers=headers,
         json={"name": name},
     )
     assert response.status_code == 201
@@ -263,10 +254,17 @@ async def test_paginate_tokens(
     )
     assert response.status_code == 201
 
+    name = fake.name()
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/tokens",
+        headers=headers,
+        json={"name": name},
+    )
+    assert response.status_code == 201
 
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/tokens?limit=1",
-        headers=headers
+        headers=headers,
     )
     assert response.status_code == 200, response.json()
     tokens = response.json()

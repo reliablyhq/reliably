@@ -1,0 +1,132 @@
+import sys
+from typing import Dict, List
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import UUID4
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app import organization
+from app.dependencies.database import get_db
+from app.dependencies.org import valid_org
+
+from . import crud, models, schemas
+
+__all__ = ["router"]
+
+router = APIRouter(prefix="/experiments")
+
+
+@router.get(
+    "",
+    response_model=schemas.Experiments,
+    status_code=status.HTTP_200_OK,
+    description="Retrieve all organization's experiments",
+    tags=["Experiment"],
+    summary="Retrieve all organization's experiments",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.Experiments,
+            "description": "Ok Response",
+        }
+    },
+)
+async def index(
+    page: int | None = Query(0, gt=0, le=sys.maxsize),
+    limit: int | None = Query(10, gt=0, le=10),
+    db: AsyncSession = Depends(get_db),
+    org: organization.models.Organization = Depends(valid_org),
+) -> Dict[str, int | List[models.Experiment]]:
+    count = await crud.count_experiments(db, org.id)  # type: ignore
+    experiments = await crud.get_experiments(
+        db, org.id, page=page, limit=limit  # type: ignore
+    )
+    return {"count": count, "items": experiments}
+
+
+@router.post(
+    "",
+    response_model=schemas.Experiment,
+    status_code=status.HTTP_201_CREATED,
+    description="Add a new experiment",
+    tags=["Experiment"],
+    summary="Add a new experiment",
+    responses={
+        status.HTTP_201_CREATED: {
+            "model": schemas.Experiment,
+            "description": "Created",
+        },
+        status.HTTP_409_CONFLICT: {
+            "model": str,
+            "description": "Name already used",
+        },
+    },
+)
+async def create(
+    exp: schemas.ExperimentCreate,
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> models.Experiment:
+    return await crud.create_experiment(db, org.id, exp)  # type: ignore
+
+
+@router.get(
+    "/{exp_id}",
+    response_model=schemas.Experiment,
+    status_code=status.HTTP_200_OK,
+    description="Retrieve an experiment in an organinzation",
+    tags=["Experiment"],
+    summary="Retrieve an experiment",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.Experiment,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Token was not found",
+        },
+    },
+)
+async def get(
+    exp_id: UUID4,
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> models.Experiment:
+    if not await crud.does_experiment_belong_to_org(
+        db, org.id, exp_id  # type: ignore
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    exp = await crud.get_experiment(db, exp_id)
+    if not exp:  # pragma: no cover
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    return exp
+
+
+@router.delete(
+    "/{exp_id}",
+    response_model=None,
+    status_code=status.HTTP_200_OK,
+    description="Delete the given experiment",
+    tags=["Experiment"],
+    summary="Delete the given experiment",
+    responses={
+        status.HTTP_200_OK: {
+            "model": None,
+            "description": "Ok Response",
+        },
+    },
+)
+async def delete(
+    exp_id: UUID4,
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    if not await crud.does_experiment_belong_to_org(
+        db,
+        org.id,  # type: ignore
+        exp_id,
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    await crud.delete_experiment(db, exp_id)

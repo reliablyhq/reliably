@@ -143,14 +143,14 @@ async def test_paginate_users(
     )
     assert response.status_code == 201
 
-    response = await client.get(f"/api/v1/user?limit=1", headers=headers)
+    response = await client.get("/api/v1/user?limit=1", headers=headers)
     assert response.status_code == 200
 
     r = response.json()
     assert r["count"] == 4
     assert len(r["items"]) == 1
 
-    response = await client.get(f"/api/v1/user?page=1", headers=headers)
+    response = await client.get("/api/v1/user?page=1", headers=headers)
     assert response.status_code == 200
 
     r = response.json()

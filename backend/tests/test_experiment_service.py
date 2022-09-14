@@ -1,0 +1,242 @@
+import pytest
+import ujson
+from async_asgi_testclient import TestClient
+from faker import Faker
+
+
+@pytest.mark.anyio
+async def test_create_experiment(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    exp = response.json()
+    assert "id" in exp
+    assert exp["org_id"] == str(authed_org.id)
+
+
+@pytest.mark.anyio
+async def test_delete_experiment(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    d = response.json()
+    exp_id = d["id"]
+
+    response = await client.delete(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{exp_id}",
+        headers=headers,
+    )
+    assert response.status_code == 200
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{exp_id}",
+        headers=headers,
+    )
+    assert response.status_code == 404
+
+
+@pytest.mark.anyio
+async def test_cannot_get_experiment_from_another_org(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.company()
+    response = await client.post(
+        "/api/v1/organization", json={"name": name}, headers=headers
+    )
+    assert response.status_code == 201
+    org = response.json()
+
+    response = await client.post(
+        f"/api/v1/organization/{org['id']}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    d = response.json()
+    exp_id = d["id"]
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{exp_id}",
+        headers=headers,
+    )
+    assert response.status_code == 404
+
+    response = await client.get(
+        f"/api/v1/organization/{org['id']}/experiments/{exp_id}",
+        headers=headers,
+    )
+    assert response.status_code == 200
+
+
+@pytest.mark.anyio
+async def test_cannot_delete_experiment_from_another_org(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.company()
+    response = await client.post(
+        "/api/v1/organization", json={"name": name}, headers=headers
+    )
+    assert response.status_code == 201
+    org = response.json()
+
+    response = await client.post(
+        f"/api/v1/organization/{org['id']}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    d = response.json()
+    exp_id = d["id"]
+
+    response = await client.delete(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{exp_id}",
+        headers=headers,
+    )
+    assert response.status_code == 404
+
+    response = await client.delete(
+        f"/api/v1/organization/{org['id']}/experiments/{exp_id}",
+        headers=headers,
+    )
+    assert response.status_code == 200
+
+
+@pytest.mark.anyio
+async def test_list_experiments(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    d = response.json()
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    exps = response.json()
+
+    assert exps["count"] == 1
+    assert len(exps["items"]) == 1
+    assert exps["items"][0]["id"] == d["id"]
+
+
+@pytest.mark.anyio
+async def test_paginate_experiments(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        query_string={"limit": 1},
+    )
+    assert response.status_code == 200, response.json()
+    experiments = response.json()
+
+    assert experiments["count"] == 3
+    assert len(experiments["items"]) == 1
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments?page=1",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    experiments = response.json()
+
+    assert experiments["count"] == 3
+    assert len(experiments["items"]) == 2
+
+
+@pytest.mark.anyio
+async def test_experiment_page_must_be_positive_or_zero(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments?page=-1",
+        headers=headers,
+    )
+    assert response.status_code == 422
+
+
+@pytest.mark.anyio
+async def test_experiment_limit_must_be_positive_or_zero(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments?limit=-1",
+        headers=headers,
+    )
+    assert response.status_code == 422
+
+
+@pytest.mark.anyio
+async def test_experiment_limit_cannot_be_greater_than_10(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments?limit=20",
+        headers=headers,
+    )
+    assert response.status_code == 422

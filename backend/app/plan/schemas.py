@@ -1,11 +1,22 @@
 from datetime import datetime
-from typing import Literal, List
+from enum import Enum
+from typing import List, Literal
 
 from pydantic import UUID4
 
 from app.schemas import BaseSchema
 
-__all__ = ["Plan", "PlanCreate", "Plans"]
+__all__ = ["Plan", "PlanCreate", "Plans", "PlanStatus", "PlanNewStatus"]
+
+
+class PlanStatus(str, Enum):
+    creating = "creating"
+    created = "created"
+    creation_error = "creation error"
+    running = "running"
+    running_error = "error"
+    completed = "completed"
+    iteration_completed = "iteration completed"
 
 
 class PlanGitHubEnvironment(BaseSchema):
@@ -39,6 +50,9 @@ class Plan(BaseSchema):
     id: UUID4
     created_date: datetime
     definition: PlanBase
+    ref: str
+    status: PlanStatus
+    error: str | None
 
     class Config:
         orm_mode = True
@@ -51,3 +65,8 @@ class PlanCreate(PlanBase):
 class Plans(BaseSchema):
     count: int
     items: List[Plan]
+
+
+class PlanNewStatus(BaseSchema):
+    status: PlanStatus
+    error: str | None

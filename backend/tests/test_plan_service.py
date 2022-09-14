@@ -1,9 +1,6 @@
-import uuid
 import pytest
 from async_asgi_testclient import TestClient
 from faker import Faker
-
-from app.database import SessionLocal
 
 
 @pytest.mark.anyio
@@ -14,22 +11,24 @@ async def test_create_plan(
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
     env_name = fake.name()
-    dep_id = str(uuid.uuid4())
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": env_name,
+            "definition": {"type": "noop"},
+        },
+    )
+    assert response.status_code == 201
+    dep_id = response.json()["id"]
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/plans",
         headers=headers,
         json={
-            "environment": {
-                "type": "github",
-                "name": env_name
-            },
-            "deployment": {
-                "deployment_id": dep_id
-            },
-            "schedule": {
-                "type": "now"
-            }
+            "environment": {"type": "github", "name": env_name},
+            "deployment": {"deployment_id": dep_id},
+            "schedule": {"type": "now"},
         },
     )
     assert response.status_code == 201
@@ -49,22 +48,24 @@ async def test_list_plans(
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
     env_name = fake.name()
-    dep_id = str(uuid.uuid4())
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": env_name,
+            "definition": {"type": "noop"},
+        },
+    )
+    assert response.status_code == 201
+    dep_id = response.json()["id"]
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/plans",
         headers=headers,
         json={
-            "environment": {
-                "type": "github",
-                "name": env_name
-            },
-            "deployment": {
-                "deployment_id": dep_id
-            },
-            "schedule": {
-                "type": "now"
-            }
+            "environment": {"type": "github", "name": env_name},
+            "deployment": {"deployment_id": dep_id},
+            "schedule": {"type": "now"},
         },
     )
     assert response.status_code == 201
@@ -90,71 +91,78 @@ async def test_paginate_plans(
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
     env_name = fake.name()
-    dep_id = str(uuid.uuid4())
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": env_name,
+            "definition": {"type": "noop"},
+        },
+    )
+    assert response.status_code == 201
+    dep_id = response.json()["id"]
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/plans",
         headers=headers,
         json={
-            "environment": {
-                "type": "github",
-                "name": env_name
-            },
-            "deployment": {
-                "deployment_id": dep_id
-            },
-            "schedule": {
-                "type": "now"
-            }
+            "environment": {"type": "github", "name": env_name},
+            "deployment": {"deployment_id": dep_id},
+            "schedule": {"type": "now"},
         },
     )
     assert response.status_code == 201
 
     env_name = fake.name()
-    dep_id = str(uuid.uuid4())
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": env_name,
+            "definition": {"type": "noop"},
+        },
+    )
+    assert response.status_code == 201
+    dep_id = response.json()["id"]
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/plans",
         headers=headers,
         json={
-            "environment": {
-                "type": "github",
-                "name": env_name
-            },
-            "deployment": {
-                "deployment_id": dep_id
-            },
-            "schedule": {
-                "type": "now"
-            }
+            "environment": {"type": "github", "name": env_name},
+            "deployment": {"deployment_id": dep_id},
+            "schedule": {"type": "now"},
         },
     )
     assert response.status_code == 201
 
     env_name = fake.name()
-    dep_id = str(uuid.uuid4())
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": env_name,
+            "definition": {"type": "noop"},
+        },
+    )
+    assert response.status_code == 201
+    dep_id = response.json()["id"]
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/plans",
         headers=headers,
         json={
-            "environment": {
-                "type": "github",
-                "name": env_name
-            },
-            "deployment": {
-                "deployment_id": dep_id
-            },
-            "schedule": {
-                "type": "now"
-            }
+            "environment": {"type": "github", "name": env_name},
+            "deployment": {"deployment_id": dep_id},
+            "schedule": {"type": "now"},
         },
     )
     assert response.status_code == 201
 
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/plans",
-        headers=headers, query_string={"limit": 1}
+        headers=headers,
+        query_string={"limit": 1},
     )
     assert response.status_code == 200, response.json()
     plans = response.json()
@@ -181,22 +189,24 @@ async def test_delete_plan(
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
     env_name = fake.name()
-    dep_id = str(uuid.uuid4())
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": env_name,
+            "definition": {"type": "noop"},
+        },
+    )
+    assert response.status_code == 201
+    dep_id = response.json()["id"]
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/plans",
         headers=headers,
         json={
-            "environment": {
-                "type": "github",
-                "name": env_name
-            },
-            "deployment": {
-                "deployment_id": dep_id
-            },
-            "schedule": {
-                "type": "now"
-            }
+            "environment": {"type": "github", "name": env_name},
+            "deployment": {"deployment_id": dep_id},
+            "schedule": {"type": "now"},
         },
     )
     assert response.status_code == 201
@@ -231,22 +241,24 @@ async def test_cannot_get_token_from_another_org(
     org = response.json()
 
     env_name = fake.name()
-    dep_id = str(uuid.uuid4())
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": env_name,
+            "definition": {"type": "noop"},
+        },
+    )
+    assert response.status_code == 201
+    dep_id = response.json()["id"]
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/plans",
         headers=headers,
         json={
-            "environment": {
-                "type": "github",
-                "name": env_name
-            },
-            "deployment": {
-                "deployment_id": dep_id
-            },
-            "schedule": {
-                "type": "now"
-            }
+            "environment": {"type": "github", "name": env_name},
+            "deployment": {"deployment_id": dep_id},
+            "schedule": {"type": "now"},
         },
     )
     assert response.status_code == 201
@@ -280,22 +292,24 @@ async def test_cannot_delete_token_from_another_org(
     org = response.json()
 
     env_name = fake.name()
-    dep_id = str(uuid.uuid4())
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": env_name,
+            "definition": {"type": "noop"},
+        },
+    )
+    assert response.status_code == 201
+    dep_id = response.json()["id"]
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/plans",
         headers=headers,
         json={
-            "environment": {
-                "type": "github",
-                "name": env_name
-            },
-            "deployment": {
-                "deployment_id": dep_id
-            },
-            "schedule": {
-                "type": "now"
-            }
+            "environment": {"type": "github", "name": env_name},
+            "deployment": {"deployment_id": dep_id},
+            "schedule": {"type": "now"},
         },
     )
     assert response.status_code == 201
@@ -306,7 +320,6 @@ async def test_cannot_delete_token_from_another_org(
         headers=headers,
     )
     assert response.status_code == 404
-
 
     response = await client.delete(
         f"/api/v1/organization/{str(authed_org.id)}/plans/{plan['id']}",
@@ -355,3 +368,75 @@ async def test_plan_limit_cannot_be_greater_than_10(
         headers=headers,
     )
     assert response.status_code == 422
+
+
+@pytest.mark.anyio
+async def test_set_plan_status(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    env_name = fake.name()
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": env_name,
+            "definition": {"type": "noop"},
+        },
+    )
+    assert response.status_code == 201
+    dep_id = response.json()["id"]
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/plans",
+        headers=headers,
+        json={
+            "environment": {"type": "github", "name": env_name},
+            "deployment": {"deployment_id": dep_id},
+            "schedule": {"type": "now"},
+        },
+    )
+    assert response.status_code == 201
+    plan = response.json()
+    plan_id = plan["id"]
+
+    for s in (
+        "creating",
+        "created",
+        "completed",
+        "running",
+        "iteration completed",
+    ):
+        response = await client.put(
+            f"/api/v1/organization/{str(authed_org.id)}/plans/{plan_id}/status",
+            headers=headers,
+            json={"status": s},
+        )
+        assert response.status_code == 200
+
+        response = await client.get(
+            f"/api/v1/organization/{str(authed_org.id)}/plans/{plan_id}",
+            headers=headers,
+        )
+        assert response.status_code == 200
+        assert response.json()["status"] == s
+        assert response.json()["error"] is None
+
+    for s in ("creation error", "error"):
+        error = fake.word()
+        response = await client.put(
+            f"/api/v1/organization/{str(authed_org.id)}/plans/{plan_id}/status",
+            headers=headers,
+            json={"status": s, "error": error},
+        )
+        assert response.status_code == 200
+
+        response = await client.get(
+            f"/api/v1/organization/{str(authed_org.id)}/plans/{plan_id}",
+            headers=headers,
+        )
+        assert response.status_code == 200
+        assert response.json()["status"] == s
+        assert response.json()["error"] == error
