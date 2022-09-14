@@ -1,4 +1,4 @@
-name: Backend Tests (Pull Request)
+name: backend-linter-and-tests
 
 on:
   pull_request:
@@ -12,7 +12,7 @@ env:
   PR_NUMBER: ${{ github.event.number }}
 
 jobs:
-  build_and_push:
+  lint-and-test:
     name: build and push
     runs-on: ubuntu-latest
     environment: ${{ inputs.PROJECT_ENV }}
