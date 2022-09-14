@@ -279,7 +279,7 @@ resource "google_secret_manager_secret_version" "db_uri_version" {
 provider "postgresql" {
   scheme   = "gcppostgres"
   host     = google_sql_database_instance.db.connection_name
-  username = google_secret_manager_secret_version.migration_user_version.secret_data
+  username = google_secret_manager_secret_version.migration_user_name_version.secret_data
   password = random_id.db_migration_password.hex
 }
 
