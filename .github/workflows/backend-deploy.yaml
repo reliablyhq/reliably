@@ -1,6 +1,10 @@
 name: reliably backend deploy
 
 on:
+  workflow_run:
+    workflows: ["Backend Lint and Test"]
+    types:
+      - completed
   workflow_call:
     inputs:
       DOMAIN:
@@ -28,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ inputs.PROJECT_ENV }}
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v3
     - name: Set up Cloud SDK
       uses: google-github-actions/setup-gcloud@v0
       with:
@@ -41,23 +45,6 @@ jobs:
       run: gcloud auth configure-docker
       env:
         IMAGE_NAME: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
-    - uses: actions/checkout@v2
-    - name: set up Python
-      uses: actions/setup-python@v2
-      with:
-        python-version: '3.10'
-    - name: install dependencies
-      working-directory: ./backend
-      run: |
-        make install-dev
-    - name: lint the code
-      working-directory: ./backend
-      run: |
-        make lint
-    - name: run the tests
-      working-directory: ./backend
-      run: |
-        make tests
     - name: meta for the container image
       uses: docker/metadata-action@v3
       with:
@@ -83,7 +70,7 @@ jobs:
     env:
       TF_DIR: terraform/backend
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v3
     - name: Set up Cloud SDK
       uses: google-github-actions/setup-gcloud@v0
       with:
