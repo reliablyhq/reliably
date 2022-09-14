@@ -96,6 +96,15 @@ resource "google_cloud_run_service" "backend_service" {
         }
       }
     }
+    metadata {
+      annotations = {
+        # see https://github.com/hashicorp/terraform-provider-google/issues/6294
+        "run.googleapis.com/vpc-access-egress"    = "private-ranges-only"
+        "run.googleapis.com/vpc-access-connector" = google_vpc_access_connector.connector.id
+        "run.googleapis.com/cloudsql-instances"   = google_sql_database_instance.main.connection_name
+        "run.googleapis.com/client-name"          = "terraform"
+      }
+    }
   }
 
   traffic {
