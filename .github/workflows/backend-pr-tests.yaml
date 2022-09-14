@@ -13,7 +13,7 @@ env:
 
 jobs:
   lint-and-test:
-    name: build and push
+    name: lint-and-test
     runs-on: ubuntu-latest
     environment: ${{ inputs.PROJECT_ENV }}
     steps:
