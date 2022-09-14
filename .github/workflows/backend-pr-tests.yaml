@@ -1,0 +1,36 @@
+name: Backend Tests (Pull Request)
+
+on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-pr-tests.yaml"
+    branches:
+      - main
+
+env:
+  PR_NUMBER: ${{ github.event.number }}
+
+jobs:
+  build_and_push:
+    name: build and push
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.PROJECT_ENV }}
+    steps:
+    - uses: actions/checkout@v3
+    - name: set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+    - name: install dependencies
+      working-directory: ./backend
+      run: |
+        make install-dev
+    - name: lint the code
+      working-directory: ./backend
+      run: |
+        make lint
+    - name: run the tests
+      working-directory: ./backend
+      run: |
+        make tests
