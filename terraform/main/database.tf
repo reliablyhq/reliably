@@ -179,10 +179,6 @@ provider "postgresql" {
   password = random_id.db_migration_password.hex
 }
 
-resource "postgresql_schema" "schema" {
-  name  = "reliably"
-}
-
 # -- app user perms --
 resource "postgresql_grant" "app_grant_privileges_on_db" {
   database    = var.database
@@ -199,7 +195,7 @@ resource "postgresql_grant" "app_grant_privileges_on_tables" {
   database    = var.database
   role        = google_secret_manager_secret_version.migration_secret_version.secret_data
   object_type = "table"
-  schema = postgresql_schema.schema.name
+  schema = "public"
   objects     = []
   privileges  = ["SELECT", "INSERT", "UPDATE", "TRUNCATE", "TRIGGER", "REFERENCES"]
     depends_on = [
@@ -223,7 +219,7 @@ resource "postgresql_grant" "migration_grant_privileges_on_functions" {
   database    = var.database
   role        = google_secret_manager_secret_version.migration_secret_version.secret_data
   object_type = "function"
-  schema = postgresql_schema.schema.name
+  schema = "public"
   objects     = []
   privileges  = ["EXECUTE"]
     depends_on = [
@@ -235,7 +231,7 @@ resource "postgresql_grant" "migration_grant_privileges_on_sequence" {
   database    = var.database
   role        = google_secret_manager_secret_version.migration_secret_version.secret_data
   object_type = "sequence"
-  schema = postgresql_schema.schema.name
+  schema = "public"
   objects     = []
   privileges  = ["EXECUTE"]
     depends_on = [
@@ -247,7 +243,7 @@ resource "postgresql_grant" "migration_grant_privileges_on_procedure" {
   database    = var.database
   role        = google_secret_manager_secret_version.migration_secret_version.secret_data
   object_type = "procedure"
-  schema = postgresql_schema.schema.name
+  schema = "public"
   objects     = []
   privileges  = ["EXECUTE"]
     depends_on = [
@@ -259,7 +255,7 @@ resource "postgresql_grant" "migration_grant_privileges_on_tables" {
   database    = var.database
   role        = google_secret_manager_secret_version.migration_secret_version.secret_data
   object_type = "table"
-  schema = postgresql_schema.schema.name
+  schema = "public"
   objects     = []
   privileges  = ["SELECT", "INSERT", "DELETE", "UPDATE", "TRUNCATE", "TRIGGER", "REFERENCES"]
     depends_on = [
