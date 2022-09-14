@@ -179,23 +179,80 @@ provider "postgresql" {
   password = random_id.db_migration_password.hex
 }
 
+# -- app user perms --
 resource "postgresql_grant" "app_grant_privileges_on_db" {
   database    = var.database
   role        = google_secret_manager_secret_version.app_user_version.secret_data
   object_type = "database"
   objects     = []
-  privileges  = ["SELECT", "INSERT", "DELETE", "CONNECT", "EXECUTE", "USAGE"]
+  privileges  = ["CONNECT", "TEMPORARY"]
     depends_on = [
       google_secret_manager_secret_version.app_user_version,
   ]
 }
 
+resource "postgresql_grant" "app_grant_privileges_on_tables" {
+  database    = var.database
+  role        = google_secret_manager_secret_version.migration_secret_version.secret_data
+  object_type = "table"
+  objects     = []
+  privileges  = ["SELECT", "INSERT", "UPDATE", "TRUNCATE", "TRIGGER", "REFERENCES"]
+    depends_on = [
+      google_secret_manager_secret_version.app_user_version,
+  ]
+}
+
+# -- migration perms --
 resource "postgresql_grant" "migration_grant_privileges_on_db" {
   database    = var.database
   role        = google_secret_manager_secret_version.migration_secret_version.secret_data
   object_type = "database"
   objects     = []
-  privileges  = ["CREATE", "SELECT", "INSERT", "DELETE", "CONNECT", "EXECUTE", "USAGE", "CHANGE", "UPDATE", "TRIGGER"]
+  privileges  = ["CREATE", "CONNECT", "TEMPORARY"]
+    depends_on = [
+      google_secret_manager_secret_version.migration_secret_version,
+  ]
+}
+
+resource "postgresql_grant" "migration_grant_privileges_on_functions" {
+  database    = var.database
+  role        = google_secret_manager_secret_version.migration_secret_version.secret_data
+  object_type = "function"
+  objects     = []
+  privileges  = ["EXECUTE"]
+    depends_on = [
+      google_secret_manager_secret_version.migration_secret_version,
+  ]
+}
+
+resource "postgresql_grant" "migration_grant_privileges_on_sequence" {
+  database    = var.database
+  role        = google_secret_manager_secret_version.migration_secret_version.secret_data
+  object_type = "sequence"
+  objects     = []
+  privileges  = ["EXECUTE"]
+    depends_on = [
+      google_secret_manager_secret_version.migration_secret_version,
+  ]
+}
+
+resource "postgresql_grant" "migration_grant_privileges_on_procedure" {
+  database    = var.database
+  role        = google_secret_manager_secret_version.migration_secret_version.secret_data
+  object_type = "procedure"
+  objects     = []
+  privileges  = ["EXECUTE"]
+    depends_on = [
+      google_secret_manager_secret_version.migration_secret_version,
+  ]
+}
+
+resource "postgresql_grant" "migration_grant_privileges_on_tables" {
+  database    = var.database
+  role        = google_secret_manager_secret_version.migration_secret_version.secret_data
+  object_type = "table"
+  objects     = []
+  privileges  = ["SELECT", "INSERT", "DELETE", "UPDATE", "TRUNCATE", "TRIGGER", "REFERENCES"]
     depends_on = [
       google_secret_manager_secret_version.migration_secret_version,
   ]
