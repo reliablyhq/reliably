@@ -29,11 +29,71 @@ resource "google_cloud_run_service" "backend_service" {
           container_port = 15550
         }
 
-        # env {
-        #   name  = "PROJECT_ID"
-        #   value = var.google_project
-        # }
+        env {
+          name  = "LOG_FORMAT"
+          value = "json"
+        }
+        env {
+          name  = "HOSTNAME"
+          value = "https://${var.domain}"
+        }
+        env {
+          name  = "PROJECT_NAME"
+          value = google_project.project.name
+        }
+        env {
+          name  = "DATABASE_URL"
+          value = var.domain
+        }
+        env {
+          name  = "DATABASE_WITH_SSL"
+          value = "1"
+        }
+        env {
+          name  = "SQLALCHEMY_DATABASE_URI"
+          value = "projects/${google_project.project.project_id}/secrets/reliably_db_uri/versions/latest"
+        }
+        env {
+          name  = "DATABASE_SSL_SERVER_CA_FILE"
+          value = "projects/${google_project.project.project_id}/secrets/psql_server_ssl_cert/versions/latest"
+        }
+        env {
+          name  = "DATABASE_SSL_CLIENT_CERT_FILE"
+          value = "projects/${google_project.project.project_id}/secrets/reliably_db_cert/versions/latest"
+        }
+        env {
+          name  = "DATABASE_SSL_CLIENT_KEY_FILE"
+          value = "projects/${google_project.project.project_id}/secrets/reliably_db_key/versions/latest"
+        }
 
+        env {
+          name  = "OTEL_ENABLED"
+          value = "1"
+        }
+        env {
+          name  = "OTEL_EXPORTER_OTLP_ENDPOINT"
+          value = "projects/${google_project.project.project_id}/secrets/reliably_otel_endpoint/versions/latest"
+        }
+        env {
+          name  = "OTEL_EXPORTER_OTLP_HEADERS"
+          value = "projects/${google_project.project.project_id}/secrets/reliably_otel_api_key/versions/latest"
+        }
+        env {
+          name  = "SESSION_SECRET_KEY"
+          value = "projects/${google_project.project.project_id}/secrets/reliably_session_key/versions/latest"
+        }
+        env {
+          name  = "OAUTH_GITHUB_ENABLED"
+          value = "1"
+        }
+        env {
+          name  = "OAUTH_GITHUB_CLIENT_ID"
+          value = "projects/${google_project.project.project_id}/secrets/reliably_oauth_github_client_id/versions/latest"
+        }
+        env {
+          name  = "OAUTH_GITHUB_CLIENT_SECRET"
+          value = "projects/${google_project.project.project_id}/secrets/reliably_oauth_github_client_secret/versions/latest"
+        }
       }
     }
   }
