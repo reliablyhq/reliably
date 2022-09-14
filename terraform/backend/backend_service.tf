@@ -1,3 +1,81 @@
+resource "google_service_account" "backend-api" {
+  project      = google_project.project.project_id
+  account_id   = "backend-api"
+  display_name = "Backend API service"
+}
+
+resource "google_secret_manager_secret_iam_member" "backend-api-reliably_db_uri-secret-iam" {
+  provider = google-beta
+
+  secret_id = "projects/${google_project.project.project_id}/secrets/reliably_db_uri"
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.backend-api.email}"
+}
+
+resource "google_secret_manager_secret_iam_member" "backend-api-psql_server_ssl_cert-secret-iam" {
+  provider = google-beta
+
+  secret_id = "projects/${google_project.project.project_id}/secrets/psql_server_ssl_cert"
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.backend-api.email}"
+}
+
+resource "google_secret_manager_secret_iam_member" "backend-api-reliably_db_cert-secret-iam" {
+  provider = google-beta
+
+  secret_id = "projects/${google_project.project.project_id}/secrets/reliably_db_cert"
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.backend-api.email}"
+}
+
+resource "google_secret_manager_secret_iam_member" "backend-api-reliably_db_key-secret-iam" {
+  provider = google-beta
+
+  secret_id = "projects/${google_project.project.project_id}/secrets/reliably_db_key"
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.backend-api.email}"
+}
+
+resource "google_secret_manager_secret_iam_member" "backend-api-reliably_otel_endpoint-secret-iam" {
+  provider = google-beta
+
+  secret_id = "projects/${google_project.project.project_id}/secrets/reliably_otel_endpoint"
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.backend-api.email}"
+}
+
+resource "google_secret_manager_secret_iam_member" "backend-api-reliably_otel_api_key-secret-iam" {
+  provider = google-beta
+
+  secret_id = "projects/${google_project.project.project_id}/secrets/reliably_otel_api_key"
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.backend-api.email}"
+}
+
+resource "google_secret_manager_secret_iam_member" "backend-api-reliably_session_key-secret-iam" {
+  provider = google-beta
+
+  secret_id = "projects/${google_project.project.project_id}/secrets/reliably_session_key"
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.backend-api.email}"
+}
+
+resource "google_secret_manager_secret_iam_member" "backend-api-reliably_oauth_github_client_id-secret-iam" {
+  provider = google-beta
+
+  secret_id = "projects/${google_project.project.project_id}/secrets/reliably_oauth_github_client_id"
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.backend-api.email}"
+}
+
+resource "google_secret_manager_secret_iam_member" "backend-api-reliably_oauth_github_client_secret-secret-iam" {
+  provider = google-beta
+
+  secret_id = "projects/${google_project.project.project_id}/secrets/reliably_oauth_github_client_secret"
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.backend-api.email}"
+}
+
 resource "google_cloud_run_service" "backend_service" {
   name                       = "reliably-backend"
   location                   = var.google_region
@@ -16,6 +94,7 @@ resource "google_cloud_run_service" "backend_service" {
       }
     }
     spec {
+      service_account_name = google_service_account.backend-api.email
       containers {
         image = var.image_name
         resources {
