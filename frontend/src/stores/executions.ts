@@ -1,3 +1,4 @@
+
 // Do not remove the (empty) line above it helps with code coverage in c8
 import { atom, map, action } from "nanostores";
 import type {
@@ -31,9 +32,9 @@ export const updateExecutions = action(
 
 export const fetchExecutions = async (page: number, experimentId?: string) => {
   increaseLoaderCounter();
-  let url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/executions?page=${page}&limit=10&sortBy=createdAt&order=desc`;
+  let url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/executions?page=${page}&limit=10`;
   if (experimentId) {
-    url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/experiments/${experimentId}/executions?page=${page}&limit=10&sortBy=createdAt&order=desc`;
+    url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/experiments/${experimentId}/executions?page=${page}&limit=10`;
   }
   const response = await fetch(url);
   const e: ExecutionsApiJsonResponse = await response.json();

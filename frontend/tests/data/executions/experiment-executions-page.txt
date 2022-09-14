@@ -1,0 +1,47 @@
+{
+  "items": [
+    {
+      "createdAt": "2022-09-12T17:36:22.710Z",
+      "result": "West",
+      "experimentName": "Rerum veniam sunt molestiae est commodi ipsam omnis quia.",
+      "id": "1",
+      "experimentId": "1"
+    },
+    {
+      "createdAt": "2022-09-12T18:44:28.902Z",
+      "result": "North",
+      "experimentName": "Molestias officiis nemo dolorem reprehenderit modi qui molestiae sed ut.",
+      "id": "17",
+      "experimentId": "1"
+    },
+    {
+      "createdAt": "2022-09-12T23:57:19.425Z",
+      "result": "Southeast",
+      "experimentName": "Dolores facere aut pariatur qui voluptate corporis qui voluptates reiciendis.",
+      "id": "33",
+      "experimentId": "1"
+    },
+    {
+      "createdAt": "2022-09-12T12:34:52.883Z",
+      "result": "East",
+      "experimentName": "Non error non omnis suscipit aspernatur neque ea.",
+      "id": "49",
+      "experimentId": "1"
+    },
+    {
+      "createdAt": "2022-09-12T16:56:32.184Z",
+      "result": "Southwest",
+      "experimentName": "Molestiae voluptatem qui ut est nostrum.",
+      "id": "65",
+      "experimentId": "1"
+    },
+    {
+      "createdAt": "2022-09-12T13:01:46.974Z",
+      "result": "North",
+      "experimentName": "Et nostrum repellendus earum est et minus.",
+      "id": "81",
+      "experimentId": "1"
+    }
+  ],
+  "count": 6
+}

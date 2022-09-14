@@ -1,13 +1,14 @@
+
 // Do not remove the (empty) line above it helps with code coverage in c8
 import { atom, action, map, actionFor, task } from "nanostores";
 // Since we need to use "localStorage", we need nanostores persistent
-import { persistentAtom, persistentMap } from "@nanostores/persistent";
+import { persistentAtom } from "@nanostores/persistent";
 import type { User } from "@/types/user";
 
 export const isLoggedIn = atom<boolean>(false);
 export const organizationToken = persistentAtom<string>("reliably:context", "");
-export const user = persistentMap<User>(
-  "user:",
+export const user = persistentAtom<User>(
+  "reliably:user",
   {
     profile: {
       email: "",
@@ -35,9 +36,9 @@ export const updateUserEmail = action(
   "updateUserEmail",
   async (store, newEmail: string) => {
     // TODO update in backend
-    let profile = store.get().profile;
-    profile.email = newEmail;
-    store.setKey("profile", profile);
+    const currentUser: User = user.get();
+    currentUser.profile.email = newEmail;
+    store.set(currentUser);
   }
 );
 
@@ -61,21 +62,18 @@ export const tryLogin = async (context: string) => {
         } else {
           /* c8 ignore stop */
           // TODO Better catch this error
-          throw new Error(response.statusText);
+          // throw new Error(response.statusText);
         }
       }
 
       const userJson: User = await response.json();
-
-      // set the current organization in localStorage
       organizationToken.set(context);
-      // set the user
       user.set(userJson);
-      // set the state of isLoggedIn to true
       mutateIsLoggedIn(true);
     } catch (e) {
-      console.error("error caught while contacting the login API");
-      console.error(e);
+      // TODO Handle this
+      // error caught while contacting the login API;
+      // console.error(e);
     }
   });
 };

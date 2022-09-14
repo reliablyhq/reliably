@@ -1,7 +1,6 @@
 import { test } from "uvu";
 import * as assert from "uvu/assert";
 import fetchMock from "fetch-mock";
-// import * as readFile from "../src/utils/readFile";
 import { readFileSync } from "fs";
 import { join } from "path";
 
@@ -27,7 +26,7 @@ test("fetch one experiment", async () => {
     readFileSync(join(__dirname, "./data/experiments/single.txt"), "utf-8")
   ) as unknown as Experiment;
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/experiments/1",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/1",
     expected
   );
   await fetchExperiment("1");
@@ -47,7 +46,7 @@ test("fetch first page of experiments", async () => {
     isReady: true,
   };
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/experiments?page=1&limit=10&sortBy=extensions[0].lastExecution&order=desc",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments?page=1&limit=10&sortBy=extensions[0].lastExecution&order=desc",
     mockResponse
   );
   await fetchExperiments(1);
@@ -67,7 +66,7 @@ test("fetch second (and last) page of experiments", async () => {
     isReady: true,
   };
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/experiments?page=2&limit=10&sortBy=extensions[0].lastExecution&order=desc",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments?page=2&limit=10&sortBy=extensions[0].lastExecution&order=desc",
     mockResponse
   );
   await fetchExperiments(2);

@@ -1,6 +1,6 @@
 {
-  "title": "Libero aut consequatur sit ipsam quae adipisci sed.",
-  "description": "Reprehenderit dolores recusandae in consectetur quia voluptatem earum alias qui.",
+  "title": "Qui nostrum aut et.",
+  "description": "Nihil et rerum nihil facilis ducimus.",
   "contributions": {
     "reliability": "high",
     "availability": "high",
@@ -12,9 +12,9 @@
     "openfaas",
     "cloudnative"
   ],
-  "uuid": "6e2b5a25-596d-4f1e-b620-e561cc460323",
+  "uuid": "b6eeb92f-4552-454c-a1a1-97e50354f3ae",
   "configuration": {
-    "prometheus_base_url": "https://worldly-saloon.info"
+    "prometheus_base_url": "https://silky-fundraising.biz"
   },
   "secrets": {
     "global": {
@@ -24,10 +24,10 @@
   "extensions": [
     {
       "name": "reliably",
-      "objective_id": "20e58d09-b24d-4076-b4b1-f32ef8655e9c",
-      "createdAt": "2022-08-30T14:09:37.376Z",
-      "createdBy": "Thea_Bednar47",
-      "lastExecution": "2022-08-30T13:10:23.476Z",
+      "objective_id": "e513c26d-e64e-46c1-aac2-9a19aa808437",
+      "createdAt": "2022-09-13T00:35:25.268Z",
+      "createdBy": "Anabel_Emmerich25",
+      "lastExecution": "2022-09-12T10:43:53.239Z",
       "lastStatuses": [
         "deviated",
         "completed",
@@ -54,18 +54,18 @@
     }
   ],
   "steady-state-hypothesis": {
-    "title": "reprehenderit aut officiis",
+    "title": "ullam sunt ut",
     "probes": [
       {
         "type": "probe",
-        "name": "voluptas-enim-dicta",
+        "name": "mollitia-fugit-enim",
         "tolerance": 200,
         "provider": {
           "type": "http",
           "secrets": [
             "global"
           ],
-          "url": "https://digital-painting.info",
+          "url": "https://starry-sabre.info",
           "headers": {
             "Authorization": "${auth}"
           }
@@ -73,7 +73,7 @@
       },
       {
         "type": "probe",
-        "name": "saepe-sunt-sunt",
+        "name": "et-modi-sed",
         "tolerance": 200,
         "provider": {
           "type": "http",
@@ -84,7 +84,7 @@
           "secrets": [
             "global"
           ],
-          "url": "https://high-campaigning.org",
+          "url": "https://twin-shit.info",
           "method": "POST",
           "headers": {
             "Content-Type": "application/json",
@@ -100,17 +100,17 @@
   "method": [
     {
       "type": "action",
-      "name": "sit-voluptas-inventore",
+      "name": "ut-vel-dignissimos",
       "background": true,
       "provider": {
         "type": "process",
-        "path": "id",
+        "path": "magni",
         "arguments": "-cpus 2 attack -targets=data/scenario.txt -workers=2 -connections=1 -rate=3 -timeout=3s -duration=30s -output=result.bin"
       }
     },
     {
       "type": "action",
-      "name": "est-unde-et",
+      "name": "quis-rerum-aut",
       "provider": {
         "type": "python",
         "module": "chaosk8s.pod.actions",
@@ -127,7 +127,7 @@
     },
     {
       "type": "probe",
-      "name": "incidunt-cum-id",
+      "name": "recusandae-laborum-est",
       "provider": {
         "type": "python",
         "module": "chaosk8s.pod.probes",
@@ -141,7 +141,7 @@
     },
     {
       "type": "probe",
-      "name": "minus-aut-veritatis",
+      "name": "veniam-et-sunt",
       "provider": {
         "type": "python",
         "module": "chaosprometheus.probes",
@@ -159,5 +159,6 @@
     }
   ],
   "rollbacks": [],
-  "id": "1"
+  "id": "1",
+  "organizationId": "1"
 }
