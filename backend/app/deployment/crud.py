@@ -1,10 +1,10 @@
 from typing import List, cast
 
+import ujson
 from pydantic import UUID4
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import delete, select, func
-import ujson
 
 from . import errors, models, schemas
 
@@ -19,12 +19,10 @@ __all__ = [
 
 
 async def create_deployment(
-    db: AsyncSession,  org_id: UUID4, env: schemas.DeploymentCreate
+    db: AsyncSession, org_id: UUID4, env: schemas.DeploymentCreate
 ) -> models.Deployment:
     df = ujson.loads(env.definition.json())
-    db_env = models.Deployment(
-        name=env.name, org_id=org_id, definition=df
-    )
+    db_env = models.Deployment(name=env.name, org_id=org_id, definition=df)
     try:
         db.add(db_env)
         await db.commit()
@@ -34,24 +32,20 @@ async def create_deployment(
     return db_env
 
 
-async def count_deployments(
-    db: AsyncSession, org_id: UUID4
-) -> int:
-    return (await db.execute(
-        select(
-            func.count(models.Deployment.id)
-        ).where(
-            models.Deployment.org_id == str(org_id)
+async def count_deployments(db: AsyncSession, org_id: UUID4) -> int:
+    return (
+        await db.execute(
+            select(func.count(models.Deployment.id)).where(
+                models.Deployment.org_id == str(org_id)
+            )
         )
-    )).scalar_one()
+    ).scalar_one()
 
 
 async def get_deployment(
     db: AsyncSession, dep_id: UUID4
 ) -> models.Deployment | None:
-    return cast(
-        models.Deployment, await db.get(models.Deployment, str(dep_id))
-    )
+    return cast(models.Deployment, await db.get(models.Deployment, str(dep_id)))
 
 
 async def get_deployments(

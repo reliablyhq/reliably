@@ -4,12 +4,14 @@ import uuid
 import pytest
 from faker import Faker
 
-from app.deployment import crud, errors, schemas
 from app.database import SessionLocal
+from app.deployment import crud, errors, schemas
 
 
 @pytest.mark.anyio
-async def test_get_deployments_returns_nothing_when_no_deployments_exist(stack_ready):
+async def test_get_deployments_returns_nothing_when_no_deployments_exist(
+    stack_ready,
+):
     org_id = uuid.uuid4()
     async with SessionLocal() as db:
         assert await crud.get_deployments(db, org_id) == []
@@ -19,7 +21,7 @@ async def test_get_deployments_returns_nothing_when_no_deployments_exist(stack_r
 async def test_get_deployments_return_all_deployments(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
     name = fake.name()
-    repo = fake.url()
+    repo = "https://github.com/my/repo"
     gh_dep_name = fake.name()
     username = fake.user_name()
     token = secrets.token_hex(16)
@@ -27,11 +29,8 @@ async def test_get_deployments_return_all_deployments(stack_ready, fake: Faker):
     dc = schemas.DeploymentCreate(
         name=name,
         definition=schemas.DeploymentGitHubDefinition(
-            repo=repo,
-            name=gh_dep_name,
-            username=username,
-            token=token
-        )
+            repo=repo, name=gh_dep_name, username=username, token=token
+        ),
     )
 
     async with SessionLocal() as db:
@@ -52,7 +51,7 @@ async def test_get_deployments_return_all_deployments(stack_ready, fake: Faker):
 async def test_count_deployments(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
     name = fake.name()
-    repo = fake.url()
+    repo = "https://github.com/my/repo"
     gh_dep_name = fake.name()
     username = fake.user_name()
     token = secrets.token_hex(16)
@@ -60,11 +59,8 @@ async def test_count_deployments(stack_ready, fake: Faker):
     dc = schemas.DeploymentCreate(
         name=name,
         definition=schemas.DeploymentGitHubDefinition(
-            repo=repo,
-            name=gh_dep_name,
-            username=username,
-            token=token
-        )
+            repo=repo, name=gh_dep_name, username=username, token=token
+        ),
     )
 
     async with SessionLocal() as db:
@@ -81,7 +77,7 @@ async def test_count_deployments(stack_ready, fake: Faker):
 async def test_get_deployment(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
     name = fake.name()
-    repo = fake.url()
+    repo = "https://github.com/my/repo"
     gh_dep_name = fake.name()
     username = fake.user_name()
     token = secrets.token_hex(16)
@@ -89,11 +85,8 @@ async def test_get_deployment(stack_ready, fake: Faker):
     dc = schemas.DeploymentCreate(
         name=name,
         definition=schemas.DeploymentGitHubDefinition(
-            repo=repo,
-            name=gh_dep_name,
-            username=username,
-            token=token
-        )
+            repo=repo, name=gh_dep_name, username=username, token=token
+        ),
     )
 
     async with SessionLocal() as db:
@@ -116,10 +109,12 @@ async def test_get_user_returns_nothing_when_user_not_found(stack_ready):
 
 
 @pytest.mark.anyio
-async def test_cannot_create_deployment_with_same_name(stack_ready, fake: Faker):
+async def test_cannot_create_deployment_with_same_name(
+    stack_ready, fake: Faker
+):
     org_id = str(uuid.uuid4())
     name = fake.name()
-    repo = fake.url()
+    repo = "https://github.com/my/repo"
     gh_dep_name = fake.name()
     username = fake.user_name()
     token = secrets.token_hex(16)
@@ -127,11 +122,8 @@ async def test_cannot_create_deployment_with_same_name(stack_ready, fake: Faker)
     dc = schemas.DeploymentCreate(
         name=name,
         definition=schemas.DeploymentGitHubDefinition(
-            repo=repo,
-            name=gh_dep_name,
-            username=username,
-            token=token
-        )
+            repo=repo, name=gh_dep_name, username=username, token=token
+        ),
     )
 
     async with SessionLocal() as db:
@@ -147,7 +139,7 @@ async def test_cannot_create_deployment_with_same_name(stack_ready, fake: Faker)
 async def test_delete_deployment(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
     name = fake.name()
-    repo = fake.url()
+    repo = "https://github.com/my/repo"
     gh_dep_name = fake.name()
     username = fake.user_name()
     token = secrets.token_hex(16)
@@ -155,11 +147,8 @@ async def test_delete_deployment(stack_ready, fake: Faker):
     dc = schemas.DeploymentCreate(
         name=name,
         definition=schemas.DeploymentGitHubDefinition(
-            repo=repo,
-            name=gh_dep_name,
-            username=username,
-            token=token
-        )
+            repo=repo, name=gh_dep_name, username=username, token=token
+        ),
     )
 
     async with SessionLocal() as db:
@@ -190,7 +179,7 @@ async def test_delete_deployment(stack_ready, fake: Faker):
 async def test_does_deployment_belong_to_org(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
     name = fake.name()
-    repo = fake.url()
+    repo = "https://github.com/my/repo"
     gh_dep_name = fake.name()
     username = fake.user_name()
     token = secrets.token_hex(16)
@@ -198,11 +187,8 @@ async def test_does_deployment_belong_to_org(stack_ready, fake: Faker):
     dc = schemas.DeploymentCreate(
         name=name,
         definition=schemas.DeploymentGitHubDefinition(
-            repo=repo,
-            name=gh_dep_name,
-            username=username,
-            token=token
-        )
+            repo=repo, name=gh_dep_name, username=username, token=token
+        ),
     )
 
     async with SessionLocal() as db:
@@ -210,13 +196,18 @@ async def test_does_deployment_belong_to_org(stack_ready, fake: Faker):
         assert dep.id is not None
 
     async with SessionLocal() as db:
-        assert await crud.does_deployment_belong_to_org(
-            db, org_id, dep.id) is True
+        assert (
+            await crud.does_deployment_belong_to_org(db, org_id, dep.id) is True
+        )
 
     async with SessionLocal() as db:
-        assert await crud.does_deployment_belong_to_org(
-            db, org_id, uuid.uuid4()) is False
+        assert (
+            await crud.does_deployment_belong_to_org(db, org_id, uuid.uuid4())
+            is False
+        )
 
     async with SessionLocal() as db:
-        assert await crud.does_deployment_belong_to_org(
-            db, uuid.uuid4(), dep.id) is False
+        assert (
+            await crud.does_deployment_belong_to_org(db, uuid.uuid4(), dep.id)
+            is False
+        )

@@ -1,7 +1,7 @@
 import sys
 from typing import Dict, List
 
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -38,12 +38,11 @@ async def index(
     org: organization.models.Organization = Depends(valid_org),
     user: account.models.User = Depends(with_user_in_org),
 ) -> Dict[str, int | List[models.Token]]:
-    count = await crud.count_tokens(db, user.id)
-    tokens = await crud.get_tokens(db, org.id, user.id, page=page, limit=limit)  # type: ignore
-    return {
-        "count": count,
-        "items": tokens
-    }
+    count = await crud.count_tokens(db, user.id)  # type: ignore
+    tokens = await crud.get_tokens(
+        db, org.id, user.id, page=page, limit=limit  # type: ignore
+    )
+    return {"count": count, "items": tokens}
 
 
 @router.post(

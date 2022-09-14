@@ -1,7 +1,7 @@
 import sys
 from typing import Dict, List
 
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import account
@@ -97,13 +97,11 @@ async def get_users(
     org: models.Organization = Depends(validators.valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, int | List[account.models.User]]:
-    count = await crud.count_users_in_org(db, org.id)
+    count = await crud.count_users_in_org(db, org.id)  # type: ignore
     users = await crud.get_org_users(
-        db, org.id, page=page, limit=limit)  # type: ignore
-    return {
-        "count": count,
-        "items": users
-    }
+        db, org.id, page=page, limit=limit  # type: ignore
+    )
+    return {"count": count, "items": users}
 
 
 @router.post(

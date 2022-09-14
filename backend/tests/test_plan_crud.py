@@ -3,8 +3,8 @@ import uuid
 import pytest
 from faker import Faker
 
-from app.plan import crud, schemas
 from app.database import SessionLocal
+from app.plan import crud, schemas
 
 
 @pytest.mark.anyio
@@ -23,7 +23,7 @@ async def test_get_plans_return_all_plans(stack_ready, fake: Faker):
     pl = schemas.PlanCreate(
         environment=schemas.PlanGitHubEnvironment(name=env_name),
         deployment=schemas.PlanDeployment(deployment_id=dep_id),
-        schedule=schemas.PlanScheduleNow()
+        schedule=schemas.PlanScheduleNow(),
     )
 
     async with SessionLocal() as db:
@@ -47,7 +47,7 @@ async def test_count_plans(stack_ready, fake: Faker):
     pl = schemas.PlanCreate(
         environment=schemas.PlanGitHubEnvironment(name=env_name),
         deployment=schemas.PlanDeployment(deployment_id=dep_id),
-        schedule=schemas.PlanScheduleNow()
+        schedule=schemas.PlanScheduleNow(),
     )
 
     async with SessionLocal() as db:
@@ -69,7 +69,7 @@ async def test_get_plan(stack_ready, fake: Faker):
     pl = schemas.PlanCreate(
         environment=schemas.PlanGitHubEnvironment(name=env_name),
         deployment=schemas.PlanDeployment(deployment_id=dep_id),
-        schedule=schemas.PlanScheduleNow()
+        schedule=schemas.PlanScheduleNow(),
     )
 
     async with SessionLocal() as db:
@@ -98,7 +98,7 @@ async def test_delete_plan(stack_ready, fake: Faker):
     pl = schemas.PlanCreate(
         environment=schemas.PlanGitHubEnvironment(name=env_name),
         deployment=schemas.PlanDeployment(deployment_id=dep_id),
-        schedule=schemas.PlanScheduleNow()
+        schedule=schemas.PlanScheduleNow(),
     )
 
     async with SessionLocal() as db:
@@ -134,7 +134,7 @@ async def test_does_plan_belong_to_org(stack_ready, fake: Faker):
     pl = schemas.PlanCreate(
         environment=schemas.PlanGitHubEnvironment(name=env_name),
         deployment=schemas.PlanDeployment(deployment_id=dep_id),
-        schedule=schemas.PlanScheduleNow()
+        schedule=schemas.PlanScheduleNow(),
     )
 
     async with SessionLocal() as db:
@@ -142,13 +142,41 @@ async def test_does_plan_belong_to_org(stack_ready, fake: Faker):
         assert plan.id is not None
 
     async with SessionLocal() as db:
-        assert await crud.does_plan_belong_to_org(
-            db, org_id, plan.id) is True
+        assert await crud.does_plan_belong_to_org(db, org_id, plan.id) is True
 
     async with SessionLocal() as db:
-        assert await crud.does_plan_belong_to_org(
-            db, org_id, uuid.uuid4()) is False
+        assert (
+            await crud.does_plan_belong_to_org(db, org_id, uuid.uuid4())
+            is False
+        )
 
     async with SessionLocal() as db:
-        assert await crud.does_plan_belong_to_org(
-            db, uuid.uuid4(), plan.id) is False
+        assert (
+            await crud.does_plan_belong_to_org(db, uuid.uuid4(), plan.id)
+            is False
+        )
+
+
+@pytest.mark.anyio
+async def test_get_plan_by_ref(stack_ready, fake: Faker):
+    org_id = str(uuid.uuid4())
+    dep_id = str(uuid.uuid4())
+    env_name = fake.name()
+
+    pl = schemas.PlanCreate(
+        environment=schemas.PlanGitHubEnvironment(name=env_name),
+        deployment=schemas.PlanDeployment(deployment_id=dep_id),
+        schedule=schemas.PlanScheduleNow(),
+    )
+
+    async with SessionLocal() as db:
+        plan = await crud.create_plan(db, org_id, pl)
+        assert plan.id is not None
+
+    async with SessionLocal() as db:
+        pl = await crud.get_plan_by_ref(db, org_id, plan.ref)
+
+    assert pl.id == plan.id
+
+    async with SessionLocal() as db:
+        assert await crud.get_plan_by_ref(db, org_id, "xwyz") is None

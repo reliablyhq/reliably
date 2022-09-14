@@ -153,7 +153,6 @@ async def test_can_add_and_remove_users_to_an_organization(
     assert len(users["items"]) == 1
 
 
-
 @pytest.mark.anyio
 async def test_paginate_org_users(
     client: TestClient, authed: None, fake: Faker
@@ -233,7 +232,8 @@ async def test_paginate_org_users(
     assert len(users["items"]) == 3
 
     response = await client.get(
-        f"/api/v1/organization/{org['id']}/users?page=1&limit=2", headers=headers
+        f"/api/v1/organization/{org['id']}/users?page=1&limit=2",
+        headers=headers,
     )
     assert response.status_code == 200
     users = response.json()

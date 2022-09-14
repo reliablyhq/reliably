@@ -20,3 +20,4 @@ pytest-docker
 pytest-alembic
 async-asgi-testclient
 pytest-asyncio
+respx

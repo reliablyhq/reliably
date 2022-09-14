@@ -1,7 +1,7 @@
 import sys
 from typing import Dict, List
 
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -36,12 +36,11 @@ async def index(
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, int | List[models.Deployment]]:
-    count = await crud.count_deployments(db ,org.id)
-    deployments = await crud.get_deployments(db, org.id, page=page, limit=limit)
-    return {
-        "count": count,
-        "items": deployments
-    }
+    count = await crud.count_deployments(db, org.id)  # type: ignore
+    deployments = await crud.get_deployments(
+        db, org.id, page=page, limit=limit  # type: ignore
+    )
+    return {"count": count, "items": deployments}
 
 
 @router.post(
@@ -68,12 +67,7 @@ async def create(
     db: AsyncSession = Depends(get_db),
 ) -> models.Deployment:
     try:
-        d = await crud.create_deployment(
-            db, org.id, dep
-        )
-        print(d.definition)
-        return d
-
+        return await crud.create_deployment(db, org.id, dep)  # type: ignore
     except errors.DeploymentAlreadyExistsError:
         raise HTTPException(status.HTTP_409_CONFLICT)
 
@@ -101,7 +95,7 @@ async def get(
     db: AsyncSession = Depends(get_db),
 ) -> models.Deployment:
     if not await crud.does_deployment_belong_to_org(
-        db, org.id, dep_id
+        db, org.id, dep_id  # type: ignore
     ):
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
@@ -132,7 +126,9 @@ async def delete(
     db: AsyncSession = Depends(get_db),
 ) -> None:
     if not await crud.does_deployment_belong_to_org(
-        db, org.id, dep_id,
+        db,
+        org.id,  # type: ignore
+        dep_id,
     ):
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 

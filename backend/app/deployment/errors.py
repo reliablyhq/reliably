@@ -1,5 +1,9 @@
-__all__ = ["DeploymentAlreadyExistsError"]
+__all__ = ["DeploymentAlreadyExistsError", "DeploymentNotFoundError"]
 
 
 class DeploymentAlreadyExistsError(Exception):
+    pass
+
+
+class DeploymentNotFoundError(Exception):
     pass

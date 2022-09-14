@@ -6,7 +6,12 @@ from pydantic import UUID4
 from app import account
 from app.schemas import BaseSchema
 
-__all__ = ["Organization", "OrganizationCreate", "OrganizationUsers", "Organizations"]
+__all__ = [
+    "Organization",
+    "OrganizationCreate",
+    "OrganizationUsers",
+    "Organizations",
+]
 
 
 class Organization(BaseSchema):

@@ -2,7 +2,7 @@ import secrets
 from typing import List, cast
 
 from pydantic import UUID4
-from sqlalchemy import delete, select, update, func
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -50,7 +50,11 @@ async def get_by_token_value(db: AsyncSession, token: bytes) -> models.Token:
 
 
 async def get_tokens(
-    db: AsyncSession, org_id: UUID4, user_id: UUID4, page: int = 0, limit: int = 10
+    db: AsyncSession,
+    org_id: UUID4,
+    user_id: UUID4,
+    page: int = 0,
+    limit: int = 10,
 ) -> List[models.Token]:
     results = await db.execute(
         select(models.Token)
@@ -92,13 +96,11 @@ async def does_token_belong_to_user(
     return result.scalar() is not None
 
 
-async def count_tokens(
-    db: AsyncSession, user_id: UUID4
-) -> int:
-    return (await db.execute(
-        select(
-            func.count(models.Token.user_id)
-        ).where(
-            models.Token.user_id == str(user_id)
+async def count_tokens(db: AsyncSession, user_id: UUID4) -> int:
+    return (
+        await db.execute(
+            select(func.count(models.Token.user_id)).where(
+                models.Token.user_id == str(user_id)
+            )
         )
-    )).scalar_one()
+    ).scalar_one()

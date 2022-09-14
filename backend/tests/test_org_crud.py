@@ -1,5 +1,3 @@
-import uuid
-
 import pytest
 from authlib.oidc.core import UserInfo
 from faker import Faker

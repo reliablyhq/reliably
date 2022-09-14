@@ -1,18 +1,22 @@
 from datetime import datetime
 from typing import List, Literal
 
-from pydantic import UUID4, HttpUrl, SecretStr
+from pydantic import UUID4, HttpUrl, SecretStr, validator
 
 from app.schemas import BaseSchema
 
 __all__ = ["Deployment", "DeploymentCreate", "Deployments"]
+ALLOWED_DOMAINS = ("github.com",)
+
+
+class DeploymentNoopDefinition(BaseSchema):
+    type: Literal["noop"] = "noop"
 
 
 class DeploymentGitHubDefinition(BaseSchema):
     type: Literal["github"] = "github"
     repo: HttpUrl
     name: str  # name of the GitHub deployment
-    username: str
     token: SecretStr
 
     class Config:
@@ -20,10 +24,16 @@ class DeploymentGitHubDefinition(BaseSchema):
             SecretStr: lambda v: v.get_secret_value() if v else None,
         }
 
+    @validator("repo")
+    def allowed_domains(cls, v: HttpUrl, **kwargs) -> HttpUrl:  # type: ignore
+        if v.host not in ALLOWED_DOMAINS:
+            raise ValueError("not a github.com URL")
+        return v
+
 
 class DeploymentBase(BaseSchema):  # pragma: no cover
     name: str
-    definition: DeploymentGitHubDefinition
+    definition: DeploymentGitHubDefinition | DeploymentNoopDefinition
 
 
 class Deployment(DeploymentBase):

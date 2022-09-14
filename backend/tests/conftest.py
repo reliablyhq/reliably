@@ -62,7 +62,6 @@ OAUTH_GITHUB_CLIENT_SECRET="xyz"
 @pytest.fixture
 def envfile(envvars: bytes) -> Settings:
     with NamedTemporaryFile() as f:
-        print(envvars.decode("utf-8"))
         f.write(envvars)
         f.seek(0)
         yield f.name
