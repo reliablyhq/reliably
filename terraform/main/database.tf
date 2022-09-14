@@ -173,7 +173,7 @@ resource "google_sql_user" "app_user" {
 
 
 provider "postgresql" {
-  database   = var.database
+  scheme   = "gcppostgres"
   host     = google_sql_database_instance.db.connection_name
   username = google_secret_manager_secret_version.migration_user_version.secret_data
   password = random_id.db_migration_password.hex
