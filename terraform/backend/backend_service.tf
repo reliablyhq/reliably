@@ -17,6 +17,11 @@ resource "google_cloud_run_service" "backend_service" {
     metadata {
       annotations = {
         "run.googleapis.com/launch-stage" = "BETA"
+        # see https://github.com/hashicorp/terraform-provider-google/issues/6294
+        "run.googleapis.com/vpc-access-egress"    = "private-ranges-only"
+        "run.googleapis.com/vpc-access-connector" = "projects/${google_project.project.project_id}/locations/${var.google_region}/connectors/api"
+        "run.googleapis.com/cloudsql-instances"   = google_secret_manager_secret_version.db_connection_name.secret_data
+        "run.googleapis.com/client-name"          = "terraform"
       }
     }
     spec {
@@ -98,15 +103,6 @@ resource "google_cloud_run_service" "backend_service" {
           name  = "OAUTH_GITHUB_CLIENT_SECRET"
           value = "projects/${google_project.project.project_id}/secrets/oauth_github_client_secret/versions/latest"
         }
-      }
-    }
-    metadata {
-      annotations = {
-        # see https://github.com/hashicorp/terraform-provider-google/issues/6294
-        "run.googleapis.com/vpc-access-egress"    = "private-ranges-only"
-        "run.googleapis.com/vpc-access-connector" = "projects/${google_project.project.project_id}/locations/${var.google_region}/connectors/api"
-        "run.googleapis.com/cloudsql-instances"   = google_secret_manager_secret_version.db_connection_name.secret_data
-        "run.googleapis.com/client-name"          = "terraform"
       }
     }
   }
