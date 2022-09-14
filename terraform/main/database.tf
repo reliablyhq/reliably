@@ -117,7 +117,7 @@ resource "google_secret_manager_secret_version" "db_client_cert_version" {
   secret_data = google_sql_ssl_cert.client_cert.cert
 }
 
-resource "google_secret_manager_secret_version" "db_client_cert_version" {
+resource "google_secret_manager_secret_version" "db_client_key_version" {
   secret = google_secret_manager_secret.db_client_key.id
 
   secret_data = google_sql_ssl_cert.client_cert.private_key
