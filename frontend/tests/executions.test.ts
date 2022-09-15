@@ -38,7 +38,7 @@ test.after.each(() => {
 test("fetch one execution", async () => {
   const expected: Execution = JSON.parse(
     readFileSync(
-      join(__dirname, "./data/executions/single-execution.txt"),
+      join(__dirname, "./data/executions/single-execution.json"),
       "utf-8"
     )
   ) as unknown as Execution;
@@ -55,7 +55,7 @@ test("fetch one execution", async () => {
 test("fetch first page of executions", async () => {
   const mockResponse: ExecutionsApiJsonResponse = JSON.parse(
     readFileSync(
-      join(__dirname, "./data/executions/single-execution.txt"),
+      join(__dirname, "./data/executions/single-execution.json"),
       "utf-8"
     )
   ) as unknown as ExecutionsApiJsonResponse;
@@ -78,7 +78,7 @@ test("fetch first page of executions", async () => {
 test("fetch executions list for one experiment", async () => {
   const mockResponse: ExecutionsApiJsonResponse = JSON.parse(
     readFileSync(
-      join(__dirname, "./data/executions/experiment-executions-page.txt"),
+      join(__dirname, "./data/executions/experiment-executions-page.json"),
       "utf-8"
     )
   ) as unknown as ExecutionsApiJsonResponse;

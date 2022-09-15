@@ -38,7 +38,7 @@ test.after.each(() => {
 
 test("fetch one experiment", async () => {
   const expected: Experiment = JSON.parse(
-    readFileSync(join(__dirname, "./data/experiments/single.txt"), "utf-8")
+    readFileSync(join(__dirname, "./data/experiments/single.json"), "utf-8")
   ) as unknown as Experiment;
   fetchMock.mock(
     "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/1",
@@ -52,7 +52,7 @@ test("fetch one experiment", async () => {
 
 test("fetch first page of experiments", async () => {
   const mockResponse: ExperimentsApiJsonResponse = JSON.parse(
-    readFileSync(join(__dirname, "./data/experiments/first-page.txt"), "utf-8")
+    readFileSync(join(__dirname, "./data/experiments/first-page.json"), "utf-8")
   ) as unknown as ExperimentsApiJsonResponse;
   const expected: ExperimentsPage = {
     page: 1,
@@ -72,7 +72,10 @@ test("fetch first page of experiments", async () => {
 
 test("fetch second (and last) page of experiments", async () => {
   const mockResponse: ExperimentsApiJsonResponse = JSON.parse(
-    readFileSync(join(__dirname, "./data/experiments/second-page.txt"), "utf-8")
+    readFileSync(
+      join(__dirname, "./data/experiments/second-page.json"),
+      "utf-8"
+    )
   ) as unknown as ExperimentsApiJsonResponse;
   const expected: ExperimentsPage = {
     page: 2,

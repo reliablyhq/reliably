@@ -22,7 +22,7 @@ import {
 import type { User } from "@/types/user";
 
 const loginApiResponse: User = JSON.parse(
-  readFileSync(join(__dirname, "./data/user/user.txt"), "utf-8")
+  readFileSync(join(__dirname, "./data/user/user.json"), "utf-8")
 ) as unknown as User;
 const context: string = "5425208f-3e11-4175-9e17-1a32989577ab";
 const emptyUser: User = {
