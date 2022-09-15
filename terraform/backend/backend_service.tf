@@ -88,6 +88,7 @@ resource "google_secret_manager_secret_version" "session_key_version" {
 }
 
 resource "google_cloud_run_service" "backend_service" {
+  provider                   = google-beta
   name                       = "reliably-backend"
   location                   = var.google_region
   autogenerate_revision_name = true
