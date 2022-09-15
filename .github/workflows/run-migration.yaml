@@ -61,6 +61,7 @@ jobs:
         service_account_key: ${{ secrets.GCP_SA_KEY }}
     - name: Create and Execute Cloud Run Job
       run: |
+        export CLOUDSQL_INST=$(gcloud secrets versions access latest --secret="psql_connection_name" --format='get(payload.data)' | tr '_-' '/+' | base64 -d)
         gcloud components install beta --quiet
         gcloud beta run jobs create migration-${{ github.sha }} \
         --image gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/dbmigration:${{ github.sha }} \
@@ -75,4 +76,6 @@ jobs:
         --set-secrets DATABASE_SSL_SERVER_CA_FILE=psql_server_ssl_cert:latest \
         --set-secrets DATABASE_SSL_CLIENT_CERT_FILE=psql_client_ssl_cert:latest \
         --set-secrets DATABASE_SSL_CLIENT_KEY_FILE=psql_client_ssl_key:latest \
+        --add-cloudsql-instances $CLOUDSQL_INST
+        --vpc-connector projects/${{ secrets.RELIABLY_PROJECT_ID }}/locations/europe-west1/connectors/api
         --wait
