@@ -51,6 +51,7 @@ resource "google_secret_manager_secret_version" "oauth_github_client_id_version"
   secret = google_secret_manager_secret.oauth_github_client_id.id
 
   secret_data = var.oauth_github_client_id
+}
 
 resource "google_secret_manager_secret" "oauth_github_client_secret" {
   secret_id = "oauth_github_client_secret"
