@@ -26,6 +26,10 @@ import type {
 
 import { organizationToken } from "../src/stores/user";
 
+test.before(() => {
+  const PUBLIC_API_URL: string = "https://62ff903e9350a1e548e1952e.mockapi.io";
+});
+
 test.before.each(() => {
   useTestStorageEngine();
   organizationToken.set("1");

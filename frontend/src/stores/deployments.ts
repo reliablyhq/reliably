@@ -73,18 +73,17 @@ export const deployment = atom<Deployment | null>(null);
 export const updateDeployment = action(
   deployment,
   "updateDeployment",
-  async (store, e: Deployment) => {
-    store.set(e);
+  async (store, d: Deployment) => {
+    store.set(d);
     return store.get();
   }
 );
 
 export const fetchDeployment = async (id: string) => {
-  console.log(id);
   increaseLoaderCounter();
   const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/deployments/${id}`;
   const response = await fetch(url);
-  const e: Deployment = await response.json();
-  updateDeployment(e);
+  const newDeploy: Deployment = await response.json();
+  updateDeployment(newDeploy);
   decreaseLoaderCounter();
 };

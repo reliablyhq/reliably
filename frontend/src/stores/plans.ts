@@ -1,0 +1,82 @@
+// Do not remove the (empty) line above it helps with code coverage in c8
+import { atom, map, action } from "nanostores";
+
+import type { Plan, PlansApiJsonResponse, PlansPage } from "@/types/plans";
+
+import { useStore } from "@nanostores/vue";
+import { organizationToken } from "../stores/user";
+import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
+
+const context = useStore(organizationToken);
+
+// Plans List
+export const plans = map<PlansPage>({
+  page: 0,
+  plans: [],
+  total: 0,
+  isReady: false,
+});
+
+export const updatePlans = action(
+  plans,
+  "updatePlans",
+  async (store, data: PlansPage) => {
+    store.set(data);
+    return store.get();
+  }
+);
+
+export const fetchPlans = async (page: number) => {
+  increaseLoaderCounter();
+  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/plans?page=${page}&limit=10`;
+  const response = await fetch(url);
+  const p: PlansApiJsonResponse = await response.json();
+  console.log("p");
+  console.log(p);
+  let data: PlansPage = {
+    page: page,
+    plans: p.items,
+    total: p.count,
+    isReady: true,
+  };
+  updatePlans(data);
+  decreaseLoaderCounter();
+};
+
+export const createPlans = async (plan: Plan) => {
+  increaseLoaderCounter();
+  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/plans`;
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      body: JSON.stringify(plan),
+    });
+    if (!response.ok) {
+      // TODO Better catch this error
+      throw new Error(response.statusText);
+    }
+    const newPlan = await response.json();
+    window.location.assign(`/plans/view?id=${newPlan.id}`);
+  } catch (e) {
+    // TODO: handle error
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+// Single Plan
+export const plan = atom<Plan | null>(null);
+
+export const updatePlan = action(plan, "updatePlan", async (store, p: Plan) => {
+  store.set(p);
+  return store.get();
+});
+
+export const fetchPlan = async (id: string) => {
+  increaseLoaderCounter();
+  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/plans/${id}`;
+  const response = await fetch(url);
+  const newPlan: Plan = await response.json();
+  updatePlan(newPlan);
+  decreaseLoaderCounter();
+};
