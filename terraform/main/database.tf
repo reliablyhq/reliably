@@ -276,7 +276,7 @@ resource "google_secret_manager_secret" "db_uri" {
 resource "google_secret_manager_secret_version" "db_uri_version" {
   secret = google_secret_manager_secret.db_uri.id
 
-  secret_data = "postgresql+async://${google_secret_manager_secret_version.app_user_name_version.secret_data}:${random_id.db_app_password.hex}@127.0.0.1:5432/${var.database}"
+  secret_data = "postgresql+asyncpg://${google_secret_manager_secret_version.app_user_name_version.secret_data}:${random_id.db_app_password.hex}@127.0.0.1:5432/${var.database}"
 }
 
 

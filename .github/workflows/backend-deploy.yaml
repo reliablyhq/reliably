@@ -103,7 +103,6 @@ jobs:
     - name: terraform plan
       working-directory: ${{ env.TF_DIR }}
       run: |
-        echo "${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}" | base64 | base64 -d
         terraform plan \
         -out .tfplan \
         -var google_region=${{ inputs.GOOGLE_REGION }} \
