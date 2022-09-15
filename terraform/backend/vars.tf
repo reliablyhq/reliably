@@ -4,3 +4,10 @@ variable "google_org_id" {}
 variable "google_region" {}
 variable "domain" {}
 variable "image_name" {}
+
+# these will be filled from environment variables
+variable "otel_endpoint" {}
+variable "otel_api_key" {}
+variable "oauth_github_client_id" {}
+variable "oauth_github_client_secret" {}
+variable "session_key" {}

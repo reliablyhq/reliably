@@ -2,6 +2,90 @@ data "google_secret_manager_secret_version" "db_connection_name" {
   secret = "psql_connection_name"
 }
 
+resource "google_secret_manager_secret" "otel_endpoint" {
+  secret_id = "otel_endpoint"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret_version" "otel_endpoint_version" {
+  secret = google_secret_manager_secret.otel_endpoint.id
+
+  secret_data = "var.otel_endpoint"
+}
+
+resource "google_secret_manager_secret" "otel_api_key" {
+  secret_id = "otel_api_key"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret_version" "otel_api_key_version" {
+  secret = google_secret_manager_secret.otel_api_key.id
+
+  secret_data = var.otel_api_key
+}
+
+resource "google_secret_manager_secret" "oauth_github_client_id" {
+  secret_id = "oauth_github_client_id"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret_version" "oauth_github_client_id_version" {
+  secret = google_secret_manager_secret.oauth_github_client_id.id
+
+  secret_data = var.oauth_github_client_id
+
+resource "google_secret_manager_secret" "oauth_github_client_secret" {
+  secret_id = "oauth_github_client_secret"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret_version" "oauth_github_client_secret_version" {
+  secret = google_secret_manager_secret.oauth_github_client_secret.id
+
+  secret_data = "var.oauth_github_client_secret"
+}
+
+resource "google_secret_manager_secret" "session_key" {
+  secret_id = "session_key"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret_version" "session_key_version" {
+  secret = google_secret_manager_secret.session_key.id
+
+  secret_data = var.session_key
+}
+
 resource "google_cloud_run_service" "backend_service" {
   name                       = "reliably-backend"
   location                   = var.google_region
@@ -98,6 +182,10 @@ resource "google_cloud_run_service" "backend_service" {
         env {
           name  = "OAUTH_GITHUB_CLIENT_SECRET"
           value = "projects/${data.google_project.project.project_id}/secrets/oauth_github_client_secret/versions/latest"
+        }
+        env {
+          name  = "CRYPTO_PROVIDER"
+          value = "none"
         }
       }
     }
