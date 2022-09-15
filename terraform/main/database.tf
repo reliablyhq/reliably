@@ -375,4 +375,3 @@ resource "postgresql_grant" "migration_grant_privileges_on_tables" {
     google_secret_manager_secret_version.migration_user_name_version,
   ]
 }
-
