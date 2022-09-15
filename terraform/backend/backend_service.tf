@@ -136,24 +136,44 @@ resource "google_cloud_run_service" "backend_service" {
           value = data.google_project.project.name
         }
         env {
-          name  = "DATABASE_URL"
-          value = "projects/${data.google_project.project.project_id}/secrets/psql_uri/versions/latest"
+          name = "DATABASE_URL"
+          value_from {
+            secret_key_ref {
+              name = "psql_uri"
+              key  = "latest"
+            }
+          }
         }
         env {
           name  = "DATABASE_WITH_SSL"
           value = "1"
         }
         env {
-          name  = "DATABASE_SSL_SERVER_CA_FILE"
-          value = "projects/${data.google_project.project.project_id}/secrets/psql_server_ssl_cert/versions/latest"
+          name = "DATABASE_SSL_SERVER_CA_FILE"
+          value_from {
+            secret_key_ref {
+              name = "psql_server_ssl_cert"
+              key  = "latest"
+            }
+          }
         }
         env {
-          name  = "DATABASE_SSL_CLIENT_CERT_FILE"
-          value = "projects/${data.google_project.project.project_id}/secrets/psql_client_ssl_cert/versions/latest"
+          name = "DATABASE_SSL_CLIENT_CERT_FILE"
+          value_from {
+            secret_key_ref {
+              name = "psql_client_ssl_cert"
+              key  = "latest"
+            }
+          }
         }
         env {
-          name  = "DATABASE_SSL_CLIENT_KEY_FILE"
-          value = "projects/${data.google_project.project.project_id}/secrets/psql_client_ssl_key/versions/latest"
+          name = "DATABASE_SSL_CLIENT_KEY_FILE"
+          value_from {
+            secret_key_ref {
+              name = "psql_client_ssl_key"
+              key  = "latest"
+            }
+          }
         }
 
         env {
@@ -161,28 +181,53 @@ resource "google_cloud_run_service" "backend_service" {
           value = "1"
         }
         env {
-          name  = "OTEL_EXPORTER_OTLP_ENDPOINT"
-          value = "projects/${data.google_project.project.project_id}/secrets/otel_endpoint/versions/latest"
+          name = "OTEL_EXPORTER_OTLP_ENDPOINT"
+          value_from {
+            secret_key_ref {
+              name = "otel_endpoint"
+              key  = "latest"
+            }
+          }
         }
         env {
-          name  = "OTEL_EXPORTER_OTLP_HEADERS"
-          value = "projects/${data.google_project.project.project_id}/secrets/otel_api_key/versions/latest"
+          name = "OTEL_EXPORTER_OTLP_HEADERS"
+          value_from {
+            secret_key_ref {
+              name = "otel_api_key"
+              key  = "latest"
+            }
+          }
         }
         env {
-          name  = "SESSION_SECRET_KEY"
-          value = "projects/${data.google_project.project.project_id}/secrets/session_key/versions/latest"
+          name = "SESSION_SECRET_KEY"
+          value_from {
+            secret_key_ref {
+              name = "session_key"
+              key  = "latest"
+            }
+          }
         }
         env {
           name  = "OAUTH_GITHUB_ENABLED"
           value = "1"
         }
         env {
-          name  = "OAUTH_GITHUB_CLIENT_ID"
-          value = "projects/${data.google_project.project.project_id}/secrets/oauth_github_client_id/versions/latest"
+          name = "OAUTH_GITHUB_CLIENT_ID"
+          value_from {
+            secret_key_ref {
+              name = "oauth_github_client_id"
+              key  = "latest"
+            }
+          }
         }
         env {
-          name  = "OAUTH_GITHUB_CLIENT_SECRET"
-          value = "projects/${data.google_project.project.project_id}/secrets/oauth_github_client_secret/versions/latest"
+          name = "OAUTH_GITHUB_CLIENT_SECRET"
+          value_from {
+            secret_key_ref {
+              name = "oauth_github_client_secret"
+              key  = "latest"
+            }
+          }
         }
         env {
           name  = "CRYPTO_PROVIDER"
