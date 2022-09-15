@@ -64,7 +64,6 @@ async def create_org_and_user_from_registration(
             session.add(db_org_user)
             await session.commit()
     except IntegrityError as x:
-        print(x)
         if "users" in x.statement:
             raise account.errors.UserAlreadyExistError()
         raise errors.OrgAlreadyExistError()

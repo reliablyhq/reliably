@@ -19,8 +19,8 @@ resource "google_cloud_run_service" "backend_service" {
         "run.googleapis.com/launch-stage" = "BETA"
         # see https://github.com/hashicorp/terraform-provider-google/issues/6294
         "run.googleapis.com/vpc-access-egress"    = "private-ranges-only"
-        "run.googleapis.com/vpc-access-connector" = "projects/${google_project.project.project_id}/locations/${var.google_region}/connectors/api"
-        "run.googleapis.com/cloudsql-instances"   = google_secret_manager_secret_version.db_connection_name.secret_data
+        "run.googleapis.com/vpc-access-connector" = "projects/${data.google_project.project.project_id}/locations/${var.google_region}/connectors/api"
+        "run.googleapis.com/cloudsql-instances"   = data.google_secret_manager_secret_version.db_connection_name.secret_data
         "run.googleapis.com/client-name"          = "terraform"
       }
     }
@@ -52,7 +52,7 @@ resource "google_cloud_run_service" "backend_service" {
         }
         env {
           name  = "DATABASE_URL"
-          value = "projects/${google_project.project.project_id}/secrets/psql_uri/versions/latest"
+          value = "projects/${data.google_project.project.project_id}/secrets/psql_uri/versions/latest"
         }
         env {
           name  = "DATABASE_WITH_SSL"
@@ -60,15 +60,15 @@ resource "google_cloud_run_service" "backend_service" {
         }
         env {
           name  = "DATABASE_SSL_SERVER_CA_FILE"
-          value = "projects/${google_project.project.project_id}/secrets/psql_server_ssl_cert/versions/latest"
+          value = "projects/${data.google_project.project.project_id}/secrets/psql_server_ssl_cert/versions/latest"
         }
         env {
           name  = "DATABASE_SSL_CLIENT_CERT_FILE"
-          value = "projects/${google_project.project.project_id}/secrets/psql_client_ssl_cert/versions/latest"
+          value = "projects/${data.google_project.project.project_id}/secrets/psql_client_ssl_cert/versions/latest"
         }
         env {
           name  = "DATABASE_SSL_CLIENT_KEY_FILE"
-          value = "projects/${google_project.project.project_id}/secrets/psql_client_ssl_key/versions/latest"
+          value = "projects/${data.google_project.project.project_id}/secrets/psql_client_ssl_key/versions/latest"
         }
 
         env {
@@ -77,15 +77,15 @@ resource "google_cloud_run_service" "backend_service" {
         }
         env {
           name  = "OTEL_EXPORTER_OTLP_ENDPOINT"
-          value = "projects/${google_project.project.project_id}/secrets/otel_endpoint/versions/latest"
+          value = "projects/${data.google_project.project.project_id}/secrets/otel_endpoint/versions/latest"
         }
         env {
           name  = "OTEL_EXPORTER_OTLP_HEADERS"
-          value = "projects/${google_project.project.project_id}/secrets/otel_api_key/versions/latest"
+          value = "projects/${data.google_project.project.project_id}/secrets/otel_api_key/versions/latest"
         }
         env {
           name  = "SESSION_SECRET_KEY"
-          value = "projects/${google_project.project.project_id}/secrets/session_key/versions/latest"
+          value = "projects/${data.google_project.project.project_id}/secrets/session_key/versions/latest"
         }
         env {
           name  = "OAUTH_GITHUB_ENABLED"
@@ -93,11 +93,11 @@ resource "google_cloud_run_service" "backend_service" {
         }
         env {
           name  = "OAUTH_GITHUB_CLIENT_ID"
-          value = "projects/${google_project.project.project_id}/secrets/oauth_github_client_id/versions/latest"
+          value = "projects/${data.google_project.project.project_id}/secrets/oauth_github_client_id/versions/latest"
         }
         env {
           name  = "OAUTH_GITHUB_CLIENT_SECRET"
-          value = "projects/${google_project.project.project_id}/secrets/oauth_github_client_secret/versions/latest"
+          value = "projects/${data.google_project.project.project_id}/secrets/oauth_github_client_secret/versions/latest"
         }
       }
     }
