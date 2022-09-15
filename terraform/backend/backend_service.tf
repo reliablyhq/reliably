@@ -108,6 +108,7 @@ resource "google_cloud_run_service" "backend_service" {
         "run.googleapis.com/vpc-access-connector" = "projects/${data.google_project.project.project_id}/locations/${var.google_region}/connectors/api"
         "run.googleapis.com/cloudsql-instances"   = data.google_secret_manager_secret_version.db_connection_name.secret_data
         "run.googleapis.com/client-name"          = "terraform"
+        "run.googleapis.com/secrets"              = "secret-08e9d2ef:psql_uri,secret-5f9aaa69:psql_server_ssl_cert,secret-c8564c77:psql_client_ssl_cert,secret-670fe88c:psql_client_ssl_key,secret-df585cb8:otel_endpoint,secret-328dcbe7:otel_api_key,secret-09dff92b:session_key,secret-b2b3542e:oauth_github_client_id,secret-23068cf7:oauth_github_client_secret"
       }
     }
     spec {
@@ -140,7 +141,7 @@ resource "google_cloud_run_service" "backend_service" {
           name = "DATABASE_URL"
           value_from {
             secret_key_ref {
-              name = "psql_uri"
+              name = "secret-08e9d2ef"
               key  = "latest"
             }
           }
@@ -153,7 +154,7 @@ resource "google_cloud_run_service" "backend_service" {
           name = "DATABASE_SSL_SERVER_CA_FILE"
           value_from {
             secret_key_ref {
-              name = "psql_server_ssl_cert"
+              name = "secret-5f9aaa69"
               key  = "latest"
             }
           }
@@ -162,7 +163,7 @@ resource "google_cloud_run_service" "backend_service" {
           name = "DATABASE_SSL_CLIENT_CERT_FILE"
           value_from {
             secret_key_ref {
-              name = "psql_client_ssl_cert"
+              name = "secret-c8564c77"
               key  = "latest"
             }
           }
@@ -171,7 +172,7 @@ resource "google_cloud_run_service" "backend_service" {
           name = "DATABASE_SSL_CLIENT_KEY_FILE"
           value_from {
             secret_key_ref {
-              name = "psql_client_ssl_key"
+              name = "secret-670fe88c"
               key  = "latest"
             }
           }
@@ -185,7 +186,7 @@ resource "google_cloud_run_service" "backend_service" {
           name = "OTEL_EXPORTER_OTLP_ENDPOINT"
           value_from {
             secret_key_ref {
-              name = "otel_endpoint"
+              name = "secret-df585cb8"
               key  = "latest"
             }
           }
@@ -194,7 +195,7 @@ resource "google_cloud_run_service" "backend_service" {
           name = "OTEL_EXPORTER_OTLP_HEADERS"
           value_from {
             secret_key_ref {
-              name = "otel_api_key"
+              name = "secret-328dcbe7"
               key  = "latest"
             }
           }
@@ -203,7 +204,7 @@ resource "google_cloud_run_service" "backend_service" {
           name = "SESSION_SECRET_KEY"
           value_from {
             secret_key_ref {
-              name = "session_key"
+              name = "secret-09dff92b"
               key  = "latest"
             }
           }
@@ -216,7 +217,7 @@ resource "google_cloud_run_service" "backend_service" {
           name = "OAUTH_GITHUB_CLIENT_ID"
           value_from {
             secret_key_ref {
-              name = "oauth_github_client_id"
+              name = "secret-b2b3542e"
               key  = "latest"
             }
           }
@@ -225,7 +226,7 @@ resource "google_cloud_run_service" "backend_service" {
           name = "OAUTH_GITHUB_CLIENT_SECRET"
           value_from {
             secret_key_ref {
-              name = "oauth_github_client_secret"
+              name = "secret-23068cf7"
               key  = "latest"
             }
           }
