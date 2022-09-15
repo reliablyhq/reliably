@@ -6,18 +6,33 @@ import { join } from "path";
 
 import { cleanStores } from "nanostores";
 import {
+  useTestStorageEngine,
+  setTestStorageKey,
+  cleanTestStorage,
+} from "@nanostores/persistent";
+import {
   experiment,
   fetchExperiment,
   experiments,
   fetchExperiments,
 } from "../src/stores/experiments";
+
 import type {
   Experiment,
   ExperimentsApiJsonResponse,
   ExperimentsPage,
 } from "@/types/experiments";
 
+import { organizationToken } from "../src/stores/user";
+
+test.before.each(() => {
+  useTestStorageEngine();
+  organizationToken.set("1");
+  setTestStorageKey("reliably:context", "1");
+});
+
 test.after.each(() => {
+  cleanTestStorage();
   cleanStores(experiment, experiments);
 });
 

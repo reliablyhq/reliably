@@ -1,3 +1,4 @@
+
 // Do not remove the (empty) line above it helps with code coverage in c8
 import { atom, map, action } from "nanostores";
 
@@ -53,9 +54,12 @@ export const createDeployment = async (deployment: Deployment) => {
       method: "POST",
       body: JSON.stringify(deployment),
     });
+    if (!response.ok) {
+      // TODO Better catch this error
+      throw new Error(response.statusText);
+    }
   } catch (e) {
     // TODO: handle error
-    console.error(e);
   } finally {
     decreaseLoaderCounter();
   }
@@ -74,6 +78,7 @@ export const updateDeployment = action(
 );
 
 export const fetchDeployment = async (id: string) => {
+  console.log(id);
   increaseLoaderCounter();
   const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/deployments/${id}`;
   const response = await fetch(url);

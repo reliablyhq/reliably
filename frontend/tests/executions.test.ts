@@ -9,7 +9,6 @@ import {
   useTestStorageEngine,
   setTestStorageKey,
   cleanTestStorage,
-  getTestStorage,
 } from "@nanostores/persistent";
 import {
   execution,
