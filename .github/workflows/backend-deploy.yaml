@@ -100,6 +100,11 @@ jobs:
         -var google_project=${{ secrets.RELIABLY_PROJECT_ID }} \
         -var google_org_id=${{ secrets.ORG_ID }} \
         -var domain=${{ inputs.DOMAIN }} \
+        -var otel_endpoint=${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }} \
+        -var otel_api_key=${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }} \
+        -var oauth_github_client_id=${{ secrets.OAUTH_GITHUB_CLIENT_ID }} \
+        -var oauth_github_client_secret=${{ secrets.OAUTH_GITHUB_CLIENT_SECRET }} \
+        -var session_key=${{ secrets.SESSION_KEY }} \
         -var image_name=gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
