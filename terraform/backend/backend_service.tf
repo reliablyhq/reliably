@@ -16,7 +16,7 @@ resource "google_secret_manager_secret" "otel_endpoint" {
 resource "google_secret_manager_secret_version" "otel_endpoint_version" {
   secret = google_secret_manager_secret.otel_endpoint.id
 
-  secret_data = "var.otel_endpoint"
+  secret_data = var.otel_endpoint
 }
 
 resource "google_secret_manager_secret" "otel_api_key" {
@@ -67,7 +67,7 @@ resource "google_secret_manager_secret" "oauth_github_client_secret" {
 resource "google_secret_manager_secret_version" "oauth_github_client_secret_version" {
   secret = google_secret_manager_secret.oauth_github_client_secret.id
 
-  secret_data = "var.oauth_github_client_secret"
+  secret_data = var.oauth_github_client_secret
 }
 
 resource "google_secret_manager_secret" "session_key" {

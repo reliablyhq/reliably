@@ -99,6 +99,7 @@ jobs:
         OAUTH_GITHUB_CLIENT_SECRET: ${{ secrets.OAUTH_GITHUB_CLIENT_SECRET }}
         SESSION_KEY: ${{ secrets.SESSION_KEY }}
       run: |
+        echo "${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}" | base64 | base64 -d
         terraform plan \
         -out .tfplan \
         -var google_region=${{ inputs.GOOGLE_REGION }} \
