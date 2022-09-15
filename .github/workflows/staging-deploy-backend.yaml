@@ -19,6 +19,7 @@ jobs:
     uses: ./.github/workflows/backend-deploy.yaml
     with:
       # Note: because of a quirk in Github Actions, environment variables used in GH Environments, need to be declared here AND in the callable workflow
+      # see https://github.com/orgs/community/discussions/25238#discussioncomment-3247035
       PROJECT_ENV: staging
       DOMAIN: app.reliably.dev
       GOOGLE_REGION: europe-west1
@@ -27,3 +28,8 @@ jobs:
       BILLING_ACCOUNT: ${{ secrets.BILLING_ACCOUNT }}
       ORG_ID: ${{ secrets.ORG_ID }}
       GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}
+      OTEL_EXPORTER_OTLP_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}
+      OAUTH_GITHUB_CLIENT_ID: ${{ secrets.OAUTH_GITHUB_CLIENT_ID }}
+      OAUTH_GITHUB_CLIENT_SECRET: ${{ secrets.OAUTH_GITHUB_CLIENT_SECRET }}
+      SESSION_KEY: ${{ secrets.SESSION_KEY }}

@@ -25,6 +25,16 @@ on:
         required: true
       RELIABLY_PROJECT_ID:
         required: true
+      OTEL_EXPORTER_OTLP_ENDPOINT:
+        required: true
+      OTEL_EXPORTER_OTLP_HEADERS:
+        required: true
+      OAUTH_GITHUB_CLIENT_ID:
+        required: true
+      OAUTH_GITHUB_CLIENT_SECRET:
+        required: true
+      SESSION_KEY:
+        required: true
 
 jobs:
   lint-and-tests:
@@ -92,12 +102,6 @@ jobs:
       run: terraform validate
     - name: terraform plan
       working-directory: ${{ env.TF_DIR }}
-      env:
-        OTEL_EXPORTER_OTLP_ENDPOINT: ${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}
-        OTEL_EXPORTER_OTLP_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}
-        OAUTH_GITHUB_CLIENT_ID: ${{ secrets.OAUTH_GITHUB_CLIENT_ID }}
-        OAUTH_GITHUB_CLIENT_SECRET: ${{ secrets.OAUTH_GITHUB_CLIENT_SECRET }}
-        SESSION_KEY: ${{ secrets.SESSION_KEY }}
       run: |
         echo "${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}" | base64 | base64 -d
         terraform plan \
