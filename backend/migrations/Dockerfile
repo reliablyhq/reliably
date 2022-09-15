@@ -38,5 +38,6 @@ USER 1001
 ENV PATH="/home/svc/.venv/bin:${PATH}"
 
 WORKDIR /home/svc/migrations
+RUN touch .env
 ENTRYPOINT ["alembic"]
 CMD ["upgrade", "head"]
