@@ -6,27 +6,27 @@
 # }
 
 module "lb-http" {
-  source            = "GoogleCloudPlatform/lb-http/google//modules/serverless_negs"
-  version           = "~> 4.4"
+  source  = "GoogleCloudPlatform/lb-http/google//modules/serverless_negs"
+  version = "~> 6.3"
 
-  project           = data.google_project.project.number
-  name              = "main-lb"
-#   url_map           = google_compute_url_map.default.id
+  project = data.google_project.project.number
+  name    = "main-lb"
+  #   url_map           = google_compute_url_map.default.id
 
   ssl                             = true
   managed_ssl_certificate_domains = [var.domain]
   https_redirect                  = true
   backends = {
     default = {
-      description                     = null
-      enable_cdn                      = false
-      custom_request_headers          = null
-      custom_response_headers         = null
-      security_policy                 = null
+      description             = null
+      enable_cdn              = false
+      custom_request_headers  = null
+      custom_response_headers = null
+      security_policy         = null
 
 
       log_config = {
-        enable = true
+        enable      = true
         sample_rate = 1.0
       }
 
