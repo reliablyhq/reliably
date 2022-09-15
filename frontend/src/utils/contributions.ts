@@ -1,4 +1,4 @@
-export function contributionToNumber(contribution: string) {
+export function contributionToNumber(contribution: string): number | null {
   let contributionAsNumber: number | null = null;
   switch (contribution) {
     case "none":
@@ -18,7 +18,7 @@ export function contributionToNumber(contribution: string) {
 }
 
 export function contributionToString(contribution: string | number) {
-  let contributionAsString: string = "";
+  let contributionAsString: string | null = null;
   let contributionNumber: number | null = null;
   if (typeof contribution === "string") {
     contributionNumber = Number(contribution);
