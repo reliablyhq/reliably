@@ -41,14 +41,14 @@ jobs:
         service_account_key: ${{ secrets.GCP_SA_KEY }}
         export_default_credentials: true
     - uses: hashicorp/setup-terraform@v1
-    - name: terraform unlock
-      working-directory: ${{ env.TF_DIR }}
-      run: terraform force-unlock -force 1663267785984368
     - name: terraform init
       working-directory: ${{ env.TF_DIR }}
       run: terraform init
         -backend-config "bucket=reliably-tf-backends"
         -backend-config "prefix=${{ secrets.RELIABLY_PROJECT_ID }}/main/state"
+    - name: terraform unlock
+      working-directory: ${{ env.TF_DIR }}
+      run: terraform force-unlock -force 1663267785984368
     - name: terraform validate
       working-directory: ${{ env.TF_DIR }}
       run: terraform validate
