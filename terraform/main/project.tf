@@ -1,7 +1,7 @@
 resource "google_project" "project" {
-  name       = var.google_project
-  project_id = var.google_project
-  org_id     = var.google_org_id
+  name            = var.google_project
+  project_id      = var.google_project
+  org_id          = var.google_org_id
   billing_account = var.google_billing_acount
 }
 
@@ -14,10 +14,11 @@ resource "google_project_service" "service" {
     "vpcaccess.googleapis.com",
     "run.googleapis.com",
     "monitoring.googleapis.com",
-    "secretmanager.googleapis.com"
+    "secretmanager.googleapis.com",
+    "sqladmin.googleapis.com"
   ])
 
   service = each.key
 
-  project                    = google_project.project.project_id
+  project = google_project.project.project_id
 }
