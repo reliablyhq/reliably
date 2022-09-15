@@ -49,6 +49,9 @@ jobs:
     - name: terraform validate
       working-directory: ${{ env.TF_DIR }}
       run: terraform validate
+    - name: terraform unlock
+      working-directory: ${{ env.TF_DIR }}
+      run: terraform force-unlock -force 1663267785984368
     - name: terraform plan
       working-directory: ${{ env.TF_DIR }}
       run: terraform plan
