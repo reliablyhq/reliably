@@ -34,6 +34,7 @@ COPY --from=build-venv --chown=svc:svc /home/svc /home/svc/
 WORKDIR /home/svc
 COPY app app
 COPY migrations migrations
+RUN chown -R 1001:svc /home/svc
 USER 1001
 ENV PATH="/home/svc/.venv/bin:${PATH}"
 
