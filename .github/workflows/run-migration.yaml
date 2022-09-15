@@ -65,6 +65,7 @@ jobs:
         gcloud beta run jobs create migration-${{ github.sha }} \
         --image gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/dbmigration:${{ github.sha }} \
         --max-retries 0 \
+        --region europe-west1 \
         --execute-now \
         --set-env-vars "LOG_FORMAT=json" \
         --set-env-vars "DATABASE_WITH_SSL=1" \
