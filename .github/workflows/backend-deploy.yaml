@@ -103,7 +103,7 @@ jobs:
         -out .tfplan \
         -var google_region=${{ inputs.GOOGLE_REGION }} \
         -var google_billing_acount=${{ secrets.BILLING_ACCOUNT }} \
-        -var google_project=${{ RELIABLY_PROJECT_ID }} \
+        -var google_project=${{ secrets.RELIABLY_PROJECT_ID }} \
         -var google_org_id=${{ secrets.ORG_ID }} \
         -var domain=${{ inputs.DOMAIN }} \
         -var otel_endpoint="$OTEL_EXPORTER_OTLP_ENDPOINT" \
