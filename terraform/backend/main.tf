@@ -3,12 +3,12 @@ terraform {
   required_providers {
     google = {
       source  = "hashicorp/google"
-      version = "~> 3.66"
+      version = "~> 4.36"
     }
 
     google-beta = {
-      source  = "hashicorp/google"
-      version = "~> 3.66"
+      source  = "hashicorp/google-beta"
+      version = "~> 4.36"
     }
   }
 
