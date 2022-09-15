@@ -1,6 +1,8 @@
 name: reliably staging main infra deploy
 
 on:
+  workflow_dispatch:
+
   push:
     branches:
       - main
