@@ -72,9 +72,15 @@ def create_connect_args(settings: Settings) -> Dict[str, str | None]:
     """
     connect_args = {}
     if settings.DATABASE_WITH_SSL:
-        connect_args["sslcert"] = get_or_make_file(settings.DATABASE_SSL_CLIENT_CERT_FILE)
-        connect_args["sslkey"] = get_or_make_file(settings.DATABASE_SSL_CLIENT_KEY_FILE)
-        connect_args["sslrootcert"] = get_or_make_file(settings.DATABASE_SSL_SERVER_CA_FILE)
+        connect_args["sslcert"] = get_or_make_file(
+            settings.DATABASE_SSL_CLIENT_CERT_FILE
+        )
+        connect_args["sslkey"] = get_or_make_file(
+            settings.DATABASE_SSL_CLIENT_KEY_FILE
+        )
+        connect_args["sslrootcert"] = get_or_make_file(
+            settings.DATABASE_SSL_SERVER_CA_FILE
+        )
 
         connect_args["sslmode"] = "allow"
         if connect_args["sslcert"] and not connect_args["sslrootcert"]:
@@ -112,10 +118,17 @@ def create_ssl_context(settings: Settings) -> ssl.SSLContext | None:
     return ctx
 
 
-def get_or_make_file(candidate: str) -> str:
+def get_or_make_file(candidate: str | None) -> str | None:
+    """
+    Candidate can be the path to a file or the content of the file. In that
+    latter case, we create a temporary file, write the content and return
+    its path.
+    """
+    if not candidate:
+        return None
+
     if not os.path.isfile(candidate):
-        f, path = tempfile.mkstemp(text=True)
-        f.write(candidate)
-        f.seek(0)
-        return path
+        with tempfile.NamedTemporaryFile(delete=False) as f:
+            f.write(candidate.encode("utf-8"))
+            return f.name
     return candidate
