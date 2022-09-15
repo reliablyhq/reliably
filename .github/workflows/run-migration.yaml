@@ -69,6 +69,8 @@ jobs:
         --execute-now \
         --set-env-vars "LOG_FORMAT=json" \
         --set-env-vars "DATABASE_WITH_SSL=1" \
+        --set-env-vars "HOSTNAME=https://app.reliably.com" \
+        --set-env-vars "CRYPTO_PROVIDER=none" \
         --set-secrets DATABASE_URL=psql_migration_uri:latest \
         --set-secrets DATABASE_SSL_SERVER_CA_FILE=psql_server_ssl_cert:latest \
         --set-secrets DATABASE_SSL_CLIENT_CERT_FILE=psql_client_ssl_cert:latest \
