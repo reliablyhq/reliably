@@ -69,7 +69,7 @@ jobs:
         --project ${{ secrets.RELIABLY_PROJECT_ID }} \
         --region europe-west1 \
         --execute-now \
-        --set-env-vars "LOG_FORMAT=json" \
+        --set-env-vars "LOG_FORMAT=plain" \
         --set-env-vars "DATABASE_WITH_SSL=1" \
         --set-env-vars "HOSTNAME=https://app.reliably.com" \
         --set-env-vars "CRYPTO_PROVIDER=none" \
