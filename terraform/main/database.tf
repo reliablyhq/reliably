@@ -152,14 +152,14 @@ resource "google_secret_manager_secret" "migration_user_name" {
 }
 
 resource "google_secret_manager_secret_version" "migration_user_name_version" {
-  secret = google_secret_manager_secret.db_ca_cert.id
+  secret = google_secret_manager_secret.migration_user_name.id
 
   secret_data = "migration"
 }
 
 # migration user password secret
-resource "google_secret_manager_secret" "migration_secret" {
-  secret_id = "migration_secret"
+resource "google_secret_manager_secret" "migration_user_password" {
+  secret_id = "migration_user_password"
   replication {
     user_managed {
       replicas {
@@ -173,8 +173,8 @@ resource "random_id" "db_migration_password" {
   byte_length = 8
 }
 
-resource "google_secret_manager_secret_version" "migration_secret_version" {
-  secret = google_secret_manager_secret.db_ca_cert.id
+resource "google_secret_manager_secret_version" "migration_user_password_version" {
+  secret = google_secret_manager_secret.migration_user_password.id
 
   secret_data = random_id.db_migration_password.hex
 }
