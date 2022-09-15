@@ -93,7 +93,7 @@ jobs:
     - name: terraform plan
       working-directory: ${{ env.TF_DIR }}
       run: |
-        terraform force-unlock -force gs://reliably-tf-backends/${{ secrets.RELIABLY_PROJECT_ID }}/backend/state/default.tflock"
+        terraform force-unlock -force gs://reliably-tf-backends/${{ secrets.RELIABLY_PROJECT_ID }}/backend/state/default.tflock" \
         terraform plan \
         -out .tfplan \
         -var google_region=${{ inputs.GOOGLE_REGION }} \
