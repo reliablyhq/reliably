@@ -6,7 +6,11 @@ on:
   push:
     branches:
       - main
-    paths: ['terraform/backend/**', 'backend/**', '.github/workflows/staging-deploy-backend.yaml']
+    paths:
+      - 'terraform/backend/**'
+      - 'backend/**'
+      - '.github/workflows/staging-deploy-backend.yaml'
+      - '!backend/migrations/**'
     tags-ignore:
       - "**"
 
