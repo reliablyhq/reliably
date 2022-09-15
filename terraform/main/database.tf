@@ -8,8 +8,10 @@ resource "google_sql_database_instance" "db" {
   depends_on       = [google_service_networking_connection.private_vpc_connection]
 
   settings {
-    tier              = var.db_tier
-    availability_type = "REGIONAL"
+    tier                  = var.db_tier
+    availability_type     = "REGIONAL"
+    disk_autoresize       = true
+    disk_autoresize_limit = 100
 
     location_preference {
       zone = "${var.google_region}-b"
@@ -23,13 +25,20 @@ resource "google_sql_database_instance" "db" {
 
     ip_configuration {
       require_ssl     = true
-      ipv4_enabled    = true
+      ipv4_enabled    = false
       private_network = module.vpc.network_id
     }
 
     backup_configuration {
-      enabled    = true
-      start_time = "07:00"
+      enabled                        = true
+      point_in_time_recovery_enabled = true
+      start_time                     = "07:00"
+    }
+
+    insights_config {
+      query_insights_enabled  = true
+      record_application_tags = true
+      record_client_address   = true
     }
   }
 }
