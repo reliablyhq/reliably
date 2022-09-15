@@ -60,14 +60,16 @@ jobs:
         project_id: ${{ secrets.RELIABLY_PROJECT_ID }}
         service_account_key: ${{ secrets.GCP_SA_KEY }}
     - name: Create and Execute Cloud Run Job
-      run: gcloud beta run jobs create migration-${{ github.sha }}
-        --image gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/dbmigration:${{ github.sha }}
-        --max-retries 0
-        --execute-now
-        --set-env-vars "LOG_FORMAT=json"
-        --set-env-vars "DATABASE_WITH_SSL=1"
-        --set-secrets DATABASE_URL=psql_migration_uri:latest
-        --set-secrets DATABASE_SSL_SERVER_CA_FILE=psql_server_ssl_cert:latest
-        --set-secrets DATABASE_SSL_CLIENT_CERT_FILE=psql_client_ssl_cert:latest
-        --set-secrets DATABASE_SSL_CLIENT_KEY_FILE=psql_client_ssl_key:latest
+      run: |
+        gcloud components install beta --quiet
+        gcloud beta run jobs create migration-${{ github.sha }} \
+        --image gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/dbmigration:${{ github.sha }} \
+        --max-retries 0 \
+        --execute-now \
+        --set-env-vars "LOG_FORMAT=json" \
+        --set-env-vars "DATABASE_WITH_SSL=1" \
+        --set-secrets DATABASE_URL=psql_migration_uri:latest \
+        --set-secrets DATABASE_SSL_SERVER_CA_FILE=psql_server_ssl_cert:latest \
+        --set-secrets DATABASE_SSL_CLIENT_CERT_FILE=psql_client_ssl_cert:latest \
+        --set-secrets DATABASE_SSL_CLIENT_KEY_FILE=psql_client_ssl_key:latest \
         --wait
