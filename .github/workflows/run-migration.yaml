@@ -66,6 +66,7 @@ jobs:
         gcloud beta run jobs create migration-${{ github.sha }} \
         --image gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/dbmigration:${{ github.sha }} \
         --max-retries 0 \
+        --project ${{ secrets.RELIABLY_PROJECT_ID }} \
         --region europe-west1 \
         --execute-now \
         --set-env-vars "LOG_FORMAT=json" \
@@ -76,6 +77,6 @@ jobs:
         --set-secrets DATABASE_SSL_SERVER_CA_FILE=psql_server_ssl_cert:latest \
         --set-secrets DATABASE_SSL_CLIENT_CERT_FILE=psql_client_ssl_cert:latest \
         --set-secrets DATABASE_SSL_CLIENT_KEY_FILE=psql_client_ssl_key:latest \
-        --set-cloudsql-instances "$CLOUDSQL_INST" \
         --vpc-connector projects/${{ secrets.RELIABLY_PROJECT_ID }}/locations/europe-west1/connectors/api
+        --set-cloudsql-instances "$CLOUDSQL_INST" \
         --wait
