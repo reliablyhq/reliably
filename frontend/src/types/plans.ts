@@ -9,8 +9,8 @@ export interface Plan {
     };
     experiments: string[];
   };
-  created_date: Date | string;
-  id: string;
+  created_date?: Date | string;
+  id?: string;
 }
 
 export interface PlanEnvironment {

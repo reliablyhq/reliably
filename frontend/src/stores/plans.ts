@@ -43,7 +43,7 @@ export const fetchPlans = async (page: number) => {
   decreaseLoaderCounter();
 };
 
-export const createPlans = async (plan: Plan) => {
+export const createPlan = async (plan: Plan) => {
   increaseLoaderCounter();
   const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/plans`;
   try {

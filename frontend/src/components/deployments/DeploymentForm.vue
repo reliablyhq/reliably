@@ -94,7 +94,7 @@ const isSubmitDisabled = computed<boolean>(() => {
   );
 });
 
-const proceed = () => {
+const proceed = async () => {
   let deployment: Deployment = {
     name: deploymentName.value,
     definition: {
@@ -104,7 +104,7 @@ const proceed = () => {
       token: definitionToken.value,
     },
   };
-  createDeployment(deployment);
+  await createDeployment(deployment);
 };
 </script>
 
