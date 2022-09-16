@@ -1,0 +1,40 @@
+from datetime import datetime
+from typing import Any, Dict, List
+
+import ujson
+from pydantic import UUID4, Json, validator
+
+from app.schemas import BaseSchema
+
+__all__ = ["Execution", "ExecutionCreate", "Executions"]
+
+
+class ExecutionBase(BaseSchema):  # pragma: no cover
+    result: Json[Dict[str, Any]]  # type: ignore
+
+    @validator("result", pre=True)
+    def ensure_json_string(cls, v, **kwargs) -> Json:  # type: ignore
+        if isinstance(v, dict):
+            v = ujson.dumps(v)
+        return v
+
+
+class Execution(ExecutionBase):
+    id: UUID4
+    org_id: UUID4
+    experiment_id: UUID4
+    plan_id: UUID4 | None
+    created_date: datetime
+
+    class Config:
+        orm_mode = True
+
+
+class ExecutionCreate(ExecutionBase):
+    plan_id: UUID4 | None
+    result: Json[Dict[str, Any]]  # type: ignore
+
+
+class Executions(BaseSchema):
+    count: int
+    items: List[Execution]

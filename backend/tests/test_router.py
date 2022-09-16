@@ -74,6 +74,7 @@ def test_load_all_routers(application: FastAPI) -> None:
 
     for r in application.router.routes:
         if isinstance(r, APIRoute):
+            print(r.path)
             for er in EXPECTED_ROUTES[:]:
                 if r.path == er.path:
                     EXPECTED_ROUTES.remove(er)

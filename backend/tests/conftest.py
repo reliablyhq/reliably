@@ -28,19 +28,17 @@ def anyio_backend(request):
 
 @pytest.fixture(scope="session")
 def dependencies(docker_ip: str, docker_services) -> None:
-    def test_postgresql(dsn):
+    def test_postgresql():
         try:
-            psycopg2.connect(dsn)
+            psycopg2.connect(f"postgresql://test:secret@{docker_ip}:5432/test")
         except psycopg2.DatabaseError:
             return False
         return True
 
-    dsn = f"postgresql://test:secret@{docker_ip}:5432/test"
-
     docker_services.wait_until_responsive(
-        timeout=60,
-        pause=1,
-        check=lambda: test_postgresql(dsn),
+        timeout=10,
+        pause=0.1,
+        check=test_postgresql,
     )
 
 
@@ -109,6 +107,7 @@ def stack_ready(
     dependencies: None, init_db: None, application: FastAPI
 ) -> None:
     yield
+    SessionLocal.close_all()
 
 
 @pytest.fixture

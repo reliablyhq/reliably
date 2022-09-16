@@ -1,0 +1,173 @@
+import sys
+from typing import Dict, List
+
+from fastapi import APIRouter, Depends, Query, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app import experiment, organization, plan
+from app.dependencies.database import get_db
+from app.dependencies.org import valid_org
+
+from . import crud, models, schemas, validators
+
+__all__ = ["router"]
+
+router = APIRouter(prefix="/experiments/{exp_id}/executions")
+org_exec_router = APIRouter(prefix="/executions")
+plan_exec_router = APIRouter(prefix="/plans/{plan_id}/executions")
+
+
+@router.get(
+    "",
+    response_model=schemas.Executions,
+    status_code=status.HTTP_200_OK,
+    description="Retrieve all exzeriment's executions",
+    tags=["Execution"],
+    summary="Retrieve all exzeriment's executions",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.Executions,
+            "description": "Ok Response",
+        }
+    },
+)
+async def index(
+    page: int | None = Query(0, gt=0, le=sys.maxsize),
+    limit: int | None = Query(10, gt=0, le=10),
+    db: AsyncSession = Depends(get_db),
+    experiment: experiment.models.Experiment = Depends(
+        experiment.validators.valid_experiment
+    ),
+) -> Dict[str, int | List[models.Execution]]:
+    count = await crud.count_executions_by_experiment(
+        db, experiment.id  # type: ignore
+    )
+    executions = await crud.get_executions_by_experiment(
+        db, experiment.id, page=page, limit=limit  # type: ignore
+    )
+    return {"count": count, "items": executions}
+
+
+@router.post(
+    "",
+    response_model=schemas.Execution,
+    status_code=status.HTTP_201_CREATED,
+    description="Add a new execution",
+    tags=["Execution"],
+    summary="Add a new execution",
+    responses={
+        status.HTTP_201_CREATED: {
+            "model": schemas.Execution,
+            "description": "Created",
+        }
+    },
+)
+async def create(
+    exec: schemas.ExecutionCreate,
+    experiment: experiment.models.Experiment = Depends(
+        experiment.validators.valid_experiment
+    ),
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> models.Execution:
+    return await crud.create_execution(
+        db, org.id, experiment.id, exec  # type: ignore
+    )
+
+
+@router.get(
+    "/{exec_id}",
+    response_model=schemas.Execution,
+    status_code=status.HTTP_200_OK,
+    description="Retrieve an execution in an organinzation",
+    tags=["Execution"],
+    summary="Retrieve an execution",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.Execution,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Token was not found",
+        },
+    },
+)
+async def get(
+    exec: models.Execution = Depends(validators.valid_execution),
+) -> models.Execution:
+    return exec
+
+
+@router.delete(
+    "/{exec_id}",
+    response_model=None,
+    status_code=status.HTTP_200_OK,
+    description="Delete the given execution",
+    tags=["Execution"],
+    summary="Delete the given execution",
+    responses={
+        status.HTTP_200_OK: {
+            "model": None,
+            "description": "Ok Response",
+        },
+    },
+)
+async def delete(
+    exec: models.Execution = Depends(validators.valid_execution),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    await crud.delete_execution(db, exec.id)  # type: ignore
+
+
+@org_exec_router.get(
+    "",
+    response_model=schemas.Executions,
+    status_code=status.HTTP_200_OK,
+    description="Retrieve all organization's executions",
+    tags=["Execution"],
+    summary="Retrieve all organization's executions",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.Executions,
+            "description": "Ok Response",
+        }
+    },
+)
+async def index_by_org(
+    page: int | None = Query(0, gt=0, le=sys.maxsize),
+    limit: int | None = Query(10, gt=0, le=10),
+    db: AsyncSession = Depends(get_db),
+    org: organization.models.Organization = Depends(valid_org),
+) -> Dict[str, int | List[models.Execution]]:
+    count = await crud.count_executions_by_org(db, org.id)  # type: ignore
+    executions = await crud.get_executions_by_org(
+        db, org.id, page=page, limit=limit  # type: ignore
+    )
+    return {"count": count, "items": executions}
+
+
+@plan_exec_router.get(
+    "",
+    response_model=schemas.Executions,
+    status_code=status.HTTP_200_OK,
+    description="Retrieve all plan's executions",
+    tags=["Execution"],
+    summary="Retrieve all plan's executions",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.Executions,
+            "description": "Ok Response",
+        }
+    },
+)
+async def index_by_plan(
+    page: int | None = Query(0, gt=0, le=sys.maxsize),
+    limit: int | None = Query(10, gt=0, le=10),
+    db: AsyncSession = Depends(get_db),
+    plan: plan.models.Plan = Depends(plan.validators.valid_plan),
+) -> Dict[str, int | List[models.Execution]]:
+    count = await crud.count_executions_by_plan(db, plan.id)  # type: ignore
+    executions = await crud.get_executions_by_plan(
+        db, plan.id, page=page, limit=limit  # type: ignore
+    )
+    return {"count": count, "items": executions}
