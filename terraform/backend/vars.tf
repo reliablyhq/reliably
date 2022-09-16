@@ -3,7 +3,8 @@ variable "google_billing_acount" {}
 variable "google_org_id" {}
 variable "google_region" {}
 variable "domain" {}
-variable "image_name" {}
+variable "backend_image_name" {}
+variable "frontend_image_name" {}
 
 # these will be filled from environment variables
 variable "otel_endpoint" {}

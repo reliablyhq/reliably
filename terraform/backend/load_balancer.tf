@@ -1,17 +1,10 @@
-# If there is more than one backend service in future, use a url map for path rules
-# resource "google_compute_url_map" "default" {
-#   project         = google_project.project.project_id
-#   name            = "${ google_project.project.id }-urlmap"
-
-# }
-
 module "lb-http" {
   source  = "GoogleCloudPlatform/lb-http/google//modules/serverless_negs"
   version = "~> 6.3"
 
   project = data.google_project.project.number
   name    = "main-lb"
-  #   url_map           = google_compute_url_map.default.id
+  url_map = google_compute_url_map.default.id
 
   ssl                             = true
   managed_ssl_certificate_domains = [var.domain]
@@ -33,6 +26,9 @@ module "lb-http" {
       groups = [
         {
           group = google_compute_region_network_endpoint_group.backend_service.id
+        },
+        {
+          group = google_compute_region_network_endpoint_group.frontend_service.id
         }
       ]
 
@@ -41,6 +37,48 @@ module "lb-http" {
         oauth2_client_id     = null
         oauth2_client_secret = null
       }
+    }
+  }
+}
+
+resource "google_compute_url_map" "default" {
+  project         = google_project.project.project_id
+  name            = "main-lb"
+  default_service = google_compute_backend_service.frontend_service.id
+
+
+  host_rule {
+    hosts        = [var.domain]
+    path_matcher = "allpaths"
+  }
+
+  path_matcher {
+    name            = "allpaths"
+    default_service = google_compute_backend_service.frontend_service.id
+
+    path_rule {
+      paths   = ["/api", "/api/*"]
+      service = google_compute_backend_service.backend_service.id
+    }
+
+    path_rule {
+      paths   = ["/login", "/login/**", "/logout"]
+      service = google_compute_backend_service.backend_service.id
+    }
+
+    path_rule {
+      paths   = ["/me", "/me/**"]
+      service = google_compute_backend_service.backend_service.id
+    }
+
+    path_rule {
+      paths   = ["/organization", "/organization/**"]
+      service = google_compute_backend_service.backend_service.id
+    }
+
+    path_rule {
+      paths   = ["/*"]
+      service = google_compute_backend_service.frontend_service.id
     }
   }
 }

@@ -131,7 +131,7 @@ resource "google_cloud_run_service" "backend_service" {
       timeout_seconds = 60
 
       containers {
-        image = var.image_name
+        image = var.backend_image_name
         resources {
           limits = {
             "cpu"    = "1.0",
@@ -271,8 +271,6 @@ resource "google_compute_region_network_endpoint_group" "backend_service" {
     service = google_cloud_run_service.backend_service.name
   }
 }
-
-
 
 data "google_iam_policy" "noauth" {
   binding {
