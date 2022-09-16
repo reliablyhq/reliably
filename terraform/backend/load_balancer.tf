@@ -42,7 +42,7 @@ module "lb-http" {
 }
 
 resource "google_compute_url_map" "default" {
-  project         = google_project.project.project_id
+  project         = data.google_project.project.number
   name            = "main-lb"
   default_service = google_compute_backend_service.frontend_service.id
 
