@@ -16,8 +16,9 @@ import type { RadarChartData } from "@/types/ui-types";
 import { contributionToString } from "@/utils/contributions";
 
 import { Radar } from "vue-chartjs";
-import {
-  Chart as ChartJS,
+import * as ChartImport from 'chart.js';
+const {
+  Chart,
   Title,
   Tooltip,
   Legend,
@@ -25,9 +26,9 @@ import {
   RadialLinearScale,
   LineElement,
   Filler,
-} from "chart.js";
+} = ChartImport;
 
-ChartJS.register(
+Chart.register(
   Title,
   Tooltip,
   Legend,
