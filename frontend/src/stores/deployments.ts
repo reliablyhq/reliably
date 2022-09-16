@@ -34,16 +34,22 @@ export const updateDeployments = action(
 export const fetchDeployments = async (page: number) => {
   increaseLoaderCounter();
   const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/deployments?page=${page}&limit=10`;
-  const response = await fetch(url);
-  const e: DeploymentsApiJsonResponse = await response.json();
-  let data: DeploymentsPage = {
-    page: page,
-    deployments: e.items,
-    total: e.count,
-    isReady: true,
-  };
-  updateDeployments(data);
-  decreaseLoaderCounter();
+  try {
+    const response = await fetch(url);
+
+    const e: DeploymentsApiJsonResponse = await response.json();
+    let data: DeploymentsPage = {
+      page: page,
+      deployments: e.items,
+      total: e.count,
+      isReady: true,
+    };
+    updateDeployments(data);
+  } catch (e) {
+    // TODO catch error
+  } finally {
+    decreaseLoaderCounter();
+  }
 };
 
 export const createDeployment = async (deployment: Deployment) => {
@@ -82,8 +88,15 @@ export const updateDeployment = action(
 export const fetchDeployment = async (id: string) => {
   increaseLoaderCounter();
   const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/deployments/${id}`;
-  const response = await fetch(url);
-  const newDeploy: Deployment = await response.json();
-  updateDeployment(newDeploy);
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    const newDeploy: Deployment = await response.json();
+    updateDeployment(newDeploy);
+  } catch (e) {
+    // TODO handle error
+  }
   decreaseLoaderCounter();
 };

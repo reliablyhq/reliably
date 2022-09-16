@@ -8,10 +8,10 @@
     </div>
     <div class="tableList__cell planPreview__exp">
       <template v-if="experiments.length > 1">
-        {{ exp?.title }} + {{ experiments.length - 1 }} others
+        {{ displayedExperimentName }} + {{ experiments.length - 1 }} others
       </template>
       <template v-else>
-        {{ exp?.title }}
+        {{ displayedExperimentName }}
       </template>
     </div>
     <div class="tableList__cell planPreview__env">
@@ -23,9 +23,10 @@
         {{ plan.definition.environment.name }}
       </span>
       <small
-        ><a
+        >Deployment:
+        <a
           :href="`/deployments/view?id=${plan.definition.deployment.deployment_id}`"
-          >{{ plan.definition.deployment.deployment_id }}</a
+          >{{ displayedDeploymentName }}</a
         ></small
       >
     </div>
@@ -58,17 +59,31 @@ const experiments = computed<string[]>(() => {
   return plan.value.definition.experiments;
 });
 const exp = ref<Experiment | null>(null);
-
+const displayedExperimentName = ref<string>("");
 const getExperiment = async () => {
   await fetchExperiment(experiments.value[0]);
   exp.value = experiment.get();
+  displayedExperimentName.value =
+    exp.value === null ? shortenUuid(experiments.value[0]) : exp.value.title;
 };
 
-const dep = ref<Deployment | null>(null);
+// const displayedExperimentName = computed<string>(() => {
+//   if (exp.value === null) {
+//     return experiments.value[0];
+//   } else {
+//     return exp.value.title;
+//   }
+// });
 
+const dep = ref<Deployment | null>(null);
+const displayedDeploymentName = ref<string>("");
 const getDeployment = async () => {
   await fetchDeployment(plan.value.definition.deployment.deployment_id);
   dep.value = deployment.get();
+  displayedDeploymentName.value =
+    dep.value === null
+      ? shortenUuid(plan.value.definition.deployment.deployment_id)
+      : dep.value.name;
 };
 
 onMounted(async () => {
@@ -88,21 +103,15 @@ onMounted(async () => {
     }
   }
 
-  &__meta,
-  &__env {
+  &__meta {
     a {
+      font-size: 1.8rem;
+      font-weight: 700;
       text-decoration: none;
 
       &:hover {
         color: var(--accentColorSecondary);
       }
-    }
-  }
-
-  &__meta {
-    a {
-      font-size: 1.8rem;
-      font-weight: 700;
     }
   }
 
@@ -114,6 +123,14 @@ onMounted(async () => {
 
       svg {
         height: 1.6rem;
+      }
+    }
+
+    a {
+      color: inherit;
+
+      &:hover {
+        color: var(--accentColorSecondary);
       }
     }
   }

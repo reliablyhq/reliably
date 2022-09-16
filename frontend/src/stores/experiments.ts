@@ -34,16 +34,24 @@ export const updateExperiments = action(
 export const fetchExperiments = async (page: number) => {
   increaseLoaderCounter();
   const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/experiments?page=${page}&limit=10&sortBy=extensions[0].lastExecution&order=desc`;
-  const response = await fetch(url);
-  const e: ExperimentsApiJsonResponse = await response.json();
-  let data: ExperimentsPage = {
-    page: page,
-    experiments: e.items,
-    total: e.count,
-    isReady: true,
-  };
-  updateExperiments(data);
-  decreaseLoaderCounter();
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    const e: ExperimentsApiJsonResponse = await response.json();
+    let data: ExperimentsPage = {
+      page: page,
+      experiments: e.items,
+      total: e.count,
+      isReady: true,
+    };
+    updateExperiments(data);
+  } catch (e) {
+    // TODO send notification
+  } finally {
+    decreaseLoaderCounter();
+  }
 };
 
 // Single Experiment
@@ -61,8 +69,16 @@ export const updateExperiment = action(
 export const fetchExperiment = async (id: string) => {
   increaseLoaderCounter();
   const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/experiments/${id}`;
-  const response = await fetch(url);
-  const e: Experiment = await response.json();
-  updateExperiment(e);
-  decreaseLoaderCounter();
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    const e: Experiment = await response.json();
+    updateExperiment(e);
+  } catch (e) {
+    // TODO catch error
+  } finally {
+    decreaseLoaderCounter();
+  }
 };
