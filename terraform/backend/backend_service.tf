@@ -298,7 +298,7 @@ resource "google_monitoring_custom_service" "backend" {
   }
 }
 
-resource "google_monitoring_slo" "hello_request_based_slo" {
+resource "google_monitoring_slo" "backend_http_error_slo" {
   project      = data.google_project.project.number
   service      = google_monitoring_custom_service.backend.service_id
   display_name = "Backend service error rate"

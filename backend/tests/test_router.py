@@ -22,10 +22,14 @@ ROUTES = """
 /api/v1/organization/{org_id}/plans/{plan_id}
 /api/v1/organization/{org_id}/plans/{plan_id}
 /api/v1/organization/{org_id}/plans/{plan_id}/status
+/api/v1/organization/{org_id}/plans/{plan_id}/executions
 /api/v1/organization/{org_id}/experiments
 /api/v1/organization/{org_id}/experiments
 /api/v1/organization/{org_id}/experiments/{exp_id}
 /api/v1/organization/{org_id}/experiments/{exp_id}
+/api/v1/organization/{org_id}/experiments/{exp_id}/executions
+/api/v1/organization/{org_id}/experiments/{exp_id}/executions
+/api/v1/organization/{org_id}/executions
 
 /login/with/{provider}
 /login/with/github/authorized
@@ -48,10 +52,14 @@ ROUTES = """
 /organization/{org_id}/plans/{plan_id}
 /organization/{org_id}/plans/{plan_id}
 /organization/{org_id}/plans/{plan_id}/status
+/organization/{org_id}/plans/{plan_id}/executions
 /organization/{org_id}/experiments
 /organization/{org_id}/experiments
 /organization/{org_id}/experiments/{exp_id}
 /organization/{org_id}/experiments/{exp_id}
+/organization/{org_id}/experiments/{exp_id}/executions
+/organization/{org_id}/experiments/{exp_id}/executions
+/organization/{org_id}/executions
 """
 
 
