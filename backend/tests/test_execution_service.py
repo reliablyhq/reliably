@@ -257,25 +257,25 @@ async def test_paginate_executions_from_org(
     assert response.status_code == 201
 
     response = await client.get(
-        f"/api/v1/organization/{str(authed_org.id)}/executions",
+        f"/api/v1/organization/{org['id']}/executions",
         headers=headers,
         query_string={"limit": 1},
     )
     assert response.status_code == 200, response.json()
     executions = response.json()
 
-    assert executions["count"] == 3
+    assert executions["count"] == 4
     assert len(executions["items"]) == 1
 
     response = await client.get(
-        f"/api/v1/organization/{str(authed_org.id)}/executions?page=1",
+        f"/api/v1/organization/{org['id']}/executions?page=1",
         headers=headers,
     )
     assert response.status_code == 200
     executions = response.json()
 
-    assert executions["count"] == 3
-    assert len(executions["items"]) == 2
+    assert executions["count"] == 4
+    assert len(executions["items"]) == 3
 
 
 @pytest.mark.anyio
