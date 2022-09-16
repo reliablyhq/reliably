@@ -95,22 +95,41 @@ resource "google_cloud_run_service" "backend_service" {
 
   metadata {
     annotations = {
-      "run.googleapis.com/ingress" = "internal-and-cloud-load-balancing"
+      "run.googleapis.com/launch-stage" = "BETA"
+      "run.googleapis.com/ingress"      = "internal-and-cloud-load-balancing"
+      "run.googleapis.com/client-name"  = "terraform"
     }
+  }
+
+  lifecycle {
+    ignore_changes = [
+      template[0].metadata[0].annotations["client.knative.dev/user-image"],
+      template[0].metadata[0].annotations["run.googleapis.com/client-name"],
+      template[0].metadata[0].annotations["run.googleapis.com/client-version"],
+      template[0].metadata[0].annotations["run.googleapis.com/sandbox"],
+      metadata[0].annotations["serving.knative.dev/creator"],
+      metadata[0].annotations["serving.knative.dev/lastModifier"],
+      metadata[0].annotations["run.googleapis.com/ingress-status"],
+      metadata[0].annotations["run.googleapis.com/launch-stage"],
+      metadata[0].labels["cloud.googleapis.com/location"],
+    ]
   }
 
   template {
     metadata {
       annotations = {
-        "run.googleapis.com/launch-stage" = "BETA"
         # see https://github.com/hashicorp/terraform-provider-google/issues/6294
         "run.googleapis.com/vpc-access-egress"    = "private-ranges-only"
         "run.googleapis.com/vpc-access-connector" = "projects/${data.google_project.project.project_id}/locations/${var.google_region}/connectors/api"
         "run.googleapis.com/cloudsql-instances"   = data.google_secret_manager_secret_version.db_connection_name.secret_data
-        "run.googleapis.com/client-name"          = "terraform"
+        "run.googleapis.com/cpu-throttling"       = true
+        "autoscaling.knative.dev/maxScale"        = 30
+        "autoscaling.knative.dev/minScale"        = 0
       }
     }
     spec {
+      timeout_seconds = 60
+
       containers {
         image = var.image_name
         resources {
