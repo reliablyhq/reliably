@@ -73,7 +73,7 @@ resource "google_compute_region_network_endpoint_group" "frontend_service" {
 
 
 
-data "google_iam_policy" "noauth" {
+data "google_iam_policy" "noauth_frontend" {
   binding {
     role    = "roles/run.invoker"
     members = ["allUsers"]
@@ -85,5 +85,5 @@ resource "google_cloud_run_service_iam_policy" "noauth" {
   project  = google_cloud_run_service.frontend_service.project
   service  = google_cloud_run_service.frontend_service.name
 
-  policy_data = data.google_iam_policy.noauth.policy_data
+  policy_data = data.google_iam_policy.noauth_frontend.policy_data
 }
