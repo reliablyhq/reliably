@@ -1,5 +1,5 @@
 resource "google_compute_global_address" "public_ip_address" {
-  project      = google_project.project.project_id
+  project      = data.google_project.project.number
   name         = "reliably-lb-global-public-address"
   ip_version   = "IPV4"
   address_type = "EXTERNAL"
@@ -69,7 +69,7 @@ resource "google_compute_url_map" "default" {
 
     path_rule {
       paths   = ["/api", "/api/*"]
-      service = google_cloud_run_google_compute_backend_serviceservice.backend_service.id
+      service = google_compute_backend_service.backend_service.id
     }
 
     path_rule {
