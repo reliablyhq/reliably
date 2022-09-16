@@ -290,7 +290,7 @@ resource "google_cloud_run_service_iam_policy" "noauth" {
 }
 
 resource "google_monitoring_custom_service" "backend" {
-  project      = google_project.project.project_id
+  project      = data.google_project.project.number
   display_name = "Backend API service"
 
   telemetry {
@@ -299,7 +299,7 @@ resource "google_monitoring_custom_service" "backend" {
 }
 
 resource "google_monitoring_slo" "hello_request_based_slo" {
-  project      = google_project.project.project_id
+  project      = data.google_project.project.number
   service      = google_monitoring_custom_service.backend.service_id
   display_name = "Backend service error rate"
 
