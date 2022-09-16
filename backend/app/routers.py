@@ -45,7 +45,7 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     needs_org_router.include_router(exec_router)
     needs_org_router.include_router(exp_router)
 
-    web_router = APIRouter(prefix="")
+    web_router = APIRouter(prefix="/api")
 
     needs_org_webrouter = APIRouter(
         prefix="/organization/{org_id}",
@@ -67,8 +67,8 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     api_router.include_router(admin_api_router)
     api_router.include_router(needs_org_router)
     api_router.include_router(top_level_router)
-    web_router.include_router(login_router)
     web_router.include_router(needs_org_webrouter)
     web_router.include_router(me_router)
     app.include_router(api_router)
+    app.include_router(login_router)
     app.include_router(web_router)

@@ -10,7 +10,7 @@ async def test_me_info(
 ) -> None:
     authed_org, authed_user, _ = authed
 
-    response = await client.get("/me/info", cookies=session_cookie)
+    response = await client.get("/api/me/info", cookies=session_cookie)
     assert response.status_code == 200, response.json()
     info = response.json()
     assert "profile" in info
@@ -29,7 +29,7 @@ async def test_me_tokens(
 ) -> None:
     authed_org, _, authed_token = authed
 
-    response = await client.get("/me/tokens", cookies=session_cookie)
+    response = await client.get("/api/me/tokens", cookies=session_cookie)
     assert response.status_code == 200, response.json()
     tokens = response.json()
     assert len(tokens) == 1

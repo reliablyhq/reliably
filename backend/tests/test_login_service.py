@@ -95,7 +95,7 @@ async def test_login_with_github(
         qs = parse_qs(urlparse(loc).query)
         org_id = qs["context"][0]
         response = await client.get(
-            f"/organization/{org_id}/", cookies=response.cookies
+            f"/api/organization/{org_id}/", cookies=response.cookies
         )
         assert response.status_code == 200, response.json()
 
@@ -111,7 +111,7 @@ async def test_login_with_github(
         qs = parse_qs(urlparse(loc).query)
         org_id = qs["context"][0]
         response = await client.get(
-            f"/organization/{org_id}/", cookies=response.cookies
+            f"/api/organization/{org_id}/", cookies=response.cookies
         )
         assert response.status_code == 200
     finally:
@@ -148,7 +148,7 @@ async def test_register_with_github_creates_org_and_user(
         qs = parse_qs(urlparse(loc).query)
         org_id = qs["context"][0]
         response = await client.get(
-            f"/organization/{org_id}/", cookies=response.cookies
+            f"/api/organization/{org_id}/", cookies=response.cookies
         )
         assert response.status_code == 200, response.json()
     finally:
