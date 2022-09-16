@@ -66,7 +66,7 @@ jobs:
           gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend
         labels: |
           org.opencontainers.image.version=${{steps.latest_tag.outputs.git_latest_tag}}
-    - name: build container image
+    - name: build backend container image
       uses: docker/build-push-action@v2
       with:
         context: ./backend
@@ -74,6 +74,13 @@ jobs:
         file: ./backend/Dockerfile
         tags: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
         labels: ${{ steps.metabasic.outputs.labels }}
+    - name: build frontend container image
+      uses: docker/build-push-action@v2
+      with:
+        context: ./frontend
+        push: ${{ github.event_name != 'pull_request' }}
+        file: ./frontend/Dockerfile
+        tags: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend:${{ github.sha }}
 
   deploy_backend:
     name: deploy backend
@@ -115,7 +122,8 @@ jobs:
         -var oauth_github_client_id="${{ secrets.OAUTH_GITHUB_CLIENT_ID }}" \
         -var oauth_github_client_secret="${{ secrets.OAUTH_GITHUB_CLIENT_SECRET }}" \
         -var session_key="${{ secrets.SESSION_KEY }}" \
-        -var image_name=gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
+        -var backend_image_name=gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }} \
+        -var frontend_image_name=gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend:${{ github.sha }}
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
       run: terraform apply .tfplan
