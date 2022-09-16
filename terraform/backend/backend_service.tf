@@ -289,3 +289,27 @@ resource "google_cloud_run_service_iam_policy" "noauth" {
   policy_data = data.google_iam_policy.noauth.policy_data
 }
 
+resource "google_monitoring_custom_service" "backend" {
+  project      = google_project.project.project_id
+  display_name = "Backend API service"
+
+  telemetry {
+    resource_name = google_cloud_run_service.backend_service.name
+  }
+}
+
+resource "google_monitoring_slo" "hello_request_based_slo" {
+  project      = google_project.project.project_id
+  service      = google_monitoring_custom_service.backend.service_id
+  display_name = "Backend service error rate"
+
+  goal                = 0.95
+  rolling_period_days = 7
+
+  request_based_sli {
+    good_total_ratio {
+      total_service_filter = "metric.type=\"loadbalancing.googleapis.com/https/request_count\" resource.type=\"https_lb_rule\" resource.label.\"url_map_name\"=\"main-lb\""
+      good_service_filter  = "metric.type=\"loadbalancing.googleapis.com/https/request_count\" resource.type=\"https_lb_rule\" resource.label.\"url_map_name\"=\"main-lb\" metric.label.\"response_code_class\"<=\"499\""
+    }
+  }
+}
