@@ -87,13 +87,3 @@ resource "google_cloud_run_service_iam_policy" "noauth_frontend" {
 
   policy_data = data.google_iam_policy.noauth_frontend.policy_data
 }
-
-resource "google_compute_backend_service" "frontend_service" {
-  project    = data.google_project.project.number
-  name       = "frontend"
-  enable_cdn = true
-
-  backend {
-    group = google_compute_region_network_endpoint_group.frontend_service.id
-  }
-}
