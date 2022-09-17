@@ -39,4 +39,4 @@ ENV PATH="/home/svc/.venv/bin:${PATH}"
 ENV PORT 8090
 
 ENTRYPOINT ["./entrypoint.sh"]
-CMD ["uvicorn", "--host", "0.0.0.0", "--proxy-headers", "app.main:app"]
+CMD ["uvicorn", "--host", "0.0.0.0", "--proxy-headers", "--forwarded-allow-ips", "*", "app.main:app"]
