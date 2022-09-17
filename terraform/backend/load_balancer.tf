@@ -83,7 +83,7 @@ resource "google_compute_url_map" "default" {
     default_service = module.lb-http.backend_services["default"].self_link
 
     path_rule {
-      paths   = ["/api", "/api/*"]
+      paths   = ["/api", "/api/**"]
       service = module.lb-http.backend_services["backend"].self_link
     }
 
@@ -103,7 +103,7 @@ resource "google_compute_url_map" "default" {
     }
 
     path_rule {
-      paths   = ["/*"]
+      paths   = ["/", "/**"]
       service = module.lb-http.backend_services["default"].self_link
     }
   }
