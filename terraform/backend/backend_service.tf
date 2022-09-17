@@ -287,16 +287,6 @@ resource "google_cloud_run_service_iam_policy" "noauth" {
   policy_data = data.google_iam_policy.noauth.policy_data
 }
 
-resource "google_compute_backend_service" "backend_service" {
-  project    = data.google_project.project.number
-  name       = "backend"
-  enable_cdn = false
-
-  backend {
-    group = google_compute_region_network_endpoint_group.backend_service.id
-  }
-}
-
 
 resource "google_monitoring_custom_service" "backend" {
   project      = data.google_project.project.number

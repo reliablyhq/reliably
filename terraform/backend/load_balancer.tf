@@ -40,7 +40,7 @@ module "lb-http" {
     },
 
     backend = {
-      description             = null
+      description             = "Backend service"
       enable_cdn              = false
       custom_request_headers  = null
       custom_response_headers = null
@@ -70,7 +70,7 @@ module "lb-http" {
 resource "google_compute_url_map" "default" {
   project         = data.google_project.project.number
   name            = "main-lb"
-  default_service = google_compute_backend_service.frontend_service.id
+  default_service = module.main-lb.backend_services["default"].self_link
 
 
   host_rule {
@@ -80,31 +80,31 @@ resource "google_compute_url_map" "default" {
 
   path_matcher {
     name            = "allpaths"
-    default_service = google_compute_backend_service.frontend_service.id
+    default_service = module.main-lb.backend_services["default"].self_link
 
     path_rule {
       paths   = ["/api", "/api/*"]
-      service = google_compute_backend_service.backend_service.id
+      service = module.main-lb.backend_services["backend"].self_link
     }
 
     path_rule {
       paths   = ["/login", "/login/**", "/logout"]
-      service = google_compute_backend_service.backend_service.id
+      service = module.main-lb.backend_services["backend"].self_link
     }
 
     path_rule {
       paths   = ["/me", "/me/**"]
-      service = google_compute_backend_service.backend_service.id
+      service = module.main-lb.backend_services["backend"].self_link
     }
 
     path_rule {
       paths   = ["/organization", "/organization/**"]
-      service = google_compute_backend_service.backend_service.id
+      service = module.main-lb.backend_services["backend"].self_link
     }
 
     path_rule {
       paths   = ["/*"]
-      service = google_compute_backend_service.frontend_service.id
+      service = module.main-lb.backend_services["default"].self_link
     }
   }
 }
