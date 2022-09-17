@@ -21,7 +21,7 @@ def create_app(env_file: str = ".env") -> FastAPI:
     configure_logging(settings)
     engine = create_db_engine(settings)
 
-    app = FastAPI()
+    app = FastAPI(redoc_url=None, openapi_url=None, docs_url=None)
     app.db_engine = engine  # type: ignore
 
     load_routers(app, settings)
