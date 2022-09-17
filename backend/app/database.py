@@ -1,3 +1,4 @@
+import logging
 import os
 import ssl
 import tempfile
@@ -40,6 +41,7 @@ meta = MetaData(
 )
 
 mapper_registry = registry(metadata=meta)
+logger = logging.getLogger()
 
 
 class Base(metaclass=DeclarativeMeta):
@@ -130,5 +132,7 @@ def get_or_make_file(candidate: str | None) -> str | None:
     if not os.path.isfile(candidate):
         with tempfile.NamedTemporaryFile(delete=False) as f:
             f.write(candidate.encode("utf-8"))
+            f.seek(0)
+            logger.info(f"Wrote file to {f.name}")
             return f.name
     return candidate
