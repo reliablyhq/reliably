@@ -55,6 +55,7 @@ def create_db_engine(settings: Settings) -> AsyncEngine:
     """
     Initialize the SQLAlchemy engine and bind it to the session factory.
     """
+    connect_args = create_connect_args(settings)
     engine = create_async_engine(
         settings.DATABASE_URL,
         pool_pre_ping=True,
@@ -62,6 +63,7 @@ def create_db_engine(settings: Settings) -> AsyncEngine:
         echo=False,
         json_deserializer=ujson.loads,
         json_serializer=ujson.dumps,
+        connect_args=connect_args
     )
     SessionLocal.configure(bind=engine)
     return engine
@@ -73,6 +75,7 @@ def create_connect_args(settings: Settings) -> Dict[str, str | None]:
     if enabled with `DATABASE_WITH_SSL`.
     """
     connect_args = {}
+    logger.info(f"Connecting to database: {settings.DATABASE_WITH_SSL}")
     if settings.DATABASE_WITH_SSL:
         connect_args["sslcert"] = get_or_make_file(
             settings.DATABASE_SSL_CLIENT_CERT_FILE
