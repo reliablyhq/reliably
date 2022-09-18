@@ -84,18 +84,6 @@ resource "google_compute_url_map" "default" {
     default_service = module.lb-http.backend_services["default"].self_link
 
     path_rule {
-      paths   = ["/api/v1", "/api/v1/*"]
-      service = module.lb-http.backend_services["backend"].self_link
-      match_rules {
-        prefix_match = "/api/v1"
-        ignore_case  = true
-        header_matches {
-          header_name = "authorization"
-        }
-      }
-    }
-
-    path_rule {
       paths   = ["/api", "/api/*"]
       service = module.lb-http.backend_services["backend"].self_link
 
