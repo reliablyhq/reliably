@@ -69,7 +69,7 @@ module "lb-http" {
 
 resource "google_compute_url_map" "default" {
   project         = data.google_project.project.number
-  name            = "main-lb"
+  name            = "main-urlmap"
   default_service = module.lb-http.backend_services["default"].self_link
 
 
