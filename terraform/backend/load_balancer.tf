@@ -92,6 +92,26 @@ resource "google_compute_url_map" "default" {
     path_rule {
       paths   = ["/login", "/login/"]
       service = module.lb-http.backend_services["default"].self_link
+
+      header_action {
+        response_headers_to_add {
+          header_name  = "Strict-Transport-Security"
+          header_value = "max-age=31536000; includeSubDomains"
+        }
+        response_headers_to_add {
+          header_name  = "Content-Security-Policy"
+          header_value = "default-src https://app.reliably.dev:443"
+        }
+        response_headers_to_add {
+          header_name  = "Referrer-Policy"
+          header_value = "strict-origin"
+        }
+        response_headers_to_add {
+          header_name  = "Permissions-Policy"
+          header_value = "accelerometer=(), ambient-light-sensor=(), autoplay=(), battery=(), camera=(), cross-origin-isolated=(), display-capture=(), document-domain=(), encrypted-media=(), execution-while-not-rendered=(), execution-while-out-of-viewport=(self), fullscreen=(self), geolocation=(), gyroscope=(), keyboard-map=(), magnetometer=(), microphone=(), midi=(), navigation-override=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), sync-xhr=(), usb=(), web-share=(), xr-spatial-tracking=(), clipboard-read=(), clipboard-write=(), gamepad=(), speaker-selection=(), conversion-measurement=(), focus-without-user-activation=(self), hid=(), idle-detection=(), interest-cohort=(), serial=(), sync-script=(), trust-token-redemption=(), window-placement=(), vertical-scroll=()"
+        }
+      }
+
     }
 
     path_rule {
@@ -102,6 +122,26 @@ resource "google_compute_url_map" "default" {
     path_rule {
       paths   = ["/", "/*"]
       service = module.lb-http.backend_services["default"].self_link
+
+      header_action {
+        response_headers_to_add {
+          header_name  = "Strict-Transport-Security"
+          header_value = "max-age=31536000; includeSubDomains"
+        }
+        response_headers_to_add {
+          header_name  = "Content-Security-Policy"
+          header_value = "default-src https://app.reliably.dev:443"
+        }
+        response_headers_to_add {
+          header_name  = "Referrer-Policy"
+          header_value = "strict-origin"
+        }
+        response_headers_to_add {
+          header_name  = "Permissions-Policy"
+          header_value = "accelerometer=(), ambient-light-sensor=(), autoplay=(), battery=(), camera=(), cross-origin-isolated=(), display-capture=(), document-domain=(), encrypted-media=(), execution-while-not-rendered=(), execution-while-out-of-viewport=(self), fullscreen=(self), geolocation=(), gyroscope=(), keyboard-map=(), magnetometer=(), microphone=(), midi=(), navigation-override=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), sync-xhr=(), usb=(), web-share=(), xr-spatial-tracking=(), clipboard-read=(), clipboard-write=(), gamepad=(), speaker-selection=(), conversion-measurement=(), focus-without-user-activation=(self), hid=(), idle-detection=(), interest-cohort=(), serial=(), sync-script=(), trust-token-redemption=(), window-placement=(), vertical-scroll=()"
+        }
+      }
+
     }
   }
 }
