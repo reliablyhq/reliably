@@ -89,7 +89,12 @@ resource "google_compute_url_map" "default" {
     }
 
     path_rule {
-      paths   = ["/login", "/login/*", "/logout"]
+      paths   = ["/login"]
+      service = module.lb-http.backend_services["default"].self_link
+    }
+
+    path_rule {
+      paths   = ["/login/*", "/logout"]
       service = module.lb-http.backend_services["backend"].self_link
     }
 
