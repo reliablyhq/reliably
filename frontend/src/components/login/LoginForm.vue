@@ -2,14 +2,14 @@
   <section class="login" :class="{ 'login--error': hasLoginFailed }">
     <ReliablyLogo class="logo" />
     <a
-      href="/api/login/with/github"
+      href="/login/with/github"
       class="loginButton loginButton--github button"
     >
       <GithubLogo />
       {{ actionVerb }} with GitHub
     </a>
     <a
-      href="/api/login/with/google"
+      href="/login/with/google"
       class="loginButton loginButton--google button"
     >
       <GoogleG />
