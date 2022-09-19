@@ -1,4 +1,5 @@
-from typing import Dict, List, cast
+import secrets
+from typing import Any, Dict, List, cast
 
 from pydantic import UUID4
 from sqlalchemy import asc, delete, func, select
@@ -22,6 +23,7 @@ __all__ = [
 async def create_experiment(
     db: AsyncSession, org_id: UUID4, exp: schemas.ExperimentCreate
 ) -> models.Experiment:
+    add_control_block(exp.definition)  # type: ignore
     db_exp = models.Experiment(org_id=org_id, definition=exp.definition)
     db.add(db_exp)
     await db.commit()
@@ -93,3 +95,20 @@ async def does_experiment_belong_to_org(
         .where(models.Experiment.org_id == str(org_id))
     )
     return result.scalar() is not None
+
+
+def add_control_block(experiment: Dict[str, Any]) -> None:
+    """
+    Adds the control block to the experiment
+    """
+    c = experiment.get("controls", [])
+    c.append(
+        {
+            "name": "reliably",
+            "provider": {
+                "type": "python",
+                "module": "chaosreliably.controls.experiment",
+                "arguments": {"experiment_ref": secrets.token_hex(8)},
+            },
+        }
+    )

@@ -69,4 +69,10 @@ class ExperimentImport(BaseSchema):
             if k.startswith("reliably"):
                 configuration.pop(k, None)
 
+        controls = v.get("controls", [])
+        for c in controls:
+            if c["name"] == "reliably":
+                controls.remove(c)
+                break
+
         return v
