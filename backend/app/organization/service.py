@@ -92,7 +92,7 @@ async def get(
     },
 )
 async def get_users(
-    page: int | None = Query(1, gt=1, le=sys.maxsize),
+    page: int | None = Query(1, ge=1, le=sys.maxsize),
     limit: int | None = Query(10, gt=0, le=10),
     org: models.Organization = Depends(validators.valid_org),
     db: AsyncSession = Depends(get_db),
@@ -150,7 +150,7 @@ async def add_user(
     },
 )
 async def remove_user(
-    page: int | None = Query(1, gt=1, le=sys.maxsize),
+    page: int | None = Query(1, ge=1, le=sys.maxsize),
     limit: int | None = Query(10, gt=0, le=10),
     user: account.models.User = Depends(account.validators.valid_user),
     org: models.Organization = Depends(validators.valid_org),

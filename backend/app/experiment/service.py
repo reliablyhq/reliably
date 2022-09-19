@@ -31,7 +31,7 @@ router = APIRouter(prefix="/experiments")
     },
 )
 async def index(
-    page: int | None = Query(1, gt=1, le=sys.maxsize),
+    page: int | None = Query(1, ge=1, le=sys.maxsize),
     limit: int | None = Query(10, gt=0, le=10),
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
