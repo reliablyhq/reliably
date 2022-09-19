@@ -2,7 +2,7 @@ import logging
 import os
 import ssl
 import tempfile
-from typing import Dict
+from typing import Callable, Dict
 
 import ujson
 from sqlalchemy.ext.asyncio import (
@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import (
     AsyncSession,
     create_async_engine,
 )
-from sqlalchemy.orm import registry, sessionmaker
+from sqlalchemy.orm import Bundle, registry, sessionmaker
 from sqlalchemy.orm.decl_api import DeclarativeMeta
 from sqlalchemy.schema import MetaData
 
@@ -21,6 +21,7 @@ __all__ = [
     "create_connect_args",
     "create_ssl_context",
     "Base",
+    "DictBundle",
 ]
 
 
@@ -60,7 +61,7 @@ def create_db_engine(settings: Settings) -> AsyncEngine:
         settings.DATABASE_URL,
         pool_pre_ping=True,
         future=True,
-        echo=False,
+        echo=True,
         json_deserializer=ujson.loads,
         json_serializer=ujson.dumps,
         connect_args={"ssl": sslctx},
@@ -139,3 +140,14 @@ def get_or_make_file(candidate: str | None) -> str | None:
             logger.info(f"Wrote file to {f.name}")
             return f.name
     return candidate
+
+
+# https://docs.sqlalchemy.org/en/14/orm/loading_columns.html#column-bundles
+class DictBundle(Bundle):
+    def create_row_processor(  # type: ignore
+        self, query, procs, labels  # type: ignore
+    ) -> Callable:
+        def proc(row):  # type: ignore
+            return dict(zip(labels, (proc(row) for proc in procs)))
+
+        return proc

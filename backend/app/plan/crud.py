@@ -3,7 +3,7 @@ from typing import List, cast
 
 import ujson
 from pydantic import UUID4
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import models, schemas
@@ -47,6 +47,7 @@ async def get_plan_by_ref(
         select(models.Plan)
         .where(models.Plan.org_id == str(org_id))
         .where(models.Plan.ref == str(ref))
+        .order_by(desc(models.Plan.created_date))
     )
     return result.scalar()
 
@@ -57,6 +58,7 @@ async def get_plans(
     results = await db.execute(
         select(models.Plan)
         .where(models.Plan.org_id == str(org_id))
+        .order_by(desc(models.Plan.created_date))
         .offset(page)
         .limit(limit)
     )

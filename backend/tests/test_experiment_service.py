@@ -305,3 +305,48 @@ async def test_import_experiment_removes_reliably_values(
             },
         ],
     }
+
+
+@pytest.mark.anyio
+async def test_get_all_experiments(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/import",
+        headers=headers,
+        json={
+            "experiment": ujson.dumps(
+                {
+                    "title": "hello world",
+                }
+            )
+        },
+    )
+    assert response.status_code == 201, response.json()
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/import",
+        headers=headers,
+        json={
+            "experiment": ujson.dumps(
+                {
+                    "title": "a beautiful morning",
+                }
+            )
+        },
+    )
+    assert response.status_code == 201, response.json()
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/all",
+        headers=headers,
+    )
+    assert response.status_code == 200, response.json()
+
+    x = response.json()
+    assert x["count"] == 2
+    assert x["items"][0]["title"] == "a beautiful morning"
+    assert x["items"][1]["title"] == "hello world"

@@ -1,8 +1,10 @@
-from typing import List, cast
+from typing import Dict, List, cast
 
 from pydantic import UUID4
-from sqlalchemy import delete, func, select
+from sqlalchemy import asc, delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database import DictBundle
 
 from . import models, schemas
 
@@ -13,6 +15,7 @@ __all__ = [
     "get_experiments",
     "delete_experiment",
     "count_experiments",
+    "get_all_experiments",
 ]
 
 
@@ -48,8 +51,26 @@ async def get_experiments(
     results = await db.execute(
         select(models.Experiment)
         .where(models.Experiment.org_id == str(org_id))
+        .order_by(asc(models.Experiment.definition["title"]))
         .offset(page)
         .limit(limit)
+    )
+    return results.scalars().all()
+
+
+async def get_all_experiments(
+    db: AsyncSession, org_id: UUID4
+) -> List[Dict[str, str]]:
+    results = await db.execute(
+        select(
+            DictBundle(
+                "x",
+                models.Experiment.id.label("id"),
+                models.Experiment.definition["title"].label("title"),
+            ),
+        )
+        .where(models.Experiment.org_id == str(org_id))
+        .order_by(asc(models.Experiment.definition["title"]))
     )
     return results.scalars().all()
 

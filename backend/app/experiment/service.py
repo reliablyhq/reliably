@@ -70,6 +70,51 @@ async def create(
 
 
 @router.get(
+    "/all",
+    response_model=schemas.ExperimentsBasic,
+    status_code=status.HTTP_200_OK,
+    description="All experiments at once",
+    tags=["Experiment"],
+    summary="All experiments at once",
+    responses={
+        status.HTTP_201_CREATED: {
+            "model": schemas.ExperimentsBasic,
+            "description": "Ok Response",
+        },
+    },
+)
+async def all_experiments(
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, int | List[Dict[str, str]]]:
+    result = await crud.get_all_experiments(db, org.id)  # type: ignore
+    return {"count": len(result), "items": result}
+
+
+@router.post(
+    "/import",
+    response_model=schemas.Experiment,
+    status_code=status.HTTP_201_CREATED,
+    description="Import an experiment",
+    tags=["Experiment"],
+    summary="Import an experiment",
+    responses={
+        status.HTTP_201_CREATED: {
+            "model": schemas.Experiment,
+            "description": "Ok Response",
+        },
+    },
+)
+async def import_experiment(
+    experiment: schemas.ExperimentImport = Body(),
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> models.Experiment:
+    x = schemas.ExperimentCreate(definition=experiment.experiment)
+    return await crud.create_experiment(db, org.id, x)  # type: ignore
+
+
+@router.get(
     "/{exp_id}",
     response_model=schemas.Experiment,
     status_code=status.HTTP_200_OK,
@@ -130,26 +175,3 @@ async def delete(
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
     await crud.delete_experiment(db, exp_id)
-
-
-@router.post(
-    "/import",
-    response_model=schemas.Experiment,
-    status_code=status.HTTP_201_CREATED,
-    description="Import an experiment",
-    tags=["Experiment"],
-    summary="Import an experiment",
-    responses={
-        status.HTTP_201_CREATED: {
-            "model": schemas.Experiment,
-            "description": "Ok Response",
-        },
-    },
-)
-async def import_experiment(
-    experiment: schemas.ExperimentImport = Body(),
-    org: organization.models.Organization = Depends(valid_org),
-    db: AsyncSession = Depends(get_db),
-) -> models.Experiment:
-    x = schemas.ExperimentCreate(definition=experiment.experiment)
-    return await crud.create_experiment(db, org.id, x)  # type: ignore

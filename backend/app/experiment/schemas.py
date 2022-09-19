@@ -6,7 +6,13 @@ from pydantic import UUID4, Json, validator
 
 from app.schemas import BaseSchema
 
-__all__ = ["Experiment", "ExperimentCreate", "Experiments", "ExperimentImport"]
+__all__ = [
+    "Experiment",
+    "ExperimentCreate",
+    "Experiments",
+    "ExperimentImport",
+    "ExperimentsBasic",
+]
 
 
 class ExperimentBase(BaseSchema):  # pragma: no cover
@@ -28,6 +34,11 @@ class Experiment(ExperimentBase):
         orm_mode = True
 
 
+class ExperimentBasic(BaseSchema):
+    id: str
+    title: str
+
+
 class ExperimentCreate(ExperimentBase):
     pass
 
@@ -35,6 +46,11 @@ class ExperimentCreate(ExperimentBase):
 class Experiments(BaseSchema):
     count: int
     items: List[Experiment]
+
+
+class ExperimentsBasic(BaseSchema):
+    count: int
+    items: List[ExperimentBasic]
 
 
 class ExperimentImport(BaseSchema):

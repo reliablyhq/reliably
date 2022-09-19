@@ -2,7 +2,7 @@ from typing import List, cast
 
 import ujson
 from pydantic import UUID4
-from sqlalchemy import delete, func, select
+from sqlalchemy import asc, delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -54,6 +54,7 @@ async def get_deployments(
     results = await db.execute(
         select(models.Deployment)
         .where(models.Deployment.org_id == str(org_id))
+        .order_by(asc(models.Deployment.name))
         .offset(page)
         .limit(limit)
     )

@@ -1,7 +1,7 @@
 from typing import List, cast
 
 from pydantic import UUID4
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import models, schemas
@@ -80,6 +80,7 @@ async def get_executions_by_org(
     results = await db.execute(
         select(models.Execution)
         .where(models.Execution.org_id == str(org_id))
+        .order_by(desc(models.Execution.created_date))
         .offset(page)
         .limit(limit)
     )
@@ -92,6 +93,7 @@ async def get_executions_by_experiment(
     results = await db.execute(
         select(models.Execution)
         .where(models.Execution.experiment_id == str(exp_id))
+        .order_by(desc(models.Execution.created_date))
         .offset(page)
         .limit(limit)
     )
@@ -104,6 +106,7 @@ async def get_executions_by_plan(
     results = await db.execute(
         select(models.Execution)
         .where(models.Execution.plan_id == str(plan_id))
+        .order_by(desc(models.Execution.created_date))
         .offset(page)
         .limit(limit)
     )
