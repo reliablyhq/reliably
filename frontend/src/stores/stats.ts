@@ -6,12 +6,12 @@ import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 
 import type { Stats, StatsApiJsonResponse } from "@/types/stats";
 
+/* c8 ignore start */
 const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
 const baseApiUrl: string = useMockApi
   ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
   : "/api";
-
-const apiUrlPrefix: string = useMockApi ? "&limit=10" : "";
+/* c8 ignore stop */
 
 const context = useStore(organizationToken);
 
