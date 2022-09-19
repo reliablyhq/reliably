@@ -240,3 +240,68 @@ async def test_experiment_limit_cannot_be_greater_than_10(
         headers=headers,
     )
     assert response.status_code == 422
+
+
+@pytest.mark.anyio
+async def test_import_experiment(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/import",
+        headers=headers,
+        json={"experiment": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201, response.json()
+    exp = response.json()
+    assert "id" in exp
+    assert exp["org_id"] == str(authed_org.id)
+
+
+@pytest.mark.anyio
+async def test_import_experiment_removes_reliably_values(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/import",
+        headers=headers,
+        json={
+            "experiment": ujson.dumps(
+                {
+                    "title": "hello world",
+                    "configuration": {"reliably_org_id": str(authed_org.id)},
+                    "extensions": [
+                        {
+                            "name": "other",
+                        },
+                        {"name": "reliably", "message": "bye bye"},
+                        {
+                            "name": "other again",
+                        },
+                    ],
+                }
+            )
+        },
+    )
+    assert response.status_code == 201, response.json()
+    exp = response.json()
+    assert "id" in exp
+    assert exp["org_id"] == str(authed_org.id)
+
+    assert exp["definition"] == {
+        "title": "hello world",
+        "configuration": {},
+        "extensions": [
+            {
+                "name": "other",
+            },
+            {
+                "name": "other again",
+            },
+        ],
+    }

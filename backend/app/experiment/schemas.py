@@ -6,7 +6,7 @@ from pydantic import UUID4, Json, validator
 
 from app.schemas import BaseSchema
 
-__all__ = ["Experiment", "ExperimentCreate", "Experiments"]
+__all__ = ["Experiment", "ExperimentCreate", "Experiments", "ExperimentImport"]
 
 
 class ExperimentBase(BaseSchema):  # pragma: no cover
@@ -35,3 +35,22 @@ class ExperimentCreate(ExperimentBase):
 class Experiments(BaseSchema):
     count: int
     items: List[Experiment]
+
+
+class ExperimentImport(BaseSchema):
+    experiment: Json[Dict[str, Any]]  # type: ignore
+
+    @validator("experiment")
+    def valid_chaostoolkit_experiment(cls, v, **kwargs) -> Json:  # type: ignore
+        extensions = v.get("extensions", [])
+        for extension in extensions:
+            if extension.get("name") == "reliably":
+                extensions.remove(extension)
+                break
+
+        configuration = v.get("configuration", {})
+        for k in list(configuration.keys()):
+            if k.startswith("reliably"):
+                configuration.pop(k, None)
+
+        return v

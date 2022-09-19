@@ -37,12 +37,12 @@ on:
         required: true
 
 jobs:
-  #lint-and-tests:
-  #  uses: ./.github/workflows/backend-pr-tests.yaml
+  lint-and-tests:
+    uses: ./.github/workflows/backend-pr-tests.yaml
   build_and_push:
     name: build and push
-    #needs:
-    #- lint-and-tests
+    needs:
+    - lint-and-tests
     runs-on: ubuntu-latest
     environment: ${{ inputs.PROJECT_ENV }}
     steps:

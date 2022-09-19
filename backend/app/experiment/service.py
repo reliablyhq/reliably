@@ -1,7 +1,7 @@
 import sys
 from typing import Dict, List
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -130,3 +130,26 @@ async def delete(
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
     await crud.delete_experiment(db, exp_id)
+
+
+@router.post(
+    "/import",
+    response_model=schemas.Experiment,
+    status_code=status.HTTP_201_CREATED,
+    description="Import an experiment",
+    tags=["Experiment"],
+    summary="Import an experiment",
+    responses={
+        status.HTTP_201_CREATED: {
+            "model": schemas.Experiment,
+            "description": "Ok Response",
+        },
+    },
+)
+async def import_experiment(
+    experiment: schemas.ExperimentImport = Body(),
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> models.Experiment:
+    x = schemas.ExperimentCreate(definition=experiment.experiment)
+    return await crud.create_experiment(db, org.id, x)  # type: ignore

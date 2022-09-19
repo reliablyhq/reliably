@@ -63,7 +63,7 @@ def create_db_engine(settings: Settings) -> AsyncEngine:
         echo=False,
         json_deserializer=ujson.loads,
         json_serializer=ujson.dumps,
-        connect_args={"ssl": sslctx}
+        connect_args={"ssl": sslctx},
     )
     SessionLocal.configure(bind=engine)
     return engine
