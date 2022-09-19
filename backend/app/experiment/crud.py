@@ -2,10 +2,10 @@ import secrets
 from typing import Any, Dict, List, cast
 
 from pydantic import UUID4
-from sqlalchemy import asc, delete, func, select
+from sqlalchemy import asc, delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import DictBundle
+from app.database import DictBundle, SessionLocal
 
 from . import models, schemas
 
@@ -23,10 +23,18 @@ __all__ = [
 async def create_experiment(
     db: AsyncSession, org_id: UUID4, exp: schemas.ExperimentCreate
 ) -> models.Experiment:
-    add_control_block(exp.definition)  # type: ignore
     db_exp = models.Experiment(org_id=org_id, definition=exp.definition)
     db.add(db_exp)
     await db.commit()
+
+    async with SessionLocal() as db:
+        add_control_block(
+            str(org_id), str(db_exp.id), exp.definition)  # type: ignore
+        await db.execute(
+            update(models.Experiment)
+            .where(models.Experiment.id == db_exp.id)
+            .values(definition=exp.definition)
+        )
 
     return db_exp
 
@@ -97,7 +105,7 @@ async def does_experiment_belong_to_org(
     return result.scalar() is not None
 
 
-def add_control_block(experiment: Dict[str, Any]) -> None:
+def add_control_block(org_id: str, exp_id: str, experiment: Dict[str, Any]) -> None:
     """
     Adds the control block to the experiment
     """
@@ -108,7 +116,11 @@ def add_control_block(experiment: Dict[str, Any]) -> None:
             "provider": {
                 "type": "python",
                 "module": "chaosreliably.controls.experiment",
-                "arguments": {"experiment_ref": secrets.token_hex(8)},
+                "arguments": {
+                    "experiment_ref": secrets.token_hex(8),
+                    "org_id": org_id,
+                    "exp_id": exp_id
+                },
             },
         }
     )
