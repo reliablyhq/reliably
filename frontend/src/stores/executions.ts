@@ -13,6 +13,15 @@ import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 
 const context = useStore(organizationToken);
 
+const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
+const baseApiUrl: string = useMockApi
+  ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
+  : "/api";
+
+const apiUrlPrefix: string = useMockApi
+  ? "&limit=10"
+  : "";
+
 // Executions Lists
 export const executions = map<ExecutionsPage>({
   page: 0,
@@ -32,9 +41,9 @@ export const updateExecutions = action(
 
 export const fetchExecutions = async (page: number, experimentId?: string) => {
   increaseLoaderCounter();
-  let url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/executions?page=${page}&limit=10`;
+  let url = `${baseApiUrl}/organization/${context.value}/executions?page=${page}${apiUrlPrefix}`;
   if (experimentId) {
-    url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/experiments/${experimentId}/executions?page=${page}&limit=10`;
+    url = `${baseApiUrl}/organization/${context.value}/experiments/${experimentId}/executions?page=${page}${apiUrlPrefix}`;
   }
   const response = await fetch(url);
   const e: ExecutionsApiJsonResponse = await response.json();
@@ -62,7 +71,7 @@ export const updateExecution = action(
 
 export const fetchExecution = async (id: string) => {
   increaseLoaderCounter();
-  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/executions/${id}`;
+  const url = `${baseApiUrl}/organization/${context.value}/executions/${id}`;
   const response = await fetch(url);
   const e: Execution = await response.json();
   updateExecution(e);

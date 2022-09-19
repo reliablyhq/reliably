@@ -7,6 +7,13 @@ import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 
+const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
+const baseApiUrl: string = useMockApi
+  ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
+  : "/api";
+
+const apiUrlPrefix: string = useMockApi ? "&limit=10" : "";
+
 const context = useStore(organizationToken);
 
 // Plans List
@@ -28,7 +35,7 @@ export const updatePlans = action(
 
 export const fetchPlans = async (page: number) => {
   increaseLoaderCounter();
-  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/plans?page=${page}&limit=10`;
+  const url = `${baseApiUrl}/organization/${context.value}/plans?page=${page}${apiUrlPrefix}`;
   const response = await fetch(url);
   const p: PlansApiJsonResponse = await response.json();
   console.log("p");
@@ -45,7 +52,7 @@ export const fetchPlans = async (page: number) => {
 
 export const createPlan = async (plan: Plan) => {
   increaseLoaderCounter();
-  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/plans`;
+  const url = `${baseApiUrl}/organization/${context.value}/plans`;
   try {
     const response = await fetch(url, {
       method: "POST",
@@ -74,7 +81,7 @@ export const updatePlan = action(plan, "updatePlan", async (store, p: Plan) => {
 
 export const fetchPlan = async (id: string) => {
   increaseLoaderCounter();
-  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/plans/${id}`;
+  const url = `${baseApiUrl}/organization/${context.value}/plans/${id}`;
   const response = await fetch(url);
   const newPlan: Plan = await response.json();
   updatePlan(newPlan);

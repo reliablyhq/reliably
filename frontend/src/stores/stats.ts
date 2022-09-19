@@ -6,6 +6,13 @@ import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 
 import type { Stats, StatsApiJsonResponse } from "@/types/stats";
 
+const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
+const baseApiUrl: string = useMockApi
+  ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
+  : "/api";
+
+const apiUrlPrefix: string = useMockApi ? "&limit=10" : "";
+
 const context = useStore(organizationToken);
 
 export const stats = map<Stats>({
@@ -22,7 +29,7 @@ const updateStats = action(stats, "updateStats", async (store, data: Stats) => {
 
 const fetchStats = async () => {
   stats.setKey("state", "loading");
-  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/stats`;
+  const url = `${baseApiUrl}/organization/${context.value}/stats`;
   try {
     const response = await fetch(url);
     const json: StatsApiJsonResponse = await response.json();

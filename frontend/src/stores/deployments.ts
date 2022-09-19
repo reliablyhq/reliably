@@ -12,6 +12,15 @@ import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 
+const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
+const baseApiUrl: string = useMockApi
+  ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
+  : "/api";
+
+const apiUrlPrefix: string = useMockApi
+  ? "&limit=10"
+  : "";
+
 const context = useStore(organizationToken);
 
 // Deployments List
@@ -33,7 +42,7 @@ export const updateDeployments = action(
 
 export const fetchDeployments = async (page: number) => {
   increaseLoaderCounter();
-  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/deployments?page=${page}&limit=10`;
+  const url = `${baseApiUrl}/organization/${context.value}/deployments?page=${page}${apiUrlPrefix}`;
   try {
     const response = await fetch(url);
 
@@ -54,7 +63,7 @@ export const fetchDeployments = async (page: number) => {
 
 export const createDeployment = async (deployment: Deployment) => {
   increaseLoaderCounter();
-  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/deployments`;
+  const url = `${baseApiUrl}/organization/${context.value}/deployments`;
   try {
     const response = await fetch(url, {
       method: "POST",
@@ -87,7 +96,7 @@ export const updateDeployment = action(
 
 export const fetchDeployment = async (id: string) => {
   increaseLoaderCounter();
-  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${context.value}/deployments/${id}`;
+  const url = `${baseApiUrl}/organization/${context.value}/deployments/${id}`;
   try {
     const response = await fetch(url);
     if (!response.ok) {
