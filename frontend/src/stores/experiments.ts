@@ -6,6 +6,8 @@ import type {
   Experiment,
   ExperimentsApiJsonResponse,
   ExperimentsPage,
+  ExperimentShortForm,
+  AllExperimentsApiResponse
 } from "@/types/experiments";
 
 import { useStore } from "@nanostores/vue";
@@ -21,6 +23,10 @@ const baseApiUrl: string = useMockApi
 const apiUrlPrefix: string = useMockApi
   ? "&limit=10&sortBy=extensions[0].lastExecution&order=desc"
   : "";
+
+  const allExpsEndpoint: string = useMockApi
+  ? "1/all"
+  : "all";
 /* c8 ignore stop */
 
 const context = useStore(organizationToken);
@@ -89,6 +95,43 @@ export const fetchExperiment = async (id: string) => {
     updateExperiment(e);
   } catch (e) {
     // TODO catch error
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+// All Experiments (in short form)
+// Experiments List
+export const allExperiments = atom<ExperimentShortForm[]>([]);
+
+export const updateAllExperiments = action(
+  allExperiments,
+  "updateExperiments",
+  async (store, data: AllExperimentsApiResponse) => {
+    console.log("data");
+    store.set(data.items);
+    console.log(store.get());
+    return store.get();
+  }
+);
+
+export const fetchAllExperiments = async () => {
+  increaseLoaderCounter();
+  console.log("fetchAllExperiments");
+  const url = `${baseApiUrl}/organization/${context.value}/experiments/${allExpsEndpoint}`;
+  console.log(url);
+  try {
+    const response = await fetch(url);
+    console.log(response);
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    const e: AllExperimentsApiResponse = await response.json();
+    console.log(e);
+    updateAllExperiments(e);
+  } catch (e) {
+    // TODO send notification
+    console.log("something went wrong");
   } finally {
     decreaseLoaderCounter();
   }

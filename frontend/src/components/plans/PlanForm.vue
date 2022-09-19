@@ -77,14 +77,14 @@ import { ref, computed, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 import type { Plan } from "@/types/plans";
 import type { Deployment } from "@/types/deployments";
-import type { Experiment } from "@/types/experiments";
+import type { Experiment, ExperimentShortForm } from "@/types/experiments";
 import {
   deployments,
   fetchDeployments,
   deployment,
   fetchDeployment,
 } from "@/stores/deployments";
-import { experiments, fetchExperiments } from "@/stores/experiments";
+import { allExperiments, fetchAllExperiments } from "@/stores/experiments";
 import { createPlan } from "@/stores/plans";
 
 const planDeploymentId = ref<string>("");
@@ -120,24 +120,12 @@ const getMoreDeployments = async () => {
 };
 
 const exps = ref<{ title: string; id: string }[]>([]);
-const totalExps = ref<number>(0);
-const expsPage = ref<number>(1);
 const getExperiments = async () => {
-  await fetchExperiments(expsPage.value);
-  let latestExps = useStore(experiments);
-  latestExps.value.experiments.forEach((e) => {
-    exps.value.push({
-      title: e.title,
-      id: e.id!,
-    });
+  await fetchAllExperiments();
+  let allExps = useStore(allExperiments);
+  allExps.value.forEach((e: ExperimentShortForm) => {
+    exps.value.push(e);
   });
-  totalExps.value = latestExps.value.total;
-  expsPage.value++;
-};
-const getMoreExperiments = async () => {
-  for (let i: number = 1; 10 * i < totalExps.value; i++) {
-    await getExperiments();
-  }
 };
 
 const proceed = async () => {
@@ -165,7 +153,6 @@ onMounted(async () => {
   await getDeployments();
   await getMoreDeployments();
   await getExperiments();
-  await getMoreExperiments();
 });
 </script>
 

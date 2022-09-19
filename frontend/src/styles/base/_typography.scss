@@ -45,3 +45,16 @@ a {
 dd {
   margin-left: 0;
 }
+
+:not(pre) code {
+  display: inline-block;
+
+  padding: 0.2rem 0.3rem;
+
+  background-color: var(--inline-code-background);
+  border: 0.1rem solid var(--inline-code-border);
+  border-radius: var(--border-radius-s);
+
+  color: var(--inline-code-color);
+  line-height: 1;
+}
