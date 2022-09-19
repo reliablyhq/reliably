@@ -12,6 +12,10 @@
 
       border-top: 0.1rem solid var(--form-input-border);
 
+      &.noLegend {
+        padding-top: var(--space-medium);
+      }
+
       legend {
         position: absolute;
         top: var(--space-small);

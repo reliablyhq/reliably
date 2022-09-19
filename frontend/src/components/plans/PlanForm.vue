@@ -10,7 +10,7 @@
           required
         >
           <option value="">Select a deployment</option>
-          <option v-for="(d, index) in deploys" :index="index" :value="d.id">
+          <option v-for="d in deploys" :value="d.id">
             {{ d.name }}
           </option>
         </select>
@@ -18,19 +18,46 @@
     </fieldset>
     <fieldset>
       <legend>Select at least one experiment</legend>
-      <div
-        v-for="(e, index) in exps"
-        :index="index"
-        class="inputWrapper inputWrapper--tick"
-      >
+      <div class="planForm__experiments">
+        <div>
+          <div
+            v-for="(e, index) in exps"
+            :index="index"
+            class="inputWrapper inputWrapper--tick"
+          >
+            <input
+              type="checkbox"
+              :value="e.id"
+              :id="`exp-${index}`"
+              :name="`exp-${index}`"
+              v-model="planExperiments"
+            />
+            <label :for="`exp-${index}`">{{ e.title }}</label>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+    <fieldset class="noLegend">
+      <div class="inputWrapper">
+        <label for="schedule">Schedule</label>
         <input
-          type="checkbox"
-          :value="e.id"
-          :id="`exp-${index}`"
-          :name="`exp-${index}`"
-          v-model="planExperiments"
+          type="text"
+          name="schedule"
+          id="schedule"
+          v-model="planSchedule"
+          required
         />
-        <label :for="`exp-${index}`">{{ e.title }}</label>
+        <p class="inputWrapper__info">
+          Enter a
+          <a
+            href="https://man7.org/linux/man-pages/man5/crontab.5.html"
+            target="_blank"
+            rel="noopener noreferer"
+            >CRON</a
+          >
+          schedule. Use <code>now</code> to run your experiments as soon as
+          possible.
+        </p>
       </div>
       <div class="inputWrapper">
         <button
@@ -143,7 +170,7 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
-.deploymentForm {
+.planForm {
   position: relative;
 
   display: flex;
@@ -159,5 +186,51 @@ onMounted(async () => {
   border-radius: var(--border-radius-m);
 
   color: var(--text-color-bright);
+
+  &__experiments {
+    position: relative;
+
+    // margin-bottom: var(--space-medium);
+
+    > div {
+      margin-top: calc(-1 * var(--space-small));
+      max-height: 30rem;
+      overflow-y: auto;
+      padding: var(--space-medium) 0;
+    }
+
+    &::after,
+    &::before {
+      content: "";
+
+      position: absolute;
+      left: 0;
+      z-index: 2;
+
+      display: block;
+      height: var(--space-small);
+      width: 100%;
+    }
+
+    &::before {
+      top: 0;
+
+      background: linear-gradient(
+        to top,
+        transparent,
+        var(--section-background)
+      );
+    }
+
+    &::after {
+      bottom: 0;
+
+      background: linear-gradient(
+        to bottom,
+        transparent,
+        var(--section-background)
+      );
+    }
+  }
 }
 </style>
