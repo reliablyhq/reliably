@@ -92,14 +92,14 @@ async def get(
     },
 )
 async def get_users(
-    page: int | None = Query(0, gt=0, le=sys.maxsize),
+    page: int | None = Query(1, gt=1, le=sys.maxsize),
     limit: int | None = Query(10, gt=0, le=10),
     org: models.Organization = Depends(validators.valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, int | List[account.models.User]]:
     count = await crud.count_users_in_org(db, org.id)  # type: ignore
     users = await crud.get_org_users(
-        db, org.id, page=page, limit=limit  # type: ignore
+        db, org.id, page=page - 1, limit=limit  # type: ignore
     )
     return {"count": count, "items": users}
 
@@ -150,7 +150,7 @@ async def add_user(
     },
 )
 async def remove_user(
-    page: int | None = Query(0, gt=0, le=sys.maxsize),
+    page: int | None = Query(1, gt=1, le=sys.maxsize),
     limit: int | None = Query(10, gt=0, le=10),
     user: account.models.User = Depends(account.validators.valid_user),
     org: models.Organization = Depends(validators.valid_org),

@@ -268,7 +268,7 @@ async def test_paginate_executions_from_org(
     assert len(executions["items"]) == 1
 
     response = await client.get(
-        f"/api/v1/organization/{org['id']}/executions?page=1",
+        f"/api/v1/organization/{org['id']}/executions?page=2",
         headers=headers,
     )
     assert response.status_code == 200
@@ -490,7 +490,7 @@ async def test_paginate_executions_from_plan(
     assert len(executions["items"]) == 1
 
     response = await client.get(
-        f"/api/v1/organization/{org['id']}/plans/{plan_id}/executions?page=1",
+        f"/api/v1/organization/{org['id']}/plans/{plan_id}/executions?page=2",
         headers=headers,
     )
     assert response.status_code == 200

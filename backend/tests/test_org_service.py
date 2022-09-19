@@ -224,7 +224,7 @@ async def test_paginate_org_users(
     assert len(users["items"]) == 1
 
     response = await client.get(
-        f"/api/v1/organization/{org['id']}/users?page=1", headers=headers
+        f"/api/v1/organization/{org['id']}/users?page=2", headers=headers
     )
     assert response.status_code == 200
     users = response.json()
@@ -232,7 +232,7 @@ async def test_paginate_org_users(
     assert len(users["items"]) == 3
 
     response = await client.get(
-        f"/api/v1/organization/{org['id']}/users?page=1&limit=2",
+        f"/api/v1/organization/{org['id']}/users?page=2&limit=2",
         headers=headers,
     )
     assert response.status_code == 200

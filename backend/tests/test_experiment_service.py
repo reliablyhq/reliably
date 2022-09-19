@@ -190,7 +190,7 @@ async def test_paginate_experiments(
     assert len(experiments["items"]) == 1
 
     response = await client.get(
-        f"/api/v1/organization/{str(authed_org.id)}/experiments?page=1",
+        f"/api/v1/organization/{str(authed_org.id)}/experiments?page=2",
         headers=headers,
     )
     assert response.status_code == 200

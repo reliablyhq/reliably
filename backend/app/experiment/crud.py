@@ -27,16 +27,18 @@ async def create_experiment(
     db.add(db_exp)
     await db.commit()
 
-    async with SessionLocal() as db:
+    db_exp_id = db_exp.id
+    async with SessionLocal() as session:
         add_control_block(
-            str(org_id), str(db_exp.id), exp.definition)  # type: ignore
-        await db.execute(
+            str(org_id), str(db_exp_id), exp.definition  # type: ignore
+        )
+
+        await session.execute(
             update(models.Experiment)
-            .where(models.Experiment.id == db_exp.id)
+            .where(models.Experiment.id == db_exp_id)
             .values(definition=exp.definition)
         )
-        await db.refresh(db_exp)
-        await db.commit()
+        await session.commit()
 
     return db_exp
 
@@ -107,7 +109,9 @@ async def does_experiment_belong_to_org(
     return result.scalar() is not None
 
 
-def add_control_block(org_id: str, exp_id: str, experiment: Dict[str, Any]) -> None:
+def add_control_block(
+    org_id: str, exp_id: str, experiment: Dict[str, Any]
+) -> None:
     """
     Adds the control block to the experiment
     """
@@ -121,7 +125,7 @@ def add_control_block(org_id: str, exp_id: str, experiment: Dict[str, Any]) -> N
                 "arguments": {
                     "experiment_ref": secrets.token_hex(8),
                     "org_id": org_id,
-                    "exp_id": exp_id
+                    "exp_id": exp_id,
                 },
             },
         }

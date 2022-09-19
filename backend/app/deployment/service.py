@@ -31,14 +31,14 @@ router = APIRouter(prefix="/deployments")
     },
 )
 async def index(
-    page: int | None = Query(0, gt=0, le=sys.maxsize),
+    page: int | None = Query(1, gt=1, le=sys.maxsize),
     limit: int | None = Query(10, gt=0, le=10),
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, int | List[models.Deployment]]:
     count = await crud.count_deployments(db, org.id)  # type: ignore
     deployments = await crud.get_deployments(
-        db, org.id, page=page, limit=limit  # type: ignore
+        db, org.id, page=page - 1, limit=limit  # type: ignore
     )
     return {"count": count, "items": deployments}
 

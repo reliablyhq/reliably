@@ -32,7 +32,7 @@ plan_exec_router = APIRouter(prefix="/plans/{plan_id}/executions")
     },
 )
 async def index(
-    page: int | None = Query(0, gt=0, le=sys.maxsize),
+    page: int | None = Query(1, gt=1, le=sys.maxsize),
     limit: int | None = Query(10, gt=0, le=10),
     db: AsyncSession = Depends(get_db),
     experiment: experiment.models.Experiment = Depends(
@@ -43,7 +43,7 @@ async def index(
         db, experiment.id  # type: ignore
     )
     executions = await crud.get_executions_by_experiment(
-        db, experiment.id, page=page, limit=limit  # type: ignore
+        db, experiment.id, page=page - 1, limit=limit  # type: ignore
     )
     return {"count": count, "items": executions}
 
@@ -134,14 +134,14 @@ async def delete(
     },
 )
 async def index_by_org(
-    page: int | None = Query(0, gt=0, le=sys.maxsize),
+    page: int | None = Query(1, gt=1, le=sys.maxsize),
     limit: int | None = Query(10, gt=0, le=10),
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, int | List[models.Execution]]:
     count = await crud.count_executions_by_org(db, org.id)  # type: ignore
     executions = await crud.get_executions_by_org(
-        db, org.id, page=page, limit=limit  # type: ignore
+        db, org.id, page=page - 1, limit=limit  # type: ignore
     )
     return {"count": count, "items": executions}
 
@@ -161,13 +161,13 @@ async def index_by_org(
     },
 )
 async def index_by_plan(
-    page: int | None = Query(0, gt=0, le=sys.maxsize),
+    page: int | None = Query(1, gt=1, le=sys.maxsize),
     limit: int | None = Query(10, gt=0, le=10),
     db: AsyncSession = Depends(get_db),
     plan: plan.models.Plan = Depends(plan.validators.valid_plan),
 ) -> Dict[str, int | List[models.Execution]]:
     count = await crud.count_executions_by_plan(db, plan.id)  # type: ignore
     executions = await crud.get_executions_by_plan(
-        db, plan.id, page=page, limit=limit  # type: ignore
+        db, plan.id, page=page - 1, limit=limit  # type: ignore
     )
     return {"count": count, "items": executions}

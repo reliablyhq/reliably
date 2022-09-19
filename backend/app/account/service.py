@@ -29,12 +29,12 @@ router = APIRouter(prefix="/user")
     },
 )
 async def index(
-    page: int | None = Query(0, gt=0, le=sys.maxsize),
+    page: int | None = Query(1, gt=1, le=sys.maxsize),
     limit: int | None = Query(10, gt=0, le=10),
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, int | List[models.User]]:
     count = await crud.count_users(db)
-    users = await crud.get_users(db, page=page, limit=limit)  # type: ignore
+    users = await crud.get_users(db, page=page - 1, limit=limit)  # type: ignore
     return {"count": count, "items": users}
 
 

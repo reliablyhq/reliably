@@ -273,7 +273,7 @@ async def test_paginate_tokens(
     assert len(tokens["items"]) == 1
 
     response = await client.get(
-        f"/api/v1/organization/{str(authed_org.id)}/tokens?page=1",
+        f"/api/v1/organization/{str(authed_org.id)}/tokens?page=2",
         headers=headers,
     )
     assert response.status_code == 200, response.json()
@@ -283,7 +283,7 @@ async def test_paginate_tokens(
     assert len(tokens["items"]) == 3
 
     response = await client.get(
-        f"/api/v1/organization/{str(authed_org.id)}/tokens?page=1&limit=2",
+        f"/api/v1/organization/{str(authed_org.id)}/tokens?page=2&limit=2",
         headers=headers,
     )
     assert response.status_code == 200, response.json()
