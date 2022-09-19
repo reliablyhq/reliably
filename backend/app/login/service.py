@@ -80,7 +80,7 @@ async def auth_with_github(
         request, oauth.github, map_github_user_info, code, state, id_token, db
     )
     request.session["user"] = str(user.id)  # type: ignore
-    return f"/?context={org.id}"
+    return f"/authorized?context={org.id}"
 
 
 async def auth_with(
