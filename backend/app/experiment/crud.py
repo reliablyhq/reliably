@@ -35,6 +35,8 @@ async def create_experiment(
             .where(models.Experiment.id == db_exp.id)
             .values(definition=exp.definition)
         )
+        await db.refresh(db_exp)
+        await db.commit()
 
     return db_exp
 
