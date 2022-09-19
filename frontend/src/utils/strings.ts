@@ -1,20 +1,45 @@
+import type { Repository } from "@/types/ui-types";
+
 /** Remove \ and / from beginning of string */
-export function removeLeadingSlash(path: string) {
+export function removeLeadingSlash(path: string): string {
   return path.replace(/^[/\\]+/, "");
 }
 
 /** Remove \ and / from end of string */
-export function removeTrailingSlash(path: string) {
+export function removeTrailingSlash(path: string): string {
   return path.replace(/[/\\]+$/, "");
 }
 
-export function addTrailingSlash(path: string) {
+export function addTrailingSlash(path: string): string {
   if (!path.endsWith("/")) {
     path += "/";
   }
   return path;
 }
 
-export function shortenUuid(uuid: string) {
-  return uuid.substring(0, 7);
+export function shortenUuid(uuid: string): string {
+  const regexExp =
+    /^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/gi;
+  if (regexExp.test(uuid)) {
+    return uuid.substring(0, 7); // First 7 characters
+  } else {
+    // It's not a valid UUID
+    return uuid;
+  }
+}
+
+export function urlToRepository(url: string): Repository | null {
+  try {
+    const urlObject: URL = new URL(url);
+    let pathname: string = urlObject.pathname;
+    let pathArray: string[] = pathname.split("/");
+    return {
+      // pathArray[0] is an empty string as pathname always starts with "/"
+      organization: pathArray[1],
+      repository: pathArray[2],
+    };
+  } catch {
+    // TODO notify user
+    return null;
+  }
 }

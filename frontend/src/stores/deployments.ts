@@ -1,0 +1,113 @@
+
+// Do not remove the (empty) line above it helps with code coverage in c8
+import { atom, map, action } from "nanostores";
+
+import type {
+  Deployment,
+  DeploymentsApiJsonResponse,
+  DeploymentsPage,
+} from "@/types/deployments";
+
+import { useStore } from "@nanostores/vue";
+import { organizationToken } from "../stores/user";
+import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
+
+/* c8 ignore start */
+const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
+const baseApiUrl: string = useMockApi
+  ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
+  : "/api";
+
+const apiUrlPrefix: string = useMockApi
+  ? "&limit=10"
+  : "";
+/* c8 ignore stop */
+
+const context = useStore(organizationToken);
+
+// Deployments List
+export const deployments = map<DeploymentsPage>({
+  page: 0,
+  deployments: [],
+  total: 0,
+  isReady: false,
+});
+
+export const updateDeployments = action(
+  deployments,
+  "updateDeployments",
+  async (store, data: DeploymentsPage) => {
+    store.set(data);
+    return store.get();
+  }
+);
+
+export const fetchDeployments = async (page: number) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/deployments?page=${page}${apiUrlPrefix}`;
+  try {
+    const response = await fetch(url);
+
+    const e: DeploymentsApiJsonResponse = await response.json();
+    let data: DeploymentsPage = {
+      page: page,
+      deployments: e.items,
+      total: e.count,
+      isReady: true,
+    };
+    updateDeployments(data);
+  } catch (e) {
+    // TODO catch error
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+export const createDeployment = async (deployment: Deployment) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/deployments`;
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      body: JSON.stringify(deployment),
+    });
+    if (!response.ok) {
+      // TODO Better catch this error
+      throw new Error(response.statusText);
+    }
+    const newDeployment = await response.json();
+    window.location.assign(`/deployments/view?id=${newDeployment.id}`);
+  } catch (e) {
+    // TODO: handle error
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+// Single Deployment
+export const deployment = atom<Deployment | null>(null);
+
+export const updateDeployment = action(
+  deployment,
+  "updateDeployment",
+  async (store, d: Deployment) => {
+    store.set(d);
+    return store.get();
+  }
+);
+
+export const fetchDeployment = async (id: string) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/deployments/${id}`;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    const newDeploy: Deployment = await response.json();
+    updateDeployment(newDeploy);
+  } catch (e) {
+    // TODO handle error
+  }
+  decreaseLoaderCounter();
+};

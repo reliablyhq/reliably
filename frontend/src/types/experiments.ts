@@ -21,6 +21,16 @@ export interface Experiment {
   rollbacks?: Action[];
 }
 
+export interface ExperimentShortForm {
+  id: string;
+  title: string;
+}
+
+export interface AllExperimentsApiResponse {
+  items: ExperimentShortForm[];
+  count: number;
+}
+
 export interface ExperimentReliablyExtension {
   name: string;
   objective_id: string;

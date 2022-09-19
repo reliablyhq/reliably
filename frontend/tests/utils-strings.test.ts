@@ -1,0 +1,133 @@
+import { test } from "uvu";
+import * as assert from "uvu/assert";
+
+import {
+  removeLeadingSlash,
+  removeTrailingSlash,
+  addTrailingSlash,
+  shortenUuid,
+  urlToRepository,
+} from "../src/utils/strings";
+
+import type { Repository } from "@/types/ui-types";
+
+test("remove one leading slash", () => {
+  const expected: string = "path";
+  const x = removeLeadingSlash("/path");
+  assert.is(x, expected);
+});
+
+test("remove all leading slashes", () => {
+  const expected: string = "path";
+  const x = removeLeadingSlash("/////path");
+  assert.is(x, expected);
+});
+
+test("string with no leading slash is unchanged", () => {
+  const expected: string = "path";
+  const x = removeLeadingSlash("path");
+  assert.is(x, expected);
+});
+
+test("remove one trailling slash", () => {
+  const expected: string = "path";
+  const x = removeTrailingSlash("path/");
+  assert.is(x, expected);
+});
+
+test("remove all trailing slashes", () => {
+  const expected: string = "path";
+  const x = removeTrailingSlash("path/////");
+  assert.is(x, expected);
+});
+
+test("string with no trailing slash is unchanged", () => {
+  const expected: string = "path";
+  const x = removeTrailingSlash("path");
+  assert.is(x, expected);
+});
+
+test("add trailling slash", () => {
+  const expected: string = "path/";
+  const x = addTrailingSlash("path");
+  assert.is(x, expected);
+});
+
+test("add trailling slash to empty string", () => {
+  const expected: string = "/";
+  const x = addTrailingSlash("");
+  assert.is(x, expected);
+});
+
+test("can't add trailling slash to string already having one", () => {
+  const expected: string = "path/";
+  const x = addTrailingSlash("path/");
+  assert.is(x, expected);
+});
+
+test("slash functions are chainable", () => {
+  const expected: string = "path";
+  const x = removeTrailingSlash(removeLeadingSlash(addTrailingSlash("/path")));
+  assert.is(x, expected);
+});
+
+test("UUID is shortened", () => {
+  const expected: string = "05b1eda";
+  const x = shortenUuid("05b1eda4-088b-4f66-b454-7077bd73f427");
+  assert.is(x, expected);
+});
+
+test("non-UUID long string is untouched", () => {
+  const expected: string = "loremipsumdolorsitamet";
+  const x = shortenUuid("loremipsumdolorsitamet");
+  assert.is(x, expected);
+});
+
+test("empty string is untouched", () => {
+  const expected: string = "";
+  const x = shortenUuid("");
+  assert.is(x, expected);
+});
+
+test("non-UUID short string is untouched", () => {
+  const expected: string = "abc";
+  const x = shortenUuid("abc");
+  assert.is(x, expected);
+});
+
+test("valid github URL is transformed", () => {
+  const expected: Repository = {
+    organization: "reliablyhq",
+    repository: "reliably",
+  };
+  const x = urlToRepository("https://github.com/reliablyhq/reliably/");
+  assert.equal(x, expected);
+});
+
+test("valid github URL with no trailing slash is transformed", () => {
+  const expected: Repository = {
+    organization: "reliablyhq",
+    repository: "reliably",
+  };
+  const x = urlToRepository("https://github.com/reliablyhq/reliably");
+  assert.equal(x, expected);
+});
+
+test("long github URL is transformed", () => {
+  const expected: Repository = {
+    organization: "reliablyhq",
+    repository: "reliably",
+  };
+  const x = urlToRepository(
+    "https://github.com/reliablyhq/reliably/blob/main/frontend/src/stores/user.ts"
+  );
+  assert.equal(x, expected);
+});
+
+test("reliablyhq/reliably", () => {
+  const expected: null = null;
+  const x = urlToRepository("abc");
+  assert.equal(x, expected);
+});
+
+test.run();

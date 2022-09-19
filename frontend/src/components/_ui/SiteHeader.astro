@@ -15,19 +15,10 @@ const appLinks: NavLink[] = [
   { path: "/", label: "Dashboard" },
   { path: "/experiments", label: "Experiments" },
   { path: "/executions/", label: "Executions" },
+  { path: "/plans/", label: "Plans" },
+  { path: "/deployments", label: "Deployments" },
   { path: "/objectives/", label: "Objectives" },
 ];
-
-const currentPath = Astro.url.pathname;
-const isHeaderLinkActive = (itemHref: string) => {
-  if (itemHref === "/") {
-    return currentPath === "/" ? "page" : false;
-  } else {
-    return currentPath.startsWith(removeTrailingSlash(itemHref))
-      ? "page"
-      : false;
-  }
-};
 ---
 
 <header class="siteHeader">

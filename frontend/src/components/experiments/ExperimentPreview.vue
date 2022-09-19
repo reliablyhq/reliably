@@ -58,7 +58,7 @@ const statusRandomizer = computed<string>(() => {
 .experimentPreview {
   &__name {
     a {
-      // font-size: 1.8rem;
+      font-size: 1.8rem;
       font-weight: 700;
 
       text-decoration: none;

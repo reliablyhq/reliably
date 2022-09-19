@@ -1,17 +1,26 @@
+
 // Do not remove the (empty) line above it helps with code coverage in c8
-import { atom, action, actionFor, task } from "nanostores";
+import { atom, action, map, actionFor, task } from "nanostores";
 // Since we need to use "localStorage", we need nanostores persistent
-import { persistentAtom, persistentMap } from "@nanostores/persistent";
-import type { User, UserJsonResponse } from "@/types/user";
+import { persistentAtom } from "@nanostores/persistent";
+import type { User } from "@/types/user";
 
 export const isLoggedIn = atom<boolean>(false);
 export const organizationToken = persistentAtom<string>("reliably:context", "");
-export const user = persistentMap<User>("user:", {
-  id: "",
-  email: "",
-  username: "",
-  workspace: "",
-});
+export const user = persistentAtom<User>(
+  "reliably:user",
+  {
+    profile: {
+      email: "",
+      username: "",
+    },
+    orgs: [],
+  },
+  {
+    encode: JSON.stringify,
+    decode: JSON.parse,
+  }
+);
 
 export const mutateIsLoggedIn = action(
   isLoggedIn,
@@ -27,21 +36,24 @@ export const updateUserEmail = action(
   "updateUserEmail",
   async (store, newEmail: string) => {
     // TODO update in backend
-    store.setKey("email", newEmail);
+    const currentUser: User = user.get();
+    currentUser.profile.email = newEmail;
+    store.set(currentUser);
   }
 );
 
 export const tryLogin = async (context: string) => {
   user.set({
-    id: "",
-    username: "",
-    email: "",
-    workspace: "",
+    profile: {
+      username: "",
+      email: "",
+    },
+    orgs: [],
   });
   await task(async () => {
     try {
       const response = await fetch(
-        "https://jsonplaceholder.typicode.com/users/1"
+        "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info"
       );
       if (!response.ok) {
         /* c8 ignore start */
@@ -50,26 +62,18 @@ export const tryLogin = async (context: string) => {
         } else {
           /* c8 ignore stop */
           // TODO Better catch this error
-          throw new Error(response.statusText);
+          // throw new Error(response.statusText);
         }
       }
 
-      const userJson: UserJsonResponse = await response.json();
-
-      // set the current organization in localStorage
+      const userJson: User = await response.json();
       organizationToken.set(context);
-      // set the user
-      user.set({
-        id: userJson.id.toString(),
-        username: userJson.username,
-        email: userJson.email,
-        workspace: userJson.website,
-      });
-      // set the state of isLoggedIn to true
+      user.set(userJson);
       mutateIsLoggedIn(true);
     } catch (e) {
-      console.error("error caught while contacting the login API");
-      console.error(e);
+      // TODO Handle this
+      // error caught while contacting the login API;
+      // console.error(e);
     }
   });
 };
@@ -79,10 +83,11 @@ export const tryLogout = async () => {
     // clear the organizationToken and user
     organizationToken.set("");
     user.set({
-      id: "",
-      email: "",
-      username: "",
-      workspace: "",
+      profile: {
+        username: "",
+        email: "",
+      },
+      orgs: [],
     });
     // set the state of isLoggedIn to false
     mutateIsLoggedIn(false);

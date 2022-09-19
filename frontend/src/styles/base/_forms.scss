@@ -1,4 +1,39 @@
 .form {
+  fieldset {
+    position: relative;
+
+    margin: 0;
+    padding: 0;
+
+    border: none;
+
+    & + fieldset {
+      padding-top: var(--space-large);
+
+      border-top: 0.1rem solid var(--form-input-border);
+
+      &.noLegend {
+        padding-top: var(--space-medium);
+      }
+
+      legend {
+        position: absolute;
+        top: var(--space-small);
+      }
+    }
+
+    legend {
+      margin-bottom: var(--space-small);
+      padding: 0;
+
+      color: var(--form-legend-color);
+      // color: var(--text-color-dim);
+      // font-size: 1.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+  }
+
   .inputWrapper {
     max-width: 40rem;
 
@@ -9,6 +44,15 @@
 
     + .inputWrapper {
       margin-top: 2.4rem;
+    }
+
+    &--tick {
+      display: flex;
+      justify-content: flex-start;
+
+      + .inputWrapper--tick {
+        margin-top: 0.4rem;
+      }
     }
 
     label {
@@ -29,6 +73,7 @@
       border-radius: var(--border-radius-m);
 
       color: var(--text-color);
+      font-size: 1.6rem;
 
       &:focus {
         outline: 2px solid var(--form-input-focus);
@@ -42,6 +87,12 @@
           outline: none;
         }
       }
+    }
+
+    input[type="checkbox"] {
+      height: 1.4rem;
+      width: 1.4rem;
+      margin-top: 0.5rem;
     }
   }
 }

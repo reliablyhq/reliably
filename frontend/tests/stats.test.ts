@@ -24,7 +24,7 @@ test("empty stats are empty", () => {
 test("fetch errors are caught", async () => {
   const expected: string = "error";
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/stats/1",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/stats",
     500
   );
   await loadStats();
@@ -54,7 +54,7 @@ test("fetch stats", async () => {
     state: "ready",
   };
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/stats/1",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/stats",
     json,
     { overwriteRoutes: true }
   );

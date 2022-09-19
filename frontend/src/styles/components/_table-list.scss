@@ -46,14 +46,14 @@
       }
     }
 
-    &--active {
-      background-color: var(--table-row-active-bg-color);
+    &:hover {
+      background-color: var(--table-header-color);
     }
   }
 
   &__cell {
     display: table-cell;
-    padding: 1.2rem 1.6rem;
+    padding: 0.6rem 1.6rem;
 
     vertical-align: middle;
 

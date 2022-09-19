@@ -1,0 +1,75 @@
+{
+  "items": [
+    {
+      "createdAt": "2022-09-12T08:38:39.822Z",
+      "result": "North",
+      "experimentName": "Et autem iste.",
+      "id": "1",
+      "planId": "1"
+    },
+    {
+      "createdAt": "2022-09-12T17:27:50.114Z",
+      "result": "Northeast",
+      "experimentName": "Nostrum voluptas minus.",
+      "id": "2",
+      "planId": "1"
+    },
+    {
+      "createdAt": "2022-09-12T09:07:04.197Z",
+      "result": "North",
+      "experimentName": "Iure ut nihil.",
+      "id": "3",
+      "planId": "1"
+    },
+    {
+      "createdAt": "2022-09-12T20:39:26.509Z",
+      "result": "Northwest",
+      "experimentName": "Est omnis aut velit unde.",
+      "id": "4",
+      "planId": "1"
+    },
+    {
+      "createdAt": "2022-09-13T06:23:08.168Z",
+      "result": "East",
+      "experimentName": "Enim voluptatem dicta sed voluptatem blanditiis ut quis.",
+      "id": "5",
+      "planId": "1"
+    },
+    {
+      "createdAt": "2022-09-12T10:06:57.770Z",
+      "result": "Southwest",
+      "experimentName": "Cupiditate facere sunt.",
+      "id": "6",
+      "planId": "1"
+    },
+    {
+      "createdAt": "2022-09-12T19:30:27.080Z",
+      "result": "South",
+      "experimentName": "Sunt autem similique aut et.",
+      "id": "7",
+      "planId": "1"
+    },
+    {
+      "createdAt": "2022-09-12T12:53:08.480Z",
+      "result": "Southeast",
+      "experimentName": "Doloremque optio doloribus a tenetur rerum voluptatem.",
+      "id": "8",
+      "planId": "1"
+    },
+    {
+      "createdAt": "2022-09-12T21:13:21.462Z",
+      "result": "East",
+      "experimentName": "Autem expedita voluptate dolores ut quas labore voluptas praesentium architecto.",
+      "id": "9",
+      "planId": "1"
+    },
+    {
+      "createdAt": "2022-09-13T03:49:01.056Z",
+      "result": "Northeast",
+      "experimentName": "Consequatur est impedit qui doloribus aperiam accusantium officiis voluptatem.",
+      "id": "10",
+      "planId": "1"
+    }
+  ],
+  "count": 81
+}
