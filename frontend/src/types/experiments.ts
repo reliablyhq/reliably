@@ -35,13 +35,13 @@ export interface ExperimentDefinition {
   uuid: string;
   configuration: { [key: string]: string };
   secrets: { [key: string]: Secret };
-  extensions: Extension[];
-  controls: Control[];
-  "steady-state-hypothesis": {
+  extensions?: Extension[];
+  controls?: Control[];
+  "steady-state-hypothesis"?: {
     title: string;
     probes?: Probe[];
   };
-  method: (Action | Probe)[];
+  method?: (Action | Probe)[];
   rollbacks?: Action[];
 }
 
