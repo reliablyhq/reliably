@@ -97,7 +97,7 @@
       </div>
     </section>
     <section class="experimentExecutions">
-      <ExperimentExecutions :experimentId="id!" />
+      <ExperimentExecutions :experimentId="exp.id" />
     </section>
     <section id="run">
       <h2>Run this experiment</h2>
@@ -110,13 +110,12 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { shortenUuid } from "@/utils/strings";
-import type {
-  Experiment,
-  ExperimentReliablyExtension,
-} from "@/types/experiments";
+import type { Experiment } from "@/types/experiments";
 import type { PageHeaderAction } from "@/types/ui-types";
+import { useStore } from "@nanostores/vue";
 
 import { experiment, fetchExperiment } from "@/stores/experiments";
+import { experimentStatus, fetchExperimentStatus } from "@/stores/executions";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
@@ -168,24 +167,23 @@ const setMetaData = () => {
   }
 };
 
-const lastStatus = computed<string>(() => {
-  if (
-    exp.value!.last_statuses !== undefined &&
-    exp.value!.last_statuses.length
-  ) {
-    return exp.value!.last_statuses[0];
-  } else {
-    return "unknown";
-  }
-});
+const lastStatus = ref<string>("unknown");
+const lastExecution = ref<string>("");
 
-const lastExecution = computed<string | null>(() => {
-  if (exp.value!.last_execution) {
-    return exp.value!.last_execution.toString();
-  } else {
-    return null;
+const getStatus = async () => {
+  let storedStatus = useStore(experimentStatus);
+  if (storedStatus.value.experimentId !== id.value) {
+    await fetchExperimentStatus(id.value!);
   }
-});
+  lastStatus.value = storedStatus.value.lastStatuses[0];
+  if (storedStatus.value.lastExecution === null) {
+    lastExecution.value = "";
+  } else if (storedStatus.value.lastExecution instanceof Date) {
+    lastExecution.value = storedStatus.value.lastExecution.toString();
+  } else {
+    lastExecution.value = storedStatus.value.lastExecution;
+  }
+};
 
 const hasSshProbes = computed<boolean>(() => {
   if (
@@ -209,6 +207,7 @@ onMounted(async () => {
   getCurrentId();
   await getExperiment();
   setMetaData();
+  await getStatus();
   isLoading.value = false;
 });
 </script>

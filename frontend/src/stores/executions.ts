@@ -7,6 +7,10 @@ import type {
   ExecutionsPage,
 } from "@/types/executions";
 
+import type {
+  ExperimentStatus,
+} from "@/types/experiments";
+
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
@@ -78,4 +82,55 @@ export const fetchExecution = async (id: string) => {
   const e: Execution = await response.json();
   updateExecution(e);
   decreaseLoaderCounter();
+};
+
+// Experiment Status (from Executions)
+export const experimentStatus = atom<ExperimentStatus>({
+  experimentId: null,
+  lastExecution: null,
+  lastStatuses: [],
+});
+
+export const updateExperimentStatus = action(
+  experimentStatus,
+  "updateExperimentStatus",
+  async (store, s: ExperimentStatus) => {
+    store.set(s);
+    return store.get();
+  }
+);
+
+export const fetchExperimentStatus = async (id: string) => {
+  increaseLoaderCounter();
+  try {
+    const url = `${baseApiUrl}/organization/${context.value}/experiments/${id}/executions&limit=5`;
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    const lastExecs: ExecutionsApiJsonResponse = await response.json();
+    var statuses: ("deviated" | "completed" | "interrupted" | "aborted" | "")[] = [];
+    for (var i: number = 0; i < 5; i++) {
+      let r: any = lastExecs.items[i].result;
+      let d: boolean = r.deviated;
+      let s: string = r.status;
+      if (d) {
+        statuses.push("deviated");
+      } else if (["completed","interrupted","aborted"].includes(s)) {
+        statuses.push(s as ("completed" | "interrupted" | "aborted"));
+      } else {
+        statuses.push("");
+      }
+    }
+    let status: ExperimentStatus = {
+      experimentId: id,
+      lastExecution: lastExecs.items[0].created_date,
+      lastStatuses: statuses,
+    };
+    updateExperimentStatus(status);
+  } catch (e) {
+    // TODO handle error
+  } finally {
+    decreaseLoaderCounter();
+  }
 };

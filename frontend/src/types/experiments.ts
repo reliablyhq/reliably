@@ -45,6 +45,14 @@ export interface ExperimentDefinition {
   rollbacks?: Action[];
 }
 
+export interface ExperimentStatus {
+  // this is fetched from the executions store,
+  // as it's built from executions data
+  experimentId: string | null;
+  lastExecution: Date | string | null;
+  lastStatuses: ("deviated" | "completed" | "interrupted" | "aborted" | "")[];
+}
+
 export interface ExperimentShortForm {
   id: string;
   title: string;
