@@ -43,6 +43,9 @@ jobs:
         fi
     - name: Run experiment
       working-directory: ./experiments/{ref}
+      env:
+        RELIABLY_HOST: app.reliably.dev
+        RELIABLY_TOKEN: ${{ secrets.RELIABLY_TOKEN }}
       run : |
         chaos run \
             --rollback-strategy=always \
