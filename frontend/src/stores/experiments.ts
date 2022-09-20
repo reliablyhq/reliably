@@ -6,6 +6,8 @@ import type {
   Experiment,
   ExperimentsApiJsonResponse,
   ExperimentsPage,
+  SimpleExperiment,
+  SimpleExperimentsApiJsonResponse,
   ExperimentShortForm,
   AllExperimentsApiResponse
 } from "@/types/experiments";
@@ -24,9 +26,13 @@ const apiUrlPrefix: string = useMockApi
   ? "&limit=10&sortBy=extensions[0].lastExecution&order=desc"
   : "";
 
-  const allExpsEndpoint: string = useMockApi
-  ? "1/all"
-  : "all";
+const simpleExperimentsEndpoint: string = useMockApi
+  ? "experiments_summary"
+  : "experiments/summary"
+
+const allExperimentsEndpoint: string = useMockApi
+  ? "experiments_all"
+  : "experiments/all";
 /* c8 ignore stop */
 
 const context = useStore(organizationToken);
@@ -50,13 +56,13 @@ export const updateExperiments = action(
 
 export const fetchExperiments = async (page: number) => {
   increaseLoaderCounter();
-  const url = `${baseApiUrl}/organization/${context.value}/experiments?page=${page}${apiUrlPrefix}`;
+  const url = `${baseApiUrl}/organization/${context.value}/${simpleExperimentsEndpoint}?page=${page}${apiUrlPrefix}`;
   try {
     const response = await fetch(url);
     if (!response.ok) {
       throw new Error(response.statusText);
     }
-    const e: ExperimentsApiJsonResponse = await response.json();
+    const e: SimpleExperimentsApiJsonResponse = await response.json();
     let data: ExperimentsPage = {
       page: page,
       experiments: e.items,
@@ -115,7 +121,7 @@ export const updateAllExperiments = action(
 
 export const fetchAllExperiments = async () => {
   increaseLoaderCounter();
-  const url = `${baseApiUrl}/organization/${context.value}/experiments/${allExpsEndpoint}`;
+  const url = `${baseApiUrl}/organization/${context.value}/${allExperimentsEndpoint}`;
   try {
     const response = await fetch(url);
     if (!response.ok) {

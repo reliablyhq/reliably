@@ -3,14 +3,27 @@ export interface ExperimentsApiJsonResponse {
   count: number;
 }
 
+export interface SimpleExperimentsApiJsonResponse {
+  items: SimpleExperiment[];
+  count: number;
+}
+
 export interface Experiment {
   created_date: Date | string;
   created_by?: string;
   id: string;
   org_id: string;
+  definition: ExperimentDefinition;
+}
+
+export interface SimpleExperiment {
+  created_date: Date | string;
+  created_by?: string;
+  id: string;
+  org_id: string;
+  title: string;
   last_statuses?: ("deviated" | "completed" | "interrupted" | "aborted" | "")[];
   last_execution?: Date | string;
-  definition: ExperimentDefinition;
 }
 
 export interface ExperimentDefinition {
@@ -53,7 +66,7 @@ export interface ExperimentReliablyExtension {
 
 export interface ExperimentsPage {
   page: number;
-  experiments: Experiment[];
+  experiments: SimpleExperiment[];
   total: number;
   isReady: boolean;
 }

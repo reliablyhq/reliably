@@ -18,7 +18,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import type { Experiment } from "@/types/experiments";
+import type { SimpleExperiment } from "@/types/experiments";
 import type { PagerData } from "@/types/pager";
 
 import { experiments, fetchExperiments } from "@/stores/experiments";
@@ -35,7 +35,7 @@ const pagerData = ref<PagerData>({
   urlBase: "",
 });
 const total = ref<number | undefined>(undefined);
-const exps = ref<Experiment[]>([]);
+const exps = ref<SimpleExperiment[]>([]);
 
 const getCurrentPage = () => {
   let location = window.location;
