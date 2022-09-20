@@ -3,13 +3,13 @@
     <div class="tableList__cell tableList__cell--center">
       <ExperimentMiniStatus
         :status="execution.result"
-        :timestamp="execution.createdAt.toString()"
+        :timestamp="execution.created_date.toString()"
       />
     </div>
     <div class="executionPreview__meta tableList__cell">
       <div class="executionPreview__info">
         <a :href="`/executions/view?id=${execution.id}`">
-          #{{ execution.id }} <span>{{ execution.experimentName }}</span>
+          #{{ execution.id }}
         </a>
       </div>
       <div class="executionPreview__exp">
@@ -19,7 +19,7 @@
       </div>
     </div>
     <div class="tableList__cell">
-      <TimeAgo :timestamp="execution.createdAt.toString()" />
+      <TimeAgo :timestamp="execution.created_date.toString()" />
     </div>
   </li>
 </template>
