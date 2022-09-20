@@ -175,7 +175,11 @@ const getStatus = async () => {
   if (storedStatus.value.experimentId !== id.value) {
     await fetchExperimentStatus(id.value!);
   }
-  lastStatus.value = storedStatus.value.lastStatuses[0];
+
+  if (storedStatus.value.lastStatuses[0] !== undefined) {
+    lastStatus.value = storedStatus.value.lastStatuses[0];
+  }
+
   if (storedStatus.value.lastExecution === null) {
     lastExecution.value = "";
   } else if (storedStatus.value.lastExecution instanceof Date) {

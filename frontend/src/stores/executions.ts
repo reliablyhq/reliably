@@ -103,7 +103,7 @@ export const updateExperimentStatus = action(
 export const fetchExperimentStatus = async (id: string) => {
   increaseLoaderCounter();
   try {
-    const url = `${baseApiUrl}/organization/${context.value}/experiments/${id}/executions&limit=5`;
+    const url = `${baseApiUrl}/organization/${context.value}/experiments/${id}/executions?limit=5`;
     const response = await fetch(url);
     if (!response.ok) {
       throw new Error(response.statusText);
