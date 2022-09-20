@@ -32,6 +32,7 @@ ROUTES = """
 /api/v1/organization/{org_id}/experiments/{exp_id}/executions
 /api/v1/organization/{org_id}/executions
 
+/health
 /login/with/{provider}
 /login/with/github/authorized
 /api/me/info

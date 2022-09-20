@@ -327,6 +327,14 @@ async def test_list_executions_from_plan(
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    exp_id = response.json()["id"]
+
     name = fake.company()
     response = await client.post(
         "/api/v1/organization", json={"name": name}, headers=headers
@@ -353,6 +361,7 @@ async def test_list_executions_from_plan(
             "environment": {"type": "github", "name": env_name},
             "deployment": {"deployment_id": dep_id},
             "schedule": {"type": "now"},
+            "experiments": [exp_id],
         },
     )
     assert response.status_code == 201
@@ -398,6 +407,14 @@ async def test_paginate_executions_from_plan(
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    exp_id = response.json()["id"]
+
     name = fake.company()
     response = await client.post(
         "/api/v1/organization", json={"name": name}, headers=headers
@@ -424,6 +441,7 @@ async def test_paginate_executions_from_plan(
             "environment": {"type": "github", "name": env_name},
             "deployment": {"deployment_id": dep_id},
             "schedule": {"type": "now"},
+            "experiments": [exp_id],
         },
     )
     assert response.status_code == 201
@@ -507,6 +525,14 @@ async def test_execution_page_must_be_positive_or_zero_for_plan(
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    exp_id = response.json()["id"]
+
     env_name = fake.name()
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/deployments",
@@ -526,6 +552,7 @@ async def test_execution_page_must_be_positive_or_zero_for_plan(
             "environment": {"type": "github", "name": env_name},
             "deployment": {"deployment_id": dep_id},
             "schedule": {"type": "now"},
+            "experiments": [exp_id],
         },
     )
     assert response.status_code == 201
@@ -546,6 +573,14 @@ async def test_execution_limit_must_be_positive_or_zero_for_plan(
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    exp_id = response.json()["id"]
+
     env_name = fake.name()
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/deployments",
@@ -565,6 +600,7 @@ async def test_execution_limit_must_be_positive_or_zero_for_plan(
             "environment": {"type": "github", "name": env_name},
             "deployment": {"deployment_id": dep_id},
             "schedule": {"type": "now"},
+            "experiments": [exp_id],
         },
     )
     assert response.status_code == 201
@@ -585,6 +621,14 @@ async def test_execution_limit_cannot_be_greater_than_10_for_plan(
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    exp_id = response.json()["id"]
+
     env_name = fake.name()
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/deployments",
@@ -604,6 +648,7 @@ async def test_execution_limit_cannot_be_greater_than_10_for_plan(
             "environment": {"type": "github", "name": env_name},
             "deployment": {"deployment_id": dep_id},
             "schedule": {"type": "now"},
+            "experiments": [exp_id],
         },
     )
     assert response.status_code == 201

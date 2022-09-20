@@ -47,6 +47,13 @@ module "lb-http" {
       custom_response_headers = null
       security_policy         = null
 
+      health_check = {
+        check_interval_sec = 10
+        timeout_sec        = 2
+        request_path       = "/health"
+        port               = 15550
+        logging            = true
+      }
 
       log_config = {
         enable      = true
