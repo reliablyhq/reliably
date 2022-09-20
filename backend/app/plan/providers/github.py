@@ -37,9 +37,9 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --prefer-binary -q -U pip setuptools wheel
-        pip install --prefer-binary -q -U chaostoolkit
+        pip install --prefer-binary -U chaostoolkit
         if [[ -f requirements.txt ]]; then
-            pip install --prefer-binary --no-cache-dir -q -r requirements.txt
+            pip install --prefer-binary --no-cache-dir -r requirements.txt
         fi
     - name: Run experiment
       working-directory: ./plans/{plan_id}
