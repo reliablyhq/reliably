@@ -3,9 +3,9 @@
     v-if="isStatusKnown"
     class="experimentStatus"
     :class="statusClass"
-    :title="translatedStatus"
+    :title="status"
   >
-    <span class="screen-reader-text">{{ translatedStatus }}</span>
+    <span class="screen-reader-text">{{ status }}</span>
   </span>
   <span
     v-else
@@ -22,36 +22,21 @@ import { toRefs, computed } from "vue";
 
 const props = defineProps<{
   status: string;
-  timestamp: string;
+  timestamp: string | null;
 }>();
 const { status, timestamp } = toRefs(props);
 
-// This overrides the fact we generate dummy data.
-const translatedStatus = computed<string>(() => {
-  if (status.value === "Northwest") {
-    return "completed";
-  } else if (status.value === "Southwest") {
-    return "deviated";
-  } else if (status.value === "Northeast") {
-    return "interrupted";
-  } else if (status.value === "Southeast") {
-    return "";
-  } else {
-    return status.value;
-  }
-});
-
 const statuses = ["deviated", "completed", "interrupted", "aborted"];
 const isStatusKnown = computed<boolean>(() => {
-  return statuses.includes(translatedStatus.value);
+  return statuses.includes(status.value);
 });
 
 const statusClass = computed<string>(() => {
-  if (translatedStatus.value === "deviated") {
+  if (status.value === "deviated") {
     return "experimentStatus--deviated";
-  } else if (translatedStatus.value === "completed") {
+  } else if (status.value === "completed") {
     return "experimentStatus--completed";
-  } else if (["aborted", "interrupted"].includes(translatedStatus.value)) {
+  } else if (["aborted", "interrupted"].includes(status.value)) {
     return "experimentStatus--interrupted";
   } else {
     return "experimentStatus--unknown";

@@ -4,9 +4,10 @@
     <header class="pageHeader">
       <div>
         <h1 class="pageHeader__title">
-          {{ exp.title }} <small>{{ shortenUuid(exp.uuid) }}</small>
+          {{ exp.definition.title }}
+          <small>{{ shortenUuid(exp.definition.uuid) }}</small>
         </h1>
-        <p class="pageHeader__description">{{ exp.description }}</p>
+        <p class="pageHeader__description">{{ exp.definition.description }}</p>
       </div>
       <div class="pageHeader__actions">
         <a
@@ -18,27 +19,25 @@
         </a>
       </div>
     </header>
-    <section v-if="reliablyData !== null" class="experimentInfo">
-      <ExperimentStatus
-        :status="statusRandomizer"
-        :timestamp="reliablyData.lastExecution.toString()"
-      />
+    <section class="experimentInfo">
+      <ExperimentStatus :status="lastStatus" :timestamp="lastExecution" />
       <span class="experimentInfo__creation">
-        <span class="experimentInfo__creator">{{
-          reliablyData.createdBy
-        }}</span>
-        created this experiment
-        <span><TimeAgo :timestamp="reliablyData.createdAt.toString()" /></span>.
-        It was last run
-        <TimeAgo :timestamp="reliablyData.lastExecution.toString()" />
+        <span v-if="exp.created_by" class="experimentInfo__creator">
+          <span>{{ exp.created_by }}</span> created this experiment
+        </span>
+        <span v-else>Experiment created </span>
+        <span><TimeAgo :timestamp="exp.created_date.toString()" /></span>.
+        <span v-if="lastExecution">
+          It was last run <TimeAgo :timestamp="lastExecution" />
+        </span>
       </span>
     </section>
     <section class="experimentMeta">
       <div class="experimentMeta__section">
-        <ContributionsRadar :contributions="exp.contributions" />
+        <ContributionsRadar :contributions="exp.definition.contributions" />
         <div class="experimentTags">
           <h2>Tags</h2>
-          <TagList :tags="exp.tags" />
+          <TagList :tags="exp.definition.tags" />
         </div>
       </div>
       <div class="experimentMeta__section">
@@ -48,14 +47,14 @@
             <div>
               <dt class="screen-reader-text">Title</dt>
               <dd class="experimentSsh__title">
-                {{ exp["steady-state-hypothesis"].title }}
+                {{ exp.definition["steady-state-hypothesis"].title }}
               </dd>
             </div>
             <div v-if="hasSshProbes">
               <dt class="experimentSsh__label">Probes</dt>
               <dd>
                 <SshProbesList
-                  :probes="exp['steady-state-hypothesis'].probes!"
+                  :probes="exp.definition['steady-state-hypothesis'].probes!"
                 />
               </dd>
             </div>
@@ -64,22 +63,25 @@
         <div class="experimentExtensions">
           <h2>Extensions</h2>
           <ExperimentGenericList
-            v-if="exp.extensions.length"
-            :content="exp.extensions"
+            v-if="exp.definition.extensions.length"
+            :content="exp.definition.extensions"
           />
           <p v-else>This experiment doesn't declare extensions</p>
         </div>
         <div class="experimentControls">
           <h2>Controls</h2>
           <ExperimentGenericList
-            v-if="exp.controls.length"
-            :content="exp.controls"
+            v-if="exp.definition.controls.length"
+            :content="exp.definition.controls"
           />
           <p v-else>This experiment doesn't declare controls</p>
         </div>
         <div class="experimentMethod">
           <h2>Method</h2>
-          <ExperimentMethod v-if="exp.method.length" :method="exp.method" />
+          <ExperimentMethod
+            v-if="exp.definition.method.length"
+            :method="exp.definition.method"
+          />
           <p v-else>
             This experiment's method doesn't declare any actions or probes
           </p>
@@ -88,7 +90,7 @@
           <h2>Rollbacks</h2>
           <ExperimentGenericList
             v-if="hasRollbacks"
-            :content="exp.rollbacks!"
+            :content="exp.definition.rollbacks!"
           />
           <p v-else>This experiment doesn't declare rollbacks</p>
         </div>
@@ -154,8 +156,8 @@ const setMetaData = () => {
   let title = "Experiment · Reliably";
   let description = "View your Chaos Toolkit experiment details";
   if (exp.value !== undefined) {
-    title = `${exp.value.title} · Reliably`;
-    description = exp.value.description;
+    title = `${exp.value.definition.title} · Reliably`;
+    description = exp.value.definition.description;
   }
   document.title = title;
   const meta: HTMLElement | null = document.querySelector(
@@ -166,38 +168,40 @@ const setMetaData = () => {
   }
 };
 
-const reliablyData = computed<ExperimentReliablyExtension | null>(() => {
-  if (exp.value === undefined) {
-    return null;
+const lastStatus = computed<string>(() => {
+  if (
+    exp.value!.last_statuses !== undefined &&
+    exp.value!.last_statuses.length
+  ) {
+    return exp.value!.last_statuses[0];
+  } else {
+    return "unknown";
   }
-  const data = exp.value.extensions.find((ext) => {
-    return ext.name === "reliably";
-  });
-  return data as unknown as ExperimentReliablyExtension;
 });
 
-// This is used to make the data look more realistic,
-// but will go when we use real data.
-const statusRandomizer = computed<string>(() => {
-  const statuses = reliablyData.value!.lastStatuses;
-  return statuses[Math.floor(Math.random() * statuses.length)];
+const lastExecution = computed<string | null>(() => {
+  if (exp.value!.last_execution) {
+    return exp.value!.last_execution.toString();
+  } else {
+    return null;
+  }
 });
 
 const hasSshProbes = computed<boolean>(() => {
   if (
     exp.value === undefined ||
-    exp.value["steady-state-hypothesis"].probes === undefined
+    exp.value.definition["steady-state-hypothesis"].probes === undefined
   ) {
     return false;
   }
-  return exp.value["steady-state-hypothesis"].probes.length > 0;
+  return exp.value.definition["steady-state-hypothesis"].probes.length > 0;
 });
 
 const hasRollbacks = computed<boolean>(() => {
-  if (exp.value === undefined || exp.value.rollbacks === undefined) {
+  if (exp.value === undefined || exp.value.definition.rollbacks === undefined) {
     return false;
   }
-  return exp.value.rollbacks.length > 0;
+  return exp.value.definition.rollbacks.length > 0;
 });
 
 onMounted(async () => {
@@ -219,7 +223,9 @@ onMounted(async () => {
     }
 
     &__creator {
-      font-weight: 500;
+      span {
+        font-weight: 500;
+      }
     }
   }
 

@@ -9,7 +9,7 @@
     <ExperimentPreview
       v-for="experiment in exps"
       :experiment="experiment"
-      :key="experiment.uuid"
+      :key="experiment.id"
       class="tableList__row"
     />
   </ul>

@@ -2,7 +2,18 @@ export interface ExperimentsApiJsonResponse {
   items: Experiment[];
   count: number;
 }
+
 export interface Experiment {
+  created_date: Date | string;
+  created_by?: string;
+  id: string;
+  org_id: string;
+  last_statuses?: ("deviated" | "completed" | "interrupted" | "aborted" | "")[];
+  last_execution?: Date | string;
+  definition: ExperimentDefinition;
+}
+
+export interface ExperimentDefinition {
   id: string;
   title: string;
   description: string;
