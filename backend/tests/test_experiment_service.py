@@ -330,6 +330,19 @@ async def test_import_experiment_removes_reliably_values(
                 "name": "other again",
             },
         ],
+        "controls": [
+            {
+                "name": "reliably",
+                "provider": {
+                    "type": "python",
+                    "module": "chaosreliably.controls.experiment",
+                    "arguments": {
+                        "org_id": str(authed_org.id),
+                        "exp_id": exp["id"],
+                    },
+                },
+            }
+        ],
     }
 
 

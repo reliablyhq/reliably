@@ -6,7 +6,7 @@ from pydantic import UUID4
 
 from app.schemas import BaseSchema
 
-__all__ = ["User", "UserCreate", "UserIdentifier"]
+__all__ = ["User", "UserCreate", "UserIdentifier", "Users", "UserProfile"]
 
 
 class UserBase(BaseSchema):  # pragma: no cover
@@ -33,3 +33,7 @@ class UserIdentifier(BaseSchema):  # pragma: no cover
 class Users(BaseSchema):
     count: int
     items: List[User]
+
+
+class UserProfile(UserBase):  # pragma: no cover
+    id: UUID4
