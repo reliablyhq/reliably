@@ -43,45 +43,45 @@
       <div class="experimentMeta__section">
         <div class="experimentSsh">
           <h2>Steady State Hypothesis</h2>
-          <dl>
+          <dl v-if="hasSSh">
             <div>
               <dt class="screen-reader-text">Title</dt>
               <dd class="experimentSsh__title">
-                {{ exp.definition["steady-state-hypothesis"].title }}
+                {{ exp.definition["steady-state-hypothesis"]!.title }}
               </dd>
             </div>
             <div v-if="hasSshProbes">
               <dt class="experimentSsh__label">Probes</dt>
               <dd>
                 <SshProbesList
-                  :probes="exp.definition['steady-state-hypothesis'].probes!"
+                  :probes="exp.definition['steady-state-hypothesis']!.probes!"
                 />
               </dd>
             </div>
           </dl>
+          <p v-else>
+            This experiment doesn't declare a steady-state hypothesis
+          </p>
         </div>
         <div class="experimentExtensions">
           <h2>Extensions</h2>
           <ExperimentGenericList
-            v-if="exp.definition.extensions.length"
-            :content="exp.definition.extensions"
+            v-if="hasExtensions"
+            :content="exp.definition.extensions!"
           />
           <p v-else>This experiment doesn't declare extensions</p>
         </div>
         <div class="experimentControls">
           <h2>Controls</h2>
           <ExperimentGenericList
-            v-if="exp.definition.controls.length"
-            :content="exp.definition.controls"
+            v-if="hasControls"
+            :content="exp.definition.controls!"
           />
           <p v-else>This experiment doesn't declare controls</p>
         </div>
         <div class="experimentMethod">
           <h2>Method</h2>
-          <ExperimentMethod
-            v-if="exp.definition.method.length"
-            :method="exp.definition.method"
-          />
+          <ExperimentMethod v-if="hasMethod" :method="exp.definition.method!" />
           <p v-else>
             This experiment's method doesn't declare any actions or probes
           </p>
@@ -189,9 +189,45 @@ const getStatus = async () => {
   }
 };
 
+const hasExtensions = computed<boolean>(() => {
+  if (
+    exp.value === undefined ||
+    exp.value.definition.extensions === undefined
+  ) {
+    return false;
+  }
+  return exp.value.definition.extensions.length > 0;
+});
+
+const hasControls = computed<boolean>(() => {
+  if (exp.value === undefined || exp.value.definition.controls === undefined) {
+    return false;
+  }
+  return exp.value.definition.controls.length > 0;
+});
+
+const hasMethod = computed<boolean>(() => {
+  if (exp.value === undefined || exp.value.definition.method === undefined) {
+    return false;
+  }
+  return exp.value.definition.method.length > 0;
+});
+
+const hasSSh = computed<boolean>(() => {
+  if (
+    exp.value === undefined ||
+    exp.value.definition["steady-state-hypothesis"] === undefined
+  ) {
+    return false;
+  } else {
+    return true;
+  }
+});
+
 const hasSshProbes = computed<boolean>(() => {
   if (
     exp.value === undefined ||
+    exp.value.definition["steady-state-hypothesis"] === undefined ||
     exp.value.definition["steady-state-hypothesis"].probes === undefined
   ) {
     return false;
