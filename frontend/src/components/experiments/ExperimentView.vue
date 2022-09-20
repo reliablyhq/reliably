@@ -37,7 +37,8 @@
         <ContributionsRadar :contributions="exp.definition.contributions" />
         <div class="experimentTags">
           <h2>Tags</h2>
-          <TagList :tags="exp.definition.tags" />
+          <TagList v-if="hasTags" :tags="exp.definition.tags!" />
+          <p v-else>This experiment doesn't declare tags.</p>
         </div>
       </div>
       <div class="experimentMeta__section">
@@ -188,6 +189,13 @@ const getStatus = async () => {
     lastExecution.value = storedStatus.value.lastExecution;
   }
 };
+
+const hasTags = computed<boolean>(() => {
+  if (exp.value === undefined || exp.value.definition.tags === undefined) {
+    return false;
+  }
+  return exp.value.definition.tags.length > 0;
+});
 
 const hasExtensions = computed<boolean>(() => {
   if (

@@ -31,7 +31,7 @@ export interface ExperimentDefinition {
   title: string;
   description: string;
   contributions: Contributions;
-  tags: string[];
+  tags?: string[];
   uuid: string;
   configuration: { [key: string]: string };
   secrets: { [key: string]: Secret };

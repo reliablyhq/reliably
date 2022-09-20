@@ -18,7 +18,7 @@ export function contributionToNumber(contribution: string): number | null {
 }
 
 export function contributionToString(contribution: string | number) {
-  let contributionAsString: string | null = null;
+  let contributionAsString: string = "";
   let contributionNumber: number | null = null;
   if (typeof contribution === "string") {
     contributionNumber = Number(contribution);
