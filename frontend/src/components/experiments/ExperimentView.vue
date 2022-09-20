@@ -7,7 +7,9 @@
           {{ exp.definition.title }}
           <small>{{ shortenUuid(exp.definition.uuid) }}</small>
         </h1>
-        <p class="pageHeader__description">{{ exp.definition.description }}</p>
+        <p v-if="exp.definition.description" class="pageHeader__description">
+          {{ exp.definition.description }}
+        </p>
       </div>
       <div class="pageHeader__actions">
         <a
@@ -157,7 +159,9 @@ const setMetaData = () => {
   let description = "View your Chaos Toolkit experiment details";
   if (exp.value !== undefined) {
     title = `${exp.value.definition.title} · Reliably`;
-    description = exp.value.definition.description;
+    if (exp.value.definition.description !== undefined) {
+      description = exp.value.definition.description;
+    }
   }
   document.title = title;
   const meta: HTMLElement | null = document.querySelector(
