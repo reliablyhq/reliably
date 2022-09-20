@@ -58,6 +58,10 @@ export const createPlan = async (plan: Plan) => {
   try {
     const response = await fetch(url, {
       method: "POST",
+      headers: {
+        Accept: "application/json, text/plain, */*",
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify(plan),
     });
     if (!response.ok) {
