@@ -52,12 +52,15 @@ jobs:
       working-directory: ./experiments/{ref}
       run: |
         mv chaostoolkit.log chaostoolkit-{dt}.log
+        git config user.name "${GITHUB_ACTOR}"
+        git config user.email "${GITHUB_ACTOR}@users.noreply.github.com"
         git add chaostoolkit-{dt}.log journal-{dt}.json
         git commit -s -m "Experiment {dt}"
         git pull --rebase origin main
         git push
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GITHUB_ACTOR: ${{ github.actor }}
 """
 
 
