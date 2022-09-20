@@ -1,35 +1,29 @@
 <template>
   <li class="experimentPreview tableList__row">
     <div class="tableList__cell tableList__cell--center">
-      <ExperimentMiniStatus
-        :status="statusRandomizer"
-        :timestamp="reliablyData.lastExecution.toString()"
-      />
+      <ExperimentMiniStatus :status="lastStatus" :timestamp="lastExecution" />
     </div>
     <div class="experimentPreview__meta tableList__cell">
       <div class="experimentPreview__name">
         <a :href="`/experiments/view?id=${experiment.id}`">
-          {{ experiment.title }}
+          {{ experiment.definition.title }}
         </a>
       </div>
       <div class="experimentPreview__info">
         #{{ experiment.id }} created
-        <TimeAgo :timestamp="reliablyData.createdAt.toString()" /> by
-        {{ reliablyData.createdBy }}
+        <TimeAgo :timestamp="experiment.created_date" />
+        <span v-if="experiment.created_by">by {{ experiment.created_by }}</span>
       </div>
     </div>
     <div class="tableList__cell">
-      <TimeAgo :timestamp="reliablyData.lastExecution.toString()" />
+      <TimeAgo v-if="lastExecution" :timestamp="lastExecution" />
     </div>
   </li>
 </template>
 
 <script setup lang="ts">
 import { toRefs, computed } from "vue";
-import type {
-  Experiment,
-  ExperimentReliablyExtension,
-} from "@/types/experiments";
+import type { Experiment } from "@/types/experiments";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ExperimentMiniStatus from "@/components/experiments/ExperimentMiniStatus.vue";
@@ -39,18 +33,23 @@ const props = defineProps<{
 }>();
 const { experiment } = toRefs(props);
 
-const reliablyData = computed<ExperimentReliablyExtension>(() => {
-  const data = experiment.value.extensions.find((ext) => {
-    return ext.name === "reliably";
-  });
-  return data as unknown as ExperimentReliablyExtension;
+const lastStatus = computed<string>(() => {
+  if (
+    experiment.value.last_statuses !== undefined &&
+    experiment.value.last_statuses.length
+  ) {
+    return experiment.value.last_statuses[0];
+  } else {
+    return "unknown";
+  }
 });
 
-// This is used to make the data look more realistic,
-// but will go when we use real data.
-const statusRandomizer = computed<string>(() => {
-  const statuses = reliablyData.value.lastStatuses;
-  return statuses[Math.floor(Math.random() * statuses.length)];
+const lastExecution = computed<string | null>(() => {
+  if (experiment.value.last_execution) {
+    return experiment.value.last_execution.toString();
+  } else {
+    return null;
+  }
 });
 </script>
 
