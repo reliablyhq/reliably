@@ -44,6 +44,7 @@ class PlanBase(BaseSchema):  # pragma: no cover
     environment: PlanGitHubEnvironment
     deployment: PlanDeployment
     schedule: PlanScheduleNow | PlanScheduleCron
+    experiments: List[UUID4]
 
 
 class Plan(BaseSchema):

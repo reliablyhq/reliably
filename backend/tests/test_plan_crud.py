@@ -24,6 +24,7 @@ async def test_get_plans_return_all_plans(stack_ready, fake: Faker):
         environment=schemas.PlanGitHubEnvironment(name=env_name),
         deployment=schemas.PlanDeployment(deployment_id=dep_id),
         schedule=schemas.PlanScheduleNow(),
+        experiments=[str(uuid.uuid4())],
     )
 
     async with SessionLocal() as db:
@@ -48,6 +49,7 @@ async def test_count_plans(stack_ready, fake: Faker):
         environment=schemas.PlanGitHubEnvironment(name=env_name),
         deployment=schemas.PlanDeployment(deployment_id=dep_id),
         schedule=schemas.PlanScheduleNow(),
+        experiments=[str(uuid.uuid4())],
     )
 
     async with SessionLocal() as db:
@@ -70,6 +72,7 @@ async def test_get_plan(stack_ready, fake: Faker):
         environment=schemas.PlanGitHubEnvironment(name=env_name),
         deployment=schemas.PlanDeployment(deployment_id=dep_id),
         schedule=schemas.PlanScheduleNow(),
+        experiments=[str(uuid.uuid4())],
     )
 
     async with SessionLocal() as db:
@@ -99,6 +102,7 @@ async def test_delete_plan(stack_ready, fake: Faker):
         environment=schemas.PlanGitHubEnvironment(name=env_name),
         deployment=schemas.PlanDeployment(deployment_id=dep_id),
         schedule=schemas.PlanScheduleNow(),
+        experiments=[str(uuid.uuid4())],
     )
 
     async with SessionLocal() as db:
@@ -135,6 +139,7 @@ async def test_does_plan_belong_to_org(stack_ready, fake: Faker):
         environment=schemas.PlanGitHubEnvironment(name=env_name),
         deployment=schemas.PlanDeployment(deployment_id=dep_id),
         schedule=schemas.PlanScheduleNow(),
+        experiments=[str(uuid.uuid4())],
     )
 
     async with SessionLocal() as db:
@@ -167,6 +172,7 @@ async def test_get_plan_by_ref(stack_ready, fake: Faker):
         environment=schemas.PlanGitHubEnvironment(name=env_name),
         deployment=schemas.PlanDeployment(deployment_id=dep_id),
         schedule=schemas.PlanScheduleNow(),
+        experiments=[str(uuid.uuid4())],
     )
 
     async with SessionLocal() as db:

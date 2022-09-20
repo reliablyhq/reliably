@@ -1,3 +1,5 @@
+import uuid
+
 import pytest
 from async_asgi_testclient import TestClient
 from faker import Faker
@@ -29,6 +31,7 @@ async def test_create_plan(
             "environment": {"type": "github", "name": env_name},
             "deployment": {"deployment_id": dep_id},
             "schedule": {"type": "now"},
+            "experiments": [str(uuid.uuid4())],
         },
     )
     assert response.status_code == 201
@@ -66,6 +69,7 @@ async def test_list_plans(
             "environment": {"type": "github", "name": env_name},
             "deployment": {"deployment_id": dep_id},
             "schedule": {"type": "now"},
+            "experiments": [str(uuid.uuid4())],
         },
     )
     assert response.status_code == 201
@@ -109,6 +113,7 @@ async def test_paginate_plans(
             "environment": {"type": "github", "name": env_name},
             "deployment": {"deployment_id": dep_id},
             "schedule": {"type": "now"},
+            "experiments": [str(uuid.uuid4())],
         },
     )
     assert response.status_code == 201
@@ -132,6 +137,7 @@ async def test_paginate_plans(
             "environment": {"type": "github", "name": env_name},
             "deployment": {"deployment_id": dep_id},
             "schedule": {"type": "now"},
+            "experiments": [str(uuid.uuid4())],
         },
     )
     assert response.status_code == 201
@@ -155,6 +161,7 @@ async def test_paginate_plans(
             "environment": {"type": "github", "name": env_name},
             "deployment": {"deployment_id": dep_id},
             "schedule": {"type": "now"},
+            "experiments": [str(uuid.uuid4())],
         },
     )
     assert response.status_code == 201
@@ -207,6 +214,7 @@ async def test_delete_plan(
             "environment": {"type": "github", "name": env_name},
             "deployment": {"deployment_id": dep_id},
             "schedule": {"type": "now"},
+            "experiments": [str(uuid.uuid4())],
         },
     )
     assert response.status_code == 201
@@ -259,6 +267,7 @@ async def test_cannot_get_token_from_another_org(
             "environment": {"type": "github", "name": env_name},
             "deployment": {"deployment_id": dep_id},
             "schedule": {"type": "now"},
+            "experiments": [str(uuid.uuid4())],
         },
     )
     assert response.status_code == 201
@@ -310,6 +319,7 @@ async def test_cannot_delete_token_from_another_org(
             "environment": {"type": "github", "name": env_name},
             "deployment": {"deployment_id": dep_id},
             "schedule": {"type": "now"},
+            "experiments": [str(uuid.uuid4())],
         },
     )
     assert response.status_code == 201
@@ -396,6 +406,7 @@ async def test_set_plan_status(
             "environment": {"type": "github", "name": env_name},
             "deployment": {"deployment_id": dep_id},
             "schedule": {"type": "now"},
+            "experiments": [str(uuid.uuid4())],
         },
     )
     assert response.status_code == 201

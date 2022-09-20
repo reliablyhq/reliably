@@ -1,12 +1,11 @@
-import asyncio
 import logging
 from datetime import datetime
-from typing import Tuple, cast
+from typing import Any, Dict, Tuple, cast
 
 import httpx
 import ujson
 
-from app import deployment
+from app import deployment, experiment
 from app.database import SessionLocal
 
 from .. import crud, errors, schemas
@@ -103,7 +102,7 @@ async def make_tree(
     last_commit_sha: str,
     ref: str,
     envname: str | None,
-    experiment: str,
+    experiment: Dict[str, Any],
 ) -> str:
     action = ACTION.replace("{ref}", ref)
 
@@ -114,8 +113,6 @@ async def make_tree(
         action = action.replace("{envname}", envname)
     else:
         action = action.replace("    environment: {envname}", "")
-
-    experiment = experiment.replace("{ref}", ref)
 
     response = await client.post(
         f"/repos/{owner}/{repo}/git/trees",
@@ -132,7 +129,7 @@ async def make_tree(
                     "path": f"experiments/{ref}/experiment.json",
                     "mode": "100644",
                     "type": "blob",
-                    "content": experiment,
+                    "content": ujson.dumps(experiment),
                 },
             ],
         },
@@ -162,7 +159,7 @@ async def make_commit(
     repo: str,
     ref: str,
     envname: str | None,
-    experiment: str,
+    experiment: Dict[str, Any],
 ) -> str:
     last_commit_sha = await get_last_sha(client, owner, repo)
     tree_sha = await make_tree(
@@ -192,7 +189,7 @@ async def push(
     repo: str,
     ref: str,
     envname: str | None,
-    experiment: str,
+    experiment: Dict[str, Any],
 ) -> None:
     sha = await make_commit(client, owner, repo, ref, envname, experiment)
     response = await client.post(
@@ -216,23 +213,14 @@ def get_github_info_from_deployment(
     return (owner, repo, definition.token.get_secret_value(), definition.name)
 
 
-async def get_experiment(plan: schemas.Plan) -> str:  # noqa
-    await asyncio.sleep(0.001)
-    return ujson.dumps(
-        {
-            "title": "hey",
-            "description": "n/a",
-            "extensions": [{"name": "reliably", "plan": {"ref": "{ref}"}}],
-            "method": [
-                {
-                    "type": "action",
-                    "name": "say-hello",
-                    "provider": {
-                        "type": "process",
-                        "path": "echo",
-                        "arguments": "hello there",
-                    },
-                }
-            ],
-        }
-    )
+async def get_experiment(plan: schemas.Plan) -> Dict[str, Any]:  # noqa
+    exp_id = plan.definition.experiments[0]
+
+    async with SessionLocal() as db:
+        x = await experiment.crud.get_experiment(db, exp_id)
+        if not x:
+            raise errors.PlanFailedError(
+                str(plan.id), f"Experiment {exp_id} could not be found"
+            )
+
+        return cast(Dict, x.definition)

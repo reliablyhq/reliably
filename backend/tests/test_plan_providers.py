@@ -33,6 +33,7 @@ async def test_schedule_github_plan(github: Mock) -> None:
             environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
             deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
             schedule=plan.schemas.PlanScheduleNow(),
+            experiments=[str(uuid.uuid4())],
         ),
     )
 
@@ -68,6 +69,7 @@ async def test_schedule_noop_plan(noop: Mock) -> None:
             environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
             deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
             schedule=plan.schemas.PlanScheduleNow(),
+            experiments=[str(uuid.uuid4())],
         ),
     )
 

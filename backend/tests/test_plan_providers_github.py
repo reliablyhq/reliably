@@ -3,9 +3,11 @@ from datetime import datetime
 
 import pytest
 import respx
+import ujson
 from httpx import AsyncClient, Response
 
-from app import deployment, plan
+from app import deployment, experiment, plan
+from app.database import SessionLocal
 from app.plan.providers import github
 
 BASE_URL = "https://api.github.com"
@@ -21,7 +23,13 @@ async def test_make_tree():
 
             assert (
                 await github.make_tree(
-                    client, "my", "repo", "abc", "def", '{"ref": "{ref}"}'
+                    client,
+                    "my",
+                    "repo",
+                    "abc",
+                    "def",
+                    "myenv",
+                    '{"ref": "{ref}"}',
                 )
                 == "xyz"
             )
@@ -37,7 +45,13 @@ async def test_make_tree_triggers_errors():
 
             with pytest.raises(RuntimeError) as x:
                 await github.make_tree(
-                    client, "my", "repo", "abc", "def", '{"ref": "{ref}"}'
+                    client,
+                    "my",
+                    "repo",
+                    "abc",
+                    "def",
+                    "myenv",
+                    '{"ref": "{ref}"}',
                 )
             assert "failed to create a git tree on repository" in str(x.value)
 
@@ -82,7 +96,7 @@ async def test_make_commit():
 
             assert (
                 await github.make_commit(
-                    client, "my", "repo", "abc", '{"ref": "{ref}"}'
+                    client, "my", "repo", "abc", "myenv", '{"ref": "{ref}"}'
                 )
                 == "yui"
             )
@@ -104,7 +118,7 @@ async def test_make_commit_errors():
 
             with pytest.raises(RuntimeError) as x:
                 await github.make_commit(
-                    client, "my", "repo", "abc", '{"ref": "{ref}"}'
+                    client, "my", "repo", "abc", "myenv", '{"ref": "{ref}"}'
                 )
             assert "failed to create commit on repository" in str(x.value)
 
@@ -128,7 +142,7 @@ async def test_push():
 
             try:
                 await github.push(
-                    client, "my", "repo", "abc", '{"ref": "{ref}"}'
+                    client, "my", "repo", "abc", "myenv", '{"ref": "{ref}"}'
                 )
             except RuntimeError:
                 pytest.fail()
@@ -153,7 +167,7 @@ async def test_push_errors():
 
             with pytest.raises(RuntimeError) as x:
                 await github.push(
-                    client, "my", "repo", "abc", '{"ref": "{ref}"}'
+                    client, "my", "repo", "abc", "myenv", '{"ref": "{ref}"}'
                 )
             assert "failed to push commit on repository" in str(x.value)
 
@@ -167,10 +181,11 @@ def test_parse_repo_url():
             )
         ),
     )
-    owner, repo, token = github.get_github_info_from_deployment(d)
+    owner, repo, token, envname = github.get_github_info_from_deployment(d)
     assert owner == "my"
     assert repo == "repo"
     assert token == "secret"
+    assert envname == "my env"
 
 
 @pytest.mark.anyio
@@ -184,6 +199,14 @@ async def test_execute_plan(stack_ready):
         ),
     )
 
+    dc = experiment.schemas.ExperimentCreate(
+        definition=ujson.dumps({"title": "hello world"})
+    )
+
+    async with SessionLocal() as db:
+        exp = await experiment.crud.create_experiment(db, str(uuid.uuid4()), dc)
+        assert exp.id is not None
+
     p = plan.schemas.Plan(
         id=uuid.uuid4(),
         created_date=datetime.utcnow(),
@@ -193,8 +216,17 @@ async def test_execute_plan(stack_ready):
             environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
             deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
             schedule=plan.schemas.PlanScheduleNow(),
+            experiments=[str(exp.id)],
         ),
     )
+
+    dc = experiment.schemas.ExperimentCreate(
+        definition=ujson.dumps({"title": "hello world"})
+    )
+
+    async with SessionLocal() as db:
+        exp = await experiment.crud.create_experiment(db, str(uuid.uuid4()), dc)
+        assert exp.id is not None
 
     with respx.mock(base_url=BASE_URL) as respx_mock:
         respx_mock.post("/repos/my/repo/git/trees").mock(
@@ -224,6 +256,14 @@ async def test_execute_plan_with_error(stack_ready):
         ),
     )
 
+    dc = experiment.schemas.ExperimentCreate(
+        definition=ujson.dumps({"title": "hello world"})
+    )
+
+    async with SessionLocal() as db:
+        exp = await experiment.crud.create_experiment(db, str(uuid.uuid4()), dc)
+        assert exp.id is not None
+
     plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
         id=plan_id,
@@ -234,6 +274,7 @@ async def test_execute_plan_with_error(stack_ready):
             environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
             deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
             schedule=plan.schemas.PlanScheduleNow(),
+            experiments=[str(exp.id)],
         ),
     )
 
@@ -254,3 +295,33 @@ async def test_execute_plan_with_error(stack_ready):
         with pytest.raises(plan.errors.PlanFailedError) as x:
             await github.execute_plan(p, d)
         assert x.value.plan_id == str(plan_id)
+
+
+@pytest.mark.anyio
+async def test_execute_plan_with_missing_experiment(stack_ready):
+    d = deployment.schemas.DeploymentCreate(
+        name="hello",
+        definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
+            dict(
+                repo="https://github.com/my/repo", name="my env", token="secret"
+            )
+        ),
+    )
+
+    plan_id = uuid.uuid4()
+    p = plan.schemas.Plan(
+        id=plan_id,
+        created_date=datetime.utcnow(),
+        ref="myref",
+        status=plan.schemas.PlanStatus.creating,
+        definition=plan.schemas.PlanBase(
+            environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
+            deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
+            schedule=plan.schemas.PlanScheduleNow(),
+            experiments=[str(uuid.uuid4())],
+        ),
+    )
+
+    with pytest.raises(plan.errors.PlanFailedError) as x:
+        await github.execute_plan(p, d)
+    assert x.value.plan_id == str(plan_id)
