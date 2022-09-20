@@ -2,7 +2,7 @@ import secrets
 from typing import Any, Dict, List, cast
 
 from pydantic import UUID4
-from sqlalchemy import asc, delete, func, select, update
+from sqlalchemy import asc, delete, desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import DictBundle, SessionLocal
@@ -17,6 +17,7 @@ __all__ = [
     "delete_experiment",
     "count_experiments",
     "get_all_experiments",
+    "get_experiments_summary",
 ]
 
 
@@ -87,6 +88,65 @@ async def get_all_experiments(
         .order_by(asc(models.Experiment.definition["title"]))
     )
     return results.scalars().all()
+
+
+async def get_experiments_summary(
+    db: AsyncSession, org_id: UUID4, page: int = 0, limit: int = 10
+) -> List[Dict[str, Any]]:
+    from app import execution
+
+    results = await db.execute(
+        select(
+            DictBundle(
+                "x",
+                models.Experiment.id.label("id"),
+                models.Experiment.created_date.label("created_date"),
+                models.Experiment.definition["title"].label("title"),
+            )
+        )
+        .where(models.Experiment.org_id == str(org_id))
+        .order_by(asc(models.Experiment.definition["title"]))
+        .offset(page)
+        .limit(limit)
+    )
+    experiments = results.scalars().all()
+
+    x_ids = [x["id"] for x in experiments]
+    results = await db.execute(
+        select(
+            DictBundle(
+                "x",
+                execution.models.Execution.experiment_id.label("exp_id"),
+                execution.models.Execution.created_date.label("created_date"),
+                execution.models.Execution.result["status"].label("status"),
+            )
+        )
+        .where(execution.models.Execution.org_id == str(org_id))
+        .where(execution.models.Execution.experiment_id.in_(x_ids))
+        .order_by(desc(execution.models.Execution.created_date))
+        .limit(5)
+    )
+    executions = results.scalars().all()
+
+    x_mapping = {
+        x["id"]: {
+            "id": x["id"],
+            "created_by": None,
+            "created_date": x["created_date"],
+            "title": x["title"],
+            "org_id": str(org_id),
+            "last_statuses": [],
+            "last_execution": None,
+        }
+        for x in experiments
+    }
+
+    for xc in executions:
+        x_mapping[xc["exp_id"]]["last_statuses"].append(xc["status"])
+        if x_mapping[xc["exp_id"]]["last_execution"] is None:
+            x_mapping[xc["exp_id"]]["last_execution"] = xc["created_date"]
+
+    return list(x_mapping.values())
 
 
 async def delete_experiment(db: AsyncSession, exp_id: UUID4) -> None:

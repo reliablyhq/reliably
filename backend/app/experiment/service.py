@@ -77,7 +77,7 @@ async def create(
     tags=["Experiment"],
     summary="All experiments at once",
     responses={
-        status.HTTP_201_CREATED: {
+        status.HTTP_200_OK: {
             "model": schemas.ExperimentsBasic,
             "description": "Ok Response",
         },
@@ -88,6 +88,32 @@ async def all_experiments(
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, int | List[Dict[str, str]]]:
     result = await crud.get_all_experiments(db, org.id)  # type: ignore
+    return {"count": len(result), "items": result}
+
+
+@router.get(
+    "/summary",
+    response_model=schemas.ExperimentsSummary,
+    status_code=status.HTTP_200_OK,
+    description="Experiments with their last execution results",
+    tags=["Experiment"],
+    summary="Experiments with their last execution results",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.ExperimentsSummary,
+            "description": "Ok Response",
+        },
+    },
+)
+async def summary_experiments(
+    page: int | None = Query(1, ge=1, le=sys.maxsize),
+    limit: int | None = Query(10, gt=0, le=10),
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, int | List[Dict[str, str]]]:
+    result = await crud.get_experiments_summary(
+        db, org.id, page, limit  # type: ignore
+    )
     return {"count": len(result), "items": result}
 
 

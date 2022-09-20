@@ -26,6 +26,8 @@ ROUTES = """
 /api/v1/organization/{org_id}/experiments
 /api/v1/organization/{org_id}/experiments
 /api/v1/organization/{org_id}/experiments/import
+/api/v1/organization/{org_id}/experiments/all
+/api/v1/organization/{org_id}/experiments/summary
 /api/v1/organization/{org_id}/experiments/{exp_id}
 /api/v1/organization/{org_id}/experiments/{exp_id}
 /api/v1/organization/{org_id}/experiments/{exp_id}/executions
@@ -58,6 +60,8 @@ ROUTES = """
 /api/organization/{org_id}/experiments
 /api/organization/{org_id}/experiments
 /api/organization/{org_id}/experiments/import
+/api/organization/{org_id}/experiments/all
+/api/organization/{org_id}/experiments/summary
 /api/organization/{org_id}/experiments/{exp_id}
 /api/organization/{org_id}/experiments/{exp_id}
 /api/organization/{org_id}/experiments/{exp_id}/executions

@@ -350,3 +350,69 @@ async def test_get_all_experiments(
     assert x["count"] == 2
     assert x["items"][0]["title"] == "a beautiful morning"
     assert x["items"][1]["title"] == "hello world"
+
+
+@pytest.mark.anyio
+async def test_get_experiments_summary(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/import",
+        headers=headers,
+        json={
+            "experiment": ujson.dumps(
+                {
+                    "title": "hello world",
+                }
+            )
+        },
+    )
+    assert response.status_code == 201, response.json()
+    x1_id = response.json()["id"]
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/import",
+        headers=headers,
+        json={
+            "experiment": ujson.dumps(
+                {
+                    "title": "a beautiful morning",
+                }
+            )
+        },
+    )
+    assert response.status_code == 201, response.json()
+    x2_id = response.json()["id"]
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{x1_id}/executions",  # noqa
+        headers=headers,
+        json={"result": ujson.dumps({"status": "failed"})},
+    )
+    assert response.status_code == 201
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{x1_id}/executions",  # noqa
+        headers=headers,
+        json={"result": ujson.dumps({"status": "completed"})},
+    )
+    assert response.status_code == 201
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{x2_id}/executions",  # noqa
+        headers=headers,
+        json={"result": ujson.dumps({"status": "deviated"})},
+    )
+    assert response.status_code == 201
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/summary",
+        headers=headers,
+    )
+    assert response.status_code == 200, response.json()
+
+    x = response.json()
+    assert len(x) == 2

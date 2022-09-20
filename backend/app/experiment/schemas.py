@@ -12,6 +12,7 @@ __all__ = [
     "Experiments",
     "ExperimentImport",
     "ExperimentsBasic",
+    "ExperimentsSummary",
 ]
 
 
@@ -39,6 +40,16 @@ class ExperimentBasic(BaseSchema):
     title: str
 
 
+class ExperimentSummary(BaseSchema):
+    id: str
+    title: str
+    created_by: str | None
+    created_date: datetime
+    org_id: UUID4
+    last_statuses: List[str]
+    last_execution: datetime
+
+
 class ExperimentCreate(ExperimentBase):
     pass
 
@@ -51,6 +62,11 @@ class Experiments(BaseSchema):
 class ExperimentsBasic(BaseSchema):
     count: int
     items: List[ExperimentBasic]
+
+
+class ExperimentsSummary(BaseSchema):
+    count: int
+    items: List[ExperimentSummary]
 
 
 class ExperimentImport(BaseSchema):
@@ -76,3 +92,16 @@ class ExperimentImport(BaseSchema):
                 break
 
         return v
+
+
+{
+    "count": 1,
+    "items": [
+        {
+            "created_date": "...",
+            "id": "...",
+            "org_id": "...",
+            "definition": {"title": "...", "method": []},
+        }
+    ],
+}

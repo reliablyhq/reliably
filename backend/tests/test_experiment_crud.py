@@ -4,6 +4,7 @@ import pytest
 import ujson
 from faker import Faker
 
+from app import execution
 from app.database import SessionLocal
 from app.experiment import crud, schemas
 
@@ -191,3 +192,58 @@ async def test_get_all_experiments_are_ordered_by_title(
     assert len(exps) == 2
     assert exps[0]["title"] == "a beautiful morning"
     assert exps[1]["title"] == "hello world"
+
+
+@pytest.mark.anyio
+async def test_get_experiments_and_executions_summary(stack_ready, fake: Faker):
+    org_id = str(uuid.uuid4())
+
+    dc = schemas.ExperimentCreate(
+        definition=ujson.dumps({"title": "hello world"})
+    )
+
+    async with SessionLocal() as db:
+        exp = await crud.create_experiment(db, org_id, dc)
+        assert exp.id is not None
+        x1_id = str(exp.id)
+
+    dc = schemas.ExperimentCreate(
+        definition=ujson.dumps({"title": "bonjour monde"})
+    )
+
+    async with SessionLocal() as db:
+        exp = await crud.create_experiment(db, org_id, dc)
+        assert exp.id is not None
+        x2_id = str(exp.id)
+
+    dc = execution.schemas.ExecutionCreate(
+        result=ujson.dumps({"status": "deviated"})
+    )
+
+    async with SessionLocal() as db:
+        exec = await execution.crud.create_execution(db, org_id, x1_id, dc)
+        assert exec.id is not None
+
+    dc = execution.schemas.ExecutionCreate(
+        result=ujson.dumps({"status": "failed"})
+    )
+
+    async with SessionLocal() as db:
+        exec = await execution.crud.create_execution(db, org_id, x1_id, dc)
+        assert exec.id is not None
+
+    dc = execution.schemas.ExecutionCreate(
+        result=ujson.dumps({"status": "running"})
+    )
+
+    async with SessionLocal() as db:
+        exec = await execution.crud.create_execution(db, org_id, x2_id, dc)
+        assert exec.id is not None
+
+    async with SessionLocal() as db:
+        results = await crud.get_experiments_summary(db, org_id)
+        assert len(results) == 2
+        for r in results:
+            assert r["id"] in (x1_id, x2_id)
+            assert r["title"] in ("bonjour monde", "hello world")
+            assert r["last_statuses"] in (["running"], ["failed", "deviated"])
