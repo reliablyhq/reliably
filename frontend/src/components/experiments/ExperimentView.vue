@@ -7,7 +7,9 @@
           {{ exp.definition.title }}
           <small>{{ shortenUuid(exp.definition.uuid) }}</small>
         </h1>
-        <p class="pageHeader__description">{{ exp.definition.description }}</p>
+        <p v-if="exp.definition.description" class="pageHeader__description">
+          {{ exp.definition.description }}
+        </p>
       </div>
       <div class="pageHeader__actions">
         <a
@@ -37,7 +39,8 @@
         <ContributionsRadar :contributions="exp.definition.contributions" />
         <div class="experimentTags">
           <h2>Tags</h2>
-          <TagList :tags="exp.definition.tags" />
+          <TagList v-if="hasTags" :tags="exp.definition.tags!" />
+          <p v-else>This experiment doesn't declare tags.</p>
         </div>
       </div>
       <div class="experimentMeta__section">
@@ -156,7 +159,9 @@ const setMetaData = () => {
   let description = "View your Chaos Toolkit experiment details";
   if (exp.value !== undefined) {
     title = `${exp.value.definition.title} · Reliably`;
-    description = exp.value.definition.description;
+    if (exp.value.definition.description !== undefined) {
+      description = exp.value.definition.description;
+    }
   }
   document.title = title;
   const meta: HTMLElement | null = document.querySelector(
@@ -188,6 +193,13 @@ const getStatus = async () => {
     lastExecution.value = storedStatus.value.lastExecution;
   }
 };
+
+const hasTags = computed<boolean>(() => {
+  if (exp.value === undefined || exp.value.definition.tags === undefined) {
+    return false;
+  }
+  return exp.value.definition.tags.length > 0;
+});
 
 const hasExtensions = computed<boolean>(() => {
   if (

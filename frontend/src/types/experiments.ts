@@ -29,9 +29,9 @@ export interface SimpleExperiment {
 export interface ExperimentDefinition {
   id: string;
   title: string;
-  description: string;
+  description?: string;
   contributions: Contributions;
-  tags: string[];
+  tags?: string[];
   uuid: string;
   configuration: { [key: string]: string };
   secrets: { [key: string]: Secret };
