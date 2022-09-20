@@ -1,5 +1,6 @@
 import asyncio
 import logging
+from datetime import datetime
 from typing import Tuple, cast
 
 import httpx
@@ -27,7 +28,7 @@ on:
 jobs:
   run-experiment:
     runs-on: ubuntu-latest
-    environment: myenv
+    environment: {envname}
     steps:
     - uses: actions/checkout@v3
     - name: Set up Python
@@ -36,18 +37,35 @@ jobs:
         python-version: '3.10'
     - name: Install dependencies
       run: |
-        python -m pip install --upgrade pip setuptools wheel
-        pip install chaostoolkit
+        python -m pip install --prefer-binary -q -U pip setuptools wheel
+        pip install --prefer-binary -q -U chaostoolkit
+        if [[ -f requirements.txt ]]; then
+            pip install --prefer-binary --no-cache-dir -q -r requirements.txt
+        fi
     - name: Run experiment
+      working-directory: ./experiments/{ref}
       run : |
-        chaos run experiments/{ref}/experiment.json
+        chaos run \
+            --rollback-strategy=always \
+            --journal-path=journal-{dt}.json \
+            experiment.json
+    - name: Store results
+      working-directory: ./experiments/{ref}
+      run: |
+        mv chaostoolkit.log chaostoolkit-{dt}.log
+        git add chaostoolkit-{dt}.log journal-{dt}.json
+        git commit -s -m "Experiment {dt}"
+        git pull --rebase origin main
+        git push
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 """
 
 
 async def execute_plan(
     plan: schemas.Plan, dep: deployment.schemas.Deployment
 ) -> None:
-    owner, repo, token = get_github_info_from_deployment(dep)
+    owner, repo, token, envname = get_github_info_from_deployment(dep)
 
     ref = plan.ref
     experiment = await get_experiment(plan)
@@ -62,7 +80,7 @@ async def execute_plan(
         )
 
         try:
-            await push(client, owner, repo, ref, experiment)
+            await push(client, owner, repo, ref, envname, experiment)
         except RuntimeError as r:
             async with SessionLocal() as db:
                 await crud.set_status(
@@ -84,9 +102,19 @@ async def make_tree(
     repo: str,
     last_commit_sha: str,
     ref: str,
+    envname: str | None,
     experiment: str,
 ) -> str:
     action = ACTION.replace("{ref}", ref)
+
+    dt = datetime.utcnow().strftime(r"%Y%m%d%H%M%S")
+    action = action.replace("{dt}", dt)
+
+    if envname:
+        action = action.replace("{envname}", envname)
+    else:
+        action = action.replace("    environment: {envname}", "")
+
     experiment = experiment.replace("{ref}", ref)
 
     response = await client.post(
@@ -133,11 +161,12 @@ async def make_commit(
     owner: str,
     repo: str,
     ref: str,
+    envname: str | None,
     experiment: str,
 ) -> str:
     last_commit_sha = await get_last_sha(client, owner, repo)
     tree_sha = await make_tree(
-        client, owner, repo, last_commit_sha, ref, experiment
+        client, owner, repo, last_commit_sha, ref, envname, experiment
     )
 
     response = await client.post(
@@ -162,9 +191,10 @@ async def push(
     owner: str,
     repo: str,
     ref: str,
+    envname: str | None,
     experiment: str,
 ) -> None:
-    sha = await make_commit(client, owner, repo, ref, experiment)
+    sha = await make_commit(client, owner, repo, ref, envname, experiment)
     response = await client.post(
         f"/repos/{owner}/{repo}/git/refs/heads/main",
         json={"ref": "refs/heads/main", "sha": sha},
@@ -178,12 +208,12 @@ async def push(
 
 def get_github_info_from_deployment(
     dep: deployment.schemas.Deployment,
-) -> Tuple[str, str, str]:
+) -> Tuple[str, str, str, str | None]:
     definition = cast(
         deployment.schemas.DeploymentGitHubDefinition, dep.definition
     )
     owner, repo = definition.repo.path.strip("/").split("/", 1)  # type: ignore
-    return (owner, repo, definition.token.get_secret_value())
+    return (owner, repo, definition.token.get_secret_value(), definition.name)
 
 
 async def get_experiment(plan: schemas.Plan) -> str:  # noqa

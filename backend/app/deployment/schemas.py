@@ -16,7 +16,7 @@ class DeploymentNoopDefinition(BaseSchema):
 class DeploymentGitHubDefinition(BaseSchema):
     type: Literal["github"] = "github"
     repo: HttpUrl
-    name: str  # name of the GitHub deployment
+    name: str | None  # optional name of the GitHub deployment
     token: SecretStr
 
     class Config:
