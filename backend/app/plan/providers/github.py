@@ -41,6 +41,7 @@ jobs:
         if [[ -f requirements.txt ]]; then
             pip install --prefer-binary --no-cache-dir -r requirements.txt
         fi
+        python -c "import chaosreliably.controls.experiment"
     - name: Run experiment
       working-directory: ./plans/{plan_id}
       env:
