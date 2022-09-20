@@ -112,7 +112,7 @@ async def summary_experiments(
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, int | List[Dict[str, str]]]:
     result = await crud.get_experiments_summary(
-        db, org.id, page, limit  # type: ignore
+        db, org.id, page - 1, limit  # type: ignore
     )
     return {"count": len(result), "items": result}
 
