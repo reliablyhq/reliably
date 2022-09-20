@@ -74,6 +74,8 @@ async def test_get_experiment(stack_ready, fake: Faker):
     assert db_exp.id == exp.id
     assert db_exp.org_id == org_id
     assert db_exp.definition == exp.definition
+    assert "controls" in db_exp.definition
+    assert db_exp.definition["controls"][0]["name"] == "reliably"
 
 
 @pytest.mark.anyio

@@ -175,7 +175,7 @@ def add_control_block(
     """
     Adds the control block to the experiment
     """
-    c = experiment.get("controls", [])
+    c = experiment.setdefault("controls", [])
     c.append(
         {
             "name": "reliably",
@@ -183,7 +183,6 @@ def add_control_block(
                 "type": "python",
                 "module": "chaosreliably.controls.experiment",
                 "arguments": {
-                    "experiment_ref": secrets.token_hex(8),
                     "org_id": org_id,
                     "exp_id": exp_id,
                 },
