@@ -32,6 +32,10 @@ const fetchStats = async () => {
   const url = `${baseApiUrl}/organization/${context.value}/stats`;
   try {
     const response = await fetch(url);
+    if (!response.ok) {
+      // TODO Better catch this error
+      throw new Error(response.statusText);
+    }
     const json: StatsApiJsonResponse = await response.json();
     let data: Stats = {
       experiments: json.experiments,
@@ -41,6 +45,7 @@ const fetchStats = async () => {
     };
     updateStats(data);
   } catch (e) {
+    // TODO better handle error
     // console.error("Stats could not be updated");
     // console.error(e);
     stats.setKey("state", "error");
