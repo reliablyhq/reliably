@@ -1,7 +1,7 @@
 ---
 import AppNavLink from "@/components/_ui/AppNavLink.astro";
+import OrganizationSwitcher from "@/components/_ui/OrganizationSwitcher.vue";
 import type { NavLink } from "@/types/ui-types";
-import { removeTrailingSlash } from "@/utils/strings";
 
 import { Icon } from "astro-icon";
 
@@ -28,6 +28,7 @@ const appLinks: NavLink[] = [
         <Icon name="reliably-logo-pink" />
         <span class="screen-reader-text">Reliably</span>
       </a>
+      <OrganizationSwitcher client:load />
       <nav class="productHeader__nav">
         {
           productLinks.map(({ path, label }) => (

@@ -12,7 +12,7 @@ const baseApiUrl: string = useMockApi
   : "/api";
 
 const profileEndpoint: string = useMockApi
-  ? "1/info"
+  ? "1/info/1"
   : "info";
 /* c8 ignore stop */
 
@@ -42,6 +42,15 @@ export const mutateIsLoggedIn = action(
     return store.get();
   }
 );
+
+export const mutateContext = action(
+  organizationToken,
+  "mutateContext",
+  (store, newContext: string) => {
+    store.set(newContext);
+    return store.get();
+  }
+)
 
 export const updateUserEmail = action(
   user,
