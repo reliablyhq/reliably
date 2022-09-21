@@ -66,6 +66,44 @@
         </div>
       </dl>
     </section>
+    <section class="executionSection executionSection--ssh">
+      <h2>Steady States</h2>
+      <dl>
+        <div>
+          <dt>Before</dt>
+          <dd>
+            <JsonViewer
+              :json="
+                JSON.stringify(exec.result['steady_states'].after, null, 2)
+              "
+              :no-padding="true"
+            />
+          </dd>
+        </div>
+        <div>
+          <dt>During</dt>
+          <dd>
+            <JsonViewer
+              :json="
+                JSON.stringify(exec.result['steady_states'].during, null, 2)
+              "
+              :no-padding="true"
+            />
+          </dd>
+        </div>
+        <div>
+          <dt>After</dt>
+          <dd>
+            <JsonViewer
+              :json="
+                JSON.stringify(exec.result['steady_states'].after, null, 2)
+              "
+              :no-padding="true"
+            />
+          </dd>
+        </div>
+      </dl>
+    </section>
     <section class="executionSection executionSection--run">
       <h2>Run</h2>
       <div v-for="(run, index) in exec.result.run" :key="index">
@@ -108,44 +146,6 @@
           </div>
         </dl>
       </div>
-    </section>
-    <section class="executionSection executionSection--ssh">
-      <h2>Steady States</h2>
-      <dl>
-        <div>
-          <dt>Before</dt>
-          <dd>
-            <JsonViewer
-              :json="
-                JSON.stringify(exec.result['steady_states'].after, null, 2)
-              "
-              :no-padding="true"
-            />
-          </dd>
-        </div>
-        <div>
-          <dt>During</dt>
-          <dd>
-            <JsonViewer
-              :json="
-                JSON.stringify(exec.result['steady_states'].during, null, 2)
-              "
-              :no-padding="true"
-            />
-          </dd>
-        </div>
-        <div>
-          <dt>After</dt>
-          <dd>
-            <JsonViewer
-              :json="
-                JSON.stringify(exec.result['steady_states'].after, null, 2)
-              "
-              :no-padding="true"
-            />
-          </dd>
-        </div>
-      </dl>
     </section>
     <section class="executionSection executionSection--rollbacks">
       <h2>Rollbacks</h2>
