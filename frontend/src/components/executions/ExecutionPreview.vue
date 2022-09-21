@@ -8,12 +8,14 @@
     </div>
     <div class="executionPreview__meta tableList__cell">
       <div class="executionPreview__info">
-        <a :href="`/executions/view?id=${execution.id}`">
+        <a
+          :href="`/executions/view?id=${execution.id}&exp=${execution.experiment_id}`"
+        >
           {{ execution.id }}
         </a>
       </div>
       <div class="executionPreview__exp">
-        <a :href="`/experiments/view?id=${fakeExperimentId}`">
+        <a :href="`/experiments/view?id=${execution.experiment_id}`">
           View experiment
         </a>
       </div>
@@ -35,12 +37,6 @@ const props = defineProps<{
   execution: Execution;
 }>();
 const { execution } = toRefs(props);
-
-const fakeExperimentId = computed<string>(() => {
-  let rand = Math.random() * 6;
-  rand = Math.floor(rand);
-  return rand.toString();
-});
 </script>
 
 <style lang="scss" scoped>

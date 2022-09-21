@@ -8,7 +8,9 @@
     </div>
     <div class="executionPreview__meta tableList__cell">
       <div class="executionPreview__info">
-        <a :href="`/executions/view?id=${execution.id}`">
+        <a
+          :href="`/executions/view?id=${execution.id}&exp=${execution.experiment_id}`"
+        >
           {{ execution.id }}
         </a>
       </div>
