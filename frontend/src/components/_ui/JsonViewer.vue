@@ -32,7 +32,7 @@ const highlight = async () => {
     langs: ["json"],
   });
 
-  highlightedJson.value = highlighter.codeToHtml(json.value, "json");
+  highlightedJson.value = highlighter.codeToHtml(json.value, { lang: "json" });
 };
 
 // const source = ref("Hello");
