@@ -74,7 +74,7 @@
           <dd>
             <JsonViewer
               :json="
-                JSON.stringify(exec.result['steady_states'].after, null, 2)
+                JSON.stringify(exec.result['steady_states'].before, null, 2)
               "
               :no-padding="true"
             />
