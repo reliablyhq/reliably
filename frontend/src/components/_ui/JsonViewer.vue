@@ -39,7 +39,10 @@ const highlight = async () => {
 const { text, copy, copied, isSupported } = useClipboard();
 
 onMounted(async () => {
-  setCDN("/shiki/"); // shiki is in the /public directory
+  // setCDN("/shiki/"); // shiki is in the /public directory
+  // TODO make local shiki work
+  // cf https://reliablyteam.slack.com/archives/D01RW2LPWVB/p1663771792515009
+  setCDN("https://cdn.jsdelivr.net/npm/shiki@0.10.1/");
   await highlight();
 });
 </script>
