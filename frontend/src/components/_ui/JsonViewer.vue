@@ -1,5 +1,5 @@
 <template>
-  <div class="jsonViewer">
+  <div class="jsonViewer" :class="{ 'jsonViewer--noPadding': noPadding }">
     <div class="jsonViewer__content" v-html="highlightedJson"></div>
     <button
       v-if="isSupported"
@@ -20,6 +20,7 @@ import ClipboardIcon from "@/components/svg/ClipboardIcon.vue";
 
 const props = defineProps<{
   json: string;
+  noPadding?: boolean;
 }>();
 const { json } = toRefs(props);
 
@@ -48,6 +49,10 @@ onMounted(async () => {
   position: relative;
 
   padding: var(--space-small);
+
+  &--noPadding {
+    padding: 0;
+  }
 
   .clipboard {
     position: absolute;

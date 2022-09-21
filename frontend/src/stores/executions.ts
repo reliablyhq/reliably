@@ -75,9 +75,9 @@ export const updateExecution = action(
   }
 );
 
-export const fetchExecution = async (id: string) => {
+export const fetchExecution = async (id: string, exp: string) => {
   increaseLoaderCounter();
-  const url = `${baseApiUrl}/organization/${context.value}/executions/${id}`;
+  const url = `${baseApiUrl}/organization/${context.value}/experiments/${exp}/executions/${id}`;
   const response = await fetch(url);
   const e: Execution = await response.json();
   updateExecution(e);
