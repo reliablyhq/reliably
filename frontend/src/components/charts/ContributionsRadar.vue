@@ -74,28 +74,27 @@ const hasContributions = computed<boolean>(() => {
 const getData = () => {
   if (contributions.value !== undefined) {
     const labels = Object.keys(contributions.value);
-
+    let d: number[] = [];
+    let l: string[] = [];
     labels.forEach((label) => {
       let contribution = contributions.value![label] as string;
-      switch (contribution) {
-        case "none":
-          chartData.value.datasets[0].data.push(0);
-          chartData.value.labels.push(label);
-          break;
-        case "low":
-          chartData.value.datasets[0].data.push(1);
-          chartData.value.labels.push(label);
-          break;
-        case "medium":
-          chartData.value.datasets[0].data.push(2);
-          chartData.value.labels.push(label);
-          break;
-        case "high":
-          chartData.value.datasets[0].data.push(3);
-          chartData.value.labels.push(label);
-          break;
+
+      if (contribution === "none") {
+        d.push(0);
+        l.push(label);
+      } else if (contribution === "low") {
+        d.push(1);
+        l.push(label);
+      } else if (contribution === "medium") {
+        d.push(2);
+        l.push(label);
+      } else if (contribution === "high") {
+        d.push(3);
+        l.push(label);
       }
     });
+    chartData.value.datasets[0].data = d;
+    chartData.value.labels = l;
   }
 };
 
