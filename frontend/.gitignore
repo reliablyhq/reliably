@@ -21,3 +21,6 @@ coverage-ts/
 
 # macOS-specific files
 .DS_Store
+
+# Allow /public/shiki/dist
+!public/shiki/dist/
