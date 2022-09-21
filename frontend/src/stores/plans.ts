@@ -40,8 +40,6 @@ export const fetchPlans = async (page: number) => {
   const url = `${baseApiUrl}/organization/${context.value}/plans?page=${page}${apiUrlPrefix}`;
   const response = await fetch(url);
   const p: PlansApiJsonResponse = await response.json();
-  console.log("p");
-  console.log(p);
   let data: PlansPage = {
     page: page,
     plans: p.items,
