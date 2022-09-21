@@ -15,7 +15,7 @@ __all__ = ["execute_plan"]
 
 logger = logging.getLogger(__name__)
 BASE_URL = "https://api.github.com"
-ACTION = """name: Run Reliably Experiment
+ACTION = """name: Reliably Plan [{plan_id}]
 
 on:
   push:
@@ -41,13 +41,13 @@ jobs:
         if [[ -f requirements.txt ]]; then
             pip install --prefer-binary --no-cache-dir -r requirements.txt
         fi
-        python -c "import chaosreliably.controls.experiment"
     - name: Run experiment
       working-directory: ./plans/{plan_id}
       env:
         RELIABLY_HOST: app.reliably.dev
         RELIABLY_TOKEN: ${{ secrets.RELIABLY_TOKEN }}
       run : |
+        export PATH=$PATH:../../bin
         chaos run \
             --rollback-strategy=always \
             --journal-path=journal-{dt}.json \
