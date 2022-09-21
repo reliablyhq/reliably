@@ -5,6 +5,17 @@ import { atom, action, map, actionFor, task } from "nanostores";
 import { persistentAtom } from "@nanostores/persistent";
 import type { User } from "@/types/user";
 
+/* c8 ignore start */
+const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
+const baseApiUrl: string = useMockApi
+  ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
+  : "/api";
+
+const profileEndpoint: string = useMockApi
+  ? "1/info"
+  : "info";
+/* c8 ignore stop */
+
 export const isLoggedIn = atom<boolean>(false);
 export const organizationToken = persistentAtom<string>("reliably:context", "");
 export const user = persistentAtom<User>(
@@ -13,6 +24,7 @@ export const user = persistentAtom<User>(
     profile: {
       email: "",
       username: "",
+      id: "",
     },
     orgs: [],
   },
@@ -47,14 +59,13 @@ export const tryLogin = async (context: string) => {
     profile: {
       username: "",
       email: "",
+      id: "",
     },
     orgs: [],
   });
   await task(async () => {
     try {
-      const response = await fetch(
-        "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info"
-      );
+      const response = await fetch(`${baseApiUrl}/me/${profileEndpoint}`);
       if (!response.ok) {
         /* c8 ignore start */
         if (response.status === 401) {
@@ -86,6 +97,7 @@ export const tryLogout = async () => {
       profile: {
         username: "",
         email: "",
+        id: "",
       },
       orgs: [],
     });
