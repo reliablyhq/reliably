@@ -50,7 +50,7 @@ jobs:
         AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
         OTEL_EXPORTER_OTLP_TRACES_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_TRACES_HEADERS }}
-        SLACK_TOKEN: ${{ secrets.SLACK_TOKEN }}
+        SLACK_BOT_TOKEN: ${{ secrets.SLACK_TOKEN }}
       run : |
         export PATH=$PATH:../../bin
         chaos run \
