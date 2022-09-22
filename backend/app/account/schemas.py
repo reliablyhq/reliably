@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import List
+from typing import Any, Dict, List
 
 from authlib.oidc.core import UserInfo
 from pydantic import UUID4
@@ -37,3 +37,4 @@ class Users(BaseSchema):
 
 class UserProfile(UserBase):  # pragma: no cover
     id: UUID4
+    openid_profile: Dict[str, Any]

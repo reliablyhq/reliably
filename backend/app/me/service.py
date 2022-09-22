@@ -32,7 +32,10 @@ async def info(
 ) -> Dict:
     info = {
         "profile": account.schemas.UserProfile(
-            username=user.username, email=user.email, id=user.id
+            username=user.username,
+            email=user.email,
+            id=user.id,
+            openid_profile=user.openid_profile,
         ),
         "orgs": await organization.crud.get_user_orgs(
             db, user.id  # type: ignore
