@@ -20,7 +20,7 @@
     <section class="planInfo">
       Created <TimeAgo :timestamp="p.created_date!" /> for Environment
       <GithubLogo
-        v-if="p.definition.environment.type === 'github'"
+        v-if="p.definition.environment.provider === 'github'"
         title="GitHub Environment"
       />
       <strong>{{ p.definition.environment.name }}</strong> in Deployment
@@ -29,7 +29,7 @@
         >{{ shortenUuid(p.definition.deployment.deployment_id) }}</a
       >
       <span v-if="repository !== null"
-        >({{ repository.organization }}/<strong>{{
+        >&nbsp;({{ repository.organization }}/<strong>{{
           repository.repository
         }}</strong
         >)</span
