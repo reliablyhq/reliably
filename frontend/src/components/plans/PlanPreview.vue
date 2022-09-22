@@ -2,7 +2,7 @@
   <li class="planPreview tableList__row">
     <div class="tableList__cell planPreview__meta">
       <a :href="`/plans/view?id=${plan.id}`">
-        {{ shortenUuid(plan.id) }}
+        {{ shortenUuid(plan.id!) }}
       </a>
       <small>Created <TimeAgo :timestamp="plan.created_date!" /></small>
     </div>
@@ -64,16 +64,10 @@ const getExperiment = async () => {
   await fetchExperiment(experiments.value[0]);
   exp.value = experiment.get();
   displayedExperimentName.value =
-    exp.value === null ? shortenUuid(experiments.value[0]) : exp.value.title;
+    exp.value === null
+      ? shortenUuid(experiments.value[0])
+      : exp.value.definition.title;
 };
-
-// const displayedExperimentName = computed<string>(() => {
-//   if (exp.value === null) {
-//     return experiments.value[0];
-//   } else {
-//     return exp.value.title;
-//   }
-// });
 
 const dep = ref<Deployment | null>(null);
 const displayedDeploymentName = ref<string>("");
