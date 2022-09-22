@@ -117,7 +117,7 @@ const buildExperimentsList = async () => {
 
 const repository = ref<Repository | null>(null);
 const getRepository = async () => {
-  await fetchDeployment(id.value!);
+  await fetchDeployment(p.value?.definition.deployment.deployment_id!);
   let deploy = deployment.get() as Deployment;
   repository.value = urlToRepository(deploy.definition.repo!);
 };
