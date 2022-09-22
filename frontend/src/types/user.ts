@@ -6,6 +6,7 @@ export interface User {
 export type UserProfile = {
   email: string;
   username: string;
+  id: string;
 };
 
 export interface Organization {
