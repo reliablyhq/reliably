@@ -17,7 +17,7 @@
     <div class="tableList__cell planPreview__env">
       <span
         ><GithubLogo
-          v-if="plan.definition.environment.type === 'github'"
+          v-if="plan.definition.environment.provider === 'github'"
           title="GitHub Environment"
         />
         {{ plan.definition.environment.name }}

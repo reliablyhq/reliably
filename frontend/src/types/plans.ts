@@ -25,7 +25,7 @@ export interface PlanCreate {
 }
 
 export interface PlanEnvironment {
-  type: string;
+  provider: string;
   name: string;
 }
 
