@@ -52,9 +52,7 @@ const getCurrentPage = () => {
 const getPlans = async () => {
   await fetchPlans(page.value!);
   let storeData = plans.get();
-  console.log(storeData);
   fetched.value = storeData.plans;
-  console.log(fetched.value);
   total.value = storeData.total;
 };
 
