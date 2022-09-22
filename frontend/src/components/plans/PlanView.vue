@@ -28,6 +28,12 @@
         :href="`/deployments/view?id=${p.definition.deployment.deployment_id}`"
         >{{ shortenUuid(p.definition.deployment.deployment_id) }}</a
       >
+      <span v-if="repository !== null"
+        >({{ repository.organization }}/<strong>{{
+          repository.repository
+        }}</strong
+        >)</span
+      >
     </section>
     <section class="planDetails">
       <h2>Details</h2>
