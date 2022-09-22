@@ -52,8 +52,11 @@
   --table-separator-color: var(--section-separator-color);
 
   // Organization Switcher
-  --switcher-background: white;
+  --switcher-summary-background: var(--grey-200);
+  --switcher-summary-background-hover: var(--grey-300);
+  --switcher-background: var(--grey-100);
   --switcher-border-color: var(--gray-300);
+  --switcher-button-hover: var(--grey-200);
 
   // Buttons
   --button-primary-background: var(--pink-500);

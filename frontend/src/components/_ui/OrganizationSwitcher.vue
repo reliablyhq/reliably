@@ -1,6 +1,6 @@
 <template>
   <details class="organizationSwitcher">
-    <summary>{{ currentOrganizationName }}</summary>
+    <summary>{{ currentOrganizationName }} <ChevronDown /></summary>
     <ul class="organizationSwitcher__list list-reset">
       <li v-for="(o, index) in organizations" :key="index">
         <button @click="switchOrganization(o.id)">{{ o.name }}</button>
@@ -11,9 +11,9 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
-import { useStore } from "@nanostores/vue";
 
 import { user, mutateContext, organizationToken } from "@/stores/user";
+import ChevronDown from "@/components/svg/ChevronDown.vue";
 
 const organizations = ref<{ name: string; id: string }[]>([]);
 const currentOrganizationName = ref<string>("");
@@ -42,13 +42,34 @@ onMounted(async () => {
 .organizationSwitcher {
   position: relative;
 
+  margin-left: var(--space-medium);
+
   summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 3.6rem;
+    padding: 0.6rem;
+
+    background-color: var(--switcher-summary-background);
+    border-radius: var(--border-radius-s);
+    cursor: pointer;
     list-style: none;
+
+    font-weight: 700;
+
+    &:hover {
+      background-color: var(--switcher-summary-background-hover);
+    }
+
+    svg {
+      height: 1.8rem;
+    }
   }
 
   ul {
     position: absolute;
-    top: 100%;
+    top: 0;
     left: 0;
     z-index: 9;
 
@@ -84,6 +105,23 @@ onMounted(async () => {
       opacity: 1;
 
       transition: opacity 0.3s ease-in-out;
+    }
+
+    button {
+      padding: 0.6rem;
+      width: 100%;
+
+      background-color: transparent;
+      border: none;
+      border-radius: var(--border-radius-s);
+      cursor: pointer;
+
+      font-size: 1.6rem;
+      text-align: left;
+
+      &:hover {
+        background-color: var(--switcher-button-hover);
+      }
     }
   }
 }
