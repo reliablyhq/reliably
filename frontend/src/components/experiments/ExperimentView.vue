@@ -102,10 +102,6 @@
     <section class="experimentExecutions">
       <ExperimentExecutions :experimentId="exp.id" />
     </section>
-    <section id="run">
-      <h2>Run this experiment</h2>
-      <p>We'll put some nice content here.</p>
-    </section>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
 </template>
@@ -136,7 +132,7 @@ const id = ref<string | undefined>(undefined);
 const exp = ref<Experiment | undefined>(undefined);
 const actions: PageHeaderAction[] = [
   {
-    to: "#run",
+    to: "/plans/new/",
     label: "Run Experiment",
   },
 ];
