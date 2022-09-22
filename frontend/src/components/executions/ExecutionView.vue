@@ -275,6 +275,20 @@ onMounted(async () => {
       }
     }
 
+    &--ssh {
+      dl {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    &--run {
+      dl:last-child {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     &--experiment {
       header {
         display: flex;
