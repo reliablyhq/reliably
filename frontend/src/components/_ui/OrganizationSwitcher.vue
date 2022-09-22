@@ -1,5 +1,5 @@
 <template>
-  <details class="organizationSwitcher">
+  <details class="organizationSwitcher" ref="switcherRef">
     <summary>{{ currentOrganizationName }} <ChevronDown /></summary>
     <ul class="organizationSwitcher__list list-reset">
       <li v-for="(o, index) in organizations" :key="index">
@@ -11,6 +11,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
+import { onClickOutside } from "@vueuse/core";
 
 import { user, mutateContext, organizationToken } from "@/stores/user";
 import ChevronDown from "@/components/svg/ChevronDown.vue";
@@ -22,6 +23,12 @@ const switchOrganization = async (id: string) => {
   await mutateContext(id);
   location.replace("/");
 };
+
+const switcherRef = ref();
+
+onClickOutside(switcherRef, (event) => {
+  switcherRef.value.removeAttribute("open");
+});
 
 onMounted(async () => {
   console.log("organizationSwitcher is mounted");
