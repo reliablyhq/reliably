@@ -1,12 +1,15 @@
 ---
 import ProfileLayout from "@/layouts/ProfileLayout.astro";
+import PageHeader from "@/components/_ui/PageHeader.astro";
 ---
 
 <ProfileLayout
   title="Billing and Plans · Reliably"
   description="Update your Reliably plan and billing method"
 >
-  <div class="profile">Billing page</div>
+  <div class="profile">
+    <PageHeader title="Billing and plans" />
+  </div>
 </ProfileLayout>
 
 <style lang="scss" scoped>

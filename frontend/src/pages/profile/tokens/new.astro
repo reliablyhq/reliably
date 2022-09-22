@@ -1,12 +1,15 @@
 ---
 import ProfileLayout from "@/layouts/ProfileLayout.astro";
+import PageHeader from "@/components/_ui/PageHeader.astro";
 ---
 
 <ProfileLayout
   title="Create a new token · Reliably"
   description="Tokens allow you Reliably to communicate with external services on your behalf"
 >
-  <div class="profile">New Token Form</div>
+  <div class="profile">
+    <PageHeader title="Create a token" />
+  </div>
 </ProfileLayout>
 
 <style lang="scss" scoped>
