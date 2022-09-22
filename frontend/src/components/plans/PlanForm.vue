@@ -133,7 +133,7 @@ const proceed = async () => {
   const targetDeployment = useStore(deployment);
   let newPlan: PlanCreate = {
     environment: {
-      type: targetDeployment.value?.definition.type!,
+      provider: targetDeployment.value?.definition.type!,
       name: targetDeployment.value?.definition.name!,
     },
     deployment: {
