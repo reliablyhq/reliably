@@ -17,7 +17,7 @@
         Execution created <TimeAgo :timestamp="exec.created_date" />, running
         experiment
         <a
-          :href="`/experiments/${exec.experiment_id}`"
+          :href="`/experiments/view?id=${exec.experiment_id}`"
           :title="exec.experiment_id"
         >
           {{ exec.result.experiment.title }}
