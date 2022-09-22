@@ -54,6 +54,10 @@ onMounted(async () => {
     padding: 0;
   }
 
+  &__content {
+    overflow-x: auto;
+  }
+
   .clipboard {
     position: absolute;
     top: var(--space-small);
