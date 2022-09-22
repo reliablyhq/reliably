@@ -75,9 +75,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
-import type { Plan } from "@/types/plans";
+import type { PlanCreate } from "@/types/plans";
 import type { Deployment } from "@/types/deployments";
-import type { Experiment, ExperimentShortForm } from "@/types/experiments";
+import type { ExperimentShortForm } from "@/types/experiments";
 import {
   deployments,
   fetchDeployments,
@@ -131,20 +131,18 @@ const getExperiments = async () => {
 const proceed = async () => {
   await fetchDeployment(planDeploymentId.value);
   const targetDeployment = useStore(deployment);
-  let newPlan: Plan = {
-    definition: {
-      environment: {
-        type: targetDeployment.value?.definition.type!,
-        name: targetDeployment.value?.definition.name!,
-      },
-      deployment: {
-        deployment_id: targetDeployment.value?.id!,
-      },
-      schedule: {
-        type: planSchedule.value,
-      },
-      experiments: planExperiments.value,
+  let newPlan: PlanCreate = {
+    environment: {
+      type: targetDeployment.value?.definition.type!,
+      name: targetDeployment.value?.definition.name!,
     },
+    deployment: {
+      deployment_id: targetDeployment.value?.id!,
+    },
+    schedule: {
+      type: planSchedule.value,
+    },
+    experiments: planExperiments.value,
   };
   createPlan(newPlan);
 };
@@ -176,8 +174,6 @@ onMounted(async () => {
 
   &__experiments {
     position: relative;
-
-    // margin-bottom: var(--space-medium);
 
     > div {
       margin-top: calc(-1 * var(--space-small));
