@@ -1,6 +1,8 @@
 ---
 import ProfileLayout from "@/layouts/ProfileLayout.astro";
 import PageHeader from "@/components/_ui/PageHeader.astro";
+
+import UserProfile from "@/components/profile/UserProfile.vue";
 ---
 
 <ProfileLayout
@@ -9,6 +11,7 @@ import PageHeader from "@/components/_ui/PageHeader.astro";
 >
   <div class="profile">
     <PageHeader title="Your profile" />
+    <UserProfile client:load />
   </div>
 </ProfileLayout>
 
