@@ -21,8 +21,20 @@
     <div class="userProfile__orgs">
       <h2>Organizations</h2>
       <p>The organizations you belong to</p>
-      <ul>
-        <li v-for="o in orgs" :key="o.id">{{ o.name }}</li>
+      <ul class="tableList">
+        <li class="tableList__row tableList__row--header">
+          <div class="tableList__cell">Name</div>
+          <div class="tableList__cell">ID</div>
+        </li>
+        <li v-for="o in orgs" :key="o.id" class="tableList__row">
+          <div class="tableList__cell">
+            {{ o.name }}
+            <small>Created <TimeAgo :timestamp="o.created_date" /></small>
+          </div>
+          <div class="tableList__cell">
+            {{ o.id }}
+          </div>
+        </li>
       </ul>
     </div>
   </div>
@@ -34,6 +46,8 @@ import { ref, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 import { user } from "@/stores/user";
 import type { Organization } from "@/types/user";
+
+import TimeAgo from "@/components/_ui/TimeAgo.vue";
 
 const you = useStore(user);
 
@@ -54,6 +68,15 @@ onMounted(() => {
 .userProfile {
   &__orgs {
     margin-top: var(--space-large);
+
+    ul {
+      small {
+        display: block;
+
+        color: var(--text-color-dim);
+        font-size: 1.4rem;
+      }
+    }
   }
 
   h2 + p {
