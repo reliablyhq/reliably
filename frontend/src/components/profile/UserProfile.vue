@@ -1,21 +1,29 @@
 <template>
   <div class="userProfile">
     <div class="userProfile__user form">
-      <h2>You</h2>
-      <p>Your personal information</p>
-      <div class="inputWrapper">
-        <label for="username">Username</label>
-        <input
-          type="text"
-          id="username"
-          name="username"
-          v-model="username"
-          readonly
-        />
+      <div>
+        <h2>You</h2>
+        <p>Your personal information</p>
+        <div class="inputWrapper">
+          <label for="username">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            v-model="username"
+            readonly
+          />
+        </div>
+        <div class="inputWrapper">
+          <label for="email">Email</label>
+          <input type="text" id="email" name="email" v-model="email" readonly />
+        </div>
+        <p class="loginProvider">
+          You're login to Reliably using <GithubLogo /> <strong>GitHub</strong>
+        </p>
       </div>
-      <div class="inputWrapper">
-        <label for="email">Email</label>
-        <input type="text" id="email" name="email" v-model="email" readonly />
+      <div>
+        <img v-if="picture !== ''" :src="picture" loading="lazy" alt="" />
       </div>
     </div>
     <div class="userProfile__orgs">
@@ -48,16 +56,19 @@ import { user } from "@/stores/user";
 import type { Organization } from "@/types/user";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
+import GithubLogo from "@/components/svg/GithubLogo.vue";
 
 const you = useStore(user);
 
 const username = ref<string>("");
 const email = ref<string>("");
+const picture = ref<string>("");
 const orgs = ref<Organization[]>([]);
 
 onMounted(() => {
   username.value = you.value.profile.username;
   email.value = you.value.profile.email;
+  picture.value = you.value.profile.picture;
   you.value.orgs.forEach((o) => {
     orgs.value.push(o);
   });
@@ -66,6 +77,30 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .userProfile {
+  &__user {
+    display: flex;
+    gap: var(--space-large);
+
+    > div:first-child {
+      min-width: 34rem;
+
+      .loginProvider {
+        svg {
+          height: 1.6rem;
+          vertical-align: baseline;
+        }
+      }
+    }
+
+    img {
+      display: block;
+      height: 20rem;
+
+      border: 0.1rem solid var(--profile-picture-border);
+      border-radius: 50%;
+    }
+  }
+
   &__orgs {
     margin-top: var(--space-large);
 

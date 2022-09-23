@@ -3,7 +3,7 @@
 import { atom, action, map, actionFor, task } from "nanostores";
 // Since we need to use "localStorage", we need nanostores persistent
 import { persistentAtom } from "@nanostores/persistent";
-import type { User } from "@/types/user";
+import type { User, UserApiJson, UserProfile } from "@/types/user";
 
 /* c8 ignore start */
 const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
@@ -25,6 +25,7 @@ export const user = persistentAtom<User>(
       email: "",
       username: "",
       id: "",
+      picture: "",
     },
     orgs: [],
   },
@@ -69,6 +70,7 @@ export const tryLogin = async (context: string) => {
       username: "",
       email: "",
       id: "",
+      picture: "",
     },
     orgs: [],
   });
@@ -86,9 +88,19 @@ export const tryLogin = async (context: string) => {
         }
       }
 
-      const userJson: User = await response.json();
+      const userJson: UserApiJson = await response.json();
       organizationToken.set(context);
-      user.set(userJson);
+      let p: UserProfile = {
+        id: userJson.profile.id,
+        username: userJson.profile.username,
+        email: userJson.profile.email,
+        picture: userJson.openid_profile.picture,
+      };
+      let u: User = {
+        profile: p,
+        orgs: userJson.orgs
+      };
+      user.set(u);
       mutateIsLoggedIn(true);
     } catch (e) {
       // TODO Handle this
@@ -107,6 +119,7 @@ export const tryLogout = async () => {
         username: "",
         email: "",
         id: "",
+        picture: "",
       },
       orgs: [],
     });
