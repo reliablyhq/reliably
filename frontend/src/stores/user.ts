@@ -3,7 +3,8 @@
 import { atom, action, map, actionFor, task } from "nanostores";
 // Since we need to use "localStorage", we need nanostores persistent
 import { persistentAtom } from "@nanostores/persistent";
-import type { User, UserApiJson, UserProfile } from "@/types/user";
+import type { User, UserApiJson, UserProfile, Token } from "@/types/user";
+import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 
 /* c8 ignore start */
 const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
@@ -14,6 +15,14 @@ const baseApiUrl: string = useMockApi
 const profileEndpoint: string = useMockApi
   ? "1/info/1"
   : "info";
+
+const tokensEndpoint: string = useMockApi
+  ? "1/tokens"
+  : "tokens";
+
+const createTokenEndpoint: string = useMockApi
+  ? "1/createToken"
+  : "tokens";
 /* c8 ignore stop */
 
 export const isLoggedIn = atom<boolean>(false);
@@ -127,3 +136,29 @@ export const tryLogout = async () => {
     mutateIsLoggedIn(false);
   });
 };
+
+export const createToken = async (tokenName: string): Promise<void | Token> => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/me/${createTokenEndpoint}`;
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        'Accept': 'application/json, text/plain, */*',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({name: tokenName}),
+    });
+    if (!response.ok) {
+      // TODO Better catch this error
+      throw new Error(response.statusText);
+    }
+    const newToken: Token = await response.json();
+    return newToken;
+  } catch (e) {
+    // TODO: handle error
+    // error 409: name already exists
+  } finally {
+    decreaseLoaderCounter();
+  }
+}

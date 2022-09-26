@@ -31,3 +31,13 @@ export interface Organization {
   name: string;
   created_date: Date | string;
 }
+
+export interface Token {
+  name: string;
+  value: string;
+}
+
+export interface TokensApiResponse {
+  org: Organization;
+  tokens: Token[];
+}

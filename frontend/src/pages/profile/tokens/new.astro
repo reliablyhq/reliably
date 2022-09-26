@@ -1,6 +1,7 @@
 ---
 import ProfileLayout from "@/layouts/ProfileLayout.astro";
 import PageHeader from "@/components/_ui/PageHeader.astro";
+import TokenForm from "@/components/profile/TokenForm.vue";
 ---
 
 <ProfileLayout
@@ -9,6 +10,9 @@ import PageHeader from "@/components/_ui/PageHeader.astro";
 >
   <div class="profile">
     <PageHeader title="Create a token" />
+    <section class="newDeployment">
+      <TokenForm client:load />
+    </section>
   </div>
 </ProfileLayout>
 

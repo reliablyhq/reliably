@@ -24,6 +24,7 @@
 
   // Status
   --statusColor-ok: #2da44e;
+  --statusColor-ok-dim: #aadfb9;
   --statusColor-warning: #d19a05;
   --statusColor-ko: #b51515;
   --statusColor-danger: #8618a8;
@@ -70,7 +71,7 @@
   --button-secondary-background: var(--yellow-500);
   --button-secondary-background-hover: var(--yellow-600);
   --button-secondary-text: var(--yellow-900);
-  --button-icon-background: var(--grey-200);
+  --button-icon-background: var(--grey-400);
   --button-icon-background-hover: var(--grey-400);
 
   // Tags
@@ -117,4 +118,5 @@
 
   // Profile
   --profile-picture-border: var(--grey-200);
+  --token-response-background: var(--grey-100);
 }
