@@ -18,11 +18,15 @@
           <label for="email">Email</label>
           <input type="text" id="email" name="email" v-model="email" readonly />
         </div>
-        <p class="loginProvider">
+        <p
+          v-if="picture.startsWith('https://avatars.githubusercontent.com')"
+          class="loginProvider"
+        >
           You login to Reliably using <GithubLogo /> <strong>GitHub</strong>
         </p>
       </div>
       <div>
+        {{ picture }}
         <img v-if="picture !== ''" :src="picture" loading="lazy" alt="" />
       </div>
     </div>
@@ -68,7 +72,7 @@ const orgs = ref<Organization[]>([]);
 onMounted(() => {
   username.value = you.value.profile.username;
   email.value = you.value.profile.email;
-  picture.value = you.value.profile.picture;
+  picture.value = you.value.profile.openid_profile.picture;
   you.value.orgs.forEach((o) => {
     orgs.value.push(o);
   });

@@ -12,7 +12,7 @@ export interface UserApiJson {
 export type UserProfile = {
   email: string;
   username: string;
-  picture: string;
+  openid_profile: OpenIdProfile;
   id: string;
 };
 
