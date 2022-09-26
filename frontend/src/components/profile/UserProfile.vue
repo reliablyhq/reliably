@@ -19,7 +19,7 @@
           <input type="text" id="email" name="email" v-model="email" readonly />
         </div>
         <p class="loginProvider">
-          You're login to Reliably using <GithubLogo /> <strong>GitHub</strong>
+          You login to Reliably using <GithubLogo /> <strong>GitHub</strong>
         </p>
       </div>
       <div>
