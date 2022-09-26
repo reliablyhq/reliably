@@ -3,7 +3,8 @@
 import { atom, action, map, actionFor, task } from "nanostores";
 // Since we need to use "localStorage", we need nanostores persistent
 import { persistentAtom } from "@nanostores/persistent";
-import type { User } from "@/types/user";
+import type { User, UserApiJson, UserProfile, Token, TokensApiResponse } from "@/types/user";
+import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 
 /* c8 ignore start */
 const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
@@ -14,6 +15,14 @@ const baseApiUrl: string = useMockApi
 const profileEndpoint: string = useMockApi
   ? "1/info/1"
   : "info";
+
+const tokensEndpoint: string = useMockApi
+  ? "1/tokens"
+  : "tokens";
+
+const createTokenEndpoint: string = useMockApi
+  ? "1/createToken"
+  : "tokens";
 /* c8 ignore stop */
 
 export const isLoggedIn = atom<boolean>(false);
@@ -25,6 +34,7 @@ export const user = persistentAtom<User>(
       email: "",
       username: "",
       id: "",
+      picture: "",
     },
     orgs: [],
   },
@@ -69,6 +79,7 @@ export const tryLogin = async (context: string) => {
       username: "",
       email: "",
       id: "",
+      picture: "",
     },
     orgs: [],
   });
@@ -86,9 +97,19 @@ export const tryLogin = async (context: string) => {
         }
       }
 
-      const userJson: User = await response.json();
+      const userJson: UserApiJson = await response.json();
       organizationToken.set(context);
-      user.set(userJson);
+      let p: UserProfile = {
+        id: userJson.profile.id,
+        username: userJson.profile.username,
+        email: userJson.profile.email,
+        picture: userJson.openid_profile.picture,
+      };
+      let u: User = {
+        profile: p,
+        orgs: userJson.orgs
+      };
+      user.set(u);
       mutateIsLoggedIn(true);
     } catch (e) {
       // TODO Handle this
@@ -107,6 +128,7 @@ export const tryLogout = async () => {
         username: "",
         email: "",
         id: "",
+        picture: "",
       },
       orgs: [],
     });
@@ -114,3 +136,88 @@ export const tryLogout = async () => {
     mutateIsLoggedIn(false);
   });
 };
+
+/********************************
+ *          TOKENS              *
+ ********************************/
+
+export const tokens = map<TokensApiResponse[]>([]);
+
+export const updateTokens = action(
+  tokens,
+  "updateTokens",
+  async (store, data: TokensApiResponse[]) => {
+    store.set(data);
+    return store.get();
+  }
+);
+
+export const fetchTokens = async () => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/me/${tokensEndpoint}`;
+  try {
+    const response = await fetch(url);
+    const data: TokensApiResponse[] = await response.json();
+    updateTokens(data);
+  } catch (e) {
+    // TODO catch error
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+export const token = atom<Token>({
+  id: "",
+  name: "",
+  created_date: "",
+  token: "",
+});
+
+export const updateToken = action(
+  token,
+  "updateToken",
+  async (store, data: Token) => {
+    store.set(data);
+    return store.get();
+  }
+);
+
+export const fetchToken = async (tokenId: string) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${organizationToken.get()}/tokens/${tokenId}`;
+  try {
+    const response = await fetch(url);
+    const data: Token = await response.json();
+    updateToken(data);
+  } catch (e) {
+    // TODO catch error
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+export const createToken = async (tokenName: string): Promise<void | Token> => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/me/${createTokenEndpoint}`;
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        'Accept': 'application/json, text/plain, */*',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({name: tokenName}),
+    });
+    if (!response.ok) {
+      // TODO Better catch this error
+      throw new Error(response.statusText);
+    }
+    const newToken: Token = await response.json();
+    return newToken;
+  } catch (e) {
+    // TODO: handle error
+    // error 409: name already exists
+  } finally {
+    decreaseLoaderCounter();
+  }
+}
