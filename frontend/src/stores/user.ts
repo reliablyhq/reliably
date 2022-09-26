@@ -103,7 +103,7 @@ export const tryLogin = async (context: string) => {
         id: userJson.profile.id,
         username: userJson.profile.username,
         email: userJson.profile.email,
-        picture: userJson.openid_profile.picture,
+        picture: userJson.profile.openid_profile.picture,
       };
       let u: User = {
         profile: p,

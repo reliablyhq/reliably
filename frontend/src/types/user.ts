@@ -4,12 +4,11 @@ export interface User {
 }
 
 export interface UserApiJson {
-  profile: UserProfile;
-  openid_profile: OpenIdProfile;
+  profile: UserApiProfile;
   orgs: Organization[];
 }
 
-export type UserProfile = {
+export type UserApiProfile = {
   email: string;
   username: string;
   openid_profile: OpenIdProfile;
@@ -24,6 +23,13 @@ export type OpenIdProfile = {
   profile: string;
   website: string;
   preferred_username: string;
+};
+
+export type UserProfile = {
+  email: string;
+  username: string;
+  picture: string;
+  id: string;
 };
 
 export interface Organization {

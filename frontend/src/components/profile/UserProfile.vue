@@ -26,7 +26,6 @@
         </p>
       </div>
       <div>
-        {{ picture }}
         <img v-if="picture !== ''" :src="picture" loading="lazy" alt="" />
       </div>
     </div>
@@ -72,7 +71,7 @@ const orgs = ref<Organization[]>([]);
 onMounted(() => {
   username.value = you.value.profile.username;
   email.value = you.value.profile.email;
-  picture.value = you.value.profile.openid_profile.picture;
+  picture.value = you.value.profile.picture;
   you.value.orgs.forEach((o) => {
     orgs.value.push(o);
   });
@@ -91,7 +90,8 @@ onMounted(() => {
       .loginProvider {
         svg {
           height: 1.6rem;
-          vertical-align: baseline;
+          margin-left: 0.2rem;
+          vertical-align: -0.2rem;
         }
       }
     }
