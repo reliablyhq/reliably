@@ -24,3 +24,4 @@ opentelemetry-propagator-b3
 opentelemetry-semantic-conventions
 python-json-logger
 cryptography
+stripe

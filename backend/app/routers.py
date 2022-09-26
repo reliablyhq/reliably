@@ -16,6 +16,7 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     from app.execution.service import org_exec_router, plan_exec_router
     from app.execution.service import router as exec_router
     from app.experiment.service import router as exp_router
+    from app.stripe.service import router as stripe_router
     from app.health.service import router as health_router
     from app.login.service import router as login_router
     from app.me.service import router as me_router
@@ -44,6 +45,7 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     needs_org_router.include_router(plan_exec_router)
     needs_org_router.include_router(plan_router)
     needs_org_router.include_router(exec_router)
+    needs_org_router.include_router(stripe_router)
     needs_org_router.include_router(exp_router)
 
     web_router = APIRouter(prefix="/api")
