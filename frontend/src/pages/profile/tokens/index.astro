@@ -1,6 +1,7 @@
 ---
 import ProfileLayout from "@/layouts/ProfileLayout.astro";
 import PageHeader from "@/components/_ui/PageHeader.astro";
+import TokensList from "@/components/profile/TokensList.vue";
 
 import type { PageHeaderAction } from "@/types/ui-types";
 
@@ -17,7 +18,8 @@ const actions: PageHeaderAction[] = [
   description="Tokens allow you Reliably to communicate with external services on your behalf"
 >
   <div class="profile">
-    <PageHeader title="Organization Tokens" actions={actions} />
+    <PageHeader title="Your Tokens" actions={actions} />
+    <TokensList client:load />
   </div>
 </ProfileLayout>
 

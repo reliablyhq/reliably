@@ -3,7 +3,7 @@
 import { atom, action, map, actionFor, task } from "nanostores";
 // Since we need to use "localStorage", we need nanostores persistent
 import { persistentAtom } from "@nanostores/persistent";
-import type { User, UserApiJson, UserProfile, Token } from "@/types/user";
+import type { User, UserApiJson, UserProfile, Token, TokensApiResponse } from "@/types/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 
 /* c8 ignore start */
@@ -135,6 +135,65 @@ export const tryLogout = async () => {
     // set the state of isLoggedIn to false
     mutateIsLoggedIn(false);
   });
+};
+
+/********************************
+ *          TOKENS              *
+ ********************************/
+
+export const tokens = map<TokensApiResponse[]>([]);
+
+export const updateTokens = action(
+  tokens,
+  "updateTokens",
+  async (store, data: TokensApiResponse[]) => {
+    store.set(data);
+    return store.get();
+  }
+);
+
+export const fetchTokens = async () => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/me/${tokensEndpoint}`;
+  try {
+    const response = await fetch(url);
+    const data: TokensApiResponse[] = await response.json();
+    updateTokens(data);
+  } catch (e) {
+    // TODO catch error
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+export const token = atom<Token>({
+  id: "",
+  name: "",
+  created_date: "",
+  token: "",
+});
+
+export const updateToken = action(
+  token,
+  "updateToken",
+  async (store, data: Token) => {
+    store.set(data);
+    return store.get();
+  }
+);
+
+export const fetchToken = async (tokenId: string) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${organizationToken.get()}/tokens/${tokenId}`;
+  try {
+    const response = await fetch(url);
+    const data: Token = await response.json();
+    updateToken(data);
+  } catch (e) {
+    // TODO catch error
+  } finally {
+    decreaseLoaderCounter();
+  }
 };
 
 export const createToken = async (tokenName: string): Promise<void | Token> => {

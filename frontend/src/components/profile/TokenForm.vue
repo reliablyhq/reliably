@@ -6,15 +6,15 @@
       <div class="tokenResponse__value">
         <span
           v-if="isSupported"
-          @click="copy(newToken!.value)"
+          @click="copy(newToken!.token!)"
           class="hasTooltip hasTooltip--bottom-center"
           label="Click to copy"
           aria-label="Click to copy"
         >
-          {{ newToken.value }}
+          {{ newToken.token }}
         </span>
         <span v-else>
-          {{ newToken.value }}
+          {{ newToken.token }}
         </span>
         <span v-if="copied"><CheckIcon />Copied to clipboard</span>
       </div>

@@ -33,8 +33,10 @@ export interface Organization {
 }
 
 export interface Token {
+  id: string;
   name: string;
-  value: string;
+  created_date: Date | string;
+  token?: string;
 }
 
 export interface TokensApiResponse {
