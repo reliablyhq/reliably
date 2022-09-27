@@ -84,7 +84,22 @@
     }
   }
 
-  &--icon {
+  &--destructive {
+    &,
+    &:visited {
+      background-color: var(--button-destructive-background);
+
+      color: var(--button-destructive-text);
+    }
+
+    &:hover,
+    &:focus {
+      background-color: var(--button-destructive-background-hover);
+    }
+  }
+
+  &--icon,
+  &--iconDanger {
     // A button that is just an SVG icon. Should come with a tooltip.
     position: relative;
 
@@ -95,28 +110,12 @@
     width: 3.6rem;
     padding: 0;
 
-    background-color: transparent;
     border: none;
     border-radius: 50%;
     box-shadow: none;
-    mix-blend-mode: multiply;
-
-    color: var(--text-color);
 
     &:after {
-      background-color: var(--button-icon-background);
-      border-radius: 50%;
       box-shadow: none;
-      // mix-blend-mode: color-burn;
-      opacity: 0.7;
-    }
-
-    &:hover {
-      background-color: transparent;
-      // box-shadow: none;
-      &:after {
-        opacity: 1;
-      }
     }
 
     svg {
@@ -125,21 +124,25 @@
     }
   }
 
-  // &--tertiary {
-  //   background-color: white;
-  // }
+  &--icon {
+    background-color: var(--button-icon-background);
 
-  // &--transparent {
-  //   background-color: transparent;
+    color: var(--text-color);
 
-  //   color: var(--text-color);
+    &:hover {
+      background-color: var(--button-icon-background-hover);
+    }
+  }
 
-  //   &:hover {
-  //     box-shadow: none;
+  &--iconDanger {
+    background-color: transparent;
 
-  //     text-decoration: underline;
-  //   }
-  // }
+    &:hover {
+      background-color: var(--statusColor-ko-dim);
+
+      color: var(--statusColor-ko);
+    }
+  }
 
   &.disabled,
   &:disabled {

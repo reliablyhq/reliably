@@ -18,15 +18,44 @@
     <div class="tableList__cell">
       <TimeAgo v-if="lastExecution" :timestamp="lastExecution" />
     </div>
+    <div class="tableList__cell tableList__cell--small">
+      <button
+        @click.prevent="displayDelete"
+        class="deleteButton button button--iconDanger hasTooltip hasTooltip--bottom-center"
+        aria-label="Delete"
+        label="Delete"
+      >
+        <TrashIcon />
+      </button>
+    </div>
+    <ModalWindow
+      v-if="displayModal"
+      :hasCloseButton="true"
+      :hasPadding="true"
+      @close="closeDelete"
+    >
+      <template #title>Delete Experiment</template>
+      <template #content>
+        <ConfirmDelete
+          :id="experiment.id"
+          type="an experiment"
+          message="Deleting an experiment will also delete all associated executions."
+          redirect="/experiments"
+        />
+      </template>
+    </ModalWindow>
   </li>
 </template>
 
 <script setup lang="ts">
-import { toRefs, computed } from "vue";
+import { toRefs, ref, computed } from "vue";
 import type { SimpleExperiment } from "@/types/experiments";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
+import ModalWindow from "@/components/_ui/ModalWindow.vue";
+import ConfirmDelete from "@/components/_ui/ConfirmDelete.vue";
 import ExperimentMiniStatus from "@/components/experiments/ExperimentMiniStatus.vue";
+import TrashIcon from "@/components/svg/TrashIcon.vue";
 
 const props = defineProps<{
   experiment: SimpleExperiment;
@@ -51,6 +80,15 @@ const lastExecution = computed<string | null>(() => {
     return null;
   }
 });
+
+const displayModal = ref<boolean>(false);
+
+const displayDelete = () => {
+  displayModal.value = true;
+};
+const closeDelete = () => {
+  displayModal.value = false;
+};
 </script>
 
 <style lang="scss" scoped>
@@ -71,6 +109,16 @@ const lastExecution = computed<string | null>(() => {
   &__info {
     color: var(--text-color-dim);
     font-size: 1.2rem;
+  }
+
+  .deleteButton {
+    visibility: hidden;
+  }
+
+  &:hover {
+    .deleteButton {
+      visibility: visible;
+    }
   }
 }
 </style>
