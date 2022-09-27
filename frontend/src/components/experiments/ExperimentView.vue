@@ -1,6 +1,9 @@
 <template>
   <LoadingPlaceholder v-if="isLoading" />
-  <article class="experimentView" v-else-if="exp !== undefined && exp.id">
+  <article
+    class="experimentView"
+    v-else-if="exp !== undefined && exp !== null && exp.id !== undefined"
+  >
     <header class="pageHeader">
       <div>
         <h1 class="pageHeader__title">
@@ -164,7 +167,7 @@ const getExperiment = async () => {
 const setMetaData = () => {
   let title = "Experiment · Reliably";
   let description = "View your Chaos Toolkit experiment details";
-  if (exp.value !== undefined) {
+  if (exp.value !== undefined && exp.value !== null) {
     title = `${exp.value.definition.title} · Reliably`;
     if (exp.value.definition.description !== undefined) {
       description = exp.value.definition.description;
