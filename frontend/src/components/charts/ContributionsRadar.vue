@@ -1,7 +1,9 @@
 <template>
   <div class="contributionsRadar">
     <h2>Contributions</h2>
-    <div v-if="isLoading">Loading contributions...</div>
+    <p v-if="!hasContributions">
+      This experiment doesn't declare contributions.
+    </p>
     <div v-else class="contributionsRadar__wrapper">
       <Radar :chart-data="chartData" :chart-options="chartOptions" />
     </div>
@@ -9,14 +11,14 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, onMounted } from "vue";
+import { toRefs, ref, computed, onMounted } from "vue";
 import type { Contributions } from "@/types/experiments";
 import type { RadarChartData } from "@/types/ui-types";
 
 import { contributionToString } from "@/utils/contributions";
 
 import { Radar } from "vue-chartjs";
-import * as ChartImport from 'chart.js';
+import * as ChartImport from "chart.js";
 const {
   Chart,
   Title,
@@ -39,7 +41,7 @@ Chart.register(
 );
 
 const props = defineProps<{
-  contributions: Contributions;
+  contributions: Contributions | undefined;
 }>();
 const { contributions } = toRefs(props);
 
@@ -61,30 +63,39 @@ const chartData = ref<RadarChartData>({
   ],
 });
 
-const getData = () => {
-  const labels = Object.keys(contributions.value);
+const hasContributions = computed<boolean>(() => {
+  if (contributions.value === undefined) {
+    return false;
+  } else {
+    return Object.keys(contributions.value).length > 0;
+  }
+});
 
-  labels.forEach((label) => {
-    let contribution = contributions.value[label] as string;
-    switch (contribution) {
-      case "none":
-        chartData.value.datasets[0].data.push(0);
-        chartData.value.labels.push(label);
-        break;
-      case "low":
-        chartData.value.datasets[0].data.push(1);
-        chartData.value.labels.push(label);
-        break;
-      case "medium":
-        chartData.value.datasets[0].data.push(2);
-        chartData.value.labels.push(label);
-        break;
-      case "high":
-        chartData.value.datasets[0].data.push(3);
-        chartData.value.labels.push(label);
-        break;
-    }
-  });
+const getData = () => {
+  if (contributions.value !== undefined) {
+    const labels = Object.keys(contributions.value);
+    let d: number[] = [];
+    let l: string[] = [];
+    labels.forEach((label) => {
+      let contribution = contributions.value![label] as string;
+
+      if (contribution === "none") {
+        d.push(0);
+        l.push(label);
+      } else if (contribution === "low") {
+        d.push(1);
+        l.push(label);
+      } else if (contribution === "medium") {
+        d.push(2);
+        l.push(label);
+      } else if (contribution === "high") {
+        d.push(3);
+        l.push(label);
+      }
+    });
+    chartData.value.datasets[0].data = d;
+    chartData.value.labels = l;
+  }
 };
 
 const chartOptions = {

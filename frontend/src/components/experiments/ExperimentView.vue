@@ -7,7 +7,9 @@
           {{ exp.definition.title }}
           <small>{{ shortenUuid(exp.definition.uuid) }}</small>
         </h1>
-        <p class="pageHeader__description">{{ exp.definition.description }}</p>
+        <p v-if="exp.definition.description" class="pageHeader__description">
+          {{ exp.definition.description }}
+        </p>
       </div>
       <div class="pageHeader__actions">
         <a
@@ -37,51 +39,52 @@
         <ContributionsRadar :contributions="exp.definition.contributions" />
         <div class="experimentTags">
           <h2>Tags</h2>
-          <TagList :tags="exp.definition.tags" />
+          <TagList v-if="hasTags" :tags="exp.definition.tags!" />
+          <p v-else>This experiment doesn't declare tags.</p>
         </div>
       </div>
       <div class="experimentMeta__section">
         <div class="experimentSsh">
           <h2>Steady State Hypothesis</h2>
-          <dl>
+          <dl v-if="hasSSh">
             <div>
               <dt class="screen-reader-text">Title</dt>
               <dd class="experimentSsh__title">
-                {{ exp.definition["steady-state-hypothesis"].title }}
+                {{ exp.definition["steady-state-hypothesis"]!.title }}
               </dd>
             </div>
             <div v-if="hasSshProbes">
               <dt class="experimentSsh__label">Probes</dt>
               <dd>
                 <SshProbesList
-                  :probes="exp.definition['steady-state-hypothesis'].probes!"
+                  :probes="exp.definition['steady-state-hypothesis']!.probes!"
                 />
               </dd>
             </div>
           </dl>
+          <p v-else>
+            This experiment doesn't declare a steady-state hypothesis
+          </p>
         </div>
         <div class="experimentExtensions">
           <h2>Extensions</h2>
           <ExperimentGenericList
-            v-if="exp.definition.extensions.length"
-            :content="exp.definition.extensions"
+            v-if="hasExtensions"
+            :content="exp.definition.extensions!"
           />
           <p v-else>This experiment doesn't declare extensions</p>
         </div>
         <div class="experimentControls">
           <h2>Controls</h2>
           <ExperimentGenericList
-            v-if="exp.definition.controls.length"
-            :content="exp.definition.controls"
+            v-if="hasControls"
+            :content="exp.definition.controls!"
           />
           <p v-else>This experiment doesn't declare controls</p>
         </div>
         <div class="experimentMethod">
           <h2>Method</h2>
-          <ExperimentMethod
-            v-if="exp.definition.method.length"
-            :method="exp.definition.method"
-          />
+          <ExperimentMethod v-if="hasMethod" :method="exp.definition.method!" />
           <p v-else>
             This experiment's method doesn't declare any actions or probes
           </p>
@@ -97,11 +100,7 @@
       </div>
     </section>
     <section class="experimentExecutions">
-      <ExperimentExecutions :experimentId="id!" />
-    </section>
-    <section id="run">
-      <h2>Run this experiment</h2>
-      <p>We'll put some nice content here.</p>
+      <ExperimentExecutions :experimentId="exp.id" />
     </section>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
@@ -110,13 +109,12 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { shortenUuid } from "@/utils/strings";
-import type {
-  Experiment,
-  ExperimentReliablyExtension,
-} from "@/types/experiments";
+import type { Experiment } from "@/types/experiments";
 import type { PageHeaderAction } from "@/types/ui-types";
+import { useStore } from "@nanostores/vue";
 
 import { experiment, fetchExperiment } from "@/stores/experiments";
+import { experimentStatus, fetchExperimentStatus } from "@/stores/executions";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
@@ -134,7 +132,7 @@ const id = ref<string | undefined>(undefined);
 const exp = ref<Experiment | undefined>(undefined);
 const actions: PageHeaderAction[] = [
   {
-    to: "#run",
+    to: "/plans/new/",
     label: "Run Experiment",
   },
 ];
@@ -157,7 +155,9 @@ const setMetaData = () => {
   let description = "View your Chaos Toolkit experiment details";
   if (exp.value !== undefined) {
     title = `${exp.value.definition.title} · Reliably`;
-    description = exp.value.definition.description;
+    if (exp.value.definition.description !== undefined) {
+      description = exp.value.definition.description;
+    }
   }
   document.title = title;
   const meta: HTMLElement | null = document.querySelector(
@@ -168,28 +168,74 @@ const setMetaData = () => {
   }
 };
 
-const lastStatus = computed<string>(() => {
-  if (
-    exp.value!.last_statuses !== undefined &&
-    exp.value!.last_statuses.length
-  ) {
-    return exp.value!.last_statuses[0];
-  } else {
-    return "unknown";
+const lastStatus = ref<string>("unknown");
+const lastExecution = ref<string>("");
+
+const getStatus = async () => {
+  let storedStatus = useStore(experimentStatus);
+  if (storedStatus.value.experimentId !== id.value) {
+    await fetchExperimentStatus(id.value!);
   }
+
+  if (storedStatus.value.lastStatuses[0] !== undefined) {
+    lastStatus.value = storedStatus.value.lastStatuses[0];
+  }
+
+  if (storedStatus.value.lastExecution === null) {
+    lastExecution.value = "";
+  } else if (storedStatus.value.lastExecution instanceof Date) {
+    lastExecution.value = storedStatus.value.lastExecution.toString();
+  } else {
+    lastExecution.value = storedStatus.value.lastExecution;
+  }
+};
+
+const hasTags = computed<boolean>(() => {
+  if (exp.value === undefined || exp.value.definition.tags === undefined) {
+    return false;
+  }
+  return exp.value.definition.tags.length > 0;
 });
 
-const lastExecution = computed<string | null>(() => {
-  if (exp.value!.last_execution) {
-    return exp.value!.last_execution.toString();
+const hasExtensions = computed<boolean>(() => {
+  if (
+    exp.value === undefined ||
+    exp.value.definition.extensions === undefined
+  ) {
+    return false;
+  }
+  return exp.value.definition.extensions.length > 0;
+});
+
+const hasControls = computed<boolean>(() => {
+  if (exp.value === undefined || exp.value.definition.controls === undefined) {
+    return false;
+  }
+  return exp.value.definition.controls.length > 0;
+});
+
+const hasMethod = computed<boolean>(() => {
+  if (exp.value === undefined || exp.value.definition.method === undefined) {
+    return false;
+  }
+  return exp.value.definition.method.length > 0;
+});
+
+const hasSSh = computed<boolean>(() => {
+  if (
+    exp.value === undefined ||
+    exp.value.definition["steady-state-hypothesis"] === undefined
+  ) {
+    return false;
   } else {
-    return null;
+    return true;
   }
 });
 
 const hasSshProbes = computed<boolean>(() => {
   if (
     exp.value === undefined ||
+    exp.value.definition["steady-state-hypothesis"] === undefined ||
     exp.value.definition["steady-state-hypothesis"].probes === undefined
   ) {
     return false;
@@ -209,6 +255,7 @@ onMounted(async () => {
   getCurrentId();
   await getExperiment();
   setMetaData();
+  await getStatus();
   isLoading.value = false;
 });
 </script>

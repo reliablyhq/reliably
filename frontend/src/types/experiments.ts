@@ -3,33 +3,54 @@ export interface ExperimentsApiJsonResponse {
   count: number;
 }
 
+export interface SimpleExperimentsApiJsonResponse {
+  items: SimpleExperiment[];
+  count: number;
+}
+
 export interface Experiment {
   created_date: Date | string;
   created_by?: string;
   id: string;
   org_id: string;
+  definition: ExperimentDefinition;
+}
+
+export interface SimpleExperiment {
+  created_date: Date | string;
+  created_by?: string;
+  id: string;
+  org_id: string;
+  title: string;
   last_statuses?: ("deviated" | "completed" | "interrupted" | "aborted" | "")[];
   last_execution?: Date | string;
-  definition: ExperimentDefinition;
 }
 
 export interface ExperimentDefinition {
   id: string;
   title: string;
-  description: string;
+  description?: string;
   contributions: Contributions;
-  tags: string[];
+  tags?: string[];
   uuid: string;
   configuration: { [key: string]: string };
   secrets: { [key: string]: Secret };
-  extensions: Extension[];
-  controls: Control[];
-  "steady-state-hypothesis": {
+  extensions?: Extension[];
+  controls?: Control[];
+  "steady-state-hypothesis"?: {
     title: string;
     probes?: Probe[];
   };
-  method: (Action | Probe)[];
+  method?: (Action | Probe)[];
   rollbacks?: Action[];
+}
+
+export interface ExperimentStatus {
+  // this is fetched from the executions store,
+  // as it's built from executions data
+  experimentId: string | null;
+  lastExecution: Date | string | null;
+  lastStatuses: ("deviated" | "completed" | "interrupted" | "aborted" | "")[];
 }
 
 export interface ExperimentShortForm {
@@ -53,7 +74,7 @@ export interface ExperimentReliablyExtension {
 
 export interface ExperimentsPage {
   page: number;
-  experiments: Experiment[];
+  experiments: SimpleExperiment[];
   total: number;
   isReady: boolean;
 }

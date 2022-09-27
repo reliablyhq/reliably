@@ -16,6 +16,11 @@ async def test_me_info(
     assert "profile" in info
     assert info["profile"]["username"] == authed_user.username
     assert info["profile"]["email"] == authed_user.email
+    assert info["profile"]["id"] == str(authed_user.id)
+    assert info["profile"]["openid_profile"] == {
+        "email": authed_user.openid_profile["email"],
+        "preferred_username": authed_user.openid_profile["preferred_username"],
+    }
 
     assert "orgs" in info
     assert len(info["orgs"]) == 1

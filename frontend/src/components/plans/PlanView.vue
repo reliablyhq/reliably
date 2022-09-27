@@ -1,0 +1,178 @@
+<template>
+  <LoadingPlaceholder v-if="isLoading" />
+  <article class="planView" v-else-if="p !== undefined && p.id">
+    <header class="pageHeader">
+      <div>
+        <h1 class="pageHeader__title">
+          {{ p.id }}
+        </h1>
+      </div>
+      <div class="pageHeader__actions">
+        <a
+          v-for="action in actions"
+          :href="action.to"
+          class="button button--primary"
+        >
+          {{ action.label }}
+        </a>
+      </div>
+    </header>
+    <section class="planInfo">
+      Created <TimeAgo :timestamp="p.created_date!" /> for Environment
+      <GithubLogo
+        v-if="p.definition.environment.provider === 'github'"
+        title="GitHub Environment"
+      />
+      <strong>{{ p.definition.environment.name }}</strong> in Deployment
+      <a
+        :href="`/deployments/view?id=${p.definition.deployment.deployment_id}`"
+        >{{ shortenUuid(p.definition.deployment.deployment_id) }}</a
+      >
+      <span v-if="repository !== null"
+        >&nbsp;({{ repository.organization }}/<strong>{{
+          repository.repository
+        }}</strong
+        >)</span
+      >
+    </section>
+    <section class="planDetails">
+      <h2>Details</h2>
+      <dl>
+        <div>
+          <dt>Schedule</dt>
+          <dd>{{ p.definition.schedule.type }}</dd>
+        </div>
+        <div>
+          <dt>Experiments</dt>
+          <dd>
+            <ul>
+              <li v-for="(e, index) in planExperiments" :key="index">
+                <a :href="`/experiments/view?id=${e.id}`">{{
+                  e.title ? e.title : shortenUuid(e.id)
+                }}</a>
+              </li>
+            </ul>
+          </dd>
+        </div>
+      </dl>
+    </section>
+  </article>
+  <NoData v-else message="We couldn't find a plan with this ID." />
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted } from "vue";
+import { shortenUuid, urlToRepository } from "@/utils/strings";
+import type { Deployment } from "@/types/deployments";
+import type { Plan } from "@/types/plans";
+import type { PageHeaderAction, Repository } from "@/types/ui-types";
+
+import { plan, fetchPlan } from "@/stores/plans";
+import { experiment, fetchExperiment } from "@/stores/experiments";
+import { deployment, fetchDeployment } from "@/stores/deployments";
+
+import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
+import NoData from "@/components/_ui/NoData.vue";
+
+import TimeAgo from "@/components/_ui/TimeAgo.vue";
+
+import GithubLogo from "@/components/svg/GithubLogo.vue";
+
+const isLoading = ref(true);
+const id = ref<string | undefined>(undefined);
+const p = ref<Plan | undefined>(undefined);
+const actions: PageHeaderAction[] = [
+  {
+    to: "/plans/new",
+    label: "New Plan",
+  },
+];
+
+const getCurrentId = () => {
+  let location = window.location;
+  let params = new URLSearchParams(location.search);
+  if (params.has("id")) {
+    id.value = params.get("id")!;
+  }
+};
+
+const getPlan = async () => {
+  await fetchPlan(id.value!);
+  p.value = plan.get() as Plan;
+};
+
+const setTitleTag = () => {
+  let title = "Plan · Reliably";
+  if (p.value !== undefined) {
+    title = `Plan ${p.value.id} · Reliably`;
+  }
+  document.title = title;
+};
+
+const planExperiments = ref<{ title: string; id: string }[]>([]);
+const buildExperimentsList = async () => {
+  p.value?.definition.experiments.forEach(async (e) => {
+    await fetchExperiment(e);
+    let exp = experiment.get();
+    planExperiments.value.push({
+      title: exp?.definition.title!,
+      id: exp?.id!,
+    });
+  });
+};
+
+const repository = ref<Repository | null>(null);
+const getRepository = async () => {
+  await fetchDeployment(p.value?.definition.deployment.deployment_id!);
+  let deploy = deployment.get() as Deployment;
+  repository.value = urlToRepository(deploy.definition.repo!);
+};
+
+onMounted(async () => {
+  isLoading.value = true;
+  getCurrentId();
+  await getPlan();
+  setTitleTag();
+  await buildExperimentsList();
+  await getRepository();
+  isLoading.value = false;
+});
+</script>
+
+<style lang="scss" scoped>
+.planView {
+  .planInfo {
+    svg {
+      height: 2rem;
+      margin-right: 0.4rem;
+      vertical-align: -0.3rem;
+    }
+  }
+
+  .planDetails {
+    dl {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-medium);
+      padding: var(--space-small);
+
+      background-color: var(--section-background);
+      border-radius: var(--border-radius-s);
+
+      > div {
+        flex: 1;
+      }
+
+      > div + div {
+        padding-top: var(--space-small);
+      }
+
+      dt {
+        color: var(--text-color-dim);
+        font-size: 1.4rem;
+        text-transform: uppercase;
+      }
+    }
+  }
+}
+</style>

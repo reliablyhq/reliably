@@ -1,3 +1,5 @@
+import dayjs from "dayjs";
+import relativeTime from "dayjs/plugin/relativeTime";
 import type { Repository } from "@/types/ui-types";
 
 /** Remove \ and / from beginning of string */
@@ -41,5 +43,16 @@ export function urlToRepository(url: string): Repository | null {
   } catch {
     // TODO notify user
     return null;
+  }
+}
+
+export function humanReadableTime(
+  timestamp: string | Date,
+  format?: string
+): string {
+  if (format === "short") {
+    return dayjs(timestamp).format("D MMM YYYY, H:mm:ss");
+  } else {
+    return dayjs(timestamp).format("D MMMM YYYY, H:mm:ss");
   }
 }

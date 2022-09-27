@@ -86,6 +86,8 @@
 
   &--icon {
     // A button that is just an SVG icon. Should come with a tooltip.
+    position: relative;
+
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -93,20 +95,28 @@
     width: 3.6rem;
     padding: 0;
 
-    background-color: var(--button-icon-background);
+    background-color: transparent;
     border: none;
     border-radius: 50%;
     box-shadow: none;
+    mix-blend-mode: multiply;
 
     color: var(--text-color);
 
     &:after {
-      display: none;
+      background-color: var(--button-icon-background);
+      border-radius: 50%;
+      box-shadow: none;
+      // mix-blend-mode: color-burn;
+      opacity: 0.7;
     }
 
     &:hover {
-      background-color: var(--button-icon-background-hover);
+      background-color: transparent;
       // box-shadow: none;
+      &:after {
+        opacity: 1;
+      }
     }
 
     svg {

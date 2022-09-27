@@ -23,6 +23,32 @@ async def test_create_experiment(
 
 
 @pytest.mark.anyio
+async def test_get_raw_experiment(
+    client: TestClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    exp = response.json()
+    exp_id = exp["id"]
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{exp_id}/raw",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    raw = response.json()
+    assert raw["title"] == "hello world"
+    assert "controls" in raw
+
+
+@pytest.mark.anyio
 async def test_delete_experiment(
     client: TestClient, authed: None, fake: Faker
 ) -> None:
@@ -303,6 +329,19 @@ async def test_import_experiment_removes_reliably_values(
             {
                 "name": "other again",
             },
+        ],
+        "controls": [
+            {
+                "name": "reliably",
+                "provider": {
+                    "type": "python",
+                    "module": "chaosreliably.controls.experiment",
+                    "arguments": {
+                        "org_id": str(authed_org.id),
+                        "exp_id": exp["id"],
+                    },
+                },
+            }
         ],
     }
 

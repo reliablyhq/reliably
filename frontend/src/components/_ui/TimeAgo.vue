@@ -1,5 +1,5 @@
 <template>
-  <time :datetime="timeString" :title="humanReadable">
+  <time v-if="timeString !== ''" :datetime="timeString" :title="humanReadable">
     {{ timeAgo }}
   </time>
 </template>
@@ -10,15 +10,19 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 
 const props = defineProps<{
-  timestamp: string | Date;
+  timestamp: string | Date | undefined;
 }>();
 const { timestamp } = toRefs(props);
 
 const timeString = computed<string>(() => {
-  if (typeof timestamp.value === "string") {
-    return timestamp.value;
+  if (timestamp.value !== undefined) {
+    if (typeof timestamp.value === "string") {
+      return timestamp.value;
+    } else {
+      return timestamp.value.toDateString();
+    }
   } else {
-    return timestamp.value.toDateString();
+    return "";
   }
 });
 

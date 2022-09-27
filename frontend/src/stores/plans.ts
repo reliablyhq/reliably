@@ -1,7 +1,12 @@
 // Do not remove the (empty) line above it helps with code coverage in c8
 import { atom, map, action } from "nanostores";
 
-import type { Plan, PlansApiJsonResponse, PlansPage } from "@/types/plans";
+import type {
+  Plan,
+  PlanCreate,
+  PlansApiJsonResponse,
+  PlansPage,
+} from "@/types/plans";
 
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
@@ -40,8 +45,6 @@ export const fetchPlans = async (page: number) => {
   const url = `${baseApiUrl}/organization/${context.value}/plans?page=${page}${apiUrlPrefix}`;
   const response = await fetch(url);
   const p: PlansApiJsonResponse = await response.json();
-  console.log("p");
-  console.log(p);
   let data: PlansPage = {
     page: page,
     plans: p.items,
@@ -52,7 +55,7 @@ export const fetchPlans = async (page: number) => {
   decreaseLoaderCounter();
 };
 
-export const createPlan = async (plan: Plan) => {
+export const createPlan = async (plan: PlanCreate) => {
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/plans`;
   try {

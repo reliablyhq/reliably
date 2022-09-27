@@ -6,7 +6,7 @@
     <div class="experimentPreview__meta tableList__cell">
       <div class="experimentPreview__name">
         <a :href="`/experiments/view?id=${experiment.id}`">
-          {{ experiment.definition.title }}
+          {{ experiment.title }}
         </a>
       </div>
       <div class="experimentPreview__info">
@@ -23,13 +23,13 @@
 
 <script setup lang="ts">
 import { toRefs, computed } from "vue";
-import type { Experiment } from "@/types/experiments";
+import type { SimpleExperiment } from "@/types/experiments";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ExperimentMiniStatus from "@/components/experiments/ExperimentMiniStatus.vue";
 
 const props = defineProps<{
-  experiment: Experiment;
+  experiment: SimpleExperiment;
 }>();
 const { experiment } = toRefs(props);
 

@@ -46,7 +46,7 @@ dd {
   margin-left: 0;
 }
 
-:not(pre) code {
+:not(pre) > code {
   display: inline-block;
 
   padding: 0.2rem 0.3rem;

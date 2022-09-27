@@ -1,13 +1,14 @@
 ---
 import AppNavLink from "@/components/_ui/AppNavLink.astro";
+import OrganizationSwitcher from "@/components/_ui/OrganizationSwitcher.vue";
 import type { NavLink } from "@/types/ui-types";
-import { removeTrailingSlash } from "@/utils/strings";
 
 import { Icon } from "astro-icon";
 
 const productLinks: NavLink[] = [
   { path: "/support/", label: "Support" },
   { path: "https://reliably.com/docs/", label: "Docs" },
+  { path: "/profile/", label: "Profile" },
   { path: "/logout/", label: "Logout" },
 ];
 
@@ -28,6 +29,7 @@ const appLinks: NavLink[] = [
         <Icon name="reliably-logo-pink" />
         <span class="screen-reader-text">Reliably</span>
       </a>
+      <OrganizationSwitcher client:load />
       <nav class="productHeader__nav">
         {
           productLinks.map(({ path, label }) => (
@@ -63,7 +65,7 @@ const appLinks: NavLink[] = [
       &__wrapper {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: flex-start;
       }
 
       &__logo {
@@ -75,6 +77,8 @@ const appLinks: NavLink[] = [
       }
 
       &__nav {
+        margin-left: auto;
+
         a {
           display: inline-block;
           margin-left: var(--space-small);

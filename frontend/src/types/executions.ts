@@ -1,9 +1,10 @@
 export interface Execution {
   id: string;
-  experimentId?: string;
-  experimentName?: string;
-  createdAt: Date | string;
-  result: string;
+  org_id: string;
+  experiment_id?: string;
+  plan_id?: string;
+  created_date: Date | string;
+  result: any;
 }
 
 export interface ExecutionsApiJsonResponse {

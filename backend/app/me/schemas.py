@@ -7,7 +7,7 @@ __all__ = ["Info", "Tokens"]
 
 
 class Info(BaseSchema):
-    profile: account.schemas.UserBase
+    profile: account.schemas.UserProfile
     orgs: List[organization.schemas.Organization]
 
     class Config:

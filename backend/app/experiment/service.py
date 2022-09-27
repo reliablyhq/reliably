@@ -1,5 +1,5 @@
 import sys
-from typing import Dict, List
+from typing import Any, Dict, List, cast
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from pydantic import UUID4
@@ -153,7 +153,7 @@ async def import_experiment(
             "description": "Ok Response",
         },
         status.HTTP_404_NOT_FOUND: {
-            "description": "Token was not found",
+            "description": "Experiment was not found",
         },
     },
 )
@@ -201,3 +201,37 @@ async def delete(
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
     await crud.delete_experiment(db, exp_id)
+
+
+@router.get(
+    "/{exp_id}/raw",
+    response_model=Dict[str, Any],
+    status_code=status.HTTP_200_OK,
+    description="Retrieve the raw Chaos Toolkit experiment",
+    tags=["Experiment"],
+    summary="Retrieve the raw Chaos Toolkit experiment",
+    responses={
+        status.HTTP_200_OK: {
+            "model": Dict[str, Any],
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Experiment was not found",
+        },
+    },
+)
+async def get_raw(
+    exp_id: UUID4,
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, Any]:
+    if not await crud.does_experiment_belong_to_org(
+        db, org.id, exp_id  # type: ignore
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    exp = await crud.get_experiment(db, exp_id)
+    if not exp:  # pragma: no cover
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    return cast(Dict, exp.definition)
