@@ -44,7 +44,7 @@ class Settings(BaseSettings):
     OAUTH_GITHUB_CLIENT_SECRET: str | None
 
     # Stripe
-    TEAM_PLAN_PRICE_ID: str | None 
+    TEAM_PLAN_PRICE_ID: str | None
 
 
 @lru_cache()
