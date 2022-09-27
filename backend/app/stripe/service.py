@@ -48,7 +48,7 @@ async def get_checkout_session(
             + "/success?session_id={CHECKOUT_SESSION_ID}",
             cancel_url=settings.HOSTNAME + "/cancel",
         )
-        return {"link": checkout_session.url, "err": ""}, 200
+        return {"link": checkout_session.url, "err": ""}
     except Exception as e:
-        print(e)
-        return {"link": "", "err": "error generating checkout session"}, 500
+        raise HTTPException(status_code=500)
+        return {"link": "", "err": "error generating checkout session"}
