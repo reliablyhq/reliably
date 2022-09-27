@@ -156,6 +156,10 @@ resource "google_cloud_run_service" "backend_service" {
           value = data.google_project.project.name
         }
         env {
+          name  = "TEAM_PLAN_PRICE_ID"
+          value = vars.team_plan_price_id
+        }
+        env {
           name = "DATABASE_URL"
           value_from {
             secret_key_ref {

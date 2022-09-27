@@ -19,7 +19,7 @@ router = APIRouter(prefix="/stripe")
 
 
 @router.get(
-    "checkoutsession",
+    "checkout_session",
     response_model=schemas.CheckoutSession,
     status_code=status.HTTP_200_OK,
     description="Get a Stripe checkout session",
@@ -28,7 +28,7 @@ router = APIRouter(prefix="/stripe")
     responses={
         status.HTTP_200_OK: {
             "model": schemas.CheckoutSession,
-            "description": "Ok Response",
+            "description": "OK Response",
         }
     },
 )
@@ -41,16 +41,19 @@ async def get_checkout_session(
         checkout_session = stripe.checkout.Session.create(
             line_items=[
                 {
-                    'price': BUSINESS_PLAN_PRICE_ID,
+                    'price': TEAM_PLAN_PRICE_ID,
                     'quantity': 1,
                 },
             ],
             mode='subscription',
-            success_url=BASE_DOMAIN +
-            '/success.html?session_id={CHECKOUT_SESSION_ID}',
-            cancel_url=BASE_DOMAIN + '/cancel.html',
+            success_url=HOST_NAME +
+            '/success?session_id={CHECKOUT_SESSION_ID}',
+            cancel_url=HOST_NAME + '/cancel',
         )
-        return redirect(checkout_session.url, code=303)
+        return {
+            "link": checkout_session.url,
+            "err": ""
+        }
     except Exception as e:
         print(e)
         return {
