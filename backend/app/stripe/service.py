@@ -1,7 +1,7 @@
 from typing import Dict
 
 import stripe
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import organization
@@ -49,6 +49,6 @@ async def get_checkout_session(
             cancel_url=settings.HOSTNAME + "/cancel",
         )
         return {"link": checkout_session.url, "err": ""}
-    except Exception as e:
+    except Exception:
         raise HTTPException(status_code=500)
         return {"link": "", "err": "error generating checkout session"}
