@@ -36,8 +36,7 @@ async def get_checkout_session(
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, str ]:
-        try:
-
+    try:
         checkout_session = stripe.checkout.Session.create(
             line_items=[
                 {

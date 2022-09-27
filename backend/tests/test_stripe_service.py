@@ -1,5 +1,4 @@
 import pytest
-import ujson
 from async_asgi_testclient import TestClient
 from faker import Faker
 
@@ -17,3 +16,4 @@ async def test_get_checkout_session(
     )
     assert response.status_code == 200
     response = response.json()
+    
