@@ -65,6 +65,7 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     )
     needs_org_webrouter.include_router(plan_router, include_in_schema=False)
     needs_org_webrouter.include_router(exec_router, include_in_schema=False)
+    needs_org_webrouter.include_router(stripe_router, include_in_schema=False)
     needs_org_webrouter.include_router(exp_router, include_in_schema=False)
 
     api_router.include_router(admin_api_router)
