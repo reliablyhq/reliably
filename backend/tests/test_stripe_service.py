@@ -16,4 +16,3 @@ async def test_get_checkout_session(
     )
     assert response.status_code == 200
     response = response.json()
-    

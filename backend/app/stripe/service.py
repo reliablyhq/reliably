@@ -1,8 +1,6 @@
-import sys
-from typing import Dict, List
+from typing import Dict
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
-from pydantic import UUID4
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import stripe
@@ -11,7 +9,7 @@ from app import organization
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 
-from . import crud, models, schemas
+from . import schemas
 
 __all__ = ["router"]
 
@@ -35,7 +33,7 @@ router = APIRouter(prefix="/stripe")
 async def get_checkout_session(
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
-) -> Dict[str, str ]:
+) -> Dict[str, str]:
     try:
         checkout_session = stripe.checkout.Session.create(
             line_items=[
@@ -45,9 +43,9 @@ async def get_checkout_session(
                 },
             ],
             mode='subscription',
-            success_url=HOST_NAME +
+            success_url=HOSTNAME +
             '/success?session_id={CHECKOUT_SESSION_ID}',
-            cancel_url=HOST_NAME + '/cancel',
+            cancel_url=HOSTNAME + '/cancel',
         )
         return {
             "link": checkout_session.url,

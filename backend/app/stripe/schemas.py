@@ -6,7 +6,7 @@ __all__ = [
     "CheckoutSession",
 ]
 
+
 class CheckoutSession(BaseSchema):
     link: AnyUrl
     err: str
-    
