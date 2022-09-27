@@ -9,6 +9,7 @@
       </div>
     </header>
     <section class="executionInfo">
+      <div>Status: {{ status }}</div>
       <ExperimentStatus
         :status="status"
         :timestamp="exec.created_date.toString()"

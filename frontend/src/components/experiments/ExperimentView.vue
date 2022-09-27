@@ -176,7 +176,6 @@ const getStatus = async () => {
   if (storedStatus.value.experimentId !== id.value) {
     await fetchExperimentStatus(id.value!);
   }
-
   if (storedStatus.value.lastStatuses[0] !== undefined) {
     lastStatus.value = storedStatus.value.lastStatuses[0];
   }

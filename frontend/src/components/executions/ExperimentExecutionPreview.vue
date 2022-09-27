@@ -1,8 +1,8 @@
 <template>
   <li class="executionPreview tableList__row">
-    <div class="tableList__cell tableList__cell--center">
+    <div class="tableList__cell tableList__cell--small">
       <ExperimentMiniStatus
-        :status="execution.result"
+        :status="computedStatus"
         :timestamp="execution.created_date.toString()"
       />
     </div>
@@ -27,16 +27,19 @@ import type { Execution } from "@/types/executions";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ExperimentMiniStatus from "@/components/experiments/ExperimentMiniStatus.vue";
+import { experiment } from "@/stores/experiments";
 
 const props = defineProps<{
   execution: Execution;
 }>();
 const { execution } = toRefs(props);
 
-const fakeExperimentId = computed<string>(() => {
-  let rand = Math.random() * 6;
-  rand = Math.floor(rand);
-  return rand.toString();
+const computedStatus = computed<string>(() => {
+  if (execution.value.result.deviated) {
+    return "Deviated";
+  } else {
+    return execution.value.result.status;
+  }
 });
 </script>
 

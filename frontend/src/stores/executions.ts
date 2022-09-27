@@ -110,7 +110,8 @@ export const fetchExperimentStatus = async (id: string) => {
     }
     const lastExecs: ExecutionsApiJsonResponse = await response.json();
     var statuses: ("deviated" | "completed" | "interrupted" | "aborted" | "")[] = [];
-    for (var i: number = 0; i < 5; i++) {
+    var limit = Math.min(5, lastExecs.items.length);
+    for (var i: number = 0; i < limit; i++) {
       let r: any = lastExecs.items[i].result;
       let d: boolean = r.deviated;
       let s: string = r.status;
