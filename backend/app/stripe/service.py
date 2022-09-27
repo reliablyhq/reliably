@@ -1,12 +1,11 @@
 from typing import Dict
 
+import stripe
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-import stripe
-from app.config import Settings
-
 from app import organization
+from app.config import Settings
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 
