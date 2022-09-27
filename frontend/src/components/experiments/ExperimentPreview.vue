@@ -29,7 +29,7 @@
       </button>
     </div>
     <ModalWindow
-      v-if="displayModal"
+      v-if="isDeleteDisplayed"
       :hasCloseButton="true"
       :hasPadding="true"
       @close="closeDelete"
@@ -81,13 +81,13 @@ const lastExecution = computed<string | null>(() => {
   }
 });
 
-const displayModal = ref<boolean>(false);
+const isDeleteDisplayed = ref<boolean>(false);
 
 const displayDelete = () => {
-  displayModal.value = true;
+  isDeleteDisplayed.value = true;
 };
 const closeDelete = () => {
-  displayModal.value = false;
+  isDeleteDisplayed.value = false;
 };
 </script>
 

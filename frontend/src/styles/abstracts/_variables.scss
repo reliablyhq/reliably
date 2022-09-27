@@ -24,6 +24,7 @@
 
   // Status
   --statusColor-ok: #2da44e;
+  --statusColor-ok-bright: #0a832c;
   --statusColor-ok-dim: #aadfb9;
   --statusColor-warning: #d19a05;
   --statusColor-ko: #b51515;
@@ -76,6 +77,11 @@
   --button-destructive-background: var(--statusColor-ko);
   --button-destructive-background-hover: var(--statusColor-ko-bright);
   --button-destructive-text: white;
+  --button-destructive-light-background: var(--grey-200);
+  --button-destructive-light-text: var(--statusColor-ko);
+  --button-creative-background: var(--statusColor-ok);
+  --button-creative-background-hover: var(--statusColor-ok-bright);
+  --button-creative-text: white;
   --button-icon-background: var(--grey-200);
   --button-icon-background-hover: var(--grey-500);
 

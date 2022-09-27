@@ -12,13 +12,13 @@
         </p>
       </div>
       <div class="pageHeader__actions">
-        <a
-          v-for="action in actions"
-          :href="action.to"
-          class="button button--primary"
+        <button
+          class="button button--destructiveLight"
+          @click.prevent="displayDelete"
         >
-          {{ action.label }}
-        </a>
+          Delete experiment
+        </button>
+        <a href="/plans/new" class="button button--creative">Run experiment</a>
       </div>
     </header>
     <section class="experimentInfo">
@@ -102,6 +102,22 @@
     <section class="experimentExecutions">
       <ExperimentExecutions :experimentId="exp.id" />
     </section>
+    <ModalWindow
+      v-if="isDeleteDisplayed"
+      :hasCloseButton="true"
+      :hasPadding="true"
+      @close="closeDelete"
+    >
+      <template #title>Delete Experiment</template>
+      <template #content>
+        <ConfirmDelete
+          :id="exp.id"
+          type="an experiment"
+          message="Deleting an experiment will also delete all associated executions."
+          redirect="/experiments"
+        />
+      </template>
+    </ModalWindow>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
 </template>
@@ -110,7 +126,6 @@
 import { ref, computed, onMounted } from "vue";
 import { shortenUuid } from "@/utils/strings";
 import type { Experiment } from "@/types/experiments";
-import type { PageHeaderAction } from "@/types/ui-types";
 import { useStore } from "@nanostores/vue";
 
 import { experiment, fetchExperiment } from "@/stores/experiments";
@@ -118,6 +133,8 @@ import { experimentStatus, fetchExperimentStatus } from "@/stores/executions";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
+import ModalWindow from "@/components/_ui/ModalWindow.vue";
+import ConfirmDelete from "@/components/_ui/ConfirmDelete.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import ContributionsRadar from "@/components/charts/ContributionsRadar.vue";
 import TagList from "@/components/_ui/TagList.vue";
@@ -130,12 +147,6 @@ import TimeAgo from "@/components/_ui/TimeAgo.vue";
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
 const exp = ref<Experiment | undefined>(undefined);
-const actions: PageHeaderAction[] = [
-  {
-    to: "/plans/new/",
-    label: "Run Experiment",
-  },
-];
 
 const getCurrentId = () => {
   let location = window.location;
@@ -248,6 +259,15 @@ const hasRollbacks = computed<boolean>(() => {
   }
   return exp.value.definition.rollbacks.length > 0;
 });
+
+const isDeleteDisplayed = ref<boolean>(false);
+
+const displayDelete = () => {
+  isDeleteDisplayed.value = true;
+};
+const closeDelete = () => {
+  isDeleteDisplayed.value = false;
+};
 
 onMounted(async () => {
   isLoading.value = true;
