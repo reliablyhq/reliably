@@ -4,6 +4,8 @@ import stripe
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from functools import lru_cache
+
 from app import organization
 from app.config import Settings
 from app.dependencies.database import get_db
@@ -15,9 +17,12 @@ __all__ = ["router"]
 
 router = APIRouter(prefix="/stripe")
 
+@lru_cache()
+def get_settings():
+    return Settings()
 
 @router.get(
-    "checkout_session",
+    "/checkout_session",
     response_model=schemas.CheckoutSession,
     status_code=status.HTTP_200_OK,
     description="Get a Stripe checkout session",
@@ -31,7 +36,7 @@ router = APIRouter(prefix="/stripe")
     },
 )
 async def get_checkout_session(
-    settings: Settings,
+    settings: Settings = Depends(get_settings),
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, str]:
@@ -45,11 +50,11 @@ async def get_checkout_session(
                 },
             ],
             mode="subscription",
-            success_url=settings.HOSTNAME
+            success_url="http://" + settings.HOSTNAME
             + "/success?session_id={CHECKOUT_SESSION_ID}",
-            cancel_url=settings.HOSTNAME + "/cancel",
+            cancel_url="http://" + settings.HOSTNAME + "/cancel",
         )
         return {"link": checkout_session.url, "err": ""}
-    except Exception:
+    except Exception as e:
         raise HTTPException(status_code=500)
         return {"link": "", "err": "error generating checkout session"}
