@@ -27,6 +27,8 @@ on:
         required: true
       TEAM_PLAN_PRICE_ID:
         required: true
+      STRIPE_API_KEY:
+        required: true
       OTEL_EXPORTER_OTLP_ENDPOINT:
         required: true
       OTEL_EXPORTER_OTLP_HEADERS:
@@ -116,6 +118,7 @@ jobs:
         -var google_billing_acount=${{ secrets.BILLING_ACCOUNT }} \
         -var google_project=${{ secrets.RELIABLY_PROJECT_ID }} \
         -var team_plan_price_id=${{ secrets.TEAM_PLAN_PRICE_ID }} \
+        -var stripe_api_key=${{ secrets.STRIPE_API_KEY }} \
         -var google_org_id=${{ secrets.ORG_ID }} \
         -var domain=${{ inputs.DOMAIN }} \
         -var otel_endpoint="${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}" \

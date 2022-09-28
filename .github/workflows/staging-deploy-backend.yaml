@@ -26,6 +26,7 @@ jobs:
     secrets:
       RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
       TEAM_PLAN_PRICE_ID: ${{ secrets.TEAM_PLAN_PRICE_ID }}
+      STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
       BILLING_ACCOUNT: ${{ secrets.BILLING_ACCOUNT }}
       ORG_ID: ${{ secrets.ORG_ID }}
       GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
