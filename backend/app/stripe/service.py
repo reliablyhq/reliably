@@ -18,7 +18,7 @@ router = APIRouter(prefix="/stripe")
 
 
 @lru_cache()
-def get_settings():
+def get_settings() -> Settings:
     return Settings()
 
 
@@ -50,7 +50,7 @@ async def get_checkout_session(
                     "quantity": 1,
                 },
             ],
-            metadata=org.id,
+            metadata={"org_id": org.id},
             # TODO:  probably need to include admin user email here
             mode="subscription",
             success_url="http://"
