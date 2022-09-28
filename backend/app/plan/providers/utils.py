@@ -1,5 +1,6 @@
 from typing import Any, Dict, cast
 
+from fastapi import FastAPI
 from starlette.requests import Request
 
 from app import experiment
@@ -24,8 +25,8 @@ async def get_experiment(plan: schemas.Plan) -> Dict[str, Any]:  # noqa
 
 
 def get_experiment_direct_url(plan: schemas.Plan, request: Request) -> str:
-    from app.experiment.service import router
+    app: FastAPI = request.scope["app"]
 
     exp_id = plan.definition.experiments[0]
-    url_path = router.url_path_for("get_raw", exp_id=str(exp_id))
+    url_path = app.router.url_path_for("get_raw_experiment", exp_id=str(exp_id))
     return url_path.make_absolute_url(request.base_url)

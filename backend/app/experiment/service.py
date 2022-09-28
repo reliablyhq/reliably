@@ -205,6 +205,7 @@ async def delete(
 
 @router.get(
     "/{exp_id}/raw",
+    name="get_raw_experiment"
     response_model=Dict[str, Any],
     status_code=status.HTTP_200_OK,
     description="Retrieve the raw Chaos Toolkit experiment",
