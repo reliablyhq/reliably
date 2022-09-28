@@ -2,9 +2,12 @@
   <LoadingPlaceholder v-if="isLoading" />
   <ul v-else class="executionsList tableList">
     <li class="tableList__row tableList__row--header">
-      <div class="tableList__cell tableList__cell--center"></div>
+      <div class="tableList__cell tableList__cell">Status</div>
       <div class="tableList__cell"></div>
       <div class="tableList__cell">Run</div>
+      <div class="tableList__cell">
+        <span class="screen-reader-text">Actions</span>
+      </div>
     </li>
     <ExecutionPreview
       v-for="exe in execs"

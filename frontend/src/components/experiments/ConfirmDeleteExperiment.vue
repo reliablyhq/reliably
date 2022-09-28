@@ -1,8 +1,6 @@
 <template>
-  <p>You are about to delete {{ type }}. This action cannot be undone.</p>
-  <p v-if="message">
-    {{ message }}
-  </p>
+  <p>You are about to delete an experiment. This action cannot be undone.</p>
+  <p>Deleting an experiment will also delete all associated executions.</p>
   <p>Type 'DELETE' to proceed.</p>
   <form class="form">
     <div class="inputWrapper">
@@ -30,26 +28,17 @@
 <script setup lang="ts">
 import { toRefs, ref } from "vue";
 import { deleteExperiment } from "@/stores/experiments";
-import { windowPersistentEvents } from "@nanostores/persistent";
 
 const props = defineProps<{
   id: string;
-  type: string;
-  message?: string;
-  redirect: string;
 }>();
-const { id, type, message, redirect } = toRefs(props);
+const { id } = toRefs(props);
 
 const confirmation = ref<string>("");
 
 const emit = defineEmits<{
   (e: "cancel"): void;
-  // (e: "proceed"): void;
 }>();
-
-// const proceed = () => {
-//   emit("proceed");
-// };
 
 const cancel = () => {
   emit("cancel");
@@ -57,7 +46,7 @@ const cancel = () => {
 
 const proceed = async () => {
   await deleteExperiment(id.value);
-  window.location.replace(redirect.value);
+  window.location.replace("/experiments");
 };
 </script>
 

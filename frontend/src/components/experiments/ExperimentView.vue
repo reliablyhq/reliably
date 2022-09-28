@@ -113,12 +113,7 @@
     >
       <template #title>Delete Experiment</template>
       <template #content>
-        <ConfirmDelete
-          :id="exp.id"
-          type="an experiment"
-          message="Deleting an experiment will also delete all associated executions."
-          redirect="/experiments"
-        />
+        <ConfirmDeleteExperiment :id="exp.id" />
       </template>
     </ModalWindow>
   </article>
@@ -137,7 +132,7 @@ import { experimentStatus, fetchExperimentStatus } from "@/stores/executions";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
-import ConfirmDelete from "@/components/_ui/ConfirmDelete.vue";
+import ConfirmDeleteExperiment from "@/components/experiments/ConfirmDeleteExperiment.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import ContributionsRadar from "@/components/charts/ContributionsRadar.vue";
 import TagList from "@/components/_ui/TagList.vue";

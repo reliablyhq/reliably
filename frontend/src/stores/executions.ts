@@ -84,6 +84,22 @@ export const fetchExecution = async (id: string, exp: string) => {
   decreaseLoaderCounter();
 };
 
+export const deleteExecution = async (id: string, exp: string) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/experiments/${exp}/executions/${id}`;
+  try {
+    const response = await fetch(url, { method: "DELETE" });
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    // const r: any = await response.json();
+  } catch (e) {
+    // TODO catch error
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
 // Experiment Status (from Executions)
 export const experimentStatus = atom<ExperimentStatus>({
   experimentId: null,
