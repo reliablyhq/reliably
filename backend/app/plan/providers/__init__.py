@@ -1,18 +1,21 @@
+from starlette.requests import Request
+
 from app import deployment
 from app.database import SessionLocal
 
 from .. import schemas
-from . import github, noop
+from . import gcp, github, noop
 
 __all__ = ["schedule_plan"]
 
 
-async def schedule_plan(plan: schemas.Plan) -> None:
+async def schedule_plan(plan: schemas.Plan, request: Request) -> None:
     dep = await get_deployment_from_plan(plan)
-    print(dep.definition.type)
     match dep.definition.type:
         case "github":
             await github.execute_plan(plan, dep)
+        case "gcp_cloud_run":
+            await gcp.cloud_run_job.execute_plan(plan, dep, request)
         case "noop":
             await noop.execute_plan(plan, dep)
 

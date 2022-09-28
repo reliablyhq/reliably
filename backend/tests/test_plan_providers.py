@@ -3,6 +3,7 @@ from datetime import datetime
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
+from starlette.requests import Request
 
 from app import deployment, plan
 from app.plan import providers
@@ -44,7 +45,7 @@ async def test_schedule_github_plan(github: Mock) -> None:
         "app.plan.providers.get_deployment_from_plan", new_callable=AsyncMock
     ) as f:
         f.return_value = d
-        await providers.schedule_plan(p)
+        await providers.schedule_plan(p, Request(scope={"type": "http"}))
         ep.assert_awaited_once()
 
 
@@ -80,5 +81,5 @@ async def test_schedule_noop_plan(noop: Mock) -> None:
         "app.plan.providers.get_deployment_from_plan", new_callable=AsyncMock
     ) as f:
         f.return_value = d
-        await providers.schedule_plan(p)
+        await providers.schedule_plan(p, Request(scope={"type": "http"}))
         ep.assert_awaited_once()

@@ -3,6 +3,7 @@ from typing import Dict, List
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import Request
 
 from app import organization
 from app.dependencies.database import get_db
@@ -62,13 +63,14 @@ async def index(
     },
 )
 async def create(
+    request: Request,
     plan: schemas.PlanCreate,
     background_tasks: BackgroundTasks,
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> models.Plan:
     p = await crud.create_plan(db, org.id, plan)  # type: ignore
-    background_tasks.add_task(schedule_plan, schemas.Plan.from_orm(p))
+    background_tasks.add_task(schedule_plan, schemas.Plan.from_orm(p), request)
     return p
 
 
