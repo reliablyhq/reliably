@@ -15,5 +15,4 @@ async def test_get_checkout_session(
         headers=headers,
     )
     assert response.status_code == 200
-    resp = response.json()
     # TODO: add additional tests for this endpoint
