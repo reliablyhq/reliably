@@ -91,7 +91,7 @@ async def create_cloud_run_job(
                 "metadata": {
                     "annotations": annotations,
                     "labels": labels,
-                    "name": "myjob",
+                    "name": f"plan-{plan.id}",
                     "namespace": dep.project_id,
                 },
                 "spec": {
