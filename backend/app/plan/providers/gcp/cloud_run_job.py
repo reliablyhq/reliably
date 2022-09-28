@@ -13,13 +13,17 @@ __all__ = ["execute_plan"]
 
 
 async def execute_plan(
-    plan: schemas.Plan, dep: deployment.schemas.Deployment, request: Request
+    plan: schemas.Plan,
+    dep: deployment.schemas.Deployment,
+    org_id: str,
+    request: Request,
 ) -> None:
     await create_cloud_run_job(
         plan,
         cast(
             deployment.schemas.DeploymentGCPCloudRunDefinition, dep.definition
         ),
+        org_id,
         request,
     )
 
@@ -30,11 +34,12 @@ async def execute_plan(
 async def create_cloud_run_job(
     plan: schemas.Plan,
     dep: deployment.schemas.DeploymentGCPCloudRunDefinition,
+    org_id: str,
     request: Request,
 ) -> None:
     labels = {"cloud.googleapis.com/location": dep.location}
 
-    experiment_url = get_experiment_direct_url(plan, request)
+    experiment_url = get_experiment_direct_url(plan, org_id, request)
     access_token = dep.access_token.get_secret_value()
     base_url = (
         f"https://{dep.location}-run.googleapis.com/apis/run.googleapis.com"

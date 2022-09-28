@@ -70,7 +70,12 @@ async def create(
     db: AsyncSession = Depends(get_db),
 ) -> models.Plan:
     p = await crud.create_plan(db, org.id, plan)  # type: ignore
-    background_tasks.add_task(schedule_plan, schemas.Plan.from_orm(p), request)
+    background_tasks.add_task(
+        schedule_plan,
+        schemas.Plan.from_orm(p),
+        org_id=str(org.id),
+        request=request,
+    )
     return p
 
 

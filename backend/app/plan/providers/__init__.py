@@ -9,13 +9,15 @@ from . import gcp, github, noop
 __all__ = ["schedule_plan"]
 
 
-async def schedule_plan(plan: schemas.Plan, request: Request) -> None:
+async def schedule_plan(
+    plan: schemas.Plan, org_id: str, request: Request
+) -> None:
     dep = await get_deployment_from_plan(plan)
     match dep.definition.type:
         case "github":
             await github.execute_plan(plan, dep)
         case "gcp_cloud_run":
-            await gcp.cloud_run_job.execute_plan(plan, dep, request)
+            await gcp.cloud_run_job.execute_plan(plan, dep, org_id, request)
         case "noop":
             await noop.execute_plan(plan, dep)
 
