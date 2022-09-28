@@ -1,10 +1,9 @@
+from functools import lru_cache
 from typing import Dict
 
 import stripe
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from functools import lru_cache
 
 from app import organization
 from app.config import Settings
@@ -17,9 +16,11 @@ __all__ = ["router"]
 
 router = APIRouter(prefix="/stripe")
 
+
 @lru_cache()
 def get_settings():
     return Settings()
+
 
 @router.get(
     "/checkout_session",
@@ -49,12 +50,22 @@ async def get_checkout_session(
                     "quantity": 1,
                 },
             ],
+            metadata=org.id,
+            # TODO:  probably need to include admin user email here
             mode="subscription",
-            success_url="http://" + settings.HOSTNAME
+            success_url="http://"
+            + settings.HOSTNAME
             + "/success?session_id={CHECKOUT_SESSION_ID}",
             cancel_url="http://" + settings.HOSTNAME + "/cancel",
         )
         return {"link": checkout_session.url, "err": ""}
-    except Exception as e:
+    except Exception:
         raise HTTPException(status_code=500)
         return {"link": "", "err": "error generating checkout session"}
+
+
+# TODO: webhook endpoint
+
+# TODO: consider a success endpoint that updates the subscription
+# status and updates the db, then redirects the user to a Reliably
+# frontend success page
