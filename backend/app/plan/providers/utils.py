@@ -24,5 +24,8 @@ async def get_experiment(plan: schemas.Plan) -> Dict[str, Any]:  # noqa
 
 
 def get_experiment_direct_url(plan: schemas.Plan, request: Request) -> str:
+    from app.experiment.service import router
+
     exp_id = plan.definition.experiments[0]
-    return request.url_for("get_raw", exp_id=str(exp_id))
+    url_path = router.url_path_for("get_raw", exp_id=str(exp_id))
+    return url_path.make_absolute_url(request.base_url)
