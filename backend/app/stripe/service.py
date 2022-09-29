@@ -51,7 +51,7 @@ async def get_checkout_session(
                 },
             ],
             metadata={"org_id": org.id},
-            # TODO:  probably need to include the org's admin/main user email here
+            # TODO:  probably need to include the org's main user email here
             mode="subscription",
             success_url="https://"
             + settings.HOSTNAME
