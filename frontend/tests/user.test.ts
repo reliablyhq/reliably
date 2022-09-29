@@ -24,24 +24,33 @@ import type { User } from "@/types/user";
 const loginApiResponse: User = JSON.parse(
   readFileSync(join(__dirname, "./data/user/user.json"), "utf-8")
 ) as unknown as User;
-const context: string = "5425208f-3e11-4175-9e17-1a32989577ab";
+const context: string = "8f67bb6a-4944-40af-80b0-921023467cdc";
 const emptyUser: User = {
   profile: {
     email: "",
     username: "",
+    picture: "",
+    id: "",
   },
   orgs: [],
 };
 const testUser: User = {
   profile: {
-    username: "Chyna",
-    email: "Breanna74@yahoo.com",
+    username: "mperrien",
+    email: "marc.perrien@gmail.com",
+    id: "4323a371-68e7-4ea8-8716-ed3acfa0205d",
+    picture: "https://avatars.githubusercontent.com/u/348229?v=4",
   },
   orgs: [
     {
-      id: "5425208f-3e11-4175-9e17-1a32989577ab",
-      name: "Shannon",
-      created_date: "2022-09-12T22:45:30.229Z",
+      id: "8f67bb6a-4944-40af-80b0-921023467cdc",
+      name: "Lawouach",
+      created_date: "2022-09-17T21:23:18.529425+00:00",
+    },
+    {
+      id: "fe9637b2-1507-4543-b662-fea252d1ccb5",
+      name: "mperrien",
+      created_date: "2022-09-19T08:40:12.206298+00:00",
     },
   ],
 };
@@ -68,7 +77,7 @@ test("isLoggedIn is false by default", async () => {
 test("isLoggedIn is true after login", async () => {
   const expected: boolean = true;
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info/1",
     loginApiResponse
   );
   await tryLogin(context);
@@ -79,7 +88,7 @@ test("isLoggedIn is true after login", async () => {
 test("isLoggedIn is false after logout", async () => {
   const expected: boolean = false;
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info/1",
     loginApiResponse
   );
   await tryLogin(context);
@@ -91,7 +100,7 @@ test("isLoggedIn is false after logout", async () => {
 test("isLoggedIn is false after login fails", async () => {
   const expected: boolean = false;
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info/1",
     500
   );
   await tryLogin(context);
@@ -107,9 +116,9 @@ test("token is empty by default", async () => {
 });
 
 test("token is set after login", async () => {
-  const expected: string = "5425208f-3e11-4175-9e17-1a32989577ab";
+  const expected: string = "8f67bb6a-4944-40af-80b0-921023467cdc";
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info/1",
     loginApiResponse
   );
   await tryLogin(context);
@@ -118,9 +127,9 @@ test("token is set after login", async () => {
 });
 
 test("token is stored locally after login", async () => {
-  const expected: string = "5425208f-3e11-4175-9e17-1a32989577ab";
+  const expected: string = "8f67bb6a-4944-40af-80b0-921023467cdc";
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info/1",
     loginApiResponse
   );
   await tryLogin(context);
@@ -132,7 +141,7 @@ test("token is stored locally after login", async () => {
 test("token is empty after logout", async () => {
   const expected: string = "";
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info/1",
     loginApiResponse
   );
   await tryLogin(context);
@@ -144,7 +153,7 @@ test("token is empty after logout", async () => {
 test("local token is deleted after logout", async () => {
   const expected: string = "";
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info/1",
     loginApiResponse
   );
   await tryLogin(context);
@@ -157,7 +166,7 @@ test("local token is deleted after logout", async () => {
 test("token is empty after login fails", async () => {
   const expected: string = "";
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info/1",
     500
   );
   await tryLogin(context);
@@ -175,7 +184,7 @@ test("user is empty by default", async () => {
 test("user is set after login", async () => {
   const expected: User = testUser;
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info/1",
     loginApiResponse
   );
   await tryLogin(context);
@@ -186,7 +195,7 @@ test("user is set after login", async () => {
 test("user is stored locally after login", async () => {
   const expected: User = testUser;
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info/1",
     loginApiResponse
   );
   await tryLogin(context);
@@ -198,7 +207,7 @@ test("user is stored locally after login", async () => {
 test("user is empty after logout", async () => {
   const expected: User = emptyUser;
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info/1",
     loginApiResponse
   );
   await tryLogin(context);
@@ -210,7 +219,7 @@ test("user is empty after logout", async () => {
 test("local user is deleted after logout", async () => {
   const expected: User = emptyUser;
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info/1",
     loginApiResponse
   );
   await tryLogin(context);
@@ -223,7 +232,7 @@ test("local user is deleted after logout", async () => {
 test("user is empty after login fails", async () => {
   const expected: User = emptyUser;
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info/1",
     500
   );
   await tryLogin(context);
@@ -234,7 +243,7 @@ test("user is empty after login fails", async () => {
 test("user email is updated", async () => {
   const expected: string = "marc.perrien@gmail.com";
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info/1",
     loginApiResponse
   );
   await tryLogin(context);

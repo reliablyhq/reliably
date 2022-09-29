@@ -170,5 +170,3 @@ test("Incorrect format parameter is ignored", () => {
 });
 
 test.run();
-
-test.run();
