@@ -72,10 +72,6 @@ async def create_cloud_run_job(
                     envs.remove(e)
                     break
 
-        envs.append(
-            {"name": "RELIABLY_EXPERIMENT_URL", "value": experiment_url}
-        )
-
         if dep.secret_names:
             for k in dep.secret_names:
                 envs.append(
@@ -115,6 +111,12 @@ async def create_cloud_run_job(
                                     "containers": [
                                         {
                                             "image": dep.image,
+                                            "args": [
+                                                "run",
+                                                "--rollback-strategy",
+                                                "always",
+                                                experiment_url,
+                                            ],
                                             "resources": {
                                                 "limits": {
                                                     "memory": "512Mi",
