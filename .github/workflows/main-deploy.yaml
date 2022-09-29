@@ -3,7 +3,7 @@ name: reliably main project infra deploy
 on:
   workflow_call:
     inputs:
-      HOSTNAME:
+      DOMAIN:
         required: true
         type: string
       GOOGLE_REGION:
@@ -60,7 +60,7 @@ jobs:
         -var google_billing_acount=${{ secrets.BILLING_ACCOUNT }}
         -var google_project=${{ secrets.RELIABLY_PROJECT_ID }}
         -var google_org_id=${{ secrets.ORG_ID }}
-        -var domain=${{ inputs.HOSTNAME }}
+        -var domain=${{ inputs.DOMAIN }}
         -var db_tier=${{ inputs.DB_TIER }}
 
     - name: terraform apply

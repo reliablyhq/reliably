@@ -51,22 +51,19 @@ async def get_checkout_session(
                 },
             ],
             metadata={"org_id": org.id},
-            # TODO:  probably need to include admin user email here
+            # TODO:  probably need to include the org's admin/main user email here
             mode="subscription",
             success_url="https://"
             + settings.HOSTNAME
-            + "/success?session_id={CHECKOUT_SESSION_ID}",
-            cancel_url="https://" + settings.HOSTNAME + "/cancel",
+            + "/billing/payment/success?session_id={CHECKOUT_SESSION_ID}",
+            cancel_url="https://"
+            + settings.HOSTNAME
+            + "/billing/payment/failed",
         )
         return {"link": checkout_session.url, "err": ""}
-    except Exception as e:
-        print(e)
+    except Exception:
         raise HTTPException(status_code=500)
         return {"link": "", "err": "error generating checkout session"}
 
 
 # TODO: webhook endpoint
-
-# TODO: consider a success endpoint that updates the subscription
-# status and updates the db, then redirects the user to a Reliably
-# frontend success page

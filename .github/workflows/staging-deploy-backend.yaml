@@ -21,7 +21,7 @@ jobs:
       # Note: because of a quirk in Github Actions, environment variables used in GH Environments, need to be declared here AND in the callable workflow
       # see https://github.com/orgs/community/discussions/25238#discussioncomment-3247035
       PROJECT_ENV: staging
-      HOSTNAME: app.reliably.dev
+      DOMAIN: app.reliably.dev
       GOOGLE_REGION: europe-west1
     secrets:
       RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
