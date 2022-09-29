@@ -53,9 +53,10 @@ async def get_checkout_session(
             metadata={"org_id": org.id},
             # TODO:  probably need to include admin user email here
             mode="subscription",
-            success_url=settings.HOSTNAME
+            success_url="https://"
+            + settings.HOSTNAME
             + "/success?session_id={CHECKOUT_SESSION_ID}",
-            cancel_url=settings.HOSTNAME + "/cancel",
+            cancel_url="https://" + settings.HOSTNAME + "/cancel",
         )
         return {"link": checkout_session.url, "err": ""}
     except Exception:

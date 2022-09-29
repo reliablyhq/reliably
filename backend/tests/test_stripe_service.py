@@ -12,7 +12,7 @@ async def test_get_checkout_session(
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
-    os.environ["HOSTNAME"] = "http://0.0.0.0:8090"
+    os.environ["HOSTNAME"] = "https://example.com"
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/stripe/checkout_session",
         headers=headers,
