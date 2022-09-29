@@ -80,6 +80,22 @@ export const createPlan = async (plan: PlanCreate) => {
   }
 };
 
+export const deletePlan = async (id: string) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/plans/${id}`;
+  try {
+    const response = await fetch(url, { method: "DELETE" });
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    // const r: any = await response.json();
+  } catch (e) {
+    // TODO catch error
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
 // Single Plan
 export const plan = atom<Plan | null>(null);
 

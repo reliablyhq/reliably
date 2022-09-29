@@ -5,6 +5,9 @@
       <div class="tableList__cell tableList__cell--center"></div>
       <div class="tableList__cell">Name</div>
       <div class="tableList__cell">Repository</div>
+      <div class="tableList__cell">
+        <span class="screen-reader-text">Actions</span>
+      </div>
     </li>
     <DeploymentPreview
       v-for="d in deploys"

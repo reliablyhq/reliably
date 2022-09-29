@@ -115,3 +115,19 @@ export const fetchDeployment = async (id: string) => {
   }
   decreaseLoaderCounter();
 };
+
+export const deleteDeployment = async (id: string) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/deployments/${id}`;
+  try {
+    const response = await fetch(url, { method: "DELETE" });
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    // const r: any = await response.json();
+  } catch (e) {
+    // TODO catch error
+  } finally {
+    decreaseLoaderCounter();
+  }
+};

@@ -5,6 +5,9 @@
       <div class="tableList__cell tableList__cell--center"></div>
       <div class="tableList__cell">Experiment</div>
       <div class="tableList__cell">Last Execution</div>
+      <div class="tableList__cell">
+        <span class="screen-reader-text">Actions</span>
+      </div>
     </li>
     <ExperimentPreview
       v-for="experiment in exps"

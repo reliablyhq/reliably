@@ -30,20 +30,18 @@ export function shortenUuid(uuid: string): string {
   }
 }
 
-export function urlToRepository(url: string): Repository | null {
-  try {
-    const urlObject: URL = new URL(url);
-    let pathname: string = urlObject.pathname;
-    let pathArray: string[] = pathname.split("/");
-    return {
-      // pathArray[0] is an empty string as pathname always starts with "/"
-      organization: pathArray[1],
-      repository: pathArray[2],
-    };
-  } catch {
-    // TODO notify user
-    return null;
-  }
+export function urlToRepository(url: string): Repository {
+  let repository = {
+    organization: "",
+    repository: "",
+  };
+  const urlObject: URL = new URL(url);
+  let pathname: string = urlObject.pathname;
+  let pathArray: string[] = pathname.split("/");
+  repository.organization = pathArray[1];
+  repository.repository = pathArray[2];
+
+  return repository;
 }
 
 export function humanReadableTime(

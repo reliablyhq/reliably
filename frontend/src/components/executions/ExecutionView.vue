@@ -7,6 +7,17 @@
           {{ exec.id }}
         </h1>
       </div>
+      <div class="pageHeader__actions">
+        <button
+          class="button button--destructiveLight"
+          @click.prevent="displayDelete"
+        >
+          Delete execution
+        </button>
+        <a href="/plans/new" class="button button--creative"
+          >Re-run experiment</a
+        >
+      </div>
     </header>
     <section class="executionInfo">
       <ExperimentStatus
@@ -172,6 +183,17 @@
         />
       </div>
     </section>
+    <ModalWindow
+      v-if="isDeleteDisplayed"
+      :hasCloseButton="true"
+      :hasPadding="true"
+      @close="closeDelete"
+    >
+      <template #title>Delete Experiment</template>
+      <template #content>
+        <ConfirmDeleteExecution :id="exec.id" :exp="exec.experiment_id!" />
+      </template>
+    </ModalWindow>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
 </template>
@@ -185,10 +207,12 @@ import { useStore } from "@nanostores/vue";
 import { execution, fetchExecution } from "@/stores/executions";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
+import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
+import ConfirmDeleteExecution from "@/components/executions/ConfirmDeleteExecution.vue";
 
 import { shortenUuid, humanReadableTime } from "@/utils/strings";
 
@@ -233,6 +257,15 @@ const platform = computed<string>(() => {
   let arr: string[] = exec.value?.result.platform.split("-");
   return arr[0];
 });
+
+const isDeleteDisplayed = ref<boolean>(false);
+
+const displayDelete = () => {
+  isDeleteDisplayed.value = true;
+};
+const closeDelete = () => {
+  isDeleteDisplayed.value = false;
+};
 
 onMounted(async () => {
   isLoading.value = true;

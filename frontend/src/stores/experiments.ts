@@ -4,9 +4,7 @@ import { atom, map, action } from "nanostores";
 
 import type {
   Experiment,
-  ExperimentsApiJsonResponse,
   ExperimentsPage,
-  SimpleExperiment,
   SimpleExperimentsApiJsonResponse,
   ExperimentShortForm,
   AllExperimentsApiResponse
@@ -23,7 +21,7 @@ const baseApiUrl: string = useMockApi
   : "/api";
 
 const apiUrlPrefix: string = useMockApi
-  ? "&limit=10&sortBy=extensions[0].lastExecution&order=desc"
+  ? "&limit=10"
   : "";
 
 const simpleExperimentsEndpoint: string = useMockApi
@@ -99,6 +97,22 @@ export const fetchExperiment = async (id: string) => {
     }
     const e: Experiment = await response.json();
     updateExperiment(e);
+  } catch (e) {
+    // TODO catch error
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+export const deleteExperiment = async (id: string) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/experiments/${id}`;
+  try {
+    const response = await fetch(url, { method: "DELETE" });
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    // const r: any = await response.json();
   } catch (e) {
     // TODO catch error
   } finally {
