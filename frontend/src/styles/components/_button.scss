@@ -45,8 +45,7 @@
     transition: opacity 0.3s ease-in-out;
   }
 
-  &:hover,
-  &:focus {
+  &:hover {
     outline: none;
 
     text-decoration: none;
@@ -54,6 +53,11 @@
     &::after {
       opacity: 1;
     }
+  }
+
+  &:focus {
+    outline: 0.2rem solid var(--accentColorSecondary);
+    outline-offset: 0.1rem;
   }
 
   &--primary {
@@ -64,9 +68,12 @@
       color: var(--button-primary-text);
     }
 
-    &:hover,
-    &:focus {
+    &:hover {
       background-color: var(--button-primary-background-hover);
+    }
+
+    &:focus {
+      outline: 0.1rem solid var(--accentColorPrimary);
     }
   }
 
@@ -78,13 +85,54 @@
       color: var(--button-secondary-text);
     }
 
-    &:hover,
-    &:focus {
+    &:hover {
       background-color: var(--button-secondary-background-hover);
     }
   }
 
-  &--icon {
+  &--destructive {
+    &,
+    &:visited {
+      background-color: var(--button-destructive-background);
+
+      color: var(--button-destructive-text);
+    }
+
+    &:hover {
+      background-color: var(--button-destructive-background-hover);
+    }
+  }
+
+  &--destructiveLight {
+    &,
+    &:visited {
+      background-color: var(--button-destructive-light-background);
+
+      color: var(--button-destructive-light-text);
+    }
+
+    &:hover {
+      background-color: var(--button-destructive-background-hover);
+
+      color: var(--button-destructive-text);
+    }
+  }
+
+  &--creative {
+    &,
+    &:visited {
+      background-color: var(--button-creative-background);
+
+      color: var(--button-creative-text);
+    }
+
+    &:hover {
+      background-color: var(--button-creative-background-hover);
+    }
+  }
+
+  &--icon,
+  &--iconDanger {
     // A button that is just an SVG icon. Should come with a tooltip.
     position: relative;
 
@@ -95,28 +143,12 @@
     width: 3.6rem;
     padding: 0;
 
-    background-color: transparent;
     border: none;
     border-radius: 50%;
     box-shadow: none;
-    mix-blend-mode: multiply;
-
-    color: var(--text-color);
 
     &:after {
-      background-color: var(--button-icon-background);
-      border-radius: 50%;
       box-shadow: none;
-      // mix-blend-mode: color-burn;
-      opacity: 0.7;
-    }
-
-    &:hover {
-      background-color: transparent;
-      // box-shadow: none;
-      &:after {
-        opacity: 1;
-      }
     }
 
     svg {
@@ -125,21 +157,25 @@
     }
   }
 
-  // &--tertiary {
-  //   background-color: white;
-  // }
+  &--icon {
+    background-color: var(--button-icon-background);
 
-  // &--transparent {
-  //   background-color: transparent;
+    color: var(--text-color);
 
-  //   color: var(--text-color);
+    &:hover {
+      background-color: var(--button-icon-background-hover);
+    }
+  }
 
-  //   &:hover {
-  //     box-shadow: none;
+  &--iconDanger {
+    background-color: transparent;
 
-  //     text-decoration: underline;
-  //   }
-  // }
+    &:hover {
+      background-color: var(--statusColor-ko-dim);
+
+      color: var(--statusColor-ko);
+    }
+  }
 
   &.disabled,
   &:disabled {

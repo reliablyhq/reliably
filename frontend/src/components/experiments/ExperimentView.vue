@@ -1,6 +1,9 @@
 <template>
   <LoadingPlaceholder v-if="isLoading" />
-  <article class="experimentView" v-else-if="exp !== undefined && exp.id">
+  <article
+    class="experimentView"
+    v-else-if="exp !== undefined && exp !== null && exp.id !== undefined"
+  >
     <header class="pageHeader">
       <div>
         <h1 class="pageHeader__title">
@@ -12,13 +15,13 @@
         </p>
       </div>
       <div class="pageHeader__actions">
-        <a
-          v-for="action in actions"
-          :href="action.to"
-          class="button button--primary"
+        <button
+          class="button button--destructiveLight"
+          @click.prevent="displayDelete"
         >
-          {{ action.label }}
-        </a>
+          Delete experiment
+        </button>
+        <a href="/plans/new" class="button button--creative">Run experiment</a>
       </div>
     </header>
     <section class="experimentInfo">
@@ -102,6 +105,17 @@
     <section class="experimentExecutions">
       <ExperimentExecutions :experimentId="exp.id" />
     </section>
+    <ModalWindow
+      v-if="isDeleteDisplayed"
+      :hasCloseButton="true"
+      :hasPadding="true"
+      @close="closeDelete"
+    >
+      <template #title>Delete Experiment</template>
+      <template #content>
+        <ConfirmDeleteExperiment :id="exp.id" />
+      </template>
+    </ModalWindow>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
 </template>
@@ -110,7 +124,6 @@
 import { ref, computed, onMounted } from "vue";
 import { shortenUuid } from "@/utils/strings";
 import type { Experiment } from "@/types/experiments";
-import type { PageHeaderAction } from "@/types/ui-types";
 import { useStore } from "@nanostores/vue";
 
 import { experiment, fetchExperiment } from "@/stores/experiments";
@@ -118,6 +131,8 @@ import { experimentStatus, fetchExperimentStatus } from "@/stores/executions";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
+import ModalWindow from "@/components/_ui/ModalWindow.vue";
+import ConfirmDeleteExperiment from "@/components/experiments/ConfirmDeleteExperiment.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import ContributionsRadar from "@/components/charts/ContributionsRadar.vue";
 import TagList from "@/components/_ui/TagList.vue";
@@ -130,12 +145,6 @@ import TimeAgo from "@/components/_ui/TimeAgo.vue";
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
 const exp = ref<Experiment | undefined>(undefined);
-const actions: PageHeaderAction[] = [
-  {
-    to: "/plans/new/",
-    label: "Run Experiment",
-  },
-];
 
 const getCurrentId = () => {
   let location = window.location;
@@ -153,7 +162,7 @@ const getExperiment = async () => {
 const setMetaData = () => {
   let title = "Experiment · Reliably";
   let description = "View your Chaos Toolkit experiment details";
-  if (exp.value !== undefined) {
+  if (exp.value !== undefined && exp.value !== null) {
     title = `${exp.value.definition.title} · Reliably`;
     if (exp.value.definition.description !== undefined) {
       description = exp.value.definition.description;
@@ -176,7 +185,6 @@ const getStatus = async () => {
   if (storedStatus.value.experimentId !== id.value) {
     await fetchExperimentStatus(id.value!);
   }
-
   if (storedStatus.value.lastStatuses[0] !== undefined) {
     lastStatus.value = storedStatus.value.lastStatuses[0];
   }
@@ -249,6 +257,15 @@ const hasRollbacks = computed<boolean>(() => {
   }
   return exp.value.definition.rollbacks.length > 0;
 });
+
+const isDeleteDisplayed = ref<boolean>(false);
+
+const displayDelete = () => {
+  isDeleteDisplayed.value = true;
+};
+const closeDelete = () => {
+  isDeleteDisplayed.value = false;
+};
 
 onMounted(async () => {
   isLoading.value = true;

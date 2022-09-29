@@ -1,10 +1,11 @@
 <template>
-  <LoadingPlaceholder v-if="total === undefined" />
+  <LoadingPlaceholder v-if="isLoading" />
   <template v-else>
     <div v-if="total === 0" class="experimentExecutionsEmpty">
       No executions for this experiment
     </div>
     <div v-else class="experimentExecutionsList">
+      T: {{ total }}
       <h2>
         Executions
         <small
@@ -14,9 +15,16 @@
       </h2>
       <ul class="executionsList tableList">
         <li class="tableList__row tableList__row--header">
-          <div class="tableList__cell tableList__cell--center"></div>
+          <div
+            class="tableList__cell tableList__cell--small tableList__cell--center"
+          >
+            Status
+          </div>
           <div class="tableList__cell">Execution ID</div>
           <div class="tableList__cell">Run</div>
+          <div class="tableList__cell">
+            <span class="screen-reader-text">Actions</span>
+          </div>
         </li>
         <ExperimentExecutionPreview
           v-for="exe in execs"
@@ -25,7 +33,7 @@
           class="tableList__row"
         />
       </ul>
-      <Pager v-if="total > 10" :page="pagerData" />
+      <Pager v-if="isPagerDisplayed" :page="pagerData" />
     </div>
   </template>
 </template>
@@ -54,6 +62,11 @@ const pagerData = ref<PagerData>({
 });
 const total = ref<number | undefined>(undefined);
 const execs = ref<Execution[]>([]);
+
+const isLoading = ref<boolean>(true);
+const isPagerDisplayed = computed<boolean>(() => {
+  return total.value !== undefined && total.value > 10;
+});
 
 const getCurrentPage = () => {
   let location = window.location;
@@ -93,9 +106,11 @@ const lastDisplayedExecution = computed<number>(() => {
 });
 
 onMounted(async () => {
+  isLoading.value = true;
   getCurrentPage();
   await getExecutions();
   getpagerData();
+  isLoading.value = false;
 });
 </script>
 

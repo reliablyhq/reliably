@@ -23,7 +23,7 @@
   &__actions {
     margin-left: auto;
 
-    a + a {
+    > * + * {
       margin-left: var(--space-small);
     }
   }

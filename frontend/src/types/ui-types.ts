@@ -1,6 +1,8 @@
 export interface PageHeaderAction {
   label: string;
-  to: string;
+  to?: string;
+  method?: string;
+  buttonClass?: string;
 }
 
 export interface NavLink {
