@@ -58,7 +58,7 @@ jobs:
         service_account_key: ${{ secrets.GCP_SA_KEY }}
         export_default_credentials: true
     - name: set up Docker Buildx
-      uses: docker/setup-buildx-action@v1RELIABLY_PROJECT_ID
+      uses: docker/setup-buildx-action@v1
       env:
         IMAGE_NAME: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
     - name: meta for the container image
