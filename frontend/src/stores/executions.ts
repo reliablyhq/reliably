@@ -3,6 +3,7 @@
 import { atom, map, action } from "nanostores";
 import type {
   Execution,
+  ExecutionResult,
   ExecutionsApiJsonResponse,
   ExecutionsPage,
 } from "@/types/executions";
@@ -128,7 +129,7 @@ export const fetchExperimentStatus = async (id: string) => {
     var statuses: ("deviated" | "completed" | "interrupted" | "aborted" | "")[] = [];
     var limit = Math.min(5, lastExecs.items.length);
     for (var i: number = 0; i < limit; i++) {
-      let r: any = lastExecs.items[i].result;
+      let r: ExecutionResult = lastExecs.items[i].result;
       let d: boolean = r.deviated;
       let s: string = r.status;
       if (d) {

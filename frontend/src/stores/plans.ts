@@ -71,7 +71,7 @@ export const createPlan = async (plan: PlanCreate) => {
       // TODO Better catch this error
       throw new Error(response.statusText);
     }
-    const newPlan = await response.json();
+    const newPlan: Plan = await response.json();
     window.location.assign(`/plans/view?id=${newPlan.id}`);
   } catch (e) {
     // TODO: handle error

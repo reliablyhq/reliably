@@ -191,7 +191,7 @@ test("user is stored locally after login", async () => {
   );
   await tryLogin(context);
   const storage = getTestStorage();
-  const x = JSON.parse(storage["reliably:user"]);
+  const x: User = JSON.parse(storage["reliably:user"]);
   assert.equal(x, expected);
 });
 
@@ -216,7 +216,7 @@ test("local user is deleted after logout", async () => {
   await tryLogin(context);
   await tryLogout();
   const storage = getTestStorage();
-  const x = JSON.parse(storage["reliably:user"]);
+  const x: User = JSON.parse(storage["reliably:user"]);
   assert.equal(x, expected);
 });
 
@@ -240,7 +240,8 @@ test("user email is updated", async () => {
   await tryLogin(context);
   await updateUserEmail("marc.perrien@gmail.com");
   const storage = getTestStorage();
-  const x: string = JSON.parse(storage["reliably:user"]).profile.email;
+  const u: User = JSON.parse(storage["reliably:user"]);
+  const x: string = u.profile.email;
   assert.equal(x, expected);
 });
 

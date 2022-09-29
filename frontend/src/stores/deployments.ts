@@ -79,7 +79,7 @@ export const createDeployment = async (deployment: Deployment) => {
       // TODO Better catch this error
       throw new Error(response.statusText);
     }
-    const newDeployment = await response.json();
+    const newDeployment: Deployment = await response.json();
     window.location.assign(`/deployments/view?id=${newDeployment.id}`);
   } catch (e) {
     // TODO: handle error
