@@ -8,13 +8,13 @@
         </h1>
       </div>
       <div class="pageHeader__actions">
-        <a
-          v-for="action in actions"
-          :href="action.to"
-          class="button button--primary"
+        <button
+          class="button button--destructiveLight"
+          @click.prevent="displayDelete"
         >
-          {{ action.label }}
-        </a>
+          Delete execution
+        </button>
+        <a href="/plans/new" class="button button--creative">New plan</a>
       </div>
     </header>
     <section class="planInfo">
@@ -56,6 +56,17 @@
         </div>
       </dl>
     </section>
+    <ModalWindow
+      v-if="isDeleteDisplayed"
+      :hasCloseButton="true"
+      :hasPadding="true"
+      @close="closeDelete"
+    >
+      <template #title>Delete Experiment</template>
+      <template #content>
+        <ConfirmDeletePlan :id="p.id!" />
+      </template>
+    </ModalWindow>
   </article>
   <NoData v-else message="We couldn't find a plan with this ID." />
 </template>
@@ -81,12 +92,6 @@ import GithubLogo from "@/components/svg/GithubLogo.vue";
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
 const p = ref<Plan | undefined>(undefined);
-const actions: PageHeaderAction[] = [
-  {
-    to: "/plans/new",
-    label: "New Plan",
-  },
-];
 
 const getCurrentId = () => {
   let location = window.location;
@@ -125,7 +130,20 @@ const repository = ref<Repository | null>(null);
 const getRepository = async () => {
   await fetchDeployment(p.value?.definition.deployment.deployment_id!);
   let deploy = deployment.get() as Deployment;
-  repository.value = urlToRepository(deploy.definition.repo!);
+  if (deploy === null) {
+    repository.value = null;
+  } else {
+    repository.value = urlToRepository(deploy.definition.repo!);
+  }
+};
+
+const isDeleteDisplayed = ref<boolean>(false);
+
+const displayDelete = () => {
+  isDeleteDisplayed.value = true;
+};
+const closeDelete = () => {
+  isDeleteDisplayed.value = false;
 };
 
 onMounted(async () => {

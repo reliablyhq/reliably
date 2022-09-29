@@ -39,6 +39,7 @@
         <ConfirmDeleteExecution
           :id="execution.id"
           :exp="execution.experiment_id!"
+          :inPlace="true"
         />
       </template>
     </ModalWindow>

@@ -33,6 +33,27 @@
     <div class="tableList__cell planPreview__schedule">
       {{ plan.definition.schedule.type }}
     </div>
+    <div class="tableList__cell tableList__cell--small">
+      <button
+        @click.prevent="displayDelete"
+        class="deleteButton button button--iconDanger hasTooltip hasTooltip--bottom-center"
+        aria-label="Delete"
+        label="Delete"
+      >
+        <TrashIcon />
+      </button>
+    </div>
+    <ModalWindow
+      v-if="isDeleteDisplayed"
+      :hasCloseButton="true"
+      :hasPadding="true"
+      @close="closeDelete"
+    >
+      <template #title>Delete Experiment</template>
+      <template #content>
+        <ConfirmDeletePlan :id="plan.id!" />
+      </template>
+    </ModalWindow>
   </li>
 </template>
 
@@ -42,13 +63,17 @@ import { toRefs, ref, computed, onMounted } from "vue";
 import type { Plan } from "@/types/plans";
 import type { Experiment } from "@/types/experiments";
 import type { Deployment } from "@/types/deployments";
+import { shortenUuid } from "@/utils/strings";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import GithubLogo from "@/components/svg/GithubLogo.vue";
-import { shortenUuid } from "@/utils/strings";
+import ModalWindow from "@/components/_ui/ModalWindow.vue";
+import ConfirmDeletePlan from "@/components/plans/ConfirmDeletePlan.vue";
 
 import { experiment, fetchExperiment } from "@/stores/experiments";
 import { deployment, fetchDeployment } from "@/stores/deployments";
+
+import TrashIcon from "@/components/svg/TrashIcon.vue";
 
 const props = defineProps<{
   plan: Plan;
@@ -78,6 +103,15 @@ const getDeployment = async () => {
     dep.value === null
       ? shortenUuid(plan.value.definition.deployment.deployment_id)
       : dep.value.name;
+};
+
+const isDeleteDisplayed = ref<boolean>(false);
+
+const displayDelete = () => {
+  isDeleteDisplayed.value = true;
+};
+const closeDelete = () => {
+  isDeleteDisplayed.value = false;
 };
 
 onMounted(async () => {
@@ -126,6 +160,16 @@ onMounted(async () => {
       &:hover {
         color: var(--accentColorSecondary);
       }
+    }
+  }
+
+  .deleteButton {
+    visibility: hidden;
+  }
+
+  &:hover {
+    .deleteButton {
+      visibility: visible;
     }
   }
 }
