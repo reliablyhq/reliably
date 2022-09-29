@@ -24,8 +24,8 @@ async def schedule_plan(
     except errors.PlanFailedError as x:
         async with SessionLocal() as db:
             await crud.set_status(
-                db, plan.id, schemas.PlanStatus.creation_error,
-                error=x.message)
+                db, plan.id, schemas.PlanStatus.creation_error, error=x.message
+            )
         raise
 
     async with SessionLocal() as db:

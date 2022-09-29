@@ -18,14 +18,20 @@ async def execute_plan(
     org_id: str,
     request: Request,
 ) -> None:
-    await create_cloud_run_job(
-        plan,
-        cast(
-            deployment.schemas.DeploymentGCPCloudRunDefinition, dep.definition
-        ),
-        org_id,
-        request,
-    )
+    try:
+        await create_cloud_run_job(
+            plan,
+            cast(
+                deployment.schemas.DeploymentGCPCloudRunDefinition,
+                dep.definition,
+            ),
+            org_id,
+            request,
+        )
+    except PlanFailedError:
+        raise
+    except Exception:
+        raise PlanFailedError(str(plan.id), "Failed to create Cloud Run Job")
 
 
 ###############################################################################
