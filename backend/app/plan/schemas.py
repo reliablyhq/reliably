@@ -24,6 +24,10 @@ class PlanGitHubEnvironment(BaseSchema):
     name: str
 
 
+class PlanGCPEnvironment(BaseSchema):
+    provider: Literal["gcp"] = "gcp"
+
+
 class PlanDeployment(BaseSchema):
     deployment_id: UUID4
 
@@ -41,7 +45,7 @@ class PlanScheduleCron(BaseSchema):
 
 
 class PlanBase(BaseSchema):  # pragma: no cover
-    environment: PlanGitHubEnvironment
+    environment: PlanGitHubEnvironment | PlanGCPEnvironment
     deployment: PlanDeployment
     schedule: PlanScheduleNow | PlanScheduleCron
     experiments: List[UUID4]

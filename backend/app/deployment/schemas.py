@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import List, Literal
+from typing import Dict, List, Literal
 
 from pydantic import UUID4, HttpUrl, SecretStr, validator
 
@@ -31,9 +31,34 @@ class DeploymentGitHubDefinition(BaseSchema):
         return v
 
 
+class DeploymentGCPCloudRunSecret(BaseSchema):
+    env: str
+    name: str
+    version: str = "latest"
+
+
+class DeploymentGCPCloudRunDefinition(BaseSchema):
+    type: Literal["gcp_cloud_run"] = "gcp_cloud_run"
+    image: str = "europe-west1-docker.pkg.dev/reliably-staging-project/chaostoolkit/chaostoolkit:full"  # noqa
+    access_token: SecretStr
+    project_id: str
+    location: str
+    service_acount_name: SecretStr
+    vpc_connector: str | None
+    encryption_key: SecretStr | None
+    labels: Dict[str, str] | None
+    env_vars: List[Dict[str, str]] | None
+    secret_names: List[DeploymentGCPCloudRunSecret] | None
+
+    class Config:
+        json_encoders = {
+            SecretStr: lambda v: v.get_secret_value() if v else None,
+        }
+
+
 class DeploymentBase(BaseSchema):  # pragma: no cover
     name: str
-    definition: DeploymentGitHubDefinition | DeploymentNoopDefinition
+    definition: DeploymentGitHubDefinition | DeploymentGCPCloudRunDefinition | DeploymentNoopDefinition  # noqa
 
 
 class Deployment(DeploymentBase):
