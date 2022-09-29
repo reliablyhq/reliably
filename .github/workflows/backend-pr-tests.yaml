@@ -17,7 +17,7 @@ jobs:
   lint-and-test:
     name: lint-and-test
     runs-on: ubuntu-latest
-    environment: ${{ inputs.PROJECT_ENV }}
+    environment: staging
     steps:
     - uses: actions/checkout@v3
     - name: set up Python
@@ -34,5 +34,8 @@ jobs:
         make lint
     - name: run the tests
       working-directory: ./backend
+      env:
+        STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
+        TEAM_PLAN_PRICE_ID: ${{ secrets.TEAM_PLAN_PRICE_ID }}
       run: |
         make tests

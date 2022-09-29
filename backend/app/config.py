@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     OAUTH_GITHUB_CLIENT_ID: str | None
     OAUTH_GITHUB_CLIENT_SECRET: str | None
 
+    # Stripe
+    STRIPE_API_KEY: str = "test"
+    TEAM_PLAN_PRICE_ID: str | None
+
 
 @lru_cache()
 def get_settings(env_file_path: str = ".env") -> Settings:  # pragma: no cover

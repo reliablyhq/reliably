@@ -2,6 +2,25 @@ data "google_secret_manager_secret_version" "db_connection_name" {
   secret = "psql_connection_name"
 }
 
+resource "google_secret_manager_secret" "stripe_api_key" {
+  secret_id = "stripe_api_key"
+  replication {
+    user_managed {
+      replicas {
+        location = var.stripe_api_key
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret_version" "stripe_api_key_version" {
+  secret = google_secret_manager_secret.stripe_api_key.id
+
+  secret_data = var.stripe_api_key
+}
+
+
+
 resource "google_secret_manager_secret" "otel_endpoint" {
   secret_id = "otel_endpoint"
   replication {
@@ -155,6 +174,22 @@ resource "google_cloud_run_service" "backend_service" {
           name  = "PROJECT_NAME"
           value = data.google_project.project.name
         }
+        env {
+          name  = "TEAM_PLAN_PRICE_ID"
+          value = vars.team_plan_price_id
+        }
+
+        env {
+          name  = "STRIPE_API_KEY"
+
+          value_from {
+            secret_key_ref {
+              name = "stripe_api_key"
+              key  = "latest"
+            }
+          }
+        }
+
         env {
           name = "DATABASE_URL"
           value_from {
