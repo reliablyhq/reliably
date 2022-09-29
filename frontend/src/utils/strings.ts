@@ -35,13 +35,17 @@ export function urlToRepository(url: string): Repository {
     organization: "",
     repository: "",
   };
-  const urlObject: URL = new URL(url);
-  let pathname: string = urlObject.pathname;
-  let pathArray: string[] = pathname.split("/");
-  repository.organization = pathArray[1];
-  repository.repository = pathArray[2];
-
-  return repository;
+  try {
+    const urlObject: URL = new URL(url);
+    let pathname: string = urlObject.pathname;
+    let pathArray: string[] = pathname.split("/");
+    repository.organization = pathArray[1];
+    repository.repository = pathArray[2];
+  } catch (e) {
+    // TODO display error
+  } finally {
+    return repository;
+  }
 }
 
 export function humanReadableTime(

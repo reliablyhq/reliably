@@ -124,9 +124,12 @@ test("long github URL is transformed", () => {
   assert.equal(x, expected);
 });
 
-test("reliablyhq/reliably", () => {
-  const expected: null = null;
-  const x = urlToRepository("abc");
+test("a string that isn't a URL return an empty Repository object", () => {
+  const expected: Repository = {
+    organization: "",
+    repository: "",
+  };
+  const x = urlToRepository("reliablyhq/reliably");
   assert.equal(x, expected);
 });
 
