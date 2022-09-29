@@ -12,6 +12,9 @@ on:
 
 env:
   PR_NUMBER: ${{ github.event.number }}
+  HOSTNAME: "http://0.0.0.0:8090"
+  CRYPTO_PROVIDER: "none"
+  DATABASE_URL: "postgresql+asyncpg://test:secret@localhost:5432/test"
 
 jobs:
   lint-and-test:
