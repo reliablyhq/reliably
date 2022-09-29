@@ -22,4 +22,4 @@ format:
 
 .PHONY: tests
 tests:
-	pytest
+	pytest tests/test_stripe_service.py
