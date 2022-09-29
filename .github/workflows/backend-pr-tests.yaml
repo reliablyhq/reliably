@@ -34,5 +34,7 @@ jobs:
         make lint
     - name: run the tests
       working-directory: ./backend
+      env:
+        STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
       run: |
         make tests
