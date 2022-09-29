@@ -19,14 +19,7 @@
       <TimeAgo :timestamp="execution.created_date.toString()" />
     </div>
     <div class="tableList__cell tableList__cell--small">
-      <button
-        @click.prevent="displayDelete"
-        class="deleteButton button button--iconDanger hasTooltip hasTooltip--bottom-center"
-        aria-label="Delete"
-        label="Delete"
-      >
-        <TrashIcon />
-      </button>
+      <DeleteButton @click.prevent="displayDelete" />
     </div>
     <ModalWindow
       v-if="isDeleteDisplayed"
@@ -54,7 +47,7 @@ import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ExperimentMiniStatus from "@/components/experiments/ExperimentMiniStatus.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeleteExecution from "@/components/executions/ConfirmDeleteExecution.vue";
-import TrashIcon from "@/components/svg/TrashIcon.vue";
+import DeleteButton from "@/components/_ui/DeleteButton.vue";
 
 const props = defineProps<{
   execution: Execution;

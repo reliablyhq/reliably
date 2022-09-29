@@ -28,16 +28,33 @@
       </a>
       <small>Environment: {{ deployment.definition.name }}</small>
     </div>
+    <div class="tableList__cell tableList__cell--small">
+      <DeleteButton @click.prevent="displayDelete" />
+    </div>
+    <ModalWindow
+      v-if="isDeleteDisplayed"
+      :hasCloseButton="true"
+      :hasPadding="true"
+      @close="closeDelete"
+    >
+      <template #title>Delete Experiment</template>
+      <template #content>
+        <ConfirmDeleteDeployment :id="deployment.id!" />
+      </template>
+    </ModalWindow>
   </li>
 </template>
 
 <script setup lang="ts">
-import { toRefs, computed } from "vue";
+import { toRefs, computed, ref } from "vue";
 import type { Deployment } from "@/types/deployments";
 import type { Repository } from "@/types/ui-types";
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
+import DeleteButton from "@/components/_ui/DeleteButton.vue";
+import ModalWindow from "@/components/_ui/ModalWindow.vue";
+import ConfirmDeleteDeployment from "@/components/deployments/ConfirmDeleteDeployment.vue";
 
 import { urlToRepository } from "@/utils/strings";
 
@@ -49,6 +66,15 @@ const { deployment } = toRefs(props);
 const repository = computed<Repository>(() => {
   return urlToRepository(deployment.value.definition.repo);
 });
+
+const isDeleteDisplayed = ref<boolean>(false);
+
+const displayDelete = () => {
+  isDeleteDisplayed.value = true;
+};
+const closeDelete = () => {
+  isDeleteDisplayed.value = false;
+};
 </script>
 
 <style lang="scss" scoped>

@@ -8,13 +8,15 @@
         </h1>
       </div>
       <div class="pageHeader__actions">
-        <a
-          v-for="action in actions"
-          :href="action.to"
-          class="button button--primary"
+        <button
+          class="button button--destructiveLight"
+          @click.prevent="displayDelete"
         >
-          {{ action.label }}
-        </a>
+          Delete Deployment
+        </button>
+        <a href="/deployments/new" class="button button--creative"
+          >New Deployment</a
+        >
       </div>
     </header>
     <section class="deploymentInfo">
@@ -42,6 +44,17 @@
       to learn how to use this deployment to securely run Chaos Toolkit
       experiments on your environment from the web.
     </section>
+    <ModalWindow
+      v-if="isDeleteDisplayed"
+      :hasCloseButton="true"
+      :hasPadding="true"
+      @close="closeDelete"
+    >
+      <template #title>Delete Experiment</template>
+      <template #content>
+        <ConfirmDeleteDeployment :id="deploy.id!" />
+      </template>
+    </ModalWindow>
   </article>
   <NoData v-else message="We couldn't find a deployment with this ID." />
 </template>
@@ -50,26 +63,21 @@
 import { ref, onMounted } from "vue";
 import { shortenUuid, urlToRepository } from "@/utils/strings";
 import type { Deployment } from "@/types/deployments";
-import type { PageHeaderAction, Repository } from "@/types/ui-types";
+import type { Repository } from "@/types/ui-types";
 
 import { deployment, fetchDeployment } from "@/stores/deployments";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
-
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
+import ModalWindow from "@/components/_ui/ModalWindow.vue";
+import ConfirmDeleteDeployment from "@/components/deployments/ConfirmDeleteDeployment.vue";
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
 const deploy = ref<Deployment | undefined>(undefined);
-const actions: PageHeaderAction[] = [
-  {
-    to: "/deployments/new",
-    label: "New Deployment",
-  },
-];
 
 const getCurrentId = () => {
   let location = window.location;
@@ -99,6 +107,15 @@ const setMetaData = () => {
   if (meta instanceof HTMLMetaElement) {
     meta.content = description;
   }
+};
+
+const isDeleteDisplayed = ref<boolean>(false);
+
+const displayDelete = () => {
+  isDeleteDisplayed.value = true;
+};
+const closeDelete = () => {
+  isDeleteDisplayed.value = false;
 };
 
 onMounted(async () => {

@@ -34,14 +34,7 @@
       {{ plan.definition.schedule.type }}
     </div>
     <div class="tableList__cell tableList__cell--small">
-      <button
-        @click.prevent="displayDelete"
-        class="deleteButton button button--iconDanger hasTooltip hasTooltip--bottom-center"
-        aria-label="Delete"
-        label="Delete"
-      >
-        <TrashIcon />
-      </button>
+      <DeleteButton @click.prevent="displayDelete" />
     </div>
     <ModalWindow
       v-if="isDeleteDisplayed"
@@ -73,7 +66,7 @@ import ConfirmDeletePlan from "@/components/plans/ConfirmDeletePlan.vue";
 import { experiment, fetchExperiment } from "@/stores/experiments";
 import { deployment, fetchDeployment } from "@/stores/deployments";
 
-import TrashIcon from "@/components/svg/TrashIcon.vue";
+import DeleteButton from "@/components/_ui/DeleteButton.vue";
 
 const props = defineProps<{
   plan: Plan;
