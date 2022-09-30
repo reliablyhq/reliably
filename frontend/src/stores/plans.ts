@@ -7,10 +7,12 @@ import type {
   PlansApiJsonResponse,
   PlansPage,
 } from "@/types/plans";
+import type { Notification } from "@/types/ui-types";
 
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
+import { addNotification } from "../stores/notifications";
 
 /* c8 ignore start */
 const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
@@ -68,13 +70,16 @@ export const createPlan = async (plan: PlanCreate) => {
       body: JSON.stringify(plan),
     });
     if (!response.ok) {
-      // TODO Better catch this error
       throw new Error(response.statusText);
     }
     const newPlan: Plan = await response.json();
     window.location.assign(`/plans/view?id=${newPlan.id}`);
   } catch (e) {
-    // TODO: handle error
+    const n: Notification = {
+      title: "Deployments couldn't be fetched",
+      message: (e as Error).message,
+    };
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }
@@ -90,7 +95,11 @@ export const deletePlan = async (id: string) => {
     }
     // const r: any = await response.json();
   } catch (e) {
-    // TODO catch error
+    const n: Notification = {
+      title: "Deployments couldn't be fetched",
+      message: (e as Error).message,
+    };
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }

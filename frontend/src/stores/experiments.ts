@@ -9,10 +9,12 @@ import type {
   ExperimentShortForm,
   AllExperimentsApiResponse
 } from "@/types/experiments";
+import type { Notification } from "@/types/ui-types";
 
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
+import { addNotification } from "../stores/notifications";
 
 /* c8 ignore start */
 const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
@@ -69,7 +71,11 @@ export const fetchExperiments = async (page: number) => {
     };
     updateExperiments(data);
   } catch (e) {
-    // TODO send notification
+    const n: Notification = {
+      title: "Deployments couldn't be fetched",
+      message: (e as Error).message
+    }
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }
@@ -98,7 +104,11 @@ export const fetchExperiment = async (id: string) => {
     const e: Experiment = await response.json();
     updateExperiment(e);
   } catch (e) {
-    // TODO catch error
+    const n: Notification = {
+      title: "Deployments couldn't be fetched",
+      message: (e as Error).message
+    }
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }
@@ -114,7 +124,11 @@ export const deleteExperiment = async (id: string) => {
     }
     // const r: any = await response.json();
   } catch (e) {
-    // TODO catch error
+    const n: Notification = {
+      title: "Deployments couldn't be fetched",
+      message: (e as Error).message
+    }
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }
@@ -144,7 +158,11 @@ export const fetchAllExperiments = async () => {
     const e: AllExperimentsApiResponse = await response.json();
     updateAllExperiments(e);
   } catch (e) {
-    // TODO send notification
+    const n: Notification = {
+      title: "Deployments couldn't be fetched",
+      message: (e as Error).message
+    }
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }

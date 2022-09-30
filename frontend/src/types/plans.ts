@@ -1,4 +1,6 @@
 export interface Plan {
+  id: string;
+  created_date: Date | string;
   definition: {
     environment: PlanEnvironment;
     deployment: {
@@ -9,8 +11,9 @@ export interface Plan {
     };
     experiments: string[];
   };
-  created_date?: Date | string;
-  id?: string;
+  ref: string;
+  status: string;
+  error: null | string;
 }
 
 export interface PlanCreate {
@@ -26,7 +29,7 @@ export interface PlanCreate {
 
 export interface PlanEnvironment {
   provider: string;
-  name: string;
+  name?: string;
 }
 
 export interface PlansApiJsonResponse {

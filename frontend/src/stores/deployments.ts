@@ -7,10 +7,12 @@ import type {
   DeploymentsApiJsonResponse,
   DeploymentsPage,
 } from "@/types/deployments";
+import type { Notification } from "@/types/ui-types";
 
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
+import { addNotification } from "../stores/notifications";
 
 /* c8 ignore start */
 const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
@@ -57,7 +59,11 @@ export const fetchDeployments = async (page: number) => {
     };
     updateDeployments(data);
   } catch (e) {
-    // TODO catch error
+    const n: Notification = {
+      title: "Deployments couldn't be fetched",
+      message: (e as Error).message
+    }
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }
@@ -76,13 +82,16 @@ export const createDeployment = async (deployment: Deployment) => {
       body: JSON.stringify(deployment),
     });
     if (!response.ok) {
-      // TODO Better catch this error
       throw new Error(response.statusText);
     }
     const newDeployment: Deployment = await response.json();
     window.location.assign(`/deployments/view?id=${newDeployment.id}`);
   } catch (e) {
-    // TODO: handle error
+    const n: Notification = {
+      title: "Deployment couldn't be created",
+      message: (e as Error).message
+    }
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }
@@ -111,7 +120,11 @@ export const fetchDeployment = async (id: string) => {
     const newDeploy: Deployment = await response.json();
     updateDeployment(newDeploy);
   } catch (e) {
-    // TODO handle error
+    const n: Notification = {
+      title: "Deployment couldn't be fetched",
+      message: (e as Error).message
+    }
+    addNotification(n);
   }
   decreaseLoaderCounter();
 };
@@ -126,7 +139,11 @@ export const deleteDeployment = async (id: string) => {
     }
     // const r: any = await response.json();
   } catch (e) {
-    // TODO catch error
+    const n: Notification = {
+      title: "Deployment couldn't be deleted",
+      message: (e as Error).message
+    }
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }

@@ -7,14 +7,13 @@ import type {
   ExecutionsApiJsonResponse,
   ExecutionsPage,
 } from "@/types/executions";
-
-import type {
-  ExperimentStatus,
-} from "@/types/experiments";
+import type { ExperimentStatus } from "@/types/experiments";
+import type { Notification } from "@/types/ui-types";
 
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
+import { addNotification } from "../stores/notifications";
 
 const context = useStore(organizationToken);
 
@@ -95,7 +94,11 @@ export const deleteExecution = async (id: string, exp: string) => {
     }
     // const r: any = await response.json();
   } catch (e) {
-    // TODO catch error
+    const n: Notification = {
+      title: "Your deployment couldn't be fetched",
+      message: (e as Error).message
+    }
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }
@@ -147,7 +150,11 @@ export const fetchExperimentStatus = async (id: string) => {
     };
     updateExperimentStatus(status);
   } catch (e) {
-    // TODO handle error
+    const n: Notification = {
+      title: "Deployments couldn't be fetched",
+      message: (e as Error).message
+    }
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }

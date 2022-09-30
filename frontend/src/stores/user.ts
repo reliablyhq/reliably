@@ -4,7 +4,9 @@ import { atom, action, map, actionFor, task } from "nanostores";
 // Since we need to use "localStorage", we need nanostores persistent
 import { persistentAtom } from "@nanostores/persistent";
 import type { User, UserApiJson, UserProfile, Token, TokensApiResponse } from "@/types/user";
+import type { Notification } from "@/types/ui-types";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
+import { addNotification } from "./notifications";
 
 /* c8 ignore start */
 const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
@@ -92,8 +94,7 @@ export const tryLogin = async (context: string) => {
           window.location.replace("/login");
         } else {
           /* c8 ignore stop */
-          // TODO Better catch this error
-          // throw new Error(response.statusText);
+          throw new Error(response.statusText);
         }
       }
 
@@ -112,9 +113,11 @@ export const tryLogin = async (context: string) => {
       user.set(u);
       mutateIsLoggedIn(true);
     } catch (e) {
-      // TODO Handle this
-      // error caught while contacting the login API;
-      // console.error(e);
+      const n: Notification = {
+        title: "We couldn't log you in",
+        message: (e as Error).message
+      }
+      addNotification(n);
     }
   });
 };
@@ -160,7 +163,11 @@ export const fetchTokens = async () => {
     const data: TokensApiResponse[] = await response.json();
     updateTokens(data);
   } catch (e) {
-    // TODO catch error
+    const n: Notification = {
+      title: "Tokens couldn't be fetched",
+      message: (e as Error).message
+    }
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }
@@ -190,7 +197,11 @@ export const fetchToken = async (tokenId: string) => {
     const data: Token = await response.json();
     updateToken(data);
   } catch (e) {
-    // TODO catch error
+    const n: Notification = {
+      title: "Token couldn't be fetched",
+      message: (e as Error).message
+    }
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }
@@ -209,14 +220,18 @@ export const createToken = async (tokenName: string): Promise<void | Token> => {
       body: JSON.stringify({name: tokenName}),
     });
     if (!response.ok) {
-      // TODO Better catch this error
       throw new Error(response.statusText);
     }
     const newToken: Token = await response.json();
     return newToken;
   } catch (e) {
-    // TODO: handle error
-    // error 409: name already exists
+    // TODO: handle special error cases
+    // Error 409: a token with this name already exists
+    const n: Notification = {
+      title: "Token couldn't be fetched",
+      message: (e as Error).message
+    }
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }
