@@ -43,10 +43,13 @@ test("fetch one execution", async () => {
     )
   ) as unknown as Execution;
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/executions/1",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/5653c16d-1e17-44b4-9f12-2fea9b246749/executions/59b92bba-9071-48f9-a110-665b3afa790a",
     expected
   );
-  await fetchExecution("1");
+  await fetchExecution(
+    "59b92bba-9071-48f9-a110-665b3afa790a",
+    "5653c16d-1e17-44b4-9f12-2fea9b246749"
+  );
   const x = execution.get();
   assert.equal(x, expected);
   fetchMock.restore();
