@@ -126,6 +126,7 @@ const getExperiments = async () => {
   allExps.value.forEach((e: ExperimentShortForm) => {
     exps.value.push(e);
   });
+  // TODO add message in form when no experiments exist
 };
 
 const proceed = async () => {

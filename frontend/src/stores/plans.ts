@@ -45,6 +45,7 @@ export const updatePlans = action(
 
 export const fetchPlans = async (page: number) => {
   increaseLoaderCounter();
+  // TODO try / catch
   const url = `${baseApiUrl}/organization/${context.value}/plans?page=${page}${apiUrlPrefix}`;
   const response = await fetch(url);
   const p: PlansApiJsonResponse = await response.json();
@@ -97,7 +98,7 @@ export const deletePlan = async (id: string) => {
     // const r: any = await response.json();
   } catch (e) {
     const n: Notification = {
-      title: "Plan could not be deleted",
+      title: "Plan couldn't be deleted",
       message: (e as Error).message,
     };
     addNotification(n);
@@ -115,6 +116,7 @@ export const updatePlan = action(plan, "updatePlan", async (store, p: Plan) => {
 });
 
 export const fetchPlan = async (id: string) => {
+  // TODO try / catch
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/plans/${id}`;
   const response = await fetch(url);

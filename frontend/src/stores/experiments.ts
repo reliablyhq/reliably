@@ -72,7 +72,7 @@ export const fetchExperiments = async (page: number) => {
     updateExperiments(data);
   } catch (e) {
     const n: Notification = {
-      title: "Deployments couldn't be fetched",
+      title: "Experiments couldn't be fetched",
       message: (e as Error).message
     }
     addNotification(n);
@@ -105,7 +105,7 @@ export const fetchExperiment = async (id: string) => {
     updateExperiment(e);
   } catch (e) {
     const n: Notification = {
-      title: "Deployments couldn't be fetched",
+      title: "Experiment couldn't be fetched",
       message: (e as Error).message
     }
     addNotification(n);
@@ -125,7 +125,7 @@ export const deleteExperiment = async (id: string) => {
     // const r: any = await response.json();
   } catch (e) {
     const n: Notification = {
-      title: "Deployments couldn't be fetched",
+      title: "Experiment couldn't be deleted",
       message: (e as Error).message
     }
     addNotification(n);
@@ -159,7 +159,7 @@ export const fetchAllExperiments = async () => {
     updateAllExperiments(e);
   } catch (e) {
     const n: Notification = {
-      title: "Deployments couldn't be fetched",
+      title: "Experiments couldn't be fetched",
       message: (e as Error).message
     }
     addNotification(n);

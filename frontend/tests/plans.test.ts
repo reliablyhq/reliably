@@ -211,7 +211,7 @@ test("catch error while deleting plan", async () => {
   await deletePlan(idToDelete);
   const x: Notification[] = notifications.get();
   assert.equal(x.length, notificationsBefore.length + 1);
-  assert.equal(x[x.length - 1].title, "Plan could not be deleted");
+  assert.equal(x[x.length - 1].title, "Plan couldn't be deleted");
 });
 
 test.run();
