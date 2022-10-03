@@ -95,7 +95,7 @@ export const deleteExecution = async (id: string, exp: string) => {
     // const r: any = await response.json();
   } catch (e) {
     const n: Notification = {
-      title: "Your deployment couldn't be fetched",
+      title: "Execution couldn't be deleted",
       message: (e as Error).message
     }
     addNotification(n);
@@ -151,7 +151,7 @@ export const fetchExperimentStatus = async (id: string) => {
     updateExperimentStatus(status);
   } catch (e) {
     const n: Notification = {
-      title: "Deployments couldn't be fetched",
+      title: "Experiment Status couldn't be retrieved",
       message: (e as Error).message
     }
     addNotification(n);
