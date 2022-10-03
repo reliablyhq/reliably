@@ -20,7 +20,7 @@ export const addNotification = action(
       id: uuid.v4(),
     };
     store.set([...store.get(), notification]);
-    return store.get();
+    // return store.get();
   }
 );
 
@@ -32,6 +32,6 @@ export const removeNotification = action(
     const index: number = arr.findIndex((n) => n.id === id);
     arr.splice(index, 1);
     store.set(arr);
-    return store.get();
+    // return store.get();
   }
 );
