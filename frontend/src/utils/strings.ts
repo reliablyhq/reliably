@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import type { Repository, Notification } from "@/types/ui-types";
-import { addNotification } from "@/stores/notifications";
+import { addNotification } from "../stores/notifications";
 
 /** Remove \ and / from beginning of string */
 export function removeLeadingSlash(path: string): string {

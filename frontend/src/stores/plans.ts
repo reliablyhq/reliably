@@ -1,3 +1,4 @@
+
 // Do not remove the (empty) line above it helps with code coverage in c8
 import { atom, map, action } from "nanostores";
 
@@ -76,7 +77,7 @@ export const createPlan = async (plan: PlanCreate) => {
     window.location.assign(`/plans/view?id=${newPlan.id}`);
   } catch (e) {
     const n: Notification = {
-      title: "Deployments couldn't be fetched",
+      title: "Plan couldn't be created",
       message: (e as Error).message,
     };
     addNotification(n);
@@ -96,7 +97,7 @@ export const deletePlan = async (id: string) => {
     // const r: any = await response.json();
   } catch (e) {
     const n: Notification = {
-      title: "Deployments couldn't be fetched",
+      title: "Plan could not be deleted",
       message: (e as Error).message,
     };
     addNotification(n);
