@@ -140,6 +140,10 @@ export const tryLogout = async () => {
   });
 };
 
+export const changeOrganization = async (id: string) => {
+  mutateContext(id);
+}
+
 /********************************
  *          TOKENS              *
  ********************************/
