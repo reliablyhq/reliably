@@ -122,7 +122,12 @@ test("delete execution", async () => {
   await fetchExecutions(1);
   const after: ExecutionsPage = executions.get();
   const x: number = before.total - after.total;
-  assert.equal(x, 1);
+  assert.equal(x, 1); // We have deleted something
+  const expected: number = -1;
+  const y = after.executions.findIndex((e: Execution) => {
+    e.id === idToDelete;
+  });
+  assert.equal(y, expected); // Execution can't be found
 });
 
 test("catch error while deleting execution", async () => {

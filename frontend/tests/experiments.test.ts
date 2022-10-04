@@ -25,6 +25,7 @@ import { organizationToken } from "../src/stores/user";
 import type {
   Experiment,
   ExperimentsApiJsonResponse,
+  SimpleExperiment,
   SimpleExperimentsApiJsonResponse,
   AllExperimentsApiResponse,
   ExperimentsPage,
@@ -153,7 +154,12 @@ test("delete experiment", async () => {
   await fetchExperiments(1);
   const after: ExperimentsPage = experiments.get();
   const x: number = before.total - after.total;
-  assert.equal(x, 1);
+  assert.equal(x, 1); // We have deleted something
+  const expected: number = -1;
+  const y = after.experiments.findIndex((e: SimpleExperiment) => {
+    e.id === idToDelete;
+  });
+  assert.equal(y, expected); // Experiment can't be found
 });
 
 test("catch error while deleting experiment", async () => {

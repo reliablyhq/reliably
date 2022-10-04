@@ -222,7 +222,6 @@ test("delete deployment", async () => {
     d.id === idToDelete;
   });
   assert.equal(y, expected); // Deployment can't be found
-  // TODO add this condition everywhere we're testing delete
 });
 
 test("catch error while deleting deployment", async () => {
