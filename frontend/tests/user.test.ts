@@ -18,14 +18,26 @@ import {
   tryLogin,
   tryLogout,
   updateUserEmail,
+  changeOrganization,
   tokens,
   fetchTokens,
+  token,
+  fetchToken,
 } from "../src/stores/user";
-import type { User } from "@/types/user";
+import { notifications } from "../src/stores/notifications";
+
+import type { User, TokensApiResponse, Token } from "@/types/user";
+import type { Notification } from "@/types/ui-types";
 
 const loginApiResponse: User = JSON.parse(
   readFileSync(join(__dirname, "./data/user/user.json"), "utf-8")
 ) as unknown as User;
+const tokensApiResponse: TokensApiResponse[] = JSON.parse(
+  readFileSync(join(__dirname, "./data/user/tokens.json"), "utf-8")
+);
+const singleTokenApiResponse: Token = JSON.parse(
+  readFileSync(join(__dirname, "./data/user/single-token.json"), "utf-8")
+);
 const context: string = "8f67bb6a-4944-40af-80b0-921023467cdc";
 const emptyUser: User = {
   profile: {
@@ -36,6 +48,7 @@ const emptyUser: User = {
   },
   orgs: [],
 };
+
 const testUser: User = {
   profile: {
     username: "mperrien",
@@ -110,7 +123,7 @@ test("isLoggedIn is false after login fails", async () => {
   assert.equal(x, expected);
 });
 
-// token-related tests
+// context (organization) token-related tests
 test("token is empty by default", async () => {
   const expected: string = "";
   const x = organizationToken.get();
@@ -254,6 +267,135 @@ test("user email is updated", async () => {
   const u: User = JSON.parse(storage["reliably:user"]);
   const x: string = u.profile.email;
   assert.equal(x, expected);
+});
+
+// organization tests
+test("changing organization updates token", async () => {
+  const loginId: string = "8f67bb6a-4944-40af-80b0-921023467cdc";
+  const newOrganizationId: string = "3047418c-85ca-42a2-a975-ac7d26355b14";
+  const expected: string = newOrganizationId;
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info/1",
+    loginApiResponse
+  );
+  await tryLogin(context);
+  changeOrganization(newOrganizationId);
+  const x = organizationToken.get();
+  assert.equal(x, expected);
+});
+
+test("changing organization stores token locally", async () => {
+  const loginId: string = "8f67bb6a-4944-40af-80b0-921023467cdc";
+  const newOrganizationId: string = "3047418c-85ca-42a2-a975-ac7d26355b14";
+  const expected: string = newOrganizationId;
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/info/1",
+    loginApiResponse
+  );
+  await tryLogin(context);
+  changeOrganization(newOrganizationId);
+  const storage = getTestStorage();
+  const x = storage["reliably:context"];
+  assert.equal(x, expected);
+});
+
+// User-generated tokens tests
+test("tokens are fetched", async () => {
+  const expected: TokensApiResponse[] = [
+    {
+      org: {
+        id: "8f67bb6a-4944-40af-80b0-921023467cdc",
+        name: "Lawouach",
+        created_date: "2022-09-17T21:23:18.529425+00:00",
+      },
+      tokens: [
+        {
+          id: "69a05159-3ca5-42b8-9470-a5e25472f799",
+          name: "My first token",
+          created_date: "2022-09-17T21:25:18.529425+00:00",
+        },
+        {
+          id: "06aaa09b-3a82-4709-8623-b8ac70383e59",
+          name: "Another token",
+          created_date: "2022-09-17T21:27:18.529425+00:00",
+        },
+      ],
+    },
+    {
+      org: {
+        id: "fe9637b2-1507-4543-b662-fea252d1ccb5",
+        name: "mperrien",
+        created_date: "2022-09-19T08:40:12.206298+00:00",
+      },
+      tokens: [
+        {
+          id: "59f5cbe1-efc4-434b-8c58-5176b0b605cf",
+          name: "Token in my org",
+          created_date: "2022-09-17T21:29:18.529425+00:00",
+        },
+        {
+          id: "49804a51-069f-479e-ac8f-70935e14eb94",
+          name: "A test token",
+          created_date: "2022-09-17T21:31:18.529425+00:00",
+        },
+        {
+          id: "97976c19-ccdb-4297-9815-d9e278e7d0c2",
+          name: "Forgotten what this was for",
+          created_date: "2022-09-17T21:33:18.529425+00:00",
+        },
+      ],
+    },
+  ];
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/tokens",
+    tokensApiResponse
+  );
+  await fetchTokens();
+  const x = tokens.get();
+  assert.equal(x, expected);
+});
+
+test("catch error while fetching tokens", async () => {
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/tokens",
+    500
+  );
+  await fetchTokens();
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Tokens couldn't be fetched");
+});
+
+test("fetch a single token", async () => {
+  const expected: Token = {
+    id: "06aaa09b-3a82-4709-8623-b8ac70383e59",
+    name: "Another token",
+    created_date: "2022-09-17T21:27:18.529425+00:00",
+    token:
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
+  };
+  organizationToken.set("1");
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/tokens/06aaa09b-3a82-4709-8623-b8ac70383e59",
+    singleTokenApiResponse
+  );
+  await fetchToken("06aaa09b-3a82-4709-8623-b8ac70383e59");
+  const x = token.get();
+  assert.equal(x, expected);
+});
+
+test("catch error while fetching single token", async () => {
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/tokens/06aaa09b-3a82-4709-8623-b8ac70383e59",
+    404
+  );
+  organizationToken.set("1");
+  await fetchToken("06aaa09b-3a82-4709-8623-b8ac70383e59");
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Token couldn't be fetched");
 });
 
 // ================= WARNING

@@ -22,9 +22,9 @@ const tokensEndpoint: string = useMockApi
   ? "1/tokens"
   : "tokens";
 
-const createTokenEndpoint: string = useMockApi
-  ? "1/createToken"
-  : "tokens";
+// const createTokenEndpoint: string = useMockApi
+//   ? "1/createToken"
+//   : "tokens";
 /* c8 ignore stop */
 
 export const isLoggedIn = atom<boolean>(false);
@@ -198,6 +198,9 @@ export const fetchToken = async (tokenId: string) => {
   const url = `${baseApiUrl}/organization/${organizationToken.get()}/tokens/${tokenId}`;
   try {
     const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
     const data: Token = await response.json();
     updateToken(data);
   } catch (e) {
@@ -213,7 +216,7 @@ export const fetchToken = async (tokenId: string) => {
 
 export const createToken = async (tokenName: string): Promise<void | Token> => {
   increaseLoaderCounter();
-  const url = `${baseApiUrl}/me/${createTokenEndpoint}`;
+  const url = `${baseApiUrl}/organization/${organizationToken.get()}/tokens`;
   try {
     const response = await fetch(url, {
       method: "POST",
@@ -232,7 +235,7 @@ export const createToken = async (tokenName: string): Promise<void | Token> => {
     // TODO: handle special error cases
     // Error 409: a token with this name already exists
     const n: Notification = {
-      title: "Token couldn't be fetched",
+      title: "Token couldn't be created",
       message: (e as Error).message
     }
     addNotification(n);
