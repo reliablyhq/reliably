@@ -207,7 +207,7 @@ test("delete deployment", async () => {
     idToDelete,
     { overwriteRoutes: true }
   );
-  await deleteDeployment("idToDelete");
+  await deleteDeployment(idToDelete);
   fetchMock.mock(
     "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/deployments?page=1&limit=10",
     mockResponseAfter,
