@@ -4,7 +4,13 @@ export interface Execution {
   experiment_id?: string;
   plan_id?: string;
   created_date: Date | string;
-  result: any;
+  result: ExecutionResult;
+}
+
+export interface ExecutionResult {
+  deviated: boolean;
+  status: string;
+  [key: string]: any;
 }
 
 export interface ExecutionsApiJsonResponse {

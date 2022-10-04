@@ -3,17 +3,17 @@
 import { atom, map, action } from "nanostores";
 import type {
   Execution,
+  ExecutionResult,
   ExecutionsApiJsonResponse,
   ExecutionsPage,
 } from "@/types/executions";
-
-import type {
-  ExperimentStatus,
-} from "@/types/experiments";
+import type { ExperimentStatus } from "@/types/experiments";
+import type { Notification } from "@/types/ui-types";
 
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
+import { addNotification } from "../stores/notifications";
 
 const context = useStore(organizationToken);
 
@@ -94,7 +94,11 @@ export const deleteExecution = async (id: string, exp: string) => {
     }
     // const r: any = await response.json();
   } catch (e) {
-    // TODO catch error
+    const n: Notification = {
+      title: "Execution couldn't be deleted",
+      message: (e as Error).message
+    }
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }
@@ -128,7 +132,7 @@ export const fetchExperimentStatus = async (id: string) => {
     var statuses: ("deviated" | "completed" | "interrupted" | "aborted" | "")[] = [];
     var limit = Math.min(5, lastExecs.items.length);
     for (var i: number = 0; i < limit; i++) {
-      let r: any = lastExecs.items[i].result;
+      let r: ExecutionResult = lastExecs.items[i].result;
       let d: boolean = r.deviated;
       let s: string = r.status;
       if (d) {
@@ -146,7 +150,11 @@ export const fetchExperimentStatus = async (id: string) => {
     };
     updateExperimentStatus(status);
   } catch (e) {
-    // TODO handle error
+    const n: Notification = {
+      title: "Experiment Status couldn't be retrieved",
+      message: (e as Error).message
+    }
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }

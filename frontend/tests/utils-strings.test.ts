@@ -7,6 +7,7 @@ import {
   addTrailingSlash,
   shortenUuid,
   urlToRepository,
+  humanReadableTime,
 } from "../src/utils/strings";
 
 import type { Repository } from "@/types/ui-types";
@@ -124,9 +125,47 @@ test("long github URL is transformed", () => {
   assert.equal(x, expected);
 });
 
-test("reliablyhq/reliably", () => {
-  const expected: null = null;
-  const x = urlToRepository("abc");
+test("a string that isn't a URL return an empty Repository object", () => {
+  const expected: Repository = {
+    organization: "",
+    repository: "",
+  };
+  const x = urlToRepository("reliablyhq/reliably");
+  assert.equal(x, expected);
+});
+
+test("Date object is correctly converted", () => {
+  const expected: string = "17 December 1995, 3:24:00";
+  const date = new Date("1995-12-17T03:24:00");
+  const x = humanReadableTime(date);
+  assert.equal(x, expected);
+});
+
+test("Date string is correctly converted", () => {
+  const expected: string = "17 December 1995, 3:24:00";
+  const date = "1995-12-17T03:24:00";
+  const x = humanReadableTime(date);
+  assert.equal(x, expected);
+});
+
+test("Date object is correctly converted to short form", () => {
+  const expected: string = "17 Dec 1995, 3:24:00";
+  const date = new Date("1995-12-17T03:24:00");
+  const x = humanReadableTime(date, "short");
+  assert.equal(x, expected);
+});
+
+test("Date string is correctly converted to short form", () => {
+  const expected: string = "17 Dec 1995, 3:24:00";
+  const date = "1995-12-17T03:24:00";
+  const x = humanReadableTime(date, "short");
+  assert.equal(x, expected);
+});
+
+test("Incorrect format parameter is ignored", () => {
+  const expected: string = "17 December 1995, 3:24:00";
+  const date = new Date("1995-12-17T03:24:00");
+  const x = humanReadableTime(date, "long");
   assert.equal(x, expected);
 });
 

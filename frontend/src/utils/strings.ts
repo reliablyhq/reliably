@@ -1,6 +1,7 @@
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
-import type { Repository } from "@/types/ui-types";
+import type { Repository, Notification } from "@/types/ui-types";
+import { addNotification } from "../stores/notifications";
 
 /** Remove \ and / from beginning of string */
 export function removeLeadingSlash(path: string): string {
@@ -35,13 +36,22 @@ export function urlToRepository(url: string): Repository {
     organization: "",
     repository: "",
   };
-  const urlObject: URL = new URL(url);
-  let pathname: string = urlObject.pathname;
-  let pathArray: string[] = pathname.split("/");
-  repository.organization = pathArray[1];
-  repository.repository = pathArray[2];
-
-  return repository;
+  try {
+    const urlObject: URL = new URL(url);
+    let pathname: string = urlObject.pathname;
+    let pathArray: string[] = pathname.split("/");
+    repository.organization = pathArray[1];
+    repository.repository = pathArray[2];
+  } catch (e) {
+    // TODO display error ?
+    const n: Notification = {
+      title: "This is not a valid repository URL",
+      message: (e as Error).message,
+    };
+    addNotification(n);
+  } finally {
+    return repository;
+  }
 }
 
 export function humanReadableTime(

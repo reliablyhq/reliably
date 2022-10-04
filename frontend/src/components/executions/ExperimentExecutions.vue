@@ -5,7 +5,6 @@
       No executions for this experiment
     </div>
     <div v-else class="experimentExecutionsList">
-      T: {{ total }}
       <h2>
         Executions
         <small

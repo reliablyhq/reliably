@@ -1,3 +1,4 @@
+
 // Do not remove the (empty) line above it helps with code coverage in c8
 import { atom, map, action } from "nanostores";
 
@@ -7,10 +8,12 @@ import type {
   PlansApiJsonResponse,
   PlansPage,
 } from "@/types/plans";
+import type { Notification } from "@/types/ui-types";
 
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
+import { addNotification } from "../stores/notifications";
 
 /* c8 ignore start */
 const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
@@ -42,6 +45,7 @@ export const updatePlans = action(
 
 export const fetchPlans = async (page: number) => {
   increaseLoaderCounter();
+  // TODO try / catch
   const url = `${baseApiUrl}/organization/${context.value}/plans?page=${page}${apiUrlPrefix}`;
   const response = await fetch(url);
   const p: PlansApiJsonResponse = await response.json();
@@ -68,13 +72,16 @@ export const createPlan = async (plan: PlanCreate) => {
       body: JSON.stringify(plan),
     });
     if (!response.ok) {
-      // TODO Better catch this error
       throw new Error(response.statusText);
     }
-    const newPlan = await response.json();
+    const newPlan: Plan = await response.json();
     window.location.assign(`/plans/view?id=${newPlan.id}`);
   } catch (e) {
-    // TODO: handle error
+    const n: Notification = {
+      title: "Plan couldn't be created",
+      message: (e as Error).message,
+    };
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }
@@ -90,7 +97,11 @@ export const deletePlan = async (id: string) => {
     }
     // const r: any = await response.json();
   } catch (e) {
-    // TODO catch error
+    const n: Notification = {
+      title: "Plan couldn't be deleted",
+      message: (e as Error).message,
+    };
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }
@@ -105,6 +116,7 @@ export const updatePlan = action(plan, "updatePlan", async (store, p: Plan) => {
 });
 
 export const fetchPlan = async (id: string) => {
+  // TODO try / catch
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/plans/${id}`;
   const response = await fetch(url);

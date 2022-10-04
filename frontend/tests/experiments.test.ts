@@ -15,15 +15,24 @@ import {
   fetchExperiment,
   experiments,
   fetchExperiments,
+  deleteExperiment,
+  allExperiments,
+  fetchAllExperiments,
 } from "../src/stores/experiments";
+import { notifications } from "../src/stores/notifications";
+import { organizationToken } from "../src/stores/user";
 
 import type {
   Experiment,
   ExperimentsApiJsonResponse,
+  SimpleExperiment,
+  SimpleExperimentsApiJsonResponse,
+  AllExperimentsApiResponse,
   ExperimentsPage,
+  ExperimentShortForm,
 } from "@/types/experiments";
 
-import { organizationToken } from "../src/stores/user";
+import type { Notification } from "@/types/ui-types";
 
 test.before.each(() => {
   useTestStorageEngine();
@@ -34,6 +43,7 @@ test.before.each(() => {
 test.after.each(() => {
   cleanTestStorage();
   cleanStores(experiment, experiments);
+  fetchMock.restore();
 });
 
 test("fetch one experiment", async () => {
@@ -50,10 +60,22 @@ test("fetch one experiment", async () => {
   fetchMock.restore();
 });
 
+test("catch error while fetching experiment", async () => {
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/1",
+    500
+  );
+  await fetchExperiment("1");
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Experiment couldn't be fetched");
+});
+
 test("fetch first page of experiments", async () => {
-  const mockResponse: ExperimentsApiJsonResponse = JSON.parse(
+  const mockResponse: SimpleExperimentsApiJsonResponse = JSON.parse(
     readFileSync(join(__dirname, "./data/experiments/first-page.json"), "utf-8")
-  ) as unknown as ExperimentsApiJsonResponse;
+  );
   const expected: ExperimentsPage = {
     page: 1,
     experiments: mockResponse.items,
@@ -61,7 +83,7 @@ test("fetch first page of experiments", async () => {
     isReady: true,
   };
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments?page=1&limit=10&sortBy=extensions[0].lastExecution&order=desc",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments_summary?page=1&limit=10",
     mockResponse
   );
   await fetchExperiments(1);
@@ -70,27 +92,114 @@ test("fetch first page of experiments", async () => {
   fetchMock.restore();
 });
 
-test("fetch second (and last) page of experiments", async () => {
-  const mockResponse: ExperimentsApiJsonResponse = JSON.parse(
-    readFileSync(
-      join(__dirname, "./data/experiments/second-page.json"),
-      "utf-8"
-    )
-  ) as unknown as ExperimentsApiJsonResponse;
-  const expected: ExperimentsPage = {
-    page: 2,
-    experiments: mockResponse.items,
-    total: mockResponse.count,
-    isReady: true,
+// test("fetch second (and last) page of experiments", async () => {
+//   const mockResponse: SimpleExperimentsApiJsonResponse = JSON.parse(
+//     readFileSync(join(__dirname, "./data/experiments/second-page.json"),"utf-8")
+//   );
+//   const expected: ExperimentsPage = {
+//     page: 2,
+//     experiments: mockResponse.items,
+//     total: mockResponse.count,
+//     isReady: true,
+//   };
+//   fetchMock.mock(
+//     "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments?page=2&limit=10",
+//     mockResponse
+//   );
+//   await fetchExperiments(2);
+//   const x = experiments.get();
+//   assert.equal(x, expected);
+//   fetchMock.restore();
+// });
+
+test("catch error while fetching experiments", async () => {
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments_summary?page=1&limit=10",
+    500
+  );
+  await fetchExperiments(1);
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Experiments couldn't be fetched");
+});
+
+test("delete experiment", async () => {
+  const idToDelete = "5653c16d-1e17-44b4-9f12-2fea9b246749";
+  const mockResponseBefore: ExperimentsApiJsonResponse = JSON.parse(
+    readFileSync(join(__dirname, "./data/experiments/first-page.json"), "utf-8")
+  );
+  const mockResponseAfter: ExperimentsApiJsonResponse = {
+    count: 0,
+    items: [],
   };
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments?page=2&limit=10&sortBy=extensions[0].lastExecution&order=desc",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments_summary?page=1&limit=10",
+    mockResponseBefore,
+    { overwriteRoutes: true }
+  );
+  await fetchExperiments(1);
+  const before: ExperimentsPage = experiments.get();
+  fetchMock.mock(
+    `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/${idToDelete}`,
+    idToDelete,
+    { overwriteRoutes: true }
+  );
+  await deleteExperiment(idToDelete);
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments_summary?page=1&limit=10",
+    mockResponseAfter,
+    { overwriteRoutes: true }
+  );
+  await fetchExperiments(1);
+  const after: ExperimentsPage = experiments.get();
+  const x: number = before.total - after.total;
+  assert.equal(x, 1); // We have deleted something
+  const expected: number = -1;
+  const y = after.experiments.findIndex((e: SimpleExperiment) => {
+    e.id === idToDelete;
+  });
+  assert.equal(y, expected); // Experiment can't be found
+});
+
+test("catch error while deleting experiment", async () => {
+  const idToDelete = "5653c16d-1e17-44b4-9f12-2fea9b246749";
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.mock(
+    `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/${idToDelete}`,
+    500
+  );
+  await deleteExperiment(idToDelete);
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Experiment couldn't be deleted");
+});
+
+test("fetch full list of experiments", async () => {
+  const mockResponse: AllExperimentsApiResponse = JSON.parse(
+    readFileSync(join(__dirname, "./data/experiments/all.json"), "utf-8")
+  );
+  const expected: ExperimentShortForm[] = mockResponse.items;
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments_all",
     mockResponse
   );
-  await fetchExperiments(2);
-  const x = experiments.get();
+  await fetchAllExperiments();
+  const x = allExperiments.get();
   assert.equal(x, expected);
   fetchMock.restore();
+});
+
+test("catch error while fetching full list of experiments", async () => {
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments_all",
+    500
+  );
+  await fetchAllExperiments();
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Experiments couldn't be fetched");
 });
 
 test.run();

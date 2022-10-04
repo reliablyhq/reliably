@@ -35,3 +35,12 @@ export interface Repository {
   organization: string;
   repository: string;
 }
+
+export interface Notification {
+  id?: string;
+  title: string;
+  message: string;
+  autoClose?: boolean;
+  hide?: boolean;
+  createdAt?: Date | string;
+}

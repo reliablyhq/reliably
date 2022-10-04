@@ -3,7 +3,15 @@
     <summary>{{ currentOrganizationName }} <ChevronDown /></summary>
     <ul class="organizationSwitcher__list list-reset">
       <li v-for="(o, index) in organizations" :key="index">
-        <button @click="switchOrganization(o.id)">{{ o.name }}</button>
+        <button @click="switchOrganization(o.id)">
+          {{ o.name }}
+          <span
+            v-if="o.name === currentOrganizationName"
+            class="currentOrganizationMarker"
+          >
+            Current
+          </span>
+        </button>
       </li>
     </ul>
   </details>
@@ -13,14 +21,14 @@
 import { ref, onMounted } from "vue";
 import { onClickOutside } from "@vueuse/core";
 
-import { user, mutateContext, organizationToken } from "@/stores/user";
+import { user, changeOrganization, organizationToken } from "@/stores/user";
 import ChevronDown from "@/components/svg/ChevronDown.vue";
 
 const organizations = ref<{ name: string; id: string }[]>([]);
 const currentOrganizationName = ref<string>("");
 
 const switchOrganization = async (id: string) => {
-  await mutateContext(id);
+  await changeOrganization(id);
   location.replace("/");
 };
 
@@ -114,6 +122,8 @@ onMounted(async () => {
     }
 
     button {
+      display: flex;
+      align-items: center;
       padding: 0.6rem;
       width: 100%;
 
@@ -127,6 +137,18 @@ onMounted(async () => {
 
       &:hover {
         background-color: var(--switcher-button-hover);
+      }
+
+      .currentOrganizationMarker {
+        display: inline-block;
+        margin-left: auto;
+        padding: 0.1rem 0.2rem;
+
+        background-color: var(--current-organization-background);
+        border-radius: var(--border-radius-s);
+
+        color: var(--current-organization-text);
+        font-size: 1.4rem;
       }
     }
   }

@@ -3,8 +3,10 @@ import { map, action } from "nanostores";
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
+import { addNotification } from "../stores/notifications";
 
 import type { Stats, StatsApiJsonResponse } from "@/types/stats";
+import type { Notification } from "@/types/ui-types";
 
 /* c8 ignore start */
 const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
@@ -33,7 +35,6 @@ const fetchStats = async () => {
   try {
     const response = await fetch(url);
     if (!response.ok) {
-      // TODO Better catch this error
       throw new Error(response.statusText);
     }
     const json: StatsApiJsonResponse = await response.json();
@@ -45,9 +46,11 @@ const fetchStats = async () => {
     };
     updateStats(data);
   } catch (e) {
-    // TODO better handle error
-    // console.error("Stats could not be updated");
-    // console.error(e);
+    const n: Notification = {
+      title: "Deployments couldn't be fetched",
+      message: (e as Error).message,
+    };
+    addNotification(n);
     stats.setKey("state", "error");
   }
 };

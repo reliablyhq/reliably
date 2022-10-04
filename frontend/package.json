@@ -26,7 +26,8 @@
     "sass": "^1.54.4",
     "typescript-coverage-report": "^0.6.4",
     "uvu": "^0.5.6",
-    "vue": "^3.2.37"
+    "vue": "^3.2.37",
+    "vue-uuid": "^3.0.0"
   },
   "dependencies": {
     "@nanostores/persistent": "^0.6.2",

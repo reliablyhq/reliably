@@ -54,20 +54,20 @@ test("'3' returns none", () => {
   assert.is(x, expected);
 });
 
-test("another number returns null", () => {
-  const expected: null = null;
+test("another number returns empty string", () => {
+  const expected: string = "";
   const x = contributionToString(5);
   assert.is(x, expected);
 });
 
-test("another string returns null", () => {
-  const expected: null = null;
+test("another string returns empty string", () => {
+  const expected: string = "";
   const x = contributionToString("5");
   assert.is(x, expected);
 });
 
-test("string that can't be converted to number returns null", () => {
-  const expected: null = null;
+test("string that can't be converted to number returns empty string", () => {
+  const expected: string = "";
   const x = contributionToString("a");
   assert.is(x, expected);
 });
