@@ -176,11 +176,11 @@ resource "google_cloud_run_service" "backend_service" {
         }
         env {
           name  = "TEAM_PLAN_PRICE_ID"
-          value = vars.team_plan_price_id
+          value = var.team_plan_price_id
         }
 
         env {
-          name  = "STRIPE_API_KEY"
+          name = "STRIPE_API_KEY"
 
           value_from {
             secret_key_ref {
