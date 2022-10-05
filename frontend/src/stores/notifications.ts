@@ -1,6 +1,4 @@
 import { atom, action, map, actionFor, task } from "nanostores";
-// Since we need to use "localStorage", we need nanostores persistent
-import { persistentAtom } from "@nanostores/persistent";
 import { uuid } from "vue-uuid";
 
 import type { Notification } from "@/types/ui-types";

@@ -122,7 +122,6 @@ export const deleteExperiment = async (id: string) => {
     if (!response.ok) {
       throw new Error(response.statusText);
     }
-    // const r: any = await response.json();
   } catch (e) {
     const n: Notification = {
       title: "Experiment couldn't be deleted",

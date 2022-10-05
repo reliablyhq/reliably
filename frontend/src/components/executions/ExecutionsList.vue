@@ -10,13 +10,14 @@
       </div>
     </li>
     <ExecutionPreview
-      v-for="exe in execs"
+      v-for="exe in execs.executions"
       :execution="exe"
+      :page="page"
       :key="exe.id"
       class="tableList__row"
     />
   </ul>
-  <Pager v-if="total && total > 10" :page="pagerData" />
+  <Pager v-if="execs.total > 10" :page="pagerData" />
 </template>
 
 <script setup lang="ts">
@@ -25,6 +26,7 @@ import type { Execution } from "@/types/executions";
 import type { PagerData } from "@/types/pager";
 
 import { executions, fetchExecutions } from "@/stores/executions";
+import { useStore } from "@nanostores/vue";
 
 import ExecutionPreview from "@/components/executions/ExecutionPreview.vue";
 import Pager from "@/components/_ui/Pager.vue";
@@ -36,8 +38,7 @@ const pagerData = ref<PagerData>({
   lastPage: 1,
   urlBase: "",
 });
-const total = ref<number | undefined>(undefined);
-const execs = ref<Execution[]>([]);
+const execs = useStore(executions);
 const isLoading = ref(true);
 
 const getCurrentPage = () => {
@@ -50,17 +51,10 @@ const getCurrentPage = () => {
   }
 };
 
-const getExecutions = async () => {
-  await fetchExecutions(page.value!);
-  let storeData = executions.get();
-  execs.value = storeData.executions;
-  total.value = storeData.total;
-};
-
 const getpagerData = () => {
   let pager: PagerData = {
     currentPage: page.value!,
-    lastPage: Math.ceil(total.value! / 10),
+    lastPage: Math.ceil(execs.value.total / 10),
     urlBase: "/executions?page=",
   };
   pagerData.value = pager;
@@ -69,7 +63,7 @@ const getpagerData = () => {
 onMounted(async () => {
   isLoading.value = true;
   getCurrentPage();
-  await getExecutions();
+  await fetchExecutions(page.value!);
   getpagerData();
   isLoading.value = false;
 });

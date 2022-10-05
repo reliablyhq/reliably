@@ -33,6 +33,8 @@
           :id="execution.id"
           :exp="execution.experiment_id!"
           :inPlace="true"
+          :toExp="true"
+          @close="closeDelete"
         />
       </template>
     </ModalWindow>
@@ -76,8 +78,6 @@ const closeDelete = () => {
 .executionPreview {
   &__meta {
     a {
-      // font-size: 1.8rem;
-
       text-decoration: none;
 
       &:hover {

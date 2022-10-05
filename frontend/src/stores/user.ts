@@ -21,10 +21,6 @@ const profileEndpoint: string = useMockApi
 const tokensEndpoint: string = useMockApi
   ? "1/tokens"
   : "tokens";
-
-// const createTokenEndpoint: string = useMockApi
-//   ? "1/createToken"
-//   : "tokens";
 /* c8 ignore stop */
 
 export const isLoggedIn = atom<boolean>(false);
@@ -243,3 +239,22 @@ export const createToken = async (tokenName: string): Promise<void | Token> => {
     decreaseLoaderCounter();
   }
 }
+
+export const deleteToken = async (id: string, orgId: string) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${orgId}/tokens/${id}`;
+  try {
+    const response = await fetch(url, { method: "DELETE" });
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Token couldn't be deleted",
+      message: (e as Error).message
+    }
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};

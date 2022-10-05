@@ -52,7 +52,7 @@
     >
       <template #title>Delete Experiment</template>
       <template #content>
-        <ConfirmDeleteDeployment :id="deploy.id!" />
+        <ConfirmDeleteDeployment :id="deploy.id!" @close="closeDelete" />
       </template>
     </ModalWindow>
   </article>

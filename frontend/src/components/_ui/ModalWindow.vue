@@ -112,8 +112,6 @@ onUnmounted(() => {
     box-shadow: 0 0.3em 0.9em rgba(0, 0, 0, 0.2);
 
     overflow-y: auto;
-    // padding-bottom: 1rem;
-    // width: 90%;
     max-height: 90vh;
     max-width: 40rem;
   }

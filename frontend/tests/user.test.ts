@@ -23,6 +23,8 @@ import {
   fetchTokens,
   token,
   fetchToken,
+  createToken,
+  deleteToken,
 } from "../src/stores/user";
 import { notifications } from "../src/stores/notifications";
 
@@ -372,8 +374,7 @@ test("fetch a single token", async () => {
     id: "06aaa09b-3a82-4709-8623-b8ac70383e59",
     name: "Another token",
     created_date: "2022-09-17T21:27:18.529425+00:00",
-    token:
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
+    token: "24955849d71156ef989696dc9f732c6d",
   };
   organizationToken.set("1");
   fetchMock.mock(
@@ -396,6 +397,99 @@ test("catch error while fetching single token", async () => {
   const x: Notification[] = notifications.get();
   assert.equal(x.length, notificationsBefore.length + 1);
   assert.equal(x[x.length - 1].title, "Token couldn't be fetched");
+});
+
+test("create token", async () => {
+  const expected: Token = {
+    id: "06aaa09b-3a82-4709-8623-b8ac70383e59",
+    name: "Another token",
+    created_date: "2022-09-17T21:27:18.529425+00:00",
+    token: "24955849d71156ef989696dc9f732c6d",
+  };
+  organizationToken.set("1");
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/tokens",
+    singleTokenApiResponse
+  );
+  await createToken("Another token");
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/tokens/06aaa09b-3a82-4709-8623-b8ac70383e59",
+    singleTokenApiResponse
+  );
+  await fetchToken("06aaa09b-3a82-4709-8623-b8ac70383e59");
+  const x = token.get();
+  assert.equal(x, expected);
+});
+
+test("catch error while creating token", async () => {
+  organizationToken.set("1");
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/tokens",
+    409
+  );
+  await createToken("Another token");
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Token couldn't be created");
+});
+
+test("delete token", async () => {
+  const orgId: string = "fe9637b2-1507-4543-b662-fea252d1ccb5";
+  organizationToken.set(orgId);
+  const idToDelete = "49804a51-069f-479e-ac8f-70935e14eb94";
+  const mockResponseBefore: TokensApiResponse[] = JSON.parse(
+    readFileSync(join(__dirname, "./data/user/tokens.json"), "utf-8")
+  );
+  const mockResponseAfter: TokensApiResponse[] = JSON.parse(
+    readFileSync(
+      join(__dirname, "./data/user/tokens-after-delete.json"),
+      "utf-8"
+    )
+  );
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/tokens",
+    mockResponseBefore,
+    { overwriteRoutes: true }
+  );
+  await fetchTokens();
+  const before: TokensApiResponse[] = tokens.get();
+  fetchMock.mock(
+    `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${orgId}/tokens/${idToDelete}`,
+    idToDelete,
+    { overwriteRoutes: true }
+  );
+  await deleteToken(idToDelete, orgId);
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/me/1/tokens",
+    mockResponseAfter,
+    { overwriteRoutes: true }
+  );
+  await fetchTokens();
+  const after: TokensApiResponse[] = tokens.get();
+  const i = before.findIndex((o) => o.org.id === orgId);
+  const x: number = before[i].tokens.length - after[i].tokens.length;
+  assert.equal(x, 1); // We have deleted something
+  const expected: number = -1;
+  const y = after[i].tokens.findIndex((t: Token) => {
+    t.id === idToDelete;
+  });
+  assert.equal(y, expected); // Plan can't be found
+});
+
+test("catch error while deleting token", async () => {
+  const orgId: string = "fe9637b2-1507-4543-b662-fea252d1ccb5";
+  organizationToken.set(orgId);
+  const idToDelete = "49804a51-069f-479e-ac8f-70935e14eb94";
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.mock(
+    `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/${orgId}/tokens/${idToDelete}`,
+    500
+  );
+  await deleteToken(idToDelete, orgId);
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Token couldn't be deleted");
 });
 
 // ================= WARNING

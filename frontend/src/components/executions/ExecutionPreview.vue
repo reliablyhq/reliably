@@ -37,6 +37,9 @@
         <ConfirmDeleteExecution
           :id="execution.id"
           :exp="execution.experiment_id!"
+          :page="page"
+          :in-place="true"
+          @close="closeDelete"
         />
       </template>
     </ModalWindow>
@@ -55,8 +58,9 @@ import DeleteButton from "@/components/_ui/DeleteButton.vue";
 
 const props = defineProps<{
   execution: Execution;
+  page?: number;
 }>();
-const { execution } = toRefs(props);
+const { execution, page } = toRefs(props);
 
 const status = computed<string>(() => {
   if (execution.value.result.deviated) {

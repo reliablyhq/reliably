@@ -92,26 +92,6 @@ test("fetch first page of experiments", async () => {
   fetchMock.restore();
 });
 
-// test("fetch second (and last) page of experiments", async () => {
-//   const mockResponse: SimpleExperimentsApiJsonResponse = JSON.parse(
-//     readFileSync(join(__dirname, "./data/experiments/second-page.json"),"utf-8")
-//   );
-//   const expected: ExperimentsPage = {
-//     page: 2,
-//     experiments: mockResponse.items,
-//     total: mockResponse.count,
-//     isReady: true,
-//   };
-//   fetchMock.mock(
-//     "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments?page=2&limit=10",
-//     mockResponse
-//   );
-//   await fetchExperiments(2);
-//   const x = experiments.get();
-//   assert.equal(x, expected);
-//   fetchMock.restore();
-// });
-
 test("catch error while fetching experiments", async () => {
   const notificationsBefore: Notification[] = notifications.get();
   fetchMock.mock(

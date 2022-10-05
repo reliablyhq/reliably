@@ -137,7 +137,6 @@ export const deleteDeployment = async (id: string) => {
     if (!response.ok) {
       throw new Error(response.statusText);
     }
-    // const r: any = await response.json();
   } catch (e) {
     const n: Notification = {
       title: "Deployment couldn't be deleted",

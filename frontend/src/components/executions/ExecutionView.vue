@@ -191,7 +191,11 @@
     >
       <template #title>Delete Experiment</template>
       <template #content>
-        <ConfirmDeleteExecution :id="exec.id" :exp="exec.experiment_id!" />
+        <ConfirmDeleteExecution
+          :id="exec.id"
+          :exp="exec.experiment_id!"
+          @close="closeDelete"
+        />
       </template>
     </ModalWindow>
   </article>

@@ -29,7 +29,12 @@
     >
       <template #title>Delete Experiment</template>
       <template #content>
-        <ConfirmDeleteExperiment :id="experiment.id" />
+        <ConfirmDeleteExperiment
+          :id="experiment.id"
+          :in-place="true"
+          :page="page"
+          @close="closeDelete"
+        />
       </template>
     </ModalWindow>
   </li>
@@ -47,8 +52,9 @@ import DeleteButton from "@/components/_ui/DeleteButton.vue";
 
 const props = defineProps<{
   experiment: SimpleExperiment;
+  page: number;
 }>();
-const { experiment } = toRefs(props);
+const { experiment, page } = toRefs(props);
 
 const lastStatus = computed<string>(() => {
   if (
