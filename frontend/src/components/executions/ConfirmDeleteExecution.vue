@@ -26,28 +26,39 @@
 
 <script setup lang="ts">
 import { toRefs, ref } from "vue";
-import { deleteExecution } from "@/stores/executions";
+import { deleteExecution, fetchExecutions } from "@/stores/executions";
 
 const props = defineProps<{
-  id: string;
-  exp: string;
-  inPlace?: boolean;
+  id: string; // ID of execution to delete
+  exp: string; // ID of experiment
+  inPlace?: boolean; // Should user stay on the same page after delete
+  page?: number; // Page number, to re-fetch data after delete
+  toExp?: boolean; // Should user be redirected to the experiment after delete
 }>();
-const { id, exp, inPlace } = toRefs(props);
+const { id, exp, inPlace, toExp, page } = toRefs(props);
 
 const confirmation = ref<string>("");
 
 const emit = defineEmits<{
-  (e: "cancel"): void;
+  (e: "close"): void;
 }>();
 const cancel = () => {
-  emit("cancel");
+  emit("close");
 };
 
 const proceed = async () => {
   await deleteExecution(id.value, exp.value);
-  if (inPlace?.value !== undefined && !inPlace.value) {
-    window.location.replace("/executions");
+  if (inPlace?.value === true) {
+    let p: number = 1;
+    if (page !== undefined && page.value) {
+      p = page.value;
+    }
+    await fetchExecutions(p);
+    emit("close");
+  } else if (toExp?.value === true) {
+    window.location.replace(`/deployments?view=${exp}`);
+  } else {
+    window.location.replace("/deployments");
   }
 };
 </script>

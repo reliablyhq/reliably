@@ -8,8 +8,16 @@
           <div class="tableList__cell">Name</div>
           <div class="tableList__cell">Value</div>
           <div class="tableList__cell">Date</div>
+          <div class="tableList__cell">
+            <span class="screen-reader-text">Actions</span>
+          </div>
         </li>
-        <TokenPreview v-for="t in org.tokens" :key="t.id" :t="t" />
+        <TokenPreview
+          v-for="t in org.tokens"
+          :key="t.id"
+          :t="t"
+          :org="org.org.id"
+        />
       </ul>
     </div>
   </div>
@@ -17,25 +25,26 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import type { TokensApiResponse, Token } from "@/types/user";
+import type { TokensApiResponse } from "@/types/user";
+import { useStore } from "@nanostores/vue";
 
 import { tokens, fetchTokens } from "@/stores/user";
 
-// import TokenPreview from "@/components/deployments/TokenPreview.vue";
+import TokenPreview from "@/components/profile/TokenPreview.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
-import TokenPreview from "./TokenPreview.vue";
 
 const isLoading = ref(true);
-const t = ref<TokensApiResponse[]>([]);
+// const t = ref<TokensApiResponse[]>([]);
+const t = useStore(tokens);
 
-const getTokens = async () => {
-  await fetchTokens();
-  t.value = tokens.get();
-};
+// const getTokens = async () => {
+//   await fetchTokens();
+//   t.value = tokens.get();
+// };
 
 onMounted(async () => {
   isLoading.value = true;
-  await getTokens();
+  await fetchTokens();
   isLoading.value = false;
 });
 </script>

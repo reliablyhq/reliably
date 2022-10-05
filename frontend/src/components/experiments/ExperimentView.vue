@@ -113,7 +113,7 @@
     >
       <template #title>Delete Experiment</template>
       <template #content>
-        <ConfirmDeleteExperiment :id="exp.id" />
+        <ConfirmDeleteExperiment :id="exp.id" @close="closeDelete" />
       </template>
     </ModalWindow>
   </article>

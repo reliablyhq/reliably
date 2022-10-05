@@ -26,27 +26,35 @@
 
 <script setup lang="ts">
 import { toRefs, ref } from "vue";
-import { deleteDeployment } from "@/stores/deployments";
+import { deleteDeployment, fetchDeployments } from "@/stores/deployments";
 
 const props = defineProps<{
   id: string;
   inPlace?: boolean;
+  page?: number;
 }>();
-const { id, inPlace } = toRefs(props);
+const { id, page, inPlace } = toRefs(props);
 
 const confirmation = ref<string>("");
 
 const emit = defineEmits<{
-  (e: "cancel"): void;
+  (e: "close"): void;
 }>();
 const cancel = () => {
-  emit("cancel");
+  emit("close");
 };
 
 const proceed = async () => {
   await deleteDeployment(id.value);
-  if (inPlace?.value !== undefined && !inPlace.value) {
-    window.location.replace("/plans");
+  if (inPlace?.value === true) {
+    let p: number = 1;
+    if (page !== undefined && page.value) {
+      p = page.value;
+    }
+    await fetchDeployments(p);
+    emit("close");
+  } else {
+    window.location.replace("/deployments");
   }
 };
 </script>

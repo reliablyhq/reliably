@@ -27,26 +27,37 @@
 
 <script setup lang="ts">
 import { toRefs, ref } from "vue";
-import { deleteExperiment } from "@/stores/experiments";
+import { deleteExperiment, fetchExperiments } from "@/stores/experiments";
 
 const props = defineProps<{
-  id: string;
+  id: string; // ID of experiment to delete
+  inPlace?: boolean; // Should user stay on the same page after delete (used when deleting from a list)
+  page?: number; // Current page number in the list, to re-fetch the right page of data (used when inPlace === true)
 }>();
-const { id } = toRefs(props);
+const { id, inPlace, page } = toRefs(props);
 
 const confirmation = ref<string>("");
 
 const emit = defineEmits<{
-  (e: "cancel"): void;
+  (e: "close"): void;
 }>();
 
 const cancel = () => {
-  emit("cancel");
+  emit("close");
 };
 
 const proceed = async () => {
   await deleteExperiment(id.value);
-  window.location.replace("/experiments");
+  if (inPlace?.value === true) {
+    let p: number = 1;
+    if (page !== undefined && page.value) {
+      p = page.value;
+    }
+    await fetchExperiments(p);
+    emit("close");
+  } else {
+    window.location.replace("/experiments");
+  }
 };
 </script>
 

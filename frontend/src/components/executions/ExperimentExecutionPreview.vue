@@ -33,6 +33,8 @@
           :id="execution.id"
           :exp="execution.experiment_id!"
           :inPlace="true"
+          :toExp="true"
+          @close="closeDelete"
         />
       </template>
     </ModalWindow>

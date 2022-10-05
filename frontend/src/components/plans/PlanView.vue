@@ -64,7 +64,7 @@
     >
       <template #title>Delete Experiment</template>
       <template #content>
-        <ConfirmDeletePlan :id="p.id!" />
+        <ConfirmDeletePlan :id="p.id!" @close="closeDelete" />
       </template>
     </ModalWindow>
   </article>
@@ -82,9 +82,10 @@ import { plan, fetchPlan } from "@/stores/plans";
 import { experiment, fetchExperiment } from "@/stores/experiments";
 import { deployment, fetchDeployment } from "@/stores/deployments";
 
+import ConfirmDeletePlan from "@/components/plans/ConfirmDeletePlan.vue";
+
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
-
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";

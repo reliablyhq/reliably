@@ -243,3 +243,23 @@ export const createToken = async (tokenName: string): Promise<void | Token> => {
     decreaseLoaderCounter();
   }
 }
+
+export const deleteToken = async (id: string, orgId: string) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${orgId}/tokens/${id}`;
+  try {
+    const response = await fetch(url, { method: "DELETE" });
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    // const r: any = await response.json();
+  } catch (e) {
+    const n: Notification = {
+      title: "Token couldn't be deleted",
+      message: (e as Error).message
+    }
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};

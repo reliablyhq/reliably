@@ -39,7 +39,12 @@
     >
       <template #title>Delete Experiment</template>
       <template #content>
-        <ConfirmDeleteDeployment :id="deployment.id!" />
+        <ConfirmDeleteDeployment
+          :id="deployment.id!"
+          :page="page"
+          :in-place="true"
+          @close="closeDelete"
+        />
       </template>
     </ModalWindow>
   </li>
@@ -60,8 +65,9 @@ import { urlToRepository } from "@/utils/strings";
 
 const props = defineProps<{
   deployment: Deployment;
+  page?: number;
 }>();
-const { deployment } = toRefs(props);
+const { deployment, page } = toRefs(props);
 
 const repository = computed<Repository>(() => {
   return urlToRepository(deployment.value.definition.repo);
@@ -115,6 +121,16 @@ const closeDelete = () => {
 
   &__user {
     vertical-align: top;
+  }
+
+  .deleteButton {
+    visibility: hidden;
+  }
+
+  &:hover {
+    .deleteButton {
+      visibility: visible;
+    }
   }
 }
 </style>
