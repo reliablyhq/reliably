@@ -78,8 +78,6 @@ const closeDelete = () => {
 .executionPreview {
   &__meta {
     a {
-      // font-size: 1.8rem;
-
       text-decoration: none;
 
       &:hover {

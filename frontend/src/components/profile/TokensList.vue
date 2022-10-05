@@ -34,13 +34,7 @@ import TokenPreview from "@/components/profile/TokenPreview.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 
 const isLoading = ref(true);
-// const t = ref<TokensApiResponse[]>([]);
 const t = useStore(tokens);
-
-// const getTokens = async () => {
-//   await fetchTokens();
-//   t.value = tokens.get();
-// };
 
 onMounted(async () => {
   isLoading.value = true;

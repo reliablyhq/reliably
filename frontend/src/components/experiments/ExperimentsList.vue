@@ -39,8 +39,6 @@ const pagerData = ref<PagerData>({
   lastPage: 1,
   urlBase: "",
 });
-// const total = ref<number | undefined>(undefined);
-// const exps = ref<SimpleExperiment[]>([]);
 const exps = useStore(experiments);
 
 const getCurrentPage = () => {
@@ -52,13 +50,6 @@ const getCurrentPage = () => {
     page.value = 1;
   }
 };
-
-// const getExperiments = async () => {
-//   await fetchExperiments(page.value!);
-//   let storeData = experiments.get();
-//   exps.value = storeData.experiments;
-//   total.value = storeData.total;
-// };
 
 const getpagerData = () => {
   let pager: PagerData = {

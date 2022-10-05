@@ -35,8 +35,7 @@ const highlight = async () => {
   highlightedJson.value = highlighter.codeToHtml(json.value, { lang: "json" });
 };
 
-// const source = ref("Hello");
-const { text, copy, copied, isSupported } = useClipboard();
+const { copy, copied, isSupported } = useClipboard();
 
 onMounted(async () => {
   setCDN("/shiki/"); // shiki is in the /public directory

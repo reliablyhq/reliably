@@ -40,8 +40,6 @@ const pagerData = ref<PagerData>({
   lastPage: 1,
   urlBase: "",
 });
-// const total = ref<number | undefined>(undefined);
-// const fetched = ref<Plan[]>([]);
 const data = useStore(plans);
 
 const getCurrentPage = () => {
@@ -53,13 +51,6 @@ const getCurrentPage = () => {
     page.value = 1;
   }
 };
-
-// const getPlans = async () => {
-//   await fetchPlans(page.value!);
-//   let storeData = plans.get();
-//   fetched.value = storeData.plans;
-//   total.value = storeData.total;
-// };
 
 const getpagerData = () => {
   let pager: PagerData = {

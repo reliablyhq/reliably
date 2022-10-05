@@ -39,8 +39,6 @@ const pagerData = ref<PagerData>({
   lastPage: 1,
   urlBase: "",
 });
-// const total = ref<number | undefined>(undefined);
-// const deploys = ref<Deployment[]>([]);
 const deploys = useStore(deployments);
 
 const getCurrentPage = () => {
@@ -51,13 +49,6 @@ const getCurrentPage = () => {
   } else {
     page.value = 1;
   }
-};
-
-const getDeployments = async () => {
-  await fetchDeployments(page.value!);
-  // let storeData = deployments.get();
-  // deploys.value = storeData.deployments;
-  // total.value = storeData.total;
 };
 
 const getpagerData = () => {
@@ -72,7 +63,6 @@ const getpagerData = () => {
 onMounted(async () => {
   isLoading.value = true;
   getCurrentPage();
-  // await getDeployments();
   await fetchDeployments(page.value!);
   getpagerData();
   isLoading.value = false;

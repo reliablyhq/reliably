@@ -21,10 +21,6 @@ const profileEndpoint: string = useMockApi
 const tokensEndpoint: string = useMockApi
   ? "1/tokens"
   : "tokens";
-
-// const createTokenEndpoint: string = useMockApi
-//   ? "1/createToken"
-//   : "tokens";
 /* c8 ignore stop */
 
 export const isLoggedIn = atom<boolean>(false);
@@ -252,7 +248,6 @@ export const deleteToken = async (id: string, orgId: string) => {
     if (!response.ok) {
       throw new Error(response.statusText);
     }
-    // const r: any = await response.json();
   } catch (e) {
     const n: Notification = {
       title: "Token couldn't be deleted",

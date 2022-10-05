@@ -38,7 +38,6 @@ const pagerData = ref<PagerData>({
   lastPage: 1,
   urlBase: "",
 });
-// const total = ref<number | undefined>(undefined);
 const execs = useStore(executions);
 const isLoading = ref(true);
 
@@ -51,13 +50,6 @@ const getCurrentPage = () => {
     page.value = 1;
   }
 };
-
-// const getExecutions = async () => {
-//   await fetchExecutions(page.value!);
-//   // let storeData = executions.get();
-//   // execs.value = storeData.executions;
-//   // total.value = storeData.total;
-// };
 
 const getpagerData = () => {
   let pager: PagerData = {

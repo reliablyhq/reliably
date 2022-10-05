@@ -92,7 +92,6 @@ export const deleteExecution = async (id: string, exp: string) => {
     if (!response.ok) {
       throw new Error(response.statusText);
     }
-    // const r: any = await response.json();
   } catch (e) {
     const n: Notification = {
       title: "Execution couldn't be deleted",
