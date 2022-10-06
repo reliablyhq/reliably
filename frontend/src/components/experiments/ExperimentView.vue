@@ -69,14 +69,6 @@
             This experiment doesn't declare a steady-state hypothesis
           </p>
         </div>
-        <div class="experimentExtensions">
-          <h2>Extensions</h2>
-          <ExperimentGenericList
-            v-if="hasExtensions"
-            :content="exp.definition.extensions!"
-          />
-          <p v-else>This experiment doesn't declare extensions</p>
-        </div>
         <div class="experimentControls">
           <h2>Controls</h2>
           <ExperimentGenericList
@@ -203,16 +195,6 @@ const hasTags = computed<boolean>(() => {
     return false;
   }
   return exp.value.definition.tags.length > 0;
-});
-
-const hasExtensions = computed<boolean>(() => {
-  if (
-    exp.value === undefined ||
-    exp.value.definition.extensions === undefined
-  ) {
-    return false;
-  }
-  return exp.value.definition.extensions.length > 0;
 });
 
 const hasControls = computed<boolean>(() => {
