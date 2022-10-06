@@ -1,6 +1,6 @@
 .pageHeader {
   display: flex;
-  align-items: top;
+  align-items: flex-start;
   margin-bottom: var(--space-medium);
 
   &__title {
@@ -21,7 +21,10 @@
   }
 
   &__actions {
+    display: flex;
+    align-items: flex-start;
     margin-left: auto;
+    padding-left: var(--space-medium);
 
     > * + * {
       margin-left: var(--space-small);
