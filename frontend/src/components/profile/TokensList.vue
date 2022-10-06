@@ -7,7 +7,7 @@
         <li class="tableList__row tableList__row--header">
           <div class="tableList__cell">Name</div>
           <div class="tableList__cell">Value</div>
-          <div class="tableList__cell">Date</div>
+          <div class="tableList__cell">Creation Date</div>
           <div class="tableList__cell">
             <span class="screen-reader-text">Actions</span>
           </div>
