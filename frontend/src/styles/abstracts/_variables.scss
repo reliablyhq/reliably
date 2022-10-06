@@ -109,6 +109,11 @@
   --modal-header-background: var(--yellow-500);
   --modal-close-background: var(--yellow-600);
 
+  // JSON Viewer
+  --lang-switcher-label: transparent;
+  --lang-switcher-label-active: var(--grey-200);
+  --lang-switcher-label-hover: var(--grey-300);
+
   // Forms
   --form-input-background: white;
   --form-input-background-disabled: var(--grey-100);
