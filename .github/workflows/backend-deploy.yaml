@@ -43,6 +43,9 @@ on:
 jobs:
   lint-and-tests:
     uses: ./.github/workflows/backend-pr-tests.yaml
+    secrets:
+      TEAM_PLAN_PRICE_ID: ${{ secrets.TEAM_PLAN_PRICE_ID }}
+      STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
   build_and_push:
     name: build and push
     needs:
