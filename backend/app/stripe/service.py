@@ -1,4 +1,4 @@
-from functools import lru_cache
+import logging
 from typing import Dict
 
 import stripe
@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import organization
-from app.config import Settings
+from app.config import get_settings, Settings
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 
@@ -15,11 +15,7 @@ from . import schemas
 __all__ = ["router"]
 
 router = APIRouter(prefix="/stripe")
-
-
-@lru_cache()
-def get_settings() -> Settings:
-    return Settings()
+logger = logging.getLogger(__file__)
 
 
 @router.get(
@@ -42,7 +38,8 @@ async def get_checkout_session(
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, str]:
     try:
-        stripe.api_key = settings.STRIPE_API_KEY
+        api_key = settings.STRIPE_API_KEY
+        stripe.api_key = api_key
         checkout_session = stripe.checkout.Session.create(
             line_items=[
                 {
@@ -62,8 +59,10 @@ async def get_checkout_session(
         )
         return {"link": checkout_session.url, "err": ""}
     except Exception:
+        logger.error(
+            "Failed to generate a checkout session URL for stripe",
+            exc_info=True)
         raise HTTPException(status_code=500)
-        return {"link": "", "err": "error generating checkout session"}
 
 
 # TODO: webhook endpoint
