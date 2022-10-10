@@ -1,5 +1,6 @@
 import pytest
 from async_asgi_testclient import TestClient
+from fastapi import FastAPI
 from faker import Faker
 
 from app.config import Settings, get_settings
@@ -7,7 +8,7 @@ from app.config import Settings, get_settings
 
 @pytest.mark.anyio
 async def test_get_checkout_session(
-    application,
+    application: FastAPI,
     client: TestClient,
     authed: None,
     fake: Faker,

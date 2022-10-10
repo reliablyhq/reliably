@@ -2,6 +2,10 @@ name: Backend Lint and Test
 
 on:
   workflow_call:
+    TEAM_PLAN_PRICE_ID:
+      required: true
+    STRIPE_API_KEY:
+      required: true
 
   pull_request:
     paths:
