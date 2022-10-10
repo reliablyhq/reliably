@@ -7,7 +7,7 @@ resource "google_secret_manager_secret" "stripe_api_key" {
   replication {
     user_managed {
       replicas {
-        location = var.stripe_api_key
+        location = var.google_region
       }
     }
   }
