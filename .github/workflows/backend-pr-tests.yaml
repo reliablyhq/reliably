@@ -2,6 +2,12 @@ name: Backend Lint and Test
 
 on:
   workflow_call:
+    secrets:
+      TEAM_PLAN_PRICE_ID:
+        required: true
+      STRIPE_API_KEY:
+        required: true
+
 
   pull_request:
     paths:
@@ -12,6 +18,7 @@ on:
 
 env:
   PR_NUMBER: ${{ github.event.number }}
+
 
 jobs:
   lint-and-test:
