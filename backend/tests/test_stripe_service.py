@@ -1,7 +1,7 @@
 import pytest
 from async_asgi_testclient import TestClient
-from fastapi import FastAPI
 from faker import Faker
+from fastapi import FastAPI
 
 from app.config import Settings, get_settings
 
