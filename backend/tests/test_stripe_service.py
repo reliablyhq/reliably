@@ -1,4 +1,3 @@
-import os
 from unittest.mock import patch
 
 import pytest
@@ -11,8 +10,11 @@ from app.config import Settings
 @pytest.mark.anyio
 @patch("app.stripe.service.get_settings", autospec=True)
 async def test_get_checkout_session(
-    get_settings, client: TestClient, authed: None, fake: Faker,
-    settings: Settings
+    get_settings,
+    client: TestClient,
+    authed: None,
+    fake: Faker,
+    settings: Settings,
 ) -> None:
     get_settings.return_value = settings
 

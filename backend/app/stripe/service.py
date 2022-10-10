@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import organization
-from app.config import get_settings, Settings
+from app.config import Settings, get_settings
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 
@@ -61,7 +61,8 @@ async def get_checkout_session(
     except Exception:
         logger.error(
             "Failed to generate a checkout session URL for stripe",
-            exc_info=True)
+            exc_info=True,
+        )
         raise HTTPException(status_code=500)
 
 
