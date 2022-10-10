@@ -16,10 +16,12 @@ async def test_get_checkout_session(
     application.dependency_overrides[get_settings] = lambda: settings
     try:
         authed_org, _, authed_token = authed
-        headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+        headers = {
+            "Authorization": f"Bearer {authed_token.token.decode('utf-8')}"
+        }
 
         response = await client.get(
-            f"/api/v1/organization/{str(authed_org.id)}/stripe/checkout_session",
+            f"/api/v1/organization/{str(authed_org.id)}/stripe/checkout_session",  # noqa
             headers=headers,
         )
         assert response.status_code == 200
