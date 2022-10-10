@@ -5,17 +5,20 @@ from unittest.mock import AsyncMock, Mock, patch
 import pytest
 from starlette.requests import Request
 
-from app import deployment, plan
+from app import agent, deployment, plan
+from app.database import SessionLocal
 from app.plan import providers
 
 
 @pytest.mark.anyio
 @patch("app.plan.providers.github", autospec=True)
-async def test_schedule_github_plan(github: Mock) -> None:
+async def test_schedule_github_plan(github: Mock, stack_ready) -> None:
+    org_id = str(uuid.uuid4())
+
     d = deployment.schemas.Deployment(
         id=uuid.uuid4(),
         created_date=datetime.utcnow(),
-        org_id=uuid.uuid4(),
+        org_id=org_id,
         name="hello",
         definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
             dict(
@@ -45,17 +48,79 @@ async def test_schedule_github_plan(github: Mock) -> None:
         "app.plan.providers.get_deployment_from_plan", new_callable=AsyncMock
     ) as f:
         f.return_value = d
-        await providers.schedule_plan(p, Request(scope={"type": "http"}))
+        await providers.schedule_plan(
+            p, org_id, Request(scope={"type": "http"})
+        )
         ep.assert_awaited_once()
 
 
 @pytest.mark.anyio
-@patch("app.plan.providers.noop", autospec=True)
-async def test_schedule_noop_plan(noop: Mock) -> None:
+@patch("app.plan.providers.github", autospec=True)
+async def test_schedule_github_plan_using_agent(
+    github: Mock, stack_ready
+) -> None:
+    org_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
+    token_id = str(uuid.uuid4())
+
+    a = agent.schemas.AgentCreate(user_id=user_id, token_id=token_id, sub="xyz")
+    async with SessionLocal() as db:
+        ag = await agent.crud.create_agent(db, org_id=org_id, agent=a)
+        agent_id = ag.id
+
     d = deployment.schemas.Deployment(
         id=uuid.uuid4(),
         created_date=datetime.utcnow(),
-        org_id=uuid.uuid4(),
+        org_id=org_id,
+        name="hello",
+        definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
+            dict(
+                repo="https://github.com/my/repo",
+                name="my env",
+                token="secret",
+                via_agent=True,
+            )
+        ),
+    )
+
+    pc = plan.schemas.PlanCreate(
+        environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
+        deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
+        schedule=plan.schemas.PlanScheduleNow(),
+        experiments=[str(uuid.uuid4())],
+    )
+
+    async with SessionLocal() as db:
+        p = await plan.crud.create_plan(db, org_id, pc)
+        p = plan.schemas.Plan.from_orm(p)
+        plan_id = str(p.id)
+
+    ep = AsyncMock()
+    github.execute_plan = ep
+
+    with patch(
+        "app.plan.providers.get_deployment_from_plan", new_callable=AsyncMock
+    ) as f:
+        f.return_value = d
+        await providers.schedule_plan(
+            p, org_id, Request(scope={"type": "http"})
+        )
+        ep.assert_not_awaited()
+
+        async with SessionLocal() as db:
+            p = await plan.crud.get_next_schedulable_plan(db, org_id, agent_id)
+            assert p.id == plan_id
+
+
+@pytest.mark.anyio
+@patch("app.plan.providers.noop", autospec=True)
+async def test_schedule_noop_plan(noop: Mock, stack_ready) -> None:
+    org_id = str(uuid.uuid4())
+
+    d = deployment.schemas.Deployment(
+        id=uuid.uuid4(),
+        created_date=datetime.utcnow(),
+        org_id=org_id,
         name="hello",
         definition=deployment.schemas.DeploymentNoopDefinition(),
     )
@@ -81,5 +146,7 @@ async def test_schedule_noop_plan(noop: Mock) -> None:
         "app.plan.providers.get_deployment_from_plan", new_callable=AsyncMock
     ) as f:
         f.return_value = d
-        await providers.schedule_plan(p, Request(scope={"type": "http"}))
+        await providers.schedule_plan(
+            p, org_id, Request(scope={"type": "http"})
+        )
         ep.assert_awaited_once()

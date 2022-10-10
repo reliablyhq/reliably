@@ -23,7 +23,7 @@ async def valid_execution(
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
     exec = await crud.get_execution(db, exec_id)
-    if not exec:
+    if not exec:  # pragma: no cover
         raise HTTPException(status.HTTP_404_NOT_FOUND)  # noqa
 
     return exec

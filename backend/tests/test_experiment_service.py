@@ -107,6 +107,12 @@ async def test_cannot_get_experiment_from_another_org(
     assert response.status_code == 404
 
     response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{exp_id}/raw",
+        headers=headers,
+    )
+    assert response.status_code == 404
+
+    response = await client.get(
         f"/api/v1/organization/{org['id']}/experiments/{exp_id}",
         headers=headers,
     )

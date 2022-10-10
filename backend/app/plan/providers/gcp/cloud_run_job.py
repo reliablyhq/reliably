@@ -46,6 +46,12 @@ async def create_cloud_run_job(
     labels = {"cloud.googleapis.com/location": dep.location}
 
     experiment_url = get_experiment_direct_url(plan, org_id, request)
+    if not dep.access_token:
+        raise PlanFailedError(
+            str(plan.id),
+            "Failed to create GCP Cloud Run job, missing an access token",
+        )
+
     access_token = dep.access_token.get_secret_value()
     base_url = (
         f"https://{dep.location}-run.googleapis.com/apis/run.googleapis.com"

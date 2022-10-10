@@ -1,0 +1,38 @@
+from sqlalchemy import (
+    Column,
+    DateTime,
+    Index,
+    String,
+    UniqueConstraint,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import JSONB, UUID
+
+from app.database import Base
+
+__all__ = ["Agent"]
+
+
+class Agent(Base):
+    __tablename__ = "agents"
+    __mapper_args__ = {"eager_defaults": True}
+    __table_args__ = (
+        Index("ix_agents_state", "state", postgresql_using="gin"),
+        UniqueConstraint("name", "org_id"),
+        UniqueConstraint("user_id", "org_id"),
+        UniqueConstraint("token_id", "org_id"),
+    )
+
+    id = Column(
+        UUID,
+        primary_key=True,
+        index=True,
+        server_default=text("gen_random_uuid()"),
+    )
+    created_date = Column(DateTime(timezone=True), server_default=func.now())
+    org_id = Column(UUID, nullable=False, index=True)
+    user_id = Column(UUID, nullable=False, index=True)
+    token_id = Column(UUID, nullable=False, index=True)
+    name = Column(String, nullable=False)
+    state = Column(JSONB, nullable=True)

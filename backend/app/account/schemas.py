@@ -24,6 +24,7 @@ class User(UserBase):
 
 class UserCreate(UserBase):
     openid: UserInfo | None
+    as_agent: bool = False
 
 
 class UserIdentifier(BaseSchema):  # pragma: no cover

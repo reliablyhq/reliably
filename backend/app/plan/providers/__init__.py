@@ -13,6 +13,13 @@ async def schedule_plan(
     plan: schemas.Plan, org_id: str, request: Request
 ) -> None:
     dep = await get_deployment_from_plan(plan)
+
+    # do not schedule from here when the deployment is carried by the agent
+    if dep.definition.via_agent:
+        async with SessionLocal() as db:
+            await crud.mark_schedulable(db, org_id, plan.id)
+        return None
+
     try:
         match dep.definition.type:
             case "github":

@@ -21,7 +21,10 @@ async def create_user(
     db: AsyncSession, user: schemas.UserCreate
 ) -> models.User:
     db_user = models.User(
-        email=user.email, username=user.username, openid_profile=user.openid
+        email=user.email,
+        username=user.username,
+        openid_profile=user.openid,
+        as_agent=user.as_agent,
     )
     try:
         db.add(db_user)
@@ -39,12 +42,23 @@ async def get_user(db: AsyncSession, user_id: UUID4) -> models.User | None:
 async def get_users(
     db: AsyncSession, page: int = 0, limit: int = 10
 ) -> List[models.User]:
-    results = await db.execute(select(models.User).offset(page).limit(limit))
+    results = await db.execute(
+        select(models.User)
+        .where(models.User.as_agent == False)  # noqa
+        .offset(page)
+        .limit(limit)
+    )
     return results.scalars().all()
 
 
 async def count_users(db: AsyncSession) -> int:
-    return (await db.execute(select(func.count(models.User.id)))).scalar_one()
+    return (
+        await db.execute(
+            select(func.count(models.User.id)).where(
+                models.User.as_agent == False  # noqa
+            )
+        )
+    ).scalar_one()
 
 
 async def get_user_by_openid(

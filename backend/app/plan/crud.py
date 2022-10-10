@@ -3,8 +3,10 @@ from typing import List, cast
 
 import ujson
 from pydantic import UUID4
-from sqlalchemy import delete, desc, func, select, update
+from sqlalchemy import asc, delete, desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database import SessionLocal
 
 from . import models, schemas
 
@@ -110,3 +112,45 @@ async def set_status(
 
     await db.execute(q)
     await db.commit()
+
+
+async def mark_schedulable(
+    db: AsyncSession,
+    org_id: str | UUID4,
+    plan_id: str | UUID4,
+) -> None:
+    sched = models.Schedulable(
+        org_id=str(org_id),
+        plan_id=str(plan_id),
+    )
+    db.add(sched)
+    await db.commit()
+
+
+async def get_next_schedulable_plan(
+    db: AsyncSession, org_id: UUID4, agent_id: UUID4
+) -> models.Plan | None:
+    async with SessionLocal() as session:
+        results = await session.execute(
+            select(models.Schedulable)
+            .where(models.Schedulable.org_id == str(org_id))
+            .where(models.Schedulable.agent_id == None)  # noqa
+            .order_by(asc(models.Schedulable.created_date))
+            .limit(1)
+            .with_for_update()
+        )
+        sched = results.scalars().first()
+        if not sched:
+            return None
+
+        sched_plan_id = sched.plan_id
+        await session.execute(
+            update(models.Schedulable)
+            .where(models.Schedulable.org_id == str(org_id))
+            .where(models.Schedulable.id == sched.id)
+            .values(agent_id=str(agent_id))
+        )
+
+        await session.commit()
+
+    return await get_plan(db, sched_plan_id)

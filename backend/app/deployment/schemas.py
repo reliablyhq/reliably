@@ -9,15 +9,19 @@ __all__ = ["Deployment", "DeploymentCreate", "Deployments"]
 ALLOWED_DOMAINS = ("github.com",)
 
 
-class DeploymentNoopDefinition(BaseSchema):
+class DeploymentDefinitionBase(BaseSchema):
+    via_agent: bool = False
+
+
+class DeploymentNoopDefinition(DeploymentDefinitionBase):
     type: Literal["noop"] = "noop"
 
 
-class DeploymentGitHubDefinition(BaseSchema):
+class DeploymentGitHubDefinition(DeploymentDefinitionBase):
     type: Literal["github"] = "github"
     repo: HttpUrl
-    name: str | None  # optional name of the GitHub deployment
-    token: SecretStr
+    name: str | None  # optional name of the GitHub environment
+    token: SecretStr | None
 
     class Config:
         json_encoders = {
@@ -37,13 +41,13 @@ class DeploymentGCPCloudRunSecret(BaseSchema):
     version: str = "latest"
 
 
-class DeploymentGCPCloudRunDefinition(BaseSchema):
+class DeploymentGCPCloudRunDefinition(DeploymentDefinitionBase):
     type: Literal["gcp_cloud_run"] = "gcp_cloud_run"
     image: str = "europe-west1-docker.pkg.dev/reliably-staging-project/chaostoolkit/chaostoolkit:full"  # noqa
-    access_token: SecretStr
     project_id: str
     location: str
     service_acount_name: SecretStr
+    access_token: SecretStr | None
     vpc_connector: str | None
     encryption_key: SecretStr | None
     labels: Dict[str, str] | None

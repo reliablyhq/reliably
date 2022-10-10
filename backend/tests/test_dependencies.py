@@ -8,7 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import InvalidRequestError
 from starlette.requests import Request
 
-from app import account, token
+from app import account, agent, token
 from app.database import SessionLocal
 from app.dependencies.auth import (
     validate_auth,
@@ -18,6 +18,7 @@ from app.dependencies.auth import (
 )
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
+from app.dependencies.scope import valid_in_scope
 
 
 @pytest.mark.anyio
@@ -366,3 +367,38 @@ async def test_get_user_not_found(stack_ready, authed, fake: Faker):
     with pytest.raises(HTTPException):
         async with SessionLocal() as db:
             await with_user((None, str(uuid4()), None), db)
+
+
+@pytest.mark.anyio
+async def test_requires_agent_in_scope(stack_ready, authed, fake: Faker):
+    authed_org, _, _ = authed
+
+    u = account.schemas.UserCreate(
+        username=fake.name(),
+        email=fake.company_email(),
+        openid=UserInfo({"sub": "xyz"}),
+        as_agent=True,
+    )
+
+    async with SessionLocal() as db:
+        user = await account.crud.create_user(db, u)
+
+    token_input = token.schemas.TokenCreate(name="hey")
+    async with SessionLocal() as db:
+        tok = await token.crud.create_token(
+            db, authed_org.id, user.id, token_input
+        )
+        tok_id = tok.id
+
+    ac = agent.schemas.AgentCreate(
+        user_id=str(user.id), token_id=str(tok_id), sub="xyz"
+    )
+
+    async with SessionLocal() as db:
+        await agent.crud.create_agent(db, authed_org.id, ac)
+
+    with pytest.raises(HTTPException) as x:
+        user = await valid_in_scope(user)
+    assert x.value.status_code == 403
+
+    assert valid_in_scope(user, scopes=("user", "agent")) is user

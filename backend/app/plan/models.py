@@ -1,9 +1,19 @@
-from sqlalchemy import Column, DateTime, Index, String, func, text
+from sqlalchemy import (
+    Column,
+    DateTime,
+    Identity,
+    Index,
+    Integer,
+    String,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from app.database import Base
 
-__all__ = ["Plan"]
+__all__ = ["Schedulable", "Plan"]
 
 
 class Plan(Base):
@@ -25,3 +35,15 @@ class Plan(Base):
     status = Column(String, nullable=False, index=True)
     error = Column(String)
     definition = Column(JSONB, nullable=False)
+
+
+class Schedulable(Base):
+    __tablename__ = "schedulables"
+    __table_args__ = (UniqueConstraint("org_id", "plan_id"),)
+
+    id = Column(Integer, Identity(cycle=True), primary_key=True)
+    created_date = Column(DateTime(timezone=True), server_default=func.now())
+    scheduled_date = Column(DateTime(timezone=True))
+    org_id = Column(UUID, nullable=False, index=True)
+    plan_id = Column(UUID, nullable=False, index=True)
+    agent_id = Column(UUID, nullable=True, index=True)

@@ -225,4 +225,9 @@ def get_github_info_from_deployment(
         deployment.schemas.DeploymentGitHubDefinition, dep.definition
     )
     owner, repo = definition.repo.path.strip("/").split("/", 1)  # type: ignore
+    if not definition.token:
+        raise RuntimeError(
+            "missing the GitHub access token from your environment"
+        )
+
     return (owner, repo, definition.token.get_secret_value(), definition.name)

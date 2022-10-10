@@ -1,11 +1,19 @@
 import sys
 from typing import Dict, List
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Query,
+    status,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from app import organization
+from app import account, agent, organization
+from app.dependencies.auth import with_user_in_org
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 
@@ -15,6 +23,9 @@ from .providers import schedule_plan
 __all__ = ["router"]
 
 router = APIRouter(prefix="/plans")
+shedulable_router = APIRouter(
+    prefix="/plans/schedulables",
+)
 
 
 @router.get(
@@ -147,4 +158,34 @@ async def set_status(
 ) -> None:
     await crud.set_status(
         db, plan.id, status.status, status.error  # type: ignore
+    )
+
+
+@shedulable_router.get(
+    "/next",
+    response_model=schemas.Plan | None,
+    status_code=status.HTTP_200_OK,
+    description="Get the next schedulable plan by an agent",
+    tags=["Plan", "Agent"],
+    summary="Get the next schedulable plan by an agent",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.Plan | None,
+            "description": "Ok Response",
+        },
+    },
+)
+async def get_next_schedulable(
+    user: account.models.User = Depends(with_user_in_org),
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> models.Plan | None:
+    agt = await agent.crud.get_agent_from_user(
+        db, org.id, user.id  # type: ignore
+    )
+    if not agt:  # noqa
+        raise HTTPException(status.HTTP_404_NOT_FOUND)  # pragma: nocover
+
+    return await crud.get_next_schedulable_plan(
+        db, org.id, agt.id  # type: ignore
     )

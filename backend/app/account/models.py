@@ -1,4 +1,4 @@
-from sqlalchemy import Column, DateTime, Index, String, func, text
+from sqlalchemy import Boolean, Column, DateTime, Index, String, func, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from app.database import Base
@@ -24,4 +24,5 @@ class User(Base):
     username = Column(String, unique=True, index=True)
     email = Column(String, unique=True, index=True)
     created_date = Column(DateTime(timezone=True), server_default=func.now())
+    as_agent = Column(Boolean, nullable=True, default=False)
     openid_profile = Column(JSONB, nullable=False)

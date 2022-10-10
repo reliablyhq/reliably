@@ -9,13 +9,12 @@ from starlette.requests import Request
 
 from app import deployment, experiment, plan
 from app.database import SessionLocal
-from app.experiment.service import router
 from app.plan.errors import PlanFailedError
 from app.plan.providers import gcp
 
 
 @pytest.mark.anyio
-async def test_gcp_cloud_run_execute_plan(stack_ready):
+async def test_gcp_cloud_run_execute_plan(stack_ready, application):
     d = deployment.schemas.DeploymentCreate(
         name="hello",
         definition=deployment.schemas.DeploymentGCPCloudRunDefinition.parse_obj(
@@ -53,8 +52,9 @@ async def test_gcp_cloud_run_execute_plan(stack_ready):
         definition=ujson.dumps({"title": "hello world"})
     )
 
+    org_id = str(uuid.uuid4())
     async with SessionLocal() as db:
-        exp = await experiment.crud.create_experiment(db, str(uuid.uuid4()), dc)
+        exp = await experiment.crud.create_experiment(db, org_id, dc)
         assert exp.id is not None
 
     with respx.mock() as respx_mock:
@@ -65,12 +65,19 @@ async def test_gcp_cloud_run_execute_plan(stack_ready):
         await gcp.cloud_run_job.execute_plan(
             p,
             d,
-            Request(scope={"type": "http", "headers": [], "router": router}),
+            org_id,
+            Request(
+                scope={
+                    "type": "http",
+                    "headers": [],
+                    "router": application.router,
+                }
+            ),
         )
 
 
 @pytest.mark.anyio
-async def test_execute_plan_with_error(stack_ready):
+async def test_execute_plan_with_error(stack_ready, application):
     d = deployment.schemas.DeploymentCreate(
         name="hello",
         definition=deployment.schemas.DeploymentGCPCloudRunDefinition.parse_obj(
@@ -87,8 +94,9 @@ async def test_execute_plan_with_error(stack_ready):
         definition=ujson.dumps({"title": "hello world"})
     )
 
+    org_id = str(uuid.uuid4())
     async with SessionLocal() as db:
-        exp = await experiment.crud.create_experiment(db, str(uuid.uuid4()), dc)
+        exp = await experiment.crud.create_experiment(db, org_id, dc)
         assert exp.id is not None
 
     p = plan.schemas.Plan(
@@ -108,8 +116,9 @@ async def test_execute_plan_with_error(stack_ready):
         definition=ujson.dumps({"title": "hello world"})
     )
 
+    org_id = str(uuid.uuid4())
     async with SessionLocal() as db:
-        exp = await experiment.crud.create_experiment(db, str(uuid.uuid4()), dc)
+        exp = await experiment.crud.create_experiment(db, org_id, dc)
         assert exp.id is not None
 
     with respx.mock() as respx_mock:
@@ -121,7 +130,12 @@ async def test_execute_plan_with_error(stack_ready):
             await gcp.cloud_run_job.execute_plan(
                 p,
                 d,
+                org_id,
                 Request(
-                    scope={"type": "http", "headers": [], "router": router}
+                    scope={
+                        "type": "http",
+                        "headers": [],
+                        "router": application.router,
+                    }
                 ),
             )

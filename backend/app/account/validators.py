@@ -16,6 +16,8 @@ async def valid_user(
 ) -> models.User:
     user_id = user_id or user.user_id  # type: ignore
     db_user = await crud.get_user(db, user_id)
+
     if not db_user:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
+
     return db_user

@@ -12,6 +12,8 @@ __all__ = ["load_routers"]
 
 def load_routers(app: FastAPI, settings: Settings) -> None:
     from app.account.service import router as user_router
+    from app.agent.service import router as agent_router
+    from app.catalog.service import router as catalog_router
     from app.deployment.service import router as deployment_router
     from app.execution.service import org_exec_router, plan_exec_router
     from app.execution.service import router as exec_router
@@ -22,6 +24,8 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     from app.organization.service import router as org_router
     from app.organization.service import top_level_router
     from app.plan.service import router as plan_router
+    from app.plan.service import shedulable_router
+    from app.snapshot.service import router as snapshot_router
     from app.stripe.service import router as stripe_router
     from app.token.service import router as token_router
 
@@ -47,6 +51,10 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     needs_org_router.include_router(exec_router)
     needs_org_router.include_router(stripe_router)
     needs_org_router.include_router(exp_router)
+    needs_org_router.include_router(agent_router)
+    needs_org_router.include_router(shedulable_router)
+    needs_org_router.include_router(snapshot_router)
+    needs_org_router.include_router(catalog_router)
 
     web_router = APIRouter(prefix="/api")
 
@@ -67,6 +75,9 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     needs_org_webrouter.include_router(exec_router, include_in_schema=False)
     needs_org_webrouter.include_router(stripe_router, include_in_schema=False)
     needs_org_webrouter.include_router(exp_router, include_in_schema=False)
+    needs_org_webrouter.include_router(agent_router, include_in_schema=False)
+    needs_org_webrouter.include_router(snapshot_router, include_in_schema=False)
+    needs_org_webrouter.include_router(catalog_router, include_in_schema=False)
 
     api_router.include_router(admin_api_router)
     api_router.include_router(needs_org_router)

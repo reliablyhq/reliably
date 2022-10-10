@@ -23,7 +23,7 @@ async def valid_experiment(
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
     exp = await crud.get_experiment(db, exp_id)
-    if not exp:
+    if not exp:  # pragma: no cover
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
     return exp

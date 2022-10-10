@@ -61,11 +61,12 @@ def create_db_engine(settings: Settings) -> AsyncEngine:
         settings.DATABASE_URL,
         pool_pre_ping=True,
         future=True,
-        echo=False,
+        echo=True,
         json_deserializer=ujson.loads,
         json_serializer=ujson.dumps,
         connect_args={"ssl": sslctx},
     )
+
     SessionLocal.configure(bind=engine)
     return engine
 
