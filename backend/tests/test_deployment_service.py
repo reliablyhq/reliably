@@ -1,13 +1,13 @@
 import secrets
 
 import pytest
-from async_asgi_testclient import TestClient
 from faker import Faker
+from httpx import AsyncClient
 
 
 @pytest.mark.anyio
 async def test_create_deployment(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -38,7 +38,7 @@ async def test_create_deployment(
 
 @pytest.mark.anyio
 async def test_create_deployment_with_a_used_name_will_fail(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -81,7 +81,7 @@ async def test_create_deployment_with_a_used_name_will_fail(
 
 @pytest.mark.anyio
 async def test_delete_deployment(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -123,7 +123,7 @@ async def test_delete_deployment(
 
 @pytest.mark.anyio
 async def test_cannot_get_deployment_from_another_org(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -172,7 +172,7 @@ async def test_cannot_get_deployment_from_another_org(
 
 @pytest.mark.anyio
 async def test_cannot_delete_deployment_from_another_org(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -221,7 +221,7 @@ async def test_cannot_delete_deployment_from_another_org(
 
 @pytest.mark.anyio
 async def test_list_deployments(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -261,7 +261,7 @@ async def test_list_deployments(
 
 @pytest.mark.anyio
 async def test_paginate_deploymens(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -321,7 +321,7 @@ async def test_paginate_deploymens(
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/deployments",
         headers=headers,
-        query_string={"limit": 1},
+        params={"limit": 1},
     )
     assert response.status_code == 200, response.json()
     deployments = response.json()
@@ -342,7 +342,7 @@ async def test_paginate_deploymens(
 
 @pytest.mark.anyio
 async def test_deployment_page_must_be_positive_or_zero(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -356,7 +356,7 @@ async def test_deployment_page_must_be_positive_or_zero(
 
 @pytest.mark.anyio
 async def test_deployment_limit_must_be_positive_or_zero(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -370,7 +370,7 @@ async def test_deployment_limit_must_be_positive_or_zero(
 
 @pytest.mark.anyio
 async def test_deployment_limit_cannot_be_greater_than_10(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}

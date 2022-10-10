@@ -3,8 +3,8 @@ from unittest.mock import AsyncMock
 from urllib.parse import parse_qs, urlparse
 
 import pytest
-from async_asgi_testclient import TestClient
 from faker import Faker
+from httpx import AsyncClient
 
 from app.login import oauth, service
 from app.login.providers.github import GitHub
@@ -12,7 +12,7 @@ from app.login.providers.github import GitHub
 
 @pytest.mark.anyio
 async def test_with_invalid_provider_should_fail(
-    client: TestClient, fake: Faker
+    client: AsyncClient, fake: Faker
 ) -> None:
     response = await client.get("/login/with/plain")
     assert response.status_code == 404
@@ -20,7 +20,7 @@ async def test_with_invalid_provider_should_fail(
 
 @pytest.mark.anyio
 async def test_with_unimplemented_provider_should_fail(
-    client: TestClient, fake: Faker
+    client: AsyncClient, fake: Faker
 ) -> None:
     try:
         service.OAUTH_PROVIDERS = {"github": GitHub, "gitlab": None}
@@ -32,9 +32,9 @@ async def test_with_unimplemented_provider_should_fail(
 
 @pytest.mark.anyio
 async def test_should_redirect_to_github(
-    client: TestClient, fake: Faker
+    client: AsyncClient, fake: Faker
 ) -> None:
-    response = await client.get("/login/with/github", allow_redirects=False)
+    response = await client.get("/login/with/github", follow_redirects=False)
     assert response.status_code == 302
     assert response.headers["content-length"] == "0"
 
@@ -48,26 +48,26 @@ async def test_should_redirect_to_github(
     assert "client_id" in qs
     assert qs["client_id"] != [""]
     assert qs["redirect_uri"] == [
-        "http://localhost/login/with/github/authorized"
+        "http://127.0.0.1:8090/login/with/github/authorized"
     ]
     assert b64decode(qs["state"][0]) == b"{}"
 
 
 @pytest.mark.anyio
 async def test_auth_with_github_without_a_code_or_idtoken_will_fail(
-    client: TestClient, fake: Faker
+    client: AsyncClient, fake: Faker
 ) -> None:
     response = await client.get(
         "/login/with/github/authorized",
-        query_string={"code": ""},
-        allow_redirects=False,
+        params={"code": ""},
+        follow_redirects=False,
     )
     assert response.status_code == 401
 
 
 @pytest.mark.anyio
 async def test_login_with_github(
-    stack_ready, client: TestClient, fake: Faker
+    stack_ready, client: AsyncClient, fake: Faker
 ) -> None:
     gh = oauth.github
     try:
@@ -85,8 +85,8 @@ async def test_login_with_github(
         oauth.github = m
         response = await client.get(
             "/login/with/github/authorized",
-            query_string={"code": "xyz"},
-            allow_redirects=False,
+            params={"code": "xyz"},
+            follow_redirects=False,
         )
         assert response.status_code == 302
         assert "session" in response.cookies
@@ -101,8 +101,8 @@ async def test_login_with_github(
 
         response = await client.get(
             "/login/with/github/authorized",
-            query_string={"code": "xyz"},
-            allow_redirects=False,
+            params={"code": "xyz"},
+            follow_redirects=False,
         )
         assert response.status_code == 302
         assert "session" in response.cookies
@@ -120,7 +120,7 @@ async def test_login_with_github(
 
 @pytest.mark.anyio
 async def test_register_with_github_creates_org_and_user(
-    stack_ready, client: TestClient, fake: Faker
+    stack_ready, client: AsyncClient, fake: Faker
 ) -> None:
     gh = oauth.github
     try:
@@ -138,8 +138,8 @@ async def test_register_with_github_creates_org_and_user(
         oauth.github = m
         response = await client.get(
             "/login/with/github/authorized",
-            query_string={"code": "xyz"},
-            allow_redirects=False,
+            params={"code": "xyz"},
+            follow_redirects=False,
         )
         assert response.status_code == 302
         assert "session" in response.cookies

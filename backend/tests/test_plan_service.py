@@ -1,13 +1,13 @@
 import uuid
 
 import pytest
-from async_asgi_testclient import TestClient
 from faker import Faker
+from httpx import AsyncClient
 
 
 @pytest.mark.anyio
 async def test_create_plan(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -45,7 +45,7 @@ async def test_create_plan(
 
 @pytest.mark.anyio
 async def test_list_plans(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -89,7 +89,7 @@ async def test_list_plans(
 
 @pytest.mark.anyio
 async def test_paginate_plans(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -169,7 +169,7 @@ async def test_paginate_plans(
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/plans",
         headers=headers,
-        query_string={"limit": 1},
+        params={"limit": 1},
     )
     assert response.status_code == 200, response.json()
     plans = response.json()
@@ -190,7 +190,7 @@ async def test_paginate_plans(
 
 @pytest.mark.anyio
 async def test_delete_plan(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -236,7 +236,7 @@ async def test_delete_plan(
 
 @pytest.mark.anyio
 async def test_cannot_get_plan_from_another_org(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -288,7 +288,7 @@ async def test_cannot_get_plan_from_another_org(
 
 @pytest.mark.anyio
 async def test_cannot_delete_plan_from_another_org(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -340,7 +340,7 @@ async def test_cannot_delete_plan_from_another_org(
 
 @pytest.mark.anyio
 async def test_plan_page_must_be_positive_or_zero(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -354,7 +354,7 @@ async def test_plan_page_must_be_positive_or_zero(
 
 @pytest.mark.anyio
 async def test_plan_limit_must_be_positive_or_zero(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -368,7 +368,7 @@ async def test_plan_limit_must_be_positive_or_zero(
 
 @pytest.mark.anyio
 async def test_plan_limit_cannot_be_greater_than_10(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -382,7 +382,7 @@ async def test_plan_limit_cannot_be_greater_than_10(
 
 @pytest.mark.anyio
 async def test_set_plan_status(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -455,7 +455,74 @@ async def test_set_plan_status(
 
 @pytest.mark.anyio
 async def test_get_next_schedulable(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    env_name = fake.name()
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": env_name,
+            "definition": {"type": "noop", "via_agent": True},
+        },
+    )
+    assert response.status_code == 201
+    dep_id = response.json()["id"]
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/plans",
+        headers=headers,
+        json={
+            "environment": {"type": "github", "name": env_name},
+            "deployment": {"deployment_id": dep_id},
+            "schedule": {"type": "now"},
+            "experiments": [str(uuid.uuid4())],
+        },
+    )
+    assert response.status_code == 201
+    plan = response.json()
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/agents",
+        headers=headers,
+    )
+    assert response.status_code == 201
+    agent = response.json()
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/agents/{agent['id']}/token",  # noqa
+        headers=headers,
+    )
+    assert response.status_code == 200
+    token = response.json()
+
+    agent_headers = {"Authorization": f"Bearer {token['token']}"}
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/plans/schedulables/next",
+        headers=agent_headers,
+    )
+    assert response.status_code == 200
+    p = response.json()
+
+    assert plan["id"] == p["id"]
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/plans/schedulables/next",
+        headers=agent_headers,
+    )
+    assert response.status_code == 200
+    p = response.json()
+
+    assert p is None
+
+
+@pytest.mark.anyio
+async def test_get_next_schedulable_unknown_agent(
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}

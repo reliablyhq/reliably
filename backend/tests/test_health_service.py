@@ -1,10 +1,10 @@
 import pytest
-from async_asgi_testclient import TestClient
+from httpx import AsyncClient
 
 
 @pytest.mark.anyio
 async def test_health(
-    client: TestClient,
+    client: AsyncClient,
     authed: None,
 ) -> None:
     response = await client.get("/health")

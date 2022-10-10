@@ -1,8 +1,8 @@
 from uuid import uuid4
 
 import pytest
-from async_asgi_testclient import TestClient
 from faker import Faker
+from httpx import AsyncClient
 
 from app import account
 from app.database import SessionLocal
@@ -10,14 +10,14 @@ from app.database import SessionLocal
 
 @pytest.mark.anyio
 async def test_get_organizations_of_an_user(
-    client: TestClient, fake: Faker
+    client: AsyncClient, fake: Faker
 ) -> None:
     pass
 
 
 @pytest.mark.anyio
 async def test_get_org_returns_a_single_org(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     _, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -41,7 +41,7 @@ async def test_get_org_returns_a_single_org(
 
 @pytest.mark.anyio
 async def test_cannot_add_a_user_more_than_once_in_an_org(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     _, authed_user, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -71,7 +71,7 @@ async def test_cannot_add_a_user_more_than_once_in_an_org(
 
 @pytest.mark.anyio
 async def test_cannot_create_two_orgs_with_same_name(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     _, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -89,21 +89,21 @@ async def test_cannot_create_two_orgs_with_same_name(
 
 
 @pytest.mark.anyio
-async def test_org_not_found_returns_401(
-    client: TestClient, authed: None
+async def test_org_not_found_returns_404(
+    client: AsyncClient, authed: None
 ) -> None:
     _, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
     response = await client.get(
-        f"/api/v1/organization/{uuid4()}", headers=headers
+        f"/api/v1/organization/{uuid4()}/", headers=headers
     )
-    assert response.status_code == 401
+    assert response.status_code == 404
 
 
 @pytest.mark.anyio
 async def test_can_add_and_remove_users_to_an_organization(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     _, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -155,7 +155,7 @@ async def test_can_add_and_remove_users_to_an_organization(
 
 @pytest.mark.anyio
 async def test_paginate_org_users(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     _, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}

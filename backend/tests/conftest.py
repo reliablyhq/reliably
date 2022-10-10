@@ -8,10 +8,10 @@ import alembic
 import itsdangerous
 import psycopg2
 import pytest
-from async_asgi_testclient import TestClient
 from authlib.oidc.core import UserInfo
 from faker import Faker
 from fastapi import FastAPI
+from httpx import AsyncClient
 from sqlalchemy import create_engine
 
 from app import account, create_app, organization, token
@@ -118,10 +118,10 @@ def fake() -> Faker:
 
 
 @pytest.fixture
-async def client(stack_ready: None, application: FastAPI) -> TestClient:
-    scope = {"client": ("127.0.0.1", "8090")}
+async def client(stack_ready: None, application: FastAPI) -> AsyncClient:
+    base_url = "http://127.0.0.1:8090"
 
-    async with TestClient(application, scope=scope) as client:
+    async with AsyncClient(app=application, base_url=base_url) as client:
         yield client
 
 

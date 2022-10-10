@@ -1,13 +1,13 @@
 from uuid import uuid4
 
 import pytest
-from async_asgi_testclient import TestClient
 from faker import Faker
+from httpx import AsyncClient
 
 
 @pytest.mark.anyio
 async def test_get_users_returns_a_list_of_users(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     _, authed_user, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -24,7 +24,7 @@ async def test_get_users_returns_a_list_of_users(
 
 @pytest.mark.anyio
 async def test_get_user_returns_a_single_user(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     _, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -50,7 +50,7 @@ async def test_get_user_returns_a_single_user(
 
 @pytest.mark.anyio
 async def test_cannot_create_two_users_with_same_email(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     _, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -75,7 +75,7 @@ async def test_cannot_create_two_users_with_same_email(
 
 @pytest.mark.anyio
 async def test_cannot_create_two_users_with_same_username(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     _, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -100,7 +100,7 @@ async def test_cannot_create_two_users_with_same_username(
 
 @pytest.mark.anyio
 async def test_user_not_found_returns_404(
-    client: TestClient, authed: None
+    client: AsyncClient, authed: None
 ) -> None:
     _, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -111,7 +111,7 @@ async def test_user_not_found_returns_404(
 
 @pytest.mark.anyio
 async def test_paginate_users(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     _, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}

@@ -1,12 +1,12 @@
 from typing import Dict
 
 import pytest
-from async_asgi_testclient import TestClient
+from httpx import AsyncClient
 
 
 @pytest.mark.anyio
 async def test_me_info(
-    client: TestClient, authed: None, session_cookie: Dict[str, str]
+    client: AsyncClient, authed: None, session_cookie: Dict[str, str]
 ) -> None:
     authed_org, authed_user, _ = authed
 
@@ -30,7 +30,7 @@ async def test_me_info(
 
 @pytest.mark.anyio
 async def test_me_tokens(
-    client: TestClient, authed: None, session_cookie: Dict[str, str]
+    client: AsyncClient, authed: None, session_cookie: Dict[str, str]
 ) -> None:
     authed_org, _, authed_token = authed
 

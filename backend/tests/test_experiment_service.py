@@ -1,12 +1,12 @@
 import pytest
 import ujson
-from async_asgi_testclient import TestClient
 from faker import Faker
+from httpx import AsyncClient
 
 
 @pytest.mark.anyio
 async def test_create_experiment(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -24,7 +24,7 @@ async def test_create_experiment(
 
 @pytest.mark.anyio
 async def test_get_raw_experiment(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -50,7 +50,7 @@ async def test_get_raw_experiment(
 
 @pytest.mark.anyio
 async def test_delete_experiment(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -79,7 +79,7 @@ async def test_delete_experiment(
 
 @pytest.mark.anyio
 async def test_cannot_get_experiment_from_another_org(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -121,7 +121,7 @@ async def test_cannot_get_experiment_from_another_org(
 
 @pytest.mark.anyio
 async def test_cannot_delete_experiment_from_another_org(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -157,7 +157,7 @@ async def test_cannot_delete_experiment_from_another_org(
 
 @pytest.mark.anyio
 async def test_list_experiments(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -184,7 +184,7 @@ async def test_list_experiments(
 
 @pytest.mark.anyio
 async def test_paginate_experiments(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -213,7 +213,7 @@ async def test_paginate_experiments(
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/experiments",
         headers=headers,
-        query_string={"limit": 1},
+        params={"limit": 1},
     )
     assert response.status_code == 200, response.json()
     experiments = response.json()
@@ -234,7 +234,7 @@ async def test_paginate_experiments(
 
 @pytest.mark.anyio
 async def test_experiment_page_must_be_positive_or_zero(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -248,7 +248,7 @@ async def test_experiment_page_must_be_positive_or_zero(
 
 @pytest.mark.anyio
 async def test_experiment_limit_must_be_positive_or_zero(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -262,7 +262,7 @@ async def test_experiment_limit_must_be_positive_or_zero(
 
 @pytest.mark.anyio
 async def test_experiment_limit_cannot_be_greater_than_10(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -276,7 +276,7 @@ async def test_experiment_limit_cannot_be_greater_than_10(
 
 @pytest.mark.anyio
 async def test_import_experiment(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -294,7 +294,7 @@ async def test_import_experiment(
 
 @pytest.mark.anyio
 async def test_import_experiment_removes_reliably_values(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -354,7 +354,7 @@ async def test_import_experiment_removes_reliably_values(
 
 @pytest.mark.anyio
 async def test_get_all_experiments(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -399,7 +399,7 @@ async def test_get_all_experiments(
 
 @pytest.mark.anyio
 async def test_get_experiments_summary(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}

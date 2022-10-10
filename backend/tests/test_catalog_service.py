@@ -1,8 +1,8 @@
 import uuid
 
 import pytest
-from async_asgi_testclient import TestClient
 from faker import Faker
+from httpx import AsyncClient
 
 ITEM = {
     "metadata": {
@@ -73,7 +73,7 @@ ITEM = {
 
 @pytest.mark.anyio
 async def test_create_catalog(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -90,7 +90,7 @@ async def test_create_catalog(
 
 @pytest.mark.anyio
 async def test_cannot_get_invalid_catalog(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -104,7 +104,7 @@ async def test_cannot_get_invalid_catalog(
 
 @pytest.mark.anyio
 async def test_list_catalogs(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -131,7 +131,7 @@ async def test_list_catalogs(
 
 @pytest.mark.anyio
 async def test_paginate_catalogs(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -160,7 +160,7 @@ async def test_paginate_catalogs(
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/catalogs",
         headers=headers,
-        query_string={"limit": 1},
+        params={"limit": 1},
     )
     assert response.status_code == 200, response.json()
     catalogs = response.json()
@@ -181,7 +181,7 @@ async def test_paginate_catalogs(
 
 @pytest.mark.anyio
 async def test_delete_catalog(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -210,7 +210,7 @@ async def test_delete_catalog(
 
 @pytest.mark.anyio
 async def test_cannot_get_catalog_from_another_org(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -245,7 +245,7 @@ async def test_cannot_get_catalog_from_another_org(
 
 @pytest.mark.anyio
 async def test_cannot_delete_catalog_from_another_org(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -280,7 +280,7 @@ async def test_cannot_delete_catalog_from_another_org(
 
 @pytest.mark.anyio
 async def test_catalog_page_must_be_positive_or_zero(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -294,7 +294,7 @@ async def test_catalog_page_must_be_positive_or_zero(
 
 @pytest.mark.anyio
 async def test_catalog_limit_must_be_positive_or_zero(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -308,7 +308,7 @@ async def test_catalog_limit_must_be_positive_or_zero(
 
 @pytest.mark.anyio
 async def test_catalog_limit_cannot_be_greater_than_10(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -322,7 +322,7 @@ async def test_catalog_limit_cannot_be_greater_than_10(
 
 @pytest.mark.anyio
 async def test_get_catalog_items_by_target(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -336,7 +336,7 @@ async def test_get_catalog_items_by_target(
 
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/catalogs/by",
-        query_string={"target": "gcp"},
+        params={"target": "gcp"},
         headers=headers,
     )
     assert response.status_code == 200
@@ -347,7 +347,7 @@ async def test_get_catalog_items_by_target(
 
 @pytest.mark.anyio
 async def test_get_catalog_items_by_target_service(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -361,7 +361,7 @@ async def test_get_catalog_items_by_target_service(
 
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/catalogs/by",
-        query_string={"target": "gcp", "service": "gke"},
+        params={"target": "gcp", "service": "gke"},
         headers=headers,
     )
     assert response.status_code == 200, response.json()
@@ -372,7 +372,7 @@ async def test_get_catalog_items_by_target_service(
 
 @pytest.mark.anyio
 async def test_get_catalog_items_by_target_service_and_type(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -386,7 +386,7 @@ async def test_get_catalog_items_by_target_service_and_type(
 
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/catalogs/by",
-        query_string={"target": "gcp", "service": "gke", "type": "action"},
+        params={"target": "gcp", "service": "gke", "type": "action"},
         headers=headers,
     )
     assert response.status_code == 200

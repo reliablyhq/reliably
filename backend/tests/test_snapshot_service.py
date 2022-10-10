@@ -2,13 +2,13 @@ import uuid
 from datetime import datetime, timedelta
 
 import pytest
-from async_asgi_testclient import TestClient
 from faker import Faker
+from httpx import AsyncClient
 
 
 @pytest.mark.anyio
 async def test_create_snapshot(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -49,7 +49,7 @@ async def test_create_snapshot(
 
 @pytest.mark.anyio
 async def test_cannot_get_invalid_snapshot(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -63,7 +63,7 @@ async def test_cannot_get_invalid_snapshot(
 
 @pytest.mark.anyio
 async def test_list_snapshots(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -114,7 +114,7 @@ async def test_list_snapshots(
 
 @pytest.mark.anyio
 async def test_paginate_snapshots(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -199,7 +199,7 @@ async def test_paginate_snapshots(
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/snapshots",
         headers=headers,
-        query_string={"limit": 1},
+        params={"limit": 1},
     )
     assert response.status_code == 200, response.json()
     snapshots = response.json()
@@ -220,7 +220,7 @@ async def test_paginate_snapshots(
 
 @pytest.mark.anyio
 async def test_delete_snapshot(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -273,7 +273,7 @@ async def test_delete_snapshot(
 
 @pytest.mark.anyio
 async def test_cannot_get_snapshot_from_another_org(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -332,7 +332,7 @@ async def test_cannot_get_snapshot_from_another_org(
 
 @pytest.mark.anyio
 async def test_cannot_delete_token_from_another_org(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -391,7 +391,7 @@ async def test_cannot_delete_token_from_another_org(
 
 @pytest.mark.anyio
 async def test_snapshot_page_must_be_positive_or_zero(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -405,7 +405,7 @@ async def test_snapshot_page_must_be_positive_or_zero(
 
 @pytest.mark.anyio
 async def test_snapshot_limit_must_be_positive_or_zero(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -419,7 +419,7 @@ async def test_snapshot_limit_must_be_positive_or_zero(
 
 @pytest.mark.anyio
 async def test_snapshot_limit_cannot_be_greater_than_10(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -433,7 +433,7 @@ async def test_snapshot_limit_cannot_be_greater_than_10(
 
 @pytest.mark.anyio
 async def test_get_latest_snapshot(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -518,7 +518,7 @@ async def test_get_latest_snapshot(
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/snapshots/current",
         headers=headers,
-        query_string={
+        params={
             "provider": "gcp",
             "service": "cloudrun",
             "argname": "selector",

@@ -1,6 +1,6 @@
 import pytest
-from async_asgi_testclient import TestClient
 from faker import Faker
+from httpx import AsyncClient
 
 from app import token
 from app.database import SessionLocal
@@ -8,7 +8,7 @@ from app.database import SessionLocal
 
 @pytest.mark.anyio
 async def test_create_token(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -28,7 +28,7 @@ async def test_create_token(
 
 @pytest.mark.anyio
 async def test_create_token_with_a_used_name_will_fail(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -55,7 +55,7 @@ async def test_create_token_with_a_used_name_will_fail(
 
 @pytest.mark.anyio
 async def test_get_user_tokens(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -75,7 +75,7 @@ async def test_get_user_tokens(
 
 @pytest.mark.anyio
 async def test_get_user_token(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -93,7 +93,7 @@ async def test_get_user_token(
 
 @pytest.mark.anyio
 async def test_delete_user_token(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -113,7 +113,7 @@ async def test_delete_user_token(
 
 @pytest.mark.anyio
 async def test_cannot_get_token_from_someone_else_in_your_org(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -152,7 +152,7 @@ async def test_cannot_get_token_from_someone_else_in_your_org(
 
 @pytest.mark.anyio
 async def test_cannot_delete_token_from_someone_else_in_your_org(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -191,7 +191,7 @@ async def test_cannot_delete_token_from_someone_else_in_your_org(
 
 @pytest.mark.anyio
 async def test_token_page_must_be_positive_or_zero(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -205,7 +205,7 @@ async def test_token_page_must_be_positive_or_zero(
 
 @pytest.mark.anyio
 async def test_token_limit_must_be_positive_or_zero(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -219,7 +219,7 @@ async def test_token_limit_must_be_positive_or_zero(
 
 @pytest.mark.anyio
 async def test_token_limit_cannot_be_greater_than_10(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -233,7 +233,7 @@ async def test_token_limit_cannot_be_greater_than_10(
 
 @pytest.mark.anyio
 async def test_paginate_tokens(
-    client: TestClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
