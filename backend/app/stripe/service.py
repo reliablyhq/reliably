@@ -38,6 +38,10 @@ async def get_checkout_session(
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, str]:
     try:
+        logger.info(
+            f"Generating Stripe checkout session for org '{org.name}' "
+            f"[{str(org.id)}]"
+        )
         api_key = settings.STRIPE_API_KEY
         stripe.api_key = api_key
         checkout_session = stripe.checkout.Session.create(
@@ -57,6 +61,12 @@ async def get_checkout_session(
             + settings.HOSTNAME
             + "/billing/payment/failed",
         )
+
+        logger.info(
+            f"Generated Stripe checkout session for org '{org.name}' "
+            f"{str(org.id)}: {checkout_session.url}"
+        )
+
         return {"link": checkout_session.url, "err": ""}
     except Exception:
         logger.error(
