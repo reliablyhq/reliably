@@ -44,7 +44,7 @@ class Settings(BaseSettings):
     OAUTH_GITHUB_CLIENT_SECRET: str | None
 
     # Stripe
-    STRIPE_API_KEY: str = "test"
+    STRIPE_API_KEY: str
     TEAM_PLAN_PRICE_ID: str | None
 
 
