@@ -15,6 +15,10 @@ lint:
 	black --check --diff --line-length=80 app/ tests/
 	mypy app/
 
+.PHONY: sec
+sec:
+	bandit -r app
+
 .PHONY: format
 format:
 	isort --profile black app/ tests/ migrations

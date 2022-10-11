@@ -39,6 +39,10 @@ jobs:
       working-directory: ./backend
       run: |
         make lint
+    - name: check sec vulnerabilities
+      working-directory: ./backend
+      run: |
+        make sec
     - name: run the tests
       working-directory: ./backend
       env:
