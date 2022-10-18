@@ -108,25 +108,26 @@ async def get_snapshot_item_values(
     service: str,
     argument_name: str,
 ) -> List[Any]:
-    q = (
-        select(
-            [
-                func.jsonb_path_query(
-                    sa_cast(models.Snapshot.snapshot, JSONB),
-                    literal_column(
-                        "'$ ? (@.provider == $provider).services[*] ? (@.service == $svc).data ? (@.argument_name == $argname).value'::jsonpath"  # noqa
-                    ),
-                    sa_cast(  # type: ignore
-                        {
-                            "provider": target,
-                            "svc": service,
-                            "argname": argument_name,
-                        },
-                        JSONB,
-                    ),
-                )
-            ]
-        )
+    q = select(
+        [
+            func.jsonb_path_query(
+                sa_cast(models.Snapshot.snapshot, JSONB),
+                literal_column(
+                    "'$ ? (@.provider == $provider).services[*] ? (@.service == $svc).data ? (@.argument_name == $argname).value'::jsonpath"  # noqa
+                ),
+                sa_cast(  # type: ignore
+                    {
+                        "provider": target,
+                        "svc": service,
+                        "argname": argument_name,
+                    },
+                    JSONB,
+                ),
+            )
+        ]
+    ).where(
+        models.Snapshot.id
+        == select(models.Snapshot.id)
         .where(models.Snapshot.org_id == str(org_id))
         .order_by(desc(models.Snapshot.created_date))
         .limit(1)
