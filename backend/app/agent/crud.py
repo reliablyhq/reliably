@@ -103,4 +103,4 @@ async def get_agent_from_user(
         .where(models.Agent.user_id == str(user_id))
     )
 
-    return result.scalar_one()
+    return result.scalars().first()
