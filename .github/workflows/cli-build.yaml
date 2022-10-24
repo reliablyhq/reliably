@@ -8,7 +8,6 @@ on:
       - "agent/**"
       - ".github/workflows/cli-build.yaml"
 
-
 jobs:
   build_and_test:
     name: Reliably CLI
@@ -39,4 +38,11 @@ jobs:
       - name: Build
         working-directory: ./agent
         run: |
-          cargo build --release  
+          cargo build --release --locked
+
+      - name: Release
+        uses: softprops/action-gh-release@v1
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: |
+            agent/target/release/reliably
