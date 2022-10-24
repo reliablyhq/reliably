@@ -17,7 +17,9 @@ async def schedule_plan(
     # do not schedule from here when the deployment is carried by the agent
     if dep.definition.via_agent:
         async with SessionLocal() as db:
-            await crud.mark_schedulable(db, org_id, plan.id)
+            await crud.mark_schedulable(
+                db, org_id, plan.id, dep.definition.type
+            )
         return None
 
     try:

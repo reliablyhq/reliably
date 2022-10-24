@@ -108,7 +108,7 @@ async def test_schedule_github_plan_using_agent(
         ep.assert_not_awaited()
 
         async with SessionLocal() as db:
-            p = await plan.crud.get_next_schedulable_plan(db, org_id, agent_id)
+            p = await plan.crud.get_next_schedulable_plan(db, org_id, agent_id, "github")
             assert p.id == plan_id
 
 

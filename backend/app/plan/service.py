@@ -1,5 +1,5 @@
 import sys
-from typing import Dict, List
+from typing import Dict, List, Literal
 
 from fastapi import (
     APIRouter,
@@ -12,7 +12,7 @@ from fastapi import (
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from app import account, agent, organization
+from app import account, agent, deployment, organization
 from app.dependencies.auth import with_user_in_org
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
@@ -176,6 +176,7 @@ async def set_status(
     },
 )
 async def get_next_schedulable(
+    deployment_type: Literal["noop", "github", "gcp_cloud_run"] = Query(),
     user: account.models.User = Depends(with_user_in_org),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
@@ -187,5 +188,5 @@ async def get_next_schedulable(
         raise HTTPException(status.HTTP_404_NOT_FOUND)  # pragma: nocover
 
     return await crud.get_next_schedulable_plan(
-        db, org.id, agt.id  # type: ignore
+        db, org.id, agt.id, deployment_type  # type: ignore
     )

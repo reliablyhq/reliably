@@ -504,6 +504,14 @@ async def test_get_next_schedulable(
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/plans/schedulables/next",
         headers=agent_headers,
+        params={"deployment_type": "whatever"},
+    )
+    assert response.status_code == 422
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/plans/schedulables/next",
+        headers=agent_headers,
+        params={"deployment_type": "noop"},
     )
     assert response.status_code == 200
     p = response.json()
@@ -513,73 +521,7 @@ async def test_get_next_schedulable(
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/plans/schedulables/next",
         headers=agent_headers,
-    )
-    assert response.status_code == 200
-    p = response.json()
-
-    assert p is None
-
-
-@pytest.mark.anyio
-async def test_get_next_schedulable_unknown_agent(
-    client: AsyncClient, authed: None, fake: Faker
-) -> None:
-    authed_org, _, authed_token = authed
-    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
-
-    env_name = fake.name()
-    response = await client.post(
-        f"/api/v1/organization/{str(authed_org.id)}/deployments",
-        headers=headers,
-        json={
-            "name": env_name,
-            "definition": {"type": "noop", "via_agent": True},
-        },
-    )
-    assert response.status_code == 201
-    dep_id = response.json()["id"]
-
-    response = await client.post(
-        f"/api/v1/organization/{str(authed_org.id)}/plans",
-        headers=headers,
-        json={
-            "environment": {"type": "github", "name": env_name},
-            "deployment": {"deployment_id": dep_id},
-            "schedule": {"type": "now"},
-            "experiments": [str(uuid.uuid4())],
-        },
-    )
-    assert response.status_code == 201
-    plan = response.json()
-
-    response = await client.post(
-        f"/api/v1/organization/{str(authed_org.id)}/agents",
-        headers=headers,
-    )
-    assert response.status_code == 201
-    agent = response.json()
-
-    response = await client.get(
-        f"/api/v1/organization/{str(authed_org.id)}/agents/{agent['id']}/token",  # noqa
-        headers=headers,
-    )
-    assert response.status_code == 200
-    token = response.json()
-
-    agent_headers = {"Authorization": f"Bearer {token['token']}"}
-
-    response = await client.get(
-        f"/api/v1/organization/{str(authed_org.id)}/plans/schedulables/next",
-        headers=agent_headers,
-    )
-    assert response.status_code == 200
-    p = response.json()
-
-    assert plan["id"] == p["id"]
-
-    response = await client.get(
-        f"/api/v1/organization/{str(authed_org.id)}/plans/schedulables/next",
-        headers=agent_headers,
+        params={"deployment_type": "noop"},
     )
     assert response.status_code == 200
     p = response.json()

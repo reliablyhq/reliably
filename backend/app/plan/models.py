@@ -47,3 +47,4 @@ class Schedulable(Base):
     org_id = Column(UUID, nullable=False, index=True)
     plan_id = Column(UUID, nullable=False, index=True)
     agent_id = Column(UUID, nullable=True, index=True)
+    deployment_type = Column(String, nullable=False)

@@ -118,22 +118,25 @@ async def mark_schedulable(
     db: AsyncSession,
     org_id: str | UUID4,
     plan_id: str | UUID4,
+    deployment_type: str,
 ) -> None:
     sched = models.Schedulable(
         org_id=str(org_id),
         plan_id=str(plan_id),
+        deployment_type=deployment_type,
     )
     db.add(sched)
     await db.commit()
 
 
 async def get_next_schedulable_plan(
-    db: AsyncSession, org_id: UUID4, agent_id: UUID4
+    db: AsyncSession, org_id: UUID4, agent_id: UUID4, deployment_type: str
 ) -> models.Plan | None:
     async with SessionLocal() as session:
         results = await session.execute(
             select(models.Schedulable)
             .where(models.Schedulable.org_id == str(org_id))
+            .where(models.Schedulable.deployment_type == deployment_type)
             .where(models.Schedulable.agent_id == None)  # noqa
             .order_by(asc(models.Schedulable.created_date))
             .limit(1)

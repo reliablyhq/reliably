@@ -1,2 +1,19 @@
 [run]
+source=app
+cover_pylib=False
 concurrency=thread,greenlet
+omit = 
+    .git
+    __pycache__
+    tests/*
+    migrations
+    .mypy_cache
+    .venv/*
+    setup.py
+    */python?.?/*,
+    */site-packages/*
+
+[report]
+fail_under=95
+skip_covered=True
+show_missing=True
