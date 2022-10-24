@@ -51,7 +51,7 @@ pub async fn execute_plan(config: &Config, plan: &Plan) -> Result<(), reqwest::E
     let now = format!("{}", Utc::now().format("%Y%m%d%H%M%S"));
     action = action.replace("{dt}", now.as_str());
     action = action.replace("{envname}", env_name);
-    action = action.replace("{plan_id}", &plan.id.as_str());
+    action = action.replace("{plan_id}", plan.id.as_str());
 
     let tree_ref: GitTreeData = git
         .create_tree(

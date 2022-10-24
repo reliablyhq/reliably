@@ -1,9 +1,9 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
-use crate::agent::error::{AgentError};
-use crate::config::Config;
+use crate::agent::error::AgentError;
 use crate::client::fetch_from_reliably;
+use crate::config::Config;
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct PlanDeployment {
@@ -11,6 +11,7 @@ pub struct PlanDeployment {
 }
 
 #[derive(Serialize, Deserialize, Debug)]
+#[allow(clippy::upper_case_acronyms)]
 pub enum PlanEnvironmentType {
     #[serde(rename = "github")]
     GitHub,
@@ -83,12 +84,11 @@ pub struct Plan {
 }
 
 pub async fn pull_next_plan(config: &Config, provider: &str) -> Result<Option<Plan>, AgentError> {
-    Ok(
-        fetch_from_reliably::<Plan>(
-            config,
-            format!("/plans/schedulables/next?deployment_type={}", provider)
-        ).await?
+    fetch_from_reliably::<Plan>(
+        config,
+        format!("/plans/schedulables/next?deployment_type={}", provider),
     )
+    .await
 }
 
 pub fn get_enabled_deployment_providers(config: &Config) -> Vec<String> {

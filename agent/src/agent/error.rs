@@ -1,6 +1,6 @@
-use thiserror::Error;
 use miette::Diagnostic;
 use reqwest;
+use thiserror::Error;
 
 #[derive(Error, Debug, Diagnostic)]
 pub enum AgentError {
@@ -10,7 +10,6 @@ pub enum AgentError {
         #[help]
         advice: String,
     },
-
 
     #[error("failed to parse Reliably's response")]
     #[diagnostic(code(reliably::agent::parsing))]
@@ -31,5 +30,5 @@ pub enum AgentError {
     Unknown {
         #[help]
         error: String,
-    }
+    },
 }

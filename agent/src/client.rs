@@ -6,7 +6,7 @@ use crate::config::Config;
 
 pub async fn fetch_from_reliably<T>(config: &Config, path: String) -> Result<Option<T>, AgentError>
 where
-    T: for<'de> serde::Deserialize<'de>
+    T: for<'de> serde::Deserialize<'de>,
 {
     let req = reqwest::Client::new()
         .get(format!(
@@ -32,7 +32,7 @@ where
                 },
                 reqwest::StatusCode::UNAUTHORIZED => {
                     Err(AgentError::Unauthorized {
-                        advice: format!("ensure the Reliably token is set in the configuration file or as RELIABLY_AGENT_TOKEN")
+                        advice: "ensure the Reliably token is set in the configuration file or as RELIABLY_AGENT_TOKEN".to_string()
                     })
                 },
                 code => {
@@ -47,10 +47,14 @@ where
     }
 }
 
-pub async fn send_to_reliably<T, S>(config: &Config, path: String, payload: T) -> Result<Option<S>, AgentError>
+pub async fn send_to_reliably<T, S>(
+    config: &Config,
+    path: String,
+    payload: T,
+) -> Result<Option<S>, AgentError>
 where
     T: serde::Serialize,
-    S: for<'de> serde::Deserialize<'de>
+    S: for<'de> serde::Deserialize<'de>,
 {
     let req = reqwest::Client::new()
         .post(format!(
@@ -77,7 +81,7 @@ where
                 },
                 reqwest::StatusCode::UNAUTHORIZED => {
                     Err(AgentError::Unauthorized {
-                        advice: format!("ensure the Reliably token is set in the configuration file or as RELIABLY_AGENT_TOKEN")
+                        advice: "ensure the Reliably token is set in the configuration file or as RELIABLY_AGENT_TOKEN".to_string()
                     })
                 },
                 code => {

@@ -11,8 +11,8 @@ use tokio_graceful_shutdown::{IntoSubsystem, SubsystemHandle, Toplevel};
 use tracing::*;
 
 mod agent;
-pub mod config;
 pub mod client;
+pub mod config;
 
 #[derive(Debug, Parser)]
 #[command(author, version, about, long_about = None)]
@@ -55,7 +55,7 @@ impl IntoSubsystem<miette::Report> for AgentSubsystem {
                 info!("Processing plan {}", plan.id);
                 if let Err(source) = agent::github::execute_plan(&self.cfg, &plan).await {
                     println!("{:?}", source)
-                } 
+                }
             }
         }
 

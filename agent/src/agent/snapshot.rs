@@ -1,12 +1,12 @@
 use chrono::{DateTime, Utc};
+use reqwest;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::format;
-use reqwest;
 
-use crate::config::Config;
 use crate::agent::error::AgentError;
 use crate::agent::k8s;
+use crate::config::Config;
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct SnapshotItem {
@@ -97,7 +97,10 @@ pub async fn send_snapshot(config: &Config, snapshot: SnapshotState) -> Result<(
     let msg = SnapshotMessage { agent_id: config.reliably.agent.id.clone(), snapshot };
 
     let req = reqwest::Client::new()
-        .post(format!("{}/api/v1/organization/{}/snapshots", config.reliably.host, config.reliably.organization.id))
+        .post(format!(
+            "{}/api/v1/organization/{}/snapshots",
+            config.reliably.host, config.reliably.organization.id
+        ))
         .header("Content-Type", "application/json")
         .header("Authorization".to_string(), format!("Bearer {}", config.reliably.agent.token))
         .json(&json!(&msg))
@@ -115,7 +118,7 @@ pub async fn send_snapshot(config: &Config, snapshot: SnapshotState) -> Result<(
                 },
                 reqwest::StatusCode::UNAUTHORIZED => {
                     Err(AgentError::Unauthorized {
-                        advice: format!("ensure the Reliably token is set in the configuration file or as RELIABLY_AGENT_TOKEN")
+                        advice: "ensure the Reliably token is set in the configuration file or as RELIABLY_AGENT_TOKEN".to_string()
                     })
                 },
                 code => {

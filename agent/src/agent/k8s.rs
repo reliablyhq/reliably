@@ -9,9 +9,8 @@ use k8s_openapi::api::core::v1::Service;
 use k8s_openapi::apiextensions_apiserver::pkg::apis::apiextensions::v1::CustomResourceDefinition;
 use k8s_openapi::{ListableResource, Metadata};
 use kube::{
-    Error,
     api::{Api, ListParams, Resource, ResourceExt},
-    Client,
+    Client, Error,
 };
 use serde::de::DeserializeOwned;
 use serde_json::{json, Value};
