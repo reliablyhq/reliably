@@ -3,19 +3,13 @@ from typing import Literal
 
 from pydantic import AnyUrl, BaseSettings, PostgresDsn
 
-__all__ = ["get_settings", "Settings"]
+__all__ = ["get_settings", "CommonSettings", "Settings"]
 
 
-class Settings(BaseSettings):
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
-
+class CommonSettings(BaseSettings):
     # Log settings
     LOG_LEVEL: Literal["INFO", "DEBUG", "ERROR", "WARNING"] = "INFO"
     LOG_FORMAT: Literal["plain", "json"] = "plain"
-
-    HOSTNAME: str
 
     # Database settings
     DATABASE_URL: PostgresDsn
@@ -30,6 +24,14 @@ class Settings(BaseSettings):
     OTEL_EXPORTER_OTLP_ENDPOINT: AnyUrl | None
     OTEL_EXPORTER_OTLP_HEADERS: str | None
     OTEL_SERVICE_NAME: str = "reliably"
+
+
+class Settings(CommonSettings):
+    class Config:
+        env_file = ".env"
+        env_file_encoding = "utf-8"
+
+    HOSTNAME: str
 
     # Crypto
     CRYPTO_PROVIDER: Literal["gcloud-kms", "cryptography", "none"]

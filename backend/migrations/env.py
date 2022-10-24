@@ -4,13 +4,13 @@ from alembic import context
 from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 from sqlalchemy import engine_from_config, pool
 
-from app.config import Settings
+from app.config import CommonSettings
 from app.database import create_connect_args, meta
 from app.models import import_models
 from app.observability import setup_exporter
 
 
-class MigrationSettings(Settings):
+class MigrationSettings(CommonSettings):
     class Config:
         env_file = "../migrations/.env"
         env_file_encoding = "utf-8"
