@@ -1,0 +1,30 @@
+[package]
+name = "reliably"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+async-trait = "0.1.57"
+chrono = "0.4.22"
+clap = { version = "4.0.12", features = ["derive"] }
+env = "0.0.0"
+env_logger = "0.9.1"
+figment = { version = "0.10.8", features = ["toml", "env"] }
+futures = "0.3.24"
+k8s-openapi = { version = "0.16.0", features = ["v1_25"] }
+kube = { version = "0.75.0", features = ["runtime", "derive"] }
+log = "0.4.17"
+miette = { version = "5.3.0", features = ["fancy"] }
+octorust = { version = "0.1.37", features = ["httpcache"] }
+reqwest = { version = "0.11.12", features = ["json"] }
+reqwest-middleware = "0.1.6"
+reqwest-retry = "0.1.5"
+reqwest-tracing = "0.3.1"
+serde = { version = "1.0.145", features = ["derive"] }
+serde_json = "1.0.86"
+thiserror = "1.0.37"
+tokio = { version = "1.21.2", features = ["full"] }
+tokio-graceful-shutdown = "0.11.1"
+toml = "0.5.9"
+tracing = "0.1.37"
+tracing-subscriber = "0.3.16"
