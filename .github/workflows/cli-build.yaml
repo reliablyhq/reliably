@@ -18,10 +18,13 @@ jobs:
         run: |
           rustup update
           rustup component add clippy
-          rustup install nightly
+          rustup toolchain install stable --profile minimal
           cargo --version --verbose
           rustc --version
           cargo clippy --version
+      
+      - name: Cache rust dependencies
+        uses: Swatinem/rust-cache@v2
 
       - name: Lint
         working-directory: ./agent
