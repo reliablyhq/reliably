@@ -1,0 +1,35 @@
+name: Reliably CLI Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+    paths:
+      - "agent/**"
+      - ".github/workflows/cli-build.yaml"
+
+jobs:
+  release-cli:
+    name: Reliably CLI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Update rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup component add clippy
+          cargo --version --verbose
+      
+      - name: Cache rust dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        working-directory: ./agent
+        run: |
+          cargo build --release --locked
+
+      - name: Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            agent/target/release/reliably

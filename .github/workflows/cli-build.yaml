@@ -9,16 +9,15 @@ on:
       - ".github/workflows/cli-build.yaml"
 
 jobs:
-  build_and_test:
+  lint-and-test-cli:
     name: Reliably CLI
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
       - name: Update rust toolchain
         run: |
-          rustup update
-          rustup component add clippy
           rustup toolchain install stable --profile minimal
+          rustup component add clippy
           cargo --version --verbose
           rustc --version
           cargo clippy --version
@@ -37,14 +36,3 @@ jobs:
         run: |
           cargo check
           cargo test --all
-
-      - name: Build
-        working-directory: ./agent
-        run: |
-          cargo build --release --locked
-
-      - name: Release
-        uses: softprops/action-gh-release@v1
-        with:
-          files: |
-            agent/target/release/reliably
