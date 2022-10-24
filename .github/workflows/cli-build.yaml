@@ -13,34 +13,30 @@ jobs:
   build_and_test:
     name: Reliably CLI
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        rust:
-          - stable
-
     steps:
       - uses: actions/checkout@v3
-      - uses: actions-rs/toolchain@v1
-        with:
-          profile: minimal
-          toolchain: ${{ matrix.rust }}
-          override: true
-          components: rustfmt, clippy
+      - name: Update rust toolchain
+        run: |
+          rustup update
+          rustup component add clippy
+          rustup install nightly
+          cargo --version --verbose
+          rustc --version
+          cargo clippy --version
 
-      - uses: actions-rs/cargo@v1
-        with:
-          command: build
+      - name: Lint
+        working-directory: ./agent
+        run: |
+          cargo fmt -- --check
+          cargo clippy -- -D warnings
 
-      - uses: actions-rs/cargo@v1
-        with:
-          command: test
+      - name: Test
+        working-directory: ./agent
+        run: |
+          cargo check
+          cargo test --all
 
-      - uses: actions-rs/cargo@v1
-        with:
-          command: fmt
-          args: --all -- --check
-
-      - uses: actions-rs/cargo@v1
-        with:
-          command: clippy
-          args: -- -D warnings
+      - name: Build
+        working-directory: ./agent
+        run: |
+          cargo build --release  
