@@ -9,30 +9,58 @@ on:
       - ".github/workflows/cli-build.yaml"
 
 jobs:
-  lint-and-test-cli:
-    name: Reliably CLI
+  ci:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        rust:
+          - stable
+
     steps:
-      - uses: actions/checkout@v3
-      - name: Update rust toolchain
-        run: |
-          rustup toolchain install stable --profile minimal
-          rustup component add clippy
-          cargo --version --verbose
-          rustc --version
-          cargo clippy --version
-      
-      - name: Cache rust dependencies
-        uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@v2
+
+      - name: Install Rust
+        uses: actions-rs/toolchain@v1
+        with:
+          profile: minimal
+          toolchain: ${{ inputs.rust-version }}
+          override: true
+          components: rustfmt, clippy
+
+      - name: Set up cargo cache
+        uses: actions/cache@v3
+        continue-on-error: false
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/            
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-
 
       - name: Lint
-        working-directory: ./agent
         run: |
-          cargo fmt -- --check
+          cargo fmt --all -- --check
           cargo clippy -- -D warnings
 
-      - name: Test
-        working-directory: ./agent
+      - name: Install cargo check tools
         run: |
-          cargo check
-          cargo test --all
+          cargo install --locked cargo-deny || true
+          cargo install --locked cargo-outdated || true
+          cargo install --locked cargo-udeps || true
+          cargo install --locked cargo-audit || true
+          cargo install --locked cargo-pants || true
+
+      - name: Check
+        run: |
+          cargo deny check
+          cargo outdated --exit-code 1
+          cargo udeps
+          rm -rf ~/.cargo/advisory-db
+          cargo audit
+          cargo pants
+
+      - name: Test
+        run: cargo test
