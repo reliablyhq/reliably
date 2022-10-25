@@ -36,16 +36,18 @@ jobs:
             ~/.cargo/registry/index/
             ~/.cargo/registry/cache/
             ~/.cargo/git/db/
-            target/            
+            agent/target/            
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: ${{ runner.os }}-cargo-
 
       - name: Lint
+        working-directory: ./agent
         run: |
           cargo fmt --all -- --check
           cargo clippy -- -D warnings
 
       - name: Install cargo check tools
+        working-directory: ./agent
         run: |
           cargo install --locked cargo-deny || true
           cargo install --locked cargo-outdated || true
@@ -54,6 +56,7 @@ jobs:
           cargo install --locked cargo-pants || true
 
       - name: Check
+        working-directory: ./agent
         run: |
           cargo deny check
           cargo outdated --exit-code 1
@@ -63,4 +66,9 @@ jobs:
           cargo pants
 
       - name: Test
+        working-directory: ./agent
         run: cargo test
+
+      - name: Build
+        working-directory: ./agent
+        run: cargo build --release
