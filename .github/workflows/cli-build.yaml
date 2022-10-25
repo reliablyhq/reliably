@@ -8,25 +8,20 @@ on:
       - "agent/**"
       - ".github/workflows/cli-build.yaml"
 
+env:
+  CARGO_TERM_COLOR: always
+
 jobs:
   ci:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        rust:
+        rust-toolchain:
           - stable
           - nightly
 
     steps:
       - uses: actions/checkout@v2
-
-      - name: Install Rust
-        uses: actions-rs/toolchain@v1
-        with:
-          profile: minimal
-          toolchain: ${{ matrix.rust }}
-          override: true
-          components: rustfmt, clippy
 
       - name: Set up cargo cache
         uses: actions/cache@v3
@@ -38,8 +33,16 @@ jobs:
             ~/.cargo/registry/cache/
             ~/.cargo/git/db/
             agent/target/
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/agent/Cargo.lock') }}
+          key: ${{ runner.os }}-${{ matrix.rust-toolchain }}
           restore-keys: ${{ runner.os }}-cargo-
+
+      - name: Install Rust
+        uses: actions-rs/toolchain@v1
+        with:
+          profile: minimal
+          toolchain: ${{ matrix.rust-toolchain }}
+          override: true
+          components: rustfmt, clippy
 
       - name: Lint
         working-directory: ./agent
@@ -59,11 +62,11 @@ jobs:
       - name: Check
         working-directory: ./agent
         run: |
-          cargo deny check
-          cargo outdated --exit-code 1
-          cargo udeps
-          rm -rf ~/.cargo/advisory-db
-          cargo audit
+          # cargo deny check
+          # cargo outdated --exit-code 1
+          # cargo udeps
+          # rm -rf ~/.cargo/advisory-db
+          # cargo audit
           cargo pants
 
       - name: Test
