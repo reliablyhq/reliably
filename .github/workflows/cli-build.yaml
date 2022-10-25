@@ -15,6 +15,7 @@ jobs:
       matrix:
         rust:
           - stable
+          - nightly
 
     steps:
       - uses: actions/checkout@v2
@@ -23,7 +24,7 @@ jobs:
         uses: actions-rs/toolchain@v1
         with:
           profile: minimal
-          toolchain: stable
+          toolchain: ${{ matrix.rust }}
           override: true
           components: rustfmt, clippy
 
@@ -36,7 +37,7 @@ jobs:
             ~/.cargo/registry/index/
             ~/.cargo/registry/cache/
             ~/.cargo/git/db/
-            agent/target/            
+            agent/target/
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/agent/Cargo.lock') }}
           restore-keys: ${{ runner.os }}-cargo-
 
