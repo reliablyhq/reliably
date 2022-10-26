@@ -47,7 +47,6 @@ jobs:
       - checks
     env:
       IN_CI: '1'
-      PYOXIDIZER_BUILD_FORCE_GIT_SOURCE: '1'
       LZMA_API_STATIC: '1'
     steps:
       - uses: actions/checkout@v3
