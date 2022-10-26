@@ -77,6 +77,8 @@ jobs:
         working-directory: ./cli
         shell: bash
         run: |
+          sudo apt-get install musl-clang
+
           python3 --version
           pdm config python.use_venv false
           pdm info
@@ -93,7 +95,7 @@ jobs:
             CARGO=cargo
           fi
           $CARGO install pyoxidizer
-          pyoxidizer build --release --target-triple ${{ matrix.target.triple }} ${EXTRA_BUILD_ARGS}
+          pyoxidizer build --release --target-triple ${{ matrix.target.triple }}
           mkdir upload
           cp target/${{ matrix.target.triple }}/release/${{ inputs.bin }}* upload/
       - name: Upload (non-Windows)
