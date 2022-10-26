@@ -35,12 +35,6 @@ jobs:
         run: |
           pdm run pytest
 
-      - name: Build binary
-        working-directory: ./cli
-        run: |
-          pdm export -o requirements.txt --without-hashes --prod
-          pdm run build-bin
-
   build:
     strategy:
       fail-fast: false
