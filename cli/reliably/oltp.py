@@ -1,6 +1,7 @@
-from contextlib import contextmanager
-import pkg_resources
 import sys
+from contextlib import contextmanager
+
+import pkg_resources
 
 try:
     from opentelemetry import trace  # type: ignore
@@ -14,16 +15,16 @@ try:
     from opentelemetry.sdk.trace.export import BatchSpanProcessor
 except pkg_resources.DistributionNotFound:
     pass
-    
+
 from opentelemetry.trace.span import NonRecordingSpan, Span
 
 from .config import Settings
 
-__all__ = ["configure_instrumentation",  "oltp_span"]
+__all__ = ["configure_instrumentation", "oltp_span"]
 
 
 def is_executable() -> bool:
-    return getattr(sys, 'oxidized', False)
+    return getattr(sys, "oxidized", False)
 
 
 def configure_instrumentation(settings: Settings) -> None:  # pragma: no cover
@@ -48,9 +49,9 @@ def configure_instrumentation(settings: Settings) -> None:  # pragma: no cover
     trace.get_tracer(__name__)
 
     LoggingInstrumentor().instrument(
-        tracer_provider=provider, set_logging_format=False)
+        tracer_provider=provider, set_logging_format=False
+    )
     HTTPXClientInstrumentor().instrument()
-
 
 
 @contextmanager
