@@ -72,6 +72,7 @@ jobs:
         working-directory: ./cli
         shell: bash
         run: |
+          python3 --version
           curl -sSL https://raw.githubusercontent.com/pdm-project/pdm/main/install-pdm.py | python3
 
           pdm config python.use_venv false
