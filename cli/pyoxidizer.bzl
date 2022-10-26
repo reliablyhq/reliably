@@ -249,7 +249,7 @@ def make_exe():
 
     # Invoke `pip install` using a requirements file and add the collected resources
     # to our binary.
-    exe.add_python_resources(exe.pip_install(["-r", "requirements.txt"]))
+    exe.add_python_resources(exe.pip_install(["--prefer-binary", "-r", "requirements.txt"]))
     exe.add_python_resources(exe.pip_install([CWD]))
 
 
