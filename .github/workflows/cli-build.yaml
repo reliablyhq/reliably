@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - "agent/**"
+      - "cli/**"
       - ".github/workflows/cli-build.yaml"
 
 jobs:
