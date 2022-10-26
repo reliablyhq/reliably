@@ -7,7 +7,7 @@ runs:
       if: runner.os == 'Linux'
       shell: bash
       run: |
-        curl \
+        curl -L \
           https://github.com/casey/just/releases/download/1.1.1/just-1.1.1-x86_64-unknown-linux-musl.tar.gz \
           --output just.tar.gz
         tar -xzf just.tar.gz just
@@ -17,7 +17,7 @@ runs:
       if: runner.os == 'macOS'
       shell: bash
       run: |
-        python3 scripts/secure_download.py \
+        curl -L  \
           https://github.com/casey/just/releases/download/1.1.1/just-1.1.1-x86_64-apple-darwin.tar.gz \
           --output just.tar.gz
         tar -xzf just.tar.gz just
@@ -27,7 +27,6 @@ runs:
       if: runner.os == 'Windows'
       shell: pwsh
       run: |
-        curl https://github.com/casey/just/releases/download/1.1.1/just-1.1.1-x86_64-pc-windows-msvc.zip  --output just.zip
+        curl -L  https://github.com/casey/just/releases/download/1.1.1/just-1.1.1-x86_64-pc-windows-msvc.zip  --output just.zip
         Expand-Archive -Path just.zip -DestinationPath c:/temp
         Move-Item c:/temp/just.exe c:/Windows/just.exe
-  
