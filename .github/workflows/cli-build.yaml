@@ -24,17 +24,21 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install dependencies
+        working-directory: ./cli
         run: |
           pdm sync -d
 
       - name: Run Lint
+        working-directory: ./cli
         run: |
           pdm run lint
 
       - name: Run Tests
+        working-directory: ./cli
         run: |
           pdm run pytest
       
       - name: Build binary
+        working-directory: ./cli
         run: |
           pdm run build-bin
