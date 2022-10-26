@@ -1,7 +1,11 @@
 import logging
+import sys
 
 import logzero
 from logzero import ForegroundColors, LogFormatter, logger
+from opentelemetry.instrumentation.logging.constants import (
+    DEFAULT_LOGGING_FORMAT,
+)
 
 from .config import Settings
 
@@ -27,3 +31,9 @@ def configure_logger(config: Settings) -> None:
 
     if config.log.as_json:
         logzero.json()
+
+        is_executable = getattr(sys, 'oxidized', False)
+        if not is_executable and config.otel and config.otel.enabled:
+            logzero.formatter(
+                LogFormatter(color=False, fmt=DEFAULT_LOGGING_FORMAT)
+            )

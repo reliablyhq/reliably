@@ -15,6 +15,13 @@ dependencies = [
     "typer>=0.6.1",
     "logzero>=1.7.0",
     "anyio[trio]>=3.6.2",
+    "opentelemetry-api>=1.13.0",
+    "opentelemetry-sdk>=1.13.0",
+    "opentelemetry-instrumentation-httpx>=0.34b0",
+    "opentelemetry-instrumentation-logging>=0.34b0",
+    "opentelemetry-exporter-otlp-proto-http>=1.13.0",
+    "opentelemetry-propagator-b3>=1.13.0",
+    "opentelemetry-semantic-conventions>=0.34b0",
 ]
 
 [project.scripts]

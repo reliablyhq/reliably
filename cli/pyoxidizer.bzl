@@ -3,40 +3,36 @@ def resource_callback(policy, resource):
         resource.add_include = True
 
 def make_exe():
-    dist = default_python_distribution()
+    dist = default_python_distribution(python_version="3.10")
 
     policy = dist.make_python_packaging_policy()
-    policy.register_resource_callback(resource_callback)
-    policy.extension_module_filter = "no-libraries"
-    policy.include_distribution_sources = False
+    #policy.register_resource_callback(resource_callback)
+    policy.extension_module_filter = "all"
+    policy.include_distribution_sources = True
     policy.bytecode_optimize_level_zero = False
     policy.bytecode_optimize_level_one = False
     policy.bytecode_optimize_level_two = True
     policy.include_test = False
     policy.bytecode_optimize_level_zero = False
     policy.bytecode_optimize_level_two = True
-    policy.resources_location = "filesystem-relative:prefix"
+    policy.resources_location = "filesystem-relative:lib"
     policy.resources_location_fallback = "filesystem-relative:lib"
 
     python_config = dist.make_python_interpreter_config()
     python_config.optimization_level = 2
+    python_config.oxidized_importer = True
+    python_config.filesystem_importer = False
     python_config.run_module = "reliably.__main__"
 
     exe = dist.to_python_executable(
         name="reliably",
-
-        # If no argument passed, the default `PythonPackagingPolicy` for the
-        # distribution is used.
         packaging_policy=policy,
-
-        # If no argument passed, the default `PythonInterpreterConfig` is used.
         config=python_config,
     )
 
     exe.windows_subsystem = "console"
-    exe.add_python_resources(exe.pip_install(["-r", "requirements.txt"]))
+    exe.add_python_resources(exe.pip_install(["--prefer-binary", "-r", "requirements.txt"]))
     exe.add_python_resources(exe.pip_install([CWD]))
-
 
     return exe
 

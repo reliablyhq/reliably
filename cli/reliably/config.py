@@ -3,7 +3,7 @@ import os.path
 from typing import Any, Literal
 
 import typer
-from pydantic import UUID4, BaseModel, BaseSettings, SecretStr
+from pydantic import UUID4, AnyUrl, BaseModel, BaseSettings, SecretStr
 
 try:
     import tomlib
@@ -44,12 +44,20 @@ class LogSection(BaseModel):
     as_json: bool = False
 
 
+class OTELSection(BaseModel):
+    enabled: bool = False
+    service_name: str = "reliably"
+    endpoint: AnyUrl | None
+    headers: str | None
+
+
 class Settings(BaseSettings):
     service: ServiceSection
     agent: AgentSection
     organization: OrgSection
     plan: PlanSection
-    log: LogSection
+    log: LogSection | None
+    otel: OTELSection | None
 
     class Config:
         env_prefix = "reliably_"
