@@ -11,8 +11,6 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: ./.github/actions/just-setup
-
     - uses: actions-rs/toolchain@v1
       with:
         toolchain: ${{ inputs.rust_toolchain }}
@@ -20,23 +18,3 @@ runs:
         default: true
         profile: minimal
         components: clippy
-
-    - name: Bootstrap Environment (Linux)
-      if: runner.os == 'Linux'
-      shell: bash
-      run: |
-        just actions-bootstrap-rust-linux
-    - name: Bootstrap Environment (macOS)
-      if: runner.os == 'macOS'
-      shell: bash
-      run: |
-        just actions-bootstrap-rust-macos
-    - name: Bootstrap Environment (Windows)
-      if: runner.os == 'Windows'
-      shell: pwsh
-      run: |
-        just actions-bootstrap-rust-windows
-    - name: Start sccache
-      shell: bash
-      run: |
-        sccache --start-server
