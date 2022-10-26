@@ -65,10 +65,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: ./.github/actions/rust-setup
+      - uses: actions-rs/toolchain@v1
         with:
-          rust_toolchain: stable
-          rust_target: ${{ matrix.target.triple }}
+          toolchain: stable
+          target: ${{ matrix.target.triple }}
+          default: true
+          profile: minimal
+          components: clippy
 
       - uses: actions-rs/install@v0.1
         if: matrix.target.cross
@@ -90,7 +93,7 @@ jobs:
             CARGO=cargo
           fi
           $CARGO install pyoxidizer
-          pyoxidizer build --release --target ${{ matrix.target.triple }} ${EXTRA_BUILD_ARGS}
+          pyoxidizer build --release --target-triple ${{ matrix.target.triple }} ${EXTRA_BUILD_ARGS}
           mkdir upload
           cp target/${{ matrix.target.triple }}/release/${{ inputs.bin }}* upload/
       - name: Upload (non-Windows)
