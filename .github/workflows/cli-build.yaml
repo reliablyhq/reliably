@@ -68,13 +68,16 @@ jobs:
           crate: cross
           version: latest
 
+      - name: Set up PDM
+        uses: pdm-project/setup-pdm@v2
+        with:
+          python-version: "3.10"
+
       - name: Build
         working-directory: ./cli
         shell: bash
         run: |
           python3 --version
-          curl -sSL https://raw.githubusercontent.com/pdm-project/pdm/main/install-pdm.py | python3
-
           pdm config python.use_venv false
           pdm info
           pdm export -o requirements.txt --without-hashes --prod
