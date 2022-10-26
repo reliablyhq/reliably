@@ -13,7 +13,8 @@ dependencies = [
     "pydantic[dotenv]>=1.10.2",
     "toml>=0.10.2; python_version < \"3.11\"",
     "typer>=0.6.1",
-    "uvloop>=0.17.0; sys_platform == 'linux'",
+    "logzero>=1.7.0",
+    "anyio[trio]>=3.6.2",
 ]
 
 [project.scripts]

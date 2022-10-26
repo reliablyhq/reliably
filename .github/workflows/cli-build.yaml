@@ -95,7 +95,7 @@ jobs:
           $CARGO install pyoxidizer
           pyoxidizer build --release --target-triple ${{ matrix.target.triple }}
           mkdir upload
-          cp target/${{ matrix.target.triple }}/release/${{ inputs.bin }}* upload/
+          cp build/${{ matrix.target.triple }}/release/${{ inputs.bin }}/install/* upload/
       - name: Upload (non-Windows)
         if: runner.os != 'Windows'
         uses: actions/upload-artifact@v3

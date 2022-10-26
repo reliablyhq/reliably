@@ -1,6 +1,6 @@
 import functools
 import os.path
-from typing import Any
+from typing import Any, Literal
 
 import typer
 from pydantic import UUID4, BaseModel, BaseSettings, SecretStr
@@ -22,6 +22,7 @@ class PlanProvidersSection(BaseModel):
 
 
 class PlanSection(BaseModel):
+    fetch_frequency: float = 60.0
     providers: PlanProvidersSection | None
 
 
@@ -38,11 +39,17 @@ class ServiceSection(BaseModel):
     host: str = "https://app.reliably.com"
 
 
+class LogSection(BaseModel):
+    level: Literal["debug", "info", "error", "warn", "notset"] = "info"
+    as_json: bool = False
+
+
 class Settings(BaseSettings):
     service: ServiceSection
     agent: AgentSection
     organization: OrgSection
     plan: PlanSection
+    log: LogSection
 
     class Config:
         env_prefix = "reliably_"

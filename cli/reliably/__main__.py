@@ -1,9 +1,11 @@
 from pathlib import Path
 
+import trio
 import typer
 
-from .agent.plan import fetch_next_schedulable_plan
-from .config import Settings
+from .agent import agent_runner
+from .config import Settings, get_settings
+from .log import configure_logger
 
 cli = typer.Typer()
 
@@ -19,7 +21,9 @@ def main(
 
 @cli.command()
 def agent() -> None:
-    fetch_next_schedulable_plan()
+    settings = get_settings()
+    configure_logger(settings)
+    trio.run(agent_runner, settings)
 
 
 if __name__ == "__main__":
