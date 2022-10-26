@@ -293,7 +293,7 @@ dependencies = [
     "pydantic[dotenv]>=1.10.2",
     "toml>=0.10.2; python_version < \"3.11\"",
     "typer>=0.6.1",
-    "uvloop>=0.17.0",
+    "uvloop>=0.17.0; sys_platform == \"linux\"",
 ]
 
 [[package]]
@@ -383,7 +383,7 @@ summary = "Fast implementation of asyncio event loop on top of libuv"
 
 [metadata]
 lock_version = "4.0"
-content_hash = "sha256:3ec57d17233a161481244768a9ecd8649c80de869d6d7f579ed3256aa591bd9a"
+content_hash = "sha256:afd521909a63ca60ddce75276203f20121ef99c78ab55f0145e8734cff8170d0"
 
 [metadata.files]
 "anyio 3.6.2" = [
