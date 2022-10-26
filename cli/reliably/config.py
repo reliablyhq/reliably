@@ -1,0 +1,75 @@
+import functools
+import os.path
+from typing import Any
+
+import typer
+from pydantic import UUID4, BaseModel, BaseSettings, SecretStr
+
+try:
+    import tomlib
+except ImportError:
+    import toml as tomlib
+
+__all__ = ["get_settings", "Settings"]
+
+
+class PlanProviderGitHubSection(BaseModel):
+    enabled: bool = False
+
+
+class PlanProvidersSection(BaseModel):
+    github: PlanProviderGitHubSection | None
+
+
+class PlanSection(BaseModel):
+    providers: PlanProvidersSection | None
+
+
+class OrgSection(BaseModel):
+    id: UUID4
+
+
+class AgentSection(BaseModel):
+    id: UUID4
+    token: SecretStr
+
+
+class ServiceSection(BaseModel):
+    host: str = "https://app.reliably.com"
+
+
+class Settings(BaseSettings):
+    service: ServiceSection
+    agent: AgentSection
+    organization: OrgSection
+    plan: PlanSection
+
+    class Config:
+        env_prefix = "reliably_"
+        env_nested_delimiter = "_"
+        env_file_encoding = "utf-8"
+        toml_file = os.path.join(typer.get_app_dir("reliably"), "config.toml")
+
+        @classmethod
+        def customise_sources(
+            cls,
+            init_settings,
+            env_settings,
+            file_secret_settings,
+        ):
+            return (
+                env_settings,
+                toml_config_settings,
+            )
+
+
+@functools.lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+def toml_config_settings(settings: BaseSettings) -> dict[str, Any]:
+    encoding = settings.__config__.env_file_encoding
+    toml_file = settings.__config__.toml_file
+    with open(toml_file, encoding=encoding) as f:
+        return tomlib.load(f)

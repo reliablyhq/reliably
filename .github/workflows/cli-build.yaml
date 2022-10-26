@@ -8,71 +8,33 @@ on:
       - "agent/**"
       - ".github/workflows/cli-build.yaml"
 
-env:
-  CARGO_TERM_COLOR: always
-
 jobs:
   ci:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        rust-toolchain:
-          - stable
-          - nightly
+        python-version: ['3.10']
+        os: [ubuntu-latest, macOS-latest, windows-latest]
 
     steps:
-      - uses: actions/checkout@v2
-
-      - name: Set up cargo cache
-        uses: actions/cache@v3
-        continue-on-error: false
+      - uses: actions/checkout@v3
+      - name: Set up PDM
+        uses: pdm-project/setup-pdm@v2
         with:
-          path: |
-            ~/.cargo/bin/
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            ~/.cargo/git/db/
-            agent/target/
-          key: ${{ runner.os }}-${{ matrix.rust-toolchain }}
-          restore-keys: ${{ runner.os }}-cargo-
+          python-version: ${{ matrix.python-version }}
 
-      - name: Install Rust
-        uses: actions-rs/toolchain@v1
-        with:
-          profile: minimal
-          toolchain: ${{ matrix.rust-toolchain }}
-          override: true
-          components: rustfmt, clippy
-
-      - name: Lint
-        working-directory: ./agent
+      - name: Install dependencies
         run: |
-          cargo fmt --all -- --check
-          cargo clippy -- -D warnings
+          pdm sync -d
 
-      - name: Install cargo check tools
-        working-directory: ./agent
+      - name: Run Lint
         run: |
-          cargo install --locked cargo-deny || true
-          cargo install --locked cargo-outdated || true
-          cargo install --locked cargo-udeps || true
-          cargo install --locked cargo-audit || true
-          cargo install --locked cargo-pants || true
+          pdm run lint
 
-      - name: Check
-        working-directory: ./agent
+      - name: Run Tests
         run: |
-          # cargo deny check
-          # cargo outdated --exit-code 1
-          # cargo udeps
-          # rm -rf ~/.cargo/advisory-db
-          # cargo audit
-          cargo pants
-
-      - name: Test
-        working-directory: ./agent
-        run: cargo test
-
-      - name: Build
-        working-directory: ./agent
-        run: cargo build --release
+          pdm run pytest
+      
+      - name: Build binary
+        run: |
+          pdm run build-bin

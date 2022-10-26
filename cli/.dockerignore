@@ -1,0 +1,10 @@
+.git/
+.pytest_cache/
+.venv/
+.vscode/
+.build/
+.coverage
+.ruff_cache/
+__pypackages__/
+pyoxidizer.bzl
+requirements.txt
