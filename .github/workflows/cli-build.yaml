@@ -72,6 +72,10 @@ jobs:
         working-directory: ./cli
         shell: bash
         run: |
+          curl -sSL https://raw.githubusercontent.com/pdm-project/pdm/main/install-pdm.py | python3
+
+          pdm export -o requirements.txt --without-hashes --prod
+
           if [ "${{ matrix.target.triple }}" = "aarch64-apple-darwin" ]; then
             export MACOSX_DEPLOYMENT_TARGET=11.0
           elif [ "${{ matrix.target.triple }}" = "x86_64-apple-darwin" ]; then
