@@ -77,7 +77,7 @@ jobs:
         working-directory: ./cli
         shell: bash
         run: |
-          sudo apt-get install musl-clang
+          sudo apt-get install -y musl clang
 
           python3 --version
           pdm config python.use_venv false
