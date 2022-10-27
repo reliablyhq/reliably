@@ -35,40 +35,28 @@ jobs:
         run: |
           pdm run pytest
 
-  linux:
-    name: ${{ matrix.os }}
+  container:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ['3.9']
-        os: [linux]
     needs:
       - checks
     steps:
       - uses: actions/checkout@v3
         with:
           fetch-depth: 0
-
-      - name: Set up PDM
-        uses: pdm-project/setup-pdm@v2
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v1
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v2
         with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: Build
-        working-directory: ./cli
-        shell: bash
-        run: |
-          sudo apt-get update
-          python -V
-          pdm config python.use_venv false
-          pdm export -o requirements.txt --without-hashes --prod
-          
-          pip install -U --prefer-binary pyoxidizer>=0.22
-          pyoxidizer build --release
-          cp build/**/release/install/reliably reliably-linux-x86_64
-
-      - name: upload binary
-        uses: actions/upload-artifact@v3
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push reliably
+        uses: docker/build-push-action@v2
         with:
-          name: reliably-linux-x86_64
-          path: cli/reliably-linux-x86_64
+          context: ./cli
+          push: ${{ github.event_name != 'pull_request' }}
+          platforms: linux/amd64, linux/arm64
+          file: ./cli/Dockerfile
+          tags: |
+            ghcr.io/reliablyhq/cli2:latest
