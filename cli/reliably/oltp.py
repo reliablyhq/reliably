@@ -18,13 +18,10 @@ except pkg_resources.DistributionNotFound:
 
 from opentelemetry.trace.span import NonRecordingSpan, Span
 
+from . import is_executable
 from .config import Settings
 
 __all__ = ["configure_instrumentation", "oltp_span"]
-
-
-def is_executable() -> bool:
-    return getattr(sys, "oxidized", False)
 
 
 def configure_instrumentation(settings: Settings) -> None:  # pragma: no cover
