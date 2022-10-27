@@ -1,5 +1,5 @@
 def make_exe():
-    dist = default_python_distribution()
+    dist = default_python_distribution(python_version="3.9")
 
     policy = dist.make_python_packaging_policy()
     policy.include_distribution_sources = True
@@ -25,7 +25,7 @@ def make_exe():
     )
 
     exe.windows_subsystem = "console"
-    exe.add_python_resources(exe.pip_install(["--prefer-binary", "-r", "requirements.txt"]))
+    exe.add_python_resources(exe.pip_install(["-r", "requirements.txt"]))
     exe.add_python_resources(exe.pip_install([CWD]))
 
     return exe
