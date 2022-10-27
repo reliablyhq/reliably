@@ -37,7 +37,7 @@ jobs:
 
   linux:
     name: ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         python-version: ['3.10']
