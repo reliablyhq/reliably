@@ -35,17 +35,15 @@ jobs:
         run: |
           pdm run pytest
 
-  build:
+  linux:
+    name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
         python-version: ['3.10']
-        os: [ubuntu-latest, macOS-latest]
+        os: [linux]
     needs:
       - checks
-    env:
-      IN_CI: '1'
-      LZMA_API_STATIC: '1'
     steps:
       - uses: actions/checkout@v3
         with:
@@ -60,36 +58,16 @@ jobs:
         working-directory: ./cli
         shell: bash
         run: |
-          python3 --version
           pdm config python.use_venv false
-          pdm info
           pdm export -o requirements.txt --without-hashes --prod
 
-          if [ "${{ matrix.target.triple }}" = "aarch64-apple-darwin" ]; then
-            export MACOSX_DEPLOYMENT_TARGET=11.0
-          elif [ "${{ matrix.target.triple }}" = "x86_64-apple-darwin" ]; then
-            export MACOSX_DEPLOYMENT_TARGET=10.9
-          fi
-          if [ -n "${{ matrix.target.cross }}" ]; then
-            CARGO=cross
-          else
-            CARGO=cargo
-          fi
-          $CARGO install pyoxidizer
+          cargo install pyoxidizer
           pyoxidizer build --release
           mkdir upload
-          cp build/${{ matrix.target.triple }}/release/install/reliably upload/
+          cp build/**/release/install/reliably upload/reliably-linux-x86_64
 
-      - name: Upload (non-Windows)
-        if: runner.os != 'Windows'
+      - name: upload binary
         uses: actions/upload-artifact@v3
         with:
-          name: exe-${{ inputs.bin }}-${{ matrix.target.triple }}
-          path: cli/upload/${{ inputs.bin }}
-
-      - name: Upload (Windows)
-        if: runner.os == 'Windows'
-        uses: actions/upload-artifact@v3
-        with:
-          name: exe-${{ inputs.bin }}-${{ matrix.target.triple }}
-          path: cli/upload/${{ inputs.bin }}.exe
+          name: reliably-linux-x86_64
+          path: cli/upload/reliably-linux-x86_64
