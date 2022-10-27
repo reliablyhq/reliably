@@ -37,7 +37,7 @@ jobs:
 
   linux:
     name: ${{ matrix.os }}
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         python-version: ['3.9']
@@ -59,6 +59,7 @@ jobs:
         shell: bash
         run: |
           sudo apt-get update
+          python -V
           pdm config python.use_venv false
           pdm export -o requirements.txt --without-hashes --prod
           
