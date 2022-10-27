@@ -84,7 +84,10 @@ def get_settings() -> Settings:
 
 
 def toml_config_settings(settings: BaseSettings) -> dict[str, Any]:
-    encoding = settings.__config__.env_file_encoding
     toml_file = settings.__config__.toml_file
+    if not os.path.exists(toml_file):
+        return {}
+
+    encoding = settings.__config__.env_file_encoding
     with open(toml_file, encoding=encoding) as f:
         return tomlib.load(f)
