@@ -58,6 +58,7 @@ jobs:
         working-directory: ./cli
         shell: bash
         run: |
+          apt-get update
           pdm config python.use_venv false
           pdm export -o requirements.txt --without-hashes --prod
           
