@@ -6,9 +6,9 @@ def make_exe():
     dist = default_python_distribution(python_version="3.10")
 
     policy = dist.make_python_packaging_policy()
-    policy.register_resource_callback(resource_callback)
+    #policy.register_resource_callback(resource_callback)
     policy.extension_module_filter = "all"
-    policy.include_distribution_sources = False
+    policy.include_distribution_sources = True
     policy.bytecode_optimize_level_zero = False
     policy.bytecode_optimize_level_one = False
     policy.bytecode_optimize_level_two = True
