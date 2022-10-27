@@ -3,7 +3,7 @@ def make_exe():
 
     policy = dist.make_python_packaging_policy()
 
-    policy.resources_location = "filesystem-relative:lib"
+    policy.resources_location = "in-memory"
     policy.resources_location_fallback = "filesystem-relative:lib"
 
     python_config = dist.make_python_interpreter_config()
@@ -16,7 +16,7 @@ def make_exe():
         config=python_config,
     )
 
-    exe.add_python_resources(exe.pip_install(["-r", "requirements.txt"]))
+    exe.add_python_resources(exe.pip_install(["--no-binary", ":all:", "-r", "requirements.txt"]))
     exe.add_python_resources(exe.pip_install(["."]))
 
     return exe
