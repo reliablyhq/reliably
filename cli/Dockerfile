@@ -22,12 +22,17 @@ RUN apt-get update && \
 
 FROM ubuntu:latest
 
+RUN apt-get update && \
+    apt-get install -y python3 && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+
 RUN groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc
 USER 1001
 
 WORKDIR /app
 
-ENV PYTHONPATH=/app/pkgs
-COPY --from=builder --chown=svc:svc /app/__pypackages__/3.10/lib /app/pkgs
+ENV PYTHONPATH=/app/pkgs/lib
+COPY --from=builder --chown=svc:svc /app/__pypackages__/3.10 /app/pkgs
 
-CMD ["reliably"]
+ENTRYPOINT ["/app/pkgs/bin/reliably"]
+CMD ["--help"]
