@@ -1,5 +1,4 @@
 import logging
-import sys
 
 import logzero
 from logzero import ForegroundColors, LogFormatter, logger
