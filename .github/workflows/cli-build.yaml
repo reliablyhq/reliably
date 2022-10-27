@@ -60,8 +60,8 @@ jobs:
         run: |
           pdm config python.use_venv false
           pdm export -o requirements.txt --without-hashes --prod
-          pdm sync -G bin-builder
-          pdm use -f
+          
+          pip install -U --prefer-binary pyoxidizer>=0.22
           pyoxidizer build --release
           cp build/**/release/install/reliably reliably-linux-x86_64
 
