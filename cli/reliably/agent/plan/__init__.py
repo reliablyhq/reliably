@@ -1,14 +1,43 @@
 import anyio
 import trio
+from anyio.streams.memory import (
+    MemoryObjectReceiveStream,
+    MemoryObjectSendStream,
+)
 
 from reliably.client import reliably_client
 from reliably.config import Settings
 from reliably.log import logger
 from reliably.oltp import oltp_span
 
-__all__ = ["fetch_next_schedulable_plan"]
+from ..types import Plan
+from .providers.github import schedule_plan as gh_schedule_plan
+
+__all__ = ["fetch_plans", "process_plans"]
 
 
+async def process_plans(
+    settings: Settings, stream: MemoryObjectReceiveStream
+) -> None:
+    async with anyio.create_task_group() as tg:
+        async with stream:
+            async for plan in stream:
+                if plan.definition.environment.provider == "github":
+                    tg.start_soon(gh_schedule_plan, plan, settings)
+
+
+async def fetch_plans(
+    settings: Settings, stream: MemoryObjectSendStream
+) -> None:
+    async with anyio.create_task_group() as tg:
+        while True:
+            tg.start_soon(fetch_next_schedulable_plan, settings, stream)
+            await trio.sleep(settings.plan.fetch_frequency)
+
+
+###############################################################################
+# Private
+###############################################################################
 def get_enabled_providers(settings: Settings) -> list[str]:
     enabled = []
 
@@ -18,7 +47,9 @@ def get_enabled_providers(settings: Settings) -> list[str]:
     return enabled
 
 
-async def fetch_next_schedulable_plan(settings: Settings) -> None:
+async def fetch_next_schedulable_plan(
+    settings: Settings, stream: MemoryObjectSendStream
+) -> None:
     providers = get_enabled_providers(settings)
 
     for provider in providers:
@@ -36,13 +67,9 @@ async def fetch_next_schedulable_plan(settings: Settings) -> None:
                     params={"deployment_type": provider},
                 )
                 plan = r.json()
-                if not plan:
+                if plan is None:
                     logger.info(f"No plans to schedule on '{provider}'")
-                    pass
+                    return
 
-
-async def schedule_plans(settings: Settings) -> None:
-    async with anyio.create_task_group() as tg:
-        while True:
-            tg.start_soon(fetch_next_schedulable_plan, settings)
-            await trio.sleep(settings.plan.fetch_frequency)
+                plan = Plan.parse_obj(plan)
+                await stream.send(plan)
