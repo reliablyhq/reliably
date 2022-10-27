@@ -1,6 +1,6 @@
 import functools
 import os.path
-from typing import Any, Literal
+from typing import Any, Literal, Optional
 
 import typer
 from pydantic import UUID4, AnyUrl, BaseModel, BaseSettings, SecretStr
@@ -18,12 +18,12 @@ class PlanProviderGitHubSection(BaseModel):
 
 
 class PlanProvidersSection(BaseModel):
-    github: PlanProviderGitHubSection | None
+    github: Optional[PlanProviderGitHubSection]
 
 
 class PlanSection(BaseModel):
     fetch_frequency: float = 60.0
-    providers: PlanProvidersSection | None
+    providers: Optional[PlanProvidersSection]
 
 
 class OrgSection(BaseModel):
@@ -47,8 +47,8 @@ class LogSection(BaseModel):
 class OTELSection(BaseModel):
     enabled: bool = False
     service_name: str = "reliably"
-    endpoint: AnyUrl | None
-    headers: str | None
+    endpoint: Optional[AnyUrl]
+    headers: Optional[str]
 
 
 class Settings(BaseSettings):
@@ -56,8 +56,8 @@ class Settings(BaseSettings):
     agent: AgentSection
     organization: OrgSection
     plan: PlanSection
-    log: LogSection | None
-    otel: OTELSection | None
+    log: Optional[LogSection]
+    otel: Optional[OTELSection]
 
     class Config:
         env_prefix = "reliably_"
