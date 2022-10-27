@@ -10,7 +10,7 @@ on:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v3
         with:
@@ -37,7 +37,7 @@ jobs:
 
   linux:
     name: ${{ matrix.os }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     strategy:
       matrix:
         python-version: ['3.10']
@@ -60,14 +60,13 @@ jobs:
         run: |
           pdm config python.use_venv false
           pdm export -o requirements.txt --without-hashes --prod
+          pdm sync -G bin-builder
 
-          cargo install pyoxidizer
           pyoxidizer build --release
-          mkdir upload
-          cp build/**/release/install/reliably upload/reliably-linux-x86_64
+          cp build/**/release/install/reliably reliably-linux-x86_64
 
       - name: upload binary
         uses: actions/upload-artifact@v3
         with:
           name: reliably-linux-x86_64
-          path: cli/upload/reliably-linux-x86_64
+          path: cli/reliably-linux-x86_64
