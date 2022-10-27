@@ -1,13 +1,7 @@
-def resource_callback(policy, resource):
-    if type(resource) == "PythonModuleSource":
-        resource.add_include = True
-
 def make_exe():
-    dist = default_python_distribution(python_version="3.10")
+    dist = default_python_distribution()
 
     policy = dist.make_python_packaging_policy()
-    #policy.register_resource_callback(resource_callback)
-    policy.extension_module_filter = "all"
     policy.include_distribution_sources = True
     policy.bytecode_optimize_level_zero = False
     policy.bytecode_optimize_level_one = False
@@ -15,14 +9,14 @@ def make_exe():
     policy.include_test = False
     policy.bytecode_optimize_level_zero = False
     policy.bytecode_optimize_level_two = True
-    policy.resources_location = "filesystem-relative:lib"
-    policy.resources_location_fallback = "filesystem-relative:lib"
+
+    policy.resources_location = "in-memory"
+    policy.resources_location_fallback = "filesystem-relative:prefix"
 
     python_config = dist.make_python_interpreter_config()
-    python_config.optimization_level = 2
-    python_config.oxidized_importer = True
-    python_config.filesystem_importer = False
-    python_config.run_module = "reliably.__main__"
+    #python_config.optimization_level = 2
+
+    python_config.run_command = "from reliably.__main__ import cli; cli()"
 
     exe = dist.to_python_executable(
         name="reliably",
