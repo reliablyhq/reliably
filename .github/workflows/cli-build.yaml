@@ -36,13 +36,11 @@ jobs:
           pdm run pytest
 
   build:
+    runs-on: ${{ matrix.os }}
     strategy:
-      fail-fast: false
       matrix:
-        target:
-          - os: 'ubuntu-22.04'
-            triple: 'x86_64-unknown-linux-gnu'
-    runs-on: ${{ matrix.target.os }}
+        python-version: ['3.10']
+        os: [ubuntu-latest, macOS-latest]
     needs:
       - checks
     env:
@@ -53,24 +51,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions-rs/toolchain@v1
-        with:
-          toolchain: stable
-          target: ${{ matrix.target.triple }}
-          default: true
-          profile: minimal
-          components: clippy
-
-      - uses: actions-rs/install@v0.1
-        if: matrix.target.cross
-        with:
-          crate: cross
-          version: latest
-
       - name: Set up PDM
         uses: pdm-project/setup-pdm@v2
         with:
-          python-version: "3.10"
+          python-version: ${{ matrix.python-version }}
 
       - name: Build
         working-directory: ./cli
@@ -95,6 +79,7 @@ jobs:
           pyoxidizer build --release --target-triple ${{ matrix.target.triple }}
           mkdir upload
           cp build/${{ matrix.target.triple }}/release/install/reliably upload/
+
       - name: Upload (non-Windows)
         if: runner.os != 'Windows'
         uses: actions/upload-artifact@v3
