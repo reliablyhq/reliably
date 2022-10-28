@@ -11,7 +11,6 @@ license = {text = "Apache-2.0"}
 dependencies = [
     "httpx[http2]>=0.23.0",
     "pydantic[dotenv]>=1.10.2",
-    "toml>=0.10.2; python_version < \"3.11\"",
     "typer>=0.6.1",
     "logzero>=1.7.0",
     "anyio[trio]>=3.6.2",
@@ -22,6 +21,7 @@ dependencies = [
     "opentelemetry-exporter-otlp-proto-http>=1.13.0",
     "opentelemetry-propagator-b3>=1.13.0",
     "opentelemetry-semantic-conventions>=0.34b0",
+    "tomli>=1.1.0; python_version < \"3.11\"",
 ]
 
 [project.scripts]

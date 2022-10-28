@@ -463,7 +463,7 @@ name = "reliably"
 version = "0.1.0"
 requires_python = ">=3.9"
 editable = true
-path = "."
+path = "./."
 summary = "Reliably CLI"
 dependencies = [
     "anyio[trio]>=3.6.2",
@@ -477,7 +477,6 @@ dependencies = [
     "opentelemetry-sdk>=1.13.0",
     "opentelemetry-semantic-conventions>=0.34b0",
     "pydantic[dotenv]>=1.10.2",
-    "toml>=0.10.2; python_version < \"3.11\"",
     "typer>=0.6.1",
 ]
 
@@ -557,12 +556,6 @@ requires_python = ">=3.7"
 summary = "ANSI color formatting for output in terminal"
 
 [[package]]
-name = "toml"
-version = "0.10.2"
-requires_python = ">=2.6, !=3.0.*, !=3.1.*, !=3.2.*"
-summary = "Python Library for Tom's Obvious, Minimal Language"
-
-[[package]]
 name = "tomli"
 version = "2.0.1"
 requires_python = ">=3.7"
@@ -612,7 +605,7 @@ summary = "Module for decorators, wrappers and monkey patching."
 
 [metadata]
 lock_version = "4.0"
-content_hash = "sha256:cd0e4ee0ebffb11e2c74a9faeca63d0a1b437113b36edb8a24b48e0cc77393ae"
+content_hash = "sha256:9030c2fe28092ca8b78b83de43ab1269863ed1b203f096ac246e59373808c82e"
 
 [metadata.files]
 "anyio 3.6.2" = [
@@ -1059,10 +1052,6 @@ content_hash = "sha256:cd0e4ee0ebffb11e2c74a9faeca63d0a1b437113b36edb8a24b48e0cc
 "termcolor 2.0.1" = [
     {url = "https://files.pythonhosted.org/packages/38/32/a987f128a4e8e9baf8ea9fb0a63ae4b6c3fdeea561abd81dc5f41131f79c/termcolor-2.0.1-py3-none-any.whl", hash = "sha256:7e597f9de8e001a3208c4132938597413b9da45382b6f1d150cff8d062b7aaa3"},
     {url = "https://files.pythonhosted.org/packages/c1/ee/ad1f448e360e4b662fbff9e75cd210b73ad79998ce6483086e9df5b8e7e2/termcolor-2.0.1.tar.gz", hash = "sha256:6b2cf769e93364a2676e1de56a7c0cff2cf5bd07f37e9cc80b0dd6320ebfe388"},
-]
-"toml 0.10.2" = [
-    {url = "https://files.pythonhosted.org/packages/44/6f/7120676b6d73228c96e17f1f794d8ab046fc910d781c8d151120c3f1569e/toml-0.10.2-py2.py3-none-any.whl", hash = "sha256:806143ae5bfb6a3c6e736a764057db0e6a0e05e338b5630894a5f779cabb4f9b"},
-    {url = "https://files.pythonhosted.org/packages/be/ba/1f744cdc819428fc6b5084ec34d9b30660f6f9daaf70eead706e3203ec3c/toml-0.10.2.tar.gz", hash = "sha256:b3bda1d108d5dd99f4a20d24d9c348e91c4db7ab1b749200bded2f839ccbe68f"},
 ]
 "tomli 2.0.1" = [
     {url = "https://files.pythonhosted.org/packages/97/75/10a9ebee3fd790d20926a90a2547f0bf78f371b2f13aa822c759680ca7b9/tomli-2.0.1-py3-none-any.whl", hash = "sha256:939de3e7a6161af0c887ef91b7d41a53e7c5a1ca976325f429cb46ea9bc30ecc"},
