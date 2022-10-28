@@ -1,5 +1,5 @@
 import functools
-import os.path
+from pathlib import Path
 from typing import Any, Literal, Optional
 
 import typer
@@ -22,7 +22,7 @@ class PlanProvidersSection(BaseModel):
 
 
 class PlanSection(BaseModel):
-    fetch_frequency: float = 60.0
+    fetch_frequency: float = 3
     providers: Optional[PlanProvidersSection]
 
 
@@ -63,7 +63,7 @@ class Settings(BaseSettings):
         env_prefix = "reliably_"
         env_nested_delimiter = "_"
         env_file_encoding = "utf-8"
-        toml_file = os.path.join(typer.get_app_dir("reliably"), "config.toml")
+        toml_file = Path(typer.get_app_dir("reliably")) / "config.toml"
 
         @classmethod
         def customise_sources(
@@ -85,9 +85,8 @@ def get_settings() -> Settings:
 
 def toml_config_settings(settings: BaseSettings) -> dict[str, Any]:
     toml_file = settings.__config__.toml_file
-    if not os.path.exists(toml_file):
+    if not Path(toml_file).exists():
         return {}
 
     encoding = settings.__config__.env_file_encoding
-    with open(toml_file, encoding=encoding) as f:
-        return tomlib.load(f)
+    return tomlib.loads(Path(toml_file).read_text(encoding=encoding))
