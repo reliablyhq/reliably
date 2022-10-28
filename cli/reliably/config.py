@@ -8,7 +8,7 @@ from pydantic import UUID4, AnyUrl, BaseModel, BaseSettings, SecretStr
 try:
     import tomlib
 except ImportError:
-    import toml as tomlib
+    import tomli as tomlib
 
 __all__ = ["get_settings", "Settings"]
 
