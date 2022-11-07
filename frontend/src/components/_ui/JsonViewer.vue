@@ -106,7 +106,6 @@ onMounted(async () => {
   }
 
   &__content {
-    overflow-x: auto;
     visibility: hidden;
 
     &.displayed {
@@ -137,6 +136,14 @@ onMounted(async () => {
     .clipboard {
       visibility: visible;
     }
+  }
+}
+</style>
+
+<style lang="scss">
+.jsonViewer {
+  .shiki {
+    overflow-x: auto;
   }
 }
 </style>

@@ -83,11 +83,14 @@ const preciseTime = computed<string>(() => {
 
   display: flex;
   flex-direction: row-reverse;
-  margin-bottom: var(--space-large);
   padding-top: var(--space-medium);
 
   @media (min-width: 44rem) {
     padding-top: 0;
+  }
+
+  & + & {
+    margin-top: var(--space-large);
   }
 
   &__content {

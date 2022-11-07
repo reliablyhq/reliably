@@ -137,7 +137,7 @@
           </div>
           <div>
             <dt>End</dt>
-            <dd>{{ humanReadableTime(run.End, "short") }}</dd>
+            <dd>{{ humanReadableTime(run.end, "short") }}</dd>
           </div>
         </dl>
         <dl>

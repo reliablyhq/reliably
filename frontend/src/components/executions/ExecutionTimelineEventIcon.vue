@@ -4,6 +4,7 @@
     <ThermometerIcon v-else-if="event.type === 'probe'" />
     <ToolIcon v-else-if="event.type === 'action'" />
     <AlertCircle v-else-if="event.type === 'info'" />
+    <RefreshCcw v-else-if="event.type === 'rollback'" />
   </div>
 </template>
 
@@ -14,6 +15,7 @@ import ActivityIcon from "@/components/svg/ActivityIcon.vue";
 import AlertCircle from "@/components/svg/AlertCircle.vue";
 import ThermometerIcon from "@/components/svg/ThermometerIcon.vue";
 import ToolIcon from "@/components/svg/ToolIcon.vue";
+import RefreshCcw from "@/components/svg/RefreshCcw.vue";
 import type { ExecutionTimelineEvent } from "@/types/executions";
 
 const props = defineProps<{
@@ -28,6 +30,7 @@ const classObject = computed(() => ({
   "eventIcon--probe": event.value.type === "probe",
   "eventIcon--action": event.value.type === "action",
   "eventIcon--info": event.value.type === "info",
+  "eventIcon--rollback": event.value.type === "rollback",
 }));
 </script>
 
@@ -49,9 +52,9 @@ const classObject = computed(() => ({
   }
 
   &--experiment {
-    background-color: var(--yellow-100);
+    background-color: var(--yellow-200);
 
-    color: var(--yellow-600);
+    color: var(--yellow-700);
   }
 
   &--action {
@@ -70,6 +73,12 @@ const classObject = computed(() => ({
     background-color: var(--blue-100);
 
     color: var(--blue-500);
+  }
+
+  &--rollback {
+    background-color: var(--purple-100);
+
+    color: var(--purple-500);
   }
 
   &--odd {

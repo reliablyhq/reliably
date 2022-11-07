@@ -200,7 +200,43 @@ const buildTimeline = () => {
     });
     timeline.value.push(...ssAfterEvents);
   }
-  // TODO : Rollbacks
+  let rollbacks = execution.value.result.rollbacks;
+  if (rollbacks !== undefined && rollbacks.length) {
+    let rollbacksEvents: ExecutionTimelineEvent[] = [];
+    rollbacks.forEach((rollback: any) => {
+      rollbacksEvents.push({
+        title: rollback.activity.name,
+        subtitle: "Rollback starts",
+        type: "rollback",
+        date: rollback.start,
+      });
+      rollbacksEvents.push({
+        title: rollback.activity.name,
+        subtitle: "Rollback ends",
+        type: "rollback",
+        date: rollback.end,
+        status: rollback.status,
+      });
+    });
+    rollbacksEvents.sort((a, b) => {
+      return sortEventsByDate(a, b);
+    });
+    let start = rollbacksEvents[0].date;
+    let end = rollbacksEvents[rollbacksEvents.length - 1].date;
+    rollbacksEvents.unshift({
+      title: "Starting Rollbacks",
+      subtitle: "Info",
+      date: start,
+      type: "info",
+    });
+    rollbacksEvents.push({
+      title: "Rollbacks Ended",
+      subtitle: "Info",
+      date: end,
+      type: "info",
+    });
+    timeline.value.push(...rollbacksEvents);
+  }
   // Experiment Ends
   let status: "deviated" | "completed" | "interrupted" | "aborted" | "" = "";
   if (execution.value.result.deviated) {
