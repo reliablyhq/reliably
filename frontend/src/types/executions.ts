@@ -24,3 +24,15 @@ export interface ExecutionsPage {
   total: number;
   isReady: boolean;
 }
+
+export interface ExecutionTimelineEvent {
+  title: string;
+  subtitle?: string;
+  type: string;
+  date: string;
+  content?: string | string[];
+  tolerance_met?: boolean;
+  status?: string;
+  steady_state_met?: boolean;
+  execution_status?: "deviated" | "completed" | "interrupted" | "aborted" | "";
+}

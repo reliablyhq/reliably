@@ -9,7 +9,7 @@
 
   --text-color: var(--grey-800);
   --text-color-bright: var(--grey-900);
-  --text-color-dim: var(--grey-600);
+  --text-color-dim: var(--grey-700);
   --link-color: var(--pink-500);
   --link-color-visited: var(--pink-600);
   --button-color: var(--grey-800);
@@ -23,14 +23,14 @@
   --accentColorSecondary: var(--pink-500);
 
   // Status
-  --statusColor-ok: #2da44e;
-  --statusColor-ok-bright: #0a832c;
-  --statusColor-ok-dim: #aadfb9;
-  --statusColor-warning: #d19a05;
-  --statusColor-ko: #b51515;
-  --statusColor-ko-bright: #950707;
-  --statusColor-ko-dim: #fdc5c5;
-  --statusColor-danger: #8618a8;
+  --statusColor-ok: var(--green-500);
+  --statusColor-ok-bright: var(--green-600);
+  --statusColor-ok-dim: var(--green-300);
+  --statusColor-warning: var(--sand-500);
+  --statusColor-ko: var(--red-500);
+  --statusColor-ko-bright: var(--red-700);
+  --statusColor-ko-dim: var(--red-300);
+  --statusColor-danger: var(--purple-500);
   --statusColor-unknown: var(--grey-700);
 
   // Layout
