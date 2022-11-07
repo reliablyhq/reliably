@@ -1,0 +1,257 @@
+<template>
+  <div class="executionTimeline">
+    <ol class="executionTimeline__events list-reset">
+      <TimelineEvent
+        v-for="(event, index) in timeline"
+        :key="index"
+        :event="event"
+        :isOdd="(index + 1) % 2 === 1"
+      />
+    </ol>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { toRefs, ref, onMounted } from "vue";
+
+import TimelineEvent from "@/components/executions/ExecutionTimelineEvent.vue";
+import type { Execution, ExecutionTimelineEvent } from "@/types/executions";
+
+const props = defineProps<{
+  execution: Execution;
+}>();
+const { execution } = toRefs(props);
+
+const timeline = ref<ExecutionTimelineEvent[]>([]);
+
+const sortEventsByDate = (
+  a: ExecutionTimelineEvent,
+  b: ExecutionTimelineEvent
+): number => {
+  let dateA = new Date(a.date);
+  let dateB = new Date(b.date);
+  return dateA.valueOf() - dateB.valueOf();
+};
+
+const buildTimeline = () => {
+  // Experiment Start
+  let start: ExecutionTimelineEvent = {
+    title: "Experiment Starts",
+    date: execution.value.result.start,
+    type: "experiment",
+  };
+  timeline.value.push(start);
+  let ssBefore = execution.value.result.steady_states.before.probes;
+  if (ssBefore !== undefined && ssBefore.length) {
+    let ssBeforeEvents: ExecutionTimelineEvent[] = [];
+    ssBefore.forEach((probe: any) => {
+      ssBeforeEvents.push({
+        title: probe.activity.name,
+        subtitle: "Probe starts",
+        type: "probe",
+        date: probe.start,
+      });
+      ssBeforeEvents.push({
+        title: probe.activity.name,
+        subtitle: "Probe ends",
+        type: "probe",
+        date: probe.end,
+        tolerance_met: probe.tolerance_met,
+        status: probe.status,
+      });
+    });
+    ssBeforeEvents.sort((a, b) => {
+      return sortEventsByDate(a, b);
+    });
+    let start = ssBeforeEvents[0].date;
+    let end = ssBeforeEvents[ssBeforeEvents.length - 1].date;
+    ssBeforeEvents.unshift({
+      title: "Starting Steady States (Before Experiment) Probes",
+      subtitle: "Info",
+      date: start,
+      type: "info",
+    });
+    ssBeforeEvents.push({
+      title: "Steady States (Before Experiment) Probes Ended",
+      subtitle: "Info",
+      date: end,
+      type: "info",
+      steady_state_met:
+        execution.value.result.steady_states.before.steady_state_met,
+    });
+    timeline.value.push(...ssBeforeEvents);
+  }
+  let run = execution.value.result.run;
+  let runEvents: ExecutionTimelineEvent[] = [];
+  if (run.length) {
+    run.forEach((r: any) => {
+      let type: string = r.activity.type;
+      runEvents.push({
+        title: r.activity.name,
+        subtitle: `${type} starts`,
+        type: type,
+        date: r.start,
+      });
+      runEvents.push({
+        title: r.activity.name,
+        subtitle: `${type} ends`,
+        type: type,
+        date: r.end,
+      });
+    });
+  }
+  let ssDuring = execution.value.result.steady_states.during.probes;
+  let ssDuringEvents: ExecutionTimelineEvent[] = [];
+  if (ssDuring !== undefined && ssDuring.length) {
+    ssDuring.forEach((probe: any) => {
+      ssDuringEvents.push({
+        title: probe.activity.name,
+        subtitle: "Probe starts",
+        type: "probe",
+        date: probe.start,
+      });
+      ssDuringEvents.push({
+        title: probe.activity.name,
+        subtitle: "Probe ends",
+        type: "probe",
+        date: probe.end,
+        tolerance_met: probe.tolerance_met,
+        status: probe.status,
+      });
+    });
+    ssDuringEvents.sort((a, b) => {
+      return sortEventsByDate(a, b);
+    });
+    let start = ssDuringEvents[0].date;
+    let end = ssDuringEvents[ssDuringEvents.length - 1].date;
+    ssDuringEvents.unshift({
+      title: "Starting Steady States (During Experiment) Probes",
+      subtitle: "Info",
+      date: start,
+      type: "info",
+    });
+    ssDuringEvents.push({
+      title: "Steady States (During Experiment) Probes Ended",
+      subtitle: "Info",
+      date: end,
+      type: "info",
+      steady_state_met:
+        execution.value.result.steady_states.during.steady_state_met,
+    });
+  }
+  let execEvents: ExecutionTimelineEvent[] = runEvents.concat(ssDuringEvents);
+  if (execEvents.length) {
+    execEvents.sort((a, b) => {
+      return sortEventsByDate(a, b);
+    });
+    let start = execEvents[0].date;
+    let end = execEvents[execEvents.length - 1].date;
+    execEvents.unshift({
+      title: "Starting Experiment",
+      subtitle: "Info",
+      date: start,
+      type: "info",
+    });
+    execEvents.push({
+      title: "Experiment Ended",
+      subtitle: "Info",
+      date: end,
+      type: "info",
+    });
+    timeline.value.push(...execEvents);
+  }
+  let ssAfter = execution.value.result.steady_states.after.probes;
+  if (ssAfter !== undefined && ssAfter.length) {
+    let ssAfterEvents: ExecutionTimelineEvent[] = [];
+    ssAfter.forEach((probe: any) => {
+      ssAfterEvents.push({
+        title: probe.activity.name,
+        subtitle: "Probe starts",
+        type: "probe",
+        date: probe.start,
+      });
+      ssAfterEvents.push({
+        title: probe.activity.name,
+        subtitle: "Probe ends",
+        type: "probe",
+        date: probe.end,
+        tolerance_met: probe.tolerance_met,
+        status: probe.status,
+      });
+    });
+    ssAfterEvents.sort((a, b) => {
+      return sortEventsByDate(a, b);
+    });
+    let start = ssAfterEvents[0].date;
+    let end = ssAfterEvents[ssAfterEvents.length - 1].date;
+    ssAfterEvents.unshift({
+      title: "Starting Steady States (After Execution) Probes",
+      subtitle: "Info",
+      date: start,
+      type: "info",
+    });
+    ssAfterEvents.push({
+      title: "Steady States (After Execution) Probes Ended",
+      subtitle: "Info",
+      date: end,
+      type: "info",
+      steady_state_met:
+        execution.value.result.steady_states.after.steady_state_met,
+    });
+    timeline.value.push(...ssAfterEvents);
+  }
+  // TODO : Rollbacks
+  // Experiment Ends
+  let status: "deviated" | "completed" | "interrupted" | "aborted" | "" = "";
+  if (execution.value.result.deviated) {
+    status = "deviated";
+  } else if (
+    ["aborted", "interrupted", "completed"].includes(
+      execution.value.result.status
+    )
+  ) {
+    status = execution.value.result.status as unknown as
+      | "completed"
+      | "interrupted"
+      | "aborted"
+      | "";
+  }
+  let end: ExecutionTimelineEvent = {
+    title: "Experiment Ends",
+    date: execution.value.result.end,
+    type: "experiment",
+    execution_status: status,
+  };
+  timeline.value.push(end);
+};
+
+onMounted(async () => {
+  await buildTimeline();
+});
+</script>
+
+<style lang="scss" scoped>
+.executionTimeline {
+  &__events {
+    position: relative;
+
+    &::before {
+      content: "";
+
+      position: absolute;
+      top: 0;
+      left: 2.2rem;
+
+      display: block;
+      height: 100%;
+      width: 0.2rem;
+
+      background-color: var(--grey-200);
+
+      @media (min-width: 44rem) {
+        left: calc(50% - 0.1rem);
+      }
+    }
+  }
+}
+</style>

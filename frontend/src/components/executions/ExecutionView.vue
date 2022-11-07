@@ -77,6 +77,10 @@
         </div>
       </dl>
     </section>
+    <section class="executionSection executionSection--timeline">
+      <h2>Timeline</h2>
+      <ExecutionTimeline :execution="exec" />
+    </section>
     <section class="executionSection executionSection--ssh">
       <h2>Steady States</h2>
       <dl>
@@ -217,6 +221,7 @@ import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import ConfirmDeleteExecution from "@/components/executions/ConfirmDeleteExecution.vue";
+import ExecutionTimeline from "@/components/executions/ExecutionTimeline.vue";
 
 import { shortenUuid, humanReadableTime } from "@/utils/strings";
 

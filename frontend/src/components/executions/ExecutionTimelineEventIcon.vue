@@ -1,0 +1,81 @@
+<template>
+  <div class="eventIcon" :class="classObject">
+    <ActivityIcon v-if="event.type === 'experiment'" />
+    <ThermometerIcon v-else-if="event.type === 'probe'" />
+    <ToolIcon v-else-if="event.type === 'action'" />
+    <AlertCircle v-else-if="event.type === 'info'" />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { toRefs, computed } from "vue";
+
+import ActivityIcon from "@/components/svg/ActivityIcon.vue";
+import AlertCircle from "@/components/svg/AlertCircle.vue";
+import ThermometerIcon from "@/components/svg/ThermometerIcon.vue";
+import ToolIcon from "@/components/svg/ToolIcon.vue";
+import type { ExecutionTimelineEvent } from "@/types/executions";
+
+const props = defineProps<{
+  event: ExecutionTimelineEvent;
+  isOdd?: boolean;
+}>();
+const { event, isOdd } = toRefs(props);
+
+const classObject = computed(() => ({
+  "eventIcon--odd": isOdd !== undefined && isOdd.value,
+  "eventIcon--experiment": event.value.type === "experiment",
+  "eventIcon--probe": event.value.type === "probe",
+  "eventIcon--action": event.value.type === "action",
+  "eventIcon--info": event.value.type === "info",
+}));
+</script>
+
+<style lang="scss" scoped>
+.eventIcon {
+  order: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 4.8rem;
+  width: 4.8rem;
+  margin-right: 2.4rem;
+
+  border-radius: 50%;
+
+  svg {
+    height: 2.4rem;
+  }
+
+  &--experiment {
+    background-color: var(--yellow-100);
+
+    color: var(--yellow-600);
+  }
+
+  &--action {
+    background-color: var(--pink-100);
+
+    color: var(--pink-500);
+  }
+
+  &--probe {
+    background-color: var(--green-100);
+
+    color: var(--green-500);
+  }
+
+  &--info {
+    background-color: var(--blue-100);
+
+    color: var(--blue-500);
+  }
+
+  &--odd {
+    @media (min-width: 44rem) {
+      margin-left: 2.4rem;
+    }
+  }
+}
+</style>
