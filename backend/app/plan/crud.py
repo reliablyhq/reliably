@@ -99,7 +99,7 @@ async def set_status(
     db: AsyncSession,
     plan_id: UUID4,
     status: schemas.PlanStatus,
-    error: str = None,
+    error: str | None = None,
 ) -> None:
     q = (
         update(models.Plan)

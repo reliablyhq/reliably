@@ -57,7 +57,9 @@ def _json_dumps(*args, **kwargs) -> str:  # type: ignore
 class HighPrecisionDateTimeFormatter(logging.Formatter):
     converter = datetime.fromtimestamp  # type: ignore
 
-    def formatTime(self, record: logging.LogRecord, datefmt: str = None) -> str:
+    def formatTime(
+        self, record: logging.LogRecord, datefmt: str | None = None
+    ) -> str:
         ct = self.converter(record.created).replace(  # type: ignore
             tzinfo=timezone.utc
         )
@@ -71,7 +73,9 @@ class HighPrecisionDateTimeFormatter(logging.Formatter):
 class JsonHighPrecisionDateTimeFormatter(jsonlogger.JsonFormatter):
     converter = datetime.fromtimestamp  # type: ignore
 
-    def formatTime(self, record: logging.LogRecord, datefmt: str = None) -> str:
+    def formatTime(
+        self, record: logging.LogRecord, datefmt: str | None = None
+    ) -> str:
         ct = self.converter(record.created).replace(  # type: ignore
             tzinfo=timezone.utc
         )  # type: ignore

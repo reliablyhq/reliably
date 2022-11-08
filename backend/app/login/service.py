@@ -72,8 +72,8 @@ async def login_with_provider(request: Request, provider: str) -> None:
 async def auth_with_github(
     request: Request,
     code: str,
-    state: str = None,
-    id_token: str = None,
+    state: str | None = None,
+    id_token: str | None = None,
     db: AsyncSession = Depends(get_db),
 ) -> str:
     org, user = await auth_with(
@@ -88,8 +88,8 @@ async def auth_with(
     remote: StarletteOAuth2App,
     user_info_mapper: Callable,
     code: str,
-    state: str = None,
-    id_token: str = None,
+    state: str | None = None,
+    id_token: str | None = None,
     db: AsyncSession = Depends(get_db),
 ) -> Tuple[organization.models.Organization, account.models.User | None]:
     if code:

@@ -11,8 +11,8 @@ __all__ = ["valid_user"]
 
 async def valid_user(
     db: AsyncSession = Depends(get_db),
-    user_id: UUID4 = None,
-    user: schemas.UserIdentifier = None,
+    user_id: UUID4 | None = None,
+    user: schemas.UserIdentifier | None = None,
 ) -> models.User:
     user_id = user_id or user.user_id  # type: ignore
     db_user = await crud.get_user(db, user_id)
