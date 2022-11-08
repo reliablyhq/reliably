@@ -62,7 +62,7 @@ onMounted(async () => {
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    height: 3.6rem;
+    height: 2.4rem;
     padding: 0.6rem;
 
     background-color: var(--switcher-summary-background);
@@ -125,7 +125,7 @@ onMounted(async () => {
       display: flex;
       align-items: center;
       padding: 0.6rem;
-      width: 100%;
+      width: calc(100% - 1.2rem);
 
       background-color: transparent;
       border: none;
