@@ -37,8 +37,6 @@ const classObject = computed(() => ({
 }));
 
 const dropHandler = (e: DragEvent) => {
-  console.log("File(s) dropped");
-
   // Prevent default behavior (Prevent file from being opened)
   e.preventDefault();
 
@@ -49,24 +47,18 @@ const dropHandler = (e: DragEvent) => {
 };
 
 const dragOverHandler = (e: DragEvent) => {
-  console.log("File(s) in drop zone");
-
   // Prevent default behavior (Prevent file from being opened)
   e.preventDefault();
   setActive();
 };
 
 const dragEnterHandler = (e: DragEvent) => {
-  console.log("DragEnter");
-
   // Prevent default behavior (Prevent file from being opened)
   e.preventDefault();
   setActive();
 };
 
 const dragLeaveHandler = (e: DragEvent) => {
-  console.log("DragLeave");
-
   // Prevent default behavior (Prevent file from being opened)
   e.preventDefault();
   setInactive();
