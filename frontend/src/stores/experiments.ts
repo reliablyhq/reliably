@@ -10,6 +10,7 @@ import type {
   AllExperimentsApiResponse
 } from "@/types/experiments";
 import type { Notification } from "@/types/ui-types";
+import { isStringJson } from "@/utils/strings";
 
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
@@ -132,6 +133,42 @@ export const deleteExperiment = async (id: string) => {
     decreaseLoaderCounter();
   }
 };
+
+export const importExperiment = async (json: string) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/experiments/import`;
+  try {
+    if (isStringJson(json)) {
+      const response = await fetch(url,
+        { method: "POST",
+        headers: {
+          Accept: "application/json, text/plain, */*",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(json),
+      });
+      if (!response.ok) {
+        throw new Error(response.statusText);
+      } else {
+        const n: Notification = {
+          title: "Experiment was successfully imported",
+          message: ""
+        }
+        addNotification(n);
+      }
+    } else {
+      throw new Error("Experiment is not valid JSON");
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Experiment couldn't be imported",
+      message: (e as Error).message
+    }
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+}
 
 // All Experiments (in short form)
 // Experiments List

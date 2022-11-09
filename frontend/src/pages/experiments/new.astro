@@ -1,7 +1,8 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PageHeader from "@/components/_ui/PageHeader.astro";
-import ExperimentForm from "@/components/experiments/ExperimentForm.vue";
+import ExperimentImportPaste from "@/components/experiments/ExperimentImportPaste.vue";
+import ExperimentImportUpload from "@/components/experiments/ExperimentImportUpload.vue";
 ---
 
 <BaseLayout
@@ -9,9 +10,54 @@ import ExperimentForm from "@/components/experiments/ExperimentForm.vue";
   description="Create a new Chaos Toolkit experiment"
 >
   <div class="container">
-    <PageHeader title="New Experiments" />
-    <section class="experiments">
-      <ExperimentForm client:load />
+    <PageHeader title="New Experiment" />
+    <section class="experimentImport">
+      <section class="experimentImport__option experimentImport__option--paste">
+        <h2>Paste as JSON</h2>
+        <ExperimentImportPaste client:load />
+      </section>
+      <section
+        class="experimentImport__option experimentImport__option--upload"
+      >
+        <h2>Upload</h2>
+        <ExperimentImportUpload client:load />
+      </section>
+      <section
+        class="experimentImport__option experimentImport__option--browse"
+      >
+        <h2>Browse Reliably Experiment Starters</h2>
+      </section>
     </section>
   </div>
 </BaseLayout>
+
+<style lang="scss">
+  .experimentImport {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-medium);
+
+    &__option {
+      min-width: 0;
+      padding: var(--space-small);
+
+      background-color: var(--section-background);
+      border-radius: var(--border-radius-s);
+
+      &--paste {
+        grid-column-start: 1;
+        grid-row: 1 / span 2;
+      }
+
+      &--upload,
+      &--browse {
+        grid-column-start: 2;
+      }
+
+      &--upload {
+        display: flex;
+        flex-direction: column;
+      }
+    }
+  }
+</style>
