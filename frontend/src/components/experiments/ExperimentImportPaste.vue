@@ -15,9 +15,9 @@
         </div>
         <div class="inputWrapper">
           <button
-            @click="importFromJson"
+            @click.prevent="importFromJson"
             class="button button--primary"
-            :disabled="isImportDisabled"
+            :class="importClassObject"
           >
             Import
           </button>
@@ -33,9 +33,10 @@ import { importExperiment } from "@/stores/experiments";
 import { isStringAJsonExperiment } from "@/utils/strings";
 
 const jsonInput = ref<string>("");
-const isImportDisabled = computed<boolean>(() => {
-  return jsonInput.value === "" || !isStringAJsonExperiment(jsonInput.value);
-});
+
+const importClassObject = computed(() => ({
+  disabled: jsonInput.value === "" || !isStringAJsonExperiment(jsonInput.value),
+}));
 
 const importFromJson = async () => {
   let e: string = `{experiment: ${jsonInput.value}}`;
