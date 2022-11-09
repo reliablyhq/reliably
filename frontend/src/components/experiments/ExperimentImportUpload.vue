@@ -23,7 +23,7 @@ import { ref, computed } from "vue";
 
 import DropZone from "@/components/_ui/DropZone.vue";
 
-import { isStringJson } from "@/utils/strings";
+import { isStringAJsonExperiment } from "@/utils/strings";
 import { importExperiment } from "@/stores/experiments";
 
 const message = ref<string>("No file selected");
@@ -57,7 +57,7 @@ const handleExperimentFile = (data: DataTransfer) => {
       let result = reader.result;
       if (result !== null) {
         experimentJson.value = result as string;
-        if (isStringJson(experimentJson.value)) {
+        if (isStringAJsonExperiment(experimentJson.value)) {
           isImportDisabled.value = false;
         } else {
           message.value += " is not valid JSON";

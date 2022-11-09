@@ -30,11 +30,11 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import { importExperiment } from "@/stores/experiments";
-import { isStringJson } from "@/utils/strings";
+import { isStringAJsonExperiment } from "@/utils/strings";
 
 const jsonInput = ref<string>("");
 const isImportDisabled = computed<boolean>(() => {
-  return jsonInput.value === "" || !isStringJson(jsonInput.value);
+  return jsonInput.value === "" || !isStringAJsonExperiment(jsonInput.value);
 });
 
 const importFromJson = async () => {

@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
-import relativeTime from "dayjs/plugin/relativeTime";
 import type { Repository, Notification } from "@/types/ui-types";
+import type { Experiment } from "@/types/experiments";
 import { addNotification } from "../stores/notifications";
 
 /** Remove \ and / from beginning of string */
@@ -65,9 +65,9 @@ export function humanReadableTime(
   }
 }
 
-export function isStringJson(str: string) {
+export function isStringAJsonExperiment(str: string): boolean {
   try {
-    let o = JSON.parse(str);
+    let o: Experiment = JSON.parse(str);
 
     // Handle non-exception-throwing cases:
     // Neither JSON.parse(false) or JSON.parse(1234) throw errors, hence the type-checking,
@@ -76,7 +76,7 @@ export function isStringJson(str: string) {
     if (o && typeof o === "object") {
       return true;
     }
-  } catch (e) {}
+  } catch (e: unknown) {}
 
   return false;
 }
