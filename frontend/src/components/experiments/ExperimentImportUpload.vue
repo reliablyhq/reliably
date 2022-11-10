@@ -67,7 +67,7 @@ const handleExperimentFile = (data: DataTransfer) => {
             isFileValidExperiment.value = true;
           } else {
             isFileValidExperiment.value = false;
-            message.value += " is not valid Chaos Toolkit experiment";
+            message.value += " is not a valid Chaos Toolkit experiment";
             dropZoneStatus.value = "has-error";
           }
         } else {
@@ -114,7 +114,7 @@ const importFromJson = async () => {
   }
 
   &__submit {
-    margin-top: var(--space-small);
+    margin-top: 2.4rem;
   }
 }
 </style>

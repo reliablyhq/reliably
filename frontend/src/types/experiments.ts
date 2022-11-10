@@ -33,7 +33,7 @@ export interface ExperimentDefinition {
   contributions?: Contributions;
   tags?: string[];
   uuid: string;
-  configuration: { [key: string]: string };
+  configuration?: { [key: string]: Configuration };
   secrets: { [key: string]: Secret };
   extensions?: Extension[];
   controls?: Control[];
@@ -89,6 +89,10 @@ export type ContributionTypes = "none" | "low" | "medium" | "high";
 
 export interface Contributions {
   [key: string]: ContributionTypes;
+}
+
+export interface Configuration {
+  [key: string]: string | Configuration;
 }
 
 interface Secret {
