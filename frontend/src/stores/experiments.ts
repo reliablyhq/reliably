@@ -10,7 +10,7 @@ import type {
   AllExperimentsApiResponse
 } from "@/types/experiments";
 import type { Notification } from "@/types/ui-types";
-import { isStringAJsonExperiment } from "@/utils/strings";
+import { isStringSerializedJson } from "@/utils/strings";
 
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
@@ -138,7 +138,7 @@ export const importExperiment = async (json: string) => {
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/experiments/import`;
   try {
-    if (isStringAJsonExperiment(json)) {
+    if (isStringSerializedJson(json)) {
       const response = await fetch(url,
         { method: "POST",
         headers: {

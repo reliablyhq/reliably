@@ -18,9 +18,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from "vue";
+import { ref, computed, toRefs } from "vue";
 
 import FilePlus from "@/components/svg/FilePlus.vue";
+
+const props = defineProps<{
+  status?: string;
+}>();
+const { status } = toRefs(props);
 
 const emit = defineEmits(["files-dropped"]);
 
@@ -34,6 +39,8 @@ const setInactive = () => {
 
 const classObject = computed(() => ({
   isActive: isDropZoneActive.value,
+  hasFile: status !== undefined && status.value === "has-file",
+  hasError: status !== undefined && status.value === "has-error",
 }));
 
 const dropHandler = (e: DragEvent) => {
@@ -115,7 +122,7 @@ const dragLeaveHandler = (e: DragEvent) => {
 
     background-color: var(--blue-100);
     border: 0.2rem solid var(--blue-200);
-    border-radius: var(--space-small);
+    border-radius: var(--border-radius-s);
     opacity: 0;
 
     color: var(--blue-300);
@@ -129,6 +136,28 @@ const dragLeaveHandler = (e: DragEvent) => {
   &.isActive {
     &::before {
       opacity: 1;
+    }
+  }
+
+  &.hasFile {
+    background-color: var(--green-100);
+    border: 0.1rem solid var(--green-500);
+    outline: 0.2rem solid var(--green-500);
+    outline-offset: 0rem;
+
+    svg {
+      color: var(--green-400);
+    }
+  }
+
+  &.hasError {
+    background-color: var(--red-100);
+    border: 0.1rem solid var(--red-500);
+    outline: 0.2rem solid var(--red-500);
+    outline-offset: 0rem;
+
+    svg {
+      color: var(--red-400);
     }
   }
 }

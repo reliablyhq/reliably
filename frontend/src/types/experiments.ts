@@ -9,7 +9,7 @@ export interface SimpleExperimentsApiJsonResponse {
 }
 
 export interface Experiment {
-  created_date: Date | string;
+  created_date: string;
   created_by?: string;
   id: string;
   org_id: string;
@@ -30,7 +30,7 @@ export interface ExperimentDefinition {
   id: string;
   title: string;
   description?: string;
-  contributions: Contributions;
+  contributions?: Contributions;
   tags?: string[];
   uuid: string;
   configuration: { [key: string]: string };

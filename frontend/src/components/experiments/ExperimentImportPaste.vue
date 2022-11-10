@@ -17,7 +17,7 @@
           <button
             @click.prevent="importFromJson"
             class="button button--primary"
-            :class="importClassObject"
+            :disabled="isImportDisabled"
           >
             Import
           </button>
@@ -30,13 +30,13 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import { importExperiment } from "@/stores/experiments";
-import { isStringAJsonExperiment } from "@/utils/strings";
+import { isStringSerializedJson } from "@/utils/strings";
 
 const jsonInput = ref<string>("");
 
-const importClassObject = computed(() => ({
-  disabled: jsonInput.value === "" || !isStringAJsonExperiment(jsonInput.value),
-}));
+const isImportDisabled = computed<boolean>(() => {
+  return jsonInput.value === "" || !isStringSerializedJson(jsonInput.value);
+});
 
 const importFromJson = async () => {
   let e: string = `{experiment: ${jsonInput.value}}`;
