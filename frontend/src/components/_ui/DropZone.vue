@@ -110,10 +110,10 @@ const dragLeaveHandler = (e: DragEvent) => {
     content: "Release to drop file";
 
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
+    top: -0.1rem;
+    right: -0.1rem;
+    bottom: -0.1rem;
+    left: -0.1rem;
     z-index: 2;
 
     display: flex;
@@ -143,7 +143,7 @@ const dragLeaveHandler = (e: DragEvent) => {
     background-color: var(--green-100);
     border: 0.1rem solid var(--green-500);
     outline: 0.2rem solid var(--green-500);
-    outline-offset: 0rem;
+    outline-offset: -0.3rem;
 
     svg {
       color: var(--green-400);
@@ -154,7 +154,7 @@ const dragLeaveHandler = (e: DragEvent) => {
     background-color: var(--red-100);
     border: 0.1rem solid var(--red-500);
     outline: 0.2rem solid var(--red-500);
-    outline-offset: 0rem;
+    outline-offset: -0.3rem;
 
     svg {
       color: var(--red-400);
