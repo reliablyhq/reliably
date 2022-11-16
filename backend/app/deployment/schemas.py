@@ -19,7 +19,7 @@ class DeploymentNoopDefinition(DeploymentDefinitionBase):
 
 class DeploymentGitHubDefinition(DeploymentDefinitionBase):
     type: Literal["github"] = "github"
-    repo: HttpUrl
+    repo: HttpUrl | None
     name: str | None  # optional name of the GitHub environment
     token: SecretStr | None
 
