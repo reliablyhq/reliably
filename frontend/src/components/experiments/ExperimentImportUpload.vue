@@ -82,7 +82,6 @@ const handleExperimentFile = (data: DataTransfer) => {
 };
 
 const importFromJson = async () => {
-  console.log("clicked");
   let e: string = `{experiment: ${experimentString.value}}`;
   await importExperiment(e);
 };

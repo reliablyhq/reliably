@@ -55,7 +55,6 @@ const checkInputIsValid = () => {
   }
 
   timeout = setTimeout(function () {
-    console.log("key up");
     if (jsonInput.value !== "") {
       if (isStringSerializedJson(jsonInput.value)) {
         const experimentJson = JSON.parse(jsonInput.value);
@@ -84,10 +83,6 @@ const importFromJson = async () => {
   let e: string = `{experiment: ${jsonInput.value}}`;
   await importExperiment(e);
 };
-
-onMounted(() => {
-  console.log("mounted");
-});
 </script>
 
 <style lang="scss" scoped>
