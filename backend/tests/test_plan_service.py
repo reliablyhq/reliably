@@ -466,7 +466,7 @@ async def test_get_next_schedulable(
         headers=headers,
         json={
             "name": env_name,
-            "definition": {"type": "noop", "via_agent": True},
+            "definition": {"type": "noop"},
         },
     )
     assert response.status_code == 201
@@ -478,7 +478,7 @@ async def test_get_next_schedulable(
         json={
             "environment": {"type": "github", "name": env_name},
             "deployment": {"deployment_id": dep_id},
-            "schedule": {"type": "now"},
+            "schedule": {"type": "now", "via_agent": True},
             "experiments": [str(uuid.uuid4())],
         },
     )

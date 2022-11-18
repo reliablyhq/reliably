@@ -75,10 +75,7 @@ async def test_schedule_github_plan_using_agent(
         name="hello",
         definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
             dict(
-                repo="https://github.com/my/repo",
-                name="my env",
-                token="secret",
-                via_agent=True,
+                repo="https://github.com/my/repo", name="my env", token="secret"
             )
         ),
     )
@@ -86,7 +83,7 @@ async def test_schedule_github_plan_using_agent(
     pc = plan.schemas.PlanCreate(
         environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
         deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
-        schedule=plan.schemas.PlanScheduleNow(),
+        schedule=plan.schemas.PlanScheduleNow(via_agent=True),
         experiments=[str(uuid.uuid4())],
     )
 

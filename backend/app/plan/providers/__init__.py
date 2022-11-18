@@ -12,10 +12,21 @@ __all__ = ["schedule_plan"]
 async def schedule_plan(
     plan: schemas.Plan, org_id: str, request: Request
 ) -> None:
-    dep = await get_deployment_from_plan(plan)
+    try:
+        dep = await get_deployment_from_plan(plan)
+    except deployment.errors.DeploymentNotFoundError:
+        async with SessionLocal() as db:
+            dep_id = plan.definition.deployment.deployment_id
+            await crud.set_status(
+                db,
+                plan.id,
+                schemas.PlanStatus.creation_error,
+                error=f"deployment '{dep_id}' not found",
+            )
+        raise
 
     # do not schedule from here when the deployment is carried by the agent
-    if dep.definition.via_agent:
+    if plan.definition.schedule.via_agent:
         async with SessionLocal() as db:
             await crud.mark_schedulable(
                 db, org_id, plan.id, dep.definition.type

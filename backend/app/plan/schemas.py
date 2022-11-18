@@ -35,11 +35,15 @@ class PlanDeployment(BaseSchema):
         orm_mode = True
 
 
-class PlanScheduleNow(BaseSchema):
+class PlanScheduleBase(BaseSchema):
+    via_agent: bool = False
+
+
+class PlanScheduleNow(PlanScheduleBase):
     type: Literal["now"] = "now"
 
 
-class PlanScheduleCron(BaseSchema):
+class PlanScheduleCron(PlanScheduleBase):
     type: Literal["cron"] = "cron"
     pattern: str
 
