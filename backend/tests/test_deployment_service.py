@@ -37,6 +37,43 @@ async def test_create_deployment(
 
 
 @pytest.mark.anyio
+async def test_get_deployment_return_secrets_in_plaintext(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.name()
+    repo = "https://github.com/my/repo"
+    gh_dep_name = fake.name()
+    token = secrets.token_hex(16)
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": name,
+            "definition": {
+                "type": "github",
+                "repo": repo,
+                "name": gh_dep_name,
+                "token": token,
+            },
+        },
+    )
+    assert response.status_code == 201
+    dep = response.json()
+    assert "id" in dep
+    assert dep["org_id"] == str(authed_org.id)
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments/{dep['id']}",
+        headers=headers,
+    )
+    assert response.json()["definition"]["token"] == token
+
+
+@pytest.mark.anyio
 async def test_create_deployment_with_a_used_name_will_fail(
     client: AsyncClient, authed: None, fake: Faker
 ) -> None:

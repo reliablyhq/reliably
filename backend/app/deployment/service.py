@@ -2,6 +2,8 @@ import sys
 from typing import Dict, List
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -81,7 +83,7 @@ async def create(
     summary="Retrieve an deployment",
     responses={
         status.HTTP_200_OK: {
-            "model": schemas.Deployment,
+            "content": {"application/json": {}},
             "description": "Ok Response",
         },
         status.HTTP_404_NOT_FOUND: {
@@ -93,7 +95,7 @@ async def get(
     dep_id: UUID4,
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
-) -> models.Deployment:
+) -> JSONResponse:
     if not await crud.does_deployment_belong_to_org(
         db, org.id, dep_id  # type: ignore
     ):
@@ -103,7 +105,7 @@ async def get(
     if not dep:  # pragma: no cover
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
-    return dep
+    return JSONResponse(jsonable_encoder(schemas.Deployment.from_orm(dep)))
 
 
 @router.delete(

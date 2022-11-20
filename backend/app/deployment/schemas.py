@@ -68,6 +68,9 @@ class Deployment(DeploymentBase):
 
     class Config:
         orm_mode = True
+        json_encoders = {
+            SecretStr: lambda v: v.get_secret_value() if v else None,
+        }
 
 
 class DeploymentCreate(DeploymentBase):
