@@ -588,8 +588,8 @@ function checkMethod(object: Object): boolean {
           }
           return true;
         });
-        if (!isMethodValid) {
-          return false;
+        if (isMethodValid) {
+          return true;
         }
       }
     }
