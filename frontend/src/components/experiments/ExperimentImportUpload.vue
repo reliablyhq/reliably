@@ -3,9 +3,7 @@
     <DropZone @files-dropped="handleExperimentFile" :status="dropZoneStatus">
       <p>Drag and drop an experiment JSON file</p>
     </DropZone>
-    <p class="experimentImportUpload__info" :class="messageClassObject">
-      {{ message }}
-    </p>
+    <p class="experimentImportUpload__info" :class="messageClassObject" v-html="message"></p>
     <div class="experimentImportUpload__submit">
       <button
         @click="importFromJson"
@@ -24,7 +22,7 @@ import { ref, computed } from "vue";
 import DropZone from "@/components/_ui/DropZone.vue";
 
 import { isStringSerializedJson } from "@/utils/strings";
-import { isExperiment } from "@/utils/experiments";
+import { checkExperiment } from "@/utils/experiments";
 import { importExperiment } from "@/stores/experiments";
 
 const message = ref<string>("No file selected");
@@ -63,11 +61,12 @@ const handleExperimentFile = (data: DataTransfer) => {
         experimentString.value = result as string;
         if (isStringSerializedJson(experimentString.value)) {
           const experimentJson = JSON.parse(experimentString.value);
-          if (isExperiment(experimentJson)) {
+          let check: string = checkExperiment(experimentJson);
+          if (check === "") {
             isFileValidExperiment.value = true;
           } else {
             isFileValidExperiment.value = false;
-            message.value += " is not a valid Chaos Toolkit experiment";
+            message.value += ` is not a valid Chaos Toolkit experiment: ${check}.`;
             dropZoneStatus.value = "has-error";
           }
         } else {

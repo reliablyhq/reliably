@@ -29,7 +29,7 @@ export interface SimpleExperiment {
 export interface ExperimentDefinition {
   id: string;
   title: string;
-  description?: string;
+  description: string;
   contributions?: Contributions;
   tags?: string[];
   uuid: string;

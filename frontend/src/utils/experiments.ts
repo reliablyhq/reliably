@@ -15,20 +15,42 @@ import type {
 
 import { hasProp } from "@/utils/objects";
 
-export function isExperiment(object: Object): object is ExperimentDefinition {
-  return (
-    checkTitle(object) &&
-    checkDescription(object) &&
-    checkContributions(object) &&
-    checkTags(object) &&
-    checkConfiguration(object) &&
-    checkSecrets(object) &&
-    checkExtensions(object) &&
-    checkControls(object) &&
-    checkSsh(object) &&
-    checkMethod(object) &&
-    checkRollbacks(object)
-  );
+export function checkExperiment(object: Object): string {
+  if (!checkTitle(object)) {
+    return "<code>title</code> property is missing or invalid";
+  }
+  if (!checkDescription(object)) {
+    return "description property is missing or invalid";
+  }
+  if (!checkContributions(object)) {
+    return "contributions property is invalid";
+  }
+  if (!checkTags(object)) {
+    return "tags property is invalid";
+  }
+  if (!checkConfiguration(object)) {
+    return "configurations property is invalid";
+  }
+  if (!checkSecrets(object)) {
+    return "secrets property is invalid";
+  }
+  if (!checkExtensions(object)) {
+    return "extensions property is invalid";
+  }
+  if (!checkControls(object)) {
+    return "controls property is invalid";
+  }
+  if (!checkSsh(object)) {
+    return "steady-state-hypothesis property is invalid";
+  }
+  if (!checkMethod(object)) {
+    return "method property is missing or invalid";
+  }
+  if (!checkRollbacks(object)) {
+    return "rollbacks property is missing or invalid";
+  }
+
+  return "";
 }
 
 // There must be a title, and it must be a string
@@ -39,15 +61,15 @@ function checkTitle(object: Object): boolean {
   return false;
 }
 
-// If there is a description, it must be a string
+// There must be a description, and it must be a string
 function checkDescription(object: Object): boolean {
   if (hasProp(object, "description")) {
     return typeof (object as ExperimentDefinition).title === "string";
   }
-  return true;
+  return false;
 }
 
-// If there is a contributions object, it must be a string
+// Contributions object
 function checkContributions(object: Object): boolean {
   const validContributions: string[] = ["none", "low", "medium", "high"];
   if (hasProp(object, "contributions")) {
@@ -239,14 +261,12 @@ function checkControls(object: Object): boolean {
       }
     }
   }
-  console.log("Controls are OK");
   return true;
 }
 
 // Provider for controls
 function isProvider(object: Object): boolean {
   if (typeof object !== "object") {
-    console.log("provider is not an object");
     return false;
   } else {
     return (
@@ -278,7 +298,6 @@ function isPythonProvider(object: Object): boolean {
       return false;
     }
   }
-  console.log("it's a Python provider");
   return true;
 }
 
@@ -334,43 +353,33 @@ function isHttpProvider(object: Object): boolean {
       }
     }
   }
-  console.log("it's an HTTP provider");
   return true;
 }
 
 function isProcessProvider(object: Object): boolean {
   if (!hasProp(object, "type")) {
-    console.log("Process provider has no type");
     return false;
   } else if ((object as ProcessProvider).type !== "process") {
-    console.log("Process provider type is invalid");
     return false;
   }
   if (!hasProp(object, "path")) {
-    console.log("Process provider has no path");
     return false;
   } else if (typeof (object as ProcessProvider).path !== "string") {
-    console.log("Process provider path is invalid");
     return false;
   }
   if (hasProp(object, "arguments")) {
-    console.log("Process provider has arguments");
     if (
       !Array.isArray((object as ProcessProvider).arguments) &&
       typeof (object as ProcessProvider).arguments !== "string"
     ) {
-      console.log("Process provider arguments is not an array");
       return false;
     }
   }
   if (hasProp(object, "timeout")) {
-    console.log("Process provider has a timeout");
     if (typeof (object as ProcessProvider).timeout !== "number") {
-      console.log("Process provider timeout is not a number");
       return false;
     }
   }
-  console.log("it's a Process provider");
   return true;
 }
 
@@ -392,57 +401,43 @@ function checkSsh(object: Object): boolean {
         return false;
       } else {
         let areProbesValid: boolean = true;
-        console.log("checking SSH probes");
         ssh.probes.every((probe) => {
-          console.log("current probe:", probe);
           if (!isProbe(probe)) {
-            console.log("probe is not a probe");
             areProbesValid = false;
             return false;
           } else if (!hasProp(probe, "tolerance")) {
-            console.log("probe has no tolerance");
             areProbesValid = false;
             return false;
           } else if (!isToleranceValid(probe.tolerance)) {
-            console.log("probe tolerance is not valid");
             areProbesValid = false;
             return false;
           }
           return true;
         });
         if (!areProbesValid) {
-          console.log("probes are not valid");
           return false;
         }
       }
     }
   }
-  console.log("SSH is OK");
   return true;
 }
 
 function isProbe(object: Object): boolean {
-  console.log(object);
   if (!hasProp(object, "type")) {
-    console.log("probe has no type");
     return false;
   } else if ((object as Probe).type !== "probe") {
-    console.log("probe type is invalid");
     return false;
   }
   if (!hasProp(object, "name")) {
-    console.log("probe has no name");
     return false;
   } else if (typeof (object as Probe).name !== "string") {
-    console.log("probe name is invalid");
     return false;
   }
   if (!hasProp(object, "provider")) {
-    console.log("probe has no provider");
     return false;
   } else {
     if (!isProvider((object as Probe).provider)) {
-      console.log("probe provider is invalid");
       return false;
     }
   }
@@ -579,20 +574,15 @@ function isRangeTolererance(x: unknown): boolean {
 
 // Method
 function checkMethod(object: Object): boolean {
-  console.log("checking method");
   if (hasProp(object, "method")) {
-    console.log("method exists");
     const method = (object as ExperimentDefinition).method;
     if (method !== undefined) {
-      console.log("method is not undefined");
       if (!Array.isArray(method)) {
-        console.log("method is not an array");
         return false;
       } else {
         let isMethodValid: boolean = true;
         method.every((item: object) => {
           if (!isAction(item) && !isProbe(item)) {
-            console.log("item is neither action nor probe");
             isMethodValid = false;
             return false;
           }
@@ -604,24 +594,20 @@ function checkMethod(object: Object): boolean {
       }
     }
   }
-  console.log("Method is OK");
-  return true;
+  return false;
 }
 
 function isAction(object: Object): boolean {
-  console.log("checking if this is an action:", object);
   if (!hasProp(object, "type")) {
     return false;
   } else if ((object as Action).type !== "action") {
     return false;
   }
-  console.log("Type is OK");
   if (!hasProp(object, "name")) {
     return false;
   } else if (typeof (object as Action).name !== "string") {
     return false;
   }
-  console.log("Name is OK");
   if (!hasProp(object, "provider")) {
     return false;
   } else {
@@ -629,35 +615,28 @@ function isAction(object: Object): boolean {
       return false;
     }
   }
-  console.log("Provider is OK");
   if (hasProp(object, "controls")) {
-    console.log("Action has controls");
     if (checkControls(object) === false) {
-      console.log("Action controls are not OK");
       return false;
     }
   }
-  console.log("Controls are OK");
   if (hasProp(object, "secret")) {
     if (typeof (object as Action).secret !== "string") {
       return false;
     }
     // TODO Check if the secret actually exist?
   }
-  console.log("Secrets are OK");
   if (hasProp(object, "configuration")) {
     if (typeof (object as Action).configuration !== "string") {
       return false;
     }
     // TODO Check if the configuration actually exist?
   }
-  console.log("Configuration is OK");
   if (hasProp(object, "background")) {
     if (typeof (object as Action).background !== "boolean") {
       return false;
     }
   }
-  console.log("Background is OK");
   if (hasProp(object, "pauses")) {
     const pauses = (object as Action).pauses;
     if (pauses === undefined) {
@@ -678,9 +657,7 @@ function isAction(object: Object): boolean {
       }
     }
   }
-  console.log("Pauses are OK");
   // TODO Do something about 'ref' case?
-  console.log("It's an action");
   return true;
 }
 
@@ -706,6 +683,5 @@ function checkRollbacks(object: Object): boolean {
       }
     }
   }
-  console.log("Rollabcks are OK");
   return true;
 }

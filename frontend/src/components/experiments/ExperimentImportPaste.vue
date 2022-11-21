@@ -16,9 +16,10 @@
             v-model="jsonInput"
             @keyup="checkInputIsValid"
           ></textarea>
-          <p class="inputWrapper__help experimentImportPaste__info">
-            {{ message }}
-          </p>
+          <p
+            class="inputWrapper__help experimentImportPaste__info"
+            v-html="message"
+          ></p>
         </div>
         <div class="inputWrapper">
           <button
@@ -35,10 +36,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { ref, computed } from "vue";
 import { importExperiment } from "@/stores/experiments";
 import { isStringSerializedJson } from "@/utils/strings";
-import { isExperiment } from "@/utils/experiments";
+import { checkExperiment } from "@/utils/experiments";
 
 const jsonInput = ref<string>("");
 const isFileValidExperiment = ref<boolean>(false);
@@ -58,12 +59,13 @@ const checkInputIsValid = () => {
     if (jsonInput.value !== "") {
       if (isStringSerializedJson(jsonInput.value)) {
         const experimentJson = JSON.parse(jsonInput.value);
-        if (isExperiment(experimentJson)) {
+        let check = checkExperiment(experimentJson);
+        if (check === "") {
           isFileValidExperiment.value = true;
           message.value = "";
         } else {
           isFileValidExperiment.value = false;
-          message.value = "Input is not a valid Chaos Toolkit experiment";
+          message.value = `Input is not a valid Chaos Toolkit experiment: ${check}.`;
         }
       } else {
         isFileValidExperiment.value = false;
