@@ -46,7 +46,7 @@ export interface ExperimentDefinition {
 }
 
 export interface ExperimentImportPayload {
-  experiment: ExperimentDefinition;
+  experiment: string;
 }
 
 export interface ExperimentStatus {

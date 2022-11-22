@@ -138,7 +138,6 @@ export const importExperiment = async (experiment: ExperimentImportPayload) => {
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/experiments/import`;
   try {
-    // if (isStringSerializedJson(json)) {
       const response = await fetch(url,
         { method: "POST",
         headers: {
@@ -156,9 +155,6 @@ export const importExperiment = async (experiment: ExperimentImportPayload) => {
         }
         addNotification(n);
       }
-    // } else {
-    //   throw new Error("Experiment is not valid JSON");
-    // }
   } catch (e) {
     const n: Notification = {
       title: "Experiment couldn't be imported",
