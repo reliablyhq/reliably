@@ -149,11 +149,8 @@ export const importExperiment = async (experiment: ExperimentImportPayload) => {
       if (!response.ok) {
         throw new Error(response.statusText);
       } else {
-        const n: Notification = {
-          title: "Experiment was successfully imported",
-          message: ""
-        }
-        addNotification(n);
+        const newExperiment: Experiment = await response.json();
+        window.location.assign(`/experiments/view?id=${newExperiment.id}`);
       }
   } catch (e) {
     const n: Notification = {
