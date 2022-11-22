@@ -3,7 +3,11 @@
     <DropZone @files-dropped="handleExperimentFile" :status="dropZoneStatus">
       <p>Drag and drop an experiment JSON file</p>
     </DropZone>
-    <p class="experimentImportUpload__info" :class="messageClassObject" v-html="message"></p>
+    <p
+      class="experimentImportUpload__info"
+      :class="messageClassObject"
+      v-html="message"
+    ></p>
     <div class="experimentImportUpload__submit">
       <button
         @click="importFromJson"
@@ -81,7 +85,7 @@ const handleExperimentFile = (data: DataTransfer) => {
 };
 
 const importFromJson = async () => {
-  let e: string = `{experiment: ${experimentString.value}}`;
+  let e: string = `{ "experiment": ${experimentString.value} }`;
   await importExperiment(e);
 };
 </script>
