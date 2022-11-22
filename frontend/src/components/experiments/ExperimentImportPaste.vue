@@ -78,6 +78,9 @@ const checkInputIsValid = () => {
 };
 
 const isImportDisabled = computed<boolean>(() => {
+  console.log("jsonInput");
+  console.log(typeof jsonInput.value);
+  console.log(jsonInput.value);
   return jsonInput.value === "" || !isFileValidExperiment.value;
 });
 
