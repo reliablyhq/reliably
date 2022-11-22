@@ -145,7 +145,7 @@ export const importExperiment = async (json: string) => {
           Accept: "application/json, text/plain, */*",
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(json),
+        body: json,
       });
       if (!response.ok) {
         throw new Error(response.statusText);
