@@ -65,7 +65,7 @@ export function humanReadableTime(
   }
 }
 
-export function isStringAJsonExperiment(str: string): boolean {
+export function isStringSerializedJson(str: string): boolean {
   try {
     let o: Experiment = JSON.parse(str);
 

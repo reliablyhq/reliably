@@ -1,16 +1,14 @@
 <template>
   <div class="experimentImportUpload">
-    <DropZone @files-dropped="handleExperimentFile">
+    <DropZone @files-dropped="handleExperimentFile" :status="dropZoneStatus">
       <p>Drag and drop an experiment JSON file</p>
     </DropZone>
-    <p class="experimentImportUpload__info" :class="messageClassObject">
-      {{ message }}
-    </p>
+    <p class="experimentImportUpload__info" :class="messageClassObject" v-html="message"></p>
     <div class="experimentImportUpload__submit">
       <button
         @click="importFromJson"
         class="button button--primary"
-        :disabled="isImportDisabled"
+        :disabled="!isFileValidExperiment"
       >
         Import
       </button>
@@ -23,17 +21,20 @@ import { ref, computed } from "vue";
 
 import DropZone from "@/components/_ui/DropZone.vue";
 
-import { isStringAJsonExperiment } from "@/utils/strings";
+import { isStringSerializedJson } from "@/utils/strings";
+import { checkExperiment } from "@/utils/experiments";
 import { importExperiment } from "@/stores/experiments";
 
 const message = ref<string>("No file selected");
-const experimentJson = ref<string>("");
-const isFileValidJson = ref<boolean>(false);
-const isImportDisabled = ref<boolean>(true);
+const experimentString = ref<string>("");
+const isFileValidExperiment = ref<boolean>(false);
+const dropZoneStatus = ref<string>("");
 
 const messageClassObject = computed(() => ({
   "experimentImportUpload__info--error":
-    experimentJson.value !== "" && !isFileValidJson.value,
+    experimentString.value !== "" && !isFileValidExperiment.value,
+  "experimentImportUpload__info--ok":
+    experimentString.value !== "" && isFileValidExperiment.value,
 }));
 
 const handleExperimentFile = (data: DataTransfer) => {
@@ -52,15 +53,26 @@ const handleExperimentFile = (data: DataTransfer) => {
     message.value = `Selected file: ${file!.name}`;
   }
   if (file !== null) {
+    dropZoneStatus.value = "has-file";
     var reader = new FileReader();
     reader.onload = function () {
       let result = reader.result;
       if (result !== null) {
-        experimentJson.value = result as string;
-        if (isStringAJsonExperiment(experimentJson.value)) {
-          isImportDisabled.value = false;
+        experimentString.value = result as string;
+        if (isStringSerializedJson(experimentString.value)) {
+          const experimentJson = JSON.parse(experimentString.value);
+          let check: string = checkExperiment(experimentJson);
+          if (check === "") {
+            isFileValidExperiment.value = true;
+          } else {
+            isFileValidExperiment.value = false;
+            message.value += ` is not a valid Chaos Toolkit experiment: ${check}.`;
+            dropZoneStatus.value = "has-error";
+          }
         } else {
+          isFileValidExperiment.value = false;
           message.value += " is not valid JSON";
+          dropZoneStatus.value = "has-error";
         }
       }
     };
@@ -69,7 +81,7 @@ const handleExperimentFile = (data: DataTransfer) => {
 };
 
 const importFromJson = async () => {
-  let e: string = `{experiment: ${experimentJson.value}}`;
+  let e: string = `{experiment: ${experimentString.value}}`;
   await importExperiment(e);
 };
 </script>
@@ -93,10 +105,14 @@ const importFromJson = async () => {
     &--error {
       color: var(--statusColor-ko);
     }
+
+    &--ok {
+      color: var(--statusColor-ok);
+    }
   }
 
   &__submit {
-    margin-top: var(--space-small);
+    margin-top: 2.4rem;
   }
 }
 </style>

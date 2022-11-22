@@ -2,7 +2,10 @@
   <div class="experimentImportPaste">
     <form class="form">
       <fieldset>
-        <div class="inputWrapper">
+        <div
+          class="inputWrapper"
+          :class="{ 'inputWrapper--error': errorState }"
+        >
           <label class="screen-reader-text" for="jsonInput">
             Paste the content of your experiment JSON file
           </label>
@@ -11,11 +14,16 @@
             id="jsonInput"
             wrap="off"
             v-model="jsonInput"
+            @keyup="checkInputIsValid"
           ></textarea>
+          <p
+            class="inputWrapper__help experimentImportPaste__info"
+            v-html="message"
+          ></p>
         </div>
         <div class="inputWrapper">
           <button
-            @click="importFromJson"
+            @click.prevent="importFromJson"
             class="button button--primary"
             :disabled="isImportDisabled"
           >
@@ -30,11 +38,47 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import { importExperiment } from "@/stores/experiments";
-import { isStringAJsonExperiment } from "@/utils/strings";
+import { isStringSerializedJson } from "@/utils/strings";
+import { checkExperiment } from "@/utils/experiments";
 
 const jsonInput = ref<string>("");
+const isFileValidExperiment = ref<boolean>(false);
+const errorState = computed<boolean>(() => {
+  return jsonInput.value !== "" && !isFileValidExperiment.value;
+});
+const message = ref<string>("");
+
+let timeout: ReturnType<typeof setTimeout> | null = null;
+const checkInputIsValid = () => {
+  // clear timeout variable
+  if (timeout !== null) {
+    clearTimeout(timeout);
+  }
+
+  timeout = setTimeout(function () {
+    if (jsonInput.value !== "") {
+      if (isStringSerializedJson(jsonInput.value)) {
+        const experimentJson = JSON.parse(jsonInput.value);
+        let check = checkExperiment(experimentJson);
+        if (check === "") {
+          isFileValidExperiment.value = true;
+          message.value = "";
+        } else {
+          isFileValidExperiment.value = false;
+          message.value = `Input is not a valid Chaos Toolkit experiment: ${check}.`;
+        }
+      } else {
+        isFileValidExperiment.value = false;
+        message.value = "Input is not valid JSON";
+      }
+    } else {
+      message.value = "";
+    }
+  }, 500);
+};
+
 const isImportDisabled = computed<boolean>(() => {
-  return jsonInput.value === "" || !isStringAJsonExperiment(jsonInput.value);
+  return jsonInput.value === "" || !isFileValidExperiment.value;
 });
 
 const importFromJson = async () => {
@@ -52,6 +96,10 @@ const importFromJson = async () => {
       height: 40rem;
       resize: none;
     }
+  }
+
+  &__info {
+    min-height: 2.1rem;
   }
 }
 </style>

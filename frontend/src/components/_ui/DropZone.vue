@@ -18,9 +18,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from "vue";
+import { ref, computed, toRefs } from "vue";
 
 import FilePlus from "@/components/svg/FilePlus.vue";
+
+const props = defineProps<{
+  status?: string;
+}>();
+const { status } = toRefs(props);
 
 const emit = defineEmits(["files-dropped"]);
 
@@ -34,11 +39,11 @@ const setInactive = () => {
 
 const classObject = computed(() => ({
   isActive: isDropZoneActive.value,
+  hasFile: status !== undefined && status.value === "has-file",
+  hasError: status !== undefined && status.value === "has-error",
 }));
 
 const dropHandler = (e: DragEvent) => {
-  console.log("File(s) dropped");
-
   // Prevent default behavior (Prevent file from being opened)
   e.preventDefault();
 
@@ -49,24 +54,18 @@ const dropHandler = (e: DragEvent) => {
 };
 
 const dragOverHandler = (e: DragEvent) => {
-  console.log("File(s) in drop zone");
-
   // Prevent default behavior (Prevent file from being opened)
   e.preventDefault();
   setActive();
 };
 
 const dragEnterHandler = (e: DragEvent) => {
-  console.log("DragEnter");
-
   // Prevent default behavior (Prevent file from being opened)
   e.preventDefault();
   setActive();
 };
 
 const dragLeaveHandler = (e: DragEvent) => {
-  console.log("DragLeave");
-
   // Prevent default behavior (Prevent file from being opened)
   e.preventDefault();
   setInactive();
@@ -111,10 +110,10 @@ const dragLeaveHandler = (e: DragEvent) => {
     content: "Release to drop file";
 
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
+    top: -0.1rem;
+    right: -0.1rem;
+    bottom: -0.1rem;
+    left: -0.1rem;
     z-index: 2;
 
     display: flex;
@@ -123,7 +122,7 @@ const dragLeaveHandler = (e: DragEvent) => {
 
     background-color: var(--blue-100);
     border: 0.2rem solid var(--blue-200);
-    border-radius: var(--space-small);
+    border-radius: var(--border-radius-s);
     opacity: 0;
 
     color: var(--blue-300);
@@ -137,6 +136,28 @@ const dragLeaveHandler = (e: DragEvent) => {
   &.isActive {
     &::before {
       opacity: 1;
+    }
+  }
+
+  &.hasFile {
+    background-color: var(--green-100);
+    border: 0.1rem solid var(--green-500);
+    outline: 0.2rem solid var(--green-500);
+    outline-offset: -0.3rem;
+
+    svg {
+      color: var(--green-400);
+    }
+  }
+
+  &.hasError {
+    background-color: var(--red-100);
+    border: 0.1rem solid var(--red-500);
+    outline: 0.2rem solid var(--red-500);
+    outline-offset: -0.3rem;
+
+    svg {
+      color: var(--red-400);
     }
   }
 }

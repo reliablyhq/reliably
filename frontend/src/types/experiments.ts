@@ -9,7 +9,7 @@ export interface SimpleExperimentsApiJsonResponse {
 }
 
 export interface Experiment {
-  created_date: Date | string;
+  created_date: string;
   created_by?: string;
   id: string;
   org_id: string;
@@ -29,11 +29,11 @@ export interface SimpleExperiment {
 export interface ExperimentDefinition {
   id: string;
   title: string;
-  description?: string;
-  contributions: Contributions;
+  description: string;
+  contributions?: Contributions;
   tags?: string[];
   uuid: string;
-  configuration: { [key: string]: string };
+  configuration?: { [key: string]: Configuration };
   secrets: { [key: string]: Secret };
   extensions?: Extension[];
   controls?: Control[];
@@ -91,22 +91,26 @@ export interface Contributions {
   [key: string]: ContributionTypes;
 }
 
-interface Secret {
+export interface Configuration {
+  [key: string]: string | Configuration;
+}
+
+export interface Secret {
   [key: string]: StringSecrect | EnvSecret | VaultSecret;
 }
 
-interface StringSecrect {
+export interface StringSecrect {
   [key: string]: string;
 }
 
-interface EnvSecret {
+export interface EnvSecret {
   [key: string]: {
     type: "env";
     key: string;
   };
 }
 
-interface VaultSecret {
+export interface VaultSecret {
   [key: string]: {
     type: "vault";
     key: string;
@@ -134,6 +138,7 @@ export interface Probe {
   configuration?: string;
   background?: boolean;
   controls?: Control[];
+  ref?: string;
 }
 
 type ScalarTolerance = string | number | boolean;
@@ -146,14 +151,14 @@ interface ProbeTolerance {
 
 type Provider = PythonProvider | HttpProvider | ProcessProvider;
 
-interface PythonProvider {
+export interface PythonProvider {
   type: "python";
-  module: "string";
-  func: "string";
+  module: string;
+  func: string;
   arguments?: Object;
 }
 
-interface HttpProvider {
+export interface HttpProvider {
   type: "http";
   url: string;
   method?: string;
@@ -163,11 +168,11 @@ interface HttpProvider {
   timeout?: number | [number, number];
 }
 
-interface ProcessProvider {
+export interface ProcessProvider {
   type: "process";
   path: string;
-  arguments?: unknown[];
-  timeout: number;
+  arguments?: unknown[] | string;
+  timeout?: number;
 }
 
 export interface Action {

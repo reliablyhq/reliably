@@ -38,6 +38,9 @@
     max-width: 40rem;
 
     &__help {
+      margin-top: 0;
+      margin-bottom: 0;
+
       color: var(--text-color-dim);
       font-size: 1.4rem;
     }
@@ -93,6 +96,19 @@
       height: 1.4rem;
       width: 1.4rem;
       margin-top: 0.5rem;
+    }
+
+    &--error {
+      label,
+      .inputWrapper__help {
+        color: var(--statusColor-ko);
+      }
+
+      input,
+      textarea,
+      select {
+        border-color: 0.2rem solid var(--statusColor-ko);
+      }
     }
   }
 }

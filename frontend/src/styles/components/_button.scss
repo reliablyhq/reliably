@@ -186,7 +186,9 @@
     color: var(--grey-700);
 
     &:hover {
-      box-shadow: none;
+      &::after {
+        opacity: 0;
+      }
     }
   }
 }
