@@ -10,12 +10,12 @@ import type {
   AllExperimentsApiResponse
 } from "@/types/experiments";
 import type { Notification } from "@/types/ui-types";
-import { isStringSerializedJson } from "@/utils/strings";
 
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 import { addNotification } from "../stores/notifications";
+import { isStringSerializedJson } from "../utils/strings";
 
 /* c8 ignore start */
 const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
