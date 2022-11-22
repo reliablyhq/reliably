@@ -82,7 +82,7 @@ const isImportDisabled = computed<boolean>(() => {
 });
 
 const importFromJson = async () => {
-  let e: string = `{experiment: ${jsonInput.value}}`;
+  let e: string = `{ "experiment": ${jsonInput.value} }`;
   await importExperiment(e);
 };
 </script>
