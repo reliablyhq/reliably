@@ -40,6 +40,7 @@ import { ref, computed } from "vue";
 import { importExperiment } from "@/stores/experiments";
 import { isStringSerializedJson } from "@/utils/strings";
 import { checkExperiment } from "@/utils/experiments";
+import type { ExperimentImportPayload } from "@/types/experiments";
 
 const jsonInput = ref<string>("");
 const isFileValidExperiment = ref<boolean>(false);
@@ -78,14 +79,13 @@ const checkInputIsValid = () => {
 };
 
 const isImportDisabled = computed<boolean>(() => {
-  console.log("jsonInput");
-  console.log(typeof jsonInput.value);
-  console.log(jsonInput.value);
   return jsonInput.value === "" || !isFileValidExperiment.value;
 });
 
 const importFromJson = async () => {
-  let e: string = `{ "experiment": ${jsonInput.value} }`;
+  let e: ExperimentImportPayload = {
+    experiment: JSON.parse(jsonInput.value),
+  };
   await importExperiment(e);
 };
 </script>

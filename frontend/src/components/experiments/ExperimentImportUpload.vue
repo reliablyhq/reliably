@@ -29,6 +29,8 @@ import { isStringSerializedJson } from "@/utils/strings";
 import { checkExperiment } from "@/utils/experiments";
 import { importExperiment } from "@/stores/experiments";
 
+import type { ExperimentImportPayload } from "@/types/experiments";
+
 const message = ref<string>("No file selected");
 const experimentString = ref<string>("");
 const isFileValidExperiment = ref<boolean>(false);
@@ -85,7 +87,9 @@ const handleExperimentFile = (data: DataTransfer) => {
 };
 
 const importFromJson = async () => {
-  let e: string = `{ "experiment": ${experimentString.value} }`;
+  let e: ExperimentImportPayload = {
+    experiment: JSON.parse(experimentString.value),
+  };
   await importExperiment(e);
 };
 </script>
