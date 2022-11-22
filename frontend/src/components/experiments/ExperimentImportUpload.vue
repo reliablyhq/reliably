@@ -88,7 +88,7 @@ const handleExperimentFile = (data: DataTransfer) => {
 
 const importFromJson = async () => {
   let e: ExperimentImportPayload = {
-    experiment: JSON.parse(experimentString.value),
+    experiment: experimentString.value,
   };
   await importExperiment(e);
 };

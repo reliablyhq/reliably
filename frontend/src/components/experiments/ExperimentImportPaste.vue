@@ -84,7 +84,7 @@ const isImportDisabled = computed<boolean>(() => {
 
 const importFromJson = async () => {
   let e: ExperimentImportPayload = {
-    experiment: JSON.parse(jsonInput.value),
+    experiment: jsonInput.value,
   };
   await importExperiment(e);
 };
