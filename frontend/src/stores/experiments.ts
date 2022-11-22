@@ -7,7 +7,8 @@ import type {
   ExperimentsPage,
   SimpleExperimentsApiJsonResponse,
   ExperimentShortForm,
-  AllExperimentsApiResponse
+  AllExperimentsApiResponse,
+  ExperimentImportPayload
 } from "@/types/experiments";
 import type { Notification } from "@/types/ui-types";
 
@@ -15,7 +16,6 @@ import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 import { addNotification } from "../stores/notifications";
-import { isStringSerializedJson } from "../utils/strings";
 
 /* c8 ignore start */
 const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
@@ -134,18 +134,18 @@ export const deleteExperiment = async (id: string) => {
   }
 };
 
-export const importExperiment = async (json: string) => {
+export const importExperiment = async (experiment: ExperimentImportPayload) => {
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/experiments/import`;
   try {
-    if (isStringSerializedJson(json)) {
+    // if (isStringSerializedJson(json)) {
       const response = await fetch(url,
         { method: "POST",
         headers: {
           Accept: "application/json, text/plain, */*",
           "Content-Type": "application/json",
         },
-        body: json,
+        body: JSON.stringify(experiment),
       });
       if (!response.ok) {
         throw new Error(response.statusText);
@@ -156,9 +156,9 @@ export const importExperiment = async (json: string) => {
         }
         addNotification(n);
       }
-    } else {
-      throw new Error("Experiment is not valid JSON");
-    }
+    // } else {
+    //   throw new Error("Experiment is not valid JSON");
+    // }
   } catch (e) {
     const n: Notification = {
       title: "Experiment couldn't be imported",

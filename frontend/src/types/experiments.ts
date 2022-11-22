@@ -45,6 +45,10 @@ export interface ExperimentDefinition {
   rollbacks?: Action[];
 }
 
+export interface ExperimentImportPayload {
+  experiment: ExperimentDefinition;
+}
+
 export interface ExperimentStatus {
   // this is fetched from the executions store,
   // as it's built from executions data
