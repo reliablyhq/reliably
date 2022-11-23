@@ -8,6 +8,7 @@ import {
   shortenUuid,
   urlToRepository,
   humanReadableTime,
+  isStringSerializedJson,
 } from "../src/utils/strings";
 
 import type { Repository } from "@/types/ui-types";
@@ -166,6 +167,27 @@ test("Incorrect format parameter is ignored", () => {
   const expected: string = "17 December 1995, 3:24:00";
   const date = new Date("1995-12-17T03:24:00");
   const x = humanReadableTime(date, "long");
+  assert.equal(x, expected);
+});
+
+test("string is serialized JSON", () => {
+  const expected: boolean = true;
+  const str: string = '{"name":"John"}';
+  const x = isStringSerializedJson(str);
+  assert.equal(x, expected);
+});
+
+test("'1234' is not serialized JSON", () => {
+  const expected: boolean = false;
+  const str: string = "1234";
+  const x = isStringSerializedJson(str);
+  assert.equal(x, expected);
+});
+
+test("empty string is not serialized JSON", () => {
+  const expected: boolean = false;
+  const str: string = "";
+  const x = isStringSerializedJson(str);
   assert.equal(x, expected);
 });
 
