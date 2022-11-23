@@ -147,11 +147,16 @@ export interface Probe {
 
 type ScalarTolerance = string | number | boolean;
 type ToleranceArray = ScalarTolerance[];
-interface ProbeTolerance {
-  type: "probe";
-  name: string;
-  provider: Provider;
-}
+// interface ProbeTolerance {
+//   type: "probe";
+//   name: string;
+//   tolerance: ScalarTolerance | ToleranceArray | ProbeTolerance;
+//   provider: Provider;
+//   secret: Secret | null;
+//   configuration?: string;
+//   background?: boolean;
+//   controls?: Control[];
+// }
 
 type Provider = PythonProvider | HttpProvider | ProcessProvider;
 

@@ -18,6 +18,7 @@ import {
   deleteExperiment,
   allExperiments,
   fetchAllExperiments,
+  importExperiment,
 } from "../src/stores/experiments";
 import { notifications } from "../src/stores/notifications";
 import { organizationToken } from "../src/stores/user";
@@ -30,6 +31,7 @@ import type {
   AllExperimentsApiResponse,
   ExperimentsPage,
   ExperimentShortForm,
+  ExperimentImportPayload,
 } from "@/types/experiments";
 
 import type { Notification } from "@/types/ui-types";
@@ -102,6 +104,58 @@ test("catch error while fetching experiments", async () => {
   const x: Notification[] = notifications.get();
   assert.equal(x.length, notificationsBefore.length + 1);
   assert.equal(x[x.length - 1].title, "Experiments couldn't be fetched");
+});
+
+test("import experiment", async () => {
+  const mockUserInput: string = readFileSync(
+    join(__dirname, "./data/experiments/import-user-input.txt"),
+    "utf-8"
+  );
+  const mockPayload: ExperimentImportPayload = {
+    experiment: mockUserInput,
+  };
+  const expected: Experiment = JSON.parse(
+    readFileSync(
+      join(__dirname, "./data/experiments/import-success.json"),
+      "utf-8"
+    )
+  );
+  fetchMock.post(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/import",
+    mockPayload,
+    { overwriteRoutes: true }
+  );
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/f9d4cf86-c36c-48a0-9614-94af887204bd",
+    expected,
+    { overwriteRoutes: true }
+  );
+  await importExperiment(mockPayload);
+  await fetchExperiment("f9d4cf86-c36c-48a0-9614-94af887204bd");
+  const x = experiment.get();
+  assert.equal(x, expected);
+  fetchMock.restore();
+});
+
+test("catch error while importing experiment", async () => {
+  const mockUserInput: string = readFileSync(
+    join(__dirname, "./data/experiments/import-user-input.txt"),
+    "utf-8"
+  );
+  const mockPayload: ExperimentImportPayload = {
+    experiment: mockUserInput,
+  };
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.post(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/import",
+    500,
+    { overwriteRoutes: true }
+  );
+  await importExperiment(mockPayload);
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Experiment couldn't be imported");
+  fetchMock.restore();
 });
 
 test("delete experiment", async () => {

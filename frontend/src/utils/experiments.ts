@@ -120,7 +120,7 @@ function checkConfiguration(object: Object): boolean {
           let obj = JSON.stringify(object);
           try {
             obj = JSON.parse(obj);
-          } catch (e: any) {
+          } catch (e) {
             return false;
           }
         }

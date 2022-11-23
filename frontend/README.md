@@ -52,4 +52,4 @@ All commands are run from the root of the project, from a terminal:
 | `npm run build`         | Build your production site to `./dist/`      |
 | `npm run preview`       | Preview your build locally, before deploying |
 | `npm run test:coverage` | Run tests and display coverage               |
-| `npm ts-coverage`       | Display TypeScript types coverage            |
+| `npm run ts-coverage`   | Display TypeScript types coverage            |
