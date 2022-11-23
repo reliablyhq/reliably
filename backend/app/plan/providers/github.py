@@ -1,233 +1,237 @@
+import asyncio
+import io
 import logging
-from datetime import datetime
-from typing import Any, Dict, Tuple, cast
+from base64 import b64encode
+from typing import cast
+from urllib.parse import urlparse
 
 import httpx
-import ujson
+from pydantic import BaseModel, HttpUrl, SecretStr
+from ruamel.yaml import YAML
 
 from app import deployment
+from app.config import get_settings
 from app.database import SessionLocal
 
 from .. import crud, errors, schemas
-from .utils import get_experiment
+from ..errors import PlanFailedError
 
 __all__ = ["execute_plan"]
 
 
 logger = logging.getLogger(__name__)
-BASE_URL = "https://api.github.com"
-ACTION = """name: Reliably Plan [{plan_id}]
+DEFAULT_WORKFLOW = b"""name: Execute a Reliably Plan
 
 on:
-  push:
-    paths:
-      - "plans/{plan_id}/**"
-    branches:
-    - main
 
 jobs:
   run-experiment:
-    runs-on: ubuntu-latest
-    environment: {envname}
+    runs-on: ubuntu-22.04
     steps:
     - uses: actions/checkout@v3
-    - name: Set up Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: '3.10'
-    - name: Install dependencies
-      run: |
-        python -m pip install --prefer-binary -q -U pip setuptools wheel
-        pip install --prefer-binary -U chaostoolkit
-        if [[ -f requirements.txt ]]; then
-            pip install --prefer-binary --no-cache-dir -r requirements.txt
-        fi
-    - name: Run experiment
-      working-directory: ./plans/{plan_id}
-      env:
-        RELIABLY_HOST: app.reliably.dev
-        RELIABLY_TOKEN: ${{ secrets.RELIABLY_TOKEN }}
-        AWS_REGION: ${{ secrets.AWS_REGION }}
-        AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-        OTEL_EXPORTER_OTLP_TRACES_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_TRACES_HEADERS }}
-        SLACK_TOKEN: ${{ secrets.SLACK_TOKEN }}
-      run : |
-        export PATH=$PATH:../../bin
-        chaos run \
-            --rollback-strategy=always \
-            --journal-path=journal-{dt}.json \
-            experiment.json
-    - name: Store results
-      working-directory: ./plans/{plan_id}
-      run: |
-        mkdir {dt}
-        mv chaostoolkit.log {dt}/chaostoolkit.log
-        mv journal-{dt}.json {dt}/journal.json
-        git config user.name "${GITHUB_ACTOR}"
-        git config user.email "${GITHUB_ACTOR}@users.noreply.github.com"
-        git add {dt}
-        git commit -s -m "Plan {plan_id} [{dt}]"
-        git pull --rebase origin main
-        git push
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        GITHUB_ACTOR: ${{ github.actor }}
-"""  # noqa
+    - uses: reliablyhq/actions/plan@main
+"""
+
+
+class GitHubContext(BaseModel):
+    token: SecretStr
+    api_host: HttpUrl
+    repo: str
+    env_name: str | None = None
+    workflow_id: str | None = None
+    ref: str
+    actor: str
+    schedule: str | None
+    plan_base_dir: str
+    content_base_url: str
+    email: str
+    experiment_url: str
 
 
 async def execute_plan(
-    plan: schemas.Plan, dep: deployment.schemas.Deployment
+    plan: schemas.Plan, dep: deployment.schemas.Deployment, org_id: str
 ) -> None:
-    owner, repo, token, envname = get_github_info_from_deployment(dep)
+    context = prepare_context(plan, dep, org_id)
 
-    plan_id = str(plan.id)
-    experiment = await get_experiment(plan)
+    try:
+        workflow_id = await configure_workflow(plan, context)
+        if workflow_id and context.schedule is None:
+            await trigger_workflow(plan, context, workflow_id)
+    except RuntimeError as r:
+        async with SessionLocal() as db:
+            await crud.set_status(
+                db, plan.id, schemas.PlanStatus.creation_error, str(r)
+            )
 
-    async with httpx.AsyncClient() as client:
-        client.base_url = httpx.URL(BASE_URL)
-        client.headers = httpx.Headers(
-            {
-                "Accept": "application/vnd.github+json",
-                "Authorization": f"Bearer {token}",
-            }
-        )
-
-        try:
-            await push(client, owner, repo, plan_id, envname, experiment)
-        except RuntimeError as r:
-            async with SessionLocal() as db:
-                await crud.set_status(
-                    db, plan.id, schemas.PlanStatus.creation_error, str(r)
-                )
-
-            raise errors.PlanFailedError(str(plan.id), str(r)) from r
-        else:
-            async with SessionLocal() as db:
-                await crud.set_status(db, plan.id, schemas.PlanStatus.created)
+        raise errors.PlanFailedError(str(plan.id), str(r)) from r
+    else:
+        async with SessionLocal() as db:
+            await crud.set_status(db, plan.id, schemas.PlanStatus.created)
 
 
 ###############################################################################
 # Private functions
 ###############################################################################
-async def make_tree(
-    client: httpx.AsyncClient,
-    owner: str,
-    repo: str,
-    last_commit_sha: str,
-    plan_id: str,
-    envname: str | None,
-    experiment: Dict[str, Any],
-) -> str:
-    action = ACTION.replace("{plan_id}", plan_id)
+def prepare_context(
+    plan: schemas.Plan, dep: deployment.schemas.Deployment, org_id: str
+) -> GitHubContext:
+    settings = get_settings()
+    plan_id = str(plan.id)
 
-    dt = datetime.utcnow().strftime(r"%Y%m%d%H%M%S")
-    action = action.replace("{dt}", dt)
-
-    if envname:
-        action = action.replace("{envname}", envname)
-    else:
-        action = action.replace("    environment: {envname}", "")
-
-    response = await client.post(
-        f"/repos/{owner}/{repo}/git/trees",
-        json={
-            "base_tree": last_commit_sha,
-            "tree": [
-                {
-                    "path": f".github/workflows/action-{plan_id}.yaml",
-                    "mode": "100644",
-                    "type": "blob",
-                    "content": action,
-                },
-                {
-                    "path": f"plans/{plan_id}/experiment.json",
-                    "mode": "100644",
-                    "type": "blob",
-                    "content": ujson.dumps(experiment),
-                },
-            ],
-        },
-    )
-    if response.status_code > 399:
-        raise RuntimeError(
-            f"failed to create a git tree on repository: {owner}/{repo} =>"
-            f" {response.json()}"
-        )
-
-    return response.json()["sha"]
-
-
-async def get_last_sha(client: httpx.AsyncClient, owner: str, repo: str) -> str:
-    response = await client.get(f"/repos/{owner}/{repo}/git/refs/heads/main")
-    if response.status_code > 399:
-        raise RuntimeError(
-            f"failed to get latest sha on repository: {owner}/{repo} =>"
-            f" {response.json()}"
-        )
-    return response.json()["object"]["sha"]
-
-
-async def make_commit(
-    client: httpx.AsyncClient,
-    owner: str,
-    repo: str,
-    plan_id: str,
-    envname: str | None,
-    experiment: Dict[str, Any],
-) -> str:
-    last_commit_sha = await get_last_sha(client, owner, repo)
-    tree_sha = await make_tree(
-        client, owner, repo, last_commit_sha, plan_id, envname, experiment
+    exp_id = plan.definition.experiments[0]
+    experiment_url = (
+        f"https://{settings.HOSTNAME}/api/v1"
+        f"/organization/{org_id}"
+        f"/experiments/{exp_id}/raw"
     )
 
-    response = await client.post(
-        f"/repos/{owner}/{repo}/git/commits",
-        json={
-            "message": "hello",
-            "parents": [last_commit_sha],
-            "tree": tree_sha,
-        },
-    )
-    if response.status_code > 399:
-        raise RuntimeError(
-            f"failed to create commit on repository: {owner}/{repo} =>"
-            f" {response.json()}"
-        )
-
-    return response.json()["sha"]
-
-
-async def push(
-    client: httpx.AsyncClient,
-    owner: str,
-    repo: str,
-    plan_id: str,
-    envname: str | None,
-    experiment: Dict[str, Any],
-) -> None:
-    sha = await make_commit(client, owner, repo, plan_id, envname, experiment)
-    response = await client.post(
-        f"/repos/{owner}/{repo}/git/refs/heads/main",
-        json={"ref": "refs/heads/main", "sha": sha},
-    )
-    if response.status_code > 399:
-        raise RuntimeError(
-            f"failed to push commit on repository: {owner}/{repo} =>"
-            f" {response.json()}"
-        )
-
-
-def get_github_info_from_deployment(
-    dep: deployment.schemas.Deployment,
-) -> Tuple[str, str, str, str | None]:
-    definition = cast(
+    gh_provider = cast(
         deployment.schemas.DeploymentGitHubDefinition, dep.definition
     )
-    owner, repo = definition.repo.path.strip("/").split("/", 1)  # type: ignore
-    if not definition.token:
-        raise RuntimeError(
-            "missing the GitHub access token from your environment"
+
+    gh_env_name = None
+    gh_repo = ""
+    gh_schedule = None
+    gh_token = None
+    if plan.definition.schedule.type == "cron":
+        gh_schedule = plan.definition.schedule.pattern
+
+    repo_parts = urlparse(gh_provider.repo)
+    gh_token = gh_provider.token
+    gh_env_name = gh_provider.name
+    gh_repo = str(repo_parts.path).strip("/")
+    gh_actor = gh_provider.username
+    if gh_provider.token is not None:
+        gh_token = gh_provider.token.get_secret_value()  # type: ignore
+
+    if not gh_token:
+        raise PlanFailedError(
+            plan_id, "you must specify a token in the deployment"
         )
 
-    return (owner, repo, definition.token.get_secret_value(), definition.name)
+    gh_api_url = f"{str(repo_parts.scheme)}://api.{str(repo_parts.netloc)}"
+    gh_ref = gh_provider.ref
+
+    if not gh_repo:
+        raise PlanFailedError(plan_id, "you must specify a repository")
+
+    email = f"{gh_actor}@users.noreply.github.com"
+    plan_base_dir = f"{gh_provider.base_dir}/{plan_id}"
+    base_url = f"{gh_api_url}/repos/{gh_repo}/contents"
+
+    return GitHubContext(
+        token=gh_token,
+        repo=gh_repo,
+        api_host=gh_api_url,
+        ref=gh_ref,
+        actor=gh_actor,
+        schedule=gh_schedule,
+        email=email,
+        env_name=gh_env_name,
+        content_base_url=base_url,
+        plan_base_dir=plan_base_dir,
+        experiment_url=experiment_url,
+    )
+
+
+async def configure_workflow(
+    plan: schemas.Plan, git: GitHubContext
+) -> str | None:
+    settings = get_settings()
+    plan_id = str(plan.id)
+    reliably_host = f"https://{settings.HOSTNAME}"
+
+    yaml = YAML(typ="safe", pure=True)
+    workflow = yaml.load(DEFAULT_WORKFLOW)
+
+    if workflow["on"] is None:
+        workflow["on"] = {}
+
+    if git.schedule:
+        workflow["on"]["schedule"] = [{"cron": git.schedule}]  # type: ignore
+    else:
+        workflow["on"].setdefault("workflow_dispatch", {})  # type: ignore
+
+    for job in workflow["jobs"].values():
+        if git.env_name:
+            job["environment"] = git.env_name
+
+        for step in job["steps"]:
+            uses = step.get("uses")
+            if uses and uses.startswith("reliablyhq/actions/plan"):
+                step_with = step.setdefault("with", {})
+                step_with["working-dir"] = git.plan_base_dir
+                step_with["reliably-host"] = reliably_host
+                step_with["experiment-url"] = git.experiment_url
+                step_with["plan-id"] = plan_id
+
+                if "reliably-agent-token" not in step_with:
+                    agent_token = r"${{ secrets.RELIABLY_AGENT_TOKEN }}"
+                    step_with["reliably-agent-token"] = agent_token
+
+                if "github-token" not in step_with:
+                    step_with["github-token"] = r"${{ secrets.GITHUB_TOKEN }}"
+
+    yaml.default_flow_style = False
+    with io.StringIO() as s:
+        yaml.dump(workflow, s)
+        content = s.getvalue().encode("utf-8")
+
+    async with httpx.AsyncClient() as h:
+        gh_workflow_id = f"reliably-plan-{plan_id}.yaml"
+        url = f"{git.content_base_url}/.github/workflows/{gh_workflow_id}"
+
+        r = await h.put(
+            url,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": f"Bearer {git.token.get_secret_value()}",
+            },
+            json={
+                "message": f"Add workflow for Plan {plan_id}",
+                "committer": {"name": git.actor, "email": git.email},
+                "content": b64encode(content).decode("utf-8"),
+            },
+        )
+        if r.status_code == 201:
+            logger.debug(f"Workflow {gh_workflow_id} add to repository")
+            return gh_workflow_id
+        else:
+            logger.error(
+                f"Failed to schedule plan {plan_id}: "
+                f"{r.status_code} - {r.json()}"
+            )
+    return None
+
+
+async def trigger_workflow(
+    plan: schemas.Plan, git: GitHubContext, workflow_id: str
+) -> None:
+    # GH needs to fully make the plan visible to trigger it
+    # it's unfortunate but eventual consistency is what we have
+    await asyncio.sleep(1)
+
+    plan_id = str(plan.id)
+
+    url = (
+        f"{git.api_host}/repos/{git.repo}/actions"
+        f"/workflows/{workflow_id}/dispatches"
+    )
+    logger.debug(f"Calling GitHub workflow at {url}")
+
+    async with httpx.AsyncClient() as h:
+        r = await h.post(
+            url,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": f"Bearer {git.token.get_secret_value()}",
+            },
+            json={"ref": git.ref, "inputs": {}},
+        )
+        if r.status_code == 204:
+            logger.info(f"Plan {plan_id} triggered")
+        else:
+            logger.error(
+                f"Failed to trigger workflow {workflow_id}: "
+                f"{r.status_code} - {r.json()}"
+            )

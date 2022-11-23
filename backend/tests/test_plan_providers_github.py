@@ -1,12 +1,14 @@
+import json
 import uuid
+from base64 import b64decode
 from datetime import datetime
 
 import pytest
 import respx
-import ujson
-from httpx import AsyncClient, Response
+from httpx import Response
+from ruamel.yaml import YAML
 
-from app import deployment, experiment, plan
+from app import deployment, plan
 from app.database import SessionLocal
 from app.plan.providers import github
 
@@ -14,314 +16,302 @@ BASE_URL = "https://api.github.com"
 
 
 @pytest.mark.anyio
-async def test_make_tree():
-    with respx.mock(base_url=BASE_URL) as respx_mock:
-        async with AsyncClient(base_url=BASE_URL) as client:
-            respx_mock.post("/repos/my/repo/git/trees").mock(
-                return_value=Response(200, json={"sha": "xyz"})
-            )
+async def test_prepare_context():
+    dep_id = uuid.uuid4()
+    org_id = uuid.uuid4()
 
-            assert (
-                await github.make_tree(
-                    client,
-                    "my",
-                    "repo",
-                    "abc",
-                    "def",
-                    "myenv",
-                    '{"ref": "{ref}"}',
-                )
-                == "xyz"
-            )
-
-
-@pytest.mark.anyio
-async def test_make_tree_triggers_errors():
-    with respx.mock(base_url=BASE_URL) as respx_mock:
-        async with AsyncClient(base_url=BASE_URL) as client:
-            respx_mock.post("/repos/my/repo/git/trees").mock(
-                return_value=Response(400, json={"message": "booo"})
-            )
-
-            with pytest.raises(RuntimeError) as x:
-                await github.make_tree(
-                    client,
-                    "my",
-                    "repo",
-                    "abc",
-                    "def",
-                    "myenv",
-                    '{"ref": "{ref}"}',
-                )
-            assert "failed to create a git tree on repository" in str(x.value)
-
-
-@pytest.mark.anyio
-async def test_get_last_sha():
-    with respx.mock(base_url=BASE_URL) as respx_mock:
-        async with AsyncClient(base_url=BASE_URL) as client:
-            respx_mock.get("/repos/my/repo/git/refs/heads/main").mock(
-                return_value=Response(200, json={"object": {"sha": "xyz"}})
-            )
-
-            assert await github.get_last_sha(client, "my", "repo") == "xyz"
-
-
-@pytest.mark.anyio
-async def test_get_last_sha_errors():
-    with respx.mock(base_url=BASE_URL) as respx_mock:
-        async with AsyncClient(base_url=BASE_URL) as client:
-            respx_mock.get("/repos/my/repo/git/refs/heads/main").mock(
-                return_value=Response(400, json={"object": {"sha": "xyz"}})
-            )
-
-            with pytest.raises(RuntimeError) as x:
-                await github.get_last_sha(client, "my", "repo")
-            assert "failed to get latest sha on repository" in str(x.value)
-
-
-@pytest.mark.anyio
-async def test_make_commit():
-    with respx.mock(base_url=BASE_URL) as respx_mock:
-        async with AsyncClient(base_url=BASE_URL) as client:
-            respx_mock.post("/repos/my/repo/git/trees").mock(
-                return_value=Response(200, json={"sha": "xyz"})
-            )
-            respx_mock.post("/repos/my/repo/git/commits").mock(
-                return_value=Response(200, json={"sha": "yui"})
-            )
-            respx_mock.get("/repos/my/repo/git/refs/heads/main").mock(
-                return_value=Response(200, json={"object": {"sha": "xyz"}})
-            )
-
-            assert (
-                await github.make_commit(
-                    client, "my", "repo", "abc", "myenv", '{"ref": "{ref}"}'
-                )
-                == "yui"
-            )
-
-
-@pytest.mark.anyio
-async def test_make_commit_errors():
-    with respx.mock(base_url=BASE_URL) as respx_mock:
-        async with AsyncClient(base_url=BASE_URL) as client:
-            respx_mock.post("/repos/my/repo/git/trees").mock(
-                return_value=Response(200, json={"sha": "xyz"})
-            )
-            respx_mock.post("/repos/my/repo/git/commits").mock(
-                return_value=Response(400, json={"message": "booo"})
-            )
-            respx_mock.get("/repos/my/repo/git/refs/heads/main").mock(
-                return_value=Response(200, json={"object": {"sha": "xyz"}})
-            )
-
-            with pytest.raises(RuntimeError) as x:
-                await github.make_commit(
-                    client, "my", "repo", "abc", "myenv", '{"ref": "{ref}"}'
-                )
-            assert "failed to create commit on repository" in str(x.value)
-
-
-@pytest.mark.anyio
-async def test_push():
-    with respx.mock(base_url=BASE_URL) as respx_mock:
-        async with AsyncClient(base_url=BASE_URL) as client:
-            respx_mock.post("/repos/my/repo/git/trees").mock(
-                return_value=Response(200, json={"sha": "xyz"})
-            )
-            respx_mock.post("/repos/my/repo/git/commits").mock(
-                return_value=Response(200, json={"sha": "yui"})
-            )
-            respx_mock.post("/repos/my/repo/git/refs/heads/main").mock(
-                return_value=Response(200)
-            )
-            respx_mock.get("/repos/my/repo/git/refs/heads/main").mock(
-                return_value=Response(200, json={"object": {"sha": "xyz"}})
-            )
-
-            try:
-                await github.push(
-                    client, "my", "repo", "abc", "myenv", '{"ref": "{ref}"}'
-                )
-            except RuntimeError:
-                pytest.fail()
-
-
-@pytest.mark.anyio
-async def test_push_errors():
-    with respx.mock(base_url=BASE_URL) as respx_mock:
-        async with AsyncClient(base_url=BASE_URL) as client:
-            respx_mock.post("/repos/my/repo/git/trees").mock(
-                return_value=Response(200, json={"sha": "xyz"})
-            )
-            respx_mock.post("/repos/my/repo/git/commits").mock(
-                return_value=Response(200, json={"sha": "yui"})
-            )
-            respx_mock.post("/repos/my/repo/git/refs/heads/main").mock(
-                return_value=Response(400, json={"message": "booo"})
-            )
-            respx_mock.get("/repos/my/repo/git/refs/heads/main").mock(
-                return_value=Response(200, json={"object": {"sha": "xyz"}})
-            )
-
-            with pytest.raises(RuntimeError) as x:
-                await github.push(
-                    client, "my", "repo", "abc", "myenv", '{"ref": "{ref}"}'
-                )
-            assert "failed to push commit on repository" in str(x.value)
-
-
-def test_parse_repo_url():
-    d = deployment.schemas.DeploymentCreate(
+    d = deployment.schemas.Deployment(
+        id=dep_id,
+        org_id=org_id,
+        created_date=datetime.utcnow(),
         name="hello",
         definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
             dict(
-                repo="https://github.com/my/repo", name="my env", token="secret"
+                repo="https://github.com/my/repo",
+                name="my env",
+                token="secret",
+                username="jane",
             )
         ),
     )
-    owner, repo, token, envname = github.get_github_info_from_deployment(d)
-    assert owner == "my"
-    assert repo == "repo"
-    assert token == "secret"
-    assert envname == "my env"
+
+    exp_id = uuid.uuid4()
+    plan_id = uuid.uuid4()
+    p = plan.schemas.Plan(
+        id=plan_id,
+        created_date=datetime.utcnow(),
+        ref="myref",
+        status=plan.schemas.PlanStatus.creating,
+        definition=plan.schemas.PlanBase(
+            environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
+            deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
+            schedule=plan.schemas.PlanScheduleNow(),
+            experiments=[str(exp_id)],
+        ),
+    )
+
+    context = github.prepare_context(p, d, org_id)
+    assert context.token.get_secret_value() == "secret"
+    assert context.api_host == "https://api.github.com"
+    assert context.repo == "my/repo"
+    assert context.ref == "main"
+    assert context.actor == "jane"
+    assert context.schedule is None
+    assert context.email == "jane@users.noreply.github.com"
+    assert context.env_name == "my env"
+    assert (
+        context.content_base_url
+        == "https://api.github.com/repos/my/repo/contents"
+    )
+    assert context.plan_base_dir == f"plans/{str(plan_id)}"
+    assert (
+        context.experiment_url
+        == f"https://0.0.0.0:8090/api/v1/organization/{org_id}/experiments/{exp_id}/raw"  # noqa: E501
+    )
+
+
+@pytest.mark.anyio
+async def test_configure_workflow():
+    dep_id = uuid.uuid4()
+    org_id = str(uuid.uuid4())
+
+    d = deployment.schemas.Deployment(
+        id=dep_id,
+        org_id=org_id,
+        created_date=datetime.utcnow(),
+        name="hello",
+        definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
+            dict(
+                repo="https://github.com/my/repo",
+                name="my env",
+                token="secret",
+                username="jane",
+            )
+        ),
+    )
+
+    exp_id = str(uuid.uuid4())
+    plan_id = uuid.uuid4()
+    p = plan.schemas.Plan(
+        id=plan_id,
+        created_date=datetime.utcnow(),
+        ref="myref",
+        status=plan.schemas.PlanStatus.creating,
+        definition=plan.schemas.PlanBase(
+            environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
+            deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
+            schedule=plan.schemas.PlanScheduleNow(),
+            experiments=[exp_id],
+        ),
+    )
+
+    with respx.mock(base_url="https://api.github.com") as respx_mock:
+        m = respx_mock.put(
+            f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
+        ).mock(return_value=Response(201, json={}))
+
+        context = github.prepare_context(p, d, org_id)
+        worflow_id = await github.configure_workflow(p, context)
+
+        assert m.called
+        assert worflow_id == f"reliably-plan-{plan_id}.yaml"
+
+        req = respx_mock.calls.last.request
+        c = json.loads(req.content.decode("utf-8"))
+        assert c["message"] == f"Add workflow for Plan {plan_id}"
+        assert c["committer"]["email"] == context.email
+        assert c["committer"]["name"] == context.actor
+
+        w = b64decode(c["content"].encode("utf-8")).decode("utf-8")
+        yaml = YAML(typ="safe", pure=True)
+        w = yaml.load(w)
+
+        assert "schedule" not in w["on"]
+        assert "workflow_dispatch" in w["on"]
+        assert w["on"]["workflow_dispatch"] == {}
+
+        assert w["jobs"]["run-experiment"]["environment"] == context.env_name
+
+        j = w["jobs"]["run-experiment"]
+        assert j["steps"][1]["with"]["working-dir"] == context.plan_base_dir
+        assert j["steps"][1]["with"]["reliably-host"] == "https://0.0.0.0:8090"
+        assert j["steps"][1]["with"]["experiment-url"] == context.experiment_url
+        assert j["steps"][1]["with"]["plan-id"] == str(plan_id)
+        assert (
+            j["steps"][1]["with"]["reliably-agent-token"]
+            == r"${{ secrets.RELIABLY_AGENT_TOKEN }}"
+        )
+        assert (
+            j["steps"][1]["with"]["github-token"]
+            == r"${{ secrets.GITHUB_TOKEN }}"
+        )
+
+
+@pytest.mark.anyio
+async def test_configure_workflow_with_cron_schedule():
+    dep_id = uuid.uuid4()
+    org_id = str(uuid.uuid4())
+
+    d = deployment.schemas.Deployment(
+        id=dep_id,
+        org_id=org_id,
+        created_date=datetime.utcnow(),
+        name="hello",
+        definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
+            dict(
+                repo="https://github.com/my/repo",
+                name="my env",
+                token="secret",
+                username="jane",
+            )
+        ),
+    )
+
+    exp_id = str(uuid.uuid4())
+    plan_id = uuid.uuid4()
+    p = plan.schemas.Plan(
+        id=plan_id,
+        created_date=datetime.utcnow(),
+        ref="myref",
+        status=plan.schemas.PlanStatus.creating,
+        definition=plan.schemas.PlanBase(
+            environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
+            deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
+            schedule=plan.schemas.PlanScheduleCron(pattern="* * * * *"),
+            experiments=[exp_id],
+        ),
+    )
+
+    with respx.mock(base_url="https://api.github.com") as respx_mock:
+        m = respx_mock.put(
+            f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
+        ).mock(return_value=Response(201, json={}))
+
+        context = github.prepare_context(p, d, org_id)
+        worflow_id = await github.configure_workflow(p, context)
+
+        assert m.called
+        assert worflow_id == f"reliably-plan-{plan_id}.yaml"
+
+        req = respx_mock.calls.last.request
+        c = json.loads(req.content.decode("utf-8"))
+        assert c["message"] == f"Add workflow for Plan {plan_id}"
+        assert c["committer"]["email"] == context.email
+        assert c["committer"]["name"] == context.actor
+
+        w = b64decode(c["content"].encode("utf-8")).decode("utf-8")
+        yaml = YAML(typ="safe", pure=True)
+        w = yaml.load(w)
+
+        assert "workflow_dispatch" not in w["on"]
+        assert "schedule" in w["on"]
+        assert w["on"]["schedule"] == [{"cron": "* * * * *"}]
+
+        assert w["jobs"]["run-experiment"]["environment"] == context.env_name
+
+        j = w["jobs"]["run-experiment"]
+        assert j["steps"][1]["with"]["working-dir"] == context.plan_base_dir
+        assert j["steps"][1]["with"]["reliably-host"] == "https://0.0.0.0:8090"
+        assert j["steps"][1]["with"]["experiment-url"] == context.experiment_url
+        assert j["steps"][1]["with"]["plan-id"] == str(plan_id)
+        assert (
+            j["steps"][1]["with"]["reliably-agent-token"]
+            == r"${{ secrets.RELIABLY_AGENT_TOKEN }}"
+        )
+        assert (
+            j["steps"][1]["with"]["github-token"]
+            == r"${{ secrets.GITHUB_TOKEN }}"
+        )
+
+
+@pytest.mark.anyio
+async def test_trigger_workflow():
+    dep_id = uuid.uuid4()
+    org_id = str(uuid.uuid4())
+
+    d = deployment.schemas.Deployment(
+        id=dep_id,
+        org_id=org_id,
+        created_date=datetime.utcnow(),
+        name="hello",
+        definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
+            dict(
+                repo="https://github.com/my/repo",
+                name="my env",
+                token="secret",
+                username="jane",
+            )
+        ),
+    )
+
+    exp_id = str(uuid.uuid4())
+    plan_id = uuid.uuid4()
+    p = plan.schemas.Plan(
+        id=plan_id,
+        created_date=datetime.utcnow(),
+        ref="myref",
+        status=plan.schemas.PlanStatus.creating,
+        definition=plan.schemas.PlanBase(
+            environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
+            deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
+            schedule=plan.schemas.PlanScheduleNow(),
+            experiments=[exp_id],
+        ),
+    )
+
+    with respx.mock(base_url="https://api.github.com") as respx_mock:
+        m = respx_mock.post(
+            f"/repos/my/repo/actions/workflows/reliably-plan-{plan_id}.yaml/dispatches"  # noqa: E501
+        ).mock(return_value=Response(204))
+
+        context = github.prepare_context(p, d, org_id)
+        await github.trigger_workflow(
+            p, context, f"reliably-plan-{plan_id}.yaml"
+        )
+
+        assert m.called
 
 
 @pytest.mark.anyio
 async def test_execute_plan(stack_ready):
-    d = deployment.schemas.DeploymentCreate(
+    dep_id = uuid.uuid4()
+    org_id = uuid.uuid4()
+
+    d = deployment.schemas.Deployment(
+        id=dep_id,
+        org_id=org_id,
+        created_date=datetime.utcnow(),
         name="hello",
         definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
             dict(
-                repo="https://github.com/my/repo", name="my env", token="secret"
+                repo="https://github.com/my/repo",
+                name="my env",
+                token="secret",
+                username="jane",
             )
         ),
     )
 
-    dc = experiment.schemas.ExperimentCreate(
-        definition=ujson.dumps({"title": "hello world"})
+    exp_id = str(uuid.uuid4())
+    p = plan.schemas.PlanCreate(
+        environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
+        deployment=plan.schemas.PlanDeployment(deployment_id=str(d.id)),
+        schedule=plan.schemas.PlanScheduleNow(),
+        experiments=[exp_id],
     )
 
     async with SessionLocal() as db:
-        exp = await experiment.crud.create_experiment(db, str(uuid.uuid4()), dc)
-        assert exp.id is not None
+        pl = await plan.crud.create_plan(db, str(org_id), p)
+        plan_id = str(pl.id)
+        p = plan.schemas.Plan.from_orm(pl)
 
-    p = plan.schemas.Plan(
-        id=uuid.uuid4(),
-        created_date=datetime.utcnow(),
-        ref="myref",
-        status=plan.schemas.PlanStatus.creating,
-        definition=plan.schemas.PlanBase(
-            environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
-            deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
-            schedule=plan.schemas.PlanScheduleNow(),
-            experiments=[str(exp.id)],
-        ),
-    )
+    with respx.mock(base_url="https://api.github.com") as respx_mock:
+        respx_mock.put(
+            f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
+        ).mock(return_value=Response(201, json={}))
 
-    dc = experiment.schemas.ExperimentCreate(
-        definition=ujson.dumps({"title": "hello world"})
-    )
+        respx_mock.post(
+            f"/repos/my/repo/actions/workflows/reliably-plan-{plan_id}.yaml/dispatches"  # noqa: E501
+        ).mock(return_value=Response(204))
 
-    async with SessionLocal() as db:
-        exp = await experiment.crud.create_experiment(db, str(uuid.uuid4()), dc)
-        assert exp.id is not None
-
-    with respx.mock(base_url=BASE_URL) as respx_mock:
-        respx_mock.post("/repos/my/repo/git/trees").mock(
-            return_value=Response(200, json={"sha": "xyz"})
-        )
-        respx_mock.post("/repos/my/repo/git/commits").mock(
-            return_value=Response(200, json={"sha": "yui"})
-        )
-        respx_mock.get("/repos/my/repo/git/refs/heads/main").mock(
-            return_value=Response(200, json={"object": {"sha": "xyz"}})
-        )
-        respx_mock.post("/repos/my/repo/git/refs/heads/main").mock(
-            return_value=Response(200)
-        )
-
-        await github.execute_plan(p, d)
-
-
-@pytest.mark.anyio
-async def test_execute_plan_with_error(stack_ready):
-    d = deployment.schemas.DeploymentCreate(
-        name="hello",
-        definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
-            dict(
-                repo="https://github.com/my/repo", name="my env", token="secret"
-            )
-        ),
-    )
-
-    dc = experiment.schemas.ExperimentCreate(
-        definition=ujson.dumps({"title": "hello world"})
-    )
-
-    async with SessionLocal() as db:
-        exp = await experiment.crud.create_experiment(db, str(uuid.uuid4()), dc)
-        assert exp.id is not None
-
-    plan_id = uuid.uuid4()
-    p = plan.schemas.Plan(
-        id=plan_id,
-        created_date=datetime.utcnow(),
-        ref="myref",
-        status=plan.schemas.PlanStatus.creating,
-        definition=plan.schemas.PlanBase(
-            environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
-            deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
-            schedule=plan.schemas.PlanScheduleNow(),
-            experiments=[str(exp.id)],
-        ),
-    )
-
-    with respx.mock(base_url=BASE_URL) as respx_mock:
-        respx_mock.post("/repos/my/repo/git/trees").mock(
-            return_value=Response(200, json={"sha": "xyz"})
-        )
-        respx_mock.post("/repos/my/repo/git/commits").mock(
-            return_value=Response(200, json={"sha": "yui"})
-        )
-        respx_mock.get("/repos/my/repo/git/refs/heads/main").mock(
-            return_value=Response(200, json={"object": {"sha": "xyz"}})
-        )
-        respx_mock.post("/repos/my/repo/git/refs/heads/main").mock(
-            return_value=Response(400, json={"message": "booo"})
-        )
-
-        with pytest.raises(plan.errors.PlanFailedError) as x:
-            await github.execute_plan(p, d)
-        assert x.value.plan_id == str(plan_id)
-
-
-@pytest.mark.anyio
-async def test_execute_plan_with_missing_experiment(stack_ready):
-    d = deployment.schemas.DeploymentCreate(
-        name="hello",
-        definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
-            dict(
-                repo="https://github.com/my/repo", name="my env", token="secret"
-            )
-        ),
-    )
-
-    plan_id = uuid.uuid4()
-    p = plan.schemas.Plan(
-        id=plan_id,
-        created_date=datetime.utcnow(),
-        ref="myref",
-        status=plan.schemas.PlanStatus.creating,
-        definition=plan.schemas.PlanBase(
-            environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
-            deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
-            schedule=plan.schemas.PlanScheduleNow(),
-            experiments=[str(uuid.uuid4())],
-        ),
-    )
-
-    with pytest.raises(plan.errors.PlanFailedError) as x:
-        await github.execute_plan(p, d)
-    assert x.value.plan_id == str(plan_id)
+        await github.execute_plan(p, d, org_id)
