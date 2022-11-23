@@ -166,8 +166,8 @@ async def configure_workflow(
                 step_with["plan-id"] = plan_id
 
                 if "reliably-agent-token" not in step_with:
-                    agent_token = r"${{ secrets.RELIABLY_AGENT_TOKEN }}"  # noqa, nosec B105
-                    step_with["reliably-agent-token"] = agent_token
+                    at = r"${{ secrets.RELIABLY_AGENT_TOKEN }}"  # nosec B105
+                    step_with["reliably-agent-token"] = at
 
                 if "github-token" not in step_with:
                     gh_token = r"${{ secrets.GITHUB_TOKEN }}"  # nosec B105
