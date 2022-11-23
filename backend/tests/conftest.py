@@ -3,11 +3,13 @@ import os
 from base64 import b64encode
 from tempfile import NamedTemporaryFile
 from typing import Dict, Tuple
+from weakref import WeakKeyDictionary
 
 import alembic
 import itsdangerous
 import psycopg2
 import pytest
+from _pytest.monkeypatch import MonkeyPatch
 from authlib.oidc.core import UserInfo
 from faker import Faker
 from fastapi import FastAPI
@@ -19,6 +21,34 @@ from app.config import Settings
 from app.database import SessionLocal
 
 pytestmark = pytest.mark.anyio
+FASTAPI_CLONED_TYPES_MEMO = WeakKeyDictionary()
+
+
+@pytest.fixture(scope="session")
+def patcher(request):
+    mpatch = MonkeyPatch()
+    yield mpatch
+    mpatch.undo()
+
+
+# prevent slow tests https://github.com/tiangolo/fastapi/issues/4644
+@pytest.fixture(scope="session")
+def fix_slow_fastapi_issue(patcher: MonkeyPatch) -> None:
+    import fastapi.routing
+    import fastapi.utils
+
+    orig = fastapi.utils.create_cloned_field
+
+    def patch(field, *, cloned_types=None):
+        return orig(
+            field,
+            cloned_types=FASTAPI_CLONED_TYPES_MEMO
+            if cloned_types is None
+            else cloned_types,
+        )
+
+    patcher.setattr(fastapi.utils, "create_cloned_field", patch)
+    patcher.setattr(fastapi.routing, "create_cloned_field", patch)
 
 
 @pytest.fixture
@@ -44,17 +74,14 @@ def dependencies(docker_ip: str, docker_services) -> None:
 
 @pytest.fixture
 def envvars() -> bytes:
-    return """
-HOSTNAME="example.com"
+    return b"""HOSTNAME="example.com"
 DATABASE_URL="postgresql+asyncpg://test:secret@localhost:5432/test"
 OTEL_ENABLED=false
 CRYPTO_PROVIDER="none"
 OAUTH_GITHUB_ENABLED="true"
 OAUTH_GITHUB_CLIENT_ID="abc"
 OAUTH_GITHUB_CLIENT_SECRET="xyz"
-    """.strip().encode(
-        "utf-8"
-    )
+"""
 
 
 @pytest.fixture
@@ -71,7 +98,7 @@ def settings(envfile: str) -> Settings:
 
 
 @pytest.fixture
-def application(envfile: str) -> FastAPI:
+def application(fix_slow_fastapi_issue: None, envfile: str) -> FastAPI:
     return create_app(envfile)
 
 
