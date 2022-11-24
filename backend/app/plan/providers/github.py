@@ -126,7 +126,7 @@ def prepare_context(
     base_url = f"{gh_api_url}/repos/{gh_repo}/contents"
 
     gh_host = gh_api_url.replace("api.", "")
-    dir_url = f"{gh_host}/repos/{gh_repo}/tree/{gh_ref}/{plan_base_dir}"
+    dir_url = f"{gh_host}/{gh_repo}/tree/{gh_ref}/{plan_base_dir}"
 
     return GitHubContext(
         token=gh_token,
