@@ -128,8 +128,6 @@ def prepare_context(
     gh_host = gh_api_url.replace("api.", "")
     dir_url = f"{gh_host}/repos/{gh_repo}/tree/{gh_ref}/{plan_id}"
 
-    reliably_host = f"https://{settings.HOSTNAME}"
-
     return GitHubContext(
         token=gh_token,
         repo=gh_repo,
