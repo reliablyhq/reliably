@@ -26,7 +26,7 @@ DEFAULT_WORKFLOW = b"""name: Execute a Reliably Plan
 on:
 
 jobs:
-  run-experiment:
+  execute-reliably-plan:
     runs-on: ubuntu-22.04
     steps:
     - uses: actions/checkout@v3
@@ -151,6 +151,8 @@ async def configure_workflow(
 
     yaml = YAML(typ="safe", pure=True)
     workflow = yaml.load(DEFAULT_WORKFLOW)
+
+    workflow["name"] = f"Reliably Plan {plan_id}"
 
     if workflow["on"] is None:
         workflow["on"] = {}
