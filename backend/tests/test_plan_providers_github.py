@@ -2,6 +2,7 @@ import json
 import uuid
 from base64 import b64decode
 from datetime import datetime
+from unittest.mock import patch
 
 import pytest
 import respx
@@ -9,6 +10,7 @@ from httpx import Response
 from ruamel.yaml import YAML
 
 from app import deployment, plan
+from app.config import Settings
 from app.database import SessionLocal
 from app.plan.providers import github
 
@@ -16,7 +18,7 @@ BASE_URL = "https://api.github.com"
 
 
 @pytest.mark.anyio
-async def test_prepare_context():
+async def test_prepare_context(settings: Settings):
     dep_id = uuid.uuid4()
     org_id = uuid.uuid4()
 
@@ -50,7 +52,10 @@ async def test_prepare_context():
         ),
     )
 
-    context = github.prepare_context(p, d, org_id)
+    with patch("app.plan.providers.github.get_settings", autospec=True) as m:
+        m.return_value = settings
+        context = github.prepare_context(p, d, org_id)
+
     assert context.token.get_secret_value() == "secret"
     assert context.api_host == "https://api.github.com"
     assert context.repo == "my/repo"
@@ -66,12 +71,12 @@ async def test_prepare_context():
     assert context.plan_base_dir == f"plans/{str(plan_id)}"
     assert (
         context.experiment_url
-        == f"https://0.0.0.0:8090/api/v1/organization/{org_id}/experiments/{exp_id}/raw"  # noqa: E501
+        == f"https://example.com/api/v1/organization/{org_id}/experiments/{exp_id}/raw"  # noqa: E501
     )
 
 
 @pytest.mark.anyio
-async def test_configure_workflow():
+async def test_configure_workflow(settings: Settings):
     dep_id = uuid.uuid4()
     org_id = str(uuid.uuid4())
 
@@ -110,8 +115,10 @@ async def test_configure_workflow():
             f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
         ).mock(return_value=Response(201, json={}))
 
-        context = github.prepare_context(p, d, org_id)
-        worflow_id = await github.configure_workflow(p, context)
+        with patch("app.plan.providers.github.get_settings") as m:
+            m.return_value = settings
+            context = github.prepare_context(p, d, org_id)
+            worflow_id = await github.configure_workflow(p, context)
 
         assert m.called
         assert worflow_id == f"reliably-plan-{plan_id}.yaml"
@@ -134,7 +141,7 @@ async def test_configure_workflow():
 
         j = w["jobs"]["run-experiment"]
         assert j["steps"][1]["with"]["working-dir"] == context.plan_base_dir
-        assert j["steps"][1]["with"]["reliably-host"] == "https://0.0.0.0:8090"
+        assert j["steps"][1]["with"]["reliably-host"] == "https://example.com"
         assert j["steps"][1]["with"]["experiment-url"] == context.experiment_url
         assert j["steps"][1]["with"]["plan-id"] == str(plan_id)
         assert (
@@ -148,7 +155,7 @@ async def test_configure_workflow():
 
 
 @pytest.mark.anyio
-async def test_configure_workflow_with_cron_schedule():
+async def test_configure_workflow_with_cron_schedule(settings: Settings):
     dep_id = uuid.uuid4()
     org_id = str(uuid.uuid4())
 
@@ -187,8 +194,10 @@ async def test_configure_workflow_with_cron_schedule():
             f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
         ).mock(return_value=Response(201, json={}))
 
-        context = github.prepare_context(p, d, org_id)
-        worflow_id = await github.configure_workflow(p, context)
+        with patch("app.plan.providers.github.get_settings") as s:
+            s.return_value = settings
+            context = github.prepare_context(p, d, org_id)
+            worflow_id = await github.configure_workflow(p, context)
 
         assert m.called
         assert worflow_id == f"reliably-plan-{plan_id}.yaml"
@@ -211,7 +220,7 @@ async def test_configure_workflow_with_cron_schedule():
 
         j = w["jobs"]["run-experiment"]
         assert j["steps"][1]["with"]["working-dir"] == context.plan_base_dir
-        assert j["steps"][1]["with"]["reliably-host"] == "https://0.0.0.0:8090"
+        assert j["steps"][1]["with"]["reliably-host"] == "https://example.com"
         assert j["steps"][1]["with"]["experiment-url"] == context.experiment_url
         assert j["steps"][1]["with"]["plan-id"] == str(plan_id)
         assert (
@@ -225,7 +234,7 @@ async def test_configure_workflow_with_cron_schedule():
 
 
 @pytest.mark.anyio
-async def test_trigger_workflow():
+async def test_trigger_workflow(settings: Settings):
     dep_id = uuid.uuid4()
     org_id = str(uuid.uuid4())
 
@@ -264,16 +273,18 @@ async def test_trigger_workflow():
             f"/repos/my/repo/actions/workflows/reliably-plan-{plan_id}.yaml/dispatches"  # noqa: E501
         ).mock(return_value=Response(204))
 
-        context = github.prepare_context(p, d, org_id)
-        await github.trigger_workflow(
-            p, context, f"reliably-plan-{plan_id}.yaml"
-        )
+        with patch("app.plan.providers.github.get_settings") as s:
+            s.return_value = settings
+            context = github.prepare_context(p, d, org_id)
+            await github.trigger_workflow(
+                p, context, f"reliably-plan-{plan_id}.yaml"
+            )
 
-        assert m.called
+            assert m.called
 
 
 @pytest.mark.anyio
-async def test_execute_plan(stack_ready):
+async def test_execute_plan(stack_ready, settings: Settings):
     dep_id = uuid.uuid4()
     org_id = uuid.uuid4()
 
@@ -314,4 +325,6 @@ async def test_execute_plan(stack_ready):
             f"/repos/my/repo/actions/workflows/reliably-plan-{plan_id}.yaml/dispatches"  # noqa: E501
         ).mock(return_value=Response(204))
 
-        await github.execute_plan(p, d, org_id)
+        with patch("app.plan.providers.github.get_settings") as s:
+            s.return_value = settings
+            await github.execute_plan(p, d, org_id)
