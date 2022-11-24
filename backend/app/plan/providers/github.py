@@ -48,6 +48,7 @@ class GitHubContext(BaseModel):
     content_base_url: str
     email: str
     experiment_url: str
+    reliably_host: str
 
 
 async def execute_plan(
@@ -127,6 +128,8 @@ def prepare_context(
     gh_host = gh_api_url.replace("api.", "")
     dir_url = f"{gh_host}/repos/{gh_repo}/tree/{gh_ref}/{plan_id}"
 
+    reliably_host = f"https://{settings.HOSTNAME}"
+
     return GitHubContext(
         token=gh_token,
         repo=gh_repo,
@@ -140,15 +143,14 @@ def prepare_context(
         content_base_url=base_url,
         plan_base_dir=plan_base_dir,
         experiment_url=experiment_url,
+        reliably_host=reliably_host,
     )
 
 
 async def configure_workflow(
     plan: schemas.Plan, git: GitHubContext
 ) -> str | None:
-    settings = get_settings()
     plan_id = str(plan.id)
-    reliably_host = f"https://{settings.HOSTNAME}"
 
     yaml = YAML(typ="safe", pure=True)
     workflow = yaml.load(DEFAULT_WORKFLOW)
@@ -170,7 +172,7 @@ async def configure_workflow(
             if uses and uses.startswith("reliablyhq/actions/plan"):
                 step_with = step.setdefault("with", {})
                 step_with["working-dir"] = git.plan_base_dir
-                step_with["reliably-host"] = reliably_host
+                step_with["reliably-host"] = git.reliably_host
                 step_with["experiment-url"] = git.experiment_url
                 step_with["plan-id"] = plan_id
                 step_with["reliably-experiment-extra"] = ujson.dumps(
