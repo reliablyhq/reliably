@@ -78,10 +78,12 @@ def prepare_context(
     settings = get_settings()
     plan_id = str(plan.id)
 
-    reliably_host = urlparse(settings.HOSTNAME).netloc
+    reliably_host = f"https://{settings.HOSTNAME}"
+    if settings.HOSTNAME.startswith("http"):
+        reliably_host = settings.HOSTNAME
     exp_id = plan.definition.experiments[0]
     experiment_url = (
-        f"https://{reliably_host}/api/v1"
+        f"{reliably_host}/api/v1"
         f"/organization/{org_id}"
         f"/experiments/{exp_id}/raw"
     )
