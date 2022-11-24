@@ -65,6 +65,10 @@ async def test_prepare_context(settings: Settings):
     assert context.email == "jane@users.noreply.github.com"
     assert context.env_name == "my env"
     assert (
+        context.dir_url
+        == f"https://github.com/repos/my/repo/tree/main/{str(plan_id)}"
+    )  # noqa
+    assert (
         context.content_base_url
         == "https://api.github.com/repos/my/repo/contents"
     )
@@ -144,6 +148,15 @@ async def test_configure_workflow(settings: Settings):
         assert j["steps"][1]["with"]["reliably-host"] == "https://example.com"
         assert j["steps"][1]["with"]["experiment-url"] == context.experiment_url
         assert j["steps"][1]["with"]["plan-id"] == str(plan_id)
+        assert json.loads(
+            j["steps"][1]["with"]["reliably-experiment-extra"]
+        ) == [
+            {
+                "type": "url",
+                "provider": "github",
+                "value": f"https://github.com/repos/my/repo/tree/main/{str(plan_id)}",  # noqa
+            }
+        ]
         assert (
             j["steps"][1]["with"]["reliably-agent-token"]
             == r"${{ secrets.RELIABLY_AGENT_TOKEN }}"

@@ -6,6 +6,7 @@ from typing import cast
 from urllib.parse import urlparse
 
 import httpx
+import ujson
 from pydantic import BaseModel, HttpUrl, SecretStr
 from ruamel.yaml import YAML
 
@@ -36,6 +37,7 @@ jobs:
 class GitHubContext(BaseModel):
     token: SecretStr
     api_host: HttpUrl
+    dir_url: HttpUrl
     repo: str
     env_name: str | None = None
     workflow_id: str | None = None
@@ -122,9 +124,13 @@ def prepare_context(
     plan_base_dir = f"{gh_provider.base_dir}/{plan_id}"
     base_url = f"{gh_api_url}/repos/{gh_repo}/contents"
 
+    gh_host = gh_api_url.replace("api.", "")
+    dir_url = f"{gh_host}/repos/{gh_repo}/tree/{gh_ref}/{plan_id}"
+
     return GitHubContext(
         token=gh_token,
         repo=gh_repo,
+        dir_url=dir_url,
         api_host=gh_api_url,
         ref=gh_ref,
         actor=gh_actor,
@@ -167,6 +173,17 @@ async def configure_workflow(
                 step_with["reliably-host"] = reliably_host
                 step_with["experiment-url"] = git.experiment_url
                 step_with["plan-id"] = plan_id
+                step_with["reliably-experiment-extra"] = ujson.dumps(
+                    [
+                        {
+                            "type": "url",
+                            "provider": "github",
+                            "value": git.dir_url,
+                        }
+                    ],
+                    indent=False,
+                    escape_forward_slashes=False,
+                )
 
                 if "reliably-agent-token" not in step_with:
                     at = r"${{ secrets.RELIABLY_AGENT_TOKEN }}"  # nosec B105
