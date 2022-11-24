@@ -141,9 +141,9 @@ async def test_configure_workflow(settings: Settings):
         assert "workflow_dispatch" in w["on"]
         assert w["on"]["workflow_dispatch"] == {}
 
-        assert w["jobs"]["run-experiment"]["environment"] == context.env_name
+        assert w["jobs"]["execute-reliably-plan"]["environment"] == context.env_name
 
-        j = w["jobs"]["run-experiment"]
+        j = w["jobs"]["execute-reliably-plan"]
         assert j["steps"][1]["with"]["working-dir"] == context.plan_base_dir
         assert j["steps"][1]["with"]["reliably-host"] == "example.com"
         assert j["steps"][1]["with"]["experiment-url"] == context.experiment_url
@@ -229,9 +229,9 @@ async def test_configure_workflow_with_cron_schedule(settings: Settings):
         assert "schedule" in w["on"]
         assert w["on"]["schedule"] == [{"cron": "* * * * *"}]
 
-        assert w["jobs"]["run-experiment"]["environment"] == context.env_name
+        assert w["jobs"]["execute-reliably-plan"]["environment"] == context.env_name
 
-        j = w["jobs"]["run-experiment"]
+        j = w["jobs"]["execute-reliably-plan"]
         assert j["steps"][1]["with"]["working-dir"] == context.plan_base_dir
         assert j["steps"][1]["with"]["reliably-host"] == "example.com"
         assert j["steps"][1]["with"]["experiment-url"] == context.experiment_url
