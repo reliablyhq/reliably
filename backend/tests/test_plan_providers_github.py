@@ -66,7 +66,7 @@ async def test_prepare_context(settings: Settings):
     assert context.env_name == "my env"
     assert (
         context.dir_url
-        == f"https://github.com/repos/my/repo/tree/main/{str(plan_id)}"
+        == f"https://github.com/repos/my/repo/tree/main/plans/{str(plan_id)}"
     )  # noqa
     assert (
         context.content_base_url
@@ -154,7 +154,7 @@ async def test_configure_workflow(settings: Settings):
             {
                 "type": "url",
                 "provider": "github",
-                "value": f"https://github.com/repos/my/repo/tree/main/{str(plan_id)}",  # noqa
+                "value": f"https://github.com/repos/my/repo/tree/main/plans/{str(plan_id)}",  # noqa
             }
         ]
         assert (
