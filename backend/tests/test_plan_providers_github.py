@@ -141,7 +141,7 @@ async def test_configure_workflow(settings: Settings):
         assert "workflow_dispatch" in w["on"]
         assert w["on"]["workflow_dispatch"] == {}
 
-        assert w["jobs"]["execute-reliably-plan"]["environment"] == context.env_name
+        assert w["jobs"]["execute-reliably-plan"]["environment"] == context.env_name  # noqa: E501
 
         j = w["jobs"]["execute-reliably-plan"]
         assert j["steps"][1]["with"]["working-dir"] == context.plan_base_dir
@@ -154,7 +154,7 @@ async def test_configure_workflow(settings: Settings):
             {
                 "type": "url",
                 "provider": "github",
-                "value": f"https://github.com/my/repo/tree/main/plans/{str(plan_id)}",  # noqa
+                "value": f"https://github.com/my/repo/tree/main/plans/{str(plan_id)}",  # noqa: E501
             }
         ]
         assert (
@@ -229,7 +229,7 @@ async def test_configure_workflow_with_cron_schedule(settings: Settings):
         assert "schedule" in w["on"]
         assert w["on"]["schedule"] == [{"cron": "* * * * *"}]
 
-        assert w["jobs"]["execute-reliably-plan"]["environment"] == context.env_name
+        assert w["jobs"]["execute-reliably-plan"]["environment"] == context.env_name  # noqa: E501
 
         j = w["jobs"]["execute-reliably-plan"]
         assert j["steps"][1]["with"]["working-dir"] == context.plan_base_dir
