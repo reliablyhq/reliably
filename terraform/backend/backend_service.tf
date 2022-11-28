@@ -198,6 +198,10 @@ resource "google_cloud_run_service" "backend_service" {
           name  = "TEAM_PLAN_PRICE_ID"
           value = var.team_plan_price_id
         }
+        env {
+          name  = "CLOUDRUN_URL"
+          value = google_cloud_run_service.backend_service.status.url
+        }
 
         env {
           name = "STRIPE_API_KEY"
