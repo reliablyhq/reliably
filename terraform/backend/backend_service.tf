@@ -107,13 +107,13 @@ resource "google_secret_manager_secret_version" "session_key_version" {
 }
 
 resource "google_service_account" "backend_sa" {
-  project      = google_project.project.project_id
+  project      = data.google_project.project.number
   account_id   = "backend-service"
   display_name = "Backend service Cloud Run"
 }
 
 resource "google_project_iam_member" "backend_sa" {
-  project = google_project.project.project_id
+  project = data.google_project.project.number
   role    = "roles/storage.objectViewer"
   member  = "serviceAccount:${google_service_account.backend_sa.email}"
 }
