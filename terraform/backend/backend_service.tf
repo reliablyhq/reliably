@@ -106,35 +106,6 @@ resource "google_secret_manager_secret_version" "session_key_version" {
   secret_data = var.session_key
 }
 
-resource "google_secret_manager_secret" "backend_service_url" {
-  secret_id = "backend_service_url"
-  replication {
-    user_managed {
-      replicas {
-        location = var.google_region
-      }
-    }
-  }
-}
-
-resource "google_secret_manager_secret_version" "backend_service_url_version" {
-  depends_on = [google_cloud_run_service.backend_service]
-  secret     = google_secret_manager_secret.backend_service_url.id
-
-  secret_data = google_cloud_run_service.backend_service.status[0].url
-}
-
-resource "random_string" "backend_sa_suffix" {
-  length  = 8
-  special = false
-  upper   = false
-}
-
-resource "google_service_account" "backend_sa" {
-  project      = data.google_project.project.number
-  account_id   = "backend-service-${random_string.backend_sa_suffix.result}"
-  display_name = "Backend service Cloud Run"
-}
 
 resource "google_project_iam_member" "backend_sa" {
   for_each = toset([
@@ -223,13 +194,8 @@ resource "google_cloud_run_service" "backend_service" {
           value = var.team_plan_price_id
         }
         env {
-          name = "CLOUDRUN_URL"
-          value_from {
-            secret_key_ref {
-              name = "backend_service_url"
-              key  = "latest"
-            }
-          }
+          name  = "CLOUDRUN_URL"
+          value = var.backend_service_url
         }
 
         env {
