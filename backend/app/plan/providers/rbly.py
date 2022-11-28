@@ -49,9 +49,6 @@ async def get_gcp_token(plan_id: str) -> Tuple[str, str]:
     if not credentials:
         raise PlanFailedError(plan_id, "GCP credentials not found")
 
-    if not credentials.valid:
-        raise PlanFailedError(plan_id, "GCP credentials invalid")
-
     if credentials.expired:
         raise PlanFailedError(plan_id, "GCP credentials token expired")
 
