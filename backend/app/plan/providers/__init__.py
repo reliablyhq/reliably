@@ -4,7 +4,7 @@ from app import deployment
 from app.database import SessionLocal
 
 from .. import crud, errors, schemas
-from . import gcp, github, noop
+from . import gcp, github, noop, rbly
 from .utils import get_deployment_from_plan
 
 __all__ = ["schedule_plan"]
@@ -40,6 +40,8 @@ async def schedule_plan(
                 await github.execute_plan(plan, dep, org_id)
             case "gcp_cloud_run":
                 await gcp.cloud_run_job.execute_plan(plan, dep, org_id, request)
+            case "reliably_cloud":
+                await rbly.execute_plan(plan, dep, org_id, request)
             case "noop":
                 await noop.execute_plan(plan, dep)
     except errors.PlanFailedError as x:

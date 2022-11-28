@@ -76,6 +76,7 @@ async def create_cloud_run_job(
 
     token, project_id = await get_gcp_token(plan_id)
 
+    logger.info(f"Scheduling Reliably job in project {project_id}")
     async with httpx.AsyncClient() as client:
         client.base_url = httpx.URL(base_url)
         client.headers = httpx.Headers(
@@ -120,7 +121,7 @@ async def create_cloud_run_job(
                 "metadata": {
                     "annotations": annotations,
                     "labels": labels,
-                    "name": f"plan-{plan.id}",
+                    "name": f"plan-{plan_id}",
                     "namespace": project_id,
                 },
                 "spec": {
