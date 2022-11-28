@@ -106,6 +106,17 @@ resource "google_secret_manager_secret_version" "session_key_version" {
   secret_data = var.session_key
 }
 
+resource "random_string" "backend_sa_suffix" {
+  length  = 8
+  special = false
+  upper   = false
+}
+
+resource "google_service_account" "backend_sa" {
+  project      = data.google_project.project.number
+  account_id   = "backend-service-${random_string.backend_sa_suffix.result}"
+  display_name = "Backend service Cloud Run"
+}
 
 resource "google_project_iam_member" "backend_sa" {
   for_each = toset([
