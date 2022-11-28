@@ -28,6 +28,10 @@ class PlanGCPEnvironment(BaseSchema):
     provider: Literal["gcp"] = "gcp"
 
 
+class PlanReliablyEnvironment(BaseSchema):
+    provider: Literal["reliably"] = "reliably"
+
+
 class PlanDeployment(BaseSchema):
     deployment_id: UUID4
 
@@ -49,7 +53,7 @@ class PlanScheduleCron(PlanScheduleBase):
 
 
 class PlanBase(BaseSchema):  # pragma: no cover
-    environment: PlanGitHubEnvironment | PlanGCPEnvironment
+    environment: PlanGitHubEnvironment | PlanGCPEnvironment | PlanReliablyEnvironment  # noqa
     deployment: PlanDeployment
     schedule: PlanScheduleNow | PlanScheduleCron
     experiments: List[UUID4]

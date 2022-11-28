@@ -59,9 +59,24 @@ class DeploymentGCPCloudRunDefinition(BaseSchema):
         }
 
 
+class DeploymentReliablyCloudSecret(BaseSchema):
+    env: str
+    name: str
+    version: str = "latest"
+
+
+class DeploymentReliablyCloudDefinition(BaseSchema):
+    type: Literal["reliably_cloud"] = "reliably_cloud"
+    image: str = "europe-west1-docker.pkg.dev/reliably-staging-project/chaostoolkit/chaostoolkit:full"  # noqa
+    location: str = "europe-west1"
+    labels: Dict[str, str] | None
+    env_vars: List[Dict[str, str]] | None
+    secret_names: List[DeploymentReliablyCloudSecret] | None
+
+
 class DeploymentBase(BaseSchema):  # pragma: no cover
     name: str
-    definition: DeploymentGitHubDefinition | DeploymentGCPCloudRunDefinition | DeploymentNoopDefinition  # noqa
+    definition: DeploymentGitHubDefinition | DeploymentGCPCloudRunDefinition | DeploymentReliablyCloudDefinition | DeploymentNoopDefinition  # noqa
 
 
 class Deployment(DeploymentBase):
