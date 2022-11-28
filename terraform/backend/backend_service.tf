@@ -220,7 +220,7 @@ resource "google_cloud_run_service" "backend_service" {
           name = "CLOUDRUN_URL"
           value_from {
             secret_key_ref {
-              name = "backend-service_url"
+              name = "backend_service_url"
               key  = "latest"
             }
           }
