@@ -118,6 +118,17 @@ resource "google_project_iam_member" "backend_sa" {
   member  = "serviceAccount:${google_service_account.backend_sa.email}"
 }
 
+resource "google_project_iam_member" "backend_sa" {
+  for_each = toset([
+    "roles/storage.objectViewer",
+    "roles/run.developer",
+    "roles/secretmanager.secretAccessor"
+  ])
+  role    = each.key
+  member  = "serviceAccount:${google_service_account.backend_sa.email}"
+  project = data.google_project.project.number
+}
+
 resource "google_cloud_run_service" "backend_service" {
   provider                   = google-beta
   name                       = "reliably-backend"
