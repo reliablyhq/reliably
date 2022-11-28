@@ -106,6 +106,18 @@ resource "google_secret_manager_secret_version" "session_key_version" {
   secret_data = var.session_key
 }
 
+resource "google_service_account" "backend_sa" {
+  project      = google_project.project.project_id
+  account_id   = "backend-service"
+  display_name = "Backend service Cloud Run"
+}
+
+resource "google_project_iam_member" "backend_sa" {
+  project = google_project.project.project_id
+  role    = "roles/storage.objectViewer"
+  member  = "serviceAccount:${google_service_account.backend_sa.email}"
+}
+
 resource "google_cloud_run_service" "backend_service" {
   provider                   = google-beta
   name                       = "reliably-backend"
@@ -148,6 +160,8 @@ resource "google_cloud_run_service" "backend_service" {
     }
     spec {
       timeout_seconds = 60
+
+      service_account_name = google_service_account.backend_sa.email
 
       containers {
         image = var.backend_image_name
