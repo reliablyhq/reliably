@@ -132,7 +132,7 @@ resource "random_string" "backend_sa_suffix" {
 
 resource "google_service_account" "backend_sa" {
   project      = data.google_project.project.number
-  account_id   = "backend-service-${random_string.backend_sa_suffix.hex}"
+  account_id   = "backend-service-${random_string.backend_sa_suffix.result}"
   display_name = "Backend service Cloud Run"
 }
 
