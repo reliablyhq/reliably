@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import secrets
 from typing import Tuple, cast
 
@@ -13,6 +14,8 @@ from app.plan.providers.utils import get_experiment_direct_url
 
 __all__ = ["execute_plan"]
 
+logger = logging.getLogger(__name__)
+
 
 async def execute_plan(
     plan: schemas.Plan,
@@ -20,6 +23,8 @@ async def execute_plan(
     org_id: str,
     request: Request,
 ) -> None:
+    logger.info(f"Executing plan {str(plan.id)} with Reliably")
+
     try:
         await create_cloud_run_job(
             plan,
@@ -162,3 +167,6 @@ async def create_cloud_run_job(
                 "Failed to create Reliably cloud job: "
                 f"{r.status_code} => {r.json()}",
             )
+        else:
+            logger.info(
+                f"Plan {plan_id} scheduled: {r.status_code}: {r.json()}")
