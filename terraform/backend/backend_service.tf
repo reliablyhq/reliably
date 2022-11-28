@@ -128,6 +128,7 @@ resource "google_cloud_run_service" "backend_service" {
   name                       = "reliably-backend"
   location                   = var.google_region
   autogenerate_revision_name = true
+  depends_on                 = [google_project_iam_member.backend_sa]
 
   metadata {
     annotations = {
