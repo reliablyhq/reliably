@@ -102,6 +102,10 @@ async def create_cloud_run_job(
     logger.debug(f"Scheduling internally {experiment_url}")
 
     token, project_id = await get_gcp_token()
+    if not token or not project_id:
+        raise PlanFailedError(
+            plan_id, "failed to lookup credentials or project_id"
+        )
 
     logger.info(f"Scheduling Reliably job in project {project_id}")
     async with httpx.AsyncClient() as client:
