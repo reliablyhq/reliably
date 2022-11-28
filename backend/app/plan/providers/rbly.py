@@ -14,7 +14,7 @@ from app.plan.providers.utils import get_experiment_direct_url
 __all__ = ["execute_plan"]
 
 logger = logging.getLogger(__name__)
-METADATA_BASE = "http://metadata.google.internal/computeMetadata/v1/"
+METADATA_BASE = "http://metadata.google.internal/computeMetadata/v1"
 METADATA_IDENT_URL = (
     f"{METADATA_BASE}/instance/service-accounts/default/identity"
 )
