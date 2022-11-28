@@ -136,7 +136,7 @@ jobs:
         -var session_key="${{ secrets.SESSION_KEY }}" \
         -var backend_image_name=gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }} \
         -var frontend_image_name=gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend:${{ github.sha }} \
-        -var backend_service_url="${{ inputs.CLOUD_RUN_BACKEND_URL }}""
+        -var backend_service_url="${{ inputs.CLOUD_RUN_BACKEND_URL }}"
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
       run: terraform apply .tfplan
