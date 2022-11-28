@@ -169,4 +169,5 @@ async def create_cloud_run_job(
             )
         else:
             logger.info(
-                f"Plan {plan_id} scheduled: {r.status_code}: {r.json()}")
+                f"Plan {plan_id} scheduled: {r.status_code}: {r.json()}"
+            )
