@@ -1,13 +1,12 @@
-import asyncio
 import logging
 import secrets
 from typing import Tuple, cast
 
-import google.auth
 import httpx
 from starlette.requests import Request
 
 from app import deployment
+from app.config import get_settings
 from app.plan import schemas
 from app.plan.errors import PlanFailedError
 from app.plan.providers.utils import get_experiment_direct_url
@@ -15,6 +14,11 @@ from app.plan.providers.utils import get_experiment_direct_url
 __all__ = ["execute_plan"]
 
 logger = logging.getLogger(__name__)
+METADATA_BASE = "http://metadata.google.internal/computeMetadata/v1/"
+METADATA_IDENT_URL = (
+    f"{METADATA_BASE}/instance/service-accounts/default/identity"
+)
+METADATA_PROJECT_ID_URL = f"{METADATA_BASE}/project/project-id"
 
 
 async def execute_plan(
@@ -44,20 +48,40 @@ async def execute_plan(
 ###############################################################################
 # Private functions
 ###############################################################################
-async def get_gcp_token(plan_id: str) -> Tuple[str, str]:
-    credentials, project_id = await asyncio.to_thread(google.auth.default)
+async def get_gcp_token() -> Tuple[str, str]:
+    settings = get_settings()
 
-    if not credentials:
-        raise PlanFailedError(plan_id, "GCP credentials not found")
+    if not settings.CLOUDRUN_URL:
+        raise RuntimeError("missing config key CLOUDRUN_URL")
 
-    if credentials.expired:
-        raise PlanFailedError(plan_id, "GCP credentials token expired")
+    token = project_id = None
 
-    token = credentials.token
-    if not token:
-        raise PlanFailedError(plan_id, "GCP credentials missing a token")
+    async with httpx.AsyncClient() as client:
+        r = await client.get(
+            METADATA_IDENT_URL,
+            headers={
+                "Metadata-Flavor": "Google",
+            },
+            params={"audience": settings.CLOUDRUN_URL},
+        )
+        if r.status_code > 399:
+            raise RuntimeError("failed to load id token from service")
 
-    return (credentials.token, project_id)
+        token = r.text
+
+    async with httpx.AsyncClient() as client:
+        r = await client.get(
+            METADATA_PROJECT_ID_URL,
+            headers={
+                "Metadata-Flavor": "Google",
+            },
+        )
+        if r.status_code > 399:
+            raise RuntimeError("failed to load project id from service")
+
+        project_id = r.text
+
+    return (token, project_id)
 
 
 async def create_cloud_run_job(
@@ -75,7 +99,7 @@ async def create_cloud_run_job(
 
     experiment_url = get_experiment_direct_url(plan, org_id, request)
 
-    token, project_id = await get_gcp_token(plan_id)
+    token, project_id = await get_gcp_token()
 
     logger.info(f"Scheduling Reliably job in project {project_id}")
     async with httpx.AsyncClient() as client:
