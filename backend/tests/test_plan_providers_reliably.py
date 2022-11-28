@@ -59,7 +59,7 @@ async def test_reliably_execute_plan(stack_ready, application):
     with respx.mock() as respx_mock:
         respx_mock.post(
             "https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs?alt=json"  # noqa
-        ).mock(return_value=Response(200))
+        ).mock(return_value=Response(200, json={}))
 
         with patch("app.plan.providers.rbly.google.auth") as s:
             creds = AnonymousCredentials()
