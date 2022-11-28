@@ -4,9 +4,6 @@ import secrets
 from typing import Tuple, cast
 
 import google.auth
-from   google.auth.transport.requests import AuthorizedSession, Request
-from   google.oauth2.id_token import fetch_id_token
-import requests
 import httpx
 from starlette.requests import Request
 
