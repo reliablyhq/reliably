@@ -124,9 +124,15 @@ resource "google_secret_manager_secret_version" "backend_service_url_version" {
   secret_data = google_cloud_run_service.backend_service.status[0].url
 }
 
+resource "random_string" "backend_sa_suffix" {
+  length  = 8
+  special = false
+  upper   = false
+}
+
 resource "google_service_account" "backend_sa" {
   project      = data.google_project.project.number
-  account_id   = "backend-service"
+  account_id   = "backend-service-${random_string.backend_sa_suffix}"
   display_name = "Backend service Cloud Run"
 }
 
