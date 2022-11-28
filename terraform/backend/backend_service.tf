@@ -200,7 +200,7 @@ resource "google_cloud_run_service" "backend_service" {
         }
         env {
           name  = "CLOUDRUN_URL"
-          value = google_cloud_run_service.backend_service.status.url
+          value = google_cloud_run_service.backend_service.status[0].url
         }
 
         env {
