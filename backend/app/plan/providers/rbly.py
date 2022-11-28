@@ -99,6 +99,8 @@ async def create_cloud_run_job(
 
     experiment_url = get_experiment_direct_url(plan, org_id, request)
 
+    logger.debug(f"Scheduling internally {experiment_url}")
+
     token, project_id = await get_gcp_token()
 
     logger.info(f"Scheduling Reliably job in project {project_id}")
