@@ -113,12 +113,6 @@ resource "google_service_account" "backend_sa" {
 }
 
 resource "google_project_iam_member" "backend_sa" {
-  project = data.google_project.project.number
-  role    = "roles/storage.objectViewer"
-  member  = "serviceAccount:${google_service_account.backend_sa.email}"
-}
-
-resource "google_project_iam_member" "backend_sa" {
   for_each = toset([
     "roles/storage.objectViewer",
     "roles/run.developer",
