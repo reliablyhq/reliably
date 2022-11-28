@@ -46,7 +46,10 @@ async def execute_plan(
 ###############################################################################
 async def get_gcp_token(plan_id: str) -> Tuple[str, str]:
     credentials, project_id = await asyncio.to_thread(google.auth.default)
-    if not credentials or not credentials.valid:
+    if not credentials:
+        raise PlanFailedError(plan_id, "GCP credentials not found")
+
+    if not credentials.valid:
         raise PlanFailedError(plan_id, "GCP credentials invalid")
 
     if credentials.expired:
