@@ -101,6 +101,8 @@ async def create_cloud_run_job(
             plan_id, "failed to lookup credentials or project_id"
         )
 
+    logger.info(f"{type(token)} - {type(project_id)}")
+
     logger.info(f"Scheduling Reliably job in project {project_id}")
     async with httpx.AsyncClient() as client:
         client.base_url = httpx.URL(base_url)
