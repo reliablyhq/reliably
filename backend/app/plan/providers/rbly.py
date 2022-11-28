@@ -6,7 +6,6 @@ import httpx
 from starlette.requests import Request
 
 from app import deployment
-from app.config import get_settings
 from app.plan import schemas
 from app.plan.errors import PlanFailedError
 from app.plan.providers.utils import get_experiment_direct_url
@@ -48,12 +47,7 @@ async def execute_plan(
 ###############################################################################
 # Private functions
 ###############################################################################
-async def get_gcp_token() -> Tuple[str, str]:
-    settings = get_settings()
-
-    if not settings.CLOUDRUN_URL:
-        raise RuntimeError("missing config key CLOUDRUN_URL")
-
+async def get_gcp_token(audience: str) -> Tuple[str, str]:
     token = project_id = None
 
     async with httpx.AsyncClient() as client:
@@ -62,7 +56,7 @@ async def get_gcp_token() -> Tuple[str, str]:
             headers={
                 "Metadata-Flavor": "Google",
             },
-            params={"audience": settings.CLOUDRUN_URL},
+            params={"audience": audience},
         )
         if r.status_code > 399:
             raise RuntimeError("failed to load id token from service")
@@ -101,7 +95,7 @@ async def create_cloud_run_job(
 
     logger.debug(f"Scheduling internally {experiment_url}")
 
-    token, project_id = await get_gcp_token()
+    token, project_id = await get_gcp_token(audience=base_url)
     if not token or not project_id:
         raise PlanFailedError(
             plan_id, "failed to lookup credentials or project_id"
