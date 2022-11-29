@@ -14,4 +14,3 @@ variable "otel_api_key" {}
 variable "oauth_github_client_id" {}
 variable "oauth_github_client_secret" {}
 variable "session_key" {}
-variable "backend_service_url" {}

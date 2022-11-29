@@ -16,9 +16,6 @@ on:
       PROJECT_ENV:
         required: true
         type: string
-      CLOUD_RUN_BACKEND_URL:
-        required: true
-        type: string
     secrets:
       BILLING_ACCOUNT:
         required: true
@@ -120,24 +117,6 @@ jobs:
     - name: terraform plan
       working-directory: ${{ env.TF_DIR }}
       run: |
-        echo "${{ inputs.GOOGLE_REGION }}" >> .env
-        echo "${{ secrets.BILLING_ACCOUNT }}" >> .env
-        echo "${{ secrets.RELIABLY_PROJECT_ID }}" >> .env
-        echo "${{ secrets.TEAM_PLAN_PRICE_ID }}" >> .env
-        echo "${{ secrets.STRIPE_API_KEY }}" >> .env
-        echo "${{ secrets.ORG_ID }}" >> .env
-        echo "${{ inputs.DOMAIN }}" >> .env
-        echo "${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}" >> .env
-        echo "${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}" >> .env
-        echo "${{ secrets.OAUTH_GITHUB_CLIENT_ID }}" >> .env
-        echo "${{ secrets.OAUTH_GITHUB_CLIENT_SECRET }}" >> .env
-        echo "${{ secrets.SESSION_KEY }}" >> .env
-        echo "gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}" >> .env
-        echo "gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend:${{ github.sha }}" >> .env
-        echo "${{ inputs.CLOUD_RUN_BACKEND_URL }}" >> .env
-
-        gsutil cp .env gs://${{ secrets.RELIABLY_PROJECT_ID }}/backend/
-
         terraform plan \
         -out .tfplan \
         -var google_region=${{ inputs.GOOGLE_REGION }} \
@@ -153,8 +132,7 @@ jobs:
         -var oauth_github_client_secret="${{ secrets.OAUTH_GITHUB_CLIENT_SECRET }}" \
         -var session_key="${{ secrets.SESSION_KEY }}" \
         -var backend_image_name=gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }} \
-        -var frontend_image_name=gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend:${{ github.sha }} \
-        -var backend_service_url="${{ inputs.CLOUD_RUN_BACKEND_URL }}"
+        -var frontend_image_name=gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend:${{ github.sha }}
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
       run: terraform apply .tfplan
