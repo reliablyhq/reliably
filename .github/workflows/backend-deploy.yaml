@@ -140,4 +140,4 @@ jobs:
         -var backend_service_url="${{ inputs.CLOUD_RUN_BACKEND_URL }}"
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
-      run: terraform apply .tfplan
+      run: terraform apply -refresh=false .tfplan
