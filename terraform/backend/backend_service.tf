@@ -346,6 +346,9 @@ resource "google_cloud_run_service" "backend_service" {
 }
 
 resource "google_compute_region_network_endpoint_group" "backend_service" {
+  depends_on = [
+    google_cloud_run_service.backend_service
+  ]
   name                  = "reliably-backend-neg"
   network_endpoint_type = "SERVERLESS"
   region                = var.google_region
@@ -362,6 +365,9 @@ data "google_iam_policy" "noauth" {
 }
 
 resource "google_cloud_run_service_iam_policy" "noauth" {
+  depends_on = [
+    google_cloud_run_service.backend_service
+  ]
   location = google_cloud_run_service.backend_service.location
   project  = google_cloud_run_service.backend_service.project
   service  = google_cloud_run_service.backend_service.name
@@ -371,6 +377,9 @@ resource "google_cloud_run_service_iam_policy" "noauth" {
 
 
 resource "google_monitoring_custom_service" "backend" {
+  depends_on = [
+    google_cloud_run_service.backend_service
+  ]
   project      = data.google_project.project.number
   display_name = "Backend API service"
 
