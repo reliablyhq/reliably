@@ -58,7 +58,7 @@ async def get_gcp_token(audience: str) -> Tuple[str, str]:
         if r.status_code > 399:
             raise RuntimeError("failed to load id token from service")
 
-        token = r.text
+        token = r.json()["access_token"]
 
     async with httpx.AsyncClient() as client:
         r = await client.get(
