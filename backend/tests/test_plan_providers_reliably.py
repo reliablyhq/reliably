@@ -127,21 +127,28 @@ async def test_execute_plan_with_error(stack_ready, application):
             "https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs?alt=json"  # noqa
         ).mock(return_value=Response(400, json={}))
 
-        with patch("app.plan.providers.rbly.google.auth") as s:
-            creds = AnonymousCredentials()
-            creds.token = "fake"
-            s.default.return_value = (creds, "my-project")
+        respx_mock.post(
+            "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
+        ).mock(return_value=Response(200, json={"access_token": "abc"}))
 
-            with pytest.raises(PlanFailedError):
-                await rbly.execute_plan(
-                    p,
-                    d,
-                    org_id,
-                    Request(
-                        scope={
-                            "type": "http",
-                            "headers": [],
-                            "router": application.router,
-                        }
-                    ),
-                )
+        respx_mock.post(
+            "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
+        ).mock(return_value=Response(200, text="my-project"))
+
+        respx_mock.post(
+            "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/email"  # noqa
+        ).mock(return_value=Response(200, text="sa@gcp.com"))
+
+        with pytest.raises(PlanFailedError):
+            await rbly.execute_plan(
+                p,
+                d,
+                org_id,
+                Request(
+                    scope={
+                        "type": "http",
+                        "headers": [],
+                        "router": application.router,
+                    }
+                ),
+            )
