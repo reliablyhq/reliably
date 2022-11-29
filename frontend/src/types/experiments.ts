@@ -100,10 +100,10 @@ export interface Configuration {
 }
 
 export interface Secret {
-  [key: string]: StringSecrect | EnvSecret | VaultSecret;
+  [key: string]: InlineSecrect | EnvSecret | VaultSecret;
 }
 
-export interface StringSecrect {
+export interface InlineSecrect {
   [key: string]: string;
 }
 
@@ -117,7 +117,7 @@ export interface EnvSecret {
 export interface VaultSecret {
   [key: string]: {
     type: "vault";
-    key: string;
+    path: string;
   };
 }
 
@@ -138,7 +138,6 @@ export interface Probe {
   name: "string";
   tolerance: ScalarTolerance | ToleranceArray | Object;
   provider: Provider;
-  secret?: string;
   configuration?: string;
   background?: boolean;
   controls?: Control[];
@@ -147,11 +146,16 @@ export interface Probe {
 
 type ScalarTolerance = string | number | boolean;
 type ToleranceArray = ScalarTolerance[];
-interface ProbeTolerance {
-  type: "probe";
-  name: string;
-  provider: Provider;
-}
+// interface ProbeTolerance {
+//   type: "probe";
+//   name: string;
+//   tolerance: ScalarTolerance | ToleranceArray | ProbeTolerance;
+//   provider: Provider;
+//   secret: Secret | null;
+//   configuration?: string;
+//   background?: boolean;
+//   controls?: Control[];
+// }
 
 type Provider = PythonProvider | HttpProvider | ProcessProvider;
 
@@ -160,6 +164,7 @@ export interface PythonProvider {
   module: string;
   func: string;
   arguments?: Object;
+  secrets?: string[];
 }
 
 export interface HttpProvider {
@@ -170,6 +175,7 @@ export interface HttpProvider {
   expected_status?: number;
   arguments?: { [key: string]: string };
   timeout?: number | [number, number];
+  secrets?: string[];
 }
 
 export interface ProcessProvider {
@@ -177,6 +183,7 @@ export interface ProcessProvider {
   path: string;
   arguments?: unknown[] | string;
   timeout?: number;
+  secrets?: string[];
 }
 
 export interface Action {
@@ -184,7 +191,6 @@ export interface Action {
   name: string;
   provider: Provider;
   controls: Control[];
-  secret?: string;
   configuration?: string;
   background: boolean;
   pauses?: Pauses;

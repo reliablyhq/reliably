@@ -1,7 +1,7 @@
 import type {
   ExperimentDefinition,
   Secret,
-  StringSecrect,
+  InlineSecrect,
   EnvSecret,
   VaultSecret,
   Extension,
@@ -13,41 +13,41 @@ import type {
   Action,
 } from "@/types/experiments";
 
-import { hasProp } from "@/utils/objects";
+import { hasProp } from "./objects";
 
 export function checkExperiment(object: Object): string {
   if (!checkTitle(object)) {
     return "<code>title</code> property is missing or invalid";
   }
   if (!checkDescription(object)) {
-    return "description property is missing or invalid";
+    return "<code>description</code> property is missing or invalid";
   }
   if (!checkContributions(object)) {
-    return "contributions property is invalid";
+    return "<code>contributions</code> property is invalid";
   }
   if (!checkTags(object)) {
-    return "tags property is invalid";
+    return "<code>tags</code> property is invalid";
   }
   if (!checkConfiguration(object)) {
-    return "configurations property is invalid";
+    return "<code>configurations</code> property is invalid";
   }
   if (!checkSecrets(object)) {
-    return "secrets property is invalid";
+    return "<code>secrets</code> property is invalid";
   }
   if (!checkExtensions(object)) {
-    return "extensions property is invalid";
+    return "<code>extensions</code> property is invalid";
   }
   if (!checkControls(object)) {
-    return "controls property is invalid";
+    return "<code>controls</code> property is invalid";
   }
   if (!checkSsh(object)) {
-    return "steady-state-hypothesis property is invalid";
+    return "<code>steady-state-hypothesis</code> property is invalid";
   }
   if (!checkMethod(object)) {
-    return "method property is missing or invalid";
+    return "<code>method</code> property is missing or invalid";
   }
   if (!checkRollbacks(object)) {
-    return "rollbacks property is missing or invalid";
+    return "<code>rollbacks</code> property is missing or invalid";
   }
 
   return "";
@@ -64,7 +64,7 @@ function checkTitle(object: Object): boolean {
 // There must be a description, and it must be a string
 function checkDescription(object: Object): boolean {
   if (hasProp(object, "description")) {
-    return typeof (object as ExperimentDefinition).title === "string";
+    return typeof (object as ExperimentDefinition).description === "string";
   }
   return false;
 }
@@ -89,6 +89,9 @@ function checkContributions(object: Object): boolean {
 // If there are tags, it must be a string array
 function checkTags(object: Object): boolean {
   if (hasProp(object, "tags")) {
+    if (!Array.isArray((object as ExperimentDefinition).tags)) {
+      return false;
+    }
     let areTagsValid: boolean = true;
     (object as ExperimentDefinition).tags!.every((tag) => {
       if (typeof tag !== "string") {
@@ -111,18 +114,25 @@ function checkConfiguration(object: Object): boolean {
   if (hasProp(object, "configuration")) {
     let conf = (object as ExperimentDefinition).configuration;
     if (conf !== undefined) {
-      for (const [key, value] of Object.entries(conf)) {
-        if (typeof value !== "string") {
-          if (typeof value !== "object") {
+      if (typeof conf !== "object") {
+        return false;
+      } else {
+        for (const [key, value] of Object.entries(conf)) {
+          if (
+            typeof value !== "string" &&
+            typeof value !== "number" &&
+            typeof value !== "object"
+          ) {
             return false;
           }
-        } else {
-          let obj = JSON.stringify(object);
-          try {
-            obj = JSON.parse(obj);
-          } catch (e: any) {
-            return false;
-          }
+          // else {
+          //   let obj = JSON.stringify(object);
+          //   try {
+          //     obj = JSON.parse(obj);
+          //   } catch (e) {
+          //     return false;
+          //   }
+          // }
         }
       }
     }
@@ -135,61 +145,84 @@ function checkConfiguration(object: Object): boolean {
 // Each value must be either a string, or a Env Secret, or a Vault Secret
 function checkSecrets(object: Object): boolean {
   if (hasProp(object, "secrets")) {
-    const keys: string[] = Object.keys(object);
-    let areSecretsValid: boolean = true;
-    keys.every((key) => {
-      const typedKey = key as keyof Secret;
-      if (
-        !isStringSecret((object as Secret).typedKey) &&
-        !isEnvSecret((object as Secret).typedKey) &&
-        !isVaultSecret((object as Secret).typedKey)
-      ) {
-        areSecretsValid = false;
+    const s = (object as ExperimentDefinition).secrets;
+    if (typeof s !== "object") {
+      return false;
+    } else {
+      const keys: string[] = Object.keys(s);
+      let areSecretsValid: boolean = true;
+      keys.every((key) => {
+        const typedKey = key as keyof Secret;
+        if (
+          !isInlineSecret(s[typedKey]) &&
+          !isEnvSecret(s[typedKey]) &&
+          !isVaultSecret(s[typedKey])
+        ) {
+          areSecretsValid = false;
+          return false;
+        }
+        return true;
+      });
+      if (!areSecretsValid) {
         return false;
       }
-      return true;
-    });
-    if (!areSecretsValid) {
-      return false;
     }
   }
   return true;
 }
 
-function isStringSecret(object: Object): boolean {
-  const keys: string[] = Object.keys(object);
-  const key = keys[0] as keyof StringSecrect;
-  if (keys.length !== 1) {
+function isInlineSecret(object: Object): boolean {
+  if (typeof object !== "object") {
     return false;
-  } else {
-    return typeof (object as StringSecrect)[key] === "string";
   }
+  const keys: string[] = Object.keys(object);
+  let isValid: boolean = true;
+  keys.forEach((key) => {
+    if (typeof (object as InlineSecrect)[key] !== "string") {
+      isValid = false;
+    }
+  });
+  return isValid;
 }
 
 function isEnvSecret(object: Object): boolean {
-  const keys: string[] = Object.keys(object);
-  const key = keys[0] as keyof EnvSecret;
-  if (keys.length !== 1) {
+  if (typeof object !== "object") {
     return false;
-  } else {
-    return (
-      (object as EnvSecret)[key].type === "env" &&
-      typeof (object as EnvSecret).key === "string"
-    );
   }
+  const keys: string[] = Object.keys(object);
+  let isValid: boolean = true;
+  keys.every((k) => {
+    if (
+      (object as EnvSecret)[k].type !== "env" ||
+      typeof (object as EnvSecret)[k].key !== "string"
+    ) {
+      isValid = false;
+      return false;
+    } else {
+      return true;
+    }
+  });
+  return isValid;
 }
 
 function isVaultSecret(object: Object): boolean {
-  const keys: string[] = Object.keys(object);
-  const key = keys[0] as keyof VaultSecret;
-  if (keys.length !== 1) {
+  if (typeof object !== "object") {
     return false;
-  } else {
-    return (
-      (object as VaultSecret)[key].type === "vault" &&
-      typeof (object as VaultSecret).key === "string"
-    );
   }
+  const keys: string[] = Object.keys(object);
+  let isValid: boolean = true;
+  keys.every((k) => {
+    if (
+      (object as VaultSecret)[k].type !== "vault" ||
+      typeof (object as VaultSecret)[k].path !== "string"
+    ) {
+      isValid = false;
+      return false;
+    } else {
+      return true;
+    }
+  });
+  return isValid;
 }
 
 // Extensions are optional
@@ -197,6 +230,9 @@ function checkExtensions(object: Object): boolean {
   if (hasProp(object, "extensions")) {
     let extensions = (object as ExperimentDefinition).extensions;
     if (extensions !== undefined) {
+      if (!Array.isArray(extensions)) {
+        return false;
+      }
       let areExtensionsValid: boolean = true;
       extensions.every((extension: Extension) => {
         if (!hasProp(extension, "name")) {
@@ -224,6 +260,9 @@ function checkControls(object: Object): boolean {
   if (hasProp(object, "controls")) {
     let controls = (object as ExperimentDefinition).controls;
     if (controls !== undefined) {
+      if (!Array.isArray(controls)) {
+        return false;
+      }
       let areControlsValid: boolean = true;
       controls.every((control: Control) => {
         if (!hasProp(control, "name")) {
@@ -236,25 +275,22 @@ function checkControls(object: Object): boolean {
         if (!hasProp(control, "provider")) {
           areControlsValid = false;
           return false;
-        } else if (!isProvider(control.provider)) {
+        } else if (!isControlProvider(control.provider)) {
           areControlsValid = false;
           return false;
         }
-        if (!hasProp(control, "scope")) {
-          areControlsValid = false;
-          return false;
-        } else if (control.scope !== "before" && control.scope !== "after") {
-          areControlsValid = false;
-          return false;
+        if (hasProp(control, "scope")) {
+          if (control.scope !== "before" && control.scope !== "after") {
+            areControlsValid = false;
+            return false;
+          }
         }
-        if (!hasProp(control, "automatic")) {
-          areControlsValid = false;
-          return false;
-        } else if (typeof control.automatic !== "boolean") {
-          areControlsValid = false;
-          return false;
-        }
-        return true;
+        if (hasProp(control, "automatic")) {
+          if (typeof control.automatic !== "boolean") {
+            areControlsValid = false;
+            return false;
+          }
+        } else return true;
       });
       if (!areControlsValid) {
         return false;
@@ -264,7 +300,22 @@ function checkControls(object: Object): boolean {
   return true;
 }
 
-// Provider for controls
+// Provider for Controls
+function isControlProvider(object: Object): boolean {
+  if (!hasProp(object, "type")) {
+    return false;
+  } else if ((object as PythonProvider).type !== "python") {
+    return false;
+  }
+  if (!hasProp(object, "module")) {
+    return false;
+  } else if (typeof (object as PythonProvider).module !== "string") {
+    return false;
+  }
+  return true;
+}
+
+// Provider for Probes and Actions
 function isProvider(object: Object): boolean {
   if (typeof object !== "object") {
     return false;
@@ -298,6 +349,25 @@ function isPythonProvider(object: Object): boolean {
       return false;
     }
   }
+  if (hasProp(object, "secrets")) {
+    let s = (object as PythonProvider).secrets;
+    if (!Array.isArray(s)) {
+      return false;
+    } else {
+      let areSecretsValid: boolean = true;
+      s.every((secret) => {
+        if (typeof secret !== "string") {
+          areSecretsValid = false;
+          return false;
+        }
+        return true;
+      });
+      if (!areSecretsValid) {
+        return false;
+      }
+      // TODO Check if the secret actually exist?
+    }
+  }
   return true;
 }
 
@@ -311,14 +381,32 @@ function isHttpProvider(object: Object): boolean {
     return false;
   } else if (typeof (object as HttpProvider).url !== "string") {
     return false;
+  } else if ((object as HttpProvider).url === "") {
+    return false;
   }
   if (hasProp(object, "method")) {
     if (typeof (object as HttpProvider).method !== "string") {
       return false;
+    } else {
+      let allowedMethods = [
+        "GET",
+        "HEAD",
+        "POST",
+        "PUT",
+        "DELETE",
+        "CONNECT",
+        "OPTIONS",
+        "TRACE",
+      ];
+      if (!allowedMethods.includes((object as HttpProvider).method!)) {
+        return false;
+      }
     }
   }
   if (hasProp(object, "headers")) {
     if (typeof (object as HttpProvider).headers !== "object") {
+      return false;
+    } else if (Array.isArray((object as HttpProvider).headers)) {
       return false;
     }
   }
@@ -331,12 +419,6 @@ function isHttpProvider(object: Object): boolean {
     let args = (object as HttpProvider).arguments;
     if (typeof args !== "object") {
       return false;
-    } else {
-      for (const [key, value] of Object.entries(args)) {
-        if (typeof value !== "string") {
-          return false;
-        }
-      }
     }
   }
   if (hasProp(object, "timeout")) {
@@ -345,13 +427,34 @@ function isHttpProvider(object: Object): boolean {
       if (!Array.isArray(timeout)) {
         return false;
       } else {
-        return (
-          timeout.length === 2 &&
-          typeof timeout[0] === "number" &&
-          typeof timeout[1] === "number"
-        );
+        if (
+          timeout.length !== 2 ||
+          typeof timeout[0] !== "number" ||
+          typeof timeout[1] !== "number"
+        ) {
+          return false;
+        }
       }
     }
+  }
+  if (hasProp(object, "secrets")) {
+    let s = (object as HttpProvider).secrets;
+    if (!Array.isArray(s)) {
+      return false;
+    } else {
+      let areSecretsValid: boolean = true;
+      s.every((secret) => {
+        if (typeof secret !== "string") {
+          areSecretsValid = false;
+          return false;
+        }
+        return true;
+      });
+      if (!areSecretsValid) {
+        return false;
+      }
+    }
+    // TODO Check if the secret actually exist?
   }
   return true;
 }
@@ -369,8 +472,9 @@ function isProcessProvider(object: Object): boolean {
   }
   if (hasProp(object, "arguments")) {
     if (
-      !Array.isArray((object as ProcessProvider).arguments) &&
-      typeof (object as ProcessProvider).arguments !== "string"
+      (typeof (object as ProcessProvider).arguments !== "string" &&
+        typeof (object as ProcessProvider).arguments !== "object") ||
+      Array.isArray((object as ProcessProvider).arguments)
     ) {
       return false;
     }
@@ -380,6 +484,25 @@ function isProcessProvider(object: Object): boolean {
       return false;
     }
   }
+  if (hasProp(object, "secrets")) {
+    let s = (object as ProcessProvider).secrets;
+    if (!Array.isArray(s)) {
+      return false;
+    } else {
+      let areSecretsValid: boolean = true;
+      s.every((secret) => {
+        if (typeof secret !== "string") {
+          areSecretsValid = false;
+          return false;
+        }
+        return true;
+      });
+      if (!areSecretsValid) {
+        return false;
+      }
+    }
+    // TODO Check if the secret actually exist?
+  }
   return true;
 }
 
@@ -388,6 +511,9 @@ function checkSsh(object: Object): boolean {
   if (hasProp(object, "steady-state-hypothesis")) {
     const ssh = (object as ExperimentDefinition)["steady-state-hypothesis"];
     if (ssh !== undefined) {
+      if (typeof ssh !== "object" || Array.isArray(ssh)) {
+        return false;
+      }
       if (!hasProp(ssh, "title")) {
         return false;
       } else {
@@ -400,6 +526,9 @@ function checkSsh(object: Object): boolean {
       } else if (!Array.isArray(ssh.probes)) {
         return false;
       } else {
+        if (ssh.probes.length === 0) {
+          return false;
+        }
         let areProbesValid: boolean = true;
         ssh.probes.every((probe) => {
           if (!isProbe(probe)) {
@@ -441,18 +570,6 @@ function isProbe(object: Object): boolean {
       return false;
     }
   }
-  if (hasProp(object, "secret")) {
-    if (typeof (object as Probe).secret !== "string") {
-      return false;
-    }
-    // TODO Check if the secret actually exist?
-  }
-  if (hasProp(object, "configuration")) {
-    if (typeof (object as Probe).configuration !== "string") {
-      return false;
-    }
-    // TODO Check if the configuration actually exist?
-  }
   if (hasProp(object, "background")) {
     if (typeof (object as Probe).background !== "boolean") {
       return false;
@@ -478,6 +595,8 @@ function isScalarTolerance(x: unknown): boolean {
 function isArrayTolerance(x: unknown): boolean {
   if (!Array.isArray(x)) {
     return false;
+  } else if (x.length === 0) {
+    return false;
   } else {
     let isToleranceArrayValid: boolean = true;
     x.every((t: unknown) => {
@@ -495,19 +614,21 @@ function isArrayTolerance(x: unknown): boolean {
 }
 
 function isObjectTolerance(x: unknown): boolean {
-  if (x === null) {
-    return false;
-  } else if (typeof x !== "object") {
+  if (typeof x !== "object" || x === null) {
     return false;
   } else if (!hasProp(x, "type")) {
     return false;
+  } else if (isProbeTolerance(x)) {
+    return true;
+  } else if (isRegexTolerance(x)) {
+    return true;
+  } else if (isJsonPathTolerance(x)) {
+    return true;
+  } else if (isRangeTolererance(x)) {
+    return true;
+  } else {
+    return false;
   }
-  return (
-    isProbeTolerance(x) ||
-    isRegexTolerance(x) ||
-    isJsonPathTolerance(x) ||
-    isRangeTolererance(x)
-  );
 }
 
 function isProbeTolerance(x: unknown): boolean {
@@ -515,10 +636,6 @@ function isProbeTolerance(x: unknown): boolean {
     return false;
   } else if (!isProbe(x!)) {
     return false;
-  } else if (hasProp(x!, "secret")) {
-    if (!checkSecrets(x!) || (x as any).secret !== null) {
-      return false;
-    }
   }
   return true;
 }
@@ -561,15 +678,23 @@ function isRangeTolererance(x: unknown): boolean {
     return false;
   } else if (!Array.isArray((x as any).range)) {
     return false;
-  } else if ((x as any).range.length !== 2) {
+  } else if ((x as any).range.length < 2) {
     return false;
-  } else if (
-    typeof (x as any).range[0] !== "number" ||
-    typeof (x as any).range[1] !== "number"
-  ) {
-    return false;
+  } else {
+    let isRangeValid: boolean = true;
+    (x as any).range.every((value: number) => {
+      if (typeof value !== "number") {
+        isRangeValid = false;
+        return false;
+      }
+      return true;
+    });
+    if (isRangeValid) {
+      return true;
+    } else {
+      return false;
+    }
   }
-  return true;
 }
 
 // Method
@@ -619,18 +744,6 @@ function isAction(object: Object): boolean {
     if (checkControls(object) === false) {
       return false;
     }
-  }
-  if (hasProp(object, "secret")) {
-    if (typeof (object as Action).secret !== "string") {
-      return false;
-    }
-    // TODO Check if the secret actually exist?
-  }
-  if (hasProp(object, "configuration")) {
-    if (typeof (object as Action).configuration !== "string") {
-      return false;
-    }
-    // TODO Check if the configuration actually exist?
   }
   if (hasProp(object, "background")) {
     if (typeof (object as Action).background !== "boolean") {
