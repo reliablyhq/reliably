@@ -119,7 +119,6 @@ jobs:
       run: |
         terraform state list
         terraform plan \
-        -refresh=false \
         -out .tfplan \
         -var google_region=${{ inputs.GOOGLE_REGION }} \
         -var google_billing_acount=${{ secrets.BILLING_ACCOUNT }} \
@@ -137,4 +136,4 @@ jobs:
         -var frontend_image_name=gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend:${{ github.sha }}
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
-      run: terraform apply -refresh=false .tfplan
+      run: terraform apply .tfplan
