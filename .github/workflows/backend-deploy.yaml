@@ -118,7 +118,6 @@ jobs:
       working-directory: ${{ env.TF_DIR }}
       run: |
         terraform state list
-        terraform state rm google_cloud_run_service.backend_service
         terraform plan \
         -refresh=false \
         -out .tfplan \
