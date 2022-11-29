@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import AnyUrl, BaseSettings, HttpUrl, PostgresDsn
+from pydantic import AnyUrl, BaseSettings, PostgresDsn
 
 __all__ = ["get_settings", "CommonSettings", "Settings"]
 
@@ -50,7 +50,7 @@ class Settings(CommonSettings):
     TEAM_PLAN_PRICE_ID: str | None
 
     # Reliably GCP jobs
-    CLOUDRUN_URL: HttpUrl | None
+    CLOUDRUN_JOB_SA: str | None
 
 
 @lru_cache()

@@ -106,6 +106,18 @@ resource "google_secret_manager_secret_version" "session_key_version" {
   secret_data = var.session_key
 }
 
+resource "random_string" "reliably_job_sa_suffix" {
+  length  = 8
+  special = false
+  upper   = false
+}
+
+resource "google_service_account" "reliably_job_sa" {
+  project      = data.google_project.project.number
+  account_id   = "reliably-plan-${random_string.reliably_job_sa_suffix.result}"
+  display_name = "Reliably plan cloud run jobs"
+}
+
 resource "random_string" "backend_sa_suffix" {
   length  = 8
   special = false
@@ -135,7 +147,10 @@ resource "google_cloud_run_service" "backend_service" {
   name                       = "reliably-backend"
   location                   = var.google_region
   autogenerate_revision_name = true
-  depends_on                 = [google_project_iam_member.backend_sa]
+  depends_on = [
+    google_project_iam_member.backend_sa,
+    google_service_account.reliably_job_sa
+  ]
 
   metadata {
     annotations = {
@@ -206,8 +221,8 @@ resource "google_cloud_run_service" "backend_service" {
           value = var.team_plan_price_id
         }
         env {
-          name  = "CLOUDRUN_URL"
-          value = var.backend_service_url
+          name  = "CLOUDRUN_JOB_SA"
+          value = google_service_account.reliably_job_sa.email
         }
 
         env {

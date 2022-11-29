@@ -6,6 +6,7 @@ import httpx
 from starlette.requests import Request
 
 from app import deployment
+from app.config import get_settings
 from app.plan import schemas
 from app.plan.errors import PlanFailedError
 from app.plan.providers.utils import get_experiment_direct_url
@@ -94,8 +95,11 @@ async def create_cloud_run_job(
     org_id: str,
     request: Request,
 ) -> None:
+    settings = get_settings()
+
     plan_id = str(plan.id)
     labels = {"cloud.googleapis.com/location": dep.location}
+    sa_email = settings.CLOUDRUN_JOB_SA
 
     base_url = (
         f"https://{dep.location}-run.googleapis.com/apis/run.googleapis.com"
@@ -103,15 +107,14 @@ async def create_cloud_run_job(
 
     experiment_url = get_experiment_direct_url(plan, org_id, request)
 
-    logger.debug(f"Scheduling internally {experiment_url}")
-
     token, project_id, email = await get_gcp_token(audience=base_url)
     if not token or not project_id:
         raise PlanFailedError(
             plan_id, "failed to lookup credentials or project_id"
         )
 
-    logger.info(f"SA email: {email}")
+    logger.debug(f"Scheduling internally {experiment_url}")
+    logger.info(f"SA email: {sa_email}")
     logger.info(f"Scheduling Reliably job in project {project_id}")
 
     async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
@@ -172,6 +175,7 @@ async def create_cloud_run_job(
                         "spec": {
                             "template": {
                                 "spec": {
+                                    "serviceAccountName": sa_email,
                                     "maxRetries": 1,
                                     "containers": [
                                         {
