@@ -117,7 +117,7 @@ jobs:
     - name: terraform plan
       working-directory: ${{ env.TF_DIR }}
       run: |
-        terraform force-unlock -force 1669733052820305
+        # terraform force-unlock -force 1669733052820305
         terraform state list
         terraform plan \
         -out .tfplan \
