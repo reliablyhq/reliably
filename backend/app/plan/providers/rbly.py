@@ -16,6 +16,9 @@ logger = logging.getLogger(__name__)
 METADATA_BASE = "http://metadata.google.internal/computeMetadata/v1"
 METADATA_TOKEN_URL = f"{METADATA_BASE}/instance/service-accounts/default/token"
 METADATA_PROJECT_ID_URL = f"{METADATA_BASE}/project/project-id"
+METADATA_SA_EMAIL_URL = (
+    f"{METADATA_BASE}/instance/service-accounts/default/email"
+)
 
 
 async def execute_plan(
@@ -45,8 +48,8 @@ async def execute_plan(
 ###############################################################################
 # Private functions
 ###############################################################################
-async def get_gcp_token(audience: str) -> Tuple[str, str]:
-    token = project_id = None
+async def get_gcp_token(audience: str) -> Tuple[str, str, str]:
+    token = project_id = email = None
 
     async with httpx.AsyncClient() as client:
         r = await client.get(
@@ -60,7 +63,6 @@ async def get_gcp_token(audience: str) -> Tuple[str, str]:
 
         token = r.json()["access_token"]
 
-    async with httpx.AsyncClient() as client:
         r = await client.get(
             METADATA_PROJECT_ID_URL,
             headers={
@@ -72,7 +74,18 @@ async def get_gcp_token(audience: str) -> Tuple[str, str]:
 
         project_id = r.text
 
-    return (token, project_id)
+        r = await client.get(
+            METADATA_SA_EMAIL_URL,
+            headers={
+                "Metadata-Flavor": "Google",
+            },
+        )
+        if r.status_code > 399:
+            raise RuntimeError("failed to load SA email from service")
+
+        email = r.text
+
+    return (token, project_id, email)
 
 
 async def create_cloud_run_job(
@@ -92,15 +105,15 @@ async def create_cloud_run_job(
 
     logger.debug(f"Scheduling internally {experiment_url}")
 
-    token, project_id = await get_gcp_token(audience=base_url)
+    token, project_id, email = await get_gcp_token(audience=base_url)
     if not token or not project_id:
         raise PlanFailedError(
             plan_id, "failed to lookup credentials or project_id"
         )
 
-    logger.info(f"{type(token)} - {type(project_id)}")
-
+    logger.info(f"SA email: {email}")
     logger.info(f"Scheduling Reliably job in project {project_id}")
+
     async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
         client.base_url = httpx.URL(base_url)
         client.headers = httpx.Headers(
