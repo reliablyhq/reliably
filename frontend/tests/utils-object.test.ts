@@ -12,7 +12,7 @@ test("object has property", () => {
   assert.is(x, expected);
 });
 
-test("object diesn't have property", () => {
+test("object doesn't have property", () => {
   const obj: object = {
     name: "John",
   };
@@ -20,3 +20,12 @@ test("object diesn't have property", () => {
   const x = hasProp(obj, "last_name");
   assert.is(x, expected);
 });
+
+test("object is an array", () => {
+  const obj: object = ["Sarah", "John"];
+  const expected: boolean = false;
+  const x = hasProp(obj, "last_name");
+  assert.is(x, expected);
+});
+
+test.run();
