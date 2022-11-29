@@ -136,4 +136,4 @@ jobs:
         -var frontend_image_name=gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend:${{ github.sha }}
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
-      run: terraform apply .tfplan
+      run: terraform apply -replace=google_cloud_run_service.backend_service .tfplan
