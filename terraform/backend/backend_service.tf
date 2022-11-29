@@ -267,6 +267,7 @@ resource "google_cloud_run_service" "backend_service" {
             }
           }
         }
+
         env {
           name = "DATABASE_SSL_CLIENT_KEY_FILE"
           value_from {
