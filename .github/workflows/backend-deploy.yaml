@@ -117,6 +117,7 @@ jobs:
     - name: terraform plan
       working-directory: ${{ env.TF_DIR }}
       run: |
+        terraform force-unlock -force 1669742688119981
         terraform state list
         terraform plan \
         -replace=google_cloud_run_service.backend_service \
