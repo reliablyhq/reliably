@@ -101,7 +101,7 @@ async def create_cloud_run_job(
     logger.info(f"{type(token)} - {type(project_id)}")
 
     logger.info(f"Scheduling Reliably job in project {project_id}")
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
         client.base_url = httpx.URL(base_url)
         client.headers = httpx.Headers(
             {
