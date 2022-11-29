@@ -119,6 +119,7 @@ jobs:
       run: |
         terraform plan \
         -refresh=false \
+        -replace=google_cloud_run_service.backend_service \
         -out .tfplan \
         -var google_region=${{ inputs.GOOGLE_REGION }} \
         -var google_billing_acount=${{ secrets.BILLING_ACCOUNT }} \
