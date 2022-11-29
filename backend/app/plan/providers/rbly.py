@@ -14,9 +14,7 @@ __all__ = ["execute_plan"]
 
 logger = logging.getLogger(__name__)
 METADATA_BASE = "http://metadata.google.internal/computeMetadata/v1"
-METADATA_TOKEN_URL = (
-    f"{METADATA_BASE}/instance/service-accounts/default/token"
-)
+METADATA_TOKEN_URL = f"{METADATA_BASE}/instance/service-accounts/default/token"
 METADATA_PROJECT_ID_URL = f"{METADATA_BASE}/project/project-id"
 
 
@@ -52,10 +50,10 @@ async def get_gcp_token(audience: str) -> Tuple[str, str]:
 
     async with httpx.AsyncClient() as client:
         r = await client.get(
-            METADATA_IDENT_URL,
+            METADATA_TOKEN_URL,
             headers={
                 "Metadata-Flavor": "Google",
-            }
+            },
         )
         if r.status_code > 399:
             raise RuntimeError("failed to load id token from service")
