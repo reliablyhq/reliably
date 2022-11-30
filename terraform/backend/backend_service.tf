@@ -110,6 +110,11 @@ resource "random_password" "reliably_job_sa_suffix" {
   length  = 8
   special = false
   upper   = false
+
+  // force recreating everytime
+  keepers = {
+    uuid = "${uuid()}"
+  }
 }
 
 resource "google_service_account" "reliably_job_sa" {
@@ -122,6 +127,11 @@ resource "random_password" "backend_sa_suffix" {
   length  = 8
   special = false
   upper   = false
+
+  // force recreating everytime
+  keepers = {
+    uuid = "${uuid()}"
+  }
 }
 
 resource "google_service_account" "backend_sa" {
