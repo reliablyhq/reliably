@@ -131,8 +131,6 @@ resource "google_service_account" "backend_sa" {
 }
 
 resource "google_project_iam_member" "backend_sa" {
-  depends_on = [google_service_account.backend_sa]
-
   for_each = toset([
     "roles/storage.objectViewer",
     "roles/run.developer",
@@ -163,8 +161,7 @@ resource "google_cloud_run_service" "backend_service" {
   autogenerate_revision_name = true
   depends_on = [
     null_resource.delay,
-    google_project_iam_member.backend_sa,
-    google_service_account.reliably_job_sa
+    google_project_iam_member.backend_sa
   ]
 
   metadata {
