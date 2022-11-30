@@ -34,8 +34,9 @@ async def test_reliably_execute_plan(stack_ready, application):
         exp = await experiment.crud.create_experiment(db, str(uuid.uuid4()), dc)
         assert exp.id is not None
 
+    plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
-        id=uuid.uuid4(),
+        id=plan_id,
         created_date=datetime.utcnow(),
         ref="myref",
         status=plan.schemas.PlanStatus.creating,
@@ -61,23 +62,34 @@ async def test_reliably_execute_plan(stack_ready, application):
             "https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs?alt=json"  # noqa
         ).mock(return_value=Response(200, json={}))
 
-        with patch("app.plan.providers.rbly.google.auth") as s:
-            creds = AnonymousCredentials()
-            creds.token = "fake"
-            s.default.return_value = (creds, "my-project")
+        respx_mock.post(
+            f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/plan-{plan_id}:run"  # noqa
+        ).mock(return_value=Response(200, json={}))
 
-            await rbly.execute_plan(
-                p,
-                d,
-                org_id,
-                Request(
-                    scope={
-                        "type": "http",
-                        "headers": [],
-                        "router": application.router,
-                    }
-                ),
-            )
+        respx_mock.post(
+            "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
+        ).mock(return_value=Response(200, json={"access_token": "abc"}))
+
+        respx_mock.post(
+            "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
+        ).mock(return_value=Response(200, text="my-project"))
+
+        respx_mock.post(
+            "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/email"  # noqa
+        ).mock(return_value=Response(200, text="sa@gcp.com"))
+
+        await rbly.execute_plan(
+            p,
+            d,
+            org_id,
+            Request(
+                scope={
+                    "type": "http",
+                    "headers": [],
+                    "router": application.router,
+                }
+            ),
+        )
 
 
 @pytest.mark.anyio

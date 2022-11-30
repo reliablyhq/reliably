@@ -213,13 +213,16 @@ async def create_cloud_run_job(
 
         logger.info(f"Plan {plan_id} scheduled: {r.status_code}: {r.json()}")
 
-        r = await client.post(
-            f"/v1/namespaces/{project_id}/jobs/{job_name}:run"
-        )
+        if not plan.definition.schedule.pattern:
+            logger.info(f"Starting plan {plan_id}")
 
-        if r.status_code > 399:
-            raise PlanFailedError(
-                str(plan.id),
-                "Failed to execute Reliably cloud job: "
-                f"{r.status_code} => {r.json()}",
+            r = await client.post(
+                f"/v1/namespaces/{project_id}/jobs/{job_name}:run"
             )
+
+            if r.status_code > 399:
+                raise PlanFailedError(
+                    str(plan.id),
+                    "Failed to execute Reliably cloud job: "
+                    f"{r.status_code} => {r.json()}",
+                )

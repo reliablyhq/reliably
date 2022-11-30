@@ -144,12 +144,25 @@ resource "google_project_iam_member" "backend_sa" {
   project = data.google_project.project.number
 }
 
+# sad https://github.com/hashicorp/terraform/issues/17726#issuecomment-377357866
+resource "null_resource" "before" {}
+
+resource "null_resource" "delay" {
+  provisioner "local-exec" {
+    command = "sleep 10"
+  }
+  triggers = {
+    "before" = "${null_resource.before.id}"
+  }
+}
+
 resource "google_cloud_run_service" "backend_service" {
   provider                   = google-beta
   name                       = "reliably-backend"
   location                   = var.google_region
   autogenerate_revision_name = true
   depends_on = [
+    null_resource.delay,
     google_project_iam_member.backend_sa,
     google_service_account.reliably_job_sa
   ]
