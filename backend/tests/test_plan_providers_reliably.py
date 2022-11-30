@@ -1,11 +1,9 @@
 import uuid
 from datetime import datetime
-from unittest.mock import patch
 
 import pytest
 import respx
 import ujson
-from google.auth.credentials import AnonymousCredentials
 from httpx import Response
 from starlette.requests import Request
 
@@ -66,15 +64,15 @@ async def test_reliably_execute_plan(stack_ready, application):
             f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/plan-{plan_id}:run"  # noqa
         ).mock(return_value=Response(200, json={}))
 
-        respx_mock.post(
+        respx_mock.get(
             "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
         ).mock(return_value=Response(200, json={"access_token": "abc"}))
 
-        respx_mock.post(
+        respx_mock.get(
             "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
         ).mock(return_value=Response(200, text="my-project"))
 
-        respx_mock.post(
+        respx_mock.get(
             "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/email"  # noqa
         ).mock(return_value=Response(200, text="sa@gcp.com"))
 
@@ -112,8 +110,9 @@ async def test_execute_plan_with_error(stack_ready, application):
         exp = await experiment.crud.create_experiment(db, org_id, dc)
         assert exp.id is not None
 
+    plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
-        id=uuid.uuid4(),
+        id=plan_id,
         created_date=datetime.utcnow(),
         ref="myref",
         status=plan.schemas.PlanStatus.creating,
@@ -140,14 +139,18 @@ async def test_execute_plan_with_error(stack_ready, application):
         ).mock(return_value=Response(400, json={}))
 
         respx_mock.post(
+            f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/plan-{plan_id}:run"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.get(
             "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
         ).mock(return_value=Response(200, json={"access_token": "abc"}))
 
-        respx_mock.post(
+        respx_mock.get(
             "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
         ).mock(return_value=Response(200, text="my-project"))
 
-        respx_mock.post(
+        respx_mock.get(
             "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/email"  # noqa
         ).mock(return_value=Response(200, text="sa@gcp.com"))
 

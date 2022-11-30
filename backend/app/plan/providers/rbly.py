@@ -213,7 +213,7 @@ async def create_cloud_run_job(
 
         logger.info(f"Plan {plan_id} scheduled: {r.status_code}: {r.json()}")
 
-        if not plan.definition.schedule.pattern:
+        if plan.definition.schedule.type != "cron":
             logger.info(f"Starting plan {plan_id}")
 
             r = await client.post(
