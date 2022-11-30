@@ -106,27 +106,27 @@ resource "google_secret_manager_secret_version" "session_key_version" {
   secret_data = var.session_key
 }
 
-resource "random_string" "reliably_job_sa_suffix" {
-  length  = 8
-  special = false
-  upper   = false
+resource "random_id" "reliably_job_sa_suffix" {
+  byte_length = 4
+  special     = false
+  upper       = false
 }
 
 resource "google_service_account" "reliably_job_sa" {
   project      = data.google_project.project.number
-  account_id   = "reliably-plan-${random_string.reliably_job_sa_suffix.result}"
+  account_id   = "reliably-plan-${random_string.reliably_job_sa_suffix.hex}"
   display_name = "Reliably plan cloud run jobs"
 }
 
-resource "random_string" "backend_sa_suffix" {
-  length  = 8
-  special = false
-  upper   = false
+resource "random_id" "backend_sa_suffix" {
+  byte_length = 4
+  special     = false
+  upper       = false
 }
 
 resource "google_service_account" "backend_sa" {
   project      = data.google_project.project.number
-  account_id   = "backend-service-${random_string.backend_sa_suffix.result}"
+  account_id   = "backend-service-${random_string.backend_sa_suffix.hex}"
   display_name = "Backend service Cloud Run"
 }
 
