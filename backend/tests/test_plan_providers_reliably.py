@@ -61,7 +61,7 @@ async def test_reliably_execute_plan(stack_ready, application):
         ).mock(return_value=Response(200, json={}))
 
         respx_mock.post(
-            f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/plan-{plan_id}:run"  # noqa
+            f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs/plan-{plan_id}:run"  # noqa
         ).mock(return_value=Response(200, json={}))
 
         respx_mock.get(
@@ -137,10 +137,6 @@ async def test_execute_plan_with_error(stack_ready, application):
         respx_mock.post(
             "https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs?alt=json"  # noqa
         ).mock(return_value=Response(400, json={}))
-
-        respx_mock.post(
-            f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/plan-{plan_id}:run"  # noqa
-        ).mock(return_value=Response(200, json={}))
 
         respx_mock.get(
             "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
