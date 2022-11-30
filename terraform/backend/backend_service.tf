@@ -131,6 +131,8 @@ resource "google_service_account" "backend_sa" {
 }
 
 resource "google_project_iam_member" "backend_sa" {
+  depends_on = [google_service_account.backend_sa]
+
   for_each = toset([
     "roles/storage.objectViewer",
     "roles/run.developer",
