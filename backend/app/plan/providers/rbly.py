@@ -152,6 +152,7 @@ async def create_cloud_run_job(
                     }
                 )
 
+        job_name = f"plan-{plan_id}"
         r = await client.post(
             f"/v1/namespaces/{project_id}/jobs",
             params={"alt": "json"},
@@ -161,7 +162,7 @@ async def create_cloud_run_job(
                 "metadata": {
                     "annotations": annotations,
                     "labels": labels,
-                    "name": f"plan-{plan_id}",
+                    "name": job_name,
                     "namespace": project_id,
                 },
                 "spec": {
@@ -206,10 +207,19 @@ async def create_cloud_run_job(
         if r.status_code > 399:
             raise PlanFailedError(
                 str(plan.id),
-                "Failed to create Reliably cloud job: "
+                "Failed to create Reliably cloud job"
                 f"{r.status_code} => {r.json()}",
             )
-        else:
-            logger.info(
-                f"Plan {plan_id} scheduled: {r.status_code}: {r.json()}"
+
+        logger.info(f"Plan {plan_id} scheduled: {r.status_code}: {r.json()}")
+
+        r = await client.post(
+            f"/v1/namespaces/{project_id}/jobs/{job_name}:run"
+        )
+
+        if r.status_code > 399:
+            raise PlanFailedError(
+                str(plan.id),
+                "Failed to execute Reliably cloud job: "
+                f"{r.status_code} => {r.json()}",
             )
