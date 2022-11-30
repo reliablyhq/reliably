@@ -114,7 +114,7 @@ resource "random_password" "reliably_job_sa_suffix" {
 
 resource "google_service_account" "reliably_job_sa" {
   project      = data.google_project.project.number
-  account_id   = "reliably-plan-${random_string.reliably_job_sa_suffix.hex}"
+  account_id   = "reliably-plan-${random_password.reliably_job_sa_suffix.result}"
   display_name = "Reliably plan cloud run jobs"
 }
 
@@ -126,7 +126,7 @@ resource "random_password" "backend_sa_suffix" {
 
 resource "google_service_account" "backend_sa" {
   project      = data.google_project.project.number
-  account_id   = "backend-service-${random_string.backend_sa_suffix.hex}"
+  account_id   = "backend-service-${random_password.backend_sa_suffix.result}"
   display_name = "Backend service Cloud Run"
 }
 
