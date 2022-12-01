@@ -233,7 +233,7 @@ async def create_cloud_run_job(
         if plan.definition.schedule.type != "cron":
             for _ in range(10):
                 r = await client.get(
-                    f"/v1/namespaces/{project_id}/jobs/{job_name}"
+                    f"/v1/namespaces/{project_id}/jobs/{job_name}?alt=json"
                 )
 
                 if r.status_code > 399:
@@ -243,7 +243,9 @@ async def create_cloud_run_job(
                         f"{r.status_code} => {r.json()}",
                     )
 
-                condition = r.json()["status"]["conditions"][-1]
+                j = r.json()
+                logger.info(j)
+                condition = j["status"]["conditions"][-1]
                 if (
                     condition["type"] == "Ready"
                     and condition["status"] == "True"
