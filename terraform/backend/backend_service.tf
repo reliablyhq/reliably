@@ -149,14 +149,10 @@ resource "random_password" "custom_secret_role_suffix" {
 resource "google_project_iam_custom_role" "custom_secret_role" {
   role_id     = "reliably.customSecret_${random_password.custom_secret_role_suffix.result}"
   title       = "Reliably custom role for secret"
-  description = "Reliably custom role for secret accessor and creation at the minimal capability"
+  description = "Reliably custom role for secret creation/deletion at the minimal capability"
   permissions = [
-    "resourcemanager.projects.get",
-    "resourcemanager.projects.list",
     "secretmanager.secrets.create", # create secret in reliably cloud plan
-    "secretmanager.secrets.delete",
-    "secretmanager.versions.access", # access secret version
-    "secretmanager.versions.add"     # add a new version to secret in reliably cloud plan
+    "secretmanager.secrets.delete"
   ]
 }
 
@@ -174,6 +170,7 @@ resource "google_project_iam_member" "backend_sa" {
     "roles/storage.objectViewer",
     "roles/run.developer",
     "roles/iam.serviceAccountUser",
+    "roles/secretmanager.secretAccessor",
   ])
   role    = each.key
   member  = "serviceAccount:${google_service_account.backend_sa.email}"
