@@ -123,6 +123,16 @@ resource "google_service_account" "reliably_job_sa" {
   display_name = "Reliably plan cloud run jobs"
 }
 
+
+resource "google_project_iam_member" "reliably_job_sa" {
+  for_each = toset([
+    "roles/secretmanager.secretAccessor",
+  ])
+  role    = each.key
+  member  = "serviceAccount:${google_service_account.reliably_job_sa.email}"
+  project = data.google_project.project.number
+}
+
 resource "random_password" "backend_sa_suffix" {
   length  = 8
   special = false
