@@ -169,6 +169,24 @@ async def create_cloud_run_job(
             }
         )
 
+        envs.append(
+            {
+                "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+                "valueFrom": {  # type: ignore
+                    "secretKeyRef": {"key": "latest", "name": "otel_endpoint"}
+                },
+            }
+        )
+
+        envs.append(
+            {
+                "name": "OTEL_EXPORTER_OTLP_HEADERS",
+                "valueFrom": {  # type: ignore
+                    "secretKeyRef": {"key": "latest", "name": "otel_api_key"}
+                },
+            }
+        )
+
         job_name = f"plan-{plan_id}"
         r = await client.post(
             f"/v1/namespaces/{project_id}/jobs",
@@ -246,8 +264,7 @@ async def create_cloud_run_job(
                     )
 
                 j = r.json()
-                if j:
-                    logger.info(j)
+                if "conditions" in j["status"]:
                     condition = j["status"]["conditions"][-1]
                     if (
                         condition["type"] == "Ready"
