@@ -173,7 +173,7 @@ resource "google_project_iam_member" "backend_sa" {
     "roles/storage.objectViewer",
     "roles/run.developer",
     "roles/iam.serviceAccountUser",
-    google_project_iam_custom_role.custom_secret_role.name
+    "roles/reliably.customSecret-${random_password.custom_secret_role_suffix.result}"
   ])
   role    = each.key
   member  = "serviceAccount:${google_service_account.backend_sa.email}"
