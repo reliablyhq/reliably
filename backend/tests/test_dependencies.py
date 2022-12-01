@@ -395,7 +395,7 @@ async def test_requires_agent_in_scope(stack_ready, authed, fake: Faker):
     )
 
     async with SessionLocal() as db:
-        await agent.crud.create_agent(db, authed_org.id, ac)
+        await agent.crud.create_agent(db, authed_org.id, ac, user.id)
 
     with pytest.raises(HTTPException) as x:
         user = await valid_in_scope(user)

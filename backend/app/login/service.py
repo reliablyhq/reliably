@@ -8,7 +8,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from app import account, organization
+from app import account, agent, organization
 from app.database import SessionLocal
 from app.dependencies.database import get_db
 
@@ -109,18 +109,38 @@ async def auth_with(
 
     user_info = user_info_mapper(data)
     try:
-        return await organization.crud.create_org_and_user_from_registration(
+        (
+            org,
+            user,
+        ) = await organization.crud.create_org_and_user_from_registration(
             db, user_info
         )
+
+        # we associate an internal agent to each user so they can
+        # run verifications from our cloud. This is never exposed to users.
+        await agent.crud.create_user_agent(
+            org, user.id, internal=True  # type: ignore
+        )
+
+        return org, user
     except (
         account.errors.UserAlreadyExistError,
         organization.errors.OrgAlreadyExistError,
     ):
         async with SessionLocal() as db:
             user = await account.crud.get_user_by_openid(
-                db, user_info
-            )  # type : ignore
+                db, user_info  # type: ignore
+            )
             orgs = await organization.crud.get_user_orgs(
                 db, user.id  # type: ignore
             )
+
+            org = orgs[0]
+            if not await agent.crud.get_user_internal_agent(
+                db, org.id, user.id  # type: ignore
+            ):
+                await agent.crud.create_user_agent(
+                    org, user.id, internal=True  # type: ignore
+                )
+
             return orgs[0], user

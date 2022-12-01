@@ -1,4 +1,5 @@
 from sqlalchemy import (
+    Boolean,
     Column,
     DateTime,
     Index,
@@ -33,6 +34,8 @@ class Agent(Base):
     created_date = Column(DateTime(timezone=True), server_default=func.now())
     org_id = Column(UUID, nullable=False, index=True)
     user_id = Column(UUID, nullable=False, index=True)
+    from_user_id = Column(UUID, nullable=True, index=True)
     token_id = Column(UUID, nullable=False, index=True)
     name = Column(String, nullable=False)
+    internal = Column(Boolean, nullable=True, default=False)
     state = Column(JSONB, nullable=True)

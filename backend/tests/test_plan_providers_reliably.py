@@ -7,7 +7,7 @@ import ujson
 from httpx import Response
 from starlette.requests import Request
 
-from app import deployment, experiment, plan
+from app import agent, deployment, experiment, organization, plan
 from app.database import SessionLocal
 from app.plan.errors import PlanFailedError
 from app.plan.providers import rbly
@@ -24,12 +24,17 @@ async def test_reliably_execute_plan(stack_ready, application):
         ),
     )
 
+    async with SessionLocal() as db:
+        oc = organization.schemas.OrganizationCreate(name="hello")
+        org = await organization.crud.create_org(db, oc)
+        assert org.id is not None
+
     dc = experiment.schemas.ExperimentCreate(
         definition=ujson.dumps({"title": "hello world"})
     )
 
     async with SessionLocal() as db:
-        exp = await experiment.crud.create_experiment(db, str(uuid.uuid4()), dc)
+        exp = await experiment.crud.create_experiment(db, org.id, dc)
         assert exp.id is not None
 
     plan_id = uuid.uuid4()
@@ -46,18 +51,24 @@ async def test_reliably_execute_plan(stack_ready, application):
         ),
     )
 
-    dc = experiment.schemas.ExperimentCreate(
-        definition=ujson.dumps({"title": "hello world"})
-    )
-
-    org_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
     async with SessionLocal() as db:
-        exp = await experiment.crud.create_experiment(db, org_id, dc)
-        assert exp.id is not None
+        agt = await agent.crud.create_user_agent(org, user_id, True)
+        assert agt.id is not None
+
+    secret_name = f"RAT_{str(plan_id)}"
 
     with respx.mock() as respx_mock:
         respx_mock.post(
             "https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs?alt=json"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.post(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets?secretId={secret_name}",  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.post(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{secret_name}:addVersion",  # noqa
         ).mock(return_value=Response(200, json={}))
 
         respx_mock.post(
@@ -72,14 +83,11 @@ async def test_reliably_execute_plan(stack_ready, application):
             "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
         ).mock(return_value=Response(200, text="my-project"))
 
-        respx_mock.get(
-            "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/email"  # noqa
-        ).mock(return_value=Response(200, text="sa@gcp.com"))
-
         await rbly.execute_plan(
             p,
             d,
-            org_id,
+            org.id,
+            user_id,
             Request(
                 scope={
                     "type": "http",
@@ -105,9 +113,13 @@ async def test_execute_plan_with_error(stack_ready, application):
         definition=ujson.dumps({"title": "hello world"})
     )
 
-    org_id = str(uuid.uuid4())
     async with SessionLocal() as db:
-        exp = await experiment.crud.create_experiment(db, org_id, dc)
+        oc = organization.schemas.OrganizationCreate(name="hello")
+        org = await organization.crud.create_org(db, oc)
+        assert org.id is not None
+
+    async with SessionLocal() as db:
+        exp = await experiment.crud.create_experiment(db, org.id, dc)
         assert exp.id is not None
 
     plan_id = uuid.uuid4()
@@ -124,19 +136,25 @@ async def test_execute_plan_with_error(stack_ready, application):
         ),
     )
 
-    dc = experiment.schemas.ExperimentCreate(
-        definition=ujson.dumps({"title": "hello world"})
-    )
-
-    org_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
     async with SessionLocal() as db:
-        exp = await experiment.crud.create_experiment(db, org_id, dc)
-        assert exp.id is not None
+        agt = await agent.crud.create_user_agent(org, user_id, True)
+        assert agt.id is not None
+
+    secret_name = f"RAT_{str(plan_id)}"
 
     with respx.mock() as respx_mock:
         respx_mock.post(
             "https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs?alt=json"  # noqa
         ).mock(return_value=Response(400, json={}))
+
+        respx_mock.post(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets?secretId={secret_name}",  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.post(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{secret_name}:addVersion",  # noqa
+        ).mock(return_value=Response(200, json={}))
 
         respx_mock.get(
             "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
@@ -146,15 +164,12 @@ async def test_execute_plan_with_error(stack_ready, application):
             "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
         ).mock(return_value=Response(200, text="my-project"))
 
-        respx_mock.get(
-            "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/email"  # noqa
-        ).mock(return_value=Response(200, text="sa@gcp.com"))
-
         with pytest.raises(PlanFailedError):
             await rbly.execute_plan(
                 p,
                 d,
-                org_id,
+                org.id,
+                user_id,
                 Request(
                     scope={
                         "type": "http",
@@ -163,3 +178,7 @@ async def test_execute_plan_with_error(stack_ready, application):
                     }
                 ),
             )
+
+        for r in respx_mock.routes:
+            if not r.called:
+                print(r.pattern)

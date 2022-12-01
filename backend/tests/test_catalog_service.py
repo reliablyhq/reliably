@@ -393,3 +393,28 @@ async def test_get_catalog_items_by_target_service_and_type(
     items = response.json()
 
     assert len(items) == 1
+
+
+@pytest.mark.anyio
+async def test_get_catalog_items_by_unknown_target(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/catalogs",
+        headers=headers,
+        json=ITEM,
+    )
+    assert response.status_code == 201
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/catalogs/by",
+        params={"target": ""},
+        headers=headers,
+    )
+    assert response.status_code == 200
+    items = response.json()
+
+    assert len(items) == 0

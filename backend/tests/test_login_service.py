@@ -6,6 +6,8 @@ import pytest
 from faker import Faker
 from httpx import AsyncClient
 
+from app import agent
+from app.database import SessionLocal
 from app.login import oauth, service
 from app.login.providers.github import GitHub
 
@@ -119,7 +121,7 @@ async def test_login_with_github(
 
 
 @pytest.mark.anyio
-async def test_register_with_github_creates_org_and_user(
+async def test_register_with_github_creates_org_user_and_internal_agent(
     stack_ready, client: AsyncClient, fake: Faker
 ) -> None:
     gh = oauth.github
@@ -151,5 +153,16 @@ async def test_register_with_github_creates_org_and_user(
             f"/api/organization/{org_id}/", cookies=response.cookies
         )
         assert response.status_code == 200, response.json()
+
+        response = await client.get("/api/me/info", cookies=response.cookies)
+        assert response.status_code == 200
+        info = response.json()
+
+        user_id = info["profile"]["id"]
+        async with SessionLocal() as s:
+            a = await agent.crud.get_user_internal_agent(s, org_id, user_id)
+            assert a is not None
+            assert a.internal is True
+
     finally:
         oauth.github = gh

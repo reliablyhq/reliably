@@ -5,8 +5,9 @@ from typing import Tuple, cast
 import httpx
 from starlette.requests import Request
 
-from app import deployment
+from app import agent, deployment, token
 from app.config import get_settings
+from app.database import SessionLocal
 from app.plan import schemas
 from app.plan.errors import PlanFailedError
 from app.plan.providers.utils import get_experiment_direct_url
@@ -26,6 +27,7 @@ async def execute_plan(
     plan: schemas.Plan,
     dep: deployment.schemas.Deployment,
     org_id: str,
+    user_id: str,
     request: Request,
 ) -> None:
     logger.info(f"Executing plan {str(plan.id)} with Reliably")
@@ -38,6 +40,7 @@ async def execute_plan(
                 dep.definition,
             ),
             org_id,
+            user_id,
             request,
         )
     except PlanFailedError:
@@ -49,8 +52,8 @@ async def execute_plan(
 ###############################################################################
 # Private functions
 ###############################################################################
-async def get_gcp_token(audience: str) -> Tuple[str, str, str]:
-    token = project_id = email = None
+async def get_gcp_token(audience: str) -> Tuple[str, str]:
+    token = project_id = None
 
     async with httpx.AsyncClient() as client:
         r = await client.get(
@@ -75,24 +78,14 @@ async def get_gcp_token(audience: str) -> Tuple[str, str, str]:
 
         project_id = r.text
 
-        r = await client.get(
-            METADATA_SA_EMAIL_URL,
-            headers={
-                "Metadata-Flavor": "Google",
-            },
-        )
-        if r.status_code > 399:
-            raise RuntimeError("failed to load SA email from service")
-
-        email = r.text
-
-    return (token, project_id, email)
+    return (token, project_id)
 
 
 async def create_cloud_run_job(
     plan: schemas.Plan,
     dep: deployment.schemas.DeploymentGCPCloudRunDefinition,
     org_id: str,
+    user_id: str,
     request: Request,
 ) -> None:
     settings = get_settings()
@@ -107,22 +100,26 @@ async def create_cloud_run_job(
 
     experiment_url = get_experiment_direct_url(plan, org_id, request)
 
-    token, project_id, email = await get_gcp_token(audience=base_url)
-    if not token or not project_id:
+    tk, project_id = await get_gcp_token(audience=base_url)
+    if not tk or not project_id:
         raise PlanFailedError(
             plan_id, "failed to lookup credentials or project_id"
         )
 
-    logger.debug(f"Scheduling internally {experiment_url}")
-    logger.info(f"SA email: {sa_email}")
-    logger.info(f"Scheduling Reliably job in project {project_id}")
+    secret_name = await store_agent_token_as_secret(
+        project_id, org_id, user_id, plan_id, tk
+    )
+
+    logger.debug(
+        f"Scheduling Reliably job in project '{project_id}' with '{sa_email}'"
+    )
 
     async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
         client.base_url = httpx.URL(base_url)
         client.headers = httpx.Headers(
             {
                 "Accept": "application/json; charset=utf-8",
-                "Authorization": f"Bearer {token}",
+                "Authorization": f"Bearer {tk}",
             }
         )
 
@@ -151,6 +148,24 @@ async def create_cloud_run_job(
                         },
                     }
                 )
+
+        envs.append(
+            {
+                "name": "CHAOSTOOLKIT_LOADER_AUTH_BEARER_TOKEN",
+                "valueFrom": {  # type: ignore
+                    "secretKeyRef": {"key": "latest", "name": secret_name}
+                },
+            }
+        )
+
+        envs.append(
+            {
+                "name": "RELIABLY_TOKEN",
+                "valueFrom": {  # type: ignore
+                    "secretKeyRef": {"key": "latest", "name": secret_name}
+                },
+            }
+        )
 
         job_name = f"plan-{plan_id}"
         r = await client.post(
@@ -226,3 +241,57 @@ async def create_cloud_run_job(
                     "Failed to execute Reliably cloud job: "
                     f"{r.status_code} => {r.json()}",
                 )
+
+
+async def store_agent_token_as_secret(
+    project_id: str, org_id: str, user_id: str, plan_id: str, gcp_token: str
+) -> str:
+    secret_name = f"RAT_{plan_id}"
+
+    async with SessionLocal() as db:
+        agt = await agent.crud.get_user_internal_agent(
+            db, org_id, user_id  # type: ignore
+        )
+        if not agt:
+            raise PlanFailedError(
+                plan_id, "failed to lookup internal agent to run plan"
+            )
+
+        tc = token.schemas.TokenCreate(name=secret_name)
+        agt_token = await token.crud.create_token(
+            db, org_id, agt.user_id, tc  # type: ignore
+        )
+
+    async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
+        client.base_url = httpx.URL("https://secretmanager.googleapis.com")
+        client.headers = httpx.Headers(
+            {
+                "Accept": "application/json; charset=utf-8",
+                "Authorization": f"Bearer {gcp_token}",
+            }
+        )
+
+        r = await client.post(
+            f"/v1/projects/{project_id}/secrets",
+            params={"secretId": secret_name},
+            json={"replication": {"automatic": {}}},
+        )
+        if r.status_code > 399:
+            raise PlanFailedError(
+                plan_id,
+                "Failed to create secret for Reliably cloud job's token: "
+                f"{r.status_code} => {r.json()}",
+            )
+
+        r = await client.post(
+            f"/v1/projects/{project_id}/secrets/{secret_name}:addVersion",
+            json={"payload": {"data": agt_token.token.decode("utf-8")}},
+        )
+        if r.status_code > 399:
+            raise PlanFailedError(
+                plan_id,
+                "Failed to add secret version for Reliably cloud job's token: "
+                f"{r.status_code} => {r.json()}",
+            )
+
+    return secret_name

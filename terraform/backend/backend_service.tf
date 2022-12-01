@@ -134,6 +134,31 @@ resource "random_password" "backend_sa_suffix" {
   }
 }
 
+resource "random_password" "custom_secret_role_suffix" {
+  length  = 6
+  special = false
+  upper   = false
+
+  // force recreating everytime
+  keepers = {
+    uuid = "${uuid()}"
+  }
+}
+
+# ref https://cloud.google.com/secret-manager/docs/access-control
+resource "google_project_iam_custom_role" "custom_secret_role" {
+  role_id     = "reliably.customSecret-${random_password.custom_secret_role_suffix.result}"
+  title       = "Reliably custom role for secret"
+  description = "Reliably custom role for secret accessor and creation at the minimal capability"
+  permissions = [
+    "resourcemanager.projects.get",
+    "resourcemanager.projects.list",
+    "secretmanager.secrets.create",  # create secret in reliably cloud plan
+    "secretmanager.versions.access", # access secret version
+    "secretmanager.versions.add"     # add a new version to secret in reliably cloud plan
+  ]
+}
+
 resource "google_service_account" "backend_sa" {
   project      = data.google_project.project.number
   account_id   = "backend-service-${random_password.backend_sa_suffix.result}"
@@ -141,11 +166,14 @@ resource "google_service_account" "backend_sa" {
 }
 
 resource "google_project_iam_member" "backend_sa" {
+  depends_on = [
+    google_project_iam_custom_role.custom_secret_role
+  ]
   for_each = toset([
     "roles/storage.objectViewer",
     "roles/run.developer",
-    "roles/secretmanager.secretAccessor",
-    "roles/iam.serviceAccountUser"
+    "roles/iam.serviceAccountUser",
+    google_project_iam_custom_role.custom_secret_role.name
   ])
   role    = each.key
   member  = "serviceAccount:${google_service_account.backend_sa.email}"

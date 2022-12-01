@@ -14,6 +14,7 @@ from app.plan import providers
 @patch("app.plan.providers.github", autospec=True)
 async def test_schedule_github_plan(github: Mock, stack_ready) -> None:
     org_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
 
     d = deployment.schemas.Deployment(
         id=uuid.uuid4(),
@@ -49,7 +50,7 @@ async def test_schedule_github_plan(github: Mock, stack_ready) -> None:
     ) as f:
         f.return_value = d
         await providers.schedule_plan(
-            p, org_id, Request(scope={"type": "http"})
+            p, org_id, user_id, Request(scope={"type": "http"})
         )
         ep.assert_awaited_once()
 
@@ -65,7 +66,9 @@ async def test_schedule_github_plan_using_agent(
 
     a = agent.schemas.AgentCreate(user_id=user_id, token_id=token_id, sub="xyz")
     async with SessionLocal() as db:
-        ag = await agent.crud.create_agent(db, org_id=org_id, agent=a)
+        ag = await agent.crud.create_agent(
+            db, org_id=org_id, agent=a, from_user_id=user_id
+        )
         agent_id = ag.id
 
     d = deployment.schemas.Deployment(
@@ -100,7 +103,7 @@ async def test_schedule_github_plan_using_agent(
     ) as f:
         f.return_value = d
         await providers.schedule_plan(
-            p, org_id, Request(scope={"type": "http"})
+            p, org_id, user_id, Request(scope={"type": "http"})
         )
         ep.assert_not_awaited()
 
@@ -115,6 +118,7 @@ async def test_schedule_github_plan_using_agent(
 @patch("app.plan.providers.noop", autospec=True)
 async def test_schedule_noop_plan(noop: Mock, stack_ready) -> None:
     org_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
 
     d = deployment.schemas.Deployment(
         id=uuid.uuid4(),
@@ -146,6 +150,6 @@ async def test_schedule_noop_plan(noop: Mock, stack_ready) -> None:
     ) as f:
         f.return_value = d
         await providers.schedule_plan(
-            p, org_id, Request(scope={"type": "http"})
+            p, org_id, user_id, Request(scope={"type": "http"})
         )
         ep.assert_awaited_once()

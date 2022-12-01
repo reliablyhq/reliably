@@ -11,7 +11,7 @@ __all__ = ["schedule_plan"]
 
 
 async def schedule_plan(
-    plan: schemas.Plan, org_id: str, request: Request
+    plan: schemas.Plan, org_id: str, user_id: str, request: Request
 ) -> None:
     try:
         dep = await get_deployment_from_plan(plan)
@@ -41,7 +41,7 @@ async def schedule_plan(
             case "gcp_cloud_run":
                 await gcp.cloud_run_job.execute_plan(plan, dep, org_id, request)
             case "reliably_cloud":
-                await rbly.execute_plan(plan, dep, org_id, request)
+                await rbly.execute_plan(plan, dep, org_id, user_id, request)
             case "noop":
                 await noop.execute_plan(plan, dep)
     except errors.PlanFailedError as x:

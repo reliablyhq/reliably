@@ -77,6 +77,7 @@ async def create(
     request: Request,
     plan: schemas.PlanCreate,
     background_tasks: BackgroundTasks,
+    user: account.models.User = Depends(with_user_in_org),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> models.Plan:
@@ -85,6 +86,7 @@ async def create(
         schedule_plan,
         schemas.Plan.from_orm(p),
         org_id=str(org.id),
+        user_id=str(user.id),
         request=request,
     )
     return p

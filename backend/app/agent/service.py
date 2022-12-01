@@ -1,4 +1,3 @@
-import secrets
 import sys
 from datetime import datetime, timezone
 from typing import Dict, List
@@ -9,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app import account, organization, token
-from app.database import SessionLocal
+from app.dependencies.auth import with_user_in_org
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 
@@ -67,37 +66,11 @@ async def index(
 )
 async def create(
     request: Request,
+    user: account.models.User = Depends(with_user_in_org),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> models.Agent:
-    sub = secrets.token_hex(4)
-    agent_name = f"agent-{sub}"
-
-    async with SessionLocal() as s:
-        uc = account.schemas.UserCreate(
-            as_agent=True,
-            username=agent_name,
-            openid_profile={"sub": sub, "preferred_username": agent_name},
-        )
-        user = await account.crud.create_user(s, uc)
-        user_id = str(user.id)
-
-        async with SessionLocal() as s:
-            await organization.crud.add_user(s, org, user)
-
-    async with SessionLocal() as s:
-        tc = token.schemas.TokenCreate(name=f"agent-{sub}")
-        t = await token.crud.create_token(
-            s, org.id, user_id, tc  # type: ignore
-        )
-        token_id = str(t.id)
-
-    ac = schemas.AgentCreate(
-        org_id=org.id, user_id=user_id, token_id=token_id, sub=sub
-    )
-    agent = await crud.create_agent(db, org.id, ac)  # type: ignore
-
-    return agent
+    return await crud.create_user_agent(org, user.id)  # type: ignore
 
 
 @router.get(

@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import pytest
 from faker import Faker
 
+from app import organization
 from app.agent import crud, schemas
 from app.database import SessionLocal
 
@@ -24,7 +25,7 @@ async def test_get_agents_return_all_agents(stack_ready, fake: Faker):
     pl = schemas.AgentCreate(sub="xyz", user_id=user_id, token_id=token_id)
 
     async with SessionLocal() as db:
-        agent = await crud.create_agent(db, org_id, pl)
+        agent = await crud.create_agent(db, org_id, pl, user_id)
         assert agent.id is not None
 
     async with SessionLocal() as db:
@@ -44,13 +45,34 @@ async def test_count_agents(stack_ready, fake: Faker):
     pl = schemas.AgentCreate(sub="xyz", user_id=user_id, token_id=token_id)
 
     async with SessionLocal() as db:
-        agent = await crud.create_agent(db, org_id, pl)
+        agent = await crud.create_agent(db, org_id, pl, user_id)
         assert agent.id is not None
 
     async with SessionLocal() as db:
         count = await crud.count_agents(db, org_id)
 
     assert count == 1
+
+
+@pytest.mark.anyio
+async def test_create_internal_agent(stack_ready, fake: Faker):
+    user_id = str(uuid.uuid4())
+
+    name = fake.company()
+    o = organization.schemas.OrganizationCreate(name=name)
+
+    async with SessionLocal() as db:
+        org = await organization.crud.create_org(db, o)
+        assert org.id is not None
+
+    async with SessionLocal() as db:
+        agent = await crud.create_user_agent(org, user_id, internal=True)
+        assert agent.id is not None
+
+    async with SessionLocal() as db:
+        agent = await crud.get_user_internal_agent(db, org.id, user_id)
+        assert agent.id is not None
+        assert agent.internal is True
 
 
 @pytest.mark.anyio
@@ -62,7 +84,7 @@ async def test_get_agent(stack_ready, fake: Faker):
     pl = schemas.AgentCreate(sub="xyz", user_id=user_id, token_id=token_id)
 
     async with SessionLocal() as db:
-        agent = await crud.create_agent(db, org_id, pl)
+        agent = await crud.create_agent(db, org_id, pl, user_id)
         assert agent.id is not None
 
     async with SessionLocal() as db:
@@ -87,7 +109,7 @@ async def test_delete_agent(stack_ready, fake: Faker):
     pl = schemas.AgentCreate(sub="xyz", user_id=user_id, token_id=token_id)
 
     async with SessionLocal() as db:
-        agent = await crud.create_agent(db, org_id, pl)
+        agent = await crud.create_agent(db, org_id, pl, user_id)
         assert agent.id is not None
 
     async with SessionLocal() as db:
@@ -119,7 +141,7 @@ async def test_does_agent_belong_to_org(stack_ready, fake: Faker):
     pl = schemas.AgentCreate(sub="xyz", user_id=user_id, token_id=token_id)
 
     async with SessionLocal() as db:
-        agent = await crud.create_agent(db, org_id, pl)
+        agent = await crud.create_agent(db, org_id, pl, user_id)
         assert agent.id is not None
 
     async with SessionLocal() as db:
@@ -147,7 +169,7 @@ async def test_set_state(stack_ready, fake: Faker):
     pl = schemas.AgentCreate(sub="xyz", user_id=user_id, token_id=token_id)
 
     async with SessionLocal() as db:
-        agent = await crud.create_agent(db, org_id, pl)
+        agent = await crud.create_agent(db, org_id, pl, user_id)
         assert agent.id is not None
         assert agent.state is None
 
@@ -176,7 +198,7 @@ async def test_get_agent_from_user(stack_ready, fake: Faker):
     pl = schemas.AgentCreate(sub="xyz", user_id=user_id, token_id=token_id)
 
     async with SessionLocal() as db:
-        agent = await crud.create_agent(db, org_id, pl)
+        agent = await crud.create_agent(db, org_id, pl, user_id)
         assert agent.id is not None
 
     async with SessionLocal() as db:
