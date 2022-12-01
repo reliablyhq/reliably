@@ -288,7 +288,7 @@ async def store_agent_token_as_secret(
 
         r = await client.post(
             f"/v1/projects/{project_id}/secrets/{secret_name}:addVersion",
-            json={"payload": {"data": token_payload}},
+            json={"payload": {"data": token_payload.decode('utf-8')}},
         )
         if r.status_code > 399:
             raise PlanFailedError(
