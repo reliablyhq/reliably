@@ -217,6 +217,7 @@ async def create_cloud_run_job(
                                         {
                                             "image": dep.image,
                                             "args": [
+                                                "--verbose",
                                                 "run",
                                                 "--rollback-strategy",
                                                 "always",
