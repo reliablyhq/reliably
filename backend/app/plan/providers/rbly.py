@@ -219,7 +219,7 @@ async def create_cloud_run_job(
                                             "args": [
                                                 "--verbose",
                                                 "--settings",
-                                                "/home/svc/.chaostoolkit/settings.yaml",
+                                                "/home/svc/.chaostoolkit/settings.yaml",  # noqa
                                                 "run",
                                                 "--rollback-strategy",
                                                 "always",
