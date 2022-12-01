@@ -1,5 +1,6 @@
 import logging
 import secrets
+from base64 import b64encode
 from typing import Tuple, cast
 
 import httpx
@@ -283,9 +284,11 @@ async def store_agent_token_as_secret(
                 f"{r.status_code} => {r.json()}",
             )
 
+        token_payload = b64encode(cast(bytes, agt_token.token))
+
         r = await client.post(
             f"/v1/projects/{project_id}/secrets/{secret_name}:addVersion",
-            json={"payload": {"data": agt_token.token.decode("utf-8")}},
+            json={"payload": {"data": token_payload}},
         )
         if r.status_code > 399:
             raise PlanFailedError(
