@@ -173,10 +173,21 @@ resource "google_project_iam_member" "backend_sa" {
     "roles/storage.objectViewer",
     "roles/run.developer",
     "roles/iam.serviceAccountUser",
-    "roles/reliably.customSecret-${random_password.custom_secret_role_suffix.result}"
   ])
   role    = each.key
   member  = "serviceAccount:${google_service_account.backend_sa.email}"
+  project = data.google_project.project.number
+}
+
+resource "google_project_iam_binding" "backend_sa_secret_role" {
+  depends_on = [
+    google_project_iam_custom_role.custom_secret_role,
+    google_project_iam_member.backend_sa
+  ]
+  role = google_project_iam_custom_role.custom_secret_role.name
+  members = [
+    "serviceAccount:${google_service_account.backend_sa.email}"
+  ]
   project = data.google_project.project.number
 }
 
