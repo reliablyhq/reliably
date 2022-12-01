@@ -152,7 +152,8 @@ resource "google_project_iam_custom_role" "custom_secret_role" {
   description = "Reliably custom role for secret creation/deletion at the minimal capability"
   permissions = [
     "secretmanager.secrets.create", # create secret in reliably cloud plan
-    "secretmanager.secrets.delete"
+    "secretmanager.secrets.delete",
+    "secretmanager.versions.add"
   ]
 }
 

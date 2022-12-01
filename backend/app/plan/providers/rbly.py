@@ -284,9 +284,6 @@ async def store_agent_token_as_secret(
                 f"{r.status_code} => {r.json()}",
             )
 
-        # ensure secret is created
-        await asyncio.sleep(1)
-
         r = await client.post(
             f"/v1/projects/{project_id}/secrets/{secret_name}:addVersion",
             json={"payload": {"data": agt_token.token.decode("utf-8")}},
