@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import secrets
 from base64 import b64encode
@@ -230,6 +231,32 @@ async def create_cloud_run_job(
         logger.info(f"Plan {plan_id} scheduled: {r.status_code}: {r.json()}")
 
         if plan.definition.schedule.type != "cron":
+            for _ in range(10):
+                r = await client.get(
+                    f"/v1/namespaces/{project_id}/jobs/{job_name}"
+                )
+
+                if r.status_code > 399:
+                    raise PlanFailedError(
+                        str(plan.id),
+                        "Failed to retrieve Reliably cloud job status: "
+                        f"{r.status_code} => {r.json()}",
+                    )
+
+                condition = r.json()["status"]["conditions"][-1]
+                if (
+                    condition["type"] == "Ready"
+                    and condition["status"] == "True"
+                ):
+                    break
+
+                await asyncio.sleep(0.5)
+            else:
+                raise PlanFailedError(
+                    str(plan.id),
+                    f"Job for plan {plan_id} failed to get ready",
+                )
+
             logger.info(f"Starting plan {plan_id}")
 
             r = await client.post(

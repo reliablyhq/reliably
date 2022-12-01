@@ -71,6 +71,19 @@ async def test_reliably_execute_plan(stack_ready, application):
             f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{secret_name}:addVersion",  # noqa
         ).mock(return_value=Response(200, json={}))
 
+        respx_mock.get(
+            f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs/plan-{plan_id}",  # noqa
+        ).mock(
+            return_value=Response(
+                200,
+                json={
+                    "status": {
+                        "conditions": [{"type": "Ready", "status": "True"}]
+                    }
+                },
+            )
+        )
+
         respx_mock.post(
             f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs/plan-{plan_id}:run"  # noqa
         ).mock(return_value=Response(200, json={}))
