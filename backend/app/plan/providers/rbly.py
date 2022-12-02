@@ -92,6 +92,10 @@ async def create_cloud_run_job(
 ) -> None:
     settings = get_settings()
 
+    host = settings.HOSTNAME
+    if host.startswith("https://"):
+        host = host.replace("https://", "")
+
     plan_id = str(plan.id)
     labels = {"cloud.googleapis.com/location": dep.location}
     sa_email = settings.CLOUDRUN_JOB_SA
@@ -152,6 +156,7 @@ async def create_cloud_run_job(
                 )
 
         envs.append({"name": "RELIABLY_PLAN_ID", "value": plan_id})
+        envs.append({"name": "RELIABLY_HOST", "value": host})
 
         envs.append(
             {
