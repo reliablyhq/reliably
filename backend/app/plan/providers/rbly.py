@@ -325,7 +325,7 @@ async def create_cloud_run_job(
                 raise PlanFailedError(
                     str(plan.id),
                     "Failed to schedule Reliably job to run periodically: "
-                    f"{r.status_code} => {r.json()}",
+                    f"{r.status_code} => {r.text}",
                 )
 
 
