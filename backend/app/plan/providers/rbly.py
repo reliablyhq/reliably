@@ -256,7 +256,10 @@ async def create_cloud_run_job(
                 f"{r.status_code} => {r.json()}",
             )
 
-        logger.info(f"Plan {plan_id} scheduled: {r.status_code}: {r.json()}")
+        logger.info(
+            f"Plan {plan_id} created [{plan.definition.schedule.type}]: "
+            f"{r.status_code}: {r.json()}"
+        )
 
         if plan.definition.schedule.type != "cron":
             await asyncio.sleep(0.5)
@@ -304,6 +307,8 @@ async def create_cloud_run_job(
         else:
             target_url = f"{base_url}/v1/namespaces/{project_id}/jobs/{job_name}:run"  # noqa
             sched_url = f"https://cloudscheduler.googleapis.com/v1/{project_id}/locations/{dep.location}/jobs"  # noqa
+
+            logger.info(f"Scheduling plan {plan_id}")
 
             r = await client.post(
                 sched_url,
