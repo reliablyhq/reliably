@@ -151,6 +151,8 @@ async def create_cloud_run_job(
                     }
                 )
 
+        envs.append({"name": "RELIABLY_PLAN_ID", "value": plan_id})
+
         envs.append(
             {
                 "name": "CHAOSTOOLKIT_LOADER_AUTH_BEARER_TOKEN",
