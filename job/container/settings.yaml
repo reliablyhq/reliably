@@ -1,0 +1,9 @@
+controls:
+    opentelemetry:
+        provider:
+            type: python
+            module: chaostracing.control
+            arguments:
+              provider: opentelemetry
+              exporter: oltp-http
+
