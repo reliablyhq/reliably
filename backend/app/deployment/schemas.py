@@ -67,7 +67,7 @@ class DeploymentReliablyCloudSecret(BaseSchema):
 
 class DeploymentReliablyCloudDefinition(BaseSchema):
     type: Literal["reliably_cloud"] = "reliably_cloud"
-    image: str = "europe-west1-docker.pkg.dev/reliably-staging-project/chaostoolkit/chaostoolkit:full"  # noqa
+    image: str = "gcr.io/reliably-staging-project/reliably/job:latest"
     location: str = "europe-west1"
     labels: Dict[str, str] | None
     env_vars: List[Dict[str, str]] | None
