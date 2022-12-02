@@ -301,6 +301,27 @@ async def create_cloud_run_job(
                     "Failed to execute Reliably cloud job: "
                     f"{r.status_code} => {r.json()}",
                 )
+        else:
+            target_url = f"{base_url}/v1/namespaces/{project_id}/jobs/{job_name}:run"  # noqa
+            sched_url = f"https://cloudscheduler.googleapis.com/v1/{project_id}/locations/{dep.location}/jobs"  # noqa
+
+            r = await client.post(
+                sched_url,
+                json={
+                    "name": job_name,
+                    "description": f"Schedule for plan {plan_id}",
+                    "schedule": plan.definition.schedule.pattern,
+                    "timeZone": "utc",
+                    "httpTarget": {"uri": target_url, "method": "POST"},
+                },
+            )
+
+            if r.status_code > 399:
+                raise PlanFailedError(
+                    str(plan.id),
+                    "Failed to schedule Reliably job to run periodically: "
+                    f"{r.status_code} => {r.json()}",
+                )
 
 
 async def store_agent_token_as_secret(
