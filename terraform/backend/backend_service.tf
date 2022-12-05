@@ -200,7 +200,8 @@ resource "google_cloud_run_service" "backend_service" {
   location                   = var.google_region
   autogenerate_revision_name = true
   depends_on = [
-    null_resource.delay
+    null_resource.delay,
+    google_service_account.backend_sa
   ]
 
   metadata {
