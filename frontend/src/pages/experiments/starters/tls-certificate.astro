@@ -1,0 +1,36 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHeader from "@/components/_ui/PageHeader.astro";
+import CertificateVerification from "@/components/starters/CertificateVerification.vue";
+---
+
+<BaseLayout
+  title="Verify TLS Certificate is valid · Reliably"
+  description="Verify the validity of your service's TLS certificate with a Chaos Toolkit experiment. Automate it and never let your certificate expire unexpectedly."
+>
+  <div class="container">
+    <PageHeader title="Verify TLS Certificate is valid" />
+    <section class="experimentStarter">
+      <p class="experimentStarter__intro">
+        Fill the form with the requested information, and we will generate a
+        Chaos Toolkit experiment for you. You can then run it wherever you want:
+        on your own system, with a Reliably Deployment, or in the Reliably
+        Cloud.
+      </p>
+      <section class="experimentStarter__form">
+        <div class="experimentStarter__info">
+          <div
+            class="experimentStarter__infoWrapper experimentStarter__infoWrapper--pink"
+          >
+            <p>
+              Verify the certificate of a remote endpoint for particular
+              aspects: expiration date, alternative subject names, issuer and
+              fingerprint.
+            </p>
+          </div>
+        </div>
+        <CertificateVerification client:load />
+      </section>
+    </section>
+  </div>
+</BaseLayout>

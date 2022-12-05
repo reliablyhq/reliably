@@ -85,7 +85,7 @@ const dragLeaveHandler = (e: DragEvent) => {
   padding: var(--space-small);
 
   background-color: white;
-  border: 0.1rem solid var(--grey-200);
+  border: 0.1rem solid var(--form-input-border);
   border-radius: var(--border-radius-s);
 
   svg {

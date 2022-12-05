@@ -40,17 +40,9 @@ h2 {
   font-size: 2rem;
 }
 
-a {
-  color: var(--link-color);
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: underline;
-  }
-
-  &:visited {
-    color: var(--link-color-visited);
-  }
+p {
+  margin-top: 0;
+  margin-bottom: 0;
 }
 
 dd {
@@ -68,4 +60,17 @@ dd {
 
   color: var(--inline-code-color);
   line-height: 1;
+}
+
+a {
+  color: var(--link-color);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:visited {
+    color: var(--link-color-visited);
+  }
 }

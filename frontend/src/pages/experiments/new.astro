@@ -12,9 +12,19 @@ import ExperimentImportUpload from "@/components/experiments/ExperimentImportUpl
   <div class="container">
     <PageHeader title="New Experiment" />
     <section class="experimentImport">
-      <section class="experimentImport__option experimentImport__option--paste">
-        <h2>Paste as JSON</h2>
-        <ExperimentImportPaste client:load />
+      <section
+        class="experimentImport__option experimentImport__option--browse"
+      >
+        <h2>Experiment Starters</h2>
+        <p>
+          A collection of experiments you can start running right now, with
+          minimal configuration.
+        </p>
+        <p class="text-center">
+          <a href="/experiments/starters" class="button button--primary">
+            Browse Starters
+          </a>
+        </p>
       </section>
       <section
         class="experimentImport__option experimentImport__option--upload"
@@ -22,42 +32,40 @@ import ExperimentImportUpload from "@/components/experiments/ExperimentImportUpl
         <h2>Upload</h2>
         <ExperimentImportUpload client:load />
       </section>
-      <section
-        class="experimentImport__option experimentImport__option--browse"
-      >
-        <h2>Browse Reliably Experiment Starters</h2>
+      <section class="experimentImport__option experimentImport__option--paste">
+        <h2>Paste as JSON</h2>
+        <ExperimentImportPaste client:load />
       </section>
     </section>
   </div>
-</BaseLayout>
+  <style lang="scss">
+    .experimentImport {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-medium);
 
-<style lang="scss">
-  .experimentImport {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-medium);
+      &__option {
+        min-width: 0;
+        padding: var(--space-small);
 
-    &__option {
-      min-width: 0;
-      padding: var(--space-small);
+        background-color: var(--section-background);
+        border-radius: var(--border-radius-s);
 
-      background-color: var(--section-background);
-      border-radius: var(--border-radius-s);
+        &--upload,
+        &--browse {
+          grid-column-start: 1;
+        }
 
-      &--paste {
-        grid-column-start: 1;
-        grid-row: 1 / span 2;
-      }
+        &--paste {
+          grid-column-start: 2;
+          grid-row: 1 / span 2;
+        }
 
-      &--upload,
-      &--browse {
-        grid-column-start: 2;
-      }
-
-      &--upload {
-        display: flex;
-        flex-direction: column;
+        &--upload {
+          display: flex;
+          flex-direction: column;
+        }
       }
     }
-  }
-</style>
+  </style>
+</BaseLayout>

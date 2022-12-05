@@ -1,0 +1,96 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHeader from "@/components/_ui/PageHeader.astro";
+import StarterCard from "@/components/starters/StarterCard.astro";
+
+import type { ExperimentStarter } from "@/types/ui-types";
+
+const starters: ExperimentStarter[] = [
+  {
+    title: "Verify latency",
+    description:
+      "Verifiy that our endpoint responds under a reasonable amount of time",
+    tags: ["Verification", "Latency"],
+    url: "/experiments/starters/latency",
+    color: "yellow",
+    icon: "zap",
+  },
+  {
+    title: "Verify TLS certificate is valid",
+    description:
+      "Verify the certificate of a remote endpoint for particular aspects: expiration date, alternative subject names, issuer and fingerprint",
+    tags: ["Verification", "TLS"],
+    url: "/experiments/starters/tls-certificate",
+    color: "pink",
+    icon: "shield",
+  },
+];
+---
+
+<BaseLayout
+  title="Experiment Starters · Reliably"
+  description="Create a new Chaos Toolkit experiment"
+>
+  <div class="container">
+    <PageHeader title="Experiment Starters" />
+    <section class="experimentStarters">
+      <p class="experimentStarters__intro">
+        Provide Reliably with some information, get a ready-to-run verification,
+        and play it with Chaos Toolkit, on your own system, your own deployment,
+        or with the Reliably cloud.
+      </p>
+      <ul class="experimentStarters__list list-reset">
+        {
+          starters.map((starter: ExperimentStarter) => (
+            <li>
+              <StarterCard starter={starter} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+  <style lang="scss">
+    .experimentStarters {
+      &__intro {
+        max-width: 70ch;
+
+        color: var(--text-color-dim);
+        font-size: 2rem;
+      }
+      &__list {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--space-medium);
+
+        @media (min-width: 48rem) {
+          grid-template-columns: repeat(3, 1fr);
+        }
+
+        @media (min-width: 54rem) {
+          grid-template-columns: repeat(4, 1fr);
+        }
+
+        li {
+          align-self: stretch;
+        }
+      }
+    }
+  </style>
+</BaseLayout>
+
+<script lang="ts">
+  const cards = document.querySelectorAll(".experimentStarterCard");
+  Array.prototype.forEach.call(cards, (card) => {
+    let down,
+      up,
+      link = card.querySelector("h3 a");
+    card.onmousedown = () => (down = +new Date());
+    card.onmouseup = () => {
+      up = +new Date();
+      if (up - down < 200) {
+        link.click();
+      }
+    };
+  });
+</script>

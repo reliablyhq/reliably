@@ -1,6 +1,7 @@
 @use "abstracts/colors";
 // @use "abstracts/fonts";
 @use "abstracts/variables";
+@use "abstracts/mixins";
 
 // @use "vendors/normalize";
 // @use "vendors/prism";
@@ -20,4 +21,4 @@
 @use "components/table-list";
 @use "components/tooltip";
 
-// @use "pages/contact";
+@use "pages/experiment-starter";
