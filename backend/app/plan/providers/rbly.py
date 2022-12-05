@@ -416,6 +416,7 @@ async def delete_cloud_resources(
     dep: deployment.schemas.DeploymentReliablyCloudDefinition,
 ) -> None:
     plan_id = str(plan.id)
+    job_name = f"plan-{plan_id}"
     base_url = (
         f"https://{dep.location}-run.googleapis.com/apis/run.googleapis.com"
     )
@@ -436,7 +437,7 @@ async def delete_cloud_resources(
         )
 
         if plan.definition.schedule.type == "cron":
-            sched_url = f"https://cloudscheduler.googleapis.com/v1/projects/{project_id}/locations/{dep.location}/jobs"  # noqa
+            sched_url = f"https://cloudscheduler.googleapis.com/v1/projects/{project_id}/locations/{dep.location}/jobs/{job_name}"  # noqa
             r = await client.delete(sched_url)
             if r.status_code > 399:
                 raise PlanFailedError(
@@ -445,7 +446,6 @@ async def delete_cloud_resources(
                     f"{r.status_code} => {r.text}",
                 )
 
-        job_name = f"plan-{plan_id}"
         r = await client.delete(f"/v1/namespaces/{project_id}/jobs/{job_name}")
         if r.status_code > 399:
             raise PlanFailedError(
