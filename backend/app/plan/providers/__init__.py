@@ -7,7 +7,7 @@ from .. import crud, errors, schemas
 from . import gcp, github, noop, rbly
 from .utils import get_deployment_from_plan
 
-__all__ = ["schedule_plan"]
+__all__ = ["delete_plan", "schedule_plan"]
 
 
 async def schedule_plan(
@@ -53,3 +53,41 @@ async def schedule_plan(
 
     async with SessionLocal() as db:
         await crud.set_status(db, plan.id, schemas.PlanStatus.created)
+
+
+async def delete_plan(plan: schemas.Plan) -> None:
+    try:
+        dep = await get_deployment_from_plan(plan)
+    except deployment.errors.DeploymentNotFoundError:
+        async with SessionLocal() as db:
+            dep_id = plan.definition.deployment.deployment_id
+            await crud.set_status(
+                db,
+                plan.id,
+                schemas.PlanStatus.deletion_error,
+                error=f"deployment '{dep_id}' not found",
+            )
+        raise
+
+    if plan.definition.schedule.via_agent:
+        return None
+
+    try:
+        match dep.definition.type:
+            case "github":
+                await github.delete_plan(plan, dep)
+            case "gcp_cloud_run":
+                await gcp.cloud_run_job.delete_plan(plan, dep)
+            case "reliably_cloud":
+                await rbly.delete_plan(plan, dep)
+            case "noop":
+                await noop.delete_plan(plan, dep)
+    except errors.PlanFailedError as x:
+        async with SessionLocal() as db:
+            await crud.set_status(
+                db, plan.id, schemas.PlanStatus.deletion_error, error=x.message
+            )
+        raise
+
+    async with SessionLocal() as db:
+        await crud.set_status(db, plan.id, schemas.PlanStatus.deleted)

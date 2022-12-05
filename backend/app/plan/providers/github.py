@@ -17,7 +17,7 @@ from app.database import SessionLocal
 from .. import crud, errors, schemas
 from ..errors import PlanFailedError
 
-__all__ = ["execute_plan"]
+__all__ = ["delete_plan", "execute_plan"]
 
 
 logger = logging.getLogger(__name__)
@@ -70,6 +70,12 @@ async def execute_plan(
     else:
         async with SessionLocal() as db:
             await crud.set_status(db, plan.id, schemas.PlanStatus.created)
+
+
+async def delete_plan(
+    plan: schemas.Plan, dep: deployment.schemas.Deployment
+) -> None:
+    logger.info(f"Deleting plan {str(plan.id)} from Reliably")
 
 
 ###############################################################################

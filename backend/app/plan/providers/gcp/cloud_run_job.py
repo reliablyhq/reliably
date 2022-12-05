@@ -1,3 +1,4 @@
+import logging
 import secrets
 from typing import cast
 
@@ -9,7 +10,9 @@ from app.plan import schemas
 from app.plan.errors import PlanFailedError
 from app.plan.providers.utils import get_experiment_direct_url
 
-__all__ = ["execute_plan"]
+__all__ = ["delete_plan", "execute_plan"]
+
+logger = logging.getLogger(__name__)
 
 
 async def execute_plan(
@@ -32,6 +35,12 @@ async def execute_plan(
         raise
     except Exception:
         raise PlanFailedError(str(plan.id), "Failed to create Cloud Run Job")
+
+
+async def delete_plan(
+    plan: schemas.Plan, dep: deployment.schemas.Deployment
+) -> None:
+    logger.info(f"Deleting plan {str(plan.id)} from Reliably")
 
 
 ###############################################################################

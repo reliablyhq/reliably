@@ -1,5 +1,5 @@
 import secrets
-from typing import List, cast
+from typing import List
 
 import ujson
 from pydantic import UUID4
@@ -18,6 +18,8 @@ __all__ = [
     "get_plans",
     "delete_plan",
     "count_plans",
+    "mark_schedulable",
+    "get_next_schedulable_plan",
 ]
 
 
@@ -38,8 +40,21 @@ async def create_plan(
     return db_env
 
 
-async def get_plan(db: AsyncSession, plan_id: UUID4) -> models.Plan | None:
-    return cast(models.Plan, await db.get(models.Plan, str(plan_id)))
+async def get_plan(
+    db: AsyncSession,
+    plan_id: UUID4,
+    status: schemas.PlanStatus | None = schemas.PlanStatus.deleted,
+) -> models.Plan | None:
+    q = select(models.Plan).where(models.Plan.id == str(plan_id))
+
+    if status is not None:
+        q = q.where(models.Plan.status != status.value)
+
+    q = q.limit(1)
+
+    result = await db.execute(q)
+
+    return result.scalars().first()
 
 
 async def get_plan_by_ref(
@@ -49,6 +64,7 @@ async def get_plan_by_ref(
         select(models.Plan)
         .where(models.Plan.org_id == str(org_id))
         .where(models.Plan.ref == str(ref))
+        .where(models.Plan.status != schemas.PlanStatus.deleted.value)
         .order_by(desc(models.Plan.created_date))
     )
     return result.scalar()
@@ -60,6 +76,7 @@ async def get_plans(
     results = await db.execute(
         select(models.Plan)
         .where(models.Plan.org_id == str(org_id))
+        .where(models.Plan.status != schemas.PlanStatus.deleted.value)
         .order_by(desc(models.Plan.created_date))
         .offset(page)
         .limit(limit)
@@ -104,6 +121,7 @@ async def set_status(
     q = (
         update(models.Plan)
         .where(models.Plan.id == str(plan_id))
+        .where(models.Plan.status != schemas.PlanStatus.deleted.value)
         .values(status=status.value)
     )
 

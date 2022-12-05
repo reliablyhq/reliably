@@ -14,7 +14,7 @@ from app.plan import schemas
 from app.plan.errors import PlanFailedError
 from app.plan.providers.utils import get_experiment_direct_url
 
-__all__ = ["execute_plan"]
+__all__ = ["delete_plan", "execute_plan"]
 
 logger = logging.getLogger(__name__)
 METADATA_BASE = "http://metadata.google.internal/computeMetadata/v1"
@@ -38,7 +38,7 @@ async def execute_plan(
         await create_cloud_run_job(
             plan,
             cast(
-                deployment.schemas.DeploymentGCPCloudRunDefinition,
+                deployment.schemas.DeploymentReliablyCloudDefinition,
                 dep.definition,
             ),
             org_id,
@@ -49,6 +49,25 @@ async def execute_plan(
         raise
     except Exception:
         raise PlanFailedError(str(plan.id), "Failed to create the Reliably Job")
+
+
+async def delete_plan(
+    plan: schemas.Plan, dep: deployment.schemas.Deployment
+) -> None:
+    logger.info(f"Deleting plan {str(plan.id)} from Reliably")
+
+    try:
+        await delete_cloud_resources(
+            plan,
+            cast(
+                deployment.schemas.DeploymentReliablyCloudDefinition,
+                dep.definition,
+            ),
+        )
+    except PlanFailedError:
+        raise
+    except Exception:
+        raise PlanFailedError(str(plan.id), "Failed to delete the Reliably Job")
 
 
 ###############################################################################
@@ -85,7 +104,7 @@ async def get_gcp_token(audience: str) -> Tuple[str, str]:
 
 async def create_cloud_run_job(
     plan: schemas.Plan,
-    dep: deployment.schemas.DeploymentGCPCloudRunDefinition,
+    dep: deployment.schemas.DeploymentReliablyCloudDefinition,
     org_id: str,
     user_id: str,
     request: Request,
@@ -390,3 +409,46 @@ async def store_agent_token_as_secret(
             )
 
     return secret_name
+
+
+async def delete_cloud_resources(
+    plan: schemas.Plan,
+    dep: deployment.schemas.DeploymentReliablyCloudDefinition,
+) -> None:
+    plan_id = str(plan.id)
+    base_url = (
+        f"https://{dep.location}-run.googleapis.com/apis/run.googleapis.com"
+    )
+
+    tk, project_id = await get_gcp_token(audience=base_url)
+    if not tk or not project_id:
+        raise PlanFailedError(
+            plan_id, "failed to lookup credentials or project_id"
+        )
+
+    async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
+        client.base_url = httpx.URL(base_url)
+        client.headers = httpx.Headers(
+            {
+                "Accept": "application/json; charset=utf-8",
+                "Authorization": f"Bearer {tk}",
+            }
+        )
+
+        if plan.definition.schedule.type == "cron":
+            sched_url = f"https://cloudscheduler.googleapis.com/v1/projects/{project_id}/locations/{dep.location}/jobs"  # noqa
+            r = await client.delete(sched_url)
+            if r.status_code > 399:
+                raise PlanFailedError(
+                    str(plan.id),
+                    "Failed to delete Reliably scheduler job"
+                    f"{r.status_code} => {r.text}",
+                )
+
+        job_name = f"plan-{plan_id}"
+        r = await client.delete(f"/v1/namespaces/{project_id}/jobs/{job_name}")
+        if r.status_code > 399:
+            raise PlanFailedError(
+                str(plan.id),
+                "Failed to delete Reliably job" f"{r.status_code} => {r.text}",
+            )

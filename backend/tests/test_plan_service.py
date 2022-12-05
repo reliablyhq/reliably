@@ -4,6 +4,9 @@ import pytest
 from faker import Faker
 from httpx import AsyncClient
 
+from app.database import SessionLocal
+from app.plan import crud, schemas
+
 
 @pytest.mark.anyio
 async def test_create_plan(
@@ -232,6 +235,11 @@ async def test_delete_plan(
         headers=headers,
     )
     assert response.status_code == 404
+
+    async with SessionLocal() as db:
+        plan = await crud.get_plan(db, plan_id, status=None)
+        assert plan.id is not None
+        assert plan.status == schemas.PlanStatus.deleted
 
 
 @pytest.mark.anyio

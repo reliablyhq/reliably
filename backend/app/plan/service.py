@@ -18,7 +18,7 @@ from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 
 from . import crud, models, schemas, validators
-from .providers import schedule_plan
+from .providers import delete_plan, schedule_plan
 
 __all__ = ["router"]
 
@@ -130,10 +130,17 @@ async def get(
     },
 )
 async def delete(
+    background_tasks: BackgroundTasks,
     plan: models.Plan = Depends(validators.valid_plan),
     db: AsyncSession = Depends(get_db),
 ) -> None:
-    await crud.delete_plan(db, plan.id)  # type: ignore
+    await crud.set_status(
+        db, plan.id, schemas.PlanStatus.deleting  # type: ignore
+    )
+    background_tasks.add_task(
+        delete_plan,
+        schemas.Plan.from_orm(plan),
+    )
 
 
 @router.put(

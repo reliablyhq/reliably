@@ -195,3 +195,62 @@ async def test_execute_plan_with_error(stack_ready, application):
         for r in respx_mock.routes:
             if not r.called:
                 print(r.pattern)
+
+
+@pytest.mark.anyio
+async def test_reliably_delete_plan(stack_ready, application):
+    d = deployment.schemas.DeploymentCreate(
+        name="hello",
+        definition=deployment.schemas.DeploymentReliablyCloudDefinition.parse_obj(  # noqa
+            dict(
+                location="europe-west-1",
+            )
+        ),
+    )
+
+    async with SessionLocal() as db:
+        oc = organization.schemas.OrganizationCreate(name="hello")
+        org = await organization.crud.create_org(db, oc)
+        assert org.id is not None
+
+    dc = experiment.schemas.ExperimentCreate(
+        definition=ujson.dumps({"title": "hello world"})
+    )
+
+    async with SessionLocal() as db:
+        exp = await experiment.crud.create_experiment(db, org.id, dc)
+        assert exp.id is not None
+
+    plan_id = uuid.uuid4()
+    p = plan.schemas.Plan(
+        id=plan_id,
+        created_date=datetime.utcnow(),
+        ref="myref",
+        status=plan.schemas.PlanStatus.creating,
+        definition=plan.schemas.PlanBase(
+            environment=plan.schemas.PlanReliablyEnvironment(),
+            deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
+            schedule=plan.schemas.PlanScheduleNow(),
+            experiments=[str(exp.id)],
+        ),
+    )
+
+    user_id = str(uuid.uuid4())
+    async with SessionLocal() as db:
+        agt = await agent.crud.create_user_agent(org, user_id, True)
+        assert agt.id is not None
+
+    with respx.mock() as respx_mock:
+        respx_mock.delete(
+            f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs/plan-{plan_id}"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.get(
+            "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
+        ).mock(return_value=Response(200, json={"access_token": "abc"}))
+
+        respx_mock.get(
+            "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
+        ).mock(return_value=Response(200, text="my-project"))
+
+        await rbly.delete_plan(p, d)

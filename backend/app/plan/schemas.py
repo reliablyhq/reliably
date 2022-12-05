@@ -12,7 +12,10 @@ __all__ = ["Plan", "PlanCreate", "Plans", "PlanStatus", "PlanNewStatus"]
 class PlanStatus(str, Enum):
     creating = "creating"
     created = "created"
+    deleted = "deleted"
+    deleting = "deleting"
     creation_error = "creation error"
+    deletion_error = "deletion error"
     running = "running"
     running_error = "error"
     completed = "completed"
