@@ -167,6 +167,18 @@ resource "google_project_iam_custom_role" "custom_secret_role" {
   ]
 }
 
+resource "google_service_account" "plan_sched_sa" {
+  project      = data.google_project.project.number
+  account_id   = "plan-scheduler"
+  display_name = "Plan Scheduler"
+}
+
+resource "google_project_iam_member" "plan_sched_sa" {
+  role    = "roles/cloudscheduler.admin"
+  member  = "serviceAccount:${google_service_account.plan_sched_sa.email}"
+  project = data.google_project.project.number
+}
+
 resource "google_service_account" "backend_sa" {
   project      = data.google_project.project.number
   account_id   = "backend-service-${random_password.backend_sa_suffix.result}"
@@ -220,7 +232,8 @@ resource "google_cloud_run_service" "backend_service" {
   autogenerate_revision_name = true
   depends_on = [
     null_resource.delay,
-    google_project_iam_member.backend_sa
+    google_project_iam_member.backend_sa,
+    google_project_iam_member.plan_sched_sa
   ]
 
   metadata {
@@ -294,6 +307,10 @@ resource "google_cloud_run_service" "backend_service" {
         env {
           name  = "CLOUDRUN_JOB_SA"
           value = google_service_account.reliably_job_sa.email
+        }
+        env {
+          name  = "PLAN_SCHEDULER_SA"
+          value = google_service_account.plan_sched_sa.email
         }
 
         env {

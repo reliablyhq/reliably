@@ -309,6 +309,7 @@ async def create_cloud_run_job(
             target_url = f"{base_url}/v1/namespaces/{project_id}/jobs/{job_name}:run"  # noqa
             sched_url = f"https://cloudscheduler.googleapis.com/v1/projects/{project_id}/locations/{dep.location}/jobs"  # noqa
 
+            plan_sched = settings.PLAN_SCHED_SA
             pattern = plan.definition.schedule.pattern
             logger.info(f"Scheduling plan {plan_id} with pattern: {pattern}")
 
@@ -322,7 +323,7 @@ async def create_cloud_run_job(
                     "httpTarget": {
                         "uri": target_url,
                         "httpMethod": "POST",
-                        "oauthToken": {"serviceAccountEmail": sa_email},
+                        "oauthToken": {"serviceAccountEmail": plan_sched},
                     },
                 },
             )
