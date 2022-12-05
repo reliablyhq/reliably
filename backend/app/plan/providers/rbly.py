@@ -317,7 +317,7 @@ async def create_cloud_run_job(
                     "description": f"Schedule for plan {plan_id}",
                     "schedule": plan.definition.schedule.pattern,
                     "timeZone": "utc",
-                    "httpTarget": {"uri": target_url, "method": "POST"},
+                    "httpTarget": {"uri": target_url, "httpMethod": "POST"},
                 },
             )
 
