@@ -174,7 +174,10 @@ resource "google_service_account" "plan_sched_sa" {
 }
 
 resource "google_project_iam_member" "plan_sched_sa" {
-  role    = "roles/cloudscheduler.admin"
+  for_each = toset([
+    "roles/run.invoker"
+  ])
+  role    = each.key
   member  = "serviceAccount:${google_service_account.plan_sched_sa.email}"
   project = data.google_project.project.number
 }
