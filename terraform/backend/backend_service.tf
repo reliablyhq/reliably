@@ -273,7 +273,7 @@ resource "google_cloud_run_service" "backend_service" {
         }
         env {
           name  = "CLOUDRUN_JOB_SA"
-          value = data.google_service_account.reliably_job_sa.email
+          value = data.google_service_account.runner_sa.email
         }
         env {
           name  = "PLAN_SCHEDULER_SA"
