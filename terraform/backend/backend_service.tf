@@ -201,7 +201,7 @@ resource "google_cloud_run_service" "backend_service" {
   autogenerate_revision_name = true
   depends_on = [
     null_resource.delay,
-    google_service_account.backend_sa
+    google_project_iam_member.backend_sa
   ]
 
   metadata {
