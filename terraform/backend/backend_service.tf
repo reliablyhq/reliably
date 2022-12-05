@@ -171,6 +171,7 @@ resource "google_service_account" "plan_sched_sa" {
   project      = data.google_project.project.number
   account_id   = "plan-scheduler"
   display_name = "Plan Scheduler"
+  description  = "Used to call the cloud run jobs running Reliably plans"
 }
 
 resource "google_project_iam_member" "plan_sched_sa" {
