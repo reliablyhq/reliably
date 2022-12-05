@@ -309,15 +309,15 @@ async def create_cloud_run_job(
             target_url = f"{base_url}/v1/namespaces/{project_id}/jobs/{job_name}:run"  # noqa
             sched_url = f"https://cloudscheduler.googleapis.com/v1/projects/{project_id}/locations/{dep.location}/jobs"  # noqa
 
-            logger.info(f"Scheduling plan {plan_id}")
+            pattern = plan.definition.schedule.pattern
+            logger.info(f"Scheduling plan {plan_id} with pattern: {pattern}")
 
             r = await client.post(
                 sched_url,
                 json={
                     "name": job_id,
                     "description": f"Schedule for plan {plan_id}",
-                    "schedule": plan.definition.schedule.pattern,
-                    "timeZone": "utc",
+                    "schedule": pattern,
                     "httpTarget": {"uri": target_url, "httpMethod": "POST"},
                 },
             )
