@@ -32,7 +32,7 @@ class PlanGCPEnvironment(BaseSchema):
 
 
 class PlanReliablyEnvironment(BaseSchema):
-    provider: Literal["reliably"] = "reliably"
+    provider: Literal["reliably_cloud"] = "reliably_cloud"
 
 
 class PlanDeployment(BaseSchema):
