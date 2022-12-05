@@ -2,6 +2,14 @@ data "google_secret_manager_secret_version" "db_connection_name" {
   secret = "psql_connection_name"
 }
 
+data "google_service_account" "plan_sched_sa" {
+  account_id = "plan-job"
+}
+
+data "google_service_account" "runner_sa" {
+  account_id = "plan-scheduler"
+}
+
 resource "google_secret_manager_secret" "stripe_api_key" {
   secret_id = "stripe_api_key"
   replication {
@@ -106,33 +114,6 @@ resource "google_secret_manager_secret_version" "session_key_version" {
   secret_data = var.session_key
 }
 
-resource "random_password" "reliably_job_sa_suffix" {
-  length  = 8
-  special = false
-  upper   = false
-
-  // force recreating everytime
-  keepers = {
-    uuid = "${uuid()}"
-  }
-}
-
-resource "google_service_account" "reliably_job_sa" {
-  project      = data.google_project.project.number
-  account_id   = "reliably-plan-${random_password.reliably_job_sa_suffix.result}"
-  display_name = "Reliably plan cloud run jobs"
-}
-
-
-resource "google_project_iam_member" "reliably_job_sa" {
-  for_each = toset([
-    "roles/secretmanager.secretAccessor",
-  ])
-  role    = each.key
-  member  = "serviceAccount:${google_service_account.reliably_job_sa.email}"
-  project = data.google_project.project.number
-}
-
 resource "random_password" "backend_sa_suffix" {
   length  = 8
   special = false
@@ -165,23 +146,6 @@ resource "google_project_iam_custom_role" "custom_secret_role" {
     "secretmanager.secrets.delete",
     "secretmanager.versions.add"
   ]
-}
-
-resource "google_service_account" "plan_sched_sa" {
-  project      = data.google_project.project.number
-  account_id   = "plan-scheduler"
-  display_name = "Plan Scheduler"
-  description  = "Used to call the cloud run jobs running Reliably plans"
-}
-
-resource "google_project_iam_member" "plan_sched_sa" {
-  for_each = toset([
-    "roles/run.invoker",
-    "roles/iam.serviceAccountUser",
-  ])
-  role    = each.key
-  member  = "serviceAccount:${google_service_account.plan_sched_sa.email}"
-  project = data.google_project.project.number
 }
 
 resource "google_service_account" "backend_sa" {
@@ -236,9 +200,7 @@ resource "google_cloud_run_service" "backend_service" {
   location                   = var.google_region
   autogenerate_revision_name = true
   depends_on = [
-    null_resource.delay,
-    google_project_iam_member.backend_sa,
-    google_project_iam_member.plan_sched_sa
+    null_resource.delay
   ]
 
   metadata {
@@ -311,11 +273,11 @@ resource "google_cloud_run_service" "backend_service" {
         }
         env {
           name  = "CLOUDRUN_JOB_SA"
-          value = google_service_account.reliably_job_sa.email
+          value = data.google_service_account.reliably_job_sa.email
         }
         env {
           name  = "PLAN_SCHEDULER_SA"
-          value = google_service_account.plan_sched_sa.email
+          value = data.google_service_account.plan_sched_sa.email
         }
 
         env {
