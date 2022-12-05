@@ -1,0 +1,277 @@
+<template>
+  <form class="certificateVerificationForm starterForm form">
+    <fieldset>
+      <div
+        class="inputWrapper"
+        :class="{ 'inputWrapper--error': !isHostValid }"
+      >
+        <label for="host">Host (required)</label>
+        <input
+          type="text"
+          name="host"
+          id="host"
+          v-model="certHost"
+          @blur="onHostBlur"
+          placeholder="example.com"
+          required
+        />
+        <p
+          v-if="!isHostValid"
+          class="inputWrapper__help inputWrapper__help--error"
+        >
+          Host doesn't seem to be a valid certificate host.
+        </p>
+      </div>
+      <div class="inputWrapper">
+        <label for="port">Port</label>
+        <input type="text" name="port" id="port" v-model="certPort" required />
+        <p class="inputWrapper__help">
+          If left empty, host will default to 443.
+        </p>
+      </div>
+      <div class="inputWrapper certificateVerificationForm__delay">
+        <label for="delay">Expiration delay</label>
+        <div>
+          <input
+            type="number"
+            name="delay"
+            id="delay"
+            min="1"
+            :max="maxDelay"
+            @blur="enforceDelayMinMax"
+            v-model="certDelayNumber"
+            required
+          />
+          <select
+            name="delayUnit"
+            id="delayUnit"
+            v-model="certDelayUnit"
+            @change="onDelayUnitChange"
+            required
+          >
+            <option value="s">Seconds</option>
+            <option value="m">Minutes</option>
+            <option value="h">Hours</option>
+            <option value="d">Days</option>
+            <option value="w">Weeks</option>
+          </select>
+        </div>
+      </div>
+      <div class="inputWrapper">
+        <label for="deploymentToken">Subject Alternative Names</label>
+        <input
+          type="text"
+          name="altNames"
+          id="altNames"
+          v-model="certAltNames"
+        />
+        <p class="inputWrapper__help">
+          Additional host names protected by the same vertificate,
+          <strong>as a comma-separated list</strong>
+        </p>
+      </div>
+      <div
+        class="inputWrapper"
+        :class="{ 'inputWrapper--error': !isFingerprintValid }"
+      >
+        <label for="deploymentToken">TLS Fingerprint</label>
+        <input
+          type="text"
+          name="fingerprint"
+          id="fingerprint"
+          @blur="checkIfFinferprintIsValid"
+          v-model="certFingerprint"
+        />
+        <p
+          v-if="!isFingerprintValid"
+          class="inputWrapper__help inputWrapper__help--error"
+        >
+          FingerPrint is not a valid SHA256
+        </p>
+        <p class="inputWrapper__help">
+          The TLS Fingerprint as a SHA256. As the fingerprint changes at each
+          certificate renewal, you will have to provide the new one each time
+          your certificate is renewed. Leave empty if you want to automate and
+          use the same verification even after renewals.
+        </p>
+      </div>
+      <div class="inputWrapper">
+        <label for="deploymentToken">Issuer</label>
+        <input
+          type="text"
+          name="issuer"
+          id="issuer"
+          placeholder="CN=R3,O=Let's Encrypt,C=US"
+          v-model="certIssuer"
+        />
+      </div>
+      <div class="inputWrapper">
+        <button
+          @click.prevent="proceed"
+          :disabled="isSubmitDisabled"
+          class="button button--primary"
+        >
+          Submit
+        </button>
+      </div>
+    </fieldset>
+  </form>
+</template>
+
+<script setup lang="ts">
+import { ref, computed } from "vue";
+import type {
+  ExperimentDefinition,
+  ExperimentImportPayload,
+} from "@/types/experiments";
+import { importExperiment } from "@/stores/experiments";
+
+const certHost = ref<string>("");
+const isHostValid = ref<boolean>(true);
+const onHostBlur = (): void => {
+  if (certHost.value === "") {
+    isHostValid.value = true;
+  } else {
+    if (!certHost.value.includes(".")) {
+      isHostValid.value = false;
+    } else if (certHost.value.includes(" ")) {
+      isHostValid.value = false;
+    }
+  }
+};
+
+const certPort = ref<string>("");
+const computedCertPort = computed<string>(() => {
+  return certPort.value === "" ? "443" : certPort.value;
+});
+
+const certDelayNumber = ref<number>(7);
+const certDelayUnit = ref<string>("d");
+const maxDelay = computed<number>(() => {
+  if (certDelayUnit.value === "s" || certDelayUnit.value === "m") {
+    return 60;
+  } else if (certDelayUnit.value === "h") {
+    return 24;
+  } else if (certDelayUnit.value === "d") {
+    return 31;
+  } else if (certDelayUnit.value === "w") {
+    return 4;
+  } else {
+    // Should never happen. Better safe than sorry.
+    return 100;
+  }
+});
+const onDelayUnitChange = (): void => {
+  if (certDelayNumber.value > maxDelay.value) {
+    certDelayNumber.value = maxDelay.value;
+  }
+};
+const enforceDelayMinMax = (): void => {
+  if (certDelayNumber.value < 0) {
+    certDelayNumber.value = 0;
+  }
+  if (certDelayNumber.value > maxDelay.value) {
+    certDelayNumber.value = maxDelay.value;
+  }
+};
+
+const certAltNames = ref<string>("");
+const computedCertAltNames = computed<string[]>(() => {
+  let cleanStr: string = certAltNames.value.replace(/\s+/g, "");
+  return cleanStr.split(",");
+});
+
+const certFingerprint = ref<string>("");
+const isFingerprintValid = ref<boolean>(true);
+const checkIfFinferprintIsValid = (): void => {
+  if (certFingerprint.value === "") {
+    isFingerprintValid.value = true;
+  } else {
+    const fingerPrintRegex = new RegExp("\b[A-Fa-f0-9]{64}\b");
+    isFingerprintValid.value = fingerPrintRegex.test(certFingerprint.value);
+  }
+};
+
+const certIssuer = ref<string>("");
+
+let verification: ExperimentDefinition = {
+  version: "1.0.0",
+  title: "Certificate is always valid and has not expired",
+  description:
+    "Verify the certificate of a remote endpoint for particular aspects: expiration date, alternative subject names, issuer and fingerprint",
+  "steady-state-hypothesis": {
+    title: "Capture certificate and perform the checks",
+    probes: [
+      {
+        type: "probe",
+        name: "capture-certificate",
+        tolerance: {
+          type: "probe",
+          name: "verifiy-tls-certificate",
+          provider: {
+            type: "python",
+            module: "chaosreliably.activities.tls.tolerances",
+            func: "verify_tls_cert",
+            arguments: {
+              expire_after: "${reliably_expire_after}",
+              alt_names: "${reliably_alt_names}",
+              fingerprint_sha256: "${reliably_fingerprint}",
+              issuer: "${reliably_issuer}",
+            },
+          },
+        },
+        provider: {
+          type: "python",
+          module: "chaosreliably.activities.tls.probes",
+          func: "get_certificate_info",
+          arguments: {
+            host: "${reliably_host}",
+            port: "${reliably_port}",
+          },
+        },
+      },
+    ],
+  },
+  method: [],
+};
+
+const isSubmitDisabled = computed<boolean>(() => {
+  return (
+    certHost.value === "" || !isHostValid.value || !isFingerprintValid.value
+  );
+});
+
+const proceed = async () => {
+  if (!isSubmitDisabled.value) {
+    verification.configuration = {
+      reliably_host: certHost.value,
+      reliably_port: computedCertPort.value,
+      reliably_expire_after: certDelayNumber.value.toString() + certDelayUnit,
+      reliably_alt_names: computedCertAltNames.value,
+      reliably_fingerprint: certFingerprint.value,
+      reliably_issuer: certIssuer.value,
+    };
+    let e: ExperimentImportPayload = {
+      experiment: JSON.stringify(verification),
+    };
+    await importExperiment(e);
+  }
+};
+</script>
+
+<style lang="scss" scoped>
+.certificateVerificationForm {
+  &__delay {
+    > div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-small);
+
+      > input,
+      > select {
+        width: 12rem;
+      }
+    }
+  }
+}
+</style>

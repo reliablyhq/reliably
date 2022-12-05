@@ -27,14 +27,15 @@ export interface SimpleExperiment {
 }
 
 export interface ExperimentDefinition {
-  id: string;
+  version?: string;
+  id?: string;
   title: string;
   description: string;
   contributions?: Contributions;
   tags?: string[];
-  uuid: string;
-  configuration?: { [key: string]: Configuration };
-  secrets: { [key: string]: Secret };
+  uuid?: string;
+  configuration?: Configuration;
+  secrets?: { [key: string]: Secret };
   extensions?: Extension[];
   controls?: Control[];
   "steady-state-hypothesis"?: {
@@ -96,7 +97,7 @@ export interface Contributions {
 }
 
 export interface Configuration {
-  [key: string]: string | Configuration;
+  [key: string]: string | number | string[] | Configuration;
 }
 
 export interface Secret {
@@ -135,7 +136,7 @@ export interface Control {
 
 export interface Probe {
   type: "probe";
-  name: "string";
+  name: string;
   tolerance: ScalarTolerance | ToleranceArray | Object;
   provider: Provider;
   configuration?: string;

@@ -1,0 +1,35 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHeader from "@/components/_ui/PageHeader.astro";
+import LatencyVerification from "@/components/starters/LatencyVerification.vue";
+---
+
+<BaseLayout
+  title="Verify latency remains under a threshold · Reliably"
+  description="Verifiy that your endpoint responds under a reasonable amount of time with a Chaos Toolkit experiment."
+>
+  <div class="container">
+    <PageHeader title="Verify latency remains under a threshold" />
+    <section class="experimentStarter">
+      <p class="experimentStarter__intro">
+        Fill the form with the requested information, and we will generate a
+        Chaos Toolkit experiment for you. You can then run it wherever you want:
+        on your own system, with a Reliably Deployment, or in the Reliably
+        Cloud.
+      </p>
+      <section class="experimentStarter__form">
+        <div class="experimentStarter__info">
+          <div
+            class="experimentStarter__infoWrapper experimentStarter__infoWrapper--yellow"
+          >
+            <p>
+              Verifiy that our endpoint responds under a reasonable amount of
+              time.
+            </p>
+          </div>
+        </div>
+        <LatencyVerification client:load />
+      </section>
+    </section>
+  </div>
+</BaseLayout>

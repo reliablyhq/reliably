@@ -44,3 +44,12 @@ export interface Notification {
   hide?: boolean;
   createdAt?: Date | string;
 }
+
+export interface ExperimentStarter {
+  title: string;
+  description: string;
+  tags: string[];
+  url: string;
+  color?: "pink" | "yellow";
+  icon?: string;
+}

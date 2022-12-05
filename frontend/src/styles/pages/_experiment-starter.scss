@@ -1,0 +1,65 @@
+.experimentStarter {
+  &__intro {
+    max-width: 70ch;
+
+    color: var(--text-color-dim);
+    font-size: 2rem;
+  }
+
+  &__form {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-medium);
+    margin-top: var(--space-medium);
+
+    @media (min-width: 48rem) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .starterForm {
+      position: relative;
+
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-medium);
+      margin-right: auto;
+      margin-left: auto;
+      padding: var(--space-medium);
+      width: 50rem;
+      max-width: 100%;
+
+      background-color: var(--section-background);
+      border-radius: var(--border-radius-m);
+
+      color: var(--text-color-bright);
+    }
+  }
+
+  &__info {
+    justify-self: end;
+  }
+
+  &__infoWrapper {
+    padding: var(--space-small);
+
+    background-color: var(--starterBackgroundColor);
+    border-radius: var(--border-radius-s);
+
+    color: var(--starterTextColor);
+    font-size: 2rem;
+
+    &--pink {
+      --starterBackgroundColor: var(--pink-500);
+      --tagBackgroundColor: var(--pink-600);
+      --starterHeadingColor: white;
+      --starterTextColor: white;
+    }
+
+    &--yellow {
+      --starterBackgroundColor: var(--yellow-500);
+      --tagBackgroundColor: var(--yellow-600);
+      --starterHeadingColor: var(--text-color-bright);
+      --starterTextColor: var(--text-color-bright);
+    }
+  }
+}
