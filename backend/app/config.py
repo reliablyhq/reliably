@@ -51,7 +51,7 @@ class Settings(CommonSettings):
 
     # Reliably GCP jobs
     CLOUDRUN_JOB_SA: str | None
-    PLAN_SCHED_SA: str | None
+    PLAN_SCHEDULER_SA: str | None
 
 
 @lru_cache()
