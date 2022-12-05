@@ -182,6 +182,7 @@ resource "google_project_iam_member" "backend_sa" {
     "roles/run.developer",
     "roles/iam.serviceAccountUser",
     "roles/secretmanager.secretAccessor",
+    "roles/cloudscheduler.admin"
   ])
   role    = each.key
   member  = "serviceAccount:${google_service_account.backend_sa.email}"
