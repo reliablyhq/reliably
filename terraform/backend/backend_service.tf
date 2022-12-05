@@ -3,11 +3,11 @@ data "google_secret_manager_secret_version" "db_connection_name" {
 }
 
 data "google_service_account" "plan_sched_sa" {
-  account_id = "plan-job"
+  account_id = "plan-scheduler"
 }
 
 data "google_service_account" "runner_sa" {
-  account_id = "plan-scheduler"
+  account_id = "plan-job"
 }
 
 resource "google_secret_manager_secret" "stripe_api_key" {
