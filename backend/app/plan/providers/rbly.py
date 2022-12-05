@@ -439,7 +439,7 @@ async def delete_cloud_resources(
         if plan.definition.schedule.type == "cron":
             sched_url = f"https://cloudscheduler.googleapis.com/v1/projects/{project_id}/locations/{dep.location}/jobs/{job_name}"  # noqa
             r = await client.delete(sched_url)
-            if r.status_code > 399:
+            if r.status_code > 399 and r.status_code != 404:
                 raise PlanFailedError(
                     str(plan.id),
                     "Failed to delete Reliably scheduler job"
@@ -447,7 +447,7 @@ async def delete_cloud_resources(
                 )
 
         r = await client.delete(f"/v1/namespaces/{project_id}/jobs/{job_name}")
-        if r.status_code > 399:
+        if r.status_code > 399 and r.status_code != 404:
             raise PlanFailedError(
                 str(plan.id),
                 "Failed to delete Reliably job" f"{r.status_code} => {r.text}",
