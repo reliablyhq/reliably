@@ -175,7 +175,8 @@ resource "google_service_account" "plan_sched_sa" {
 
 resource "google_project_iam_member" "plan_sched_sa" {
   for_each = toset([
-    "roles/run.invoker"
+    "roles/run.invoker",
+    "roles/iam.serviceAccountUser",
   ])
   role    = each.key
   member  = "serviceAccount:${google_service_account.plan_sched_sa.email}"
