@@ -121,12 +121,8 @@ async def set_status(
     q = (
         update(models.Plan)
         .where(models.Plan.id == str(plan_id))
-        .where(models.Plan.status != schemas.PlanStatus.deleted.value)
-        .values(status=status.value)
+        .values(status=status.value, error=error)
     )
-
-    if error:
-        q = q.values(error=error)
 
     await db.execute(q)
     await db.commit()
