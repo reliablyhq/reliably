@@ -2,6 +2,7 @@ import sys
 from typing import Any, Dict, List, cast
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
+from fastapi.responses import JSONResponse
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -192,7 +193,7 @@ async def delete(
     exp_id: UUID4,
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
-) -> None:
+) -> JSONResponse | None:
     if not await crud.does_experiment_belong_to_org(
         db,
         org.id,  # type: ignore
@@ -200,7 +201,22 @@ async def delete(
     ):
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
+    if await plan.crud.is_experiment_used_by_any_plans(
+        db, org.id, exp_id  # type: ignore
+    ):
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content={
+                "title": "experiment is used by at least one plan",
+                "status": status.HTTP_400_BAD_REQUEST,
+                "detail": "cannot delete this experiment has it is used "
+                "by at least one plan",
+            },
+        )
+
     await crud.delete_experiment(db, exp_id)
+
+    return None
 
 
 @router.get(
