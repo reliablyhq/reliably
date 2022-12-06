@@ -80,6 +80,8 @@ async def delete_plan(plan: schemas.Plan) -> None:
         raise
 
     if plan.definition.schedule.via_agent:
+        async with SessionLocal() as db:
+            await crud.set_status(db, plan.id, schemas.PlanStatus.deleted)
         return None
 
     try:
