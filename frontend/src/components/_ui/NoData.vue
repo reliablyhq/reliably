@@ -30,6 +30,7 @@ const { message } = toRefs(props);
 
   svg {
     height: 3.6rem;
+    margin-bottom: var(--space-small);
   }
 
   p {

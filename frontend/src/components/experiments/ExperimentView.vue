@@ -8,7 +8,7 @@
       <div>
         <h1 class="pageHeader__title">
           {{ exp.definition.title }}
-          <small>{{ shortenUuid(exp.definition.uuid) }}</small>
+          <small>{{ shortenUuid(exp.definition.uuid!) }}</small>
         </h1>
         <p v-if="exp.definition.description" class="pageHeader__description">
           {{ exp.definition.description }}
