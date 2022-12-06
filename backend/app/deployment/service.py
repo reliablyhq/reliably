@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import organization
+from app import organization, plan
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 
@@ -87,7 +87,7 @@ async def create(
             "description": "Ok Response",
         },
         status.HTTP_404_NOT_FOUND: {
-            "description": "Token was not found",
+            "description": "Deployment was not found",
         },
     },
 )
@@ -108,6 +108,33 @@ async def get(
     return JSONResponse(jsonable_encoder(schemas.Deployment.from_orm(dep)))
 
 
+@router.get(
+    "/{dep_id}/plans",
+    response_model=List[UUID4],
+    status_code=status.HTTP_200_OK,
+    description="Retrieve all plans using a deployment",
+    tags=["Deployment", "Plan"],
+    summary="Retrieve the deployment's plans",
+    responses={
+        status.HTTP_200_OK: {
+            "content": {"application/json": {}},
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Deployment was not found",
+        },
+    },
+)
+async def get_plans(
+    dep_id: UUID4,
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> List[UUID4]:
+    return await plan.crud.get_plans_using_deployment(
+        db, org.id, dep_id  # type: ignore
+    )
+
+
 @router.delete(
     "/{dep_id}",
     response_model=None,
@@ -120,18 +147,39 @@ async def get(
             "model": None,
             "description": "Ok Response",
         },
+        status.HTTP_400_BAD_REQUEST: {
+            "description": "deployment used by at least a plan",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "deployment not found",
+        },
     },
 )
 async def delete(
     dep_id: UUID4,
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
-) -> None:
+) -> JSONResponse | None:
     if not await crud.does_deployment_belong_to_org(
         db,
         org.id,  # type: ignore
-        dep_id,
+        dep_id,  # type: ignore
     ):
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
+    if await plan.crud.is_deployment_used_by_any_plan(
+        db, org.id, dep_id  # type: ignore
+    ):
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content={
+                "title": "deployment is used by at least another plan",
+                "status": status.HTTP_400_BAD_REQUEST,
+                "detail": "cannot delete this deployment has it is used "
+                "by at least another plan",
+            },
+        )
+
     await crud.delete_deployment(db, dep_id)
+
+    return None

@@ -56,7 +56,7 @@ class PlanScheduleCron(PlanScheduleBase):
 
 
 class PlanBase(BaseSchema):  # pragma: no cover
-    environment: PlanGitHubEnvironment | PlanGCPEnvironment | PlanReliablyEnvironment  # noqa
+    environment: PlanGitHubEnvironment | PlanGCPEnvironment | PlanReliablyEnvironment | None  # noqa
     deployment: PlanDeployment
     schedule: PlanScheduleNow | PlanScheduleCron
     experiments: List[UUID4]
