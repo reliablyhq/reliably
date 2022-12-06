@@ -205,3 +205,30 @@ async def is_deployment_used_by_any_plan(
         .limit(1)
     )
     return result.scalars().first() is not None
+
+
+async def get_plans_using_experiment(
+    db: AsyncSession, org_id: UUID4, exp_id: UUID4
+) -> List[UUID4]:
+
+    result = await db.execute(
+        select(models.Plan.id)
+        .where(models.Plan.org_id == str(org_id))
+        .where(models.Plan.status != schemas.PlanStatus.deleted.value)
+        .where(models.Plan.definition.contains({"experiments": [str(exp_id)]}))
+        .order_by(desc(models.Plan.created_date))
+    )
+    return result.scalars().all()
+
+
+async def is_experiment_used_by_any_plans(
+    db: AsyncSession, org_id: UUID4, exp_id: UUID4
+) -> bool:
+    result = await db.execute(
+        select(models.Plan.id)
+        .where(models.Plan.org_id == str(org_id))
+        .where(models.Plan.status != schemas.PlanStatus.deleted.value)
+        .where(models.Plan.definition.contains({"experiments": [str(exp_id)]}))
+        .limit(1)
+    )
+    return result.scalars().first() is not None

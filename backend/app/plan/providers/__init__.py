@@ -46,7 +46,7 @@ async def schedule_plan(
                 await gcp.cloud_run_job.execute_plan(plan, dep, org_id, request)
             case "reliably_cloud":
                 await rbly.execute_plan(plan, dep, org_id, user_id, request)
-            case "noop":
+            case "noop":  # noqa
                 await noop.execute_plan(plan, dep)
     except errors.PlanFailedError as x:
         async with SessionLocal() as db:
@@ -71,16 +71,6 @@ async def delete_plan(plan: schemas.Plan) -> None:
         async with SessionLocal() as db:
             await crud.set_status(db, plan.id, schemas.PlanStatus.deleted)
         return None
-    except Exception:
-        async with SessionLocal() as db:
-            dep_id = plan.definition.deployment.deployment_id
-            await crud.set_status(
-                db,
-                plan.id,
-                schemas.PlanStatus.deletion_error,
-                error=f"failed to fetch deployment '{dep_id}'",
-            )
-        raise
 
     if plan.definition.schedule.via_agent:
         async with SessionLocal() as db:
@@ -95,12 +85,12 @@ async def delete_plan(plan: schemas.Plan) -> None:
                 await gcp.cloud_run_job.delete_plan(plan, dep)
             case "reliably_cloud":
                 await rbly.delete_plan(plan, dep)
-            case "noop":
+            case "noop":  # noqa
                 await noop.delete_plan(plan, dep)
     except errors.PlanFailedError as e:
         async with SessionLocal() as db:
             await crud.set_status(
-                db, plan.id, schemas.PlanStatus.deletion_error, error=str(e)
+                db, plan.id, schemas.PlanStatus.deletion_error, error=e.message
             )
         raise
     except Exception:

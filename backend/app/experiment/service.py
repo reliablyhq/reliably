@@ -5,7 +5,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import organization
+from app import organization, plan
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 
@@ -236,3 +236,30 @@ async def get_raw(
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
     return cast(Dict, exp.definition)
+
+
+@router.get(
+    "/{exp_id}/plans",
+    response_model=List[UUID4],
+    status_code=status.HTTP_200_OK,
+    description="Retrieve all plans using an experiment",
+    tags=["Experiment", "Plan"],
+    summary="Retrieve the experiment's plans",
+    responses={
+        status.HTTP_200_OK: {
+            "content": {"application/json": {}},
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Experiment was not found",
+        },
+    },
+)
+async def get_plans(
+    exp_id: UUID4,
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> List[UUID4]:
+    return await plan.crud.get_plans_using_experiment(
+        db, org.id, exp_id  # type: ignore
+    )

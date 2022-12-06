@@ -92,16 +92,3 @@ class ExperimentImport(BaseSchema):
                 break
 
         return v
-
-
-{
-    "count": 1,
-    "items": [
-        {
-            "created_date": "...",
-            "id": "...",
-            "org_id": "...",
-            "definition": {"title": "...", "method": []},
-        }
-    ],
-}

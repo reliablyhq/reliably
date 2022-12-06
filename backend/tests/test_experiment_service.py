@@ -461,3 +461,55 @@ async def test_get_experiments_summary(
 
     x = response.json()
     assert len(x) == 2
+
+
+@pytest.mark.anyio
+async def test_get_experiment_plans(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    exp = response.json()
+    exp_id = exp["id"]
+
+    env_name = fake.name()
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": env_name,
+            "definition": {"type": "noop"},
+        },
+    )
+    assert response.status_code == 201
+    dep_id = response.json()["id"]
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/plans",
+        headers=headers,
+        json={
+            "environment": {"type": "github", "name": env_name},
+            "deployment": {"deployment_id": dep_id},
+            "schedule": {"type": "now"},
+            "experiments": [exp_id],
+        },
+    )
+    assert response.status_code == 201
+    plan = response.json()
+    plan_id = plan["id"]
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{exp_id}/plans",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    plans = response.json()
+    assert len(plans) == 1
+    assert plans[0] == plan_id
