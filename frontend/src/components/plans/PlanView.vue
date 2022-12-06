@@ -12,7 +12,7 @@
           class="button button--destructiveLight"
           @click.prevent="displayDelete"
         >
-          Delete execution
+          Delete plan
         </button>
         <a href="/plans/new" class="button button--creative">New plan</a>
       </div>
