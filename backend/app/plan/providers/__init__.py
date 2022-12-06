@@ -1,3 +1,5 @@
+import logging
+
 from starlette.requests import Request
 
 from app import deployment
@@ -8,6 +10,8 @@ from . import gcp, github, noop, rbly
 from .utils import get_deployment_from_plan
 
 __all__ = ["delete_plan", "schedule_plan"]
+
+logger = logging.getLogger(__name__)
 
 
 async def schedule_plan(
@@ -59,15 +63,13 @@ async def delete_plan(plan: schemas.Plan) -> None:
     try:
         dep = await get_deployment_from_plan(plan)
     except deployment.errors.DeploymentNotFoundError:
+        dep_id = plan.definition.deployment.deployment_id
+        logger.warning(
+            f"Plan {plan.id} was referencing deployment {dep_id} "
+            f"which does not exist. Some resources may remain undeleted."
+        )
         async with SessionLocal() as db:
-            dep_id = plan.definition.deployment.deployment_id
-            await crud.set_status(
-                db,
-                plan.id,
-                schemas.PlanStatus.deletion_error,
-                error=f"deployment '{dep_id}' not found",
-            )
-        raise
+            await crud.set_status(db, plan.id, schemas.PlanStatus.deleted)
     except Exception:
         async with SessionLocal() as db:
             dep_id = plan.definition.deployment.deployment_id
