@@ -70,6 +70,7 @@ async def delete_plan(plan: schemas.Plan) -> None:
         )
         async with SessionLocal() as db:
             await crud.set_status(db, plan.id, schemas.PlanStatus.deleted)
+        return None
     except Exception:
         async with SessionLocal() as db:
             dep_id = plan.definition.deployment.deployment_id
