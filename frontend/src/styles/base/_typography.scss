@@ -45,6 +45,10 @@ p {
   margin-bottom: 0;
 }
 
+p + p {
+  margin-top: var(--space-small);
+}
+
 dd {
   margin-left: 0;
 }
