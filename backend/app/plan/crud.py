@@ -87,9 +87,9 @@ async def get_plans(
 async def count_plans(db: AsyncSession, org_id: UUID4) -> int:
     return (
         await db.execute(
-            select(func.count(models.Plan.id)).where(
-                models.Plan.org_id == str(org_id)
-            )
+            select(func.count(models.Plan.id))
+            .where(models.Plan.org_id == str(org_id))
+            .where(models.Plan.status != schemas.PlanStatus.deleted.value)
         )
     ).scalar_one()
 
