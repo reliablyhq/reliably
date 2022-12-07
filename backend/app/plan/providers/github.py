@@ -42,7 +42,7 @@ class GitHubContext(BaseModel):
     env_name: str | None = None
     workflow_id: str | None = None
     ref: str
-    actor: str
+    actor: str | None
     schedule: str | None
     plan_base_dir: str
     content_base_url: str
