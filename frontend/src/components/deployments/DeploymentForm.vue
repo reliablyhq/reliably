@@ -23,7 +23,7 @@
           <option value="reliably">Reliably</option>
         </select>
       </div>
-      <div v-if="definitionType === 'github'">
+      <template v-if="definitionType === 'github'">
         <div class="inputWrapper">
           <label for="deploymentRepo">Repository (required)</label>
           <input
@@ -34,19 +34,6 @@
             required
           />
           <p class="inputWrapper__help">A repository URL</p>
-        </div>
-        <div class="inputWrapper">
-          <label for="deploymentRepo">Environment name (required)</label>
-          <input
-            type="text"
-            name="env"
-            id="env"
-            v-model="definitionEnv"
-            required
-          />
-          <p class="inputWrapper__help">
-            Name of the environment where your secrets are stored
-          </p>
         </div>
         <div class="inputWrapper">
           <label for="deploymentToken">Username (required)</label>
@@ -74,7 +61,7 @@
             A token granting access to the repository
           </p>
         </div>
-      </div>
+      </template>
       <div class="inputWrapper">
         <button
           @click.prevent="proceed"

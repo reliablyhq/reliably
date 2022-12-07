@@ -18,6 +18,12 @@ export interface DeploymentsPage {
   isReady: boolean;
 }
 
+export interface DeploymentForPlanForm {
+  name: string;
+  id: string;
+  type: string;
+}
+
 interface GitHubDeploymentDefinition {
   type: string;
   repo: string;

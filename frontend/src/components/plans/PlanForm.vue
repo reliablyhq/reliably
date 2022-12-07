@@ -7,6 +7,7 @@
           name="deployment"
           id="deployment"
           v-model="planDeploymentId"
+          @change="onPlanDeploymentChange"
           required
         >
           <option value="">Select a deployment</option>
@@ -14,6 +15,13 @@
             {{ d.name }}
           </option>
         </select>
+      </div>
+      <div v-if="targetDeployment?.type === 'github'" class="inputWrapper">
+        <label for="deploymentRepo">Environment name (required)</label>
+        <input type="text" name="env" id="env" v-model="planEnvName" required />
+        <p class="inputWrapper__help">
+          Name of the GitHub Environment where your secrets are stored
+        </p>
       </div>
     </fieldset>
     <fieldset>
@@ -119,18 +127,21 @@ import { ref, computed, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 import { isValidCron } from "cron-validator";
 import type { PlanCreate } from "@/types/plans";
-import type { Deployment } from "@/types/deployments";
+import type { Deployment, DeploymentForPlanForm } from "@/types/deployments";
 import type { ExperimentShortForm } from "@/types/experiments";
-import {
-  deployments,
-  fetchDeployments,
-  deployment,
-  fetchDeployment,
-} from "@/stores/deployments";
+import { deployments, fetchDeployments } from "@/stores/deployments";
 import { allExperiments, fetchAllExperiments } from "@/stores/experiments";
 import { createPlan } from "@/stores/plans";
 
 const planDeploymentId = ref<string>("");
+const targetDeployment = ref<DeploymentForPlanForm | undefined>(undefined);
+const planEnvName = ref<string>("");
+const onPlanDeploymentChange = (): void => {
+  targetDeployment.value = deploys.value.find((d) => {
+    return d.id === planDeploymentId.value;
+  });
+};
+
 const planExperiments = ref<string[]>([]);
 const planSchedule = ref<string>("");
 const isCronValid = ref<boolean>(true);
@@ -161,7 +172,7 @@ const isSubmitDisabled = computed<boolean>(() => {
   );
 });
 
-const deploys = ref<{ name: string; id: string }[]>([]);
+const deploys = ref<DeploymentForPlanForm[]>([]);
 const totalDeploys = ref<number>(0);
 const deploysPage = ref<number>(1);
 const getDeployments = async () => {
@@ -171,6 +182,7 @@ const getDeployments = async () => {
     deploys.value.push({
       name: d.name,
       id: d.id!,
+      type: d.definition.type,
     });
   });
   deploysPage.value++;
@@ -192,8 +204,6 @@ const getExperiments = async () => {
 };
 
 const proceed = async () => {
-  await fetchDeployment(planDeploymentId.value);
-  const targetDeployment = useStore(deployment);
   let schedulePayload: PlanCreate["schedule"] = {
     type: "now",
   };
@@ -208,8 +218,7 @@ const proceed = async () => {
   }
   let newPlan: PlanCreate = {
     environment: {
-      provider: targetDeployment.value?.definition.type!,
-      name: targetDeployment.value?.definition.name!,
+      provider: targetDeployment.value?.type!,
     },
     deployment: {
       deployment_id: targetDeployment.value?.id!,
@@ -217,6 +226,9 @@ const proceed = async () => {
     schedule: schedulePayload,
     experiments: planExperiments.value,
   };
+  if (targetDeployment.value!.type === "github") {
+    newPlan.environment.name = planEnvName.value;
+  }
   createPlan(newPlan);
 };
 
