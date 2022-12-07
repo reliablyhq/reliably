@@ -8,7 +8,7 @@
       >
         {{ probe.name }}
         <span class="sshProbe__tolerance" title="Tolerance">
-          {{ probe.tolerance }}
+          {{ formatTolerance(probe.tolerance) }}
         </span>
       </button>
       <span v-if="index < probes.length - 1" role="decoration">
@@ -34,6 +34,7 @@ import { toRefs, ref } from "vue";
 import type { Probe } from "@/types/experiments";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
+import { formatTolerance } from "@/utils/strings";
 
 import WorkflowArrow from "@/components/svg/WorkflowArrow.vue";
 
