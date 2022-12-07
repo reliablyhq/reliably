@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 import type { Repository, Notification } from "@/types/ui-types";
-import type { Experiment } from "@/types/experiments";
+import type { Experiment, Probe } from "@/types/experiments";
 import { addNotification } from "../stores/notifications";
 
 /** Remove \ and / from beginning of string */
@@ -79,4 +79,34 @@ export function isStringSerializedJson(str: string): boolean {
   } catch (e: unknown) {}
 
   return false;
+}
+
+export function formatScalarTolerance(t: string | boolean | number): string {
+  if (typeof t === "string") {
+    return t;
+  } else if (typeof t === "number") {
+    return t.toString();
+  } else if (typeof t === "boolean") {
+    return t === false ? "false" : "true";
+  } else {
+    return "NaN";
+  }
+}
+
+export function formatTolerance(t: Probe["tolerance"]): string {
+  if (
+    typeof t === "string" ||
+    typeof t === "boolean" ||
+    typeof t === "number"
+  ) {
+    return formatScalarTolerance(t);
+  } else if (Array.isArray(t)) {
+    t.forEach((item, index) => {
+      t[index] = formatScalarTolerance(item);
+    });
+    let toleranceString: string = `[${t.join(", ")}]`;
+    return toleranceString;
+  } else {
+    return "Probe";
+  }
 }

@@ -289,6 +289,12 @@ onMounted(async () => {
     background-color: var(--section-background);
     border-radius: var(--border-radius-s);
 
+    &__section {
+      > div + div {
+        margin-top: var(--space-medium);
+      } 
+    }
+
     .experimentSsh {
       h2 {
         margin-top: 0;
