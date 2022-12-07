@@ -1,6 +1,6 @@
 export interface Deployment {
   name: string;
-  definition: DeploymentDefinition;
+  definition: GitHubDeploymentDefinition | ReliablyDeploymentDefinition;
   id?: string;
   org_id?: string;
   created_date?: Date | string;
@@ -18,9 +18,20 @@ export interface DeploymentsPage {
   isReady: boolean;
 }
 
-interface DeploymentDefinition {
+export interface DeploymentForPlanForm {
+  name: string;
+  id: string;
+  type: string;
+}
+
+interface GitHubDeploymentDefinition {
   type: string;
   repo: string;
-  name: string;
+  name?: string;
+  username: string;
   token: string;
+}
+
+interface ReliablyDeploymentDefinition {
+  type: string;
 }
