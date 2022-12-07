@@ -73,9 +73,24 @@ async def execute_plan(
 
 
 async def delete_plan(
-    plan: schemas.Plan, dep: deployment.schemas.Deployment
+    plan: schemas.Plan, dep: deployment.schemas.Deployment, org_id: str
 ) -> None:
     logger.info(f"Deleting plan {str(plan.id)} from Reliably")
+
+    context = prepare_context(plan, dep, org_id)
+
+    try:
+        await delete_workflow(plan, context)
+    except Exception as r:
+        async with SessionLocal() as db:
+            await crud.set_status(
+                db, plan.id, schemas.PlanStatus.deletion_error, str(r)
+            )
+
+        raise errors.PlanFailedError(str(plan.id), str(r)) from r
+    else:
+        async with SessionLocal() as db:
+            await crud.set_status(db, plan.id, schemas.PlanStatus.deleted)
 
 
 ###############################################################################
@@ -262,4 +277,58 @@ async def trigger_workflow(
             logger.error(
                 f"Failed to trigger workflow {workflow_id}: "
                 f"{r.status_code} - {r.json()}"
+            )
+
+
+async def delete_workflow(plan: schemas.Plan, git: GitHubContext) -> None:
+    plan_id = str(plan.id)
+    workflow_id = f"reliably-plan-{plan_id}.yaml"
+    url = f"{git.content_base_url}/.github/workflows/{workflow_id}"
+    logger.debug(f"Calling GitHub workflow at {url}")
+
+    async with httpx.AsyncClient() as h:
+        r = await h.get(
+            url,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": f"Bearer {git.token.get_secret_value()}",
+            },
+        )
+        if r.status_code == 404:
+            logger.info(
+                f"Workflow '{workflow_id}' does not exist in "
+                f"repository {git.repo}"
+            )
+            return None
+        elif r.status_code > 399:
+            raise PlanFailedError(
+                str(plan.id),
+                f"Failed to retrieve GitHub workflow '{workflow_id}' "
+                f"in repository {git.repo} "
+                f"{r.status_code} => {r.text}",
+            )
+
+        content = r.json()
+        sha = content["sha"]
+
+        r = await h.request(
+            "DELETE",
+            url,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": f"Bearer {git.token.get_secret_value()}",
+            },
+            json={
+                "message": f"Remove workflow as Plan {plan_id} was deleted",
+                "committer": {"name": git.actor, "email": git.email},
+                "sha": sha,
+                "branch": git.ref,
+            },
+        )
+        if r.status_code > 399:
+            raise PlanFailedError(
+                str(plan.id),
+                f"Failed to remove GitHub workflow '{workflow_id}' "
+                f"from repository {git.repo} "
+                f"{r.status_code} => {r.text}",
             )

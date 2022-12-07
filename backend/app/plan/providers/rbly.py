@@ -417,6 +417,7 @@ async def delete_cloud_resources(
 ) -> None:
     plan_id = str(plan.id)
     job_name = f"plan-{plan_id}"
+    secret_name = f"RAT_{plan_id}"
     base_url = (
         f"https://{dep.location}-run.googleapis.com/apis/run.googleapis.com"
     )
@@ -451,4 +452,13 @@ async def delete_cloud_resources(
             raise PlanFailedError(
                 str(plan.id),
                 "Failed to delete Reliably job" f"{r.status_code} => {r.text}",
+            )
+
+        secret_url = f"https://secretmanager.googleapis.com/v1/projects/{project_id}/secrets/{secret_name}"  # noqa
+        r = await client.delete(secret_url)
+        if r.status_code > 399 and r.status_code != 404:
+            raise PlanFailedError(
+                plan_id,
+                "Failed to delete secret for Reliably cloud job's token: "
+                f"{r.status_code} => {r.json()}",
             )

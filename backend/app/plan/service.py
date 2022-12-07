@@ -132,6 +132,7 @@ async def get(
 async def delete(
     background_tasks: BackgroundTasks,
     plan: models.Plan = Depends(validators.valid_plan),
+    org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> None:
     await crud.set_status(
@@ -140,6 +141,7 @@ async def delete(
     background_tasks.add_task(
         delete_plan,
         schemas.Plan.from_orm(plan),
+        org_id=str(org.id),
     )
 
 

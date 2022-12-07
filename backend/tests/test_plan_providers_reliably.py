@@ -245,6 +245,10 @@ async def test_reliably_delete_plan(stack_ready, application):
             f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs/plan-{plan_id}"  # noqa
         ).mock(return_value=Response(200, json={}))
 
+        respx_mock.delete(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/RAT_{plan_id}"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
         respx_mock.get(
             "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
         ).mock(return_value=Response(200, json={"access_token": "abc"}))
