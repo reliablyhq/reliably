@@ -287,6 +287,10 @@ onMounted(async () => {
 
 <style lang="scss" scoped>
 .executionView {
+
+  .executionInfo {
+    margin-bottom: var(--space-large);
+  }
   .executionSection {
     > div,
     > dl {
