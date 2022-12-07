@@ -1,40 +1,38 @@
 <template>
   <LoadingPlaceholder v-if="isLoading" />
-  <template v-else>
-    <div v-if="total === 0" class="experimentExecutionsEmpty">
-      No executions for this experiment
-    </div>
-    <div v-else class="experimentExecutionsList">
-      <h2>
-        Executions
-        <small
-          >{{ firstDisplayedExecution }} to {{ lastDisplayedExecution }} of
-          {{ total }}</small
+  <div
+    v-else-if="total !== undefined && total > 0"
+    class="experimentExecutionsList"
+  >
+    <h2>
+      Executions
+      <small
+        >{{ firstDisplayedExecution }} to {{ lastDisplayedExecution }} of
+        {{ total }}</small
+      >
+    </h2>
+    <ul class="executionsList tableList">
+      <li class="tableList__row tableList__row--header">
+        <div
+          class="tableList__cell tableList__cell--small tableList__cell--center"
         >
-      </h2>
-      <ul class="executionsList tableList">
-        <li class="tableList__row tableList__row--header">
-          <div
-            class="tableList__cell tableList__cell--small tableList__cell--center"
-          >
-            Status
-          </div>
-          <div class="tableList__cell">Execution ID</div>
-          <div class="tableList__cell">Run</div>
-          <div class="tableList__cell">
-            <span class="screen-reader-text">Actions</span>
-          </div>
-        </li>
-        <ExperimentExecutionPreview
-          v-for="exe in execs"
-          :execution="exe"
-          :key="exe.id"
-          class="tableList__row"
-        />
-      </ul>
-      <Pager v-if="isPagerDisplayed" :page="pagerData" />
-    </div>
-  </template>
+          Status
+        </div>
+        <div class="tableList__cell">Execution ID</div>
+        <div class="tableList__cell">Run</div>
+        <div class="tableList__cell">
+          <span class="screen-reader-text">Actions</span>
+        </div>
+      </li>
+      <ExperimentExecutionPreview
+        v-for="exe in execs"
+        :execution="exe"
+        :key="exe.id"
+        class="tableList__row"
+      />
+    </ul>
+    <Pager v-if="isPagerDisplayed" :page="pagerData" />
+  </div>
 </template>
 
 <script setup lang="ts">
