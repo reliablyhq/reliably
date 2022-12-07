@@ -50,8 +50,10 @@
     }
 
     &--tick {
-      display: flex;
-      justify-content: flex-start;
+      > div {
+        display: flex;
+        justify-content: flex-start;
+      }
 
       + .inputWrapper--tick {
         margin-top: 0.4rem;
