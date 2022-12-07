@@ -23,6 +23,8 @@ export interface PlanCreate {
   };
   schedule: {
     type: string;
+    pattern?: string;
+    via_agent?: boolean;
   };
   experiments: string[];
 }

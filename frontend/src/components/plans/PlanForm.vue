@@ -25,38 +25,80 @@
             :index="index"
             class="inputWrapper inputWrapper--tick"
           >
-            <input
-              type="checkbox"
-              :value="e.id"
-              :id="`exp-${index}`"
-              :name="`exp-${index}`"
-              v-model="planExperiments"
-            />
-            <label :for="`exp-${index}`">{{ e.title }}</label>
+            <div>
+              <input
+                type="checkbox"
+                :value="e.id"
+                :id="`exp-${index}`"
+                :name="`exp-${index}`"
+                v-model="planExperiments"
+              />
+              <label :for="`exp-${index}`">{{ e.title }}</label>
+            </div>
           </div>
         </div>
       </div>
     </fieldset>
     <fieldset class="noLegend">
-      <div class="inputWrapper">
+      <div
+        class="inputWrapper"
+        :class="{ 'inputWrapper--error': !isCronValid }"
+      >
         <label for="schedule">Schedule</label>
         <input
           type="text"
           name="schedule"
           id="schedule"
           v-model="planSchedule"
+          @blur="onScheduleBlur"
           required
         />
-        <p class="inputWrapper__info">
-          Enter a
+        <p v-if="!isCronValid" class="inputWrapper__help">
+          Schedule is not valid CRON.
+        </p>
+        <p class="inputWrapper__help">
+          Schedules are specified using the
           <a
             href="https://man7.org/linux/man-pages/man5/crontab.5.html"
             target="_blank"
             rel="noopener noreferer"
-            >CRON</a
+            >unix-cron</a
           >
-          schedule. Use <code>now</code> to run your experiments as soon as
+          format. Use <strong>now</strong> to run your experiments as soon as
           possible.
+        </p>
+        <p class="inputWrapper__help">
+          Shortcuts:
+          <span role="button" @click="setSchedule('*/5 * * * *')">
+            Every 5 minutes</span
+          >,
+          <span role="button" @click="setSchedule('0 */1 * * *')">
+            Every hour</span
+          >,
+          <span role="button" @click="setSchedule('0 9 */1 * *')">
+            Every day at 9:00</span
+          >,
+          <span role="button" @click="setSchedule('0 9 1 * *')">
+            On the first day of every month at 9:00</span
+          >.
+        </p>
+      </div>
+      <div class="inputWrapper inputWrapper--tick">
+        <div>
+          <input
+            type="checkbox"
+            v-model="planViaAgent"
+            id="agent"
+            name="agent"
+          />
+          <label for="agent">Run via Agent</label>
+        </div>
+        <p class="inputWrapper__help">
+          Check this case to have the Reliably Agent run this plan. Leave
+          unchecked to have the plan run by the Reliably App.
+          <a href="https://reliably.com/docs"
+            >Read the docs for more details about the differences.</a
+          >
         </p>
       </div>
       <div class="inputWrapper">
@@ -75,6 +117,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
+import { isValidCron } from "cron-validator";
 import type { PlanCreate } from "@/types/plans";
 import type { Deployment } from "@/types/deployments";
 import type { ExperimentShortForm } from "@/types/experiments";
@@ -90,6 +133,25 @@ import { createPlan } from "@/stores/plans";
 const planDeploymentId = ref<string>("");
 const planExperiments = ref<string[]>([]);
 const planSchedule = ref<string>("");
+const isCronValid = ref<boolean>(true);
+const planViaAgent = ref<boolean>(false);
+
+const setSchedule = (cron: string): void => {
+  planSchedule.value = cron;
+};
+const onScheduleBlur = (): void => {
+  if (planSchedule.value === "") {
+    isCronValid.value = true;
+  } else if (planSchedule.value === "now") {
+    isCronValid.value = true;
+  } else {
+    if (isValidCron(planSchedule.value)) {
+      isCronValid.value = true;
+    } else {
+      isCronValid.value = false;
+    }
+  }
+};
 
 const isSubmitDisabled = computed<boolean>(() => {
   return (
@@ -132,6 +194,18 @@ const getExperiments = async () => {
 const proceed = async () => {
   await fetchDeployment(planDeploymentId.value);
   const targetDeployment = useStore(deployment);
+  let schedulePayload: PlanCreate["schedule"] = {
+    type: "now",
+  };
+  if (planSchedule.value !== "now") {
+    schedulePayload = {
+      type: "cron",
+      pattern: planSchedule.value,
+    };
+  }
+  if (planViaAgent.value) {
+    schedulePayload.via_agent = true;
+  }
   let newPlan: PlanCreate = {
     environment: {
       provider: targetDeployment.value?.definition.type!,
@@ -140,9 +214,7 @@ const proceed = async () => {
     deployment: {
       deployment_id: targetDeployment.value?.id!,
     },
-    schedule: {
-      type: planSchedule.value,
-    },
+    schedule: schedulePayload,
     experiments: planExperiments.value,
   };
   createPlan(newPlan);
@@ -214,6 +286,14 @@ onMounted(async () => {
         transparent,
         var(--section-background)
       );
+    }
+  }
+
+  span[role="button"] {
+    cursor: pointer;
+
+    &:hover {
+      color: var(--pink-500);
     }
   }
 }
