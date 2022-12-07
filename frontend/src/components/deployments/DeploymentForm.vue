@@ -20,45 +20,60 @@
         <select name="type" id="type" v-model="definitionType" required>
           <option value="">Select deployment type</option>
           <option value="github">GitHub</option>
-          <option value="gitlab" disabled>GitLab</option>
+          <option value="reliably">Reliably</option>
         </select>
       </div>
-      <div class="inputWrapper">
-        <label for="deploymentRepo">Repository (required)</label>
-        <input
-          type="url"
-          name="repo"
-          id="repo"
-          v-model="definitionRepo"
-          required
-        />
-        <p class="inputWrapper__help">A repository URL</p>
-      </div>
-      <div class="inputWrapper">
-        <label for="deploymentRepo">Environment name (required)</label>
-        <input
-          type="text"
-          name="env"
-          id="env"
-          v-model="definitionEnv"
-          required
-        />
-        <p class="inputWrapper__help">
-          Name of the environment where your secrets are stored
-        </p>
-      </div>
-      <div class="inputWrapper">
-        <label for="deploymentToken">Token (required)</label>
-        <input
-          type="text"
-          name="deploymentToken"
-          id="deploymentToken"
-          v-model="definitionToken"
-          required
-        />
-        <p class="inputWrapper__help">
-          A token granting access to the repository
-        </p>
+      <div v-if="definitionType === 'github'">
+        <div class="inputWrapper">
+          <label for="deploymentRepo">Repository (required)</label>
+          <input
+            type="url"
+            name="repo"
+            id="repo"
+            v-model="definitionRepo"
+            required
+          />
+          <p class="inputWrapper__help">A repository URL</p>
+        </div>
+        <div class="inputWrapper">
+          <label for="deploymentRepo">Environment name (required)</label>
+          <input
+            type="text"
+            name="env"
+            id="env"
+            v-model="definitionEnv"
+            required
+          />
+          <p class="inputWrapper__help">
+            Name of the environment where your secrets are stored
+          </p>
+        </div>
+        <div class="inputWrapper">
+          <label for="deploymentToken">Username (required)</label>
+          <input
+            type="text"
+            name="deploymentUsername"
+            id="deploymentUsername"
+            v-model="definitionUsername"
+            required
+          />
+          <p class="inputWrapper__help">
+            A GitHub username with access to the repository
+          </p>
+        </div>
+        <div class="inputWrapper">
+          <label for="deploymentToken">Token (required)</label>
+          <input
+            type="text"
+            name="deploymentToken"
+            id="deploymentToken"
+            v-model="definitionToken"
+            required
+          />
+          <p class="inputWrapper__help">
+            A token granting access to the repository
+          </p>
+        </div>
       </div>
       <div class="inputWrapper">
         <button
@@ -82,16 +97,24 @@ const deploymentName = ref<string>("");
 const definitionType = ref<string>("");
 const definitionRepo = ref<string>("");
 const definitionEnv = ref<string>("");
+const definitionUsername = ref<string>("");
 const definitionToken = ref<string>("");
 
 const isSubmitDisabled = computed<boolean>(() => {
-  return (
-    deploymentName.value === "" ||
-    definitionType.value === "" ||
-    definitionRepo.value === "" ||
-    definitionEnv.value === "" ||
-    definitionToken.value === ""
-  );
+  if (definitionType.value === "") {
+    return true;
+  } else if (definitionType.value === "github") {
+    return (
+      deploymentName.value === "" ||
+      definitionRepo.value === "" ||
+      definitionEnv.value === "" ||
+      definitionToken.value === ""
+    );
+  } else if (definitionType.value === "reliably_cloud") {
+    return deploymentName.value === "";
+  } else {
+    return true;
+  }
 });
 
 const proceed = async () => {
@@ -99,11 +122,16 @@ const proceed = async () => {
     name: deploymentName.value,
     definition: {
       type: definitionType.value,
-      repo: definitionRepo.value,
-      name: definitionEnv.value,
-      token: definitionToken.value,
     },
   };
+  if (definitionType.value === "github") {
+    deployment.definition = {
+      type: definitionType.value,
+      repo: definitionRepo.value,
+      username: definitionEnv.value,
+      token: definitionToken.value,
+    };
+  }
   await createDeployment(deployment);
 };
 </script>
