@@ -9,9 +9,12 @@ import {
   urlToRepository,
   humanReadableTime,
   isStringSerializedJson,
+  formatScalarTolerance,
+  formatTolerance,
 } from "../src/utils/strings";
 
 import type { Repository } from "@/types/ui-types";
+import type { Probe } from "@/types/experiments";
 
 test("remove one leading slash", () => {
   const expected: string = "path";
@@ -188,6 +191,104 @@ test("empty string is not serialized JSON", () => {
   const expected: boolean = false;
   const str: string = "";
   const x = isStringSerializedJson(str);
+  assert.equal(x, expected);
+});
+
+test("string tolerance is returned unchanged", () => {
+  const expected: string = "string";
+  const str: string = "string";
+  const x = formatScalarTolerance(str);
+  assert.equal(x, expected);
+});
+
+test("number tolerance is returned as a string representing that number", () => {
+  const expected: string = "200";
+  const n: number = 200;
+  const x = formatScalarTolerance(n);
+  assert.equal(x, expected);
+});
+
+test("truthy boolean tolerance is returned as 'true'", () => {
+  const expected: string = "true";
+  const b: boolean = true;
+  const x = formatScalarTolerance(b);
+  assert.equal(x, expected);
+});
+
+test("falsy boolean tolerance is returned as 'false'", () => {
+  const expected: string = "false";
+  const b: boolean = false;
+  const x = formatScalarTolerance(b);
+  assert.equal(x, expected);
+});
+
+test("object tolerance is returned as 'NaN'", () => {
+  const expected: string = "NaN";
+  const o: any = {
+    type: "url",
+    value: "https://reliably.com",
+  };
+  const x = formatScalarTolerance(o);
+  assert.equal(x, expected);
+});
+
+test("string tolerance is returned unchanged", () => {
+  const expected: string = "string";
+  const str: string = "string";
+  const x = formatTolerance(str);
+  assert.equal(x, expected);
+});
+
+test("number tolerance is returned as a string representing that number", () => {
+  const expected: string = "200";
+  const n: number = 200;
+  const x = formatTolerance(n);
+  assert.equal(x, expected);
+});
+
+test("truthy boolean tolerance is returned as 'true'", () => {
+  const expected: string = "true";
+  const b: boolean = true;
+  const x = formatTolerance(b);
+  assert.equal(x, expected);
+});
+
+test("falsy boolean tolerance is returned as 'false'", () => {
+  const expected: string = "false";
+  const b: boolean = false;
+  const x = formatTolerance(b);
+  assert.equal(x, expected);
+});
+
+test("array tolerance is returned as a string representing this array", () => {
+  const expected: string = "[200, false, hello]";
+  const t: Array<any> = [200, false, "hello"];
+  const x = formatTolerance(t);
+  assert.equal(x, expected);
+});
+
+test("array tolerance with an invalid value is returned as a string representing this array", () => {
+  const expected: string = "[200, false, hello, NaN]";
+  const t: Array<any> = [200, false, "hello", [200, false, "hello"]];
+  const x = formatTolerance(t);
+  assert.equal(x, expected);
+});
+
+test("probe tolerance is returned as a 'Probe'", () => {
+  const expected: string = "Probe";
+  const t: Probe["tolerance"] = {
+    type: "probe",
+    name: "function-must-exist",
+    provider: {
+      type: "http",
+      secrets: ["global"],
+      url: "http://demo.foo.bar/system/function/astre",
+      headers: {
+        Authorization: "${auth}",
+      },
+    },
+  };
+  const x = formatTolerance(t);
   assert.equal(x, expected);
 });
 
