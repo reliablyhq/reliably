@@ -95,7 +95,7 @@ let verification: ExperimentDefinition = {
   version: "1.0.0",
   title: "Latency remains under 200ms",
   description:
-    "Verifiy that our endpoint responds under a reasonable amount of time",
+    "Verify that our endpoint responds under a reasonable amount of time",
   configuration: {
     reliably_latency: 0.2,
     reliably_url: "https://reliably.com",
@@ -109,12 +109,22 @@ let verification: ExperimentDefinition = {
         tolerance: {
           type: "probe",
           name: "validate-response-time",
-          provider: {},
+          provider: {
+            type: "python",
+            module: "chaosreliably.activities.http.tolerances",
+            func: "response_time_must_be_under",
+            arguments: {
+              latency: "${reliably_latency}",
+            },
+          },
         },
         provider: {
           type: "python",
           module: "chaosreliably.activities.http.probes",
           func: "measure_response_time",
+          arguments: {
+            url: "${reliably_url}",
+          },
         },
       },
     ],
@@ -128,21 +138,11 @@ const isSubmitDisabled = computed<boolean>(() => {
 
 const proceed = async () => {
   if (!isSubmitDisabled.value) {
-    verification["steady-state-hypothesis"]!.probes![0].tolerance = {
-      type: "probe",
-      name: "validate-response-time",
-      provider: {
-        type: "python",
-        module: "chaosreliably.activities.http.tolerances",
-        func: "response_time_must_be_under",
-        arguments: {
-          latency: computedLatThreshold.value,
-        },
-      },
+    verification.configuration = {
+      reliably_latency: computedLatThreshold.value,
+      reliably_url: latUrl.value,
     };
-    verification["steady-state-hypothesis"]!.probes![0].provider.arguments = {
-      url: latUrl.value,
-    };
+    verification.title = `Latency remains under ${latThreshold.value}ms`;
     let e: ExperimentImportPayload = {
       experiment: JSON.stringify(verification),
     };
