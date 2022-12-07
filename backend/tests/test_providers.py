@@ -369,7 +369,7 @@ async def test_delete_plan_missing_deployment_is_noop(stack_ready, application):
         p = await plan.crud.create_plan(db, org_id, base)
         assert p.id is not None
 
-    await delete_plan(plan.schemas.Plan.from_orm(p))
+    await delete_plan(plan.schemas.Plan.from_orm(p), org_id)
 
     async with SessionLocal() as db:
         p = await plan.crud.get_plan(db, p.id, status=None)
@@ -400,7 +400,7 @@ async def test_delete_plan_via_agent_is_noop(stack_ready, application):
         p = await plan.crud.create_plan(db, org_id, base)
         assert p.id is not None
 
-    await delete_plan(plan.schemas.Plan.from_orm(p))
+    await delete_plan(plan.schemas.Plan.from_orm(p), org_id)
 
     async with SessionLocal() as db:
         p = await plan.crud.get_plan(db, p.id, status=None)
@@ -431,7 +431,7 @@ async def test_delete_reliably_plan(stack_ready, application):
         assert p.id is not None
 
     with patch("app.plan.providers.rbly", autospec=True):
-        await delete_plan(plan.schemas.Plan.from_orm(p))
+        await delete_plan(plan.schemas.Plan.from_orm(p), org_id)
 
     async with SessionLocal() as db:
         p = await plan.crud.get_plan(db, p.id, status=None)
@@ -466,7 +466,7 @@ async def test_delete_reliably_plan_fails(stack_ready, application):
             str(p.id), "kaboom"
         )
         with pytest.raises(plan.errors.PlanFailedError):
-            await delete_plan(plan.schemas.Plan.from_orm(p))
+            await delete_plan(plan.schemas.Plan.from_orm(p), org_id)
 
     async with SessionLocal() as db:
         p = await plan.crud.get_plan(db, p.id, status=None)
@@ -502,7 +502,7 @@ async def test_delete_reliably_plan_fails_on_exception(
     with patch("app.plan.providers.rbly", autospec=True) as m:
         m.delete_plan.side_effect = Exception("stuff")
         with pytest.raises(Exception):
-            await delete_plan(plan.schemas.Plan.from_orm(p))
+            await delete_plan(plan.schemas.Plan.from_orm(p), org_id)
 
     async with SessionLocal() as db:
         p = await plan.crud.get_plan(db, p.id, status=None)
@@ -536,7 +536,7 @@ async def test_delete_gcp_plan(stack_ready, application):
         assert p.id is not None
 
     with patch("app.plan.providers.gcp", autospec=True):
-        await delete_plan(plan.schemas.Plan.from_orm(p))
+        await delete_plan(plan.schemas.Plan.from_orm(p), org_id)
 
     async with SessionLocal() as db:
         p = await plan.crud.get_plan(db, p.id, status=None)
@@ -573,7 +573,7 @@ async def test_delete_gcp_plan_fails(stack_ready, application):
             str(p.id), "kaboom"
         )
         with pytest.raises(plan.errors.PlanFailedError):
-            await delete_plan(plan.schemas.Plan.from_orm(p))
+            await delete_plan(plan.schemas.Plan.from_orm(p), org_id)
 
     async with SessionLocal() as db:
         p = await plan.crud.get_plan(db, p.id, status=None)
@@ -609,7 +609,7 @@ async def test_delete_gcp_plan_fails_on_exception(stack_ready, application):
     with patch("app.plan.providers.gcp", autospec=True) as m:
         m.cloud_run_job.delete_plan.side_effect = Exception("stuff")
         with pytest.raises(Exception):
-            await delete_plan(plan.schemas.Plan.from_orm(p))
+            await delete_plan(plan.schemas.Plan.from_orm(p), org_id)
 
     async with SessionLocal() as db:
         p = await plan.crud.get_plan(db, p.id, status=None)
@@ -644,7 +644,7 @@ async def test_delete_github_plan(stack_ready, application):
         assert p.id is not None
 
     with patch("app.plan.providers.github", autospec=True):
-        await delete_plan(plan.schemas.Plan.from_orm(p))
+        await delete_plan(plan.schemas.Plan.from_orm(p), org_id)
 
     async with SessionLocal() as db:
         p = await plan.crud.get_plan(db, p.id, status=None)
@@ -682,7 +682,7 @@ async def test_delete_github_plan_fails(stack_ready, application):
             str(p.id), "kaboom"
         )
         with pytest.raises(plan.errors.PlanFailedError):
-            await delete_plan(plan.schemas.Plan.from_orm(p))
+            await delete_plan(plan.schemas.Plan.from_orm(p), org_id)
 
     async with SessionLocal() as db:
         p = await plan.crud.get_plan(db, p.id, status=None)
@@ -719,7 +719,7 @@ async def test_delete_github_plan_fails_on_exception(stack_ready, application):
     with patch("app.plan.providers.github", autospec=True) as m:
         m.delete_plan.side_effect = Exception("stuff")
         with pytest.raises(Exception):
-            await delete_plan(plan.schemas.Plan.from_orm(p))
+            await delete_plan(plan.schemas.Plan.from_orm(p), org_id)
 
     async with SessionLocal() as db:
         p = await plan.crud.get_plan(db, p.id, status=None)
