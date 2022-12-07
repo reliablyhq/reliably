@@ -6,7 +6,8 @@ from fastapi.responses import JSONResponse
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import organization, plan
+from app import execution, organization, plan
+from app.database import SessionLocal
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 
@@ -213,6 +214,9 @@ async def delete(
                 "by at least one plan",
             },
         )
+
+    async with SessionLocal() as session:
+        await execution.crud.delete_experiment_executions(session, exp_id)
 
     await crud.delete_experiment(db, exp_id)
 

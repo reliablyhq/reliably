@@ -18,6 +18,7 @@ __all__ = [
     "count_executions_by_org",
     "count_executions_by_plan",
     "count_executions_by_experiment",
+    "delete_experiment_executions",
 ]
 
 
@@ -116,6 +117,15 @@ async def get_executions_by_plan(
 async def delete_execution(db: AsyncSession, exec_id: UUID4) -> None:
     await db.execute(
         delete(models.Execution).where(models.Execution.id == str(exec_id))
+    )
+    await db.commit()
+
+
+async def delete_experiment_executions(db: AsyncSession, exp_id: UUID4) -> None:
+    await db.execute(
+        delete(models.Execution).where(
+            models.Execution.experiment_id == str(exp_id)
+        )
     )
     await db.commit()
 

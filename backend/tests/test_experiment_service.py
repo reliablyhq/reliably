@@ -64,6 +64,23 @@ async def test_delete_experiment(
     d = response.json()
     exp_id = d["id"]
 
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{exp_id}/executions",  # noqa
+        headers=headers,
+        json={"result": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    exec = response.json()
+    exec_id = exec["id"]
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/executions",
+        headers=headers,
+    )
+    execs = response.json()
+    assert execs["count"] == 1
+    assert execs["items"][0]["id"] == exec_id
+
     response = await client.delete(
         f"/api/v1/organization/{str(authed_org.id)}/experiments/{exp_id}",
         headers=headers,
@@ -71,10 +88,11 @@ async def test_delete_experiment(
     assert response.status_code == 200
 
     response = await client.get(
-        f"/api/v1/organization/{str(authed_org.id)}/experiments/{exp_id}",
+        f"/api/v1/organization/{str(authed_org.id)}/executions",
         headers=headers,
     )
-    assert response.status_code == 404
+    execs = response.json()
+    assert execs["count"] == 0
 
 
 @pytest.mark.anyio
