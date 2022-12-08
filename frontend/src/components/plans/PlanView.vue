@@ -74,7 +74,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { shortenUuid, urlToRepository } from "@/utils/strings";
-import type { Deployment } from "@/types/deployments";
+import type { Deployment, GitHubDeploymentDefinition } from "@/types/deployments";
 import type { Plan } from "@/types/plans";
 import type { PageHeaderAction, Repository } from "@/types/ui-types";
 
@@ -82,13 +82,14 @@ import { plan, fetchPlan } from "@/stores/plans";
 import { experiment, fetchExperiment } from "@/stores/experiments";
 import { deployment, fetchDeployment } from "@/stores/deployments";
 
-import ConfirmDeletePlan from "@/components/plans/ConfirmDeletePlan.vue";
-
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
+import ModalWindow from "@/components/_ui/ModalWindow.vue";
+import ConfirmDeletePlan from "@/components/plans/ConfirmDeletePlan.vue";
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";
+import { hasProp } from "@/utils/objects";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
@@ -134,7 +135,10 @@ const getRepository = async () => {
   if (deploy === null) {
     repository.value = null;
   } else {
-    repository.value = urlToRepository(deploy.definition.repo!);
+    let def = deploy.definition;
+    if (hasProp(def, "repo")) {
+      repository.value = urlToRepository((def as GitHubDeploymentDefinition).repo);
+    }
   }
 };
 
