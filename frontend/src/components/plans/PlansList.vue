@@ -10,13 +10,14 @@
         <span class="screen-reader-text">Actions</span>
       </div>
     </li>
+    <template v-for="plan in data.plans" :key="plan.id">
     <PlanPreview
-      v-for="plan in data.plans"
+      v-if="plan.status !== 'deleting'"
       :plan="(plan as Plan)"
       :page="page!"
-      :key="plan.id"
       class="tableList__row"
     />
+  </template>
   </ul>
   <Pager v-if="data.total > 10" :page="pagerData" />
 </template>
