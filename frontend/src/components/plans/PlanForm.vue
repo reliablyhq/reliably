@@ -133,6 +133,8 @@ import { deployments, fetchDeployments } from "@/stores/deployments";
 import { allExperiments, fetchAllExperiments } from "@/stores/experiments";
 import { createPlan } from "@/stores/plans";
 
+// const sourceId = ref<string | null>(null);
+
 const planDeploymentId = ref<string>("");
 const targetDeployment = ref<DeploymentForPlanForm | undefined>(undefined);
 const planEnvName = ref<string>("");
@@ -193,6 +195,15 @@ const getMoreDeployments = async () => {
   }
 };
 
+const getSourceExperimentId = () => {
+  let location = window.location;
+  let params = new URLSearchParams(location.search);
+  if (params.has("exp")) {
+    let id = params.get("exp")!;
+    planExperiments.value.push(id);
+  }
+};
+
 const exps = ref<{ title: string; id: string }[]>([]);
 const getExperiments = async () => {
   await fetchAllExperiments();
@@ -236,6 +247,7 @@ onMounted(async () => {
   await getDeployments();
   await getMoreDeployments();
   await getExperiments();
+  getSourceExperimentId();
 });
 </script>
 

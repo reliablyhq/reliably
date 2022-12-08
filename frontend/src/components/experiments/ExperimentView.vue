@@ -21,7 +21,12 @@
         >
           Delete experiment
         </button>
-        <a href="/plans/new" class="button button--creative">Run experiment</a>
+        <a
+          :href="`/plans/new?exp=${exp.id}`"
+          class="button button--creative"
+        >
+          Run experiment
+        </a>
       </div>
     </header>
     <section class="experimentInfo">
