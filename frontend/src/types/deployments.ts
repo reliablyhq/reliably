@@ -24,7 +24,7 @@ export interface DeploymentForPlanForm {
   type: string;
 }
 
-interface GitHubDeploymentDefinition {
+export interface GitHubDeploymentDefinition {
   type: string;
   repo: string;
   name?: string;
