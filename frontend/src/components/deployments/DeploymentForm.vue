@@ -116,7 +116,7 @@ const proceed = async () => {
     deployment.definition = {
       type: definitionType.value,
       repo: definitionRepo.value,
-      username: definitionEnv.value,
+      username: definitionUsername.value,
       token: definitionToken.value,
     };
   }
