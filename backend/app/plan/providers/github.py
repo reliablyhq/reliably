@@ -225,12 +225,15 @@ async def configure_workflow(
         url = f"{git.content_base_url}/.github/workflows/{gh_workflow_id}"
 
         logger.info(f"Trying to add workflow plan at '{url}'")
+        logger.info(f"{git.actor} / {git.email}")
+        logger.info(content)
 
         r = await h.put(
             url,
             headers={
                 "Accept": "application/vnd.github+json",
                 "Authorization": f"Bearer {git.token.get_secret_value()}",
+                "X-GitHub-Api-Version": "2022-11-28",
             },
             json={
                 "message": f"Add workflow for Plan {plan_id}",
