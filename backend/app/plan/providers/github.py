@@ -299,8 +299,15 @@ async def delete_workflow(plan: schemas.Plan, git: GitHubContext) -> None:
                 "Authorization": f"Bearer {git.token.get_secret_value()}",
             },
         )
-        if r.status_code == 404:
-            logger.info(
+        if r.status_code == 401:
+            logger.warning(
+                f"GitHUb credentials are not valid for plan {plan_id}."
+                f"Let's assume the user deleted the token directly."
+                "Nothing we can do."
+            )
+            return None
+        elif r.status_code == 404:
+            logger.warning(
                 f"Workflow '{workflow_id}' does not exist in "
                 f"repository {git.repo}"
             )
