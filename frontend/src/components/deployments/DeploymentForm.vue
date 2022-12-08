@@ -95,7 +95,7 @@ const isSubmitDisabled = computed<boolean>(() => {
     return (
       deploymentName.value === "" ||
       definitionRepo.value === "" ||
-      definitionEnv.value === "" ||
+      definitionUsername.value === "" ||
       definitionToken.value === ""
     );
   } else if (definitionType.value === "reliably_cloud") {
