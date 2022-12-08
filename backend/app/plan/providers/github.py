@@ -225,8 +225,6 @@ async def configure_workflow(
         url = f"{git.content_base_url}/.github/workflows/{gh_workflow_id}"
 
         logger.info(f"Trying to add workflow plan at '{url}'")
-        logger.info(f"{git.actor} / {git.email}")
-        logger.info(content)
 
         r = await h.put(
             url,
