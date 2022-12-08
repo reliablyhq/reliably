@@ -81,7 +81,7 @@ const onUrlBlur = (): void => {
 const latThreshold = ref<number>(200);
 const isThresholdValid = ref<boolean>(true);
 const computedLatThreshold = computed<number>(() => {
-  return latThreshold.value / 100;
+  return latThreshold.value / 1000;
 });
 const onThresholdBlur = (): void => {
   if (latThreshold.value < 1) {
