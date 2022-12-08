@@ -124,7 +124,7 @@ def prepare_context(
 
     repo_parts = urlparse(gh_provider.repo)
     gh_token = gh_provider.token
-    gh_env_name = gh_provider.name
+    gh_env_name = plan.definition.environment.name  # type: ignore
     gh_repo = str(repo_parts.path).strip("/")
     gh_actor = gh_provider.username
     if gh_provider.token is not None:
@@ -224,6 +224,8 @@ async def configure_workflow(
         gh_workflow_id = f"reliably-plan-{plan_id}.yaml"
         url = f"{git.content_base_url}/.github/workflows/{gh_workflow_id}"
 
+        logger.info(f"Trying to add workflow plan at '{url}'")
+
         r = await h.put(
             url,
             headers={
@@ -237,7 +239,9 @@ async def configure_workflow(
             },
         )
         if r.status_code == 201:
-            logger.debug(f"Workflow {gh_workflow_id} add to repository")
+            logger.debug(
+                f"Workflow {gh_workflow_id} added to repository {git.repo}"
+            )
             return gh_workflow_id
         else:
             logger.error(

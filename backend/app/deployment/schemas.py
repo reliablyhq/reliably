@@ -16,7 +16,6 @@ class DeploymentNoopDefinition(BaseSchema):
 class DeploymentGitHubDefinition(BaseSchema):
     type: Literal["github"] = "github"
     repo: HttpUrl | None
-    name: str | None  # optional name of the GitHub environment
     token: SecretStr | None  # optional GH token when launched without agent
     username: str | None  # optional GH username when launched without agent
     ref: str = "main"  # optional GH branch ref when launched without agent

@@ -30,7 +30,6 @@ async def test_prepare_context(settings: Settings):
         definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
             dict(
                 repo="https://github.com/my/repo",
-                name="my env",
                 token="secret",
                 username="jane",
             )
@@ -63,7 +62,7 @@ async def test_prepare_context(settings: Settings):
     assert context.actor == "jane"
     assert context.schedule is None
     assert context.email == "jane@users.noreply.github.com"
-    assert context.env_name == "my env"
+    assert context.env_name == "myenv"
     assert (
         context.dir_url
         == f"https://github.com/my/repo/tree/main/plans/{str(plan_id)}"
