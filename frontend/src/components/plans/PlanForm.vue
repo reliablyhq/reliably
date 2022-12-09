@@ -4,6 +4,7 @@
       <div class="inputWrapper">
         <label for="type">Deployment</label>
         <select
+          v-if="deploys.length"
           name="deployment"
           id="deployment"
           v-model="planDeploymentId"
@@ -12,9 +13,14 @@
         >
           <option value="">Select a deployment</option>
           <option v-for="d in deploys" :value="d.id">
-            {{ d.name }}
+            {{ `${formatDeploymentType(d.type)} ${d.name}` }}
           </option>
         </select>
+        <p v-else>
+          You don't seem to have created Deployments yet. Deployments are
+          required to run plans.
+          <a href="/deployments/new">Create your first deployment</a>.
+        </p>
       </div>
       <div v-if="targetDeployment?.type === 'github'" class="inputWrapper">
         <label for="deploymentRepo">Environment name (required)</label>
@@ -132,6 +138,7 @@ import type { ExperimentShortForm } from "@/types/experiments";
 import { deployments, fetchDeployments } from "@/stores/deployments";
 import { allExperiments, fetchAllExperiments } from "@/stores/experiments";
 import { createPlan } from "@/stores/plans";
+import { formatDeploymentType } from "@/utils/deployments";
 
 // const sourceId = ref<string | null>(null);
 
