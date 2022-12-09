@@ -80,11 +80,6 @@ class ExperimentImport(BaseSchema):
                 extensions.remove(extension)
                 break
 
-        configuration = v.get("configuration", {})
-        for k in list(configuration.keys()):
-            if k.startswith("reliably"):
-                configuration.pop(k, None)
-
         controls = v.get("controls", [])
         for c in controls:
             if c["name"] == "reliably":

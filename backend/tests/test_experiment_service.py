@@ -345,7 +345,7 @@ async def test_import_experiment_removes_reliably_values(
 
     assert exp["definition"] == {
         "title": "hello world",
-        "configuration": {},
+        "configuration": {"reliably_org_id": str(authed_org.id)},
         "extensions": [
             {
                 "name": "other",
