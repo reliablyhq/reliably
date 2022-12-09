@@ -36,6 +36,19 @@
           <p class="inputWrapper__help">A repository URL</p>
         </div>
         <div class="inputWrapper">
+          <label for="deploymentBranch">Branch (required)</label>
+          <input
+            type="text"
+            name="branch"
+            id="branch"
+            v-model="definitionBranch"
+            required
+          />
+          <p class="inputWrapper__help">
+            An existing branch in your target repository
+          </p>
+        </div>
+        <div class="inputWrapper">
           <label for="deploymentToken">Username (required)</label>
           <input
             type="text"
@@ -84,7 +97,7 @@ import { createDeployment } from "@/stores/deployments";
 const deploymentName = ref<string>("");
 const definitionType = ref<string>("");
 const definitionRepo = ref<string>("");
-const definitionEnv = ref<string>("");
+const definitionBranch = ref<string>("main");
 const definitionUsername = ref<string>("");
 const definitionToken = ref<string>("");
 
@@ -95,6 +108,7 @@ const isSubmitDisabled = computed<boolean>(() => {
     return (
       deploymentName.value === "" ||
       definitionRepo.value === "" ||
+      definitionBranch.value === "" ||
       definitionUsername.value === "" ||
       definitionToken.value === ""
     );
@@ -116,6 +130,7 @@ const proceed = async () => {
     deployment.definition = {
       type: definitionType.value,
       repo: definitionRepo.value,
+      branch: definitionBranch.value,
       username: definitionUsername.value,
       token: definitionToken.value,
     };
