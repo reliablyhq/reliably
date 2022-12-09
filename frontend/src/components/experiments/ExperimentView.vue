@@ -43,7 +43,14 @@
       </span>
     </section>
     <section class="experimentMeta">
-      <button @click="displayExperimentDefinition" class="button button--icon experimentMeta__src">{&nbsp;}</button>
+      <button
+        @click="displayExperimentDefinition"
+        class="button button--icon experimentMeta__src hasTooltip hasTooltip--center-left"
+        aria-label="View Experiment"
+        label="View Experiment"
+      >
+        {&nbsp;}
+      </button>
       <div class="experimentMeta__section">
         <ContributionsRadar :contributions="exp.definition.contributions" />
         <div class="experimentTags">
