@@ -27,6 +27,7 @@ export interface DeploymentForPlanForm {
 export interface GitHubDeploymentDefinition {
   type: string;
   repo: string;
+  branch?: string;
   name?: string;
   username: string;
   token: string;
