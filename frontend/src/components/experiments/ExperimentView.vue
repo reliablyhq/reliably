@@ -43,6 +43,7 @@
       </span>
     </section>
     <section class="experimentMeta">
+      <button @click="displayExperimentDefinition" class="button button--icon experimentMeta__src">{&nbsp;}</button>
       <div class="experimentMeta__section">
         <ContributionsRadar :contributions="exp.definition.contributions" />
         <div class="experimentTags">
@@ -113,6 +114,17 @@
         <ConfirmDeleteExperiment :id="exp.id" @close="closeDelete" />
       </template>
     </ModalWindow>
+    <ModalWindow
+    v-if="isDefinitionDisplayed"
+    :isUnlimited="true"
+    :hasCloseButton="true"
+    @close="closeExperimentDefinition"
+  >
+    <template #title>Experiment Definition</template>
+    <template #content>
+      <JsonViewer :json="JSON.stringify(exp.definition, null, 2)" />
+    </template>
+  </ModalWindow>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
 </template>
@@ -129,15 +141,17 @@ import { experimentStatus, fetchExperimentStatus } from "@/stores/executions";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
+import TagList from "@/components/_ui/TagList.vue";
+import TimeAgo from "@/components/_ui/TimeAgo.vue";
+import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import ConfirmDeleteExperiment from "@/components/experiments/ConfirmDeleteExperiment.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import ContributionsRadar from "@/components/charts/ContributionsRadar.vue";
-import TagList from "@/components/_ui/TagList.vue";
 import SshProbesList from "@/components/experiments/SshProbesList.vue";
 import ExperimentGenericList from "@/components/experiments/ExperimentGenericList.vue";
 import ExperimentMethod from "@/components/experiments/ExperimentMethod.vue";
 import ExperimentExecutions from "@/components/executions/ExperimentExecutions.vue";
-import TimeAgo from "@/components/_ui/TimeAgo.vue";
+
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
@@ -245,6 +259,14 @@ const hasRollbacks = computed<boolean>(() => {
   return exp.value.definition.rollbacks.length > 0;
 });
 
+const isDefinitionDisplayed = ref<boolean>(false);
+const displayExperimentDefinition = () => {
+  isDefinitionDisplayed.value = true;
+}
+const closeExperimentDefinition = () => {
+  isDefinitionDisplayed.value = false;
+}
+
 const isDeleteDisplayed = ref<boolean>(false);
 
 const displayDelete = () => {
@@ -285,6 +307,8 @@ onMounted(async () => {
   }
 
   .experimentMeta {
+    position: relative;
+
     display: grid;
     grid-template-columns: 1fr 2fr;
     gap: var(--space-medium);
@@ -298,6 +322,19 @@ onMounted(async () => {
       > div + div {
         margin-top: var(--space-medium);
       } 
+    }
+
+    &__src {
+      position: absolute;
+      top: var(--space-small);
+      right: var(--space-small);
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      font-size: 1.8rem;
+      font-weight: 500;
     }
 
     .experimentSsh {
