@@ -138,6 +138,8 @@ const getRepository = async () => {
     let def = deploy.definition;
     if (hasProp(def, "repo")) {
       repository.value = urlToRepository((def as GitHubDeploymentDefinition).repo);
+    } else {
+      repository.value = null;
     }
   }
 };
