@@ -2,7 +2,7 @@
   <form class="planForm form">
     <fieldset>
       <div class="inputWrapper">
-        <label for="type">Deployment</label>
+        <label v-if="deploys.length" for="type">Deployment</label>
         <select
           v-if="deploys.length"
           name="deployment"
