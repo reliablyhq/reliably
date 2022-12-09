@@ -20,7 +20,7 @@
         <select name="type" id="type" v-model="definitionType" required>
           <option value="">Select deployment type</option>
           <option value="github">GitHub</option>
-          <option value="reliably">Reliably</option>
+          <option value="reliably_cloud">Reliably</option>
         </select>
       </div>
       <template v-if="definitionType === 'github'">
