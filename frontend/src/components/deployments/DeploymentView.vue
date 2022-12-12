@@ -27,11 +27,23 @@
       >
         <GithubLogo />
       </span>
-      Created <TimeAgo :timestamp="deploy.created_date!" /> for repository
-      {{ repository?.organization }}/<strong>{{
-        repository?.repository
-      }}</strong>
-      using environment <strong>{{ deploy.definition.name }}</strong>
+      <span
+        class="deploymentInfo__icon"
+        title="Reliably Deployment"
+        v-else-if="deploy.definition.type === 'reliably_cloud'"
+      >
+        <ReliablyLogo />
+      </span>
+      Created <TimeAgo :timestamp="deploy.created_date" />
+      <span v-if="deploy.definition.type === 'github'">
+        for repository {{ repository?.organization }}/<strong>{{
+          repository?.repository
+        }}</strong>
+        using environment
+        <strong>{{
+          (deploy.definition as GitHubDeploymentDefinition).name
+        }}</strong></span
+      >
     </section>
     <section class="deploymentHelp">
       <a
@@ -52,7 +64,7 @@
     >
       <template #title>Delete Experiment</template>
       <template #content>
-        <ConfirmDeleteDeployment :id="deploy.id!" @close="closeDelete" />
+        <ConfirmDeleteDeployment :id="deploy.id" @close="closeDelete" />
       </template>
     </ModalWindow>
   </article>
@@ -62,7 +74,10 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { shortenUuid, urlToRepository } from "@/utils/strings";
-import type { Deployment } from "@/types/deployments";
+import type {
+  Deployment,
+  GitHubDeploymentDefinition,
+} from "@/types/deployments";
 import type { Repository } from "@/types/ui-types";
 
 import { deployment, fetchDeployment } from "@/stores/deployments";
@@ -74,6 +89,7 @@ import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeleteDeployment from "@/components/deployments/ConfirmDeleteDeployment.vue";
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";
+import ReliablyLogo from "@/components/svg/ReliablyRLogo.vue";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
@@ -122,7 +138,11 @@ onMounted(async () => {
   isLoading.value = true;
   getCurrentId();
   await getDeployment();
-  repository.value = urlToRepository(deploy.value?.definition.repo!);
+  if (deploy.value?.definition.type === "gituhb") {
+    repository.value = urlToRepository(
+      (deploy.value?.definition as GitHubDeploymentDefinition).repo!
+    );
+  }
   setMetaData();
   isLoading.value = false;
 });
