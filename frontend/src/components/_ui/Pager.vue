@@ -1,5 +1,6 @@
 <template>
   <nav role="navigation" aria-label="pagination">
+    {{ page.currentPage }}
     <ul class="list-reset">
       <li>
         <a :href="previousPage" :class="{ disabled: noPreviousPage }">
@@ -112,8 +113,6 @@ const pagesArray = ref<PagerPage[]>([]);
 const previousPage = computed<string | undefined>(() => {
   if (page.value.currentPage === 1) {
     return undefined;
-  } else if (page.value.currentPage === 2) {
-    return page.value.urlBase;
   } else {
     return `${page.value.urlBase}${page.value.currentPage - 1}`;
   }
