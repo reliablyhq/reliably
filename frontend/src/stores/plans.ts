@@ -21,6 +21,10 @@ const baseApiUrl: string = useMockApi
   ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
   : "/api";
 
+const experimentsPlanApiUrl: string = useMockApi
+  ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
+  : "/api/v1";
+
 const apiUrlPrefix: string = useMockApi ? "&limit=10" : "";
 /* c8 ignore stop */
 
@@ -58,6 +62,39 @@ export const fetchPlans = async (page: number) => {
   updatePlans(data);
   decreaseLoaderCounter();
 };
+
+// When getting the list of plans using an experiment
+export const plansIds = atom<string[]>([]);
+
+export const updatePlansIds = action(
+  plansIds,
+  "updatePlanIds",
+  async (store, data: string[]) => {
+    store.set(data);
+    return store.get();
+  }
+);
+
+export const fetchExperimentPlans = async (orgId: string) => {
+  increaseLoaderCounter();
+  const url = `${experimentsPlanApiUrl}/v1/organization/${orgId}/experiments/<expid>/plans`;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    const data: string[] = await response.json();
+    updatePlansIds(data);
+  } catch (e) {
+    const n: Notification = {
+      title: "Plans couldn't be fetched",
+      message: (e as Error).message,
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+}
 
 export const createPlan = async (plan: PlanCreate) => {
   increaseLoaderCounter();
