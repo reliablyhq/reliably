@@ -1,7 +1,6 @@
 <template>
   <nav role="navigation" aria-label="pagination">
-    {{ page.currentPage }}
-    <ul class="list-reset">
+    <ul class="list-reset" v-if="isReady">
       <li>
         <a :href="previousPage" :class="{ disabled: noPreviousPage }">
           <span class="screen-reader-text">
@@ -108,6 +107,7 @@ const props = defineProps<{
 }>();
 const { page } = toRefs(props);
 
+const isReady = ref<boolean>(false);
 const pagesArray = ref<PagerPage[]>([]);
 
 const previousPage = computed<string | undefined>(() => {
@@ -133,7 +133,7 @@ const noNextPage = computed((): boolean => {
   return page.value.currentPage === page.value.lastPage;
 });
 
-const buildArray = (): void => {
+const buildArray = async (): Promise<void> => {
   pagesArray.value = [];
   for (let i: number = 1; i <= page.value.lastPage; i++) {
     pagesArray.value.push({
@@ -147,8 +147,9 @@ watch(page, () => {
   buildArray();
 });
 
-onMounted(() => {
-  buildArray();
+onMounted(async () => {
+  await buildArray();
+  isReady.value = true;
 });
 </script>
 
