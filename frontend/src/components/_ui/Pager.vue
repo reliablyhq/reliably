@@ -30,7 +30,11 @@
       </template>
       <template v-else>
         <li v-if="page.currentPage >= 2" key="1">
-          <a href="/blog" :class="{ active: page.currentPage === 1 }">1</a>
+          <a
+            :href="pagesArray[0].url"
+            :class="{ active: page.currentPage === 1 }"
+            >1</a
+          >
         </li>
         <li v-if="page.currentPage > 3">
           <span class="filler">...</span>
