@@ -21,10 +21,6 @@ const baseApiUrl: string = useMockApi
   ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
   : "/api";
 
-const experimentsPlanApiUrl: string = useMockApi
-  ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
-  : "/api/v1";
-
 const apiUrlPrefix: string = useMockApi ? "&limit=10" : "";
 /* c8 ignore stop */
 
@@ -77,7 +73,7 @@ export const updatePlansIds = action(
 
 export const fetchExperimentPlans = async (expId: string) => {
   increaseLoaderCounter();
-  const url = `${experimentsPlanApiUrl}/organization/${context.value}/experiments/${expId}/plans`;
+  const url = `${baseApiUrl}/organization/${context.value}/experiments/${expId}/plans`;
   try {
     const response = await fetch(url);
     if (!response.ok) {
