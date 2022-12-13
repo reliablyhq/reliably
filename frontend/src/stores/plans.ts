@@ -77,7 +77,7 @@ export const updatePlansIds = action(
 
 export const fetchExperimentPlans = async (expId: string) => {
   increaseLoaderCounter();
-  const url = `${experimentsPlanApiUrl}/v1/organization/${context.value}/experiments/${expId}/plans`;
+  const url = `${experimentsPlanApiUrl}/organization/${context.value}/experiments/${expId}/plans`;
   try {
     const response = await fetch(url);
     if (!response.ok) {
