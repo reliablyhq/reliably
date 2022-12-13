@@ -56,6 +56,9 @@
       to learn how to use this deployment to securely run Chaos Toolkit
       experiments on your environment from the web.
     </section>
+    <section class="deploymentPlans">
+      <DeploymentPlans :deploymentId="deploy.id" />
+    </section>
     <ModalWindow
       v-if="isDeleteDisplayed"
       :hasCloseButton="true"
