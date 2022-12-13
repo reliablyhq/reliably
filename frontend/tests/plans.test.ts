@@ -17,6 +17,8 @@ import {
   deletePlan,
   plans,
   fetchPlans,
+  plansIds,
+  fetchExperimentPlans,
 } from "../src/stores/plans";
 import { organizationToken } from "../src/stores/user";
 import { notifications } from "../src/stores/notifications";
@@ -94,6 +96,43 @@ test("fetch second (and last) page of plans", async () => {
   await fetchPlans(2);
   const x = plans.get();
   assert.equal(x, expected);
+});
+
+test("fetch plans for an experiment", async () => {
+  const mockResponse: string[] = [
+    "79de1bbe-04f9-4e42-8e57-3cd6d1bb77b7",
+    "58397051-3da8-488c-9312-eccf388fe7cf",
+    "af794e96-6099-4b1a-b379-5c8f91d91ba0",
+  ];
+  const expected: string[] = [
+    "79de1bbe-04f9-4e42-8e57-3cd6d1bb77b7",
+    "58397051-3da8-488c-9312-eccf388fe7cf",
+    "af794e96-6099-4b1a-b379-5c8f91d91ba0",
+  ];
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/7/plans",
+    mockResponse
+  );
+  await fetchExperimentPlans("7");
+  const x = plansIds.get();
+  assert.equal(x, expected);
+});
+
+test("catch error while fetching plans for an experiment", async () => {
+  const notificationsBefore: Notification[] = notifications.get();
+  const expected: string[] = [
+    "79de1bbe-04f9-4e42-8e57-3cd6d1bb77b7",
+    "58397051-3da8-488c-9312-eccf388fe7cf",
+    "af794e96-6099-4b1a-b379-5c8f91d91ba0",
+  ];
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/7/plans",
+    404
+  );
+  await fetchExperimentPlans("7");
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Plans couldn't be fetched");
 });
 
 test("create plan", async () => {
