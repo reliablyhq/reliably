@@ -107,6 +107,9 @@
         </div>
       </div>
     </section>
+    <section class="experimentPlans">
+      <ExperimentPlans :experimentId="exp.id" />
+    </section>
     <section class="experimentExecutions">
       <ExperimentExecutions :experimentId="exp.id" />
     </section>
@@ -158,6 +161,7 @@ import SshProbesList from "@/components/experiments/SshProbesList.vue";
 import ExperimentGenericList from "@/components/experiments/ExperimentGenericList.vue";
 import ExperimentMethod from "@/components/experiments/ExperimentMethod.vue";
 import ExperimentExecutions from "@/components/executions/ExperimentExecutions.vue";
+import ExperimentPlans from "@/components/plans/ExperimentPlans.vue";
 
 
 const isLoading = ref(true);
