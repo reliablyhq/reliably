@@ -1,7 +1,10 @@
 <template>
   <LoadingPlaceholder v-if="isLoading" />
   <div v-else-if="plans.length > 0" class="experimentPlansList">
-    <h2>Plans</h2>
+    <div class="experimentPlansList__heading">
+      <h2>Plans</h2>
+      <p>This experiment is run by the following plans.</p>
+    </div>
     <ul class="plansList tableList">
       <li class="tableList__row tableList__row--header">
         <div class="tableList__cell">Plan</div>
@@ -41,9 +44,9 @@ import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import Pager from "@/components/_ui/Pager.vue";
 
 const props = defineProps<{
-  id: string;
+  experimentId: string;
 }>();
-const { id } = toRefs(props);
+const { experimentId } = toRefs(props);
 
 const isLoading = ref(true);
 const ids = useStore(plansIds);
@@ -61,10 +64,21 @@ const getPlans = async () => {
 
 onMounted(async () => {
   isLoading.value = true;
-  await fetchExperimentPlans(id.value);
+  await fetchExperimentPlans(experimentId.value);
   await getPlans();
   isLoading.value = false;
 });
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.experimentPlansList__heading {
+  h2 {
+    margin-bottom: 0;
+  }
+
+  p {
+    margin-bottom: var(--space-small);
+    color: var(--text-color-dim);
+  }
+}
+</style>
