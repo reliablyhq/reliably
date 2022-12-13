@@ -59,28 +59,42 @@ export const fetchPlans = async (page: number) => {
   decreaseLoaderCounter();
 };
 
-// When getting the list of plans using an experiment
-export const plansIds = atom<string[]>([]);
+// When getting the list of plans using an experiment 
+export const relatedPlansList = atom<Plan[]>([]);
 
-export const updatePlansIds = action(
-  plansIds,
-  "updatePlanIds",
-  async (store, data: string[]) => {
+export const updateRelatedPlansList = action(
+  relatedPlansList,
+  "updateRelatedPlansList",
+  async (store, data: Plan[]) => {
     store.set(data);
     return store.get();
   }
 );
 
-export const fetchExperimentPlans = async (expId: string) => {
+// Fetch a list of plan IDs used by an object (an experiment or a deployment)
+// and get the plans identified by these IDs
+// @param id: the ID of the object, a string
+// @param type: a string representing the type of the object ("deployments"
+// and "plans" being correct values)
+export const fetchRelatedPlans = async (id: string, type: string) => {
   increaseLoaderCounter();
-  const url = `${baseApiUrl}/organization/${context.value}/experiments/${expId}/plans`;
+  let plansArr: Plan[] = []; 
+  const url = `${baseApiUrl}/organization/${context.value}/${type}/${id}/plans`;
   try {
     const response = await fetch(url);
     if (!response.ok) {
       throw new Error(response.statusText);
     }
     const data: string[] = await response.json();
-    updatePlansIds(data);
+    for (const id of data) {
+      await fetchPlan(id);
+      const p = useStore(plan);
+      if (p.value !== null) {
+        console.log("not null");
+        plansArr.push(p.value as any);
+      }
+    };
+    updateRelatedPlansList(plansArr);
   } catch (e) {
     const n: Notification = {
       title: "Plans couldn't be fetched",

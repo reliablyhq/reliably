@@ -18,7 +18,7 @@
       <template v-for="plan in plans" :key="plan.id">
         <PlanPreview
           v-if="plan.status !== 'deleting'"
-          :plan="plan"
+          :plan="(plan as Plan)"
           :page="0"
           class="tableList__row"
         />
@@ -32,16 +32,10 @@ import { toRefs, onMounted, ref } from "vue";
 import type { Plan } from "@/types/plans";
 
 import { useStore } from "@nanostores/vue";
-import {
-  plansIds,
-  plan,
-  fetchExperimentPlans,
-  fetchPlan,
-} from "@/stores/plans";
+import { relatedPlansList, fetchRelatedPlans } from "@/stores/plans";
 
 import PlanPreview from "@/components/plans/PlanPreview.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
-import Pager from "@/components/_ui/Pager.vue";
 
 const props = defineProps<{
   experimentId: string;
@@ -49,23 +43,11 @@ const props = defineProps<{
 const { experimentId } = toRefs(props);
 
 const isLoading = ref(true);
-const ids = useStore(plansIds);
-const plans = ref<Plan[]>([]);
-
-const getPlans = async () => {
-  ids.value.forEach(async (id) => {
-    await fetchPlan(id);
-    const p = useStore(plan);
-    if (p.value !== null) {
-      plans.value.push(p.value as any);
-    }
-  });
-};
+const plans = useStore(relatedPlansList);
 
 onMounted(async () => {
   isLoading.value = true;
-  await fetchExperimentPlans(experimentId.value);
-  await getPlans();
+  await fetchRelatedPlans(experimentId.value, "experiments");
   isLoading.value = false;
 });
 </script>

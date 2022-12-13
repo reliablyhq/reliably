@@ -17,8 +17,8 @@ import {
   deletePlan,
   plans,
   fetchPlans,
-  plansIds,
-  fetchExperimentPlans,
+  relatedPlansList,
+  fetchRelatedPlans,
 } from "../src/stores/plans";
 import { organizationToken } from "../src/stores/user";
 import { notifications } from "../src/stores/notifications";
@@ -99,37 +99,130 @@ test("fetch second (and last) page of plans", async () => {
 });
 
 test("fetch plans for an experiment", async () => {
-  const mockResponse: string[] = [
-    "79de1bbe-04f9-4e42-8e57-3cd6d1bb77b7",
-    "58397051-3da8-488c-9312-eccf388fe7cf",
-    "af794e96-6099-4b1a-b379-5c8f91d91ba0",
-  ];
-  const expected: string[] = [
-    "79de1bbe-04f9-4e42-8e57-3cd6d1bb77b7",
-    "58397051-3da8-488c-9312-eccf388fe7cf",
-    "af794e96-6099-4b1a-b379-5c8f91d91ba0",
+  const mockResponseList: string[] = ["ef434fff-2731-441d-8587-abd713fa8cf6"];
+  const mockResponsePlan: Plan = {
+    id: "ef434fff-2731-441d-8587-abd713fa8cf6",
+    created_date: "2022-09-29T12:04:27.735863+00:00",
+    definition: {
+      environment: {
+        provider: "gcp",
+      },
+      deployment: {
+        deployment_id: "acee6165-7b88-4d9c-aa85-0c15406be726",
+      },
+      schedule: {
+        type: "now",
+      },
+      experiments: ["5653c16d-1e17-44b4-9f12-2fea9b246749"],
+    },
+    ref: "cede5a2adc242fa79630b9040e5f9702",
+    status: "creation error",
+    error:
+      "Failed to create GCP Cloud Run job: 401 => {'error': {'code': 401, 'message': 'Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.', 'status': 'UNAUTHENTICATED', 'details': [{'@type': 'type.googleapis.com/google.rpc.ErrorInfo', 'reason': 'ACCESS_TOKEN_TYPE_UNSUPPORTED', 'metadata': {'method': 'google.cloud.run.v1.Jobs.CreateJob', 'service': 'run.googleapis.com'}}]}}",
+  };
+  const expected: Plan[] = [
+    {
+      id: "ef434fff-2731-441d-8587-abd713fa8cf6",
+      created_date: "2022-09-29T12:04:27.735863+00:00",
+      definition: {
+        environment: {
+          provider: "gcp",
+        },
+        deployment: {
+          deployment_id: "acee6165-7b88-4d9c-aa85-0c15406be726",
+        },
+        schedule: {
+          type: "now",
+        },
+        experiments: ["5653c16d-1e17-44b4-9f12-2fea9b246749"],
+      },
+      ref: "cede5a2adc242fa79630b9040e5f9702",
+      status: "creation error",
+      error:
+        "Failed to create GCP Cloud Run job: 401 => {'error': {'code': 401, 'message': 'Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.', 'status': 'UNAUTHENTICATED', 'details': [{'@type': 'type.googleapis.com/google.rpc.ErrorInfo', 'reason': 'ACCESS_TOKEN_TYPE_UNSUPPORTED', 'metadata': {'method': 'google.cloud.run.v1.Jobs.CreateJob', 'service': 'run.googleapis.com'}}]}}",
+    },
   ];
   fetchMock.mock(
     "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/7/plans",
-    mockResponse
+    mockResponseList,
+    { overwriteRoutes: true }
   );
-  await fetchExperimentPlans("7");
-  const x = plansIds.get();
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/plans/ef434fff-2731-441d-8587-abd713fa8cf6",
+    mockResponsePlan,
+    { overwriteRoutes: true }
+  );
+  await fetchRelatedPlans("7", "experiments");
+  const x = relatedPlansList.get();
+  assert.equal(x, expected);
+});
+
+test("fetch plans for an deployment", async () => {
+  const mockResponseList: string[] = ["ef434fff-2731-441d-8587-abd713fa8cf6"];
+  const mockResponsePlan: Plan = {
+    id: "ef434fff-2731-441d-8587-abd713fa8cf6",
+    created_date: "2022-09-29T12:04:27.735863+00:00",
+    definition: {
+      environment: {
+        provider: "gcp",
+      },
+      deployment: {
+        deployment_id: "acee6165-7b88-4d9c-aa85-0c15406be726",
+      },
+      schedule: {
+        type: "now",
+      },
+      experiments: ["5653c16d-1e17-44b4-9f12-2fea9b246749"],
+    },
+    ref: "cede5a2adc242fa79630b9040e5f9702",
+    status: "creation error",
+    error:
+      "Failed to create GCP Cloud Run job: 401 => {'error': {'code': 401, 'message': 'Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.', 'status': 'UNAUTHENTICATED', 'details': [{'@type': 'type.googleapis.com/google.rpc.ErrorInfo', 'reason': 'ACCESS_TOKEN_TYPE_UNSUPPORTED', 'metadata': {'method': 'google.cloud.run.v1.Jobs.CreateJob', 'service': 'run.googleapis.com'}}]}}",
+  };
+  const expected: Plan[] = [
+    {
+      id: "ef434fff-2731-441d-8587-abd713fa8cf6",
+      created_date: "2022-09-29T12:04:27.735863+00:00",
+      definition: {
+        environment: {
+          provider: "gcp",
+        },
+        deployment: {
+          deployment_id: "acee6165-7b88-4d9c-aa85-0c15406be726",
+        },
+        schedule: {
+          type: "now",
+        },
+        experiments: ["5653c16d-1e17-44b4-9f12-2fea9b246749"],
+      },
+      ref: "cede5a2adc242fa79630b9040e5f9702",
+      status: "creation error",
+      error:
+        "Failed to create GCP Cloud Run job: 401 => {'error': {'code': 401, 'message': 'Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.', 'status': 'UNAUTHENTICATED', 'details': [{'@type': 'type.googleapis.com/google.rpc.ErrorInfo', 'reason': 'ACCESS_TOKEN_TYPE_UNSUPPORTED', 'metadata': {'method': 'google.cloud.run.v1.Jobs.CreateJob', 'service': 'run.googleapis.com'}}]}}",
+    },
+  ];
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/deployments/7/plans",
+    mockResponseList,
+    { overwriteRoutes: true }
+  );
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/plans/ef434fff-2731-441d-8587-abd713fa8cf6",
+    mockResponsePlan,
+    { overwriteRoutes: true }
+  );
+  await fetchRelatedPlans("7", "depployments");
+  const x = relatedPlansList.get();
   assert.equal(x, expected);
 });
 
 test("catch error while fetching plans for an experiment", async () => {
   const notificationsBefore: Notification[] = notifications.get();
-  const expected: string[] = [
-    "79de1bbe-04f9-4e42-8e57-3cd6d1bb77b7",
-    "58397051-3da8-488c-9312-eccf388fe7cf",
-    "af794e96-6099-4b1a-b379-5c8f91d91ba0",
-  ];
   fetchMock.mock(
     "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/7/plans",
     404
   );
-  await fetchExperimentPlans("7");
+  await fetchRelatedPlans("7", "experiments");
   const x: Notification[] = notifications.get();
   assert.equal(x.length, notificationsBefore.length + 1);
   assert.equal(x[x.length - 1].title, "Plans couldn't be fetched");
