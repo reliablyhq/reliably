@@ -1,6 +1,6 @@
 <template>
   <nav role="navigation" aria-label="pagination">
-    <ul class="list-reset">
+    <ul class="list-reset" v-if="isReady">
       <li>
         <a :href="previousPage" :class="{ disabled: noPreviousPage }">
           <span class="screen-reader-text">
@@ -30,7 +30,11 @@
       </template>
       <template v-else>
         <li v-if="page.currentPage >= 2" key="1">
-          <a href="/blog" :class="{ active: page.currentPage === 1 }">1</a>
+          <a
+            :href="pagesArray[0].url"
+            :class="{ active: page.currentPage === 1 }"
+            >1</a
+          >
         </li>
         <li v-if="page.currentPage > 3">
           <span class="filler">...</span>
@@ -103,13 +107,12 @@ const props = defineProps<{
 }>();
 const { page } = toRefs(props);
 
+const isReady = ref<boolean>(false);
 const pagesArray = ref<PagerPage[]>([]);
 
 const previousPage = computed<string | undefined>(() => {
   if (page.value.currentPage === 1) {
     return undefined;
-  } else if (page.value.currentPage === 2) {
-    return page.value.urlBase;
   } else {
     return `${page.value.urlBase}${page.value.currentPage - 1}`;
   }
@@ -130,7 +133,7 @@ const noNextPage = computed((): boolean => {
   return page.value.currentPage === page.value.lastPage;
 });
 
-const buildArray = (): void => {
+const buildArray = async (): Promise<void> => {
   pagesArray.value = [];
   for (let i: number = 1; i <= page.value.lastPage; i++) {
     pagesArray.value.push({
@@ -144,8 +147,9 @@ watch(page, () => {
   buildArray();
 });
 
-onMounted(() => {
-  buildArray();
+onMounted(async () => {
+  await buildArray();
+  isReady.value = true;
 });
 </script>
 
