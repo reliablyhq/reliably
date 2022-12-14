@@ -129,12 +129,22 @@ export const fetchDeployment = async (id: string) => {
   decreaseLoaderCounter();
 };
 
-export const deleteDeployment = async (id: string) => {
+export const deleteDeployment = async (id: string): Promise<boolean> => {
   increaseLoaderCounter();
+  let success: boolean = true;
   const url = `${baseApiUrl}/organization/${context.value}/deployments/${id}`;
   try {
     const response = await fetch(url, { method: "DELETE" });
-    if (!response.ok) {
+    if (response.status === 400) {
+      let r = await response.json();
+      console.log(r);
+      const n: Notification = {
+        title: r.title,
+        message: r.body,
+      };
+      addNotification(n);
+      success = false;
+    } else if (!response.ok) {
       throw new Error(response.statusText);
     }
   } catch (e) {
@@ -143,7 +153,9 @@ export const deleteDeployment = async (id: string) => {
       message: (e as Error).message
     }
     addNotification(n);
+    success = false;
   } finally {
     decreaseLoaderCounter();
+    return success;
   }
 };
