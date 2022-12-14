@@ -45,16 +45,20 @@ const cancel = () => {
 };
 
 const proceed = async () => {
-  await deleteDeployment(id.value);
-  if (inPlace?.value === true) {
-    let p: number = 1;
-    if (page !== undefined && page.value) {
-      p = page.value;
+  let s: boolean = await deleteDeployment(id.value);
+  if (s) {
+    if (inPlace?.value === true) {
+      let p: number = 1;
+      if (page !== undefined && page.value) {
+        p = page.value;
+      }
+      await fetchDeployments(p);
+      emit("close");
+    } else {
+      window.location.replace("/deployments");
     }
-    await fetchDeployments(p);
-    emit("close");
   } else {
-    window.location.replace("/deployments");
+    emit("close");
   }
 };
 </script>
