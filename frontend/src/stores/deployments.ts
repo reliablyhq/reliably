@@ -137,10 +137,9 @@ export const deleteDeployment = async (id: string): Promise<boolean> => {
     const response = await fetch(url, { method: "DELETE" });
     if (response.status === 400) {
       let r = await response.json();
-      console.log(r);
       const n: Notification = {
         title: r.title,
-        message: r.body,
+        message: r.detail,
       };
       addNotification(n);
       success = false;
