@@ -1,0 +1,105 @@
+<template>
+  <span class="planStatus" :class="statusClass" :title="statusLabel">
+    {{ statusLabel }}
+  </span>
+</template>
+
+<script setup lang="ts">
+import { toRefs, computed } from "vue";
+
+const props = defineProps<{
+  status: { status: string; error: null | string };
+}>();
+const { status } = toRefs(props);
+
+const statusClass = computed<string>(() => {
+  if (status.value.status === "created" || status.value.status === "creating") {
+    return "planStatus--created";
+  } else if (
+    status.value.status === "creation error" ||
+    status.value.status === "deletion error"
+  ) {
+    return "planStatus--warning";
+  } else if (status.value.status === "error") {
+    return "planStatus--error";
+  } else if (status.value.status === "running") {
+    return "planStatus--running";
+  } else if (status.value.status === "completed") {
+    return "planStatus--completed";
+  } else {
+    return "planStatus--unknown";
+  }
+});
+
+const statusLabel = computed<string>(() => {
+  if (status.value.status === "created" || status.value.status === "creating") {
+    return "Not run yet";
+  } else if (status.value.status === "creation error") {
+    return "Plan couldn't be scheduled";
+  } else if (status.value.status === "deletion error") {
+    return "Plan couldn't be deleted";
+  } else if (status.value.status === "error") {
+    return status.value.error === null ? "error" : status.value.error;
+  } else if (status.value.status === "running") {
+    return "Running";
+  } else if (status.value.status === "completed") {
+    return "Completed";
+  } else {
+    return "Unknown";
+  }
+});
+</script>
+
+<style lang="scss" scoped>
+.planStatus {
+  display: inline-block;
+  padding: 0.6rem 1.2rem;
+
+  border-radius: 2rem;
+
+  color: white;
+  font-size: 1.4rem;
+  font-weight: 500;
+  text-align: center;
+  text-transform: capitalize;
+
+  &--created,
+  &--unknown {
+    background-color: var(--statusColor-unknown);
+  }
+
+  &--warning {
+    background-color: var(--statusColor-warning);
+  }
+
+  &--error {
+    background-color: var(--statusColor-ko);
+  }
+
+  &--completed {
+    background-color: var(--statusColor-ok);
+  }
+
+  &--running {
+    background-color: var(--statusColor-ok-dim);
+
+    color: var(--text-color-bright);
+
+    animation: 2.25s infinite linear runningPulse;
+
+    @keyframes runningPulse {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(0.9);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+  }
+}
+</style>

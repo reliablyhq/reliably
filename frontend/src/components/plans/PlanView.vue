@@ -18,6 +18,7 @@
       </div>
     </header>
     <section class="planInfo">
+      <PlanStatus :status="computedStatus" />
       Created <TimeAgo :timestamp="p.created_date!" /> for Environment
       <GithubLogo
         v-if="p.definition.environment.provider === 'github'"
@@ -72,9 +73,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { shortenUuid, urlToRepository } from "@/utils/strings";
-import type { Deployment, GitHubDeploymentDefinition } from "@/types/deployments";
+import type {
+  Deployment,
+  GitHubDeploymentDefinition,
+} from "@/types/deployments";
 import type { Plan } from "@/types/plans";
 import type { PageHeaderAction, Repository } from "@/types/ui-types";
 
@@ -87,6 +91,7 @@ import NoData from "@/components/_ui/NoData.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeletePlan from "@/components/plans/ConfirmDeletePlan.vue";
+import PlanStatus from "@/components/plans/PlanStatus.vue";
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 import { hasProp } from "@/utils/objects";
@@ -116,6 +121,15 @@ const setTitleTag = () => {
   document.title = title;
 };
 
+const computedStatus = computed<{ status: string; error: null | string }>(
+  () => {
+    return {
+      status: p.value!.status,
+      error: p.value!.error ? p.value!.error : null,
+    };
+  }
+);
+
 const planExperiments = ref<{ title: string; id: string }[]>([]);
 const buildExperimentsList = async () => {
   p.value?.definition.experiments.forEach(async (e) => {
@@ -137,7 +151,9 @@ const getRepository = async () => {
   } else {
     let def = deploy.definition;
     if (hasProp(def, "repo")) {
-      repository.value = urlToRepository((def as GitHubDeploymentDefinition).repo);
+      repository.value = urlToRepository(
+        (def as GitHubDeploymentDefinition).repo
+      );
     } else {
       repository.value = null;
     }

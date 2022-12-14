@@ -2,6 +2,7 @@
   <LoadingPlaceholder v-if="isLoading" />
   <ul v-else-if="data.total > 0" class="plansList tableList">
     <li class="tableList__row tableList__row--header">
+      <div class="tableList__cell tableList__cell--center"></div>
       <div class="tableList__cell">Plan</div>
       <div class="tableList__cell">Experiments</div>
       <div class="tableList__cell">Environment</div>
@@ -11,13 +12,13 @@
       </div>
     </li>
     <template v-for="plan in data.plans" :key="plan.id">
-    <PlanPreview
-      v-if="plan.status !== 'deleting'"
-      :plan="(plan as Plan)"
-      :page="page!"
-      class="tableList__row"
-    />
-  </template>
+      <PlanPreview
+        v-if="plan.status !== 'deleting'"
+        :plan="(plan as Plan)"
+        :page="page!"
+        class="tableList__row"
+      />
+    </template>
   </ul>
   <Pager v-if="data.total > 10" :page="pagerData" />
 </template>
