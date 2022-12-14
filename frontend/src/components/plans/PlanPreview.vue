@@ -1,5 +1,8 @@
 <template>
   <li class="planPreview tableList__row">
+    <div class="tableList__cell tableList__cell--center">
+      <PlanMiniStatus :status="computedStatus" />
+    </div>
     <div class="tableList__cell planPreview__meta">
       <a :href="`/plans/view?id=${plan.id}`">
         {{ shortenUuid(plan.id!) }}
@@ -67,6 +70,7 @@ import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeletePlan from "@/components/plans/ConfirmDeletePlan.vue";
+import PlanMiniStatus from "@/components/plans/PlanMiniStatus.vue";
 
 import { experiment, fetchExperiment } from "@/stores/experiments";
 import { deployment, fetchDeployment } from "@/stores/deployments";
@@ -78,6 +82,15 @@ const props = defineProps<{
   page: number;
 }>();
 const { plan, page } = toRefs(props);
+
+const computedStatus = computed<{ status: string; error: null | string }>(
+  () => {
+    return {
+      status: plan.value.status,
+      error: plan.value.error ? plan.value.error : null,
+    };
+  }
+);
 
 const experiments = computed<string[]>(() => {
   return plan.value.definition.experiments;

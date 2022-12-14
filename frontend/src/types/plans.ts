@@ -13,7 +13,7 @@ export interface Plan {
   };
   ref: string;
   status: string;
-  error: null | string;
+  error?: null | string;
 }
 
 export interface PlanCreate {
