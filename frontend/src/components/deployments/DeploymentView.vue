@@ -90,6 +90,7 @@ import NoData from "@/components/_ui/NoData.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeleteDeployment from "@/components/deployments/ConfirmDeleteDeployment.vue";
+import DeploymentPlans from "@/components/plans/DeploymentPlans.vue";
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 import ReliablyLogo from "@/components/svg/ReliablyRLogo.vue";

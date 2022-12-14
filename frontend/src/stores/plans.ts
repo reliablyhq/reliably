@@ -90,7 +90,6 @@ export const fetchRelatedPlans = async (id: string, type: string) => {
       await fetchPlan(id);
       const p = useStore(plan);
       if (p.value !== null) {
-        console.log("not null");
         plansArr.push(p.value as any);
       }
     };
