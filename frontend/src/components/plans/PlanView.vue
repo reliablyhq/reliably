@@ -183,6 +183,8 @@ onMounted(async () => {
 <style lang="scss" scoped>
 .planView {
   .planInfo {
+    margin-bottom: var(--space-medium);
+
     svg {
       height: 2rem;
       margin-right: 0.4rem;
