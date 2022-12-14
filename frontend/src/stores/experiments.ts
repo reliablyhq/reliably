@@ -134,7 +134,7 @@ export const deleteExperiment = async (id: string) => {
   }
 };
 
-export const importExperiment = async (experiment: ExperimentImportPayload) => {
+export const importExperiment = async (experiment: ExperimentImportPayload, run?: boolean) => {
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/experiments/import`;
   try {
@@ -150,7 +150,11 @@ export const importExperiment = async (experiment: ExperimentImportPayload) => {
         throw new Error(response.statusText);
       } else {
         const newExperiment: Experiment = await response.json();
-        window.location.assign(`/experiments/view?id=${newExperiment.id}`);
+        if (run === true) {
+          window.location.assign(`/plans/new?exp=${newExperiment.id}`);
+        } else {
+          window.location.assign(`/experiments/view?id=${newExperiment.id}`);
+        }
       }
   } catch (e) {
     const n: Notification = {
