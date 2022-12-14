@@ -107,11 +107,18 @@
       </div>
       <div class="inputWrapper">
         <button
-          @click.prevent="proceed"
+          @click.prevent="create(false)"
           :disabled="isSubmitDisabled"
           class="button button--primary"
         >
-          Submit
+          Create
+        </button>
+        <button
+          @click.prevent="create(true)"
+          :disabled="isSubmitDisabled"
+          class="button button--creative"
+        >
+          Create and run
         </button>
       </div>
     </fieldset>
@@ -241,7 +248,7 @@ const isSubmitDisabled = computed<boolean>(() => {
   );
 });
 
-const proceed = async () => {
+const create = async (run: boolean) => {
   if (!isSubmitDisabled.value) {
     verification.configuration = {
       reliably_host: certHost.value,
@@ -254,7 +261,11 @@ const proceed = async () => {
     let e: ExperimentImportPayload = {
       experiment: JSON.stringify(verification),
     };
-    await importExperiment(e);
+    if (run) {
+      await importExperiment(e, true);
+    } else {
+      await importExperiment(e);
+    }
   }
 };
 </script>

@@ -100,6 +100,10 @@
       margin-top: 0.5rem;
     }
 
+    button + button {
+      margin-left: var(--space-small);
+    }
+
     &--error {
       label,
       .inputWrapper__help {
