@@ -5,7 +5,6 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import experiment, organization, plan, series
-from app.database import SessionLocal
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 
