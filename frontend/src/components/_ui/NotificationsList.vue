@@ -1,9 +1,9 @@
 <template>
   <section class="notifications">
     <h2 class="screen-reader-text">Notifications</h2>
-    <ul class="list-reset">
-      <li v-for="(n, index) in notifications" :key="index">
-        <NotificationItem :n="n" />
+    <ul class="list-reset" :key="listRefresher">
+      <li v-for="(n, index) in notifs" :key="index">
+        <NotificationItem :n="n" @update-notifications="updateNotifications" />
       </li>
     </ul>
   </section>
@@ -11,38 +11,18 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
+import { useStore } from "@nanostores/vue";
 import NotificationItem from "@/components/_ui/NotificationItem.vue";
-import { addNotification } from "@/stores/notifications";
-import type { Notification } from "@/types/ui-types";
+import { notifications, addNotification } from "@/stores/notifications";
 
-const notifications = ref<Notification[]>([]);
+const notifs = useStore(notifications);
 
-onMounted(() => {
-  notifications.value.push({
-    title: "title",
-    message: "message",
-  });
-  notifications.value.push({
-    title: "title 2",
-    message: "message 2",
-  });
-  notifications.value.push({
-    title: "title 3",
-    message: "message",
-  });
-  notifications.value.push({
-    title: "title 4",
-    message: "message",
-  });
-  notifications.value.push({
-    title: "title 5",
-    message: "message",
-  });
-  notifications.value.push({
-    title: "title 6",
-    message: "message",
-  });
-});
+const listRefresher = ref(0);
+const updateNotifications = () => {
+  listRefresher.value++;
+};
+
+onMounted(() => {});
 </script>
 
 <style lang="scss" scoped>

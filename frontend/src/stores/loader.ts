@@ -7,7 +7,7 @@ export const increaseLoaderCounter = action(
   "increaseLoaderCounter",
   (store) => {
     store.set(store.get() + 1);
-    return store.get();
+    // return store.get();
   }
 );
 
@@ -16,6 +16,6 @@ export const decreaseLoaderCounter = action(
   "decreaseLoaderCounter",
   (store) => {
     store.set(store.get() - 1);
-    return store.get();
+    // return store.get();
   }
 );

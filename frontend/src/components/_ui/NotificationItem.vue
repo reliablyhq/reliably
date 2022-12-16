@@ -13,7 +13,7 @@
 import { toRefs } from "vue";
 import CloseIcon from "@/components/svg/CloseIcon.vue";
 
-import { removeNotification } from "@/stores/notifications";
+import { notifications, removeNotification } from "@/stores/notifications";
 
 import type { Notification } from "@/types/ui-types";
 
@@ -23,8 +23,13 @@ const props = defineProps<{
 
 const { n } = toRefs(props);
 
+const emit = defineEmits(["update-notifications"]);
+
 const close = () => {
   removeNotification(n.value.id!);
+  // Because notifications, being an array, don't seem to be reactive and
+  // auto-update the list.
+  emit("update-notifications");
 };
 </script>
 

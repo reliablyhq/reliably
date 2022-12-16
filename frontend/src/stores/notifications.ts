@@ -1,4 +1,4 @@
-import { atom, action, map, actionFor, task } from "nanostores";
+import { atom, action } from "nanostores";
 import { uuid } from "vue-uuid";
 
 import type { Notification } from "@/types/ui-types";
@@ -18,7 +18,7 @@ export const addNotification = action(
       id: uuid.v4(),
     };
     store.set([...store.get(), notification]);
-    // return store.get();
+    return store.get();
   }
 );
 
@@ -28,8 +28,10 @@ export const removeNotification = action(
   (store, id: string) => {
     let arr: Notification[] = store.get();
     const index: number = arr.findIndex((n) => n.id === id);
-    arr.splice(index, 1);
-    store.set(arr);
-    // return store.get();
+    if (index !== -1) {
+      arr.splice(index, 1);
+      store.set(arr);
+      return store.get();
+    }
   }
 );
