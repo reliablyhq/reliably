@@ -4,7 +4,7 @@ from typing import Dict, List
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import experiment, organization, plan
+from app import experiment, organization, plan, series
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 
@@ -38,6 +38,7 @@ async def index(
     experiment: experiment.models.Experiment = Depends(
         experiment.validators.valid_experiment
     ),
+    org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, int | List[models.Execution]]:
     count = await crud.count_executions_by_experiment(
         db, experiment.id  # type: ignore
@@ -70,9 +71,15 @@ async def create(
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> models.Execution:
-    return await crud.create_execution(
+    x = await crud.create_execution(
         db, org.id, experiment.id, exec  # type: ignore
     )
+
+    await series.crud.consume_journal_as_series(
+        org.id, experiment.id, x.id, None, exec.result  # type: ignore
+    )
+
+    return x
 
 
 @router.get(

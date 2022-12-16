@@ -25,6 +25,7 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     from app.organization.service import top_level_router
     from app.plan.service import router as plan_router
     from app.plan.service import shedulable_router
+    from app.series.service import router as series_router
     from app.snapshot.service import router as snapshot_router
     from app.stripe.service import router as stripe_router
     from app.token.service import router as token_router
@@ -55,6 +56,7 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     needs_org_router.include_router(shedulable_router)
     needs_org_router.include_router(snapshot_router)
     needs_org_router.include_router(catalog_router)
+    needs_org_router.include_router(series_router)
 
     web_router = APIRouter(prefix="/api")
 
@@ -78,6 +80,7 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     needs_org_webrouter.include_router(agent_router, include_in_schema=False)
     needs_org_webrouter.include_router(snapshot_router, include_in_schema=False)
     needs_org_webrouter.include_router(catalog_router, include_in_schema=False)
+    needs_org_webrouter.include_router(series_router, include_in_schema=False)
 
     api_router.include_router(admin_api_router)
     api_router.include_router(needs_org_router)

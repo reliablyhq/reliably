@@ -10,5 +10,6 @@ def import_models() -> None:  # pragma: no cover
     from app.experiment.models import Experiment  # noqa
     from app.organization.models import Organization, OrganizationUsers  # noqa
     from app.plan.models import Plan  # noqa
+    from app.series.models import Series  # noqa
     from app.snapshot.models import Snapshot  # noqa
     from app.token.models import Token  # noqa

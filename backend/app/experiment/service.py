@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import execution, organization, plan
+from app import execution, organization, plan, series
 from app.database import SessionLocal
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
@@ -68,7 +68,11 @@ async def create(
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> models.Experiment:
-    return await crud.create_experiment(db, org.id, exp)  # type: ignore
+    x = await crud.create_experiment(db, org.id, exp)  # type: ignore
+    await series.crud.initialize_experiment_series(
+        org.id, x.id, exp.definition  # type: ignore
+    )
+    return x
 
 
 @router.get(
@@ -139,7 +143,13 @@ async def import_experiment(
     db: AsyncSession = Depends(get_db),
 ) -> models.Experiment:
     x = schemas.ExperimentCreate(definition=experiment.experiment)
-    return await crud.create_experiment(db, org.id, x)  # type: ignore
+    xp = await crud.create_experiment(db, org.id, x)  # type: ignore
+
+    await series.crud.initialize_experiment_series(
+        org.id, xp.id, experiment.experiment  # type: ignore
+    )
+
+    return xp
 
 
 @router.get(

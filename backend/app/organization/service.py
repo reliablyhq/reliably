@@ -4,7 +4,7 @@ from typing import Dict, List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import account
+from app import account, series
 from app.database import SessionLocal
 from app.dependencies.auth import with_admin_user
 from app.dependencies.database import get_db
@@ -47,6 +47,8 @@ async def create(
 
     async with SessionLocal() as db:
         await crud.add_user(db, db_org, user)
+
+    await series.crud.initialize_org_series(org.id)  # type: ignore
 
     return db_org
 

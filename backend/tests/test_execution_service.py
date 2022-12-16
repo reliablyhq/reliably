@@ -3,6 +3,399 @@ import ujson
 from faker import Faker
 from httpx import AsyncClient
 
+EXPERIMENT = {
+    "version": "1.0.0",
+    "dry": None,
+    "title": "A dummy experiment",
+    "method": [
+        {
+            "name": "say-hello",
+            "type": "action",
+            "pauses": {"after": 3},
+            "controls": [
+                {
+                    "name": "repeat-me",
+                    "provider": {
+                        "type": "python",
+                        "module": "chaosaddons.controls.repeat",
+                        "arguments": {"repeat_count": 5},
+                    },
+                }
+            ],
+            "provider": {
+                "path": "echo",
+                "type": "process",
+                "arguments": "hello",
+            },
+        },
+    ],
+    "description": "n/a",
+    "steady-state-hypothesis": {
+        "title": "check this, check that",
+        "probes": [
+            {
+                "name": "echo-hello",
+                "type": "probe",
+                "provider": {
+                    "path": "echo",
+                    "type": "process",
+                    "arguments": "hello boom",
+                },
+                "tolerance": 0,
+            }
+        ],
+    },
+}
+EXECUTION = {
+    "end": "2022-12-12T08:45:41.809371",
+    "run": [
+        {
+            "end": "2022-12-12T08:45:26.753514",
+            "start": "2022-12-12T08:45:26.750047",
+            "output": {"status": 0, "stderr": "", "stdout": "hello\n"},
+            "status": "succeeded",
+            "activity": {
+                "name": "say-hello",
+                "type": "action",
+                "pauses": {"after": 3},
+                "controls": [
+                    {
+                        "name": "repeat-me",
+                        "provider": {
+                            "type": "python",
+                            "module": "chaosaddons.controls.repeat",
+                            "arguments": {"repeat_count": 5},
+                        },
+                    }
+                ],
+                "provider": {
+                    "path": "echo",
+                    "type": "process",
+                    "arguments": "hello",
+                },
+            },
+            "duration": 0.003467,
+        },
+        {
+            "end": "2022-12-12T08:45:29.764655",
+            "start": "2022-12-12T08:45:29.758925",
+            "output": {"status": 0, "stderr": "", "stdout": "hello\n"},
+            "status": "succeeded",
+            "activity": {
+                "name": "say-hello",
+                "type": "action",
+                "pauses": {"after": 3},
+                "controls": [
+                    {
+                        "name": "repeat-me",
+                        "provider": {
+                            "type": "python",
+                            "module": "chaosaddons.controls.repeat",
+                            "arguments": {"repeat_count": 5},
+                        },
+                    }
+                ],
+                "provider": {
+                    "path": "echo",
+                    "type": "process",
+                    "arguments": "hello",
+                },
+                "iteration_index": 1,
+            },
+            "duration": 0.00573,
+        },
+        {
+            "end": "2022-12-12T08:45:32.776209",
+            "start": "2022-12-12T08:45:32.770224",
+            "output": {"status": 0, "stderr": "", "stdout": "hello\n"},
+            "status": "succeeded",
+            "activity": {
+                "name": "say-hello",
+                "type": "action",
+                "pauses": {"after": 3},
+                "controls": [
+                    {
+                        "name": "repeat-me",
+                        "provider": {
+                            "type": "python",
+                            "module": "chaosaddons.controls.repeat",
+                            "arguments": {"repeat_count": 5},
+                        },
+                    }
+                ],
+                "provider": {
+                    "path": "echo",
+                    "type": "process",
+                    "arguments": "hello",
+                },
+                "iteration_index": 2,
+            },
+            "duration": 0.005985,
+        },
+        {
+            "end": "2022-12-12T08:45:35.785165",
+            "start": "2022-12-12T08:45:35.780983",
+            "output": {"status": 0, "stderr": "", "stdout": "hello\n"},
+            "status": "succeeded",
+            "activity": {
+                "name": "say-hello",
+                "type": "action",
+                "pauses": {"after": 3},
+                "controls": [
+                    {
+                        "name": "repeat-me",
+                        "provider": {
+                            "type": "python",
+                            "module": "chaosaddons.controls.repeat",
+                            "arguments": {"repeat_count": 5},
+                        },
+                    }
+                ],
+                "provider": {
+                    "path": "echo",
+                    "type": "process",
+                    "arguments": "hello",
+                },
+                "iteration_index": 3,
+            },
+            "duration": 0.004182,
+        },
+        {
+            "end": "2022-12-12T08:45:38.798661",
+            "start": "2022-12-12T08:45:38.793821",
+            "output": {"status": 0, "stderr": "", "stdout": "hello\n"},
+            "status": "succeeded",
+            "activity": {
+                "name": "say-hello",
+                "type": "action",
+                "pauses": {"after": 3},
+                "controls": [
+                    {
+                        "name": "repeat-me",
+                        "provider": {
+                            "type": "python",
+                            "module": "chaosaddons.controls.repeat",
+                            "arguments": {"repeat_count": 5},
+                        },
+                    }
+                ],
+                "provider": {
+                    "path": "echo",
+                    "type": "process",
+                    "arguments": "hello",
+                },
+                "iteration_index": 4,
+            },
+            "duration": 0.00484,
+        },
+    ],
+    "node": "localhost",
+    "start": "2022-12-12T08:45:26.108932",
+    "status": "completed",
+    "deviated": False,
+    "duration": 15.705720901489258,
+    "platform": "Linux-5.15.60-x86_64-with-glibc2.35",
+    "rollbacks": [],
+    "experiment": {
+        "dry": None,
+        "title": "A dummy experiment",
+        "method": [
+            {
+                "name": "say-hello",
+                "type": "action",
+                "pauses": {"after": 3},
+                "controls": [
+                    {
+                        "name": "repeat-me",
+                        "provider": {
+                            "type": "python",
+                            "module": "chaosaddons.controls.repeat",
+                            "arguments": {"repeat_count": 5},
+                        },
+                    }
+                ],
+                "provider": {
+                    "path": "echo",
+                    "type": "process",
+                    "arguments": "hello",
+                },
+            },
+            {
+                "name": "say-hello",
+                "type": "action",
+                "pauses": {"after": 3},
+                "controls": [
+                    {
+                        "name": "repeat-me",
+                        "provider": {
+                            "type": "python",
+                            "module": "chaosaddons.controls.repeat",
+                            "arguments": {"repeat_count": 5},
+                        },
+                    }
+                ],
+                "provider": {
+                    "path": "echo",
+                    "type": "process",
+                    "arguments": "hello",
+                },
+                "iteration_index": 1,
+            },
+            {
+                "name": "say-hello",
+                "type": "action",
+                "pauses": {"after": 3},
+                "controls": [
+                    {
+                        "name": "repeat-me",
+                        "provider": {
+                            "type": "python",
+                            "module": "chaosaddons.controls.repeat",
+                            "arguments": {"repeat_count": 5},
+                        },
+                    }
+                ],
+                "provider": {
+                    "path": "echo",
+                    "type": "process",
+                    "arguments": "hello",
+                },
+                "iteration_index": 2,
+            },
+            {
+                "name": "say-hello",
+                "type": "action",
+                "pauses": {"after": 3},
+                "controls": [
+                    {
+                        "name": "repeat-me",
+                        "provider": {
+                            "type": "python",
+                            "module": "chaosaddons.controls.repeat",
+                            "arguments": {"repeat_count": 5},
+                        },
+                    }
+                ],
+                "provider": {
+                    "path": "echo",
+                    "type": "process",
+                    "arguments": "hello",
+                },
+                "iteration_index": 3,
+            },
+            {
+                "name": "say-hello",
+                "type": "action",
+                "pauses": {"after": 3},
+                "controls": [
+                    {
+                        "name": "repeat-me",
+                        "provider": {
+                            "type": "python",
+                            "module": "chaosaddons.controls.repeat",
+                            "arguments": {"repeat_count": 5},
+                        },
+                    }
+                ],
+                "provider": {
+                    "path": "echo",
+                    "type": "process",
+                    "arguments": "hello",
+                },
+                "iteration_index": 4,
+            },
+        ],
+        "version": "1.0.0",
+        "controls": [
+            {
+                "name": "reliably",
+                "provider": {
+                    "type": "python",
+                    "module": "chaosreliably.controls.experiment",
+                    "arguments": {
+                        "exp_id": "79de1bbe-04f9-4e42-8e57-3cd6d1bb77b7",
+                        "org_id": "8f67bb6a-4944-40af-80b0-921023467cdc",
+                    },
+                },
+            }
+        ],
+        "description": "n/a",
+        "steady-state-hypothesis": {
+            "title": "check this, check that",
+            "probes": [
+                {
+                    "name": "echo-hello",
+                    "type": "probe",
+                    "provider": {
+                        "path": "echo",
+                        "type": "process",
+                        "arguments": "hello boom",
+                    },
+                    "tolerance": 0,
+                }
+            ],
+        },
+    },
+    "steady_states": {
+        "after": {
+            "probes": [
+                {
+                    "end": "2022-12-12T08:45:41.807123",
+                    "start": "2022-12-12T08:45:41.803371",
+                    "output": {
+                        "status": 0,
+                        "stderr": "",
+                        "stdout": "hello boom\n",
+                    },
+                    "status": "succeeded",
+                    "activity": {
+                        "name": "echo-hello",
+                        "type": "probe",
+                        "provider": {
+                            "path": "echo",
+                            "type": "process",
+                            "arguments": "hello boom",
+                        },
+                        "tolerance": 0,
+                    },
+                    "duration": 0.003752,
+                    "tolerance_met": True,
+                }
+            ],
+            "steady_state_met": True,
+        },
+        "before": {
+            "probes": [
+                {
+                    "end": "2022-12-12T08:45:26.747544",
+                    "start": "2022-12-12T08:45:26.735228",
+                    "output": {
+                        "status": 0,
+                        "stderr": "",
+                        "stdout": "hello boom\n",
+                    },
+                    "status": "succeeded",
+                    "activity": {
+                        "name": "echo-hello",
+                        "type": "probe",
+                        "provider": {
+                            "path": "echo",
+                            "type": "process",
+                            "arguments": "hello boom",
+                        },
+                        "tolerance": 0,
+                    },
+                    "duration": 0.012316,
+                    "tolerance_met": True,
+                }
+            ],
+            "steady_state_met": True,
+        },
+        "during": [],
+    },
+    "chaoslib-version": "1.29.0",
+}
+
 
 @pytest.mark.anyio
 async def test_create_execution(
@@ -14,7 +407,7 @@ async def test_create_execution(
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/experiments",
         headers=headers,
-        json={"definition": ujson.dumps({"title": "hello world"})},
+        json={"definition": ujson.dumps(EXPERIMENT)},
     )
     assert response.status_code == 201
     x = response.json()
@@ -22,7 +415,7 @@ async def test_create_execution(
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/experiments/{x['id']}/executions",  # noqa
         headers=headers,
-        json={"result": ujson.dumps({"title": "hello world"})},
+        json={"result": ujson.dumps(EXECUTION)},
     )
     assert response.status_code == 201
     exec = response.json()
@@ -37,6 +430,14 @@ async def test_create_execution(
     execs = response.json()
     assert execs["count"] == 1
     assert len(execs["items"]) == 1
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/series/executions/per/experiment",  # noqa
+        headers=headers,
+    )
+    assert response.status_code == 200
+    series = response.json()
+    assert series["x"][0]["data"] == [exec["id"]]
 
 
 @pytest.mark.anyio

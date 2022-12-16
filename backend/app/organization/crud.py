@@ -6,7 +6,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import account
+from app import account, series
 from app.database import SessionLocal
 
 from . import errors, models, schemas
@@ -67,6 +67,8 @@ async def create_org_and_user_from_registration(
         if "users" in x.statement:
             raise account.errors.UserAlreadyExistError()
         raise errors.OrgAlreadyExistError()
+
+    await series.crud.initialize_org_series(org_id)
 
     return (db_org, db_user)
 

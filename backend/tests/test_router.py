@@ -69,6 +69,7 @@ ROUTES = """
 /api/organization/{org_id}/experiments/{exp_id}/executions
 /api/organization/{org_id}/experiments/{exp_id}/executions
 /api/organization/{org_id}/executions
+/api/organization/{org_id}/series/calendar/distribution
 """
 
 
