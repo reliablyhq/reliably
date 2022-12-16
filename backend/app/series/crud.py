@@ -17,6 +17,7 @@ __all__ = [
     "initialize_org_series",
     "initialize_experiment_series",
     "transform_series",
+    "has_org_series",
 ]
 
 
@@ -53,6 +54,13 @@ async def initialize_org_series(org_id: UUID4) -> None:
         )
 
         await db.commit()
+
+
+async def has_org_series(db: AsyncSession, org_id: UUID4) -> bool:
+    q = select(models.Series.id).where(models.Series.org_id == str(org_id))
+    q = q.limit(1)
+
+    return (await db.execute(q)).scalars().first() is not None
 
 
 async def initialize_experiment_series(

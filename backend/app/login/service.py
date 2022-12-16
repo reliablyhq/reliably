@@ -8,7 +8,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from app import account, agent, organization
+from app import account, agent, organization, series
 from app.database import SessionLocal
 from app.dependencies.database import get_db
 
@@ -136,11 +136,20 @@ async def auth_with(
             )
 
             org = orgs[0]
+            org_id = org.id
             if not await agent.crud.get_user_internal_agent(
                 db, org.id, user.id  # type: ignore
             ):
                 await agent.crud.create_user_agent(
                     org, user.id, internal=True  # type: ignore
                 )
+
+            async with SessionLocal() as db:
+                if not await series.crud.has_org_series(
+                    db, org_id  # type: ignore
+                ):
+                    await series.crud.initialize_org_series(
+                        org.id  # type: ignore
+                    )
 
             return orgs[0], user
