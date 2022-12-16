@@ -424,8 +424,8 @@ def transform_series(series: models.Series) -> Dict[str, Any]:
 
     by_locs = {}
     collated = []
-    for loc in ("ssh-before", "ssh-during", "ssh-after", "method", "rollback"):
-        global_loc = {"name": loc, "data": [], "stack": loc}
+    for loc in ("ssh-before", "ssh-during", "method", "ssh-after", "rollback"):
+        global_loc = {"name": loc, "data": [], "stack": "aggregate"}
         by_locs[loc] = global_loc
         collated.append(global_loc)
 
