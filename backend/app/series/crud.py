@@ -65,6 +65,17 @@ async def has_org_series(db: AsyncSession, org_id: UUID4) -> bool:
     return (await db.execute(q)).scalars().first() is not None
 
 
+async def has_experiment_series(
+    db: AsyncSession, org_id: UUID4, exp_id: UUID4
+) -> bool:
+    q = select(models.Series.id)
+    q = q.where(models.Series.org_id == str(org_id))
+    q = q.where(models.Series.experiment_id == str(exp_id))
+    q = q.limit(1)
+
+    return (await db.execute(q)).scalars().first() is not None
+
+
 async def initialize_experiment_series(
     org_id: UUID4, exp_id: UUID4, experiment: Dict[str, Any]
 ) -> None:

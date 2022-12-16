@@ -94,6 +94,7 @@ async def all_experiments(
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, int | List[Dict[str, str]]]:
     result = await crud.get_all_experiments(db, org.id)  # type: ignore
+
     return {"count": len(result), "items": result}
 
 
@@ -182,6 +183,11 @@ async def get(
     exp = await crud.get_experiment(db, exp_id)
     if not exp:  # pragma: no cover
         raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    if not await series.crud.has_experiment_series(db, org.id):  # type: ignore
+        await series.crud.initialize_experiment_series(
+            org.id, exp_id, exp.definition  # type: ignore
+        )
 
     return exp
 
