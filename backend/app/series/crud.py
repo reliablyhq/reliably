@@ -421,18 +421,24 @@ def to_utc_timestamp(ts: str) -> float:
 
 def transform_series(series: models.Series) -> Dict[str, Any]:
     s: Dict[str, Any] = {"x": [{"data": []}], "series": []}
+    results = cast(List, series.data)
+    num_results = len(results)
 
     by_locs = {}
     collated = []
-    for loc in ("ssh-before", "ssh-during", "method", "ssh-after", "rollback"):
-        global_loc = {"name": loc, "data": [], "stack": "aggregate"}
+    for loc in ("ssh-before", "method", "ssh-after", "rollback"):
+        global_loc = {
+            "name": loc,
+            "data": [None] * num_results,
+            "stack": "aggregate",
+        }
         by_locs[loc] = global_loc
         collated.append(global_loc)
 
-    for r in cast(List, series.data):
+    for j, r in enumerate(results):
+        print(r)
         collated_durations: Dict[str, int] = {
             "ssh-before": 0,
-            "ssh-during": 0,
             "ssh-after": 0,
             "method": 0,
             "rollback": 0,
@@ -440,6 +446,7 @@ def transform_series(series: models.Series) -> Dict[str, Any]:
 
         s["x"][0]["data"].append(r["id"])
         for i, d in enumerate(r["data"]):
+            print(i, d)
             try:
                 serie = s["series"][i]
                 serie["data"].append(d["data"][0])
@@ -452,7 +459,7 @@ def transform_series(series: models.Series) -> Dict[str, Any]:
             collated_durations[serie["loc"]] = c + serie["data"][0]
 
         for loc in collated_durations:
-            by_locs[loc]["data"].append(collated_durations[loc])  # type: ignore
+            by_locs[loc]["data"][j] = collated_durations[loc]  # type: ignore
 
     s["series"].extend(collated)
 
