@@ -440,7 +440,8 @@ def transform_series(series: models.Series) -> Dict[str, Any]:
         s["x"][0]["data"].append(r["id"])
         for i, d in enumerate(r["data"]):
             try:
-                s["series"][i]["data"].append(d["data"][0])
+                serie = s["series"][i]
+                serie["data"].append(d["data"][0])
             except IndexError:
                 serie = deepcopy(d)
                 serie["stack"] = "breakdown"
