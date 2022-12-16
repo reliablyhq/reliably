@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, cast
 
 from pydantic import UUID4
-from sqlalchemy import asc, desc, select
+from sqlalchemy import asc, delete, desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import flag_modified
 
@@ -19,6 +19,7 @@ __all__ = [
     "initialize_experiment_series",
     "transform_series",
     "has_org_series",
+    "delete_experiment_series",
 ]
 logger = logging.getLogger()
 
@@ -74,6 +75,17 @@ async def has_experiment_series(
     q = q.limit(1)
 
     return (await db.execute(q)).scalars().first() is not None
+
+
+async def delete_experiment_series(
+    db: AsyncSession, org_id: UUID4, exp_id: UUID4
+) -> None:
+    q = delete(models.Series)
+    q = q.where(models.Series.org_id == str(org_id))
+    q = q.where(models.Series.experiment_id == str(exp_id))
+
+    await db.execute(q)
+    await db.commit()
 
 
 async def initialize_experiment_series(
@@ -409,6 +421,13 @@ def to_utc_timestamp(ts: str) -> float:
 
 def transform_series(series: models.Series) -> Dict[str, Any]:
     s: Dict[str, Any] = {"x": [{"data": []}], "series": []}
+
+    by_locs = {}
+    for loc in ("ssh-before", "ssh-during", "ssh-after", "method", "rollback"):
+        global_loc = {"name": loc, "data": [], "stack": loc}
+        by_locs[loc] = global_loc
+        s["series"].append(global_loc)
+
     for r in cast(List, series.data):
         collated_durations: Dict[str, int] = {
             "ssh-before": 0,
@@ -431,8 +450,6 @@ def transform_series(series: models.Series) -> Dict[str, Any]:
             collated_durations[serie["loc"]] = c + serie["data"][0]
 
         for loc in collated_durations:
-            s["series"].append(
-                {"name": loc, "data": [collated_durations[loc]], "stack": loc}
-            )
+            by_locs[loc]["data"].append(collated_durations[loc])  # type: ignore
 
     return s
