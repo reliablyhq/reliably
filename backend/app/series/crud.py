@@ -1,3 +1,4 @@
+import logging
 from copy import deepcopy
 from datetime import datetime, timezone
 from typing import Any, Dict, List, cast
@@ -19,6 +20,7 @@ __all__ = [
     "transform_series",
     "has_org_series",
 ]
+logger = logging.getLogger()
 
 
 async def get_series_by_kind(
@@ -33,7 +35,7 @@ async def get_series_by_kind(
     q = q.where(models.Series.kind == kind)
 
     if exp_id:
-        q = q.where(models.Series.experiment_id == exp_id)
+        q = q.where(models.Series.experiment_id == str(exp_id))
 
     q = q.order_by(asc(models.Series.created_date)).offset(page).limit(limit)
 
@@ -164,6 +166,13 @@ async def consume_journal_as_series(
     journal: Dict[str, Any],
 ) -> None:
     start_date = journal.get("start")
+    if not start_date:
+        logger.warn(
+            f"Execution '{exec_id}' is missing a `start` field in in its "
+            f"journal: {journal}"
+        )
+        return None
+
     journal_dt = datetime.strptime(
         start_date, "%Y-%m-%dT%H:%M:%S.%f"  # type: ignore
     )

@@ -434,6 +434,7 @@ async def test_create_execution(
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/series/executions/per/experiment",  # noqa
         headers=headers,
+        params={"exp_id": x["id"]},
     )
     assert response.status_code == 200
     series = response.json()
