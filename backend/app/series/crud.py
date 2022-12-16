@@ -436,12 +436,12 @@ def transform_series(series: models.Series) -> Dict[str, Any]:
         collated.append(global_loc)
 
     for j, r in enumerate(results):
-        print(r)
-        collated_durations: Dict[str, int] = {
-            "ssh-before": 0,
-            "ssh-after": 0,
-            "method": 0,
-            "rollback": 0,
+        print(j, r)
+        collated_durations: Dict[str, int | None] = {
+            "ssh-before": None,
+            "ssh-after": None,
+            "method": None,
+            "rollback": None,
         }
 
         s["x"][0]["data"].append(r["id"])
@@ -455,12 +455,12 @@ def transform_series(series: models.Series) -> Dict[str, Any]:
                 serie["stack"] = "breakdown"
                 s["series"].append(serie)
 
-            c = collated_durations[serie["loc"]]
+            c = collated_durations[serie["loc"]] or 0
             collated_durations[serie["loc"]] = c + serie["data"][0]
 
         for loc in collated_durations:
             by_locs[loc]["data"][j] = collated_durations[loc]  # type: ignore
 
     s["series"].extend(collated)
-
+    print(s)
     return s
