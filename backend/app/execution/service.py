@@ -48,10 +48,6 @@ async def index(
         db, experiment.id, page=page - 1, limit=limit  # type: ignore
     )
     for x in executions:
-        async with SessionLocal() as db:
-            await series.crud.delete_experiment_series(
-                db, org.id, experiment.id  # type: ignore
-            )
         await series.crud.consume_journal_as_series(
             org.id, experiment.id, x.id, None, x.result  # type: ignore
         )
