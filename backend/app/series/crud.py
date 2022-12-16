@@ -79,9 +79,6 @@ async def has_experiment_series(
 async def initialize_experiment_series(
     org_id: UUID4, exp_id: UUID4, experiment: Dict[str, Any]
 ) -> None:
-    org_id = str(org_id)
-    exp_id = str(exp_id)
-
     async with SessionLocal() as db:
         db.add(
             models.Series(

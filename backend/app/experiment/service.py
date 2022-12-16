@@ -188,7 +188,7 @@ async def get(
         db, org.id, exp_id  # type: ignore
     ):
         await series.crud.initialize_experiment_series(
-            org.id, exp_id, exp.definition  # type: ignore
+            org.id, exp.id, exp.definition  # type: ignore
         )
 
     return exp
