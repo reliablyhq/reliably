@@ -187,6 +187,9 @@ async def get(
     if not await series.crud.has_experiment_series(
         db, org.id, exp_id  # type: ignore
     ):
+        await series.crud.delete_experiment_series(
+            db, org.id, exp.id  # type: ignore
+        )
         await series.crud.initialize_experiment_series(
             org.id, exp.id, exp.definition  # type: ignore
         )
