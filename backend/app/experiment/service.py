@@ -184,6 +184,13 @@ async def get(
     if not exp:  # pragma: no cover
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
+    if not await series.crud.has_experiment_series(
+        db, org.id, exp_id  # type: ignore
+    ):
+        await series.crud.initialize_experiment_series(
+            org.id, exp.id, exp.definition  # type: ignore
+        )
+
     return exp
 
 
