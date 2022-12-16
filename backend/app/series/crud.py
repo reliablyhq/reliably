@@ -77,6 +77,14 @@ async def has_experiment_series(
     return (await db.execute(q)).scalars().first() is not None
 
 
+async def delete_org_series(db: AsyncSession, org_id: UUID4) -> None:
+    q = delete(models.Series)
+    q = q.where(models.Series.org_id == str(org_id))
+
+    await db.execute(q)
+    await db.commit()
+
+
 async def delete_experiment_series(
     db: AsyncSession, org_id: UUID4, exp_id: UUID4
 ) -> None:
@@ -185,7 +193,7 @@ async def consume_journal_as_series(
     org_id: UUID4,
     exp_id: UUID4,
     exec_id: UUID4,
-    plan_id: UUID4,
+    plan_id: UUID4 | None,
     journal: Dict[str, Any],
 ) -> None:
     start_date = journal.get("start")
@@ -436,7 +444,6 @@ def transform_series(series: models.Series) -> Dict[str, Any]:
         collated.append(global_loc)
 
     for j, r in enumerate(results):
-        print(j, r)
         collated_durations: Dict[str, int | None] = {
             "ssh-before": None,
             "ssh-after": None,
@@ -446,7 +453,6 @@ def transform_series(series: models.Series) -> Dict[str, Any]:
 
         s["x"][0]["data"].append(r["id"])
         for i, d in enumerate(r["data"]):
-            print(i, d)
             try:
                 serie = s["series"][i]
                 serie["data"].append(d["data"][0])
@@ -462,5 +468,4 @@ def transform_series(series: models.Series) -> Dict[str, Any]:
             by_locs[loc]["data"][j] = collated_durations[loc]  # type: ignore
 
     s["series"].extend(collated)
-    print(s)
     return s
