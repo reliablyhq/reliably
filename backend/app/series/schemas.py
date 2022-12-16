@@ -13,7 +13,7 @@ class ExperimentExecutionsDurationBreakdownSeriesX(BaseSchema):  # noqa
 
 class ExperimentExecutionsDurationBreakdownItem(BaseSchema):  # noqa
     name: str
-    data: List[float]
+    data: List[float | None]
     kind: Literal["action", "probe"]
     loc: Literal["ssh-before", "ssh-after", "ssh-during", "method", "rollback"]
     stack: str | None
@@ -21,7 +21,7 @@ class ExperimentExecutionsDurationBreakdownItem(BaseSchema):  # noqa
 
 class ExperimentExecutionsDurationCollatedItem(BaseSchema):
     name: str
-    data: List[float]
+    data: List[float | None]
     stack: str | None
 
 
