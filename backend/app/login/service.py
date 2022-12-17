@@ -8,7 +8,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from app import account, agent, execution, organization, series
+from app import account, agent, execution, experiment, organization, series
 from app.database import SessionLocal
 from app.dependencies.database import get_db
 
@@ -152,17 +152,25 @@ async def auth_with(
                         org.id  # type: ignore
                     )
 
+            async with SessionLocal() as d:
+                await series.crud.delete_org_series(d, org.id)  # type: ignore
+
             xs = await execution.crud.get_executions_by_org(
                 db, org.id, page=0, limit=1000  # type: ignore
             )
 
-            async with SessionLocal() as d:
-                await series.crud.delete_org_series(d, org.id)  # type: ignore
-
             for x in xs:
+                exp_id = x.experiment_id
+                exp = await experiment.crud.get_experiment(
+                    db, exp_id  # type: ignore
+                )
+                await series.crud.initialize_experiment_series(
+                    org.id, exp_id, exp.definition  # type: ignore
+                )
+
                 await series.crud.consume_journal_as_series(
                     org.id,  # type: ignore
-                    x.experiment_id,  # type: ignore
+                    exp_id,  # type: ignore
                     x.id,  # type: ignore
                     None,
                     x.result,  # type: ignore
