@@ -343,8 +343,8 @@ def add_activities(
     }
 
     ssh = journal.get("steady_states", {})
-    activities["ssh-before"].extend(ssh.get("before", {}).get("probes", []))
-    activities["ssh-after"].extend(ssh.get("after", {}).get("probes", []))
+    activities["ssh-before"].extend((ssh.get("before") or {}).get("probes", []))
+    activities["ssh-after"].extend((ssh.get("after") or {}).get("probes", []))
     activities["method"].extend(journal.get("run", []))
     activities["rollback"].extend(journal.get("rollbacks", []))
 
