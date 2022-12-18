@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.gzip import GZipMiddleware
 from starlette.datastructures import MutableHeaders
 from starlette.types import Message, Receive, Scope, Send
 
@@ -12,6 +13,7 @@ __all__ = ["configure_middlewares"]
 
 def configure_middlewares(app: FastAPI, settings: Settings) -> None:
     auth_register_middlewares(app, settings)
+    app.add_middleware(GZipMiddleware)
     app.add_middleware(CacheControlMiddleware)
 
 
