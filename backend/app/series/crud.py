@@ -462,7 +462,7 @@ def transform_series(series: models.Series) -> Dict[str, Any]:
                 s["series"].append(serie)
 
             c = collated_durations[serie["loc"]] or 0
-            collated_durations[serie["loc"]] = c + (serie["data"][i] or 0)
+            collated_durations[serie["loc"]] = c + d["data"][0]
 
         for loc in collated_durations:
             by_locs[loc]["data"][j] = collated_durations[loc]  # type: ignore
