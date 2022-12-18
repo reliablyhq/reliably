@@ -43,6 +43,7 @@ module "lb-http" {
     backend = {
       description             = "Backend service"
       enable_cdn              = false
+      compression_mode        = "AUTOMATIC"
       custom_request_headers  = null
       custom_response_headers = null
       security_policy         = null
