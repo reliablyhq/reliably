@@ -25,7 +25,10 @@ def instrument_app(app: FastAPI) -> None:  # pragma: no cover
     Configure various OLTP instrumentations to record traces, metrics and
     events of our application.
     """
-    LoggingInstrumentor().instrument(set_logging_format=False)
+    tracer = trace.get_tracer(__name__)
+    LoggingInstrumentor().instrument(
+        tracer_provider=tracer, set_logging_format=False
+    )
     FastAPIInstrumentor.instrument_app(app)
     AsyncPGInstrumentor().instrument()
     Psycopg2Instrumentor().instrument(
