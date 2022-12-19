@@ -1,19 +1,21 @@
 <template>
-  <article class="notification">
-    <h3>{{ n.title }}</h3>
-    <p>{{ n.message }}</p>
-    <button @click.prevent="close">
-      <span class="screen-reader-text">Close</span>
-      <CloseIcon />
-    </button>
-  </article>
+  <li class="notification" :class="{ 'notification--closing': isClosing }">
+    <article>
+      <h3>{{ n.title }}</h3>
+      <p>{{ n.message }}</p>
+      <button @click.prevent="close">
+        <span class="screen-reader-text">Close</span>
+        <CloseIcon />
+      </button>
+    </article>
+  </li>
 </template>
 
 <script setup lang="ts">
-import { toRefs } from "vue";
+import { toRefs, ref } from "vue";
 import CloseIcon from "@/components/svg/CloseIcon.vue";
 
-import { notifications, removeNotification } from "@/stores/notifications";
+import { removeNotification } from "@/stores/notifications";
 
 import type { Notification } from "@/types/ui-types";
 
@@ -23,77 +25,78 @@ const props = defineProps<{
 
 const { n } = toRefs(props);
 
-const emit = defineEmits(["update-notifications"]);
+const isClosing = ref<boolean>(false);
 
 const close = () => {
   removeNotification(n.value.id!);
-  // Because notifications, being an array, don't seem to be reactive and
-  // auto-update the list.
-  emit("update-notifications");
 };
 </script>
 
 <style lang="scss" scoped>
 @use "../../styles/abstracts/mixins" as *;
 .notification {
-  position: relative;
+  article {
+    position: relative;
 
-  width: 100%;
+    width: 100%;
 
-  padding: var(--space-small);
+    padding: var(--space-small);
 
-  background-color: hsla(240, 3.7%, 15.88%, 0.9);
-  border-radius: var(--border-radius-s);
+    background-color: hsla(240, 3.7%, 15.88%, 0.9);
+    border-radius: var(--border-radius-s);
 
-  color: var(--grey-200);
+    color: var(--grey-200);
 
-  transform: translateY(-100%);
+    transition: opacity 0.5s ease-in-out;
 
-  h3 {
-    margin-bottom: 0;
+    h3 {
+      margin-bottom: 0;
 
-    color: var(--grey-100);
-    font-size: 1.6rem;
-  }
-
-  p {
-    font-size: 1.4rem;
-  }
-
-  button {
-    position: absolute;
-    top: -0.6rem;
-    left: -0.6rem;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 1.8rem;
-    width: 1.8rem;
-    padding: 0;
-
-    background-color: var(--grey-900);
-    border: 0.1rem solid var(--grey-700);
-    border-radius: 50%;
-    cursor: pointer;
-    opacity: 0;
-    pointer-events: none;
-
-    color: var(--grey-300);
-
-    svg {
-      height: 1.2rem;
+      color: var(--grey-100);
+      font-size: 1.6rem;
     }
-  }
 
-  &::after {
-    @include shadow;
-  }
+    p {
+      font-size: 1.4rem;
+    }
 
-  &:hover {
     button {
-      opacity: 1;
-      pointer-events: all;
+      position: absolute;
+      top: -0.6rem;
+      left: -0.6rem;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 1.8rem;
+      width: 1.8rem;
+      padding: 0;
+
+      background-color: var(--grey-900);
+      border: 0.1rem solid var(--grey-700);
+      border-radius: 50%;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+
+      color: var(--grey-300);
+
+      transition: opacity 0.3s ease-in-out;
+
+      svg {
+        height: 1.2rem;
+      }
+    }
+
+    &::after {
+      @include shadow;
+    }
+
+    &:hover {
+      button {
+        opacity: 1;
+        pointer-events: all;
+      }
     }
   }
 }

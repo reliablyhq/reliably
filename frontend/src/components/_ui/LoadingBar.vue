@@ -2,17 +2,12 @@
   <div v-if="isLoading" class="loader">
     <span class="screen-reader-text">Please wait while we fetch your data</span>
   </div>
-  <div class="truc">
-    <button @click="add">Notif</button>
-  </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
 import { useStore } from "@nanostores/vue";
 import { counter } from "@/stores/loader";
-
-import { notifications, addNotification } from "@/stores/notifications";
 
 const loaderCounter = useStore(counter);
 
@@ -23,13 +18,6 @@ const isLoading = computed(() => {
     return false;
   }
 });
-
-const add = () => {
-  addNotification({
-    title: "title 5",
-    message: "message",
-  });
-};
 </script>
 
 <style lang="scss" scoped>

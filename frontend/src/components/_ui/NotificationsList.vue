@@ -2,9 +2,12 @@
   <section class="notifications">
     <h2 class="screen-reader-text">Notifications</h2>
     <ul class="list-reset" :key="listRefresher">
-      <li v-for="(n, index) in notifs" :key="index">
-        <NotificationItem :n="n" @update-notifications="updateNotifications" />
-      </li>
+      <NotificationItem
+        v-for="(n, index) in notifs"
+        :key="index"
+        :n="n"
+        @update-notifications="updateNotifications"
+      />
     </ul>
   </section>
 </template>
@@ -13,7 +16,7 @@
 import { ref, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 import NotificationItem from "@/components/_ui/NotificationItem.vue";
-import { notifications, addNotification } from "@/stores/notifications";
+import { notifications } from "@/stores/notifications";
 
 const notifs = useStore(notifications);
 
@@ -25,7 +28,7 @@ const updateNotifications = () => {
 onMounted(() => {});
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 .notifications {
   position: fixed;
   bottom: var(--space-small);
@@ -36,8 +39,6 @@ onMounted(() => {});
   max-width: 90vw;
 
   ul {
-    // display: flex;
-    // flex-direction: column-reverse;
     display: grid;
     grid-template-columns: 1fr;
     gap: 0;
@@ -47,6 +48,8 @@ onMounted(() => {});
     li {
       position: relative;
 
+      display: flex;
+      align-items: flex-end;
       height: auto;
       max-height: 0.6rem;
 

@@ -30,7 +30,7 @@ export const removeNotification = action(
     const index: number = arr.findIndex((n) => n.id === id);
     if (index !== -1) {
       arr.splice(index, 1);
-      store.set(arr);
+      store.set([...arr]);
       return store.get();
     }
   }
