@@ -14,7 +14,7 @@
         >
           Delete Deployment
         </button>
-        <a href="/deployments/new" class="button button--creative"
+        <a href="/deployments/new/" class="button button--creative"
           >New Deployment</a
         >
       </div>

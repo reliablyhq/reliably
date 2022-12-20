@@ -19,7 +19,7 @@
         <p v-else>
           You don't seem to have created Deployments yet. Deployments are
           required to run plans.
-          <a href="/deployments/new">Create your first deployment</a>.
+          <a href="/deployments/new/">Create your first deployment</a>.
         </p>
       </div>
       <div v-if="targetDeployment?.type === 'github'" class="inputWrapper">
@@ -110,7 +110,7 @@
         <p class="inputWrapper__help">
           Check this case to have the Reliably Agent run this plan. Leave
           unchecked to have the plan run by the Reliably App.
-          <a href="https://reliably.com/docs"
+          <a href="https://reliably.com/docs/"
             >Read the docs for more details about the differences.</a
           >
         </p>

@@ -56,7 +56,7 @@ const proceed = async () => {
     await fetchExperiments(p);
     emit("close");
   } else {
-    window.location.replace("/experiments");
+    window.location.replace("/experiments/");
   }
 };
 </script>

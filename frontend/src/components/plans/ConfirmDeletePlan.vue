@@ -54,7 +54,7 @@ const proceed = async () => {
     await fetchPlans(p);
     emit("close");
   } else {
-    window.location.replace("/plans");
+    window.location.replace("/plans/");
   }
 };
 </script>
