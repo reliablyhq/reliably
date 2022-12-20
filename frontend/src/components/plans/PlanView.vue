@@ -14,6 +14,16 @@
         >
           Delete plan
         </button>
+        <a
+          :href="`/plans/new?exp=${planExpsIds}${sanitizeSchedule(
+            p.definition.schedule
+          )}&d=${p.definition.deployment.deployment_id}&env=${
+            p.definition.environment.name
+          }`"
+          class="button button--primary"
+        >
+          Duplicate plan
+        </a>
         <a href="/plans/new/" class="button button--creative">New plan</a>
       </div>
     </header>
@@ -82,7 +92,7 @@ import type {
 import type { Plan } from "@/types/plans";
 import type { PageHeaderAction, Repository } from "@/types/ui-types";
 
-import { plan, fetchPlan } from "@/stores/plans";
+import { plan, fetchPlan, plans } from "@/stores/plans";
 import { experiment, fetchExperiment } from "@/stores/experiments";
 import { deployment, fetchDeployment } from "@/stores/deployments";
 
@@ -130,7 +140,22 @@ const computedStatus = computed<{ status: string; error: null | string }>(
   }
 );
 
+const sanitizeSchedule = (s: Plan["definition"]["schedule"]): string => {
+  if (s.type !== "now" && s.type !== "cron") {
+    return "";
+  } else {
+    let schedule: string =
+      s.type === "now" ? "now" : s.pattern!.replaceAll(" ", "_");
+    if (s.via_agent) {
+      return `&s=${schedule}&a=true`;
+    } else {
+      return `&s=${schedule}&va=false`;
+    }
+  }
+};
+
 const planExperiments = ref<{ title: string; id: string }[]>([]);
+const planExpsIds = ref<string>("");
 const buildExperimentsList = async () => {
   p.value?.definition.experiments.forEach(async (e) => {
     await fetchExperiment(e);
@@ -139,6 +164,11 @@ const buildExperimentsList = async () => {
       title: exp?.definition.title!,
       id: exp?.id!,
     });
+    if (planExpsIds.value === "") {
+      planExpsIds.value = exp?.id!;
+    } else {
+      planExpsIds.value = planExpsIds.value.concat(",", exp?.id!);
+    }
   });
 };
 

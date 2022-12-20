@@ -202,12 +202,42 @@ const getMoreDeployments = async () => {
   }
 };
 
-const getSourceExperimentId = () => {
+const populateFromParams = () => {
   let location = window.location;
   let params = new URLSearchParams(location.search);
   if (params.has("exp")) {
-    let id = params.get("exp")!;
-    planExperiments.value.push(id);
+    let ids = params.get("exp")!;
+    let idsArr = ids.split(",");
+    planExperiments.value = [...idsArr];
+  }
+  if (params.has("s")) {
+    let s = params.get("s");
+    if (s !== null) {
+      if (s === "now") {
+        planSchedule.value = "now";
+      } else {
+        planSchedule.value = s.replaceAll("_", " ");
+      }
+    }
+  }
+  if (params.has("a")) {
+    let a = params.get("a");
+    if (a !== null && a === "true") {
+      planViaAgent.value = true;
+    }
+  }
+  if (params.has("d")) {
+    let d = params.get("d");
+    if (d !== null) {
+      planDeploymentId.value = d;
+      onPlanDeploymentChange();
+    }
+  }
+  if (params.has("env")) {
+    let e = params.get("env");
+    if (e !== null) {
+      planEnvName.value = e;
+    }
   }
 };
 
@@ -254,7 +284,7 @@ onMounted(async () => {
   await getDeployments();
   await getMoreDeployments();
   await getExperiments();
-  getSourceExperimentId();
+  populateFromParams();
 });
 </script>
 
