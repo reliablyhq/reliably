@@ -1,6 +1,6 @@
 <template>
-  <div :class="{ form: formWrap }">
-    <div class="contributions inputWrapper">
+  <div class="contributions" :class="{ form: formWrap }">
+    <div class="inputWrapper">
       <h3 v-if="importMode" class="contributions__title">
         Contributions are not defined
       </h3>
@@ -161,6 +161,9 @@ watch(contributionsObject, async () => {
 
 <style lang="scss" scoped>
 .contributions {
+  margin-top: var(--space-small);
+  margin-bottom: var(--space-small);
+
   &__title {
     margin-bottom: 0.6rem;
 
@@ -168,7 +171,7 @@ watch(contributionsObject, async () => {
     font-weight: 400;
   }
 
-  > p + p {
+  p + p {
     margin-top: var(--space-small);
   }
 
