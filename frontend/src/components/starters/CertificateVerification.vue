@@ -105,6 +105,8 @@
           v-model="certIssuer"
         />
       </div>
+      <ExperimentContributions v-model="contributions" />
+      <ExperimentTags v-model="tags" />
       <div class="inputWrapper">
         <button
           @click.prevent="create(false)"
@@ -130,8 +132,11 @@ import { ref, computed } from "vue";
 import type {
   ExperimentDefinition,
   ExperimentImportPayload,
+  Contributions,
 } from "@/types/experiments";
 import { importExperiment } from "@/stores/experiments";
+import ExperimentContributions from "@/components/experiments/ExperimentContributions.vue";
+import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
 
 const certHost = ref<string>("");
 const isHostValid = ref<boolean>(true);
@@ -201,6 +206,15 @@ const checkIfFinferprintIsValid = (): void => {
 
 const certIssuer = ref<string>("");
 
+const contributions = ref<Contributions>({
+  availability: "none",
+  latency: "none",
+  security: "none",
+  performance: "none",
+});
+
+const tags = ref<string[]>([]);
+
 let verification: ExperimentDefinition = {
   version: "1.0.0",
   title: "Certificate is always valid and has not expired",
@@ -250,6 +264,8 @@ const isSubmitDisabled = computed<boolean>(() => {
 
 const create = async (run: boolean) => {
   if (!isSubmitDisabled.value) {
+    verification.contributions = contributions.value;
+    verification.tags = tags.value;
     verification.configuration = {
       reliably_host: certHost.value,
       reliably_port: computedCertPort.value,
