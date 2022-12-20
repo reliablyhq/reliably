@@ -111,7 +111,7 @@ const props = defineProps<{
   importMode?: boolean;
   formWrap?: boolean;
 }>();
-const { importMode } = toRefs(props);
+const { importMode, formWrap } = toRefs(props);
 
 const emit = defineEmits(["update:modelValue"]);
 

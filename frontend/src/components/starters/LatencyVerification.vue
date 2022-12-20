@@ -43,6 +43,7 @@
         </p>
       </div>
       <ExperimentContributions v-model="contributions" />
+      <ExperimentTags v-model="tags" />
       <div class="inputWrapper">
         <button
           @click.prevent="create(false)"
@@ -72,6 +73,7 @@ import type {
 } from "@/types/experiments";
 import { importExperiment } from "@/stores/experiments";
 import ExperimentContributions from "@/components/experiments/ExperimentContributions.vue";
+import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
 
 const latUrl = ref<string>("");
 const isUrlValid = ref<boolean>(true);
@@ -107,6 +109,8 @@ const contributions = ref<Contributions>({
   security: "none",
   performance: "none",
 });
+
+const tags = ref<string[]>([]);
 
 let verification: ExperimentDefinition = {
   version: "1.0.0",
@@ -160,6 +164,7 @@ const create = async (run: boolean) => {
       reliably_url: latUrl.value,
     };
     verification.contributions = contributions.value;
+    verification.tags = tags.value;
     verification.title = `Latency remains under ${latThreshold.value}ms`;
     let e: ExperimentImportPayload = {
       experiment: JSON.stringify(verification),
