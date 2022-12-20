@@ -1,6 +1,8 @@
 <template>
   <li class="executionPreview tableList__row">
-    <div class="tableList__cell tableList__cell--small tableList__cell--center">
+    <div
+      class="tableList__cell tableList__cell--center tableList__cell--status"
+    >
       <ExperimentMiniStatus
         :status="status"
         :timestamp="execution.created_date.toString()"

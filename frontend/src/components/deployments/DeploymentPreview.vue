@@ -1,7 +1,7 @@
 <template>
   <li class="deploymentPreview tableList__row">
     <div
-      class="tableList__cell tableList__cell--center deploymentPreview__icon"
+      class="tableList__cell tableList__cell--center tableList__cell--status deploymentPreview__icon"
     >
       <span
         v-if="deployment.definition.type === 'github'"
@@ -33,7 +33,10 @@
           {{ repository!.repository }}
         </strong>
       </a>
-      <small v-if="deployment.definition.type === 'github'">Environment: {{ (deployment.definition as GitHubDeploymentDefinition).name }}</small>
+      <small v-if="deployment.definition.type === 'github'"
+        >Environment:
+        {{ (deployment.definition as GitHubDeploymentDefinition).name }}</small
+      >
     </div>
     <div class="tableList__cell tableList__cell--small">
       <DeleteButton @click.prevent="displayDelete" />
@@ -59,7 +62,10 @@
 
 <script setup lang="ts">
 import { toRefs, computed, ref } from "vue";
-import type { Deployment, GitHubDeploymentDefinition } from "@/types/deployments";
+import type {
+  Deployment,
+  GitHubDeploymentDefinition,
+} from "@/types/deployments";
 import type { Repository } from "@/types/ui-types";
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";
@@ -78,8 +84,10 @@ const props = defineProps<{
 const { deployment, page } = toRefs(props);
 
 const repository = computed<Repository | null>(() => {
-  if (deployment.value.definition.type === 'github') {
-  return urlToRepository((deployment.value.definition as GitHubDeploymentDefinition).repo);
+  if (deployment.value.definition.type === "github") {
+    return urlToRepository(
+      (deployment.value.definition as GitHubDeploymentDefinition).repo
+    );
   } else {
     return null;
   }
@@ -107,7 +115,6 @@ const closeDelete = () => {
   }
 
   &__icon {
-    width: 4rem;
     svg {
       width: 2.4rem;
     }

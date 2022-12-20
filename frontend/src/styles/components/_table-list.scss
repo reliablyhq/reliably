@@ -73,6 +73,10 @@
       white-space: nowrap;
     }
 
+    &--status {
+      width: 8rem;
+    }
+
     a {
       color: var(--text-color);
       font-weight: 500;

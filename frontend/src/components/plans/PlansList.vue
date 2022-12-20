@@ -2,7 +2,9 @@
   <LoadingPlaceholder v-if="isLoading" />
   <ul v-else-if="data.total > 0" class="plansList tableList">
     <li class="tableList__row tableList__row--header">
-      <div class="tableList__cell tableList__cell--center"></div>
+      <div
+        class="tableList__cell tableList__cell--center tableList__cell--status"
+      ></div>
       <div class="tableList__cell">Plan</div>
       <div class="tableList__cell">Experiments</div>
       <div class="tableList__cell">Environment</div>

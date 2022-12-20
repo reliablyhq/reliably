@@ -2,7 +2,9 @@
   <LoadingPlaceholder v-if="isLoading" />
   <ul v-else-if="deploys.total > 0" class="experimentsList tableList">
     <li class="tableList__row tableList__row--header">
-      <div class="tableList__cell tableList__cell--center"></div>
+      <div
+        class="tableList__cell tableList__cell--center tableList__cell--status"
+      ></div>
       <div class="tableList__cell">Name</div>
       <div class="tableList__cell">Repository</div>
       <div class="tableList__cell">
