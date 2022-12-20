@@ -8,6 +8,12 @@
       :class="messageClassObject"
       v-html="message"
     ></p>
+    <ExperimentContributions
+      v-if="areContributionsDisplayed"
+      v-model="contributions"
+      :import-mode="true"
+      :form-wrap="true"
+    />
     <div class="experimentImportUpload__submit">
       <button
         @click="importFromJson"
@@ -29,12 +35,26 @@ import { isStringSerializedJson } from "@/utils/strings";
 import { checkExperiment } from "@/utils/experiments";
 import { importExperiment } from "@/stores/experiments";
 
-import type { ExperimentImportPayload } from "@/types/experiments";
+import type {
+  ExperimentImportPayload,
+  ExperimentDefinition,
+  Contributions,
+} from "@/types/experiments";
+
+import ExperimentContributions from "@/components/experiments/ExperimentContributions.vue";
 
 const message = ref<string>("No file selected");
 const experimentString = ref<string>("");
 const isFileValidExperiment = ref<boolean>(false);
 const dropZoneStatus = ref<string>("");
+
+const areContributionsDisplayed = ref<boolean>(false);
+const contributions = ref<Contributions>({
+  availability: "none",
+  latency: "none",
+  security: "none",
+  performance: "none",
+});
 
 const messageClassObject = computed(() => ({
   "experimentImportUpload__info--error":
@@ -70,6 +90,15 @@ const handleExperimentFile = (data: DataTransfer) => {
           let check: string = checkExperiment(experimentJson);
           if (check === "") {
             isFileValidExperiment.value = true;
+            if (
+              (experimentJson as ExperimentDefinition).contributions ===
+                undefined ||
+              Object.entries(
+                (experimentJson as ExperimentDefinition).contributions!
+              ).length === 0
+            ) {
+              areContributionsDisplayed.value = true;
+            }
           } else {
             isFileValidExperiment.value = false;
             message.value += ` is not a valid Chaos Toolkit experiment: ${check}.`;
@@ -87,8 +116,15 @@ const handleExperimentFile = (data: DataTransfer) => {
 };
 
 const importFromJson = async () => {
+  let exp: string = experimentString.value;
+  if (areContributionsDisplayed) {
+    let experimentJson = JSON.parse(experimentString.value);
+    (experimentJson as ExperimentDefinition).contributions =
+      contributions.value;
+    exp = JSON.stringify(experimentJson);
+  }
   let e: ExperimentImportPayload = {
-    experiment: experimentString.value,
+    experiment: exp,
   };
   await importExperiment(e);
 };

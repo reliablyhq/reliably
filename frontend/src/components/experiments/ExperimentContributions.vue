@@ -1,99 +1,101 @@
 <template>
-  <div class="contributions inputWrapper">
-    <h3 v-if="importMode" class="contributions__title">
-      Contributions are not defined
-    </h3>
-    <h3 v-else class="contributions__title">Contributions</h3>
-    <p class="inputWrapper__help">
-      Contributions describe the valuable system properties an experiment
-      targets as well as how much they contributes to it.
-      <a
-        href="https://chaostoolkit.org/reference/api/experiment/#contributions"
-        target="_blank"
-        rel="noopener norefere"
+  <div :class="{ form: formWrap }">
+    <div class="contributions inputWrapper">
+      <h3 v-if="importMode" class="contributions__title">
+        Contributions are not defined
+      </h3>
+      <h3 v-else class="contributions__title">Contributions</h3>
+      <p class="inputWrapper__help">
+        Contributions describe the valuable system properties an experiment
+        targets as well as how much they contributes to it.
+        <a
+          href="https://chaostoolkit.org/reference/api/experiment/#contributions"
+          target="_blank"
+          rel="noopener norefere"
+        >
+          Read more in the Chaos Toolkit documentation.
+        </a>
+      </p>
+      <p v-if="importMode" class="inputWrapper__help">
+        You can add contributions now.
+      </p>
+      <div class="contributions__item">
+        <label for="availabityValue">Availability</label>
+        <select
+          name="availabilityValue"
+          id="availabilityValue"
+          v-model="availabilityValue"
+        >
+          <option value="none">None</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+      <div class="contributions__item">
+        <label for="latencyValue">Latency</label>
+        <select name="latencyValue" id="latencyValue" v-model="latencyValue">
+          <option value="none">None</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+      <div class="contributions__item">
+        <label for="securityValue">Security</label>
+        <select name="securityValue" id="securityValue" v-model="securityValue">
+          <option value="none">None</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+      <div class="contributions__item">
+        <label for="performanceValue">Performance</label>
+        <select
+          name="performanceValue"
+          id="performanceValue"
+          v-model="performanceValue"
+        >
+          <option value="none">None</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+      <div
+        v-for="(n, index) in customContributions"
+        class="contributions__item"
+        :key="index"
       >
-        Read more in the Chaos Toolkit documentation.
-      </a>
-    </p>
-    <p v-if="importMode" class="inputWrapper__help">
-      You can add contributions now.
-    </p>
-    <div class="contributions__item">
-      <label for="availabityValue">Availability</label>
-      <select
-        name="availabilityValue"
-        id="availabilityValue"
-        v-model="availabilityValue"
-      >
-        <option value="none">None</option>
-        <option value="low">Low</option>
-        <option value="medium">Medium</option>
-        <option value="high">High</option>
-      </select>
-    </div>
-    <div class="contributions__item">
-      <label for="latencyValue">Latency</label>
-      <select name="latencyValue" id="latencyValue" v-model="latencyValue">
-        <option value="none">None</option>
-        <option value="low">Low</option>
-        <option value="medium">Medium</option>
-        <option value="high">High</option>
-      </select>
-    </div>
-    <div class="contributions__item">
-      <label for="securityValue">Security</label>
-      <select name="securityValue" id="securityValue" v-model="securityValue">
-        <option value="none">None</option>
-        <option value="low">Low</option>
-        <option value="medium">Medium</option>
-        <option value="high">High</option>
-      </select>
-    </div>
-    <div class="contributions__item">
-      <label for="performanceValue">Performance</label>
-      <select
-        name="performanceValue"
-        id="performanceValue"
-        v-model="performanceValue"
-      >
-        <option value="none">None</option>
-        <option value="low">Low</option>
-        <option value="medium">Medium</option>
-        <option value="high">High</option>
-      </select>
-    </div>
-    <div
-      v-for="(n, index) in customContributions"
-      class="contributions__item"
-      :key="index"
-    >
-      <input type="text" v-model="customContributions[index]" />
-      <select
-        name="performanceValue"
-        id="performanceValue"
-        v-model="customContributionsValues[index]"
-      >
-        <option value="none">None</option>
-        <option value="low">Low</option>
-        <option value="medium">Medium</option>
-        <option value="high">High</option>
-      </select>
-      <button
-        class="customContributionButton"
-        :class="{ 'customContributionButton--hidden': hideRemoveCustom }"
-        @click.prevent="removeCustom(index)"
-      >
-        <span class="screen-reader-text">Remove this contribution</span>
-        <MinusIcon />
-      </button>
-      <button
-        class="customContributionButton"
-        v-if="index === customContributions.length - 1"
-        @click.prevent="addCustom"
-      >
-        <span class="screen-reader-text">Add a contribution</span>
-        <PlusIcon />
-      </button>
+        <input type="text" v-model="customContributions[index]" />
+        <select
+          name="performanceValue"
+          id="performanceValue"
+          v-model="customContributionsValues[index]"
+        >
+          <option value="none">None</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+        <button
+          class="customContributionButton"
+          :class="{ 'customContributionButton--hidden': hideRemoveCustom }"
+          @click.prevent="removeCustom(index)"
+        >
+          <span class="screen-reader-text">Remove this contribution</span>
+          <MinusIcon />
+        </button>
+        <button
+          class="customContributionButton"
+          v-if="index === customContributions.length - 1"
+          @click.prevent="addCustom"
+        >
+          <span class="screen-reader-text">Add a contribution</span>
+          <PlusIcon />
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -107,6 +109,7 @@ import MinusIcon from "@/components/svg/MinusIcon.vue";
 const props = defineProps<{
   modelValue: Contributions;
   importMode?: boolean;
+  formWrap?: boolean;
 }>();
 const { importMode } = toRefs(props);
 
