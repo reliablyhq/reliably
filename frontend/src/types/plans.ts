@@ -8,6 +8,8 @@ export interface Plan {
     };
     schedule: {
       type: string;
+      pattern?: string;
+      via_agent?: boolean;
     };
     experiments: string[];
   };
