@@ -14,7 +14,7 @@
     <ul class="executionsList tableList">
       <li class="tableList__row tableList__row--header">
         <div
-          class="tableList__cell tableList__cell--small tableList__cell--center"
+          class="tableList__cell tableList__cell--center tableList__cell--status"
         >
           Status
         </div>

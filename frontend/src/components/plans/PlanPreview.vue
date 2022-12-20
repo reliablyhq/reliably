@@ -1,6 +1,8 @@
 <template>
   <li class="planPreview tableList__row">
-    <div class="tableList__cell tableList__cell--center">
+    <div
+      class="tableList__cell tableList__cell--center tableList__cell--status"
+    >
       <PlanMiniStatus :status="computedStatus" />
     </div>
     <div class="tableList__cell planPreview__meta">

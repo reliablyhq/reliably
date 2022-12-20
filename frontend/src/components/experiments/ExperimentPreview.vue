@@ -1,6 +1,8 @@
 <template>
   <li class="experimentPreview tableList__row">
-    <div class="tableList__cell tableList__cell--center">
+    <div
+      class="tableList__cell tableList__cell--center tableList__cell--status"
+    >
       <ExperimentMiniStatus :status="lastStatus" :timestamp="lastExecution" />
     </div>
     <div class="experimentPreview__meta tableList__cell">
