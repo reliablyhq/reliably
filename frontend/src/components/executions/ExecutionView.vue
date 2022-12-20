@@ -14,8 +14,11 @@
         >
           Delete execution
         </button>
-        <a href="/plans/new/" class="button button--creative"
-          >Re-run experiment</a
+        <a
+          :href="`/plans/new?exp=${exec.experiment_id}`"
+          class="button button--creative"
+        >
+          Re-run experiment</a
         >
       </div>
     </header>
@@ -287,7 +290,6 @@ onMounted(async () => {
 
 <style lang="scss" scoped>
 .executionView {
-
   .executionInfo {
     margin-bottom: var(--space-large);
   }
