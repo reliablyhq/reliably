@@ -1,5 +1,5 @@
 <template>
-  <div class="contributions" :class="{ form: formWrap }">
+  <div class="tags" :class="{ form: formWrap }">
     <div class="inputWrapper">
       <label for="tags">Tags</label>
       <p v-if="importMode" class="inputWrapper__help">
@@ -47,3 +47,10 @@ watch(tagsArr, async () => {
   emit("update:modelValue", tagsArr.value);
 });
 </script>
+
+<style lang="scss" scoped>
+.tags {
+  margin-top: var(--space-small);
+  margin-bottom: var(--space-small);
+}
+</style>
