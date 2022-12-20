@@ -1,0 +1,205 @@
+<template>
+  <div class="contributions inputWrapper">
+    <h3 class="contributions__title">Contributions</h3>
+    <p class="inputWrapper__help">
+      Contributions describe the valuable system properties an experiment
+      targets as well as how much they contributes to it.
+      <a
+        href="https://chaostoolkit.org/reference/api/experiment/#contributions"
+        target="_blank"
+        rel="noopener norefere"
+      >
+        Read more in the Chaos Toolkit documentation.
+      </a>
+    </p>
+    <div class="contributions__item">
+      <label for="availabityValue">Availability</label>
+      <select
+        name="availabilityValue"
+        id="availabilityValue"
+        v-model="availabilityValue"
+      >
+        <option value="none">None</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+    <div class="contributions__item">
+      <label for="latencyValue">Latency</label>
+      <select name="latencyValue" id="latencyValue" v-model="latencyValue">
+        <option value="none">None</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+    <div class="contributions__item">
+      <label for="securityValue">Security</label>
+      <select name="securityValue" id="securityValue" v-model="securityValue">
+        <option value="none">None</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+    <div class="contributions__item">
+      <label for="performanceValue">Performance</label>
+      <select
+        name="performanceValue"
+        id="performanceValue"
+        v-model="performanceValue"
+      >
+        <option value="none">None</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+    <div
+      v-for="(n, index) in customContributions"
+      class="contributions__item"
+      :key="index"
+    >
+      <input type="text" v-model="customContributions[index]" />
+      <select
+        name="performanceValue"
+        id="performanceValue"
+        v-model="customContributionsValues[index]"
+      >
+        <option value="none">None</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+      <button
+        class="customContributionButton"
+        :class="{ 'customContributionButton--hidden': hideRemoveCustom }"
+        @click.prevent="removeCustom(index)"
+      >
+        <span class="screen-reader-text">Remove this contribution</span>
+        <MinusIcon />
+      </button>
+      <button
+        class="customContributionButton"
+        v-if="index === customContributions.length - 1"
+        @click.prevent="addCustom"
+      >
+        <span class="screen-reader-text">Add a contribution</span>
+        <PlusIcon />
+      </button>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, watch } from "vue";
+import type { ContributionTypes, Contributions } from "@/types/experiments";
+import PlusIcon from "@/components/svg/PlusIcon.vue";
+import MinusIcon from "@/components/svg/MinusIcon.vue";
+
+const props = defineProps<{
+  modelValue: Contributions;
+}>();
+
+const emit = defineEmits(["update:modelValue"]);
+
+const availabilityValue = ref<ContributionTypes>("none");
+const latencyValue = ref<ContributionTypes>("none");
+const securityValue = ref<ContributionTypes>("none");
+const performanceValue = ref<ContributionTypes>("none");
+
+const customContributions = ref<string[]>([""]);
+const customContributionsValues = ref<ContributionTypes[]>(["none"]);
+const hideRemoveCustom = computed<boolean>(() => {
+  return customContributions.value.length < 2;
+});
+
+const addCustom = () => {
+  customContributions.value.push("");
+  customContributionsValues.value.push("none");
+};
+
+const removeCustom = (index: number) => {
+  customContributions.value.splice(index, 1);
+  customContributionsValues.value.splice(index, 1);
+};
+
+const contributionsObject = computed<Contributions>(() => {
+  let obj: Contributions = {
+    availability: availabilityValue.value,
+    latency: latencyValue.value,
+    security: securityValue.value,
+    performance: performanceValue.value,
+  };
+
+  for (const [index, value] of customContributions.value.entries()) {
+    if (value !== "") {
+      obj[value] = customContributionsValues.value[index];
+    }
+  }
+
+  return obj;
+});
+
+// Emit to parent when there's a change
+watch(contributionsObject, async () => {
+  emit("update:modelValue", contributionsObject.value);
+});
+</script>
+
+<style lang="scss" scoped>
+.contributions {
+  &__title {
+    margin-bottom: 0.6rem;
+
+    font-size: 1.6rem;
+    font-weight: 400;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: var(--space-small);
+
+    label,
+    input[type="text"] {
+      margin-bottom: 0;
+      width: 14rem;
+    }
+
+    select {
+      width: 14rem;
+    }
+
+    .customContributionButton {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 2.6rem;
+      width: 2.6rem;
+      margin-left: 0.6rem;
+      // padding: 0;
+
+      background-color: var(--grey-300);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+
+      svg {
+        height: 1.8rem;
+      }
+
+      &:hover {
+        background-color: var(--grey-400);
+      }
+
+      &--hidden {
+        pointer-events: none;
+        visibility: hidden;
+      }
+    }
+  }
+}
+</style>

@@ -42,6 +42,7 @@
           should respond you consider
         </p>
       </div>
+      <ExperimentContributions v-model="contributions" />
       <div class="inputWrapper">
         <button
           @click.prevent="create(false)"
@@ -67,8 +68,10 @@ import { ref, computed } from "vue";
 import type {
   ExperimentDefinition,
   ExperimentImportPayload,
+  Contributions,
 } from "@/types/experiments";
 import { importExperiment } from "@/stores/experiments";
+import ExperimentContributions from "@/components/experiments/ExperimentContributions.vue";
 
 const latUrl = ref<string>("");
 const isUrlValid = ref<boolean>(true);
@@ -97,6 +100,13 @@ const onThresholdBlur = (): void => {
     isThresholdValid.value = true;
   }
 };
+
+const contributions = ref<Contributions>({
+  availability: "none",
+  latency: "none",
+  security: "none",
+  performance: "none",
+});
 
 let verification: ExperimentDefinition = {
   version: "1.0.0",
@@ -149,6 +159,7 @@ const create = async (run: boolean) => {
       reliably_latency: computedLatThreshold.value,
       reliably_url: latUrl.value,
     };
+    verification.contributions = contributions.value;
     verification.title = `Latency remains under ${latThreshold.value}ms`;
     let e: ExperimentImportPayload = {
       experiment: JSON.stringify(verification),
