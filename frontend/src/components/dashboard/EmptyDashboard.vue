@@ -4,8 +4,9 @@
     <div v-if="reason === 'noExecutions'">
       <p>You don't seem to have any recent executions.</p>
       <p>
-        You can run one of your <a href="/experiments">existing experiments</a>,
-        or use Reliably starters to quickly generate easy-to-run verifications.
+        You can run one of your
+        <a href="/experiments/">existing experiments</a>, or use Reliably
+        starters to quickly generate easy-to-run verifications.
       </p>
       <p class="emptyDashboard__actions">
         <a class="button button--secondary" href="/experiments/starters/">
@@ -31,7 +32,7 @@
         </a>
       </p>
       <p class="text-center">
-        Need more help? <a href="https://reliably.com/docs">Read the docs</a>.
+        Need more help? <a href="https://reliably.com/docs/">Read the docs</a>.
       </p>
     </div>
   </div>

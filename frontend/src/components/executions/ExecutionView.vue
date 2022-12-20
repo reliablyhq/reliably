@@ -14,7 +14,7 @@
         >
           Delete execution
         </button>
-        <a href="/plans/new" class="button button--creative"
+        <a href="/plans/new/" class="button button--creative"
           >Re-run experiment</a
         >
       </div>

@@ -14,7 +14,7 @@
         >
           Delete plan
         </button>
-        <a href="/plans/new" class="button button--creative">New plan</a>
+        <a href="/plans/new/" class="button button--creative">New plan</a>
       </div>
     </header>
     <section class="planInfo">

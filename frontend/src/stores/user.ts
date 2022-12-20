@@ -87,7 +87,7 @@ export const tryLogin = async (context: string) => {
       if (!response.ok) {
         /* c8 ignore start */
         if (response.status === 401) {
-          window.location.replace("/login");
+          window.location.replace("/login/");
         } else {
           /* c8 ignore stop */
           throw new Error(response.statusText);
