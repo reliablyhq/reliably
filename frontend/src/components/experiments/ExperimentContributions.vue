@@ -1,6 +1,9 @@
 <template>
   <div class="contributions inputWrapper">
-    <h3 class="contributions__title">Contributions</h3>
+    <h3 v-if="importMode" class="contributions__title">
+      Contributions are not defined
+    </h3>
+    <h3 v-else class="contributions__title">Contributions</h3>
     <p class="inputWrapper__help">
       Contributions describe the valuable system properties an experiment
       targets as well as how much they contributes to it.
@@ -11,6 +14,9 @@
       >
         Read more in the Chaos Toolkit documentation.
       </a>
+    </p>
+    <p v-if="importMode" class="inputWrapper__help">
+      You can add contributions now.
     </p>
     <div class="contributions__item">
       <label for="availabityValue">Availability</label>
@@ -93,14 +99,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from "vue";
+import { toRefs, ref, computed, watch } from "vue";
 import type { ContributionTypes, Contributions } from "@/types/experiments";
 import PlusIcon from "@/components/svg/PlusIcon.vue";
 import MinusIcon from "@/components/svg/MinusIcon.vue";
 
 const props = defineProps<{
   modelValue: Contributions;
+  importMode?: boolean;
 }>();
+const { importMode } = toRefs(props);
 
 const emit = defineEmits(["update:modelValue"]);
 
@@ -155,6 +163,10 @@ watch(contributionsObject, async () => {
 
     font-size: 1.6rem;
     font-weight: 400;
+  }
+
+  > p + p {
+    margin-top: var(--space-small);
   }
 
   &__item {
