@@ -4,7 +4,10 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, cast
 
 from pydantic import UUID4
-from sqlalchemy import asc, delete, desc, select
+from sqlalchemy import asc
+from sqlalchemy import cast as sa_cast
+from sqlalchemy import delete, desc, func, literal_column, select
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import flag_modified
 
@@ -38,7 +41,16 @@ async def get_series_by_kind(
     if exp_id:
         q = q.where(models.Series.experiment_id == str(exp_id))
 
-    q = q.order_by(asc(models.Series.created_date)).offset(page).limit(limit)
+    if kind == "exp-executions-as-series":
+        q = q.where(
+            func.jsonb_path_query_array(
+                sa_cast(models.Series.data, JSONB),
+                literal_column(f"'$[{limit*page} to {(limit*page)+page}]'"),
+                sa_cast({}, JSONB),  # type: ignore
+            )
+        )
+
+    q = q.order_by(asc(models.Series.created_date)).limit(1)
 
     return (await db.execute(q)).scalars().first()
 
