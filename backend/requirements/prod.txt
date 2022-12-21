@@ -1,4 +1,0 @@
--r ./base.txt
-
-google-cloud-kms
-google-crc32c
