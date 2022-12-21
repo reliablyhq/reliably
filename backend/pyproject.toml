@@ -1,8 +1,105 @@
-[build-system]
-requires = [
-    "setuptools>=51.0",
-    "wheel",
-    "setuptools_scm>=1.15",
-    "setuptools_scm_git_archive>=1.0",
+[project]
+name = "app"
+description = "Reliably Backend"
+dynamic = ["version"]
+authors = [
+    {name = "Sylvain Hellegouarch", email = "sylvain@reliably.com"},
 ]
-build-backend = "setuptools.build_meta"
+requires-python = ">=3.10"
+readme = "README.md"
+license = {text = "Commercial"}
+dependencies = [
+    "pydantic[dotenv]>=1.10.2",
+    "authlib>=1.2.0",
+    "httpx[http2]>=0.23.1",
+    "anyio>=3.6.2",
+    "itsdangerous>=2.1.2",
+    "asyncpg>=0.27.0",
+    "sqlalchemy[asyncio]>=1.4.45",
+    "ujson>=5.6.0",
+    "fastapi>=0.88.0",
+    "uvicorn>=0.20.0",
+    "uvloop>=0.17.0",
+    "psycopg2>=2.9.5",
+    "opentelemetry-api>=1.15.0",
+    "opentelemetry-sdk>=1.15.0",
+    "opentelemetry-instrumentation-fastapi>=0.36b0",
+    "opentelemetry-instrumentation-sqlalchemy>=0.36b0",
+    "opentelemetry-instrumentation-psycopg2>=0.36b0",
+    "opentelemetry-instrumentation-httpx>=0.36b0",
+    "opentelemetry-instrumentation-logging>=0.36b0",
+    "opentelemetry-instrumentation-asyncpg>=0.36b0",
+    "opentelemetry-exporter-otlp-proto-http>=1.15.0",
+    "opentelemetry-propagator-b3>=1.15.0",
+    "opentelemetry-semantic-conventions>=0.36b0",
+    "python-json-logger>=2.0.4",
+    "cryptography>=38.0.4",
+    "stripe>=5.0.0",
+    "ruamel.yaml>=0.17.21",
+    "greenlet>=2.0.1",
+]
+
+[project.optional-dependencies]
+prod = [
+    "google-cloud-kms>=2.13.0",
+    "google-crc32c>=1.5.0"
+]
+migrations = [
+    "alembic>=1.9.0",
+]
+
+[tool]
+
+[tool.ruff]
+line-length = 80
+
+[tool.black]
+color = true
+line-length = 80
+target-version = ['py310']
+
+[tool.isort]
+line_length = 80
+known_first_party = 'app'
+multi_line_output = 3
+include_trailing_comma = true
+force_grid_wrap = 0
+combine_as_imports = true
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+testpaths = ["tests"]
+addopts = "-v -rxs --cov app --cov-report term-missing:skip-covered -p no:warnings"
+
+[tool.pdm.scripts]
+lint = {composite = ["ruff app/", "isort --check-only --profile black app/", "black --check --diff app/"]}
+format = {composite = ["ruff app/ --fix", "isort --profile black app/", "black app/"]}
+test = {cmd = "pytest"}
+
+[tool.pdm.dev-dependencies]
+dev = [
+    "alembic>=1.9.0",
+    "mypy>=0.991",
+    "types-ujson>=5.6.0.0",
+    "sqlalchemy[mypy]>=1.4.45",
+    "coverage>=7.0.0",
+    "black>=22.12.0",
+    "isort>=5.11.3",
+    "pytest>=7.2.0",
+    "pytest-cov>=4.0.0",
+    "pytest-sugar>=0.9.6",
+    "pytest-httpx>=0.21.2",
+    "types-tabulate>=0.9.0.0",
+    "trustme>=0.9.0",
+    "faker>=15.3.4",
+    "pytest-docker>=1.0.1",
+    "pytest-alembic>=0.9.1",
+    "pytest-asyncio>=0.20.3",
+    "respx>=0.20.1",
+    "bandit>=1.7.4",
+    "ruff>=0.0.189",
+]
+
+[build-system]
+requires = ["pdm-pep517>=1.0.0"]
+build-backend = "pdm.pep517.api"

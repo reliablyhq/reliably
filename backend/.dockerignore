@@ -1,4 +1,11 @@
-.env
+.git/
+build/
+dist/
+*.egg-info
+*.egg/
+*.pyc
+*.swp
+.env*
 coverage.xml
 tests/
 .mypy_cache/
@@ -6,6 +13,6 @@ tests/
 mypy.ini
 .coverage
 .coveragerc
-__pycache__/
+**/__pycache__/
 *.py[cod]
 *$py.class
