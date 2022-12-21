@@ -36,6 +36,7 @@ jobs:
           ./backend/pdm.lock
 
     - name: Ensure lock file is up to date
+      working-directory: ./backend
       run: |
         pdm lock --check
 
