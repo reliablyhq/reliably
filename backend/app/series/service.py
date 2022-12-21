@@ -36,7 +36,7 @@ router = APIRouter(prefix="/series")
 async def executions_per_experiment(
     exp_id: UUID4 = Query(),
     page: int | None = Query(1, ge=1, le=sys.maxsize),
-    limit: int | None = Query(10, gt=0, le=100),
+    limit: int | None = Query(10, gt=0, le=2000),
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, Any]:
