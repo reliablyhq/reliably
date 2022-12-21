@@ -27,22 +27,31 @@ jobs:
     environment: staging
     steps:
     - uses: actions/checkout@v3
-    - name: set up Python
-      uses: actions/setup-python@v4
+    - name: Set up PDM
+      uses: pdm-project/setup-pdm@v3
       with:
-        python-version: '3.10'
+        python-version: "3.11"
+        cache: true
+
+    - name: Ensure lock file is up to date
+      run: |
+        pdm lock --check
+
     - name: install dependencies
       working-directory: ./backend
       run: |
-        make install-dev
+        pdm sync -d
+
     - name: lint the code
       working-directory: ./backend
       run: |
-        make lint
+        pdm run lint
+
     - name: check sec vulnerabilities
       working-directory: ./backend
       run: |
-        make sec
+        pdm run sec
+
     - name: run the tests
       working-directory: ./backend
       env:
