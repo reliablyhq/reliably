@@ -51,4 +51,4 @@ async def executions_per_experiment(
     if not result:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
-    return crud.transform_series(result)
+    return crud.transform_series(result, page - 1, limit)  # type: ignore

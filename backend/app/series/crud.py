@@ -4,10 +4,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, cast
 
 from pydantic import UUID4
-from sqlalchemy import asc
-from sqlalchemy import cast as sa_cast
-from sqlalchemy import delete, desc, func, literal_column, select
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import asc, delete, desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import flag_modified
 
@@ -41,16 +38,7 @@ async def get_series_by_kind(
     if exp_id:
         q = q.where(models.Series.experiment_id == str(exp_id))
 
-    if kind == "exp-executions-as-series":
-        q = q.where(
-            func.jsonb_path_query_array(
-                sa_cast(models.Series.data, JSONB),
-                literal_column(f"'$[{limit*page} to {(limit*page)+page}]'"),
-                sa_cast({}, JSONB),  # type: ignore
-            )
-        )
-
-    q = q.order_by(asc(models.Series.created_date)).limit(1)
+    q = q.order_by(asc(models.Series.created_date)).offset(page).limit(limit)
 
     return (await db.execute(q)).scalars().first()
 
@@ -439,9 +427,11 @@ def to_utc_timestamp(ts: str) -> float:
     )
 
 
-def transform_series(series: models.Series) -> Dict[str, Any]:
+def transform_series(
+    series: models.Series, offset: int = 0, count: int = 1
+) -> Dict[str, Any]:
     s: Dict[str, Any] = {"x": [{"data": []}], "series": []}
-    results = cast(List, series.data)
+    results = cast(List, series.data)[offset : (offset + count)]  # noqa: E203
     num_results = len(results)
 
     by_locs = {}
