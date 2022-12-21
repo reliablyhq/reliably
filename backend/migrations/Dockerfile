@@ -1,42 +1,39 @@
-FROM python:3-slim-bullseye AS build-venv
+FROM python:3-slim AS build-venv
 
 ARG DEBIAN_FRONTEND=noninteractive
-ARG CTK_VERSION
 
 RUN groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc
 
-COPY requirements/base.txt requirements/base.txt
-COPY requirements/migration.txt requirements/migration.txt
+WORKDIR /home/svc
+
+COPY pyproject.toml pdm.lock README.md /home/svc/
+COPY app/ /home/svc/app
 RUN apt-get update && \
     apt-get install -y --no-install-recommends build-essential libpq-dev gcc && \
-    python3 -m venv /home/svc/.venv && \
-    /home/svc/.venv/bin/pip install --no-cache-dir -q -U --disable-pip-version-check --prefer-binary pip && \
-    /home/svc/.venv/bin/pip install --no-cache-dir -q --prefer-binary setuptools wheel && \
-    /home/svc/.venv/bin/pip install --no-cache-dir -U --prefer-binary -r requirements/migration.txt && \
+    pip install --no-cache-dir -q -U --disable-pip-version-check --prefer-binary pip && \
+    pip install --no-cache-dir -q --prefer-binary setuptools wheel pdm && \
+    pdm config python.use_venv false && \
+    pdm install --prod -G prod -G migrations --no-lock --no-editable && \
     chown --recursive svc:svc /home/svc && \
     apt-get remove -y build-essential gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
-FROM python:3-slim-bullseye
-
-LABEL org.opencontainers.image.authors="Sylvain Hellegouarch <sylvain@reliably.com>"
-LABEL org.opencontainers.image.vendor="Reliably"
-LABEL org.opencontainers.image.url="https://reliably.com"
-LABEL org.opencontainers.image.source="https://gtihub.com/reliablyhq/reliably/backend/Dockerfile"
+FROM python:3-slim
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends libpq5 && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc
-COPY --from=build-venv --chown=svc:svc /home/svc /home/svc/
+COPY --from=build-venv --chown=svc:svc /home/svc/__pypackages__/3.11 /home/svc/pkgs
 
 WORKDIR /home/svc
-COPY app app
-COPY migrations migrations
-RUN chown -R 1001:svc /home/svc
+COPY --chown=svc:svc ./entrypoint.sh entrypoint.sh
 USER 1001
-ENV PATH="/home/svc/.venv/bin:${PATH}"
+ENV PATH="/home/svc/pkgs/bin:${PATH}"
+ENV PYTHONPATH="/home/svc/pkgs/lib"
+COPY --chown=svc:svc migrations migrations
+USER 1001
 
 WORKDIR /home/svc/migrations
 RUN touch .env

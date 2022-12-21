@@ -74,6 +74,7 @@ addopts = "-v -rxs --cov app --cov-report term-missing:skip-covered -p no:warnin
 [tool.pdm.scripts]
 lint = {composite = ["ruff app/", "isort --check-only --profile black app/", "black --check --diff app/"]}
 format = {composite = ["ruff app/ --fix", "isort --profile black app/", "black app/"]}
+sec = {cmd = "bandit -r app"}
 test = {cmd = "pytest"}
 
 [tool.pdm.dev-dependencies]
