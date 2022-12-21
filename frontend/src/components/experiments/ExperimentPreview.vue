@@ -7,7 +7,7 @@
     </div>
     <div class="experimentPreview__meta tableList__cell">
       <div class="experimentPreview__name">
-        <a :href="`/experiments/view?id=${experiment.id}`">
+        <a :href="`/experiments/view/?id=${experiment.id}`">
           {{ experiment.title }}
         </a>
       </div>

@@ -57,7 +57,7 @@ const getpagerData = () => {
   let pager: PagerData = {
     currentPage: page.value!,
     lastPage: Math.ceil(exps.value.total / 10),
-    urlBase: "/experiments?page=",
+    urlBase: "/experiments/?page=",
   };
   pagerData.value = pager;
 };

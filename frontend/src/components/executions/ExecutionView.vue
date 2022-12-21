@@ -15,7 +15,7 @@
           Delete execution
         </button>
         <a
-          :href="`/plans/new?exp=${exec.experiment_id}`"
+          :href="`/plans/new/?exp=${exec.experiment_id}`"
           class="button button--creative"
         >
           Re-run experiment</a
@@ -31,7 +31,7 @@
         Execution created <TimeAgo :timestamp="exec.created_date" />, running
         experiment
         <a
-          :href="`/experiments/view?id=${exec.experiment_id}`"
+          :href="`/experiments/view/?id=${exec.experiment_id}`"
           :title="exec.experiment_id"
         >
           {{ exec.result.experiment.title }}
@@ -178,7 +178,7 @@
       <header>
         <h2>Experiment</h2>
         <div>
-          <a :href="`/experiments/view?id=${exec.experiment_id}`">
+          <a :href="`/experiments/view/?id=${exec.experiment_id}`">
             View details
           </a>
         </div>

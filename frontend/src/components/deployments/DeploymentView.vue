@@ -12,10 +12,10 @@
           class="button button--destructiveLight"
           @click.prevent="displayDelete"
         >
-          Delete Deployment
+          Delete deployment
         </button>
         <a href="/deployments/new/" class="button button--creative"
-          >New Deployment</a
+          >New deployment</a
         >
       </div>
     </header>

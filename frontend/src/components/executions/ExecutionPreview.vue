@@ -11,13 +11,13 @@
     <div class="executionPreview__meta tableList__cell">
       <div class="executionPreview__info">
         <a
-          :href="`/executions/view?id=${execution.id}&exp=${execution.experiment_id}`"
+          :href="`/executions/view/?id=${execution.id}&exp=${execution.experiment_id}`"
         >
           {{ execution.id }}
         </a>
       </div>
       <div class="executionPreview__exp">
-        <a :href="`/experiments/view?id=${execution.experiment_id}`">
+        <a :href="`/experiments/view/?id=${execution.experiment_id}`">
           View experiment
         </a>
       </div>

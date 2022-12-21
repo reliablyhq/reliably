@@ -121,7 +121,7 @@
           :disabled="isSubmitDisabled"
           class="button button--primary"
         >
-          Submit
+          Create plan
         </button>
       </div>
     </fieldset>

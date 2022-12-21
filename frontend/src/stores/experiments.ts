@@ -151,9 +151,9 @@ export const importExperiment = async (experiment: ExperimentImportPayload, run?
       } else {
         const newExperiment: Experiment = await response.json();
         if (run === true) {
-          window.location.assign(`/plans/new?exp=${newExperiment.id}`);
+          window.location.assign(`/plans/new/?exp=${newExperiment.id}`);
         } else {
-          window.location.assign(`/experiments/view?id=${newExperiment.id}`);
+          window.location.assign(`/experiments/view/?id=${newExperiment.id}`);
         }
       }
   } catch (e) {

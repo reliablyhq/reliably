@@ -22,7 +22,7 @@
           Delete experiment
         </button>
         <a
-          :href="`/plans/new?exp=${exp.id}`"
+          :href="`/plans/new/?exp=${exp.id}`"
           class="button button--creative"
         >
           Run experiment

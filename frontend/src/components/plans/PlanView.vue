@@ -15,7 +15,7 @@
           Delete plan
         </button>
         <a
-          :href="`/plans/new?exp=${planExpsIds}${sanitizeSchedule(
+          :href="`/plans/new/?exp=${planExpsIds}${sanitizeSchedule(
             p.definition.schedule
           )}&d=${p.definition.deployment.deployment_id}&env=${
             p.definition.environment.name
@@ -36,7 +36,7 @@
       />
       <strong>{{ p.definition.environment.name }}</strong> in Deployment
       <a
-        :href="`/deployments/view?id=${p.definition.deployment.deployment_id}`"
+        :href="`/deployments/view/?id=${p.definition.deployment.deployment_id}`"
         >{{ shortenUuid(p.definition.deployment.deployment_id) }}</a
       >
       <span v-if="repository !== null"
@@ -58,7 +58,7 @@
           <dd>
             <ul>
               <li v-for="(e, index) in planExperiments" :key="index">
-                <a :href="`/experiments/view?id=${e.id}`">{{
+                <a :href="`/experiments/view/?id=${e.id}`">{{
                   e.title ? e.title : shortenUuid(e.id)
                 }}</a>
               </li>

@@ -82,7 +82,7 @@
           :disabled="isSubmitDisabled"
           class="button button--primary"
         >
-          Submit
+          Create deployment
         </button>
       </div>
     </fieldset>

@@ -6,7 +6,7 @@
       <PlanMiniStatus :status="computedStatus" />
     </div>
     <div class="tableList__cell planPreview__meta">
-      <a :href="`/plans/view?id=${plan.id}`">
+      <a :href="`/plans/view/?id=${plan.id}`">
         {{ shortenUuid(plan.id!) }}
       </a>
       <small>Created <TimeAgo :timestamp="plan.created_date!" /></small>
@@ -30,7 +30,7 @@
       <small
         >Deployment:
         <a
-          :href="`/deployments/view?id=${plan.definition.deployment.deployment_id}`"
+          :href="`/deployments/view/?id=${plan.definition.deployment.deployment_id}`"
           >{{ displayedDeploymentName }}</a
         ></small
       >
