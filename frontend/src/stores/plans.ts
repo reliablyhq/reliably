@@ -46,7 +46,7 @@ export const updatePlans = action(
 export const fetchPlans = async (page: number) => {
   increaseLoaderCounter();
   // TODO try / catch
-  const url = `${baseApiUrl}/organization/${context.value}/plans/?page=${page}${apiUrlPrefix}`;
+  const url = `${baseApiUrl}/organization/${context.value}/plans?page=${page}${apiUrlPrefix}`;
   const response = await fetch(url);
   const p: PlansApiJsonResponse = await response.json();
   let data: PlansPage = {

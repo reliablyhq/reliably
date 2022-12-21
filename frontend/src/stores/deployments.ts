@@ -46,7 +46,7 @@ export const updateDeployments = action(
 
 export const fetchDeployments = async (page: number) => {
   increaseLoaderCounter();
-  const url = `${baseApiUrl}/organization/${context.value}/deployments/?page=${page}${apiUrlPrefix}`;
+  const url = `${baseApiUrl}/organization/${context.value}/deployments?page=${page}${apiUrlPrefix}`;
   try {
     const response = await fetch(url);
 

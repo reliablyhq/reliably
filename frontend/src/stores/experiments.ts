@@ -57,7 +57,7 @@ export const updateExperiments = action(
 
 export const fetchExperiments = async (page: number) => {
   increaseLoaderCounter();
-  const url = `${baseApiUrl}/organization/${context.value}/${simpleExperimentsEndpoint}/?page=${page}${apiUrlPrefix}`;
+  const url = `${baseApiUrl}/organization/${context.value}/${simpleExperimentsEndpoint}?page=${page}${apiUrlPrefix}`;
   try {
     const response = await fetch(url);
     if (!response.ok) {

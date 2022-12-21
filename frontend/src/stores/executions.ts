@@ -47,9 +47,9 @@ export const updateExecutions = action(
 
 export const fetchExecutions = async (page: number, experimentId?: string) => {
   increaseLoaderCounter();
-  let url = `${baseApiUrl}/organization/${context.value}/executions/?page=${page}${apiUrlPrefix}`;
+  let url = `${baseApiUrl}/organization/${context.value}/executions?page=${page}${apiUrlPrefix}`;
   if (experimentId) {
-    url = `${baseApiUrl}/organization/${context.value}/experiments/${experimentId}/executions/?page=${page}${apiUrlPrefix}`;
+    url = `${baseApiUrl}/organization/${context.value}/experiments/${experimentId}/executions?page=${page}${apiUrlPrefix}`;
   }
   const response = await fetch(url);
   const e: ExecutionsApiJsonResponse = await response.json();
