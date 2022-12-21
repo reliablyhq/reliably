@@ -10,7 +10,7 @@
       </p>
       <p class="emptyDashboard__actions">
         <a class="button button--secondary" href="/experiments/starters/">
-          Create a Verification
+          Create a verification
         </a>
       </p>
       <p class="text-center">
@@ -25,10 +25,10 @@
       </p>
       <p class="emptyDashboard__actions">
         <a class="button button--primary" href="/experiments/new/">
-          Import an Experiment
+          Import an experiment
         </a>
         <a class="button button--secondary" href="/experiments/starters/">
-          Create a Verification
+          Create a verification
         </a>
       </p>
       <p class="text-center">

@@ -50,7 +50,7 @@
         :disabled="isSubmitDisabled"
         class="button button--primary"
       >
-        Submit
+        Register
       </button>
     </div>
   </form>
