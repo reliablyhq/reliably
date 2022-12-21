@@ -26,7 +26,7 @@ class SnapshotServiceItem(BaseSchema):
         cls, v, values, **kwargs
     ) -> Any:
         value_type = values.get("type")
-        match value_type:
+        match value_type:  # noqa
             case "string":
                 if not isinstance(v, str):
                     raise TypeError("value should be a string")

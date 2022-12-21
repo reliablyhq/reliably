@@ -2,8 +2,14 @@ from typing import Any, List, cast
 
 import ujson
 from pydantic import UUID4
-from sqlalchemy import cast as sa_cast
-from sqlalchemy import delete, desc, func, literal_column, select
+from sqlalchemy import (
+    cast as sa_cast,
+    delete,
+    desc,
+    func,
+    literal_column,
+    select,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -117,9 +123,9 @@ async def get_snapshot_item_values(
                 ),
                 sa_cast(  # type: ignore
                     {
-                        "provider": target,
-                        "svc": service,
-                        "argname": argument_name,
+                        "provider": target,  # noqa
+                        "svc": service,  # noqa
+                        "argname": argument_name,  # noqa
                     },
                     JSONB,
                 ),

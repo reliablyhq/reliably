@@ -39,7 +39,7 @@ async def schedule_plan(
         return None
 
     try:
-        match dep.definition.type:
+        match dep.definition.type:  # noqa
             case "github":
                 await github.execute_plan(plan, dep, org_id)
             case "gcp_cloud_run":

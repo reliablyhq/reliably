@@ -13,8 +13,7 @@ from app.database import SessionLocal
 from app.dependencies.database import get_db
 
 from . import oauth
-from .providers.github import GitHub
-from .providers.github import map_userinfo as map_github_user_info
+from .providers.github import GitHub, map_userinfo as map_github_user_info
 
 router = APIRouter(prefix="/login")
 OAUTH_PROVIDERS = {"github": GitHub}
