@@ -46,7 +46,7 @@ export const updatePlans = action(
 export const fetchPlans = async (page: number) => {
   increaseLoaderCounter();
   // TODO try / catch
-  const url = `${baseApiUrl}/organization/${context.value}/plans?page=${page}${apiUrlPrefix}`;
+  const url = `${baseApiUrl}/organization/${context.value}/plans/?page=${page}${apiUrlPrefix}`;
   const response = await fetch(url);
   const p: PlansApiJsonResponse = await response.json();
   let data: PlansPage = {
@@ -121,7 +121,7 @@ export const createPlan = async (plan: PlanCreate) => {
       throw new Error(response.statusText);
     }
     const newPlan: Plan = await response.json();
-    window.location.assign(`/plans/view?id=${newPlan.id}`);
+    window.location.assign(`/plans/view/?id=${newPlan.id}`);
   } catch (e) {
     const n: Notification = {
       title: "Plan couldn't be created",

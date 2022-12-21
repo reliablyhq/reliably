@@ -46,7 +46,7 @@ export const updateDeployments = action(
 
 export const fetchDeployments = async (page: number) => {
   increaseLoaderCounter();
-  const url = `${baseApiUrl}/organization/${context.value}/deployments?page=${page}${apiUrlPrefix}`;
+  const url = `${baseApiUrl}/organization/${context.value}/deployments/?page=${page}${apiUrlPrefix}`;
   try {
     const response = await fetch(url);
 
@@ -85,7 +85,7 @@ export const createDeployment = async (deployment: Deployment) => {
       throw new Error(response.statusText);
     }
     const newDeployment: Deployment = await response.json();
-    window.location.assign(`/deployments/view?id=${newDeployment.id}`);
+    window.location.assign(`/deployments/view/?id=${newDeployment.id}`);
   } catch (e) {
     const n: Notification = {
       title: "Deployment couldn't be created",
