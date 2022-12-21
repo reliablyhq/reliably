@@ -41,12 +41,7 @@ async def executions_per_experiment(
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, Any]:
     result = await crud.get_series_by_kind(
-        db,
-        org.id,  # type: ignore
-        "exp-executions-as-series",
-        exp_id=exp_id,
-        limit=limit,  # type: ignore
-        page=page - 1,  # type: ignore
+        db, org.id, "exp-executions-as-series", exp_id=exp_id  # type: ignore
     )
     if not result:
         raise HTTPException(status.HTTP_404_NOT_FOUND)

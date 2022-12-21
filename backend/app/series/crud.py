@@ -29,8 +29,8 @@ async def get_series_by_kind(
     org_id: UUID4,
     kind: str,
     exp_id: UUID4 | None = None,
-    limit: int = 100,
-    page: int = 0,
+    limit: int | None = 100,
+    page: int | None = 0,
 ) -> models.Series | None:
     q = select(models.Series).where(models.Series.org_id == str(org_id))
     q = q.where(models.Series.kind == kind)
@@ -38,7 +38,12 @@ async def get_series_by_kind(
     if exp_id:
         q = q.where(models.Series.experiment_id == str(exp_id))
 
-    q = q.order_by(asc(models.Series.created_date)).offset(page).limit(limit)
+    if limit is not None and page is not None:
+        q = (
+            q.order_by(asc(models.Series.created_date))
+            .offset(page)
+            .limit(limit)
+        )
 
     return (await db.execute(q)).scalars().first()
 
