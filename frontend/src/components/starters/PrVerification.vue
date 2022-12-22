@@ -272,7 +272,7 @@ const create = async (run: boolean) => {
       reliably_gh_window: prWindowNumber.value.toString() + prWindowUnit.value,
       reliably_gh_target: prTarget.value!.toString(),
     };
-    verification.title = `Over ${prTarget.value!.toString()} of PRs are closed in less than ${prWindowNumber.value.toString()} ${unitToWord(
+    verification.title = `Over ${prTarget.value!.toString()}% of PRs are closed in less than ${prWindowNumber.value.toString()} ${unitToWord(
       prWindowUnit.value
     )}`;
     let e: ExperimentImportPayload = {
