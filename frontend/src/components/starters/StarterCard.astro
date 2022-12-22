@@ -112,7 +112,7 @@ let icon: string = starter.icon !== undefined ? starter.icon : "check-circle";
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-small);
-      width: 100%;
+      width: calc(100% - 2 * var(--space-small));
       margin-top: auto;
       margin-bottom: 0;
 
@@ -149,6 +149,13 @@ let icon: string = starter.icon !== undefined ? starter.icon : "check-circle";
       --tagBackgroundColor: var(--yellow-600);
       --starterHeadingColor: var(--text-color-bright);
       --starterTextColor: var(--text-color-bright);
+    }
+
+    &--blue {
+      --starterBackgroundColor: var(--blue-900);
+      --tagBackgroundColor: var(--blue-800);
+      --starterHeadingColor: var(--blue-100);
+      --starterTextColor: var(--blue-200);
     }
 
     &:hover {

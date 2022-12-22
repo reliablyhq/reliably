@@ -61,5 +61,12 @@
       --starterHeadingColor: var(--text-color-bright);
       --starterTextColor: var(--text-color-bright);
     }
+
+    &--blue {
+      --starterBackgroundColor: var(--blue-900);
+      --tagBackgroundColor: var(--blue-800);
+      --starterHeadingColor: var(--blue-100);
+      --starterTextColor: var(--blue-200);
+    }
   }
 }

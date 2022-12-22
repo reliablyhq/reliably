@@ -50,6 +50,6 @@ export interface ExperimentStarter {
   description: string;
   tags: string[];
   url: string;
-  color?: "pink" | "yellow";
+  color?: "pink" | "yellow" | "blue";
   icon?: string;
 }

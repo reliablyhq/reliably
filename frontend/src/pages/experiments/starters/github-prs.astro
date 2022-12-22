@@ -1,0 +1,38 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHeader from "@/components/_ui/PageHeader.astro";
+import PrVerification from "@/components/starters/PrVerification.vue";
+---
+
+<BaseLayout
+  title="Teams can sustain a healthy capacity towards closing PRsd · Reliably"
+  description="Keep an eye on a team's health by reviewing how regularly PRs are closed in a repository. The goal is to understand if teams are over-committed and cannot respond to the influx of new work."
+>
+  <div class="container">
+    <PageHeader
+      title="Teams can sustain a healthy capacity towards closing PRs"
+    />
+    <section class="experimentStarter">
+      <p class="experimentStarter__intro">
+        Fill the form with the requested information, and we will generate a
+        Chaos Toolkit experiment for you. You can then run it wherever you want:
+        on your own system, with a Reliably Deployment, or in the Reliably
+        Cloud.
+      </p>
+      <section class="experimentStarter__form">
+        <div class="experimentStarter__info">
+          <div
+            class="experimentStarter__infoWrapper experimentStarter__infoWrapper--blue"
+          >
+            <p>
+              Keep an eye on a team's health by reviewing how regularly PRs are
+              closed in a repository. The goal is to understand if teams are
+              over-committed and cannot respond to the influx of new work.
+            </p>
+          </div>
+        </div>
+        <PrVerification client:load />
+      </section>
+    </section>
+  </div>
+</BaseLayout>
