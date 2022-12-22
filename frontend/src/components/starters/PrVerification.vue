@@ -195,10 +195,10 @@ const isTargetOutOfBounds = computed<boolean>(() => {
 });
 
 const contributions = ref<Contributions>({
-  availability: "none",
-  latency: "none",
-  security: "none",
+  security: "low",
   performance: "none",
+  availability: "low",
+  quality: "high",
 });
 
 const tags = ref<string[]>([]);
@@ -215,6 +215,18 @@ let verification: ExperimentDefinition = {
     quality: "high",
   },
   secrets: {
+    kubernetes: {
+      token: {
+        type: "env",
+        key: "KUBERNETES_TOKEN",
+      },
+    },
+    myapp: {
+      token: {
+        type: "vault",
+        path: "secrets/something",
+      },
+    },
     github: {
       token: "${reliably_gh_token}",
     },
@@ -272,7 +284,7 @@ const create = async (run: boolean) => {
       reliably_gh_window: prWindowNumber.value.toString() + prWindowUnit.value,
       reliably_gh_target: prTarget.value!.toString(),
     };
-    verification.title = `Over ${prTarget.value!.toString()} of PRs are closed in less than ${prWindowNumber.value.toString()} ${unitToWord(
+    verification.title = `Over ${prTarget.value!.toString()}% of PRs are closed in less than ${prWindowNumber.value.toString()} ${unitToWord(
       prWindowUnit.value
     )}`;
     let e: ExperimentImportPayload = {

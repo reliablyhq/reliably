@@ -33,8 +33,8 @@
         </select>
       </div>
       <div class="contributions__item">
-        <label for="latencyValue">Latency</label>
-        <select name="latencyValue" id="latencyValue" v-model="latencyValue">
+        <label for="qualityValue">Quality</label>
+        <select name="qualityValue" id="qualityValue" v-model="qualityValue">
           <option value="none">None</option>
           <option value="low">Low</option>
           <option value="medium">Medium</option>
@@ -101,7 +101,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, computed, watch } from "vue";
+import { toRefs, ref, computed, watch, onMounted } from "vue";
 import type { ContributionTypes, Contributions } from "@/types/experiments";
 import PlusIcon from "@/components/svg/PlusIcon.vue";
 import MinusIcon from "@/components/svg/MinusIcon.vue";
@@ -111,12 +111,12 @@ const props = defineProps<{
   importMode?: boolean;
   formWrap?: boolean;
 }>();
-const { importMode, formWrap } = toRefs(props);
+const { modelValue, importMode, formWrap } = toRefs(props);
 
 const emit = defineEmits(["update:modelValue"]);
 
 const availabilityValue = ref<ContributionTypes>("none");
-const latencyValue = ref<ContributionTypes>("none");
+const qualityValue = ref<ContributionTypes>("none");
 const securityValue = ref<ContributionTypes>("none");
 const performanceValue = ref<ContributionTypes>("none");
 
@@ -139,7 +139,7 @@ const removeCustom = (index: number) => {
 const contributionsObject = computed<Contributions>(() => {
   let obj: Contributions = {
     availability: availabilityValue.value,
-    latency: latencyValue.value,
+    quality: qualityValue.value,
     security: securityValue.value,
     performance: performanceValue.value,
   };
@@ -156,6 +156,13 @@ const contributionsObject = computed<Contributions>(() => {
 // Emit to parent when there's a change
 watch(contributionsObject, async () => {
   emit("update:modelValue", contributionsObject.value);
+});
+
+onMounted(() => {
+  availabilityValue.value = modelValue.value.availability;
+  qualityValue.value = modelValue.value.quality;
+  securityValue.value = modelValue.value.security;
+  performanceValue.value = modelValue.value.performance;
 });
 </script>
 
