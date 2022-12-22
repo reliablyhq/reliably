@@ -43,7 +43,6 @@ export function urlToRepository(url: string): Repository {
     repository.organization = pathArray[1];
     repository.repository = pathArray[2];
   } catch (e) {
-    // TODO display error ?
     const n: Notification = {
       title: "This is not a valid repository URL",
       message: (e as Error).message,

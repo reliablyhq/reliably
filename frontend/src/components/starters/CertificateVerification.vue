@@ -269,7 +269,8 @@ const create = async (run: boolean) => {
     verification.configuration = {
       reliably_host: certHost.value,
       reliably_port: computedCertPort.value,
-      reliably_expire_after: certDelayNumber.value.toString() + certDelayUnit,
+      reliably_expire_after:
+        certDelayNumber.value.toString() + certDelayUnit.value,
       reliably_alt_names: computedCertAltNames.value,
       reliably_fingerprint: certFingerprint.value,
       reliably_issuer: certIssuer.value,
