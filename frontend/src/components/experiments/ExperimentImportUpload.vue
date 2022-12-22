@@ -117,7 +117,7 @@ const handleExperimentFile = (data: DataTransfer) => {
 
 const importFromJson = async () => {
   let exp: string = experimentString.value;
-  if (areContributionsDisplayed) {
+  if (areContributionsDisplayed.value) {
     let experimentJson = JSON.parse(experimentString.value);
     (experimentJson as ExperimentDefinition).contributions =
       contributions.value;
