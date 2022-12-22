@@ -61,7 +61,10 @@
           </select>
         </div>
       </div>
-      <div class="inputWrapper">
+      <div
+        class="inputWrapper"
+        :class="{ 'inputWrapper--error': isTargetOutOfBounds }"
+      >
         <label for="target">PR closing target (required)</label>
         <input
           type="number"
@@ -78,6 +81,12 @@
           The percentage of PR that must be closed in less than the selected
           time window. If the actual number is less than this target, the
           verification will fail.
+        </p>
+        <p
+          v-if="isTargetOutOfBounds"
+          class="inputWrapper__help inputWrapper__help--error"
+        >
+          Target must be a number between 0 and 100.
         </p>
       </div>
       <ExperimentContributions v-model="contributions" />
@@ -177,6 +186,13 @@ const unitToWord = (u: string): string => {
 };
 
 const prTarget = ref<number>();
+const isTargetOutOfBounds = computed<boolean>(() => {
+  if (prTarget.value === undefined) {
+    return false;
+  } else {
+    return prTarget.value < 0 || prTarget.value > 100;
+  }
+});
 
 const contributions = ref<Contributions>({
   availability: "none",
