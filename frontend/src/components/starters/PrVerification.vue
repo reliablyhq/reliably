@@ -195,10 +195,10 @@ const isTargetOutOfBounds = computed<boolean>(() => {
 });
 
 const contributions = ref<Contributions>({
-  availability: "none",
-  latency: "none",
-  security: "none",
+  security: "low",
   performance: "none",
+  availability: "low",
+  quality: "high",
 });
 
 const tags = ref<string[]>([]);
