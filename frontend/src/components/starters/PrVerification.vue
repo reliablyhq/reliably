@@ -215,6 +215,18 @@ let verification: ExperimentDefinition = {
     quality: "high",
   },
   secrets: {
+    kubernetes: {
+      token: {
+        type: "env",
+        key: "KUBERNETES_TOKEN",
+      },
+    },
+    myapp: {
+      token: {
+        type: "vault",
+        path: "secrets/something",
+      },
+    },
     github: {
       token: "${reliably_gh_token}",
     },

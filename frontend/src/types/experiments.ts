@@ -101,25 +101,17 @@ export interface Configuration {
 }
 
 export interface Secret {
-  [key: string]: InlineSecrect | EnvSecret | VaultSecret;
-}
-
-export interface InlineSecrect {
-  [key: string]: string;
+  [key: string]: string | EnvSecret | VaultSecret;
 }
 
 export interface EnvSecret {
-  [key: string]: {
-    type: "env";
-    key: string;
-  };
+  type: "env";
+  key: string;
 }
 
 export interface VaultSecret {
-  [key: string]: {
-    type: "vault";
-    path: string;
-  };
+  type: "vault";
+  path: string;
 }
 
 export interface Extension {
