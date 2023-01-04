@@ -29,7 +29,7 @@ def instrument_app(app: FastAPI) -> None:  # pragma: no cover
     LoggingInstrumentor().instrument(
         tracer_provider=tracer, set_logging_format=False
     )
-    FastAPIInstrumentor.instrument_app(app, tracer_provider=tracer)
+    FastAPIInstrumentor.instrument_app(app)
     AsyncPGInstrumentor().instrument()
     Psycopg2Instrumentor().instrument(
         enable_commenter=True, commenter_options={}
@@ -39,7 +39,7 @@ def instrument_app(app: FastAPI) -> None:  # pragma: no cover
         enable_commenter=True,
         commenter_options={},
     )
-    HTTPXClientInstrumentor().instrument(tracer_provider=tracer)
+    HTTPXClientInstrumentor().instrument()
 
 
 def setup_exporter(settings: Settings) -> None:  # pragma: no cover
