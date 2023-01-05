@@ -197,7 +197,7 @@ async def create_cloud_run_job(
 
         envs.append(
             {
-                "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+                "name": "RELIABLY_OTEL_EXPORTER_OTLP_ENDPOINT",
                 "valueFrom": {  # type: ignore
                     "secretKeyRef": {"key": "latest", "name": "otel_endpoint"}
                 },
@@ -206,7 +206,7 @@ async def create_cloud_run_job(
 
         envs.append(
             {
-                "name": "OTEL_EXPORTER_OTLP_HEADERS",
+                "name": "RELIABLY_OTEL_EXPORTER_OTLP_HEADERS",
                 "valueFrom": {  # type: ignore
                     "secretKeyRef": {"key": "latest", "name": "otel_api_key"}
                 },
