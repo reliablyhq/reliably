@@ -2,7 +2,7 @@ from typing import Any, Dict, cast
 
 from starlette.requests import Request
 
-from app import deployment, experiment
+from app import deployment, environment, experiment
 from app.database import SessionLocal
 
 from .. import errors, schemas
@@ -11,6 +11,7 @@ __all__ = [
     "get_deployment_from_plan",
     "get_experiment",
     "get_experiment_direct_url",
+    "get_environment_from_plan",
 ]
 
 
@@ -47,3 +48,19 @@ async def get_deployment_from_plan(
             raise deployment.errors.DeploymentNotFoundError()
 
         return deployment.schemas.Deployment.from_orm(dep)
+
+
+async def get_environment_from_plan(
+    plan: schemas.Plan,
+) -> environment.schemas.Environment | None:  # noqa
+    if not plan.definition.environment:
+        return None
+
+    async with SessionLocal() as db:
+        env = await environment.crud.get_environment(
+            db, plan.definition.environment.id  # type: ignore
+        )
+        if not env:  # noqa
+            raise environment.errors.EnvironmentNotFoundError()
+
+        return environment.schemas.Environment.from_orm(env)

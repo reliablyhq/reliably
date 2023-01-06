@@ -1,13 +1,13 @@
 import uuid
 from datetime import datetime
-
+import hashlib
 import pytest
 import respx
 import ujson
 from httpx import Response
 from starlette.requests import Request
 
-from app import agent, deployment, experiment, organization, plan
+from app import agent, deployment, environment, experiment, organization, plan
 from app.database import SessionLocal
 from app.plan.errors import PlanFailedError
 from app.plan.providers import rbly
@@ -37,6 +37,19 @@ async def test_reliably_execute_plan(stack_ready, application):
         exp = await experiment.crud.create_experiment(db, org.id, dc)
         assert exp.id is not None
 
+    e = environment.schemas.EnvironmentCreate(
+        name="my-env",
+        envvars=environment.schemas.EnvironmentVars(
+            __root__=[{"env_name": "MY_VAR", "value": "hi"}]
+        ),
+        secrets=environment.schemas.EnvironmentSecrets(
+            __root__=[{"env_name": "MY_VAR", "value": "hi", "key": "blah"}]
+        )
+    )
+    async with SessionLocal() as db:
+        env = await environment.crud.create_environment(db, org.id, e)
+        assert env.id is not None
+
     plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
         id=plan_id,
@@ -44,7 +57,7 @@ async def test_reliably_execute_plan(stack_ready, application):
         ref="myref",
         status=plan.schemas.PlanStatus.creating,
         definition=plan.schemas.PlanBase(
-            environment=plan.schemas.PlanReliablyEnvironment(),
+            environment=plan.schemas.PlanReliablyEnvironment(id=str(env.id)),
             deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
             schedule=plan.schemas.PlanScheduleNow(),
             experiments=[str(exp.id)],
@@ -96,9 +109,21 @@ async def test_reliably_execute_plan(stack_ready, application):
             "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
         ).mock(return_value=Response(200, text="my-project"))
 
+        m = f"{str(plan_id)}-{str(env.id)}-blah"
+        k = hashlib.sha256(m.encode("utf-8")).hexdigest()
+        sec_name = f"SEC-{k}"
+        respx_mock.post(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets?secretId={sec_name}"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.post(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{sec_name}:addVersion"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
         await rbly.execute_plan(
             p,
             d,
+            environment.schemas.Environment.from_orm(env),
             org.id,
             user_id,
             Request(
@@ -135,6 +160,19 @@ async def test_execute_plan_with_error(stack_ready, application):
         exp = await experiment.crud.create_experiment(db, org.id, dc)
         assert exp.id is not None
 
+    e = environment.schemas.EnvironmentCreate(
+        name="my-env",
+        envvars=environment.schemas.EnvironmentVars(
+            __root__=[{"env_name": "MY_VAR", "value": "hi"}]
+        ),
+        secrets=environment.schemas.EnvironmentSecrets(
+            __root__=[{"env_name": "MY_VAR", "value": "hi", "key": "blah"}]
+        )
+    )
+    async with SessionLocal() as db:
+        env = await environment.crud.create_environment(db, org.id, e)
+        assert env.id is not None
+
     plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
         id=plan_id,
@@ -142,7 +180,7 @@ async def test_execute_plan_with_error(stack_ready, application):
         ref="myref",
         status=plan.schemas.PlanStatus.creating,
         definition=plan.schemas.PlanBase(
-            environment=plan.schemas.PlanReliablyEnvironment(),
+            environment=plan.schemas.PlanReliablyEnvironment(id=str(env.id)),
             deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
             schedule=plan.schemas.PlanScheduleNow(),
             experiments=[str(exp.id)],
@@ -169,6 +207,17 @@ async def test_execute_plan_with_error(stack_ready, application):
             f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{secret_name}:addVersion",  # noqa
         ).mock(return_value=Response(200, json={}))
 
+        m = f"{str(plan_id)}-{str(env.id)}-blah"
+        k = hashlib.sha256(m.encode("utf-8")).hexdigest()
+        sec_name = f"SEC-{k}"
+        respx_mock.post(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets?secretId={sec_name}"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.post(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{sec_name}:addVersion"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
         respx_mock.get(
             "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
         ).mock(return_value=Response(200, json={"access_token": "abc"}))
@@ -181,6 +230,7 @@ async def test_execute_plan_with_error(stack_ready, application):
             await rbly.execute_plan(
                 p,
                 d,
+                environment.schemas.Environment.from_orm(env),
                 org.id,
                 user_id,
                 Request(
@@ -191,10 +241,6 @@ async def test_execute_plan_with_error(stack_ready, application):
                     }
                 ),
             )
-
-        for r in respx_mock.routes:
-            if not r.called:
-                print(r.pattern)
 
 
 @pytest.mark.anyio
@@ -221,6 +267,19 @@ async def test_reliably_delete_plan(stack_ready, application):
         exp = await experiment.crud.create_experiment(db, org.id, dc)
         assert exp.id is not None
 
+    e = environment.schemas.EnvironmentCreate(
+        name="my-env",
+        envvars=environment.schemas.EnvironmentVars(
+            __root__=[{"env_name": "MY_VAR", "value": "hi"}]
+        ),
+        secrets=environment.schemas.EnvironmentSecrets(
+            __root__=[{"env_name": "MY_VAR", "value": "hi", "key": "blah"}]
+        )
+    )
+    async with SessionLocal() as db:
+        env = await environment.crud.create_environment(db, org.id, e)
+        assert env.id is not None
+
     plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
         id=plan_id,
@@ -228,7 +287,7 @@ async def test_reliably_delete_plan(stack_ready, application):
         ref="myref",
         status=plan.schemas.PlanStatus.creating,
         definition=plan.schemas.PlanBase(
-            environment=plan.schemas.PlanReliablyEnvironment(),
+            environment=plan.schemas.PlanReliablyEnvironment(id=str(env.id)),
             deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
             schedule=plan.schemas.PlanScheduleNow(),
             experiments=[str(exp.id)],
@@ -240,6 +299,7 @@ async def test_reliably_delete_plan(stack_ready, application):
         agt = await agent.crud.create_user_agent(org, user_id, True)
         assert agt.id is not None
 
+
     with respx.mock() as respx_mock:
         respx_mock.delete(
             f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs/plan-{plan_id}"  # noqa
@@ -247,6 +307,12 @@ async def test_reliably_delete_plan(stack_ready, application):
 
         respx_mock.delete(
             f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/RAT_{plan_id}"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        m = f"{str(plan_id)}-{str(env.id)}-blah"
+        k = hashlib.sha256(m.encode("utf-8")).hexdigest()
+        respx_mock.delete(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/SEC-{k}"  # noqa
         ).mock(return_value=Response(200, json={}))
 
         respx_mock.get(
@@ -257,4 +323,4 @@ async def test_reliably_delete_plan(stack_ready, application):
             "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
         ).mock(return_value=Response(200, text="my-project"))
 
-        await rbly.delete_plan(p, d)
+        await rbly.delete_plan(p, d, environment.schemas.Environment.from_orm(env))

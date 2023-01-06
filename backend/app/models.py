@@ -6,6 +6,7 @@ def import_models() -> None:  # pragma: no cover
     from app.agent.models import Agent  # noqa
     from app.catalog.models import Catalog  # noqa
     from app.deployment.models import Deployment  # noqa
+    from app.environment.models import Environment  # noqa
     from app.execution.models import Execution  # noqa
     from app.experiment.models import Experiment  # noqa
     from app.organization.models import Organization, OrganizationUsers  # noqa

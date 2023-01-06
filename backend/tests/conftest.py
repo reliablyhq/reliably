@@ -77,7 +77,8 @@ def envvars() -> bytes:
     return b"""HOSTNAME="example.com"
 DATABASE_URL="postgresql+asyncpg://test:secret@localhost:5432/test"
 OTEL_ENABLED=false
-CRYPTO_PROVIDER="none"
+CRYPTO_PROVIDER="cryptography"
+CRYPTO_CRYPTOGRAPHY_SECRET_KEY="secret"
 OAUTH_GITHUB_ENABLED="true"
 OAUTH_GITHUB_CLIENT_ID="abc"
 OAUTH_GITHUB_CLIENT_SECRET="xyz"

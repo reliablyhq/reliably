@@ -33,6 +33,7 @@ class PlanGCPEnvironment(BaseSchema):
 
 class PlanReliablyEnvironment(BaseSchema):
     provider: Literal["reliably_cloud"] = "reliably_cloud"
+    id: UUID4
 
 
 class PlanDeployment(BaseSchema):
@@ -56,10 +57,13 @@ class PlanScheduleCron(PlanScheduleBase):
 
 
 class PlanBase(BaseSchema):  # pragma: no cover
-    environment: PlanGitHubEnvironment | PlanGCPEnvironment | PlanReliablyEnvironment | None  # noqa
+    environment: PlanGitHubEnvironment | PlanReliablyEnvironment | PlanGCPEnvironment | None  # noqa
     deployment: PlanDeployment
     schedule: PlanScheduleNow | PlanScheduleCron
     experiments: List[UUID4]
+
+    class Config:
+        smart_union = True
 
 
 class Plan(BaseSchema):

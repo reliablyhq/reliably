@@ -6,10 +6,12 @@ from app.crypto import decrypt, encrypt
 
 
 def test_encrypt_noop(settings: Settings) -> None:
+    settings.CRYPTO_PROVIDER = "none"
     encrypt("hello", settings) == b"hello"
 
 
 def test_decrypt_noop(settings: Settings) -> None:
+    settings.CRYPTO_PROVIDER = "none"
     decrypt(b"hello", settings) == "hello"
 
 

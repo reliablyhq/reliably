@@ -1,13 +1,14 @@
 import asyncio
+import hashlib
 import logging
 import secrets
 from base64 import b64encode
-from typing import Tuple, cast
+from typing import Any, List, Tuple, cast
 
 import httpx
 from starlette.requests import Request
 
-from app import agent, deployment, token
+from app import agent, deployment, environment, token
 from app.config import get_settings
 from app.database import SessionLocal
 from app.plan import schemas
@@ -28,6 +29,7 @@ METADATA_SA_EMAIL_URL = (
 async def execute_plan(
     plan: schemas.Plan,
     dep: deployment.schemas.Deployment,
+    env: environment.schemas.Environment | None,
     org_id: str,
     user_id: str,
     request: Request,
@@ -41,6 +43,7 @@ async def execute_plan(
                 deployment.schemas.DeploymentReliablyCloudDefinition,
                 dep.definition,
             ),
+            env,
             org_id,
             user_id,
             request,
@@ -52,7 +55,9 @@ async def execute_plan(
 
 
 async def delete_plan(
-    plan: schemas.Plan, dep: deployment.schemas.Deployment
+    plan: schemas.Plan,
+    dep: deployment.schemas.Deployment,
+    env: environment.schemas.Environment | None,
 ) -> None:
     logger.info(f"Deleting plan {str(plan.id)} from Reliably")
 
@@ -63,6 +68,7 @@ async def delete_plan(
                 deployment.schemas.DeploymentReliablyCloudDefinition,
                 dep.definition,
             ),
+            env,
         )
     except PlanFailedError:
         raise
@@ -105,6 +111,7 @@ async def get_gcp_token(audience: str) -> Tuple[str, str]:
 async def create_cloud_run_job(
     plan: schemas.Plan,
     dep: deployment.schemas.DeploymentReliablyCloudDefinition,
+    env: environment.schemas.Environment | None,
     org_id: str,
     user_id: str,
     request: Request,
@@ -155,24 +162,29 @@ async def create_cloud_run_job(
             "reliably.com/plan": plan_id,
         }
 
-        envs = []
-        if dep.env_vars:
-            envs = dep.env_vars[:]
-            for e in envs:
-                if e["name"] == "RELIABLY_EXPERIMENT_URL":
-                    envs.remove(e)
-                    break
+        envs: List[Any] = []
+        if env:
+            if env.envvars:
+                for e in env.envvars.__root__:
+                    envs.append({"name": e.env_name, "value": e.value})
 
-        if dep.secret_names:
-            for k in dep.secret_names:
-                envs.append(
-                    {
-                        "name": k.env,
-                        "valueFrom": {  # type: ignore
-                            "secretKeyRef": {"key": k.version, "name": k.name}
-                        },
-                    }
+            if env.secrets:
+                sec_names = await store_environment_secrets(
+                    project_id, plan_id, env, tk
                 )
+
+                for (env_name, sec_path) in sec_names:
+                    envs.append(
+                        {
+                            "name": env_name,
+                            "valueFrom": {  # type: ignore
+                                "secretKeyRef": {
+                                    "key": "latest",
+                                    "name": sec_path,
+                                }
+                            },
+                        }
+                    )
 
         envs.append({"name": "RELIABLY_PLAN_ID", "value": plan_id})
         envs.append({"name": "RELIABLY_HOST", "value": host})
@@ -355,6 +367,61 @@ async def create_cloud_run_job(
                 )
 
 
+async def store_environment_secrets(
+    project_id: str,
+    plan_id: str,
+    env: environment.schemas.Environment,
+    gcp_token: str,
+) -> List[Tuple[str, str]]:
+    secret_names = []
+
+    if not env.secrets:
+        return []
+
+    async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
+        client.base_url = httpx.URL("https://secretmanager.googleapis.com")
+        client.headers = httpx.Headers(
+            {
+                "Accept": "application/json; charset=utf-8",
+                "Authorization": f"Bearer {gcp_token}",
+            }
+        )
+
+        for sec in env.secrets.__root__:
+            k = hashlib.sha256(
+                f"{plan_id}-{str(env.id)}-{sec.key}".encode("utf-8")
+            ).hexdigest()
+            secret_name = f"SEC-{k}"
+            r = await client.post(
+                f"/v1/projects/{project_id}/secrets",
+                params={"secretId": secret_name},
+                json={"replication": {"automatic": {}}},
+            )
+            if r.status_code > 399:
+                raise PlanFailedError(
+                    plan_id,
+                    f"Failed to create secret '{sec.key}' env:{str(env.id)} "
+                    f"{r.status_code} => {r.json()}",
+                )
+
+            sec_value = b64encode(sec.value.get_secret_value().encode("utf-8"))
+
+            r = await client.post(
+                f"/v1/projects/{project_id}/secrets/{secret_name}:addVersion",
+                json={"payload": {"data": sec_value.decode("utf-8")}},
+            )
+            if r.status_code > 399:
+                raise PlanFailedError(
+                    plan_id,
+                    f"Failed to add version '{sec.key}' env:{str(env.id)}  "
+                    f"{r.status_code} => {r.json()}",
+                )
+
+            secret_names.append((sec.env_name, secret_name))
+
+    return secret_names
+
+
 async def store_agent_token_as_secret(
     project_id: str, org_id: str, user_id: str, plan_id: str, gcp_token: str
 ) -> str:
@@ -414,6 +481,7 @@ async def store_agent_token_as_secret(
 async def delete_cloud_resources(
     plan: schemas.Plan,
     dep: deployment.schemas.DeploymentReliablyCloudDefinition,
+    env: environment.schemas.Environment | None,
 ) -> None:
     plan_id = str(plan.id)
     job_name = f"plan-{plan_id}"
@@ -462,3 +530,18 @@ async def delete_cloud_resources(
                 "Failed to delete secret for Reliably cloud job's token: "
                 f"{r.status_code} => {r.json()}",
             )
+
+        if env and env.secrets:
+            for sec in env.secrets.__root__:
+                m = f"{plan_id}-{str(env.id)}-{sec.key}"
+                k = hashlib.sha256(m.encode("utf-8")).hexdigest()
+                secret_name = f"SEC-{k}"
+
+                secret_url = f"https://secretmanager.googleapis.com/v1/projects/{project_id}/secrets/{secret_name}"  # noqa
+                r = await client.delete(secret_url)
+                if r.status_code > 399 and r.status_code != 404:
+                    raise PlanFailedError(
+                        plan_id,
+                        f"Failed to delete secret {m}"
+                        f"{r.status_code} => {r.json()}",
+                    )

@@ -21,6 +21,8 @@ __all__ = [
     "mark_schedulable",
     "get_next_schedulable_plan",
     "get_plans_using_deployment",
+    "get_plans_using_environment",
+    "is_environment_used_by_any_plan",
 ]
 
 
@@ -229,6 +231,37 @@ async def is_experiment_used_by_any_plans(
         .where(models.Plan.org_id == str(org_id))
         .where(models.Plan.status != schemas.PlanStatus.deleted.value)
         .where(models.Plan.definition.contains({"experiments": [str(exp_id)]}))
+        .limit(1)
+    )
+    return result.scalars().first() is not None
+
+
+async def get_plans_using_environment(
+    db: AsyncSession, org_id: UUID4, dep_id: UUID4
+) -> List[UUID4]:
+
+    result = await db.execute(
+        select(models.Plan.id)
+        .where(models.Plan.org_id == str(org_id))
+        .where(models.Plan.status != schemas.PlanStatus.deleted.value)
+        .where(
+            models.Plan.definition["environment"]["id"].astext == str(dep_id)
+        )
+        .order_by(desc(models.Plan.created_date))
+    )
+    return result.scalars().all()
+
+
+async def is_environment_used_by_any_plan(
+    db: AsyncSession, org_id: UUID4, env_id: UUID4
+) -> bool:
+    result = await db.execute(
+        select(models.Plan.id)
+        .where(models.Plan.org_id == str(org_id))
+        .where(models.Plan.status != schemas.PlanStatus.deleted.value)
+        .where(
+            models.Plan.definition["environment"]["id"].astext == str(env_id)
+        )
         .limit(1)
     )
     return result.scalars().first() is not None

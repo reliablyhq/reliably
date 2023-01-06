@@ -68,14 +68,14 @@ class DeploymentReliablyCloudDefinition(BaseSchema):
     type: Literal["reliably_cloud"] = "reliably_cloud"
     image: str = "gcr.io/reliably-staging-project/reliably/job:latest"
     location: str = "europe-west1"
-    labels: Dict[str, str] | None
-    env_vars: List[Dict[str, str]] | None
-    secret_names: List[DeploymentReliablyCloudSecret] | None
 
 
 class DeploymentBase(BaseSchema):  # pragma: no cover
     name: str
-    definition: DeploymentGitHubDefinition | DeploymentGCPCloudRunDefinition | DeploymentReliablyCloudDefinition | DeploymentNoopDefinition  # noqa
+    definition: DeploymentGitHubDefinition | DeploymentReliablyCloudDefinition | DeploymentGCPCloudRunDefinition | DeploymentNoopDefinition  # noqa
+
+    class Config:
+        smart_union = True
 
 
 class Deployment(DeploymentBase):
