@@ -72,8 +72,8 @@ testpaths = ["tests"]
 addopts = "-v -rxs --cov app --cov-report term-missing:skip-covered -p no:warnings"
 
 [tool.pdm.scripts]
-lint = {composite = ["ruff app/", "isort --check-only --profile black app/", "black --check --diff app/"]}
-format = {composite = ["ruff app/ --fix", "isort --profile black app/", "black app/"]}
+lint = {composite = ["ruff app/", "isort --check-only --profile black app/", "black --check --diff app/", "mypy app/"]}
+format = {composite = ["isort --profile black app/", "black app/", "ruff app/ --fix"]}
 sec = {cmd = "bandit -r app"}
 test = {cmd = "pytest"}
 
