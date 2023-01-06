@@ -33,7 +33,7 @@ class PlanGCPEnvironment(BaseSchema):
 
 class PlanReliablyEnvironment(BaseSchema):
     provider: Literal["reliably_cloud"] = "reliably_cloud"
-    id: UUID4
+    id: UUID4 | None
 
 
 class PlanDeployment(BaseSchema):
