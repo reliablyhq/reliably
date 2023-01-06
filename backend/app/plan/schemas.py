@@ -62,9 +62,6 @@ class PlanBase(BaseSchema):  # pragma: no cover
     schedule: PlanScheduleNow | PlanScheduleCron
     experiments: List[UUID4]
 
-    class Config:
-        smart_union = True
-
 
 class Plan(BaseSchema):
     id: UUID4
