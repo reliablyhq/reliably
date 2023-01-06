@@ -54,6 +54,9 @@ class Environment(EnvironmentBase):
     org_id: UUID4
     created_date: datetime
 
+    class Config:
+        orm_mode = True
+
 
 class EnvironmentCreate(EnvironmentBase):
     pass
