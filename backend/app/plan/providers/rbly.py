@@ -250,7 +250,7 @@ async def create_cloud_run_job(
                             "template": {
                                 "spec": {
                                     "serviceAccountName": sa_email,
-                                    "maxRetries": 1,
+                                    "maxRetries": 0,
                                     "containers": [
                                         {
                                             "image": dep.image,
