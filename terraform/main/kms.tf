@@ -11,8 +11,4 @@ module "kms" {
   keys            = ["environment"]
   purpose         = "ENCRYPT_DECRYPT"
   prevent_destroy = true
-  set_owners_for  = ["environment"]
-  owners = [
-    google_service_account.reliably_job_sa.email,
-  ]
 }
