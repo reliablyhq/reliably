@@ -1,6 +1,6 @@
 module "kms" {
   depends_on = [
-    google_service_accountreliably_job_sa
+    google_service_account.reliably_job_sa
   ]
   source  = "terraform-google-modules/kms/google"
   version = "~> 2.2"
@@ -13,6 +13,6 @@ module "kms" {
   prevent_destroy = true
   set_owners_for  = ["environment"]
   owners = [
-    google_service_accountreliably_job_sa.email,
+    google_service_account.reliably_job_sa.email,
   ]
 }
