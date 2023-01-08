@@ -38,13 +38,12 @@ jobs:
     - name: Ensure lock file is up to date
       working-directory: ./backend
       run: |
-        pip3.11 install --user pdm
         pdm lock --check
 
     - name: install dependencies
       working-directory: ./backend
       run: |
-        pdm sync -d
+        pdm sync -d -v
 
     - name: lint the code
       working-directory: ./backend
