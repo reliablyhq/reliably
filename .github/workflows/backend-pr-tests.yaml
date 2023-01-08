@@ -31,13 +31,14 @@ jobs:
       uses: pdm-project/setup-pdm@v3
       with:
         python-version: "3.11"
-        cache: false
+        cache: true
         cache-dependency-path: |
           ./backend/pdm.lock
 
     - name: Ensure lock file is up to date
       working-directory: ./backend
       run: |
+        pip3.11 install --user pdm
         pdm lock --check
 
     - name: install dependencies
