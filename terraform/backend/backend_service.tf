@@ -393,7 +393,7 @@ resource "google_cloud_run_service" "backend_service" {
         }
         env {
           name  = "CRYPTO_GCLOUD_KMS_KEY_NAME"
-          value = "projects/${google_project.project.project_id}/locations/global/keyRings/verification/cryptoKeys/environment"
+          value = "projects/${data.google_project.project.number}/locations/global/keyRings/verification/cryptoKeys/environment"
         }
       }
     }
