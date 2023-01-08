@@ -164,7 +164,7 @@ resource "google_project_iam_member" "backend_sa" {
     "roles/iam.serviceAccountUser",
     "roles/secretmanager.secretAccessor",
     "roles/cloudscheduler.admin",
-    "roles/cloudkms.cryptoKeyEncrypterDecrypter"
+
   ])
   role    = each.key
   member  = "serviceAccount:${google_service_account.backend_sa.email}"
@@ -181,6 +181,15 @@ resource "google_project_iam_binding" "backend_sa_secret_role" {
     "serviceAccount:${google_service_account.backend_sa.email}"
   ]
   project = data.google_project.project.number
+}
+
+resource "google_kms_crypto_key_iam_binding" "kms_encrypter_decrypter" {
+  role          = "roles/cloudkms.cryptoKeyEncrypterDecrypter"
+  crypto_key_id = "global/verification/environment"
+
+  members = [
+    "serviceAccount:${google_service_account.backend_sa.email}"
+  ]
 }
 
 # sad https://github.com/hashicorp/terraform/issues/17726#issuecomment-377357866
