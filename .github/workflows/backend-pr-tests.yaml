@@ -38,13 +38,12 @@ jobs:
     - name: Ensure lock file is up to date
       working-directory: ./backend
       run: |
-        pdm self update --head
         pdm lock --check
 
     - name: install dependencies
       working-directory: ./backend
       run: |
-        pdm sync -d -v
+        pdm install -d --no-lock
 
     - name: lint the code
       working-directory: ./backend
