@@ -21,10 +21,7 @@
         >
           Delete experiment
         </button>
-        <a
-          :href="`/plans/new/?exp=${exp.id}`"
-          class="button button--creative"
-        >
+        <a :href="`/plans/new/?exp=${exp.id}`" class="button button--creative">
           Run experiment
         </a>
       </div>
@@ -53,6 +50,7 @@
       </button>
       <div class="experimentMeta__section">
         <ContributionsRadar :contributions="exp.definition.contributions" />
+        <ContributionsRadarV2 :contributions="exp.definition.contributions" />
         <div class="experimentTags">
           <h2>Tags</h2>
           <TagList v-if="hasTags" :tags="exp.definition.tags!" />
@@ -125,16 +123,16 @@
       </template>
     </ModalWindow>
     <ModalWindow
-    v-if="isDefinitionDisplayed"
-    :isUnlimited="true"
-    :hasCloseButton="true"
-    @close="closeExperimentDefinition"
-  >
-    <template #title>Experiment Definition</template>
-    <template #content>
-      <JsonViewer :json="JSON.stringify(exp.definition, null, 2)" />
-    </template>
-  </ModalWindow>
+      v-if="isDefinitionDisplayed"
+      :isUnlimited="true"
+      :hasCloseButton="true"
+      @close="closeExperimentDefinition"
+    >
+      <template #title>Experiment Definition</template>
+      <template #content>
+        <JsonViewer :json="JSON.stringify(exp.definition, null, 2)" />
+      </template>
+    </ModalWindow>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
 </template>
@@ -157,12 +155,12 @@ import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import ConfirmDeleteExperiment from "@/components/experiments/ConfirmDeleteExperiment.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import ContributionsRadar from "@/components/charts/ContributionsRadar.vue";
+import ContributionsRadarV2 from "@/components/charts/ContributionsRadarV2.vue";
 import SshProbesList from "@/components/experiments/SshProbesList.vue";
 import ExperimentGenericList from "@/components/experiments/ExperimentGenericList.vue";
 import ExperimentMethod from "@/components/experiments/ExperimentMethod.vue";
 import ExperimentExecutions from "@/components/executions/ExperimentExecutions.vue";
 import ExperimentPlans from "@/components/plans/ExperimentPlans.vue";
-
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
@@ -273,10 +271,10 @@ const hasRollbacks = computed<boolean>(() => {
 const isDefinitionDisplayed = ref<boolean>(false);
 const displayExperimentDefinition = () => {
   isDefinitionDisplayed.value = true;
-}
+};
 const closeExperimentDefinition = () => {
   isDefinitionDisplayed.value = false;
-}
+};
 
 const isDeleteDisplayed = ref<boolean>(false);
 
@@ -332,7 +330,7 @@ onMounted(async () => {
     &__section {
       > div + div {
         margin-top: var(--space-medium);
-      } 
+      }
     }
 
     &__src {

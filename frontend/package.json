@@ -1,5 +1,5 @@
 {
-  "name": "@reliably/astro-ui",
+  "name": "@reliably/reliably",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -38,11 +38,13 @@
     "chart.js": "^3.9.1",
     "cron-validator": "^1.3.1",
     "dayjs": "^1.11.5",
+    "echarts": "^5.4.1",
     "jsdom": "^20.0.0",
     "lodash-es": "^4.17.21",
     "nanostores": "^0.6.0",
     "shiki": "^0.11.1",
     "tsm": "^2.2.2",
-    "vue-chartjs": "^4.1.1"
+    "vue-chartjs": "^4.1.1",
+    "vue-echarts": "^6.5.0"
   }
 }

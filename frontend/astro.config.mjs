@@ -6,8 +6,15 @@ import vue from "@astrojs/vue";
 export default defineConfig({
   integrations: [vue()],
   vite: {
+    optimizeDeps: {
+      include: ["echarts", "zrender"],
+    },
     ssr: {
       external: ["svgo"],
+      noExternal: ["echarts", "zrender"],
+    },
+    build: {
+      transpile: ["echarts", "zrender"],
     },
   },
 });
