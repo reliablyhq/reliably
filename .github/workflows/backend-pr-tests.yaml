@@ -44,7 +44,9 @@ jobs:
     - name: install dependencies
       working-directory: ./backend
       run: |
-        pdm install -v -d --no-lock
+        pdm install pip setuptools wheel
+        pip install .
+        
 
     - name: lint the code
       working-directory: ./backend
