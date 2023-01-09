@@ -37,7 +37,6 @@ class EnvironmentSecret(BaseSchema):
 
 class EnvironmentSecretAsFile(BaseSchema):
     key: str
-    env_name: str
     value: SecretStr
     path: str
 

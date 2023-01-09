@@ -401,7 +401,7 @@ async def store_environment_secrets(
     gcp_token: str,
 ) -> List[
     Tuple[Literal[False], str, str, None, None, None]
-    | Tuple[Literal[True], str, str, str, str, str]
+    | Tuple[Literal[True], None, str, str, str, str]
 ]:
     secret_names = []
 
@@ -455,7 +455,7 @@ async def store_environment_secrets(
                 secret_names.append(
                     (  # type: ignore
                         True,
-                        sec.env_name,
+                        None,
                         secret_name,
                         sec.file,
                         sec.mount,
