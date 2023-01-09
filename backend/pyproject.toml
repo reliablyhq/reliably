@@ -87,6 +87,7 @@ dev = [
     "alembic>=1.9.1",
     "types-ujson>=5.7.0.0",
     "sqlalchemy[mypy]>=1.4.46",
+    "pytest>=7.2.0",
 ]
 
 [build-system]
