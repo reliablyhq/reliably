@@ -33,7 +33,6 @@ jobs:
         python-version: "3.11"
         cache: false
         prerelease: true
-        enable-pep582: true
         cache-dependency-path: |
           ./backend/pdm.lock
 
@@ -45,7 +44,7 @@ jobs:
     - name: install dependencies
       working-directory: ./backend
       run: |
-        pdm install -d --no-lock
+        pdm install -v -d --no-lock
 
     - name: lint the code
       working-directory: ./backend
