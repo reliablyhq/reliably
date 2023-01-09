@@ -826,7 +826,7 @@ summary = "Module for decorators, wrappers and monkey patching."
 
 [metadata]
 lock_version = "4.1"
-content_hash = "sha256:9c88cc3c5c2bba4c7a98a1c479bd14d0b3941e7303ac038910ad676bfaf55e96"
+content_hash = "sha256:b4b3d82aa387bf2c16c3be3c59956d1cd3ca94ada601a38faa28979dd03aea7e"
 
 [metadata.files]
 "alembic 1.9.1" = [

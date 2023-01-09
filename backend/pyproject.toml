@@ -84,6 +84,7 @@ dev = [
     "bandit>=1.7.4",
     "ruff>=0.0.189",
     "mypy>=0.991",
+    "alembic>=1.9.1",
 ]
 
 [build-system]
