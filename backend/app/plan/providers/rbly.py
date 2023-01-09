@@ -3,7 +3,7 @@ import hashlib
 import logging
 import secrets
 from base64 import b64encode
-from typing import Any, List, Tuple, cast
+from typing import Any, List, Literal, Tuple, cast
 
 import httpx
 from starlette.requests import Request
@@ -162,6 +162,8 @@ async def create_cloud_run_job(
             "reliably.com/plan": plan_id,
         }
 
+        volumes = []
+        volume_mounts = []
         envs: List[Any] = []
         if env:
             if env.envvars:
@@ -173,18 +175,41 @@ async def create_cloud_run_job(
                     project_id, plan_id, env, tk
                 )
 
-                for (env_name, sec_path) in sec_names:
-                    envs.append(
-                        {
-                            "name": env_name,
-                            "valueFrom": {  # type: ignore
-                                "secretKeyRef": {
-                                    "key": "latest",
-                                    "name": sec_path,
-                                }
-                            },
-                        }
-                    )
+                for (
+                    as_file,
+                    env_name,
+                    sec_path,
+                    filepath,
+                    mountpath,
+                    volume_name,
+                ) in sec_names:
+                    if as_file:
+                        volumes.append(
+                            {
+                                "name": volume_name,
+                                "secret": {
+                                    "items": [
+                                        {"key": "latest", "path": filepath}
+                                    ],
+                                    "secretName": sec_path,
+                                },
+                            }
+                        )
+                        volume_mounts.append(
+                            {"mountPath": mountpath, "name": volume_name}
+                        )
+                    else:
+                        envs.append(
+                            {
+                                "name": env_name,
+                                "valueFrom": {  # type: ignore
+                                    "secretKeyRef": {
+                                        "key": "latest",
+                                        "name": sec_path,
+                                    }
+                                },
+                            }
+                        )
 
         envs.append({"name": "RELIABLY_PLAN_ID", "value": plan_id})
         envs.append({"name": "RELIABLY_HOST", "value": host})
@@ -254,6 +279,7 @@ async def create_cloud_run_job(
                                     "containers": [
                                         {
                                             "image": dep.image,
+                                            "volumeMounts": volume_mounts,
                                             "args": [
                                                 "--verbose",
                                                 "--settings",
@@ -272,6 +298,7 @@ async def create_cloud_run_job(
                                             "env": envs,
                                         }
                                     ],
+                                    "volumes": volumes,
                                 }
                             }
                         },
@@ -372,7 +399,10 @@ async def store_environment_secrets(
     plan_id: str,
     env: environment.schemas.Environment,
     gcp_token: str,
-) -> List[Tuple[str, str]]:
+) -> List[
+    Tuple[Literal[False], str, str, None, None, None]
+    | Tuple[Literal[True], str, str, str, str, str]
+]:
     secret_names = []
 
     if not env.secrets:
@@ -417,9 +447,23 @@ async def store_environment_secrets(
                     f"{r.status_code} => {r.json()}",
                 )
 
-            secret_names.append((sec.env_name, secret_name))
+            if isinstance(sec, environment.schemas.EnvironmentSecret):
+                secret_names.append(
+                    (False, sec.env_name, secret_name, None, None, None)
+                )
+            else:
+                secret_names.append(
+                    (  # type: ignore
+                        True,
+                        sec.env_name,
+                        secret_name,
+                        sec.file,
+                        sec.mount,
+                        secrets.token_hex(8),
+                    )
+                )
 
-    return secret_names
+    return secret_names  # type: ignore
 
 
 async def store_agent_token_as_secret(
