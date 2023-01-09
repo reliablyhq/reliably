@@ -43,8 +43,16 @@ def _encrypt_with_gcloud_kms(
     import google_crc32c
     from google.cloud import kms
 
+    crc32c_data = google_crc32c.value(data)
+
     client = kms.KeyManagementServiceClient()
-    response = client.encrypt(request={"name": keyname, "plaintext": data})
+    response = client.encrypt(
+        request={
+            "name": keyname,
+            "plaintext": data,
+            "plaintext_crc32c": crc32c_data,
+        }
+    )
 
     if not response.verified_plaintext_crc32c:
         raise Exception("Corruption of the request during transit")
