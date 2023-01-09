@@ -33,6 +33,7 @@ jobs:
         python-version: "3.11"
         cache: false
         prerelease: true
+        version: 2.3.3
         cache-dependency-path: |
           ./backend/pdm.lock
 
@@ -44,9 +45,7 @@ jobs:
     - name: install dependencies
       working-directory: ./backend
       run: |
-        pdm install pip setuptools wheel
-        pip install .
-        
+        pdm sync -d
 
     - name: lint the code
       working-directory: ./backend
