@@ -85,6 +85,8 @@ dev = [
     "ruff>=0.0.189",
     "mypy>=0.991",
     "alembic>=1.9.1",
+    "types-ujson>=5.7.0.0",
+    "sqlalchemy[mypy]>=1.4.46",
 ]
 
 [build-system]
