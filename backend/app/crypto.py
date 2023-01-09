@@ -80,10 +80,26 @@ def _encrypt_with_cryptography(data: bytes, secret_key: str | None) -> bytes:
 def _decrypt_with_gcloud_kms(
     data: bytes, keyname: str | None
 ) -> bytes:  # pragma: no cover
+    import google_crc32c
     from google.cloud import kms
 
+    crc32c_data = google_crc32c.value(data)
+
     client = kms.KeyManagementServiceClient()
-    return client.decrypt(request={"name": keyname, "plaintext": data})
+    resp = client.decrypt(
+        request={
+            "name": keyname,
+            "ciphertext": data,
+            "ciphertext_crc32c": crc32c_data,
+        }
+    )
+
+    if not resp.plaintext_crc32c == google_crc32c.value(resp.plaintext):
+        raise Exception(
+            "Corruption of the response during transit, cannot decrypt"
+        )
+
+    return resp.plaintext
 
 
 def _decrypt_with_cryptography(data: bytes, secret_key: str | None) -> bytes:
