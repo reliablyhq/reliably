@@ -40,10 +40,10 @@ async def test_reliably_execute_plan(stack_ready, application):
     e = environment.schemas.EnvironmentCreate(
         name="my-env",
         envvars=environment.schemas.EnvironmentVars(
-            __root__=[{"env_name": "MY_VAR", "value": "hi"}]
+            __root__=[{"var_name": "MY_VAR", "value": "hi"}]
         ),
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"env_name": "MY_VAR", "value": "hi", "key": "blah"}]
+            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
         )
     )
     async with SessionLocal() as db:
@@ -163,10 +163,10 @@ async def test_execute_plan_with_error(stack_ready, application):
     e = environment.schemas.EnvironmentCreate(
         name="my-env",
         envvars=environment.schemas.EnvironmentVars(
-            __root__=[{"env_name": "MY_VAR", "value": "hi"}]
+            __root__=[{"var_name": "MY_VAR", "value": "hi"}]
         ),
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"env_name": "MY_VAR", "value": "hi", "key": "blah"}]
+            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
         )
     )
     async with SessionLocal() as db:
@@ -270,10 +270,10 @@ async def test_reliably_delete_plan(stack_ready, application):
     e = environment.schemas.EnvironmentCreate(
         name="my-env",
         envvars=environment.schemas.EnvironmentVars(
-            __root__=[{"env_name": "MY_VAR", "value": "hi"}]
+            __root__=[{"var_name": "MY_VAR", "value": "hi"}]
         ),
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"env_name": "MY_VAR", "value": "hi", "key": "blah"}]
+            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
         )
     )
     async with SessionLocal() as db:

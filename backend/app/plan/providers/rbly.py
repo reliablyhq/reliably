@@ -168,7 +168,7 @@ async def create_cloud_run_job(
         if env:
             if env.envvars:
                 for e in env.envvars.__root__:
-                    envs.append({"name": e.env_name, "value": e.value})
+                    envs.append({"name": e.var_name, "value": e.value})
 
             if env.secrets:
                 sec_names = await store_environment_secrets(
@@ -449,7 +449,7 @@ async def store_environment_secrets(
 
             if isinstance(sec, environment.schemas.EnvironmentSecret):
                 secret_names.append(
-                    (False, sec.env_name, secret_name, None, None, None)
+                    (False, sec.var_name, secret_name, None, None, None)
                 )
             else:
                 secret_names.append(

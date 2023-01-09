@@ -16,7 +16,7 @@ __all__ = [
 
 
 class EnvironmentVar(BaseSchema):
-    env_name: str
+    var_name: str
     value: str
 
 
@@ -26,7 +26,7 @@ class EnvironmentVars(BaseSchema):
 
 class EnvironmentSecret(BaseSchema):
     key: str
-    env_name: str
+    var_name: str
     value: SecretStr
 
     class Config:

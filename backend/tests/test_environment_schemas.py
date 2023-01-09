@@ -20,9 +20,9 @@ def test_environment(fake: Faker):
             org_id=org_id,
             name=name,
             created_date=now,
-            envvars=[{"env_name": "MY_VAR", "value": "hi"}],
+            envvars=[{"var_name": "MY_VAR", "value": "hi"}],
             secrets=[
-                {"env_name": "MY_SECRET", "value": "hello", "key": "rbly_sec"}
+                {"var_name": "MY_SECRET", "value": "hello", "key": "rbly_sec"}
             ],
         )
     )
@@ -31,8 +31,8 @@ def test_environment(fake: Faker):
     assert u.org_id == org_id
     assert u.name == name
     assert u.created_date == now
-    assert u.envvars.__root__[0].env_name == "MY_VAR"
+    assert u.envvars.__root__[0].var_name == "MY_VAR"
     assert u.envvars.__root__[0].value == "hi"
-    assert u.secrets.__root__[0].env_name == "MY_SECRET"
+    assert u.secrets.__root__[0].var_name == "MY_SECRET"
     assert u.secrets.__root__[0].value.get_secret_value() == "hello"
     assert u.secrets.__root__[0].key == "rbly_sec"

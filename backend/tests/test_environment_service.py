@@ -22,8 +22,8 @@ async def test_create_environment(
         headers=headers,
         json={
             "name": name,
-            "envvars": [{"env_name": "MY_VAR", "value": "hi"}],
-            "secrets": [{"env_name": "SEC", "value": "hello", "key": "mykey"}],
+            "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
+            "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
         },
     )
     assert response.status_code == 201
@@ -47,8 +47,8 @@ async def test_get_environment_return_secrets_in_plaintext(
         headers=headers,
         json={
             "name": name,
-            "envvars": [{"env_name": "MY_VAR", "value": "hi"}],
-            "secrets": [{"env_name": "SEC", "value": "hello", "key": "mykey"}],
+            "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
+            "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
         },
     )
     assert response.status_code == 201
@@ -61,7 +61,7 @@ async def test_get_environment_return_secrets_in_plaintext(
         headers=headers,
     )
     resp = response.json()
-    assert resp["envvars"] == [{"env_name": "MY_VAR", "value": "hi"}]
+    assert resp["envvars"] == [{"var_name": "MY_VAR", "value": "hi"}]
     assert len(resp["secrets"]) == 1
 
 
@@ -79,8 +79,8 @@ async def test_delete_environment(
         headers=headers,
         json={
             "name": name,
-            "envvars": [{"env_name": "MY_VAR", "value": "hi"}],
-            "secrets": [{"env_name": "SEC", "value": "hello", "key": "mykey"}],
+            "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
+            "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
         },
     )
     assert response.status_code == 201
@@ -121,8 +121,8 @@ async def test_cannot_get_environment_from_another_org(
         headers=headers,
         json={
             "name": name,
-            "envvars": [{"env_name": "MY_VAR", "value": "hi"}],
-            "secrets": [{"env_name": "SEC", "value": "hello", "key": "mykey"}],
+            "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
+            "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
         },
     )
     assert response.status_code == 201
@@ -163,8 +163,8 @@ async def test_cannot_delete_environment_from_another_org(
         headers=headers,
         json={
             "name": name,
-            "envvars": [{"env_name": "MY_VAR", "value": "hi"}],
-            "secrets": [{"env_name": "SEC", "value": "hello", "key": "mykey"}],
+            "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
+            "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
         },
     )
     assert response.status_code == 201
@@ -198,8 +198,8 @@ async def test_list_environments(
         headers=headers,
         json={
             "name": name,
-            "envvars": [{"env_name": "MY_VAR", "value": "hi"}],
-            "secrets": [{"env_name": "SEC", "value": "hello", "key": "mykey"}],
+            "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
+            "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
         },
     )
     assert response.status_code == 201
@@ -230,8 +230,8 @@ async def test_paginate_environments(
         headers=headers,
         json={
             "name": name,
-            "envvars": [{"env_name": "MY_VAR", "value": "hi"}],
-            "secrets": [{"env_name": "SEC", "value": "hello", "key": "mykey"}],
+            "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
+            "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
         },
     )
     assert response.status_code == 201
@@ -242,8 +242,8 @@ async def test_paginate_environments(
         headers=headers,
         json={
             "name": name,
-            "envvars": [{"env_name": "MY_VAR", "value": "hi"}],
-            "secrets": [{"env_name": "SEC", "value": "hello", "key": "mykey"}],
+            "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
+            "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
         },
     )
     assert response.status_code == 201
@@ -254,8 +254,8 @@ async def test_paginate_environments(
         headers=headers,
         json={
             "name": name,
-            "envvars": [{"env_name": "MY_VAR", "value": "hi"}],
-            "secrets": [{"env_name": "SEC", "value": "hello", "key": "mykey"}],
+            "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
+            "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
         },
     )
     assert response.status_code == 201
