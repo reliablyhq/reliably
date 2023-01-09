@@ -45,7 +45,12 @@ async def schedule_plan(
             case "gcp_cloud_run":
                 await gcp.cloud_run_job.execute_plan(plan, dep, org_id, request)
             case "reliably_cloud":
-                env = await get_environment_from_plan(plan)
+                try:
+                    env = await get_environment_from_plan(plan)
+                except Exception as x:
+                    raise errors.PlanFailedError(
+                        str(plan.id), f"failed to fetch environment: {str(x)}"
+                    ) from x
                 await rbly.execute_plan(
                     plan, dep, env, org_id, user_id, request
                 )
@@ -87,7 +92,12 @@ async def delete_plan(plan: schemas.Plan, org_id: str) -> None:
             case "gcp_cloud_run":
                 await gcp.cloud_run_job.delete_plan(plan, dep)
             case "reliably_cloud":
-                env = await get_environment_from_plan(plan)
+                try:
+                    env = await get_environment_from_plan(plan)
+                except Exception as x:
+                    raise errors.PlanFailedError(
+                        str(plan.id), f"failed to fetch environment: {str(x)}"
+                    ) from x
                 await rbly.delete_plan(plan, dep, env)
             case "noop":  # noqa
                 await noop.delete_plan(plan, dep)
