@@ -32,6 +32,7 @@ jobs:
       with:
         python-version: "3.11"
         cache: true
+        prerelease: true
         cache-dependency-path: |
           ./backend/pdm.lock
 
