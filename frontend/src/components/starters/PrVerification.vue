@@ -131,7 +131,6 @@ const onRepoBlur = (): void => {
   } else {
     try {
       let repo = urlToRepository(prRepo.value);
-      console.log(repo);
       if (repo.repository === undefined) {
         isRepoValid.value = false;
       } else {

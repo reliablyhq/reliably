@@ -1,5 +1,5 @@
 <template>
-  <p>You are about to delete an deployment. This action cannot be undone.</p>
+  <p>You are about to delete a deployment. This action cannot be undone.</p>
   <p>Type 'DELETE' to proceed.</p>
   <form class="form">
     <div class="inputWrapper">
