@@ -613,7 +613,7 @@ def remove_contributions_from_experiment(
 
     for c in contributions:
         if c in recorded_contribs:
-            recorded_contribs[c] = recorded_contribs[c] - 1
+            recorded_contribs[c] = max(0, recorded_contribs[c] - 1)
         else:
             recorded_contribs.pop(c, None)
 
@@ -629,7 +629,7 @@ def remove_contributions_from_execution(
 
     for c in contributions:
         if c in recorded_contribs:
-            recorded_contribs[c] = recorded_contribs[c] - 1
+            recorded_contribs[c] = max(0, recorded_contribs[c] - 1)
         else:
             recorded_contribs.pop(c, None)
 
