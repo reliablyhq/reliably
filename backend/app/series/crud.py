@@ -461,12 +461,12 @@ def transform_series(
         s["labels"].append(r["id"])
         for i, d in enumerate(r["data"]):
             try:
-                serie = s["series"][i]
+                serie = s["datasets"][i]
                 serie["data"].append(d["data"][0])
             except IndexError:
                 serie = deepcopy(d)
                 serie["stack"] = "breakdown"
-                s["series"].append(serie)
+                s["datasets"].append(serie)
 
             c = collated_durations[serie["loc"]] or 0
             collated_durations[serie["loc"]] = c + d["data"][0]

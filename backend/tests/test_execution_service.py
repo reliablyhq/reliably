@@ -438,7 +438,7 @@ async def test_create_execution(
     )
     assert response.status_code == 200
     series = response.json()
-    assert series["x"][0]["data"] == [exec["id"]]
+    assert series["labels"] == [exec["id"]]
 
 
 @pytest.mark.anyio
