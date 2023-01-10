@@ -77,3 +77,33 @@ async def contributions_for_experiments_in_org(
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
     return crud.transform_contributions_series(result)  # type: ignore
+
+
+@router.get(
+    "/contributions/for/executions",
+    response_model=schemas.ExecutionBreakdownSeries,
+    status_code=status.HTTP_200_OK,
+    description="Get execution's contributions breakdown",
+    tags=["Series", "Experiment"],
+    summary="Get execution's contributions breakdown",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.ExecutionBreakdownSeries,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Series for execution was not found",
+        },
+    },
+)
+async def contributions_for_executions_in_org(
+    db: AsyncSession = Depends(get_db),
+    org: organization.models.Organization = Depends(valid_org),
+) -> Dict[str, Any]:
+    result = await crud.get_series_by_kind(
+        db, org.id, "org-contributions-for-executions"  # type: ignore
+    )
+    if not result:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    return crud.transform_contributions_series(result)  # type: ignore
