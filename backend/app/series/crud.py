@@ -23,6 +23,7 @@ __all__ = [
     "consume_experiment_as_series",
     "remove_experiment_series_data",
     "transform_contributions_series",
+    "remove_execution_series_data",
 ]
 logger = logging.getLogger()
 
@@ -445,6 +446,38 @@ async def remove_experiment_series_data(
     return None
 
 
+async def remove_execution_series_data(
+    org_id: UUID4, journal: Dict[str, Any]
+) -> None:
+    async with SessionLocal() as db:
+        r = (
+            (
+                await db.execute(
+                    select(models.Series)
+                    .where(models.Series.org_id == str(org_id))
+                    .where(
+                        models.Series.kind == "org-contributions-for-executions"
+                    )
+                    .order_by(desc(models.Series.created_date))
+                    .limit(1)
+                    .with_for_update()
+                )
+            )
+            .scalars()
+            .first()
+        )
+
+        if r:
+            if remove_contributions_from_execution(r.data, journal) is True:
+                # tell SA that we changed something
+                flag_modified(r, "data")
+                await db.commit()
+            else:
+                await db.rollback()
+
+    return None
+
+
 def add_activities(
     journal: Dict[str, Any], exec_id: UUID4, journal_dt_ts: float
 ) -> Dict[str, Any]:
@@ -575,6 +608,22 @@ def remove_contributions_from_experiment(
     recorded_contribs: Dict[str, int], experiment: Dict[str, Any]
 ) -> bool:
     contributions = experiment.get("contributions")
+    if not contributions:
+        return False
+
+    for c in contributions:
+        if c in recorded_contribs:
+            recorded_contribs[c] = recorded_contribs[c] - 1
+        else:
+            recorded_contribs.pop(c, None)
+
+    return True
+
+
+def remove_contributions_from_execution(
+    recorded_contribs: Dict[str, int], journal: Dict[str, Any]
+) -> bool:
+    contributions = journal.get("experiment", {}).get("contributions")
     if not contributions:
         return False
 

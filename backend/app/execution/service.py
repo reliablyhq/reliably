@@ -1,3 +1,4 @@
+import logging
 import sys
 from typing import Dict, List
 
@@ -12,6 +13,7 @@ from . import crud, models, schemas, validators
 
 __all__ = ["router"]
 
+logger = logging.getLogger()
 router = APIRouter(prefix="/experiments/{exp_id}/executions")
 org_exec_router = APIRouter(prefix="/executions")
 plan_exec_router = APIRouter(prefix="/plans/{plan_id}/executions")
@@ -122,8 +124,19 @@ async def get(
 )
 async def delete(
     exec: models.Execution = Depends(validators.valid_execution),
+    org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> None:
+    try:
+        await series.crud.remove_execution_series_data(
+            org.id, exec.result  # type: ignore
+        )
+    except Exception:
+        logger.warning(
+            f"failed to delete series data for execution {str(exec.id)}",
+            exc_info=True,
+        )
+
     await crud.delete_execution(db, exec.id)  # type: ignore
 
 
