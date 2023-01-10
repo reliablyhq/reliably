@@ -6,9 +6,9 @@ RUN groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc
 
 ADD requirements.txt requirements.txt
 RUN apt-get update && \
-    apt-get install -y python3 python3-pip python3.10-venv && \
+    apt-get install -y python3.11 python3-pip python3.11-venv && \
     apt-get install -y --no-install-recommends build-essential gcc && \
-    python3 -m venv /home/svc/.venv && \
+    python3.11 -m venv /home/svc/.venv && \
     /home/svc/.venv/bin/pip install --no-cache-dir -q -U --disable-pip-version-check --prefer-binary pip && \
     /home/svc/.venv/bin/pip install --no-cache-dir -q --prefer-binary setuptools wheel && \
     /home/svc/.venv/bin/pip install --no-cache-dir -U --prefer-binary -r requirements.txt && \
@@ -23,7 +23,7 @@ LABEL org.opencontainers.image.vendor="Reliably"
 LABEL org.opencontainers.image.url="https://reliably.com"
 LABEL org.opencontainers.image.licenses="Apache-2.0"
 
-RUN apt-get update && apt-get install -y python3 && apt-get clean &&rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y python3.11 && apt-get clean &&rm -rf /var/lib/apt/lists/*
 RUN groupadd -g 1001 svc && useradd -m -u 1001 -g svc svc
 COPY --from=build-venv --chown=svc:svc /home/svc/.venv/ /home/svc/.venv
 WORKDIR /home/svc
