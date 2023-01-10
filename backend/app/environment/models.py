@@ -51,7 +51,7 @@ class Environment(Base):
         index=True,
         server_default=text("gen_random_uuid()"),
     )
-    name = Column(String, unique=True, index=True)
+    name = Column(String, index=True)
     created_date = Column(DateTime(timezone=True), server_default=func.now())
     org_id = Column(UUID, nullable=False, index=True)
     envvars = Column(JSONB, nullable=False)
