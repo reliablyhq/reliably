@@ -151,9 +151,6 @@ async def auth_with(
                         org.id  # type: ignore
                     )
 
-            async with SessionLocal() as d:
-                await series.crud.delete_org_series(d, org.id)  # type: ignore
-
             xs = await execution.crud.get_executions_by_org(
                 db, org.id, page=0, limit=1000  # type: ignore
             )
