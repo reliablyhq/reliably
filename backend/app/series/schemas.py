@@ -7,10 +7,6 @@ from app.schemas import BaseSchema
 __all__ = ["ExecutionBreakdownSeries"]
 
 
-class ExperimentExecutionsDurationBreakdownSeriesX(BaseSchema):  # noqa
-    data: List[UUID4]
-
-
 class ExperimentExecutionsDurationBreakdownItem(BaseSchema):  # noqa
     name: str
     data: List[float | None]
@@ -26,8 +22,8 @@ class ExperimentExecutionsDurationCollatedItem(BaseSchema):
 
 
 class ExecutionBreakdownSeries(BaseSchema):  # noqa
-    x: List[ExperimentExecutionsDurationBreakdownSeriesX]
-    series: List[
+    labels: List[UUID4]
+    datasets: List[
         ExperimentExecutionsDurationBreakdownItem
         | ExperimentExecutionsDurationCollatedItem
     ]

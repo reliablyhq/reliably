@@ -435,7 +435,7 @@ def to_utc_timestamp(ts: str) -> float:
 def transform_series(
     series: models.Series, offset: int = 0, count: int = 1
 ) -> Dict[str, Any]:
-    s: Dict[str, Any] = {"x": [{"data": []}], "series": []}
+    s: Dict[str, Any] = {"labels": [], "datasets": []}
     results = cast(List, series.data)[offset : (offset + count)]  # noqa: E203
     num_results = len(results)
 
@@ -458,7 +458,7 @@ def transform_series(
             "rollback": None,
         }
 
-        s["x"][0]["data"].append(r["id"])
+        s["labels"].append(r["id"])
         for i, d in enumerate(r["data"]):
             try:
                 serie = s["series"][i]
@@ -474,5 +474,5 @@ def transform_series(
         for loc in collated_durations:
             by_locs[loc]["data"][j] = collated_durations[loc]  # type: ignore
 
-    s["series"].extend(collated)
+    s["datasets"].extend(collated)
     return s
