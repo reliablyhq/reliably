@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, Dict, List
 
-import ujson
+import orjson
 from pydantic import UUID4, Json, validator
 
 from app.schemas import BaseSchema
@@ -15,7 +15,7 @@ class ExecutionBase(BaseSchema):  # pragma: no cover
     @validator("result", pre=True)
     def ensure_json_string(cls, v, **kwargs) -> Json:  # type: ignore
         if isinstance(v, dict):
-            v = ujson.dumps(v)
+            v = orjson.dumps(v)
         return v
 
 

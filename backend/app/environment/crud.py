@@ -1,6 +1,6 @@
 from typing import List, cast
 
-import ujson
+import orjson
 from pydantic import UUID4
 from sqlalchemy import asc, delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,7 +23,7 @@ async def create_environment(
     db_env = models.Environment(
         name=env.name,
         org_id=org_id,
-        envvars=ujson.loads(env.envvars.json()),
+        envvars=orjson.loads(env.envvars.json()),
         secrets=env.secrets,
     )
     db.add(db_env)

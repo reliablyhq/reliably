@@ -3,7 +3,7 @@ import logging.config
 from datetime import datetime, timezone
 from typing import Any, Dict
 
-import ujson
+import orjson
 from opentelemetry.instrumentation.logging.constants import (
     DEFAULT_LOGGING_FORMAT,
 )
@@ -41,17 +41,6 @@ def _get_log_level(level: str) -> int:
         return logging.ERROR
 
     return logging.NOTSET
-
-
-def _json_dumps(*args, **kwargs) -> str:  # type: ignore
-    """
-    ujson doesn't expose the `cls` argument in its `dumps` function
-    so we drop it here before calling the function.
-    """
-    kwargs.pop("cls", None)
-    return ujson.dumps(
-        *args, escape_forward_slashes=False, **kwargs
-    )  # type: ignore
 
 
 class HighPrecisionDateTimeFormatter(logging.Formatter):
@@ -106,7 +95,7 @@ def _generate_logger_config(settings: Settings) -> Dict[str, Any]:
                 "()": "app.log.JsonHighPrecisionDateTimeFormatter",
                 "fmt": struct_fmt,
                 "json_default": pydantic_encoder,
-                "json_serializer": _json_dumps,
+                "json_serializer": orjson.dumps,
                 "json_indent": 0,
                 "timestamp": True,
             },

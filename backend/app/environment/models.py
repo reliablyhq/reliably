@@ -1,6 +1,6 @@
 from typing import Any, Dict, List
 
-import ujson
+import orjson
 from sqlalchemy import Column, DateTime, Index, LargeBinary, String, func, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.types import TypeDecorator
@@ -33,7 +33,7 @@ class EnvironmentSecretType(TypeDecorator):
     ) -> List[Dict[str, Any]] | None:
         if value is not None:
             settings = get_settings()
-            return ujson.loads(decrypt(value, settings))  # type: ignore
+            return orjson.loads(decrypt(value, settings))  # type: ignore
 
         return None
 

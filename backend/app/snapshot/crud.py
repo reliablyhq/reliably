@@ -1,6 +1,6 @@
 from typing import Any, List, cast
 
-import ujson
+import orjson
 from pydantic import UUID4
 from sqlalchemy import (
     cast as sa_cast,
@@ -36,7 +36,7 @@ async def create_snapshot(
         org_id=str(org_id),
         user_id=str(user_id),
         agent_id=str(agent_id),
-        snapshot=ujson.loads(snapshot.json()),
+        snapshot=orjson.loads(snapshot.json()),
     )
     db.add(db_snapshot)
     await db.commit()

@@ -1,7 +1,7 @@
 import secrets
 from typing import List
 
-import ujson
+import orjson
 from pydantic import UUID4
 from sqlalchemy import asc, delete, desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -30,7 +30,7 @@ async def create_plan(
     db: AsyncSession, org_id: UUID4, plan: schemas.PlanCreate
 ) -> models.Plan:
     # pydantic doesn't deal well with nested dicts containing UUID
-    plan_dict = ujson.loads(plan.json())
+    plan_dict = orjson.loads(plan.json())
     db_env = models.Plan(
         org_id=org_id,
         definition=plan_dict,

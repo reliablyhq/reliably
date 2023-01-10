@@ -1,6 +1,6 @@
 from typing import List, cast
 
-import ujson
+import orjson
 from pydantic import UUID4
 from sqlalchemy import asc, delete, func, select
 from sqlalchemy.exc import IntegrityError
@@ -21,7 +21,7 @@ __all__ = [
 async def create_deployment(
     db: AsyncSession, org_id: UUID4, env: schemas.DeploymentCreate
 ) -> models.Deployment:
-    df = ujson.loads(env.definition.json())
+    df = orjson.loads(env.definition.json())
     db_env = models.Deployment(name=env.name, org_id=org_id, definition=df)
     try:
         db.add(db_env)

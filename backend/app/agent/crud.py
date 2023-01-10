@@ -1,7 +1,7 @@
 import secrets
 from typing import List, cast
 
-import ujson
+import orjson
 from pydantic import UUID4
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -151,7 +151,7 @@ async def set_state(
     q = (
         update(models.Agent)
         .where(models.Agent.id == str(agent_id))
-        .values(state=ujson.loads(state.json()))
+        .values(state=orjson.loads(state.json()))
     )
 
     await db.execute(q)

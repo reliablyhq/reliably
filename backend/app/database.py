@@ -4,7 +4,7 @@ import ssl
 import tempfile
 from typing import Callable, Dict
 
-import ujson
+import orjson
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -52,6 +52,10 @@ class Base(metaclass=DeclarativeMeta):
     __init__ = mapper_registry.constructor
 
 
+def _json_dumps(*args, **kwargs) -> str:  # type: ignore[no-untyped-def]
+    return orjson.dumps(*args, **kwargs).decode("utf-8")
+
+
 def create_db_engine(settings: Settings) -> AsyncEngine:
     """
     Initialize the SQLAlchemy engine and bind it to the session factory.
@@ -62,8 +66,8 @@ def create_db_engine(settings: Settings) -> AsyncEngine:
         pool_pre_ping=True,
         future=True,
         echo=False,
-        json_deserializer=ujson.loads,
-        json_serializer=ujson.dumps,
+        json_deserializer=orjson.loads,
+        json_serializer=_json_dumps,
         connect_args={"ssl": sslctx},
     )
 

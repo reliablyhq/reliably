@@ -13,7 +13,6 @@ from app.log import (
     JsonHighPrecisionDateTimeFormatter,
     _generate_logger_config,
     _get_log_level,
-    _json_dumps,
 )
 
 
@@ -26,11 +25,6 @@ def test_parse_all_log_levels():
 
 def test_must_be_a_valid_log_level():
     _get_log_level("BOOM") == logging.NOTSET
-
-
-def test_json_dump_drop_cls_kwarg():
-    o = {"hello": "world"}
-    assert json.loads(_json_dumps(o, cls="hello")) == o
 
 
 def test_configure_logging_with_plain_formatter(settings: Settings):

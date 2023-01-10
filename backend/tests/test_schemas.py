@@ -1,11 +1,10 @@
-import ujson
+import orjson
 
 from app.schemas import BaseSchema, OkResponse
 
 
-def test_use_ujson_provider():
-    assert BaseSchema.Config.json_dumps == ujson.dumps
-    assert BaseSchema.Config.json_loads == ujson.loads
+def test_use_orjson_provider():
+    assert BaseSchema.Config.json_loads == orjson.loads
 
 
 def test_ok_response():

@@ -6,7 +6,7 @@ from typing import cast
 from urllib.parse import urlparse
 
 import httpx
-import ujson
+import orjson
 from pydantic import BaseModel, HttpUrl, SecretStr
 from ruamel.yaml import YAML
 
@@ -195,7 +195,7 @@ async def configure_workflow(
                 step_with["reliably-host"] = git.reliably_host
                 step_with["experiment-url"] = git.experiment_url
                 step_with["plan-id"] = plan_id
-                step_with["reliably-experiment-extra"] = ujson.dumps(
+                step_with["reliably-experiment-extra"] = orjson.dumps(
                     [
                         {
                             "type": "url",
@@ -203,9 +203,8 @@ async def configure_workflow(
                             "value": git.dir_url,
                         }
                     ],
-                    indent=False,
-                    escape_forward_slashes=False,
-                )
+                    option=orjson.OPT_INDENT_2,
+                ).decode("utf-8")
 
                 if "reliably-agent-token" not in step_with:
                     at = r"${{ secrets.RELIABLY_AGENT_TOKEN }}"  # nosec B105

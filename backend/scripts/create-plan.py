@@ -2,7 +2,7 @@ import asyncio
 import os
 
 import httpx
-import ujson
+import orjson
 
 
 ENVIRONMENT = {
@@ -60,7 +60,7 @@ PLAN = {
 }
 
 EXPERIMENT_2 = {
-    "experiment": ujson.dumps({"version": "1.0.0",
+    "experiment": orjson.dumps({"version": "1.0.0",
         "title": "DEMO: Terminate pods",
         "description": "n/a",
         "contributions": {
@@ -88,7 +88,7 @@ EXPERIMENT_2 = {
 }
 
 EXPERIMENT = {
-    "experiment": ujson.dumps({
+    "experiment": orjson.dumps({
         "version": "1.0.0",
         "title": "DEMO: Teams can sustain a healthy capacity towards closing PRs",
         "description": "n/a",

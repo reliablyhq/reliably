@@ -1,7 +1,7 @@
 from base64 import b64encode
 from typing import Callable, Dict, Tuple
 
-import ujson
+import orjson
 from authlib.integrations.starlette_client import StarletteOAuth2App
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import RedirectResponse
@@ -49,7 +49,7 @@ async def login_with_provider(request: Request, provider: str) -> None:
     response = await client.authorize_redirect(
         request,
         redirect_uri=redirect_uri,
-        state=b64encode(ujson.dumps(state).encode("utf-8")).decode("utf-8"),
+        state=b64encode(orjson.dumps(state)).decode("utf-8"),
     )
 
     # some reverse proxies fail when content length is missing

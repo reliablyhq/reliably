@@ -1,6 +1,6 @@
 from typing import List, cast
 
-import ujson
+import orjson
 from pydantic import UUID4
 from sqlalchemy import asc, delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -29,7 +29,7 @@ async def create_catalog(
     db_catalog = models.Catalog(
         org_id=str(org_id),
         user_id=str(user_id) if user_id else None,
-        manifest=ujson.loads(manifest.json(by_alias=True)),
+        manifest=orjson.loads(manifest.json(by_alias=True)),
     )
     db.add(db_catalog)
     await db.commit()
