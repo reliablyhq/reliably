@@ -352,6 +352,32 @@ async def consume_journal_as_series(
 
             await db.commit()
 
+    async with SessionLocal() as db:
+        r = (
+            (
+                await db.execute(
+                    select(models.Series)
+                    .where(models.Series.org_id == str(org_id))
+                    .where(
+                        models.Series.kind == "org-contributions-for-executions"
+                    )
+                    .order_by(desc(models.Series.created_date))
+                    .limit(1)
+                    .with_for_update()
+                )
+            )
+            .scalars()
+            .first()
+        )
+
+        if r:
+            if add_contributions_from_executions(r.data, journal) is True:
+                # tell SA that we changed something
+                flag_modified(r, "data")
+                await db.commit()
+            else:
+                await db.rollback()
+
 
 async def consume_experiment_as_series(
     org_id: UUID4, experiment: Dict[str, Any]
@@ -517,6 +543,22 @@ def add_contributions_from_experiment(
     recorded_contribs: Dict[str, int], experiment: Dict[str, Any]
 ) -> bool:
     contributions = experiment.get("contributions")
+    if not contributions:
+        return False
+
+    for c in contributions:
+        if c in recorded_contribs:
+            recorded_contribs[c] = recorded_contribs[c] + 1
+        else:
+            recorded_contribs[c] = 1
+
+    return True
+
+
+def add_contributions_from_executions(
+    recorded_contribs: Dict[str, int], journal: Dict[str, Any]
+) -> bool:
+    contributions = journal.get("experiment", {}).get("contributions")
     if not contributions:
         return False
 
