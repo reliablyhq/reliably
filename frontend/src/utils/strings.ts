@@ -109,3 +109,18 @@ export function formatTolerance(t: Probe["tolerance"]): string {
     return "Probe";
   }
 }
+
+// dec2hex :: Integer -> String
+// i.e. 0-255 -> '00'-'ff'
+// Used by generateKey()
+function dec2hex(dec: number): string {
+  return dec.toString(16).padStart(2, "0");
+}
+
+// generateKey :: Integer -> String
+// Used to generate a random key for environment secrets
+export function generateKey(len: number) {
+  var arr = new Uint8Array((len || 40) / 2);
+  crypto.getRandomValues(arr);
+  return Array.from(arr, dec2hex).join("");
+}
