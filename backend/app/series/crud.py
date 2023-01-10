@@ -20,6 +20,9 @@ __all__ = [
     "transform_series",
     "has_org_series",
     "delete_experiment_series",
+    "consume_experiment_as_series",
+    "remove_experiment_series_data",
+    "transform_contributions_series",
 ]
 logger = logging.getLogger()
 
@@ -58,6 +61,28 @@ async def initialize_org_series(org_id: UUID4) -> None:
                 execution_id=None,
                 plan_id=None,
                 data=[],
+            )
+        )
+
+        db.add(
+            models.Series(
+                kind="org-contributions-for-experiments",
+                org_id=org_id,
+                experiment_id=None,
+                execution_id=None,
+                plan_id=None,
+                data={},
+            )
+        )
+
+        db.add(
+            models.Series(
+                kind="org-contributions-for-executions",
+                org_id=org_id,
+                experiment_id=None,
+                execution_id=None,
+                plan_id=None,
+                data={},
             )
         )
 
@@ -327,6 +352,70 @@ async def consume_journal_as_series(
 
             await db.commit()
 
+
+async def consume_experiment_as_series(
+    org_id: UUID4, experiment: Dict[str, Any]
+) -> None:
+    async with SessionLocal() as db:
+        r = (
+            (
+                await db.execute(
+                    select(models.Series)
+                    .where(models.Series.org_id == str(org_id))
+                    .where(
+                        models.Series.kind
+                        == "org-contributions-for-experiments"
+                    )
+                    .order_by(desc(models.Series.created_date))
+                    .limit(1)
+                    .with_for_update()
+                )
+            )
+            .scalars()
+            .first()
+        )
+
+        if r:
+            if add_contributions_from_experiment(r.data, experiment) is True:
+                # tell SA that we changed something
+                flag_modified(r, "data")
+                await db.commit()
+            else:
+                await db.rollback()
+
+    return None
+
+
+async def remove_experiment_series_data(
+    org_id: UUID4, experiment: Dict[str, Any]
+) -> None:
+    async with SessionLocal() as db:
+        r = (
+            (
+                await db.execute(
+                    select(models.Series)
+                    .where(models.Series.org_id == str(org_id))
+                    .where(
+                        models.Series.kind
+                        == "org-contributions-for-experiments"
+                    )
+                    .order_by(desc(models.Series.created_date))
+                    .limit(1)
+                    .with_for_update()
+                )
+            )
+            .scalars()
+            .first()
+        )
+
+        if r:
+            if remove_contributions_from_experiment(r.data, experiment) is True:
+                # tell SA that we changed something
+                flag_modified(r, "data")
+                await db.commit()
+            else:
+                await db.rollback()
+
     return None
 
 
@@ -424,6 +513,38 @@ def add_activities_duration(
     return series
 
 
+def add_contributions_from_experiment(
+    recorded_contribs: Dict[str, int], experiment: Dict[str, Any]
+) -> bool:
+    contributions = experiment.get("contributions")
+    if not contributions:
+        return False
+
+    for c in contributions:
+        if c in recorded_contribs:
+            recorded_contribs[c] = recorded_contribs[c] + 1
+        else:
+            recorded_contribs[c] = 1
+
+    return True
+
+
+def remove_contributions_from_experiment(
+    recorded_contribs: Dict[str, int], experiment: Dict[str, Any]
+) -> bool:
+    contributions = experiment.get("contributions")
+    if not contributions:
+        return False
+
+    for c in contributions:
+        if c in recorded_contribs:
+            recorded_contribs[c] = recorded_contribs[c] - 1
+        else:
+            recorded_contribs.pop(c, None)
+
+    return True
+
+
 def to_utc_timestamp(ts: str) -> float:
     return (
         datetime.strptime(ts, "%Y-%m-%dT%H:%M:%S.%f")
@@ -475,4 +596,16 @@ def transform_series(
             by_locs[loc]["data"][j] = collated_durations[loc]  # type: ignore
 
     s["datasets"].extend(collated)
+    return s
+
+
+def transform_contributions_series(series: models.Series) -> Dict[str, Any]:
+    s: Dict[str, Any] = {"labels": [], "datasets": [{"data": []}]}
+
+    data = cast(Dict, series.data)
+
+    for c, v in data.items():
+        s["labels"].append(c)
+        s["datasets"][0]["data"].append(v)
+
     return s

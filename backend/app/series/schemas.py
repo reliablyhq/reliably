@@ -21,11 +21,16 @@ class ExperimentExecutionsDurationCollatedItem(BaseSchema):
     stack: str | None
 
 
+class ExperimentContributionsPerOrg(BaseSchema):
+    data: List[int]
+
+
 class ExecutionBreakdownSeries(BaseSchema):  # noqa
-    labels: List[UUID4]
+    labels: List[UUID4 | str]
     datasets: List[
         ExperimentExecutionsDurationBreakdownItem
         | ExperimentExecutionsDurationCollatedItem
+        | ExperimentContributionsPerOrg
     ]
 
 

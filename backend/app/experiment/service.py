@@ -11,7 +11,7 @@ from app.database import SessionLocal
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 
-from . import crud, models, schemas
+from . import crud, models, schemas, validators
 
 __all__ = ["router"]
 
@@ -150,6 +150,10 @@ async def import_experiment(
         org.id, xp.id, experiment.experiment  # type: ignore
     )
 
+    await series.crud.consume_experiment_as_series(
+        org.id, experiment.experiment  # type: ignore
+    )
+
     return xp
 
 
@@ -193,6 +197,9 @@ async def get(
         await series.crud.initialize_experiment_series(
             org.id, exp.id, exp.definition  # type: ignore
         )
+        await series.crud.consume_experiment_as_series(
+            org.id, exp.definition  # type: ignore
+        )
 
     return exp
 
@@ -212,16 +219,11 @@ async def get(
     },
 )
 async def delete(
-    exp_id: UUID4,
+    experiment: schemas.Experiment = Depends(validators.valid_experiment),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> JSONResponse | None:
-    if not await crud.does_experiment_belong_to_org(
-        db,
-        org.id,  # type: ignore
-        exp_id,
-    ):
-        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    exp_id = experiment.id
 
     if await plan.crud.is_experiment_used_by_any_plans(
         db, org.id, exp_id  # type: ignore
@@ -238,6 +240,10 @@ async def delete(
 
     async with SessionLocal() as session:
         await execution.crud.delete_experiment_executions(session, exp_id)
+
+    await series.crud.remove_experiment_series_data(
+        org.id, experiment.definition  # type: ignore
+    )
 
     async with SessionLocal() as session:
         await series.crud.delete_experiment_series(
