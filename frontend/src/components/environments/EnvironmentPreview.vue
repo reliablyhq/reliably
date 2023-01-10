@@ -37,41 +37,17 @@
 <script setup lang="ts">
 import { toRefs, computed, ref } from "vue";
 import type { Environment } from "@/types/environments";
-import type { Repository } from "@/types/ui-types";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeleteEnvironment from "@/components/environments/ConfirmDeleteEnvironment.vue";
 
-// import { urlToRepository } from "@/utils/strings";
-
 const props = defineProps<{
   environment: Environment;
   page?: number;
 }>();
 const { environment, page } = toRefs(props);
-
-// const environmentVars = ref<string>("");
-// const environmentSecrets = ref<string>("");
-
-// function getVars(): void {
-//   let varsStr = "";
-//   let secretsStr = "";
-//   if (environment.value !== undefined) {
-//     environment.value.envvars.forEach((v) => {
-//       varsStr += `${v.var_name}, `;
-//     });
-//     varsStr = varsStr.slice(0, varsStr.length - 1);
-
-//     environment.value.secrets.forEach((s) => {
-//       secretsStr += `${s.key}, `;
-//     });
-//     secretsStr = secretsStr.slice(0, secretsStr.length - 1);
-//   }
-//   environmentVars.value = varsStr;
-//   environmentSecrets.value = secretsStr;
-// }
 
 const environmentVars = computed<string>(() => {
   let varsStr = "";
@@ -94,16 +70,6 @@ const environmentSecrets = computed<string>(() => {
   }
   return secretsStr;
 });
-
-// const repository = computed<Repository | null>(() => {
-//   if (deployment.value.definition.type === "github") {
-//     return urlToRepository(
-//       (deployment.value.definition as GitHubDeploymentDefinition).repo
-//     );
-//   } else {
-//     return null;
-//   }
-// });
 
 const isDeleteDisplayed = ref<boolean>(false);
 

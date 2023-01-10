@@ -65,7 +65,7 @@
       :hasPadding="true"
       @close="closeDelete"
     >
-      <template #title>Delete Experiment</template>
+      <template #title>Delete Deployment</template>
       <template #content>
         <ConfirmDeleteDeployment :id="deploy.id" @close="closeDelete" />
       </template>

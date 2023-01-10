@@ -67,6 +67,37 @@ export const fetchEnvironments = async (page: number) => {
 };
 
 // Single Environment
+export const environment = atom<Environment | null>(null);
+
+export const updateEnvironment = action(
+  environment,
+  "updateEnvironment",
+  async (store, e: Environment) => {
+    store.set(e);
+    return store.get();
+  }
+);
+
+export const fetchEnvironment = async (id: string) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/environments/${id}`;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    const newEnv: Environment = await response.json();
+    updateEnvironment(newEnv);
+  } catch (e) {
+    const n: Notification = {
+      title: "Environment couldn't be fetched",
+      message: (e as Error).message,
+    };
+    addNotification(n);
+  }
+  decreaseLoaderCounter();
+};
+
 export const deleteEnvironment = async (id: string): Promise<boolean> => {
   increaseLoaderCounter();
   let success: boolean = true;
@@ -94,5 +125,33 @@ export const deleteEnvironment = async (id: string): Promise<boolean> => {
   } finally {
     decreaseLoaderCounter();
     return success;
+  }
+};
+
+export const createEnvironment = async (environment: Environment) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/environments`;
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        Accept: "application/json, text/plain, */*",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(environment),
+    });
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    const newEnvironment: Environment = await response.json();
+    window.location.assign(`/environments/view/?id=${newEnvironment.id}`);
+  } catch (e) {
+    const n: Notification = {
+      title: "Environment couldn't be created",
+      message: (e as Error).message,
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
   }
 };

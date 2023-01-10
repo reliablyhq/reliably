@@ -1,26 +1,21 @@
 export interface Environment {
   name: string;
   envvars: Var[];
-  secrets: (EnvSecret | PathSecret)[];
-  id: string;
-  org_id: string;
-  created_date: string;
+  secrets: Secret[];
+  id?: string;
+  org_id?: string;
+  created_date?: string;
 }
 
-interface Var {
+export interface Var {
   var_name: string;
   value: string;
 }
-interface EnvSecret {
-  var_name: string;
+export interface Secret {
   value: string;
   key: string;
-}
-
-interface PathSecret {
-  path: string;
-  value: string;
-  key: string;
+  var_name?: string;
+  path?: string;
 }
 
 export interface EnvironmentsApiJsonResponse {
