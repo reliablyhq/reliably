@@ -41,4 +41,4 @@ ENV PYTHONPATH="/home/svc/pkgs/lib"
 ENV PORT 8090
 
 ENTRYPOINT ["./entrypoint.sh"]
-CMD ["uvicorn", "--ws", "none", "--host", "0.0.0.0", "--proxy-headers", "--forwarded-allow-ips", "*", "app.main:app"]
+CMD ["uvicorn", "--ws", "none", "--host", "0.0.0.0", "--no-server-header", "--proxy-headers", "--forwarded-allow-ips", "*", "app.main:app"]
