@@ -1,11 +1,35 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import TheDashboard from "@/components/dashboard/TheDashboard.vue";
+import DashboardContributionsRadar from "@/components/charts/DashboardContributionsRadar.vue";
 ---
 
 <BaseLayout
   title="Reliably Dashboard"
   description="This is the Reliably dashboard"
 >
-  <TheDashboard client:load />
+  <div class="container">
+    <div class="dashboard">
+      <section class="dashboardItem">
+        <DashboardContributionsRadar client:load />
+      </section>
+    </div>
+  </div>
 </BaseLayout>
+
+<style lang="scss" scoped>
+  .dashboard {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-medium);
+
+    .dashboardItem {
+      padding: var(--space-small) 0;
+
+      background-color: var(--section-background);
+      border-radius: var(--border-radius-s);
+      &--wide {
+        grid-column: 1 / span 4;
+      }
+    }
+  }
+</style>
