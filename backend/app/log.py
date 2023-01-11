@@ -83,9 +83,7 @@ def _json_dumps(
     indent: int | None,
     ensure_ascii: bool,
 ) -> str:
-    return orjson.dumps(
-        log_record, default=default, option=orjson.OPT_INDENT_2
-    ).decode("utf-8")
+    return orjson.dumps(log_record, default=default).decode("utf-8")
 
 
 def _generate_logger_config(settings: Settings) -> Dict[str, Any]:
