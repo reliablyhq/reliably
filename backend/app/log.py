@@ -1,7 +1,8 @@
+import json
 import logging
 import logging.config
 from datetime import datetime, timezone
-from typing import Any, Dict
+from typing import Any, Callable, Dict
 
 import orjson
 from opentelemetry.instrumentation.logging.constants import (
@@ -75,6 +76,18 @@ class JsonHighPrecisionDateTimeFormatter(jsonlogger.JsonFormatter):
         return s
 
 
+def _json_dumps(
+    log_record: logging.LogRecord,
+    default: Callable,
+    cls: json.JSONEncoder,
+    indent: int | None,
+    ensure_ascii: bool,
+) -> str:
+    return orjson.dumps(
+        log_record, default=default, option=orjson.OPT_INDENT_2
+    ).decode("utf-8")
+
+
 def _generate_logger_config(settings: Settings) -> Dict[str, Any]:
     log_format = settings.LOG_FORMAT
     level = _get_log_level(settings.LOG_LEVEL)
@@ -95,7 +108,7 @@ def _generate_logger_config(settings: Settings) -> Dict[str, Any]:
                 "()": "app.log.JsonHighPrecisionDateTimeFormatter",
                 "fmt": struct_fmt,
                 "json_default": pydantic_encoder,
-                "json_serializer": orjson.dumps,
+                "json_serializer": _json_dumps,
                 "json_indent": 0,
                 "timestamp": True,
             },
