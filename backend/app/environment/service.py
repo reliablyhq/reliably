@@ -42,7 +42,6 @@ async def index(
     environments = await crud.get_environments(
         db, org.id, page=page - 1, limit=limit  # type: ignore
     )
-    print(environments)
     return {"count": count, "items": environments}
 
 
