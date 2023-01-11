@@ -127,6 +127,7 @@ import { ref, computed } from "vue";
 import type { Environment, Var, Secret } from "@/types/environments";
 import { createEnvironment } from "@/stores/environments";
 import { generateKey } from "@/utils/strings";
+import { hasProp } from "@/utils/objects";
 
 import PlusIcon from "@/components/svg/PlusIcon.vue";
 import MinusIcon from "@/components/svg/MinusIcon.vue";
@@ -187,11 +188,31 @@ const isSubmitDisabled = computed<boolean>(() => {
   }
 });
 
+function filterVars() {
+  envVars.value = envVars.value.filter((v) => {
+    v.value !== "" && v.var_name !== "";
+  });
+}
+
+function filterSecrets() {
+  envSecrets.value = envSecrets.value.filter((s) => {
+    if (s.value === "") {
+      return false;
+    } else if (hasProp(s, "var_name")) {
+      return s.var_name !== "";
+    } else if (hasProp(s, "path")) {
+      return s.path !== "";
+    }
+  });
+}
+
 const proceed = async () => {
+  await filterVars();
+  await filterSecrets();
   let environment: Environment = {
     name: environmentName.value,
     envvars: envVars.value,
-    secrets: [],
+    secrets: envSecrets.value,
   };
   await createEnvironment(environment);
 };
