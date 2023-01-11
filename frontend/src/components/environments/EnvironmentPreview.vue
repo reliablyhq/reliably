@@ -37,6 +37,7 @@
 <script setup lang="ts">
 import { toRefs, computed, ref } from "vue";
 import type { Environment } from "@/types/environments";
+import { hasProp } from "@/utils/objects";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
@@ -62,9 +63,14 @@ const environmentVars = computed<string>(() => {
 
 const environmentSecrets = computed<string>(() => {
   let secretsStr = "";
+  console.log(environment.value.secrets);
   if (environment !== undefined) {
     environment.value.secrets.forEach((s) => {
-      secretsStr += `${s.key}, `;
+      if (hasProp(s, "var_name")) {
+        secretsStr += `${s.var_name}, `;
+      } else if (hasProp(s, "path")) {
+        secretsStr += `${s.path}, `;
+      }
     });
     secretsStr = secretsStr.slice(0, secretsStr.length - 2);
   }
@@ -97,6 +103,13 @@ const closeDelete = () => {
       font-size: 1.8rem;
       font-weight: 700;
     }
+  }
+
+  &__vars,
+  &__secrets {
+    color: var(--green-500);
+    font-family: var(--monospace-font);
+    font-size: 1.4rem;
   }
 
   .deleteButton {
