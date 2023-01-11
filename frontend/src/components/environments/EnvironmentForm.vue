@@ -166,7 +166,6 @@ const hideRemoveSecret = computed<boolean>(() => {
 
 const addSecret = () => {
   envSecrets.value.push({
-    var_name: "",
     value: "",
     key: generateKey(32),
   });

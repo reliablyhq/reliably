@@ -63,6 +63,7 @@ const environmentVars = computed<string>(() => {
 
 const environmentSecrets = computed<string>(() => {
   let secretsStr = "";
+  console.log(environment.value.secrets);
   if (environment !== undefined) {
     environment.value.secrets.forEach((s) => {
       if (hasProp(s, "var_name")) {
@@ -102,6 +103,13 @@ const closeDelete = () => {
       font-size: 1.8rem;
       font-weight: 700;
     }
+  }
+
+  &__vars,
+  &__secrets {
+    color: var(--green-500);
+    font-family: var(--monospace-font);
+    font-size: 1.4rem;
   }
 
   .deleteButton {
