@@ -1,4 +1,4 @@
-FROM python:3-slim AS build-venv
+FROM ubuntu:rolling AS build-venv
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -10,15 +10,16 @@ COPY pyproject.toml pdm.lock README.md /home/svc/
 COPY app/ /home/svc/app
 RUN apt-get update && \
     apt-get install -y --no-install-recommends build-essential libpq-dev gcc && \
+    apt-get install -y python3.11 python3.11-dev python3-pip python3.11-venv && \
     pip install --no-cache-dir -q -U --disable-pip-version-check --prefer-binary pip && \
     pip install --no-cache-dir -q --prefer-binary setuptools wheel pdm && \
     pdm config python.use_venv false && \
-    pdm install --prod -G prod --no-lock --no-editable && \
+    pdm install -v --prod -G prod --no-lock --no-editable && \
     chown --recursive svc:svc /home/svc && \
     apt-get remove -y build-essential gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
-FROM python:3-slim
+FROM ubuntu:rolling
 
 LABEL org.opencontainers.image.authors="Sylvain Hellegouarch <sylvain@reliably.com>"
 LABEL org.opencontainers.image.vendor="Reliably"
@@ -26,7 +27,7 @@ LABEL org.opencontainers.image.url="https://reliably.com"
 LABEL org.opencontainers.image.source="https://gtihub.com/reliablyhq/reliably/backend/Dockerfile"
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends libpq5 && \
+    apt-get install -y --no-install-recommends python3.11 libpq5 && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc
