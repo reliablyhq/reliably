@@ -237,4 +237,21 @@ test("catch error while deleting deployment", async () => {
   assert.equal(x[x.length - 1].title, "Deployment couldn't be deleted");
 });
 
+test("handle error 400 while deleting deployment", async () => {
+  const idToDelete = "2";
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.mock(
+    `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/deployments/${idToDelete}`,
+    {
+      status: 400,
+      body: { title: "Response title", detail: "Response detail" },
+    }
+  );
+  await deleteDeployment(idToDelete);
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Response title");
+  assert.equal(x[x.length - 1].message, "Response detail");
+});
+
 test.run();

@@ -11,6 +11,7 @@ import {
   isStringSerializedJson,
   formatScalarTolerance,
   formatTolerance,
+  generateKey,
 } from "../src/utils/strings";
 
 import type { Repository } from "@/types/ui-types";
@@ -289,6 +290,23 @@ test("probe tolerance is returned as a 'Probe'", () => {
     },
   };
   const x = formatTolerance(t);
+  assert.equal(x, expected);
+});
+
+test("secret key is a string", () => {
+  if (!("crypto" in globalThis)) {
+    globalThis.crypto = require("crypto");
+  }
+  const expected: string = "string";
+  let k = generateKey(32);
+  const x = typeof k;
+  assert.equal(x, expected);
+});
+
+test("secret key is 32 characters long", () => {
+  const expected: number = 32;
+  let k = generateKey(32);
+  const x = k.length;
   assert.equal(x, expected);
 });
 

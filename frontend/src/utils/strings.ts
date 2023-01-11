@@ -120,7 +120,7 @@ function dec2hex(dec: number): string {
 // generateKey :: Integer -> String
 // Used to generate a random key for environment secrets
 export function generateKey(len: number) {
-  var arr = new Uint8Array((len || 40) / 2);
+  var arr = new Uint8Array(len / 2);
   crypto.getRandomValues(arr);
   return Array.from(arr, dec2hex).join("");
 }
