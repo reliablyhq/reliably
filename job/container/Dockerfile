@@ -38,9 +38,10 @@ WORKDIR /home/svc
 COPY --chown=svc:svc settings.yaml /home/svc/.chaostoolkit/settings.yaml
 USER 1001
 
-RUN mkdir -p $HOME/bin && \
-    mv ./aws-iam-authenticator $HOME/bin/aws-iam-authenticator && \
-    echo 'export PATH=$PATH:$HOME/bin' >> ~/.bashrc
+RUN mkdir -p /home/svc/bin && \
+    mv ./aws-iam-authenticator /home/svc/bin/aws-iam-authenticator
+
+ENV PATH="$PATH:/home/svc/bin"
 
 ENTRYPOINT ["/home/svc/.venv/bin/chaos"]
 CMD ["--help"]
