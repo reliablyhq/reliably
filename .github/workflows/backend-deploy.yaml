@@ -70,7 +70,7 @@ jobs:
       env:
         IMAGE_NAME: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
     - name: meta for the container image
-      uses: docker/metadata-action@v3
+      uses: docker/metadata-action@v4
       with:
         images: |
           gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend
