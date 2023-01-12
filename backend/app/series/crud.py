@@ -616,7 +616,9 @@ def remove_contributions_from_experiment(
     for c, w in contributions.items():
         k = f"{c} - {w}"
         if k in recorded_contribs:
-            recorded_contribs[k] = max(0, recorded_contribs[k] - 1)
+            recorded_contribs[k] = recorded_contribs[k] - 1
+            if recorded_contribs[k] < 1:
+                recorded_contribs.pop(k, None)
         else:
             recorded_contribs.pop(k, None)
 
@@ -633,7 +635,9 @@ def remove_contributions_from_execution(
     for c, w in contributions.items():
         k = f"{c} - {w}"
         if k in recorded_contribs:
-            recorded_contribs[k] = max(0, recorded_contribs[k] - 1)
+            recorded_contribs[k] = recorded_contribs[k] - 1
+            if recorded_contribs[k] < 1:
+                recorded_contribs.pop(k, None)
         else:
             recorded_contribs.pop(k, None)
 
