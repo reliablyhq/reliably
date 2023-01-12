@@ -54,14 +54,17 @@ jobs:
     environment: ${{ inputs.PROJECT_ENV }}
     steps:
     - uses: actions/checkout@v3
-    - name: Set up Cloud SDK
-      uses: google-github-actions/setup-gcloud@v0
+    - name: Set up GCP Authentication
+      id: auth
+      uses: google-github-actions/auth@v1
       with:
         project_id: ${{ secrets.RELIABLY_PROJECT_ID }}
-        service_account_key: ${{ secrets.GCP_SA_KEY }}
-        export_default_credentials: true
+        credentials_json: ${{ secrets.GCP_SA_KEY }}
+        export_environment_variables: true
+    - name: Set up Cloud SDK
+      uses: google-github-actions/setup-gcloud@v1
     - name: set up Docker Buildx
-      uses: docker/setup-buildx-action@v1
+      uses: docker/setup-buildx-action@v2
     - name: configure docker
       run: gcloud auth configure-docker
       env:
@@ -74,7 +77,7 @@ jobs:
         labels: |
           org.opencontainers.image.version=${{steps.latest_tag.outputs.git_latest_tag}}
     - name: build backend container image
-      uses: docker/build-push-action@v2
+      uses: docker/build-push-action@v3
       with:
         context: ./backend
         push: ${{ github.event_name != 'pull_request' }}
@@ -82,7 +85,7 @@ jobs:
         tags: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
         labels: ${{ steps.metabasic.outputs.labels }}
     - name: build frontend container image
-      uses: docker/build-push-action@v2
+      uses: docker/build-push-action@v3
       with:
         context: ./frontend
         push: ${{ github.event_name != 'pull_request' }}
@@ -99,12 +102,15 @@ jobs:
       TF_DIR: terraform/backend
     steps:
     - uses: actions/checkout@v3
-    - name: Set up Cloud SDK
-      uses: google-github-actions/setup-gcloud@v0
+    - name: Set up GCP Authentication
+      id: auth
+      uses: google-github-actions/auth@v1
       with:
         project_id: ${{ secrets.RELIABLY_PROJECT_ID }}
-        service_account_key: ${{ secrets.GCP_SA_KEY }}
-        export_default_credentials: true
+        credentials_json: ${{ secrets.GCP_SA_KEY }}
+        export_environment_variables: true
+    - name: Set up Cloud SDK
+      uses: google-github-actions/setup-gcloud@v1
     - uses: hashicorp/setup-terraform@v1
     - name: terraform init
       working-directory: ${{ env.TF_DIR }}
