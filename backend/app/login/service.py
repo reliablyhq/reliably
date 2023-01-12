@@ -163,9 +163,17 @@ async def auth_with(
                 if not await series.crud.has_experiment_series(
                     db, org.id, exp_id  # type: ignore
                 ):
+                    await series.crud.remove_experiment_series_data(
+                        org.id, exp.definition  # type: ignore
+                    )
                     await series.crud.initialize_experiment_series(
                         org.id, exp_id, exp.definition  # type: ignore
                     )
+
+                await series.crud.remove_execution_series_data(
+                    org.id,  # type: ignore
+                    x.result,  # type: ignore
+                )
 
                 await series.crud.consume_journal_as_series(
                     org.id,  # type: ignore
