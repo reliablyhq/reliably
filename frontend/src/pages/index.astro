@@ -1,6 +1,8 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import DashboardContributionsRadar from "@/components/charts/DashboardContributionsRadar.vue";
+import { Icon } from "astro-icon";
+import ExperimentsContributionsRadar from "@/components/charts/ExperimentsContributionsRadar.vue";
+import ExecutionsContributionsRadar from "@/components/charts/ExecutionsContributionsRadar.vue";
 ---
 
 <BaseLayout
@@ -10,7 +12,30 @@ import DashboardContributionsRadar from "@/components/charts/DashboardContributi
   <div class="container">
     <div class="dashboard">
       <section class="dashboardItem">
-        <DashboardContributionsRadar client:load />
+        <h2>
+          Experiments Contributions
+          <span
+            class="hasTooltip hasTooltip--bottom-right"
+            aria-label="The contributions declared by your experiments"
+          >
+            <Icon name="help-circle" />
+          </span>
+        </h2>
+        <ExperimentsContributionsRadar client:load />
+      </section>
+      <section class="dashboardItem">
+        <h2>
+          Executions Contributions
+          <span
+            class="hasTooltip hasTooltip--bottom-right"
+            aria-label="Aggregates the contributions 
+declared by your experiments 
+each time they are actually run"
+          >
+            <Icon name="help-circle" />
+          </span>
+        </h2>
+        <ExecutionsContributionsRadar client:load />
       </section>
     </div>
   </div>
@@ -29,6 +54,28 @@ import DashboardContributionsRadar from "@/components/charts/DashboardContributi
       border-radius: var(--border-radius-s);
       &--wide {
         grid-column: 1 / span 4;
+      }
+
+      h2 {
+        position: relative;
+
+        margin-top: 0;
+        margin-bottom: 0;
+        padding-right: 2.4rem;
+
+        span {
+          position: absolute;
+          top: 0.2rem;
+          right: 0;
+
+          height: 1.8rem;
+        }
+
+        svg {
+          height: 1.8rem;
+
+          color: var(--text-color-dim);
+        }
       }
     }
   }
