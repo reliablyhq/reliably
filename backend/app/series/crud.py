@@ -630,7 +630,7 @@ def remove_contributions_from_execution(
     if not contributions:
         return False
 
-    for c, w in contributions:
+    for c, w in contributions.items():
         k = f"{c} - {w}"
         if k in recorded_contribs:
             recorded_contribs[k] = max(0, recorded_contribs[k] - 1)
