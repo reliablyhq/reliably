@@ -1,6 +1,6 @@
 <template>
   <div class="contributionsRadar">
-    <h2>Contributions for Experiments</h2>
+    <h2>Experiments Contributions</h2>
     <div class="contributionsRadar__wrapper">
       <Radar :chart-data="chartData" :chart-options="chartOptions" />
     </div>
@@ -8,8 +8,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, computed, onMounted } from "vue";
-import type { SeriesContributionsForExperiments } from "@/types/series";
+import { ref, onMounted } from "vue";
 import type { RadarChartData } from "@/types/ui-types";
 
 import { contributionToString } from "@/utils/contributions";
