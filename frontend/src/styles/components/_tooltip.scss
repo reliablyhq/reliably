@@ -109,7 +109,7 @@
     // The tooltip and its container are right-aligned
     &::before {
       top: -1rem;
-      right: 0.6rem;
+      right: 0.3rem;
       left: unset;
 
       border-top: 0.6rem solid var(--grey-900);
@@ -120,7 +120,7 @@
 
     &::after {
       top: -1rem;
-      right: 0;
+      right: -0.6rem;
       left: unset;
 
       transform: translate(0, -100%);
@@ -225,7 +225,7 @@
     // The tooltip and its container are right-aligned
     &::before {
       top: calc(100% + 0.4rem);
-      right: 0.6rem;
+      right: 0.3rem;
       left: unset;
 
       border-top: none;
@@ -236,7 +236,7 @@
 
     &::after {
       top: calc(100% + 1rem);
-      right: 0;
+      right: -0.6rem;
       left: unset;
 
       transform: translate(0, 0);
