@@ -23,17 +23,22 @@ LABEL org.opencontainers.image.vendor="Reliably"
 LABEL org.opencontainers.image.url="https://reliably.com"
 LABEL org.opencontainers.image.licenses="Apache-2.0"
 
-RUN apt-get update && apt-get install -y python3.11 && apt-get clean &&rm -rf /var/lib/apt/lists/*
-RUN groupadd -g 1001 svc && useradd -m -u 1001 -g svc svc
+RUN apt-get update && apt-get install -y curl python3.11 && \
+    groupadd -g 1001 svc && useradd -m -u 1001 -g svc svc && \
+    curl -Lo aws-iam-authenticator https://github.com/kubernetes-sigs/aws-iam-authenticator/releases/download/v0.6.2/aws-iam-authenticator_0.6.2_linux_amd64 && \
+    chmod +x ./aws-iam-authenticator && \
+    chown svc:svc ./aws-iam-authenticator && \
+    mv ./aws-iam-authenticator /home/svc/aws-iam-authenticator && \
+    apt-get remove -y curl && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
 COPY --from=build-venv --chown=svc:svc /home/svc/.venv/ /home/svc/.venv
 WORKDIR /home/svc
 COPY --chown=svc:svc settings.yaml /home/svc/.chaostoolkit/settings.yaml
 USER 1001
 
-# used to authenticate against AWS EKS clusters
-RUN curl -Lo aws-iam-authenticator https://github.com/kubernetes-sigs/aws-iam-authenticator/releases/download/v0.6.2/aws-iam-authenticator_0.6.2_linux_amd64 && \
-    chmod +x ./aws-iam-authenticator && \
-    mkdir -p $HOME/bin && \
+RUN mkdir -p $HOME/bin && \
     mv ./aws-iam-authenticator $HOME/bin/aws-iam-authenticator && \
     echo 'export PATH=$PATH:$HOME/bin' >> ~/.bashrc
 
