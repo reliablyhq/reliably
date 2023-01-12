@@ -28,12 +28,32 @@ ENVIRONMENT_3 = {
 
 ENVIRONMENT = {
     "name": "k8s-aws",
-    "envvars": [],
+    "envvars": [
+        {
+            "var_name": "AWS_REGION",
+            "value": "eu-central-1"
+        }
+    ],
     "secrets": [
         {
             "key": "kubeconfig",
             "value": open(os.path.expanduser("~/.kube/config")).read(),
             "path": "/home/svc/.kube/config"
+        },
+        {
+            "var_name": "AWS_SECRET_ACCESS_KEY",
+            "value": os.getenv("AWS_SECRET_ACCESS_KEY"),
+            "key": "aws_secret_key"
+        },
+        {
+            "var_name": "AWS_ACCESS_KEY_ID",
+            "value": os.getenv("AWS_ACCESS_KEY_ID"),
+            "key": "aws_key_id"
+        },
+        {
+            "var_name": "AWS_ROLE_ARN",
+            "value": os.getenv("AWS_ROLE_ARN"),
+            "key": "aws_role_arn"
         }
     ]
 }
