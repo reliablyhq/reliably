@@ -30,5 +30,12 @@ WORKDIR /home/svc
 COPY --chown=svc:svc settings.yaml /home/svc/.chaostoolkit/settings.yaml
 USER 1001
 
+# used to authenticate against AWS EKS clusters
+RUN curl -Lo aws-iam-authenticator https://github.com/kubernetes-sigs/aws-iam-authenticator/releases/download/v0.5.9/aws-iam-authenticator_0.5.9_linux_amd64 && \
+    chmod +x ./aws-iam-authenticator && \
+    mkdir -p $HOME/bin && \
+    mv ./aws-iam-authenticator $HOME/bin/aws-iam-authenticator && \
+    echo 'export PATH=$PATH:$HOME/bin' >> ~/.bashrc
+
 ENTRYPOINT ["/home/svc/.venv/bin/chaos"]
 CMD ["--help"]
