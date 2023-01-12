@@ -5,7 +5,7 @@ import httpx
 import orjson
 
 
-ENVIRONMENT = {
+ENVIRONMENT_3 = {
     "name": "myenv94",
     "envvars": [
         {
@@ -26,8 +26,8 @@ ENVIRONMENT = {
     ]
 }
 
-ENVIRONMENT_2 = {
-    "name": "k8s",
+ENVIRONMENT = {
+    "name": "k8s-aws",
     "envvars": [],
     "secrets": [
         {
@@ -59,7 +59,7 @@ PLAN = {
     "experiments": []
 }
 
-EXPERIMENT_2 = {
+EXPERIMENT = {
     "experiment": orjson.dumps({"version": "1.0.0",
         "title": "DEMO: Terminate pods",
         "description": "n/a",
@@ -79,15 +79,15 @@ EXPERIMENT_2 = {
                     "module": "chaosk8s.pod.actions",
                     "func": "terminate_pods",
                     "arguments": {
-                        "label_selector": "app.kubernetes.io/name=alertmanager"
+                        "label_selector": "app=consumer"
                     }
                 }
             }
         ]
-    }),
+    }).decode('utf-8'),
 }
 
-EXPERIMENT = {
+EXPERIMENT_4 = {
     "experiment": orjson.dumps({
         "version": "1.0.0",
         "title": "DEMO: Teams can sustain a healthy capacity towards closing PRs",
@@ -148,7 +148,7 @@ EXPERIMENT = {
                 },
             ],
         }
-    })
+    }).decode('utf-8')
 }
 
 

@@ -579,11 +579,12 @@ def add_contributions_from_experiment(
     if not contributions:
         return False
 
-    for c in contributions:
-        if c in recorded_contribs:
-            recorded_contribs[c] = recorded_contribs[c] + 1
+    for c, w in contributions.items():
+        k = f"{c} - {w}"
+        if k in recorded_contribs:
+            recorded_contribs[k] = recorded_contribs[k] + 1
         else:
-            recorded_contribs[c] = 1
+            recorded_contribs[k] = 1
 
     return True
 
@@ -595,11 +596,12 @@ def add_contributions_from_executions(
     if not contributions:
         return False
 
-    for c in contributions:
-        if c in recorded_contribs:
-            recorded_contribs[c] = recorded_contribs[c] + 1
+    for c, w in contributions.items():
+        k = f"{c} - {w}"
+        if k in recorded_contribs:
+            recorded_contribs[k] = recorded_contribs[k] - 1
         else:
-            recorded_contribs[c] = 1
+            recorded_contribs[k] = 1
 
     return True
 
@@ -611,11 +613,12 @@ def remove_contributions_from_experiment(
     if not contributions:
         return False
 
-    for c in contributions:
-        if c in recorded_contribs:
-            recorded_contribs[c] = max(0, recorded_contribs[c] - 1)
+    for c, w in contributions:
+        k = f"{c} - {w}"
+        if k in recorded_contribs:
+            recorded_contribs[k] = max(0, recorded_contribs[k] - 1)
         else:
-            recorded_contribs.pop(c, None)
+            recorded_contribs.pop(k, None)
 
     return True
 
@@ -627,11 +630,12 @@ def remove_contributions_from_execution(
     if not contributions:
         return False
 
-    for c in contributions:
-        if c in recorded_contribs:
-            recorded_contribs[c] = max(0, recorded_contribs[c] - 1)
+    for c, w in contributions:
+        k = f"{c} - {w}"
+        if k in recorded_contribs:
+            recorded_contribs[k] = max(0, recorded_contribs[k] - 1)
         else:
-            recorded_contribs.pop(c, None)
+            recorded_contribs.pop(k, None)
 
     return True
 
