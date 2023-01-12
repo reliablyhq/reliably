@@ -11,9 +11,11 @@ import ExecutionsContributionsRadar from "@/components/charts/ExecutionsContribu
   <div class="container">
     <div class="dashboard">
       <section class="dashboardItem">
+        <h2>Experiments Contributions</h2>
         <ExperimentsContributionsRadar client:load />
       </section>
       <section class="dashboardItem">
+        <h2>Executions Contributions</h2>
         <ExecutionsContributionsRadar client:load />
       </section>
     </div>
@@ -33,6 +35,11 @@ import ExecutionsContributionsRadar from "@/components/charts/ExecutionsContribu
       border-radius: var(--border-radius-s);
       &--wide {
         grid-column: 1 / span 4;
+      }
+
+      h2 {
+        margin-top: 0;
+        margin-bottom: 0;
       }
     }
   }

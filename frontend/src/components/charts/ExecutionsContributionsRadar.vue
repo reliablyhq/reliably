@@ -1,17 +1,12 @@
 <template>
   <div class="contributionsRadar">
-    <h2>Executions Contributions</h2>
-    <div class="contributionsRadar__wrapper">
-      <Radar :chart-data="chartData" :chart-options="chartOptions" />
-    </div>
+    <Radar :chart-data="chartData" :chart-options="chartOptions" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import type { RadarChartData } from "@/types/ui-types";
-
-import { contributionToString } from "@/utils/contributions";
 
 import { useStore } from "@nanostores/vue";
 import { contributionsForExecutions, loadCfExe } from "@/stores/series";
@@ -107,14 +102,6 @@ onMounted(() => {
 <style lang="scss" scoped>
 .contributionsRadar {
   width: 30rem;
-
-  h2 {
-    margin-top: 0;
-    margin-bottom: 0;
-  }
-
-  &__wrapper {
-    height: 30rem;
-  }
+  height: 30rem;
 }
 </style>
