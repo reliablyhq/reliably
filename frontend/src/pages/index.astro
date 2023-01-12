@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import DashboardContributionsRadar from "@/components/charts/DashboardContributionsRadar.vue";
+import ExperimentsContributionsRadar from "@/components/charts/ExperimentsContributionsRadar.vue";
 ---
 
 <BaseLayout
@@ -10,7 +10,7 @@ import DashboardContributionsRadar from "@/components/charts/DashboardContributi
   <div class="container">
     <div class="dashboard">
       <section class="dashboardItem">
-        <DashboardContributionsRadar client:load />
+        <ExperimentsContributionsRadar client:load />
       </section>
     </div>
   </div>
