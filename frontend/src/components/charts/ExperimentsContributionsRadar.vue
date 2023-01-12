@@ -14,7 +14,7 @@ import type { RadarChartData } from "@/types/ui-types";
 import { contributionToString } from "@/utils/contributions";
 
 import { useStore } from "@nanostores/vue";
-import { contributionsForExperiments, loadCfe } from "@/stores/series";
+import { contributionsForExperiments, loadCfExp } from "@/stores/series";
 
 import { Radar } from "vue-chartjs";
 import * as ChartImport from "chart.js";
@@ -40,7 +40,7 @@ Chart.register(
 );
 
 const isLoading = ref(true);
-const cfeStore = useStore(contributionsForExperiments);
+const cfExpStore = useStore(contributionsForExperiments);
 
 const chartData = ref<RadarChartData>({
   labels: [],
@@ -59,45 +59,10 @@ const chartData = ref<RadarChartData>({
 });
 
 async function getData(): Promise<void> {
-  await loadCfe();
-  chartData.value.labels = [...cfeStore.value.labels];
-  chartData.value.datasets[0].data = [...cfeStore.value.datasets[0].data];
+  await loadCfExp();
+  chartData.value.labels = [...cfExpStore.value.labels];
+  chartData.value.datasets[0].data = [...cfExpStore.value.datasets[0].data];
 }
-
-// const hasContributions = computed<boolean>(() => {
-//   if (contributions.value === undefined) {
-//     return false;
-//   } else {
-//     return Object.keys(contributions.value).length > 0;
-//   }
-// });
-
-// const getData = () => {
-//   if (contributions.value !== undefined) {
-//     const labels = Object.keys(contributions.value);
-//     let d: number[] = [];
-//     let l: string[] = [];
-//     labels.forEach((label) => {
-//       let contribution = contributions.value![label] as string;
-
-//       if (contribution === "none") {
-//         d.push(0);
-//         l.push(label);
-//       } else if (contribution === "low") {
-//         d.push(1);
-//         l.push(label);
-//       } else if (contribution === "medium") {
-//         d.push(2);
-//         l.push(label);
-//       } else if (contribution === "high") {
-//         d.push(3);
-//         l.push(label);
-//       }
-//     });
-//     chartData.value.datasets[0].data = d;
-//     chartData.value.labels = l;
-//   }
-// };
 
 const chartOptions = {
   responsive: true,
@@ -110,7 +75,6 @@ const chartOptions = {
       },
       ticks: {
         display: false,
-        stepSize: 1,
       },
     },
   },
@@ -122,13 +86,6 @@ const chartOptions = {
     },
     tooltip: {
       displayColors: false,
-      callbacks: {
-        label: function (context: any) {
-          let label = context.formattedValue;
-          let contribution: string = contributionToString(label);
-          return contribution;
-        },
-      },
     },
   },
 };
