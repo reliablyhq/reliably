@@ -599,7 +599,7 @@ def add_contributions_from_executions(
     for c, w in contributions.items():
         k = f"{c} - {w}"
         if k in recorded_contribs:
-            recorded_contribs[k] = recorded_contribs[k] - 1
+            recorded_contribs[k] = recorded_contribs[k] + 1
         else:
             recorded_contribs[k] = 1
 
