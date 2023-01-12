@@ -8,8 +8,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, computed, onMounted } from "vue";
-import type { SeriesContributionsForExperiments } from "@/types/series";
+import { ref, onMounted } from "vue";
 import type { RadarChartData } from "@/types/ui-types";
 
 import { contributionToString } from "@/utils/contributions";
