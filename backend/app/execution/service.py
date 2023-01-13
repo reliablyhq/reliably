@@ -88,12 +88,12 @@ async def create(
 @router.put(
     "/results",
     response_model=schemas.Execution,
-    status_code=status.HTTP_204_NO_CONTENT,
+    status_code=status.HTTP_200_OK,
     description="Set execution results",
     tags=["Execution"],
     summary="Set execution results",
     responses={
-        status.HTTP_204_NO_CONTENT: {
+        status.HTTP_200_OK: {
             "description": "Updated",
         }
     },
