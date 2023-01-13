@@ -1,4 +1,5 @@
 <template>
+  <h2>Experiment Executions Breakdown</h2>
   <div class="executionsStack">
     <Bar :chart-data="chartData" :chart-options="chartOptions" />
   </div>
@@ -144,6 +145,10 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .executionsStack {
-  height: 40rem;
+  height: 44rem;
+  padding: var(--space-small);
+
+  background-color: var(--section-background);
+  border-radius: var(--border-radius-s);
 }
 </style>

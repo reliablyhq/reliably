@@ -128,16 +128,16 @@
       </template>
     </ModalWindow>
     <ModalWindow
-    v-if="isDefinitionDisplayed"
-    :isUnlimited="true"
-    :hasCloseButton="true"
-    @close="closeExperimentDefinition"
-  >
-    <template #title>Experiment Definition</template>
-    <template #content>
-      <JsonViewer :json="JSON.stringify(exp.definition, null, 2)" />
-    </template>
-  </ModalWindow>
+      v-if="isDefinitionDisplayed"
+      :isUnlimited="true"
+      :hasCloseButton="true"
+      @close="closeExperimentDefinition"
+    >
+      <template #title>Experiment Definition</template>
+      <template #content>
+        <JsonViewer :json="JSON.stringify(exp.definition, null, 2)" />
+      </template>
+    </ModalWindow>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
 </template>
