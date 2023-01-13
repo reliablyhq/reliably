@@ -2,7 +2,7 @@ import logging
 import sys
 from typing import Dict, List
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import experiment, organization, plan, series
@@ -83,6 +83,38 @@ async def create(
     )
 
     return x
+
+
+@router.put(
+    "/results",
+    response_model=schemas.Execution,
+    status_code=status.HTTP_204_NO_CONTENT,
+    description="Set execution results",
+    tags=["Execution"],
+    summary="Set execution results",
+    responses={
+        status.HTTP_204_NO_CONTENT: {
+            "description": "Updated",
+        }
+    },
+)
+async def replace(
+    result: schemas.ExecutionCreate,
+    experiment: experiment.models.Experiment = Depends(
+        experiment.validators.valid_experiment
+    ),
+    exec: models.Execution = Depends(validators.valid_execution),
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    if not await crud.is_execution_linked_to_experiment(
+        db, experiment.id, exec.id  # type: ignore
+    ):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+    await crud.update_execution_result(
+        db, org.id, experiment.id, exec.id, result  # type: ignore
+    )
 
 
 @router.get(

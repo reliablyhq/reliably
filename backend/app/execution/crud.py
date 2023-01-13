@@ -1,7 +1,7 @@
 from typing import List, cast
 
 from pydantic import UUID4
-from sqlalchemy import delete, desc, func, select
+from sqlalchemy import delete, desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import models, schemas
@@ -19,6 +19,7 @@ __all__ = [
     "count_executions_by_plan",
     "count_executions_by_experiment",
     "delete_experiment_executions",
+    "update_execution_result",
 ]
 
 
@@ -35,6 +36,25 @@ async def create_execution(
     await db.commit()
 
     return db_exp
+
+
+async def update_execution_result(
+    db: AsyncSession,
+    org_id: UUID4,
+    exp_id: UUID4,
+    exec_id: UUID4,
+    payload: schemas.ExecutionCreate,
+) -> None:
+    q = (
+        update(models.Execution)
+        .where(models.Execution.id == str(exec_id))
+        .where(models.Execution.exp_id == str(exp_id))
+        .where(models.Execution.org_id == str(org_id))
+        .values(result=payload.result)
+    )
+
+    await db.execute(q)
+    await db.commit()
 
 
 async def count_executions_by_org(db: AsyncSession, org_id: UUID4) -> int:
