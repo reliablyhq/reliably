@@ -5,7 +5,10 @@ import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 import { addNotification } from "../stores/notifications";
 
-import type { SeriesContributionsForExperiments } from "@/types/series";
+import type {
+  SeriesContributionsForExperiments,
+  SeriesExecutionsPerExperiment,
+} from "@/types/series";
 import type { Notification } from "@/types/ui-types";
 
 /* c8 ignore start */
@@ -19,10 +22,14 @@ const cfExpUrl: string = useMockApi
 const cfExeUrl: string = useMockApi
   ? "series-contributions-for-executions"
   : "series/contributions/for/executions";
+const ExePExpUrl: string = useMockApi
+  ? "series-executions-per-experiment"
+  : "series/executions/per/experiment";
 /* c8 ignore stop */
 
 const context = useStore(organizationToken);
 
+// Contributions for Experiments
 export const contributionsForExperiments =
   map<SeriesContributionsForExperiments>({
     labels: [],
@@ -85,7 +92,9 @@ export const loadCfExp = async () => {
     decreaseLoaderCounter();
   }
 };
+// End Contributions for Experiments
 
+// Contributions for Executions
 export const contributionsForExecutions =
   map<SeriesContributionsForExperiments>({
     labels: [],
@@ -148,3 +157,67 @@ export const loadCfExe = async () => {
     decreaseLoaderCounter();
   }
 };
+// End Contributions for Executions
+
+// Executions per Experiment
+export const executionsPerExperiment = map<SeriesExecutionsPerExperiment>({
+  labels: [],
+  datasets: [],
+  state: "empty",
+});
+
+const updateExePExp = action(
+  executionsPerExperiment,
+  "updateExePExp",
+  async (store, data: SeriesExecutionsPerExperiment) => {
+    store.set(data);
+    return store.get();
+  }
+);
+
+const fetchExePExp = async (id: string) => {
+  executionsPerExperiment.setKey("state", "loading");
+  const url = `${baseApiUrl}/organization/${context.value}/${ExePExpUrl}?exp_id=${id}`;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    const json: SeriesExecutionsPerExperiment = await response.json();
+    console.log(json);
+    let data: SeriesExecutionsPerExperiment = {
+      labels: json.labels,
+      datasets: json.datasets,
+      state: "ready",
+    };
+    updateExePExp(data);
+  } catch (e) {
+    const n: Notification = {
+      title: "Executions data couldn't be fetched",
+      message: (e as Error).message,
+    };
+    addNotification(n);
+    executionsPerExperiment.setKey("state", "error");
+  }
+};
+
+// This is the method to call from components
+export const loadExePerExp = async (id: string) => {
+  increaseLoaderCounter();
+  let current: SeriesExecutionsPerExperiment = executionsPerExperiment.get();
+  /* c8 ignore start */
+  // I'll find out how to test this later ;)
+  if (current.state === "loading") {
+    // Do nothing.
+    // All components expecting data will be updated when stats are ready
+    decreaseLoaderCounter();
+    return;
+  }
+  /* c8 ignore stop */
+  try {
+    await fetchExePExp(id);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+// End Contributions for Experiments

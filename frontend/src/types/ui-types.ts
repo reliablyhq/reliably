@@ -26,6 +26,27 @@ export interface RadarChartData {
   datasets: RadarChartDataSet[];
 }
 
+interface StackBarsChartDataSet {
+  label: string;
+  // name: string;
+  // kind: string;
+  // loc: string;
+  // stack: string;
+
+  backgroundColor?: string | string[];
+  // borderColor: string;
+  // pointBackgroundColor: string;
+  // pointBorderColor: string;
+  // pointHoverBackgroundColor: string;
+  // pointHoverBorderColor: string;
+  data: number[];
+}
+
+export interface StackBarsChartData {
+  labels: string[];
+  datasets: StackBarsChartDataSet[];
+}
+
 export interface DashboardNumber {
   legend: string;
   value: string;

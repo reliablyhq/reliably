@@ -107,6 +107,9 @@
         </div>
       </div>
     </section>
+    <section class="experimentExecutionsChart">
+      <ExecutionsPerExperimentStack :experimentId="exp.id" />
+    </section>
     <section class="experimentPlans">
       <ExperimentPlans :experimentId="exp.id" />
     </section>
@@ -154,6 +157,7 @@ import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import TagList from "@/components/_ui/TagList.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
+import ExecutionsPerExperimentStack from "@/components/charts/ExecutionsPerExperimentStack.vue";
 import ConfirmDeleteExperiment from "@/components/experiments/ConfirmDeleteExperiment.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import ContributionsRadar from "@/components/charts/ContributionsRadar.vue";
