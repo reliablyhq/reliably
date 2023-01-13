@@ -2,7 +2,7 @@ export interface Plan {
   id: string;
   created_date: Date | string;
   definition: {
-    environment: PlanEnvironment;
+    environment: PlanGitHubEnvironment | PlanReliablyEnvironment | null;
     deployment: {
       deployment_id: string;
     };
@@ -19,7 +19,7 @@ export interface Plan {
 }
 
 export interface PlanCreate {
-  environment: PlanEnvironment;
+  environment: PlanGitHubEnvironment | PlanReliablyEnvironment | null;
   deployment: {
     deployment_id: string;
   };
@@ -31,9 +31,14 @@ export interface PlanCreate {
   experiments: string[];
 }
 
-export interface PlanEnvironment {
-  provider: string;
+export interface PlanGitHubEnvironment {
+  provider: "github";
   name?: string;
+}
+
+export interface PlanReliablyEnvironment {
+  provider: "reliably_cloud";
+  id?: string;
 }
 
 export interface PlansApiJsonResponse {
