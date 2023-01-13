@@ -71,7 +71,7 @@ DEPLOYMENT = {
 
 PLAN = {
     "environment": {
-        "type": "reliably_cloud",
+        "provider": "reliably_cloud",
         "id": ""
     },
     "deployment": {
