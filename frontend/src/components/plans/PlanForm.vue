@@ -22,6 +22,26 @@
           <a href="/deployments/new/">Create your first deployment</a>.
         </p>
       </div>
+      <div
+        v-if="targetDeployment?.type === 'reliably_cloud'"
+        class="inputWrapper"
+      >
+        <label for="type">Environment</label>
+        <select name="type" id="type" v-model="planEnvId" required>
+          <option value="">None</option>
+          <option
+            v-for="(e, index) in environmentsList"
+            :value="e.id"
+            :key="index"
+          >
+            {{ e.name }}
+          </option>
+        </select>
+        <p class="inputWrapper__help">
+          Name of the Reliably Environment where your secrets and variables are
+          stored
+        </p>
+      </div>
       <div v-if="targetDeployment?.type === 'github'" class="inputWrapper">
         <label for="deploymentRepo">Environment name (required)</label>
         <input type="text" name="env" id="env" v-model="planEnvName" required />
@@ -138,6 +158,7 @@ import type { ExperimentShortForm } from "@/types/experiments";
 import { deployments, fetchDeployments } from "@/stores/deployments";
 import { allExperiments, fetchAllExperiments } from "@/stores/experiments";
 import { createPlan } from "@/stores/plans";
+import { environments, fetchEnvironments } from "@/stores/environments";
 import { formatDeploymentType } from "@/utils/deployments";
 
 // const sourceId = ref<string | null>(null);
@@ -145,11 +166,46 @@ import { formatDeploymentType } from "@/utils/deployments";
 const planDeploymentId = ref<string>("");
 const targetDeployment = ref<DeploymentForPlanForm | undefined>(undefined);
 const planEnvName = ref<string>("");
-const onPlanDeploymentChange = (): void => {
+const onPlanDeploymentChange = async (): Promise<void> => {
   targetDeployment.value = deploys.value.find((d) => {
     return d.id === planDeploymentId.value;
   });
+  if (targetDeployment.value?.type === "reliably_cloud") {
+    if (environmentsList.value.length === 0) {
+      await getEnvironments();
+    }
+  }
 };
+
+const planEnvId = ref<string>("");
+const environmentsList = ref<{ name: string; id: string }[]>([]);
+
+async function getEnvironments() {
+  let fetched: { name: string; id: string }[] = [];
+  await fetchEnvironments(1);
+  let stored = useStore(environments);
+  stored.value.environments.forEach((e) => {
+    fetched.push({ name: e.name, id: e.id! });
+  });
+  if (stored.value.total > 10) {
+    let rounds = Math.floor(stored.value.total / 10);
+    if (stored.value.total % 10 > 0) {
+      rounds++;
+    }
+    let pages: number[] = [];
+    for (var i = 2; i <= rounds; i++) {
+      pages.push(i);
+    }
+    for (const page of pages) {
+      await fetchEnvironments(page);
+      let stored = useStore(environments);
+      stored.value.environments.forEach((e) => {
+        fetched.push({ name: e.name, id: e.id! });
+      });
+    }
+  }
+  environmentsList.value = [...fetched];
+}
 
 const planExperiments = ref<string[]>([]);
 const planSchedule = ref<string>("");
@@ -265,9 +321,7 @@ const proceed = async () => {
     schedulePayload.via_agent = true;
   }
   let newPlan: PlanCreate = {
-    environment: {
-      provider: targetDeployment.value?.type!,
-    },
+    environment: null,
     deployment: {
       deployment_id: targetDeployment.value?.id!,
     },
@@ -275,7 +329,17 @@ const proceed = async () => {
     experiments: planExperiments.value,
   };
   if (targetDeployment.value!.type === "github") {
-    newPlan.environment.name = planEnvName.value;
+    newPlan.environment = {
+      provider: "github",
+      name: planEnvName.value,
+    };
+  } else if (targetDeployment.value!.type === "reliably_cloud") {
+    if (planEnvId.value !== "") {
+      newPlan.environment = {
+        provider: "reliably_cloud",
+        id: planEnvId.value,
+      };
+    }
   }
   createPlan(newPlan);
 };
