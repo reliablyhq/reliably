@@ -36,6 +36,11 @@ ENVIRONMENT = {
         {
             "var_name": "KUBECONFIG",
             "value": "/home/svc/.kube/config"
+        },
+        {
+            "var_name": "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
+            "value": os.getenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"),
+            "key": "otel_endpoint"
         }
     ],
     "secrets": [
@@ -58,6 +63,11 @@ ENVIRONMENT = {
             "var_name": "AWS_ROLE_ARN",
             "value": os.getenv("AWS_ROLE_ARN"),
             "key": "aws_role_arn"
+        },
+        {
+            "var_name": "OTEL_EXPORTER_OTLP_TRACES_HEADERS",
+            "value": os.getenv("OTEL_EXPORTER_OTLP_TRACES_HEADERS"),
+            "key": "otel_headers"
         }
     ]
 }
@@ -186,6 +196,20 @@ EXPERIMENT = {
             "security": "none",
             "performance": "none"
         },
+        "controls": [
+            {
+                "name": "opentelemetry",
+                "provider": {
+                    "type": "python",
+                    "module": "chaostracing.oltp",
+                    "arguments": {
+                        "trace_httpx": True,
+                        "trace_requests": True,
+                        "trace_botocore": True
+                    }
+                }
+            }
+        ],
         "steady-state-hypothesis": {
             "title": "no errors were triggered by a brief loss of capacity",
             "probes": [
