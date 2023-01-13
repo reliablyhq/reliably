@@ -41,7 +41,7 @@ USER 1001
 RUN mkdir -p /home/svc/bin && \
     mv ./aws-iam-authenticator /home/svc/bin/aws-iam-authenticator
 
-ENV PATH="$PATH:/home/svc/bin"
+ENV PATH="$PATH:/home/svc/bin:/home/svc/.venv/bin"
 
 ENTRYPOINT ["/home/svc/.venv/bin/chaos"]
 CMD ["--help"]
