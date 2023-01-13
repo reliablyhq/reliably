@@ -32,6 +32,10 @@ ENVIRONMENT = {
         {
             "var_name": "AWS_REGION",
             "value": "eu-central-1"
+        },
+        {
+            "var_name": "KUBECONFIG",
+            "value": "/home/svc/.kube/config"
         }
     ],
     "secrets": [
@@ -59,7 +63,7 @@ ENVIRONMENT = {
 }
 
 DEPLOYMENT = {
-    "name": "demo57",
+    "name": "cloud",
     "definition": {
         "type": "reliably_cloud"
     }
@@ -79,7 +83,7 @@ PLAN = {
     "experiments": []
 }
 
-EXPERIMENT = {
+EXPERIMENT_6 = {
     "experiment": orjson.dumps({"version": "1.0.0",
         "title": "DEMO: Terminate pods",
         "description": "n/a",
@@ -169,6 +173,75 @@ EXPERIMENT_4 = {
             ],
         }
     }).decode('utf-8')
+}
+
+
+EXPERIMENT = {
+    "experiment": orjson.dumps({
+        "version": "1.0.0",
+        "title": "Temporarily losing capacity does not impact our availability",
+        "description": "Evaluate the impact of randomly losing a bit of capacity in the a service. This may inform us if we need to increase or decrease it.",
+        "contributions": {
+            "availability": "high",
+            "security": "none",
+            "performance": "none"
+        },
+        "steady-state-hypothesis": {
+            "title": "no errors were triggered by a brief loss of capacity",
+            "probes": [
+                {
+                    "type": "probe",
+                    "name": "check-endpoint-did-not-respond-with-an-http-error",
+                    "tolerance": True,
+                    "provider": {
+                        "type": "python",
+                        "module": "chaosreliably.activities.load.probes",
+                        "func": "load_test_result_field_should_be",
+                        "arguments": {
+                            "result_filepath": "./load-test-results.json",
+                            "field": "num_failures",
+                            "expect": 0
+                        }
+                    }
+                }
+            ]
+        },
+        "method": [
+            {
+            "type": "action",
+            "name": "inject-traffic-into-endpoint",
+            "background": True,
+            "provider": {
+                "type": "python",
+                "module": "chaosreliably.activities.load.actions",
+                "func": "inject_gradual_traffic_into_endpoint",
+                "arguments": {
+                "endpoint": "http://k8s-default-lbdemo-5e83034386-2032033383.eu-central-1.elb.amazonaws.com/consumer/data",
+                "step_duration": 5,
+                "step_additional_vu": 1,
+                "vu_per_second_rate": 1,
+                "test_duration": 30,
+                "results_json_filepath": "./load-test-results.json"
+                }
+            }
+            },
+            {
+                "type": "action",
+                "name": "terminate-service-pod",
+                "provider": {
+                    "type": "python",
+                    "module": "chaosk8s.pod.actions",
+                    "func": "terminate_pods",
+                    "arguments": {
+                        "label_selector": "app=consumer"
+                    }
+                },
+                "pauses": {
+                "before": 10
+                }
+            }
+        ]
+    }).decode("utf-8")
 }
 
 
