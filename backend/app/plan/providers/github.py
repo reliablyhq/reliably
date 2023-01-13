@@ -202,9 +202,7 @@ async def configure_workflow(
                             "provider": "github",
                             "value": git.dir_url,
                         }
-                    ],
-                    option=orjson.OPT_INDENT_2,
-                ).decode("utf-8")
+                    ]).decode("utf-8")
 
                 if "reliably-agent-token" not in step_with:
                     at = r"${{ secrets.RELIABLY_AGENT_TOKEN }}"  # nosec B105
