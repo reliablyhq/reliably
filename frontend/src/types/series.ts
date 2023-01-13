@@ -11,8 +11,8 @@ export interface SeriesContributionsForExperiments {
 export interface SeriesExecutionsPerExperimentDataset {
   name: string;
   data: number[];
-  kind: string;
-  loc: string;
+  kind?: string;
+  loc?: string;
   stack: string;
 }
 

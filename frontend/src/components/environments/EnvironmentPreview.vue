@@ -63,7 +63,6 @@ const environmentVars = computed<string>(() => {
 
 const environmentSecrets = computed<string>(() => {
   let secretsStr = "";
-  console.log(environment.value.secrets);
   if (environment !== undefined) {
     environment.value.secrets.forEach((s) => {
       if (hasProp(s, "var_name")) {

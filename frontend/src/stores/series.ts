@@ -55,7 +55,6 @@ const fetchCfExp = async () => {
       throw new Error(response.statusText);
     }
     const json: SeriesContributionsForExperiments = await response.json();
-    console.log(json);
     let data: SeriesContributionsForExperiments = {
       labels: json.labels,
       datasets: json.datasets,
@@ -120,7 +119,6 @@ const fetchCfExe = async () => {
       throw new Error(response.statusText);
     }
     const json: SeriesContributionsForExperiments = await response.json();
-    console.log(json);
     let data: SeriesContributionsForExperiments = {
       labels: json.labels,
       datasets: json.datasets,
@@ -184,7 +182,6 @@ const fetchExePExp = async (id: string) => {
       throw new Error(response.statusText);
     }
     const json: SeriesExecutionsPerExperiment = await response.json();
-    console.log(json);
     let data: SeriesExecutionsPerExperiment = {
       labels: json.labels,
       datasets: json.datasets,
