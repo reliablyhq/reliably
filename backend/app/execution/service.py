@@ -142,7 +142,6 @@ async def get(
 
 @router.get(
     "/{exec_id}/log",
-    response_model=str,
     status_code=status.HTTP_200_OK,
     description="Retrieve an execution's log",
     tags=["Execution"],
