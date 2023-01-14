@@ -86,7 +86,7 @@ async def create(
 
 
 @router.put(
-    "/results",
+    "/{exec_id}/results",
     response_model=schemas.Execution,
     status_code=status.HTTP_200_OK,
     description="Set execution results",
