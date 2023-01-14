@@ -1,6 +1,6 @@
 import logging
 import sys
-from typing import Dict, List
+from typing import Any, Dict, List, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -138,6 +138,52 @@ async def get(
     exec: models.Execution = Depends(validators.valid_execution),
 ) -> models.Execution:
     return exec
+
+
+@router.get(
+    "/{exec_id}/log",
+    response_model=str,
+    status_code=status.HTTP_200_OK,
+    description="Retrieve an execution's log",
+    tags=["Execution"],
+    summary="Retrieve an execution's log",
+    responses={
+        status.HTTP_200_OK: {
+            "model": str,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Execution was not found",
+        },
+    },
+)
+async def get_log(
+    exec: models.Execution = Depends(validators.valid_execution),
+) -> str:
+    return cast(str, exec.log)
+
+
+@router.get(
+    "/{exec_id}/result",
+    response_model=Dict[str, Any],
+    status_code=status.HTTP_200_OK,
+    description="Retrieve an execution's result",
+    tags=["Execution"],
+    summary="Retrieve an execution's result",
+    responses={
+        status.HTTP_200_OK: {
+            "model": Dict[str, Any],
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Execution was not found",
+        },
+    },
+)
+async def get_result(
+    exec: models.Execution = Depends(validators.valid_execution),
+) -> Dict[str, Any]:
+    return cast(Dict[str, Any], exec.result)
 
 
 @router.delete(

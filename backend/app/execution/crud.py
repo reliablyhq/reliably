@@ -31,6 +31,7 @@ async def create_execution(
         experiment_id=exp_id,
         plan_id=str(exp.plan_id) if exp.plan_id else None,
         result=exp.result,
+        log=exp.log,
     )
     db.add(db_exp)
     await db.commit()
@@ -50,7 +51,7 @@ async def update_execution_result(
         .where(models.Execution.id == str(exec_id))
         .where(models.Execution.exp_id == str(exp_id))
         .where(models.Execution.org_id == str(org_id))
-        .values(result=payload.result)
+        .values(result=payload.result, log=payload.log)
     )
 
     await db.execute(q)

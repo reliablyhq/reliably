@@ -33,6 +33,7 @@ class Execution(ExecutionBase):
 class ExecutionCreate(ExecutionBase):
     plan_id: UUID4 | None
     result: Json[Dict[str, Any]]  # type: ignore
+    log: str | None
 
 
 class Executions(BaseSchema):

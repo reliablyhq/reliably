@@ -1,4 +1,4 @@
-from sqlalchemy import Column, DateTime, Index, func, text
+from sqlalchemy import Column, DateTime, Index, Text, func, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from app.database import Base
@@ -24,3 +24,4 @@ class Execution(Base):
     experiment_id = Column(UUID, nullable=False, index=True)
     plan_id = Column(UUID, nullable=True, index=True)
     result = Column(JSONB, nullable=False)
+    log = Column(Text, nullable=True, index=False)
