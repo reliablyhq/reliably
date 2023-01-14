@@ -3,6 +3,7 @@ import sys
 from typing import Any, Dict, List, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import PlainTextResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import experiment, organization, plan, series
@@ -158,7 +159,7 @@ async def get(
 async def get_log(
     exec: models.Execution = Depends(validators.valid_execution),
 ) -> str:
-    return cast(str, exec.log)
+    return PlainTextResponse(content=cast(str, exec.log))
 
 
 @router.get(
