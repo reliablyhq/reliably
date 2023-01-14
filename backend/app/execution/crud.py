@@ -49,7 +49,7 @@ async def update_execution_result(
     q = (
         update(models.Execution)
         .where(models.Execution.id == str(exec_id))
-        .where(models.Execution.exp_id == str(exp_id))
+        .where(models.Execution.experiment_id == str(exp_id))
         .where(models.Execution.org_id == str(org_id))
         .values(result=payload.result, log=payload.log)
     )
