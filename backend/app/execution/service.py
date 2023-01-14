@@ -158,7 +158,7 @@ async def get(
 )
 async def get_log(
     exec: models.Execution = Depends(validators.valid_execution),
-) -> str:
+) -> PlainTextResponse:
     return PlainTextResponse(content=cast(str, exec.log))
 
 
