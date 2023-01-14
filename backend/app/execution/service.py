@@ -148,7 +148,6 @@ async def get(
     summary="Retrieve an execution's log",
     responses={
         status.HTTP_200_OK: {
-            "model": str,
             "description": "Ok Response",
         },
         status.HTTP_404_NOT_FOUND: {
