@@ -188,3 +188,37 @@ def add_control_block(
             },
         }
     )
+
+
+async def increment_executions_count(
+    db: AsyncSession, org_id: UUID4, exp_id: UUID4, current_count: int
+) -> None:
+    await db.execute(
+        update(models.Experiment)
+        .where(models.Experiment.id == str(exp_id))
+        .where(models.Experiment.org_id == str(org_id))
+        .values(executions_count=current_count + 1)
+    )
+    await db.commit()
+
+
+async def decrement_executions_count(
+    db: AsyncSession, org_id: UUID4, exp_id: UUID4, current_count: int
+) -> None:
+    await db.execute(
+        update(models.Experiment)
+        .where(models.Experiment.id == str(exp_id))
+        .where(models.Experiment.org_id == str(org_id))
+        .values(executions_count=max(current_count - 1, 0))
+    )
+    await db.commit()
+
+
+async def total_executions_per_org(db: AsyncSession, org_id: UUID4) -> int:
+    r = await db.execute(
+        select(func.sum(models.Experiment.executions_count)).where(
+            models.Experiment.org_id == str(org_id)
+        )
+    )
+
+    return r.scalar_one()

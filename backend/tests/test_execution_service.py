@@ -421,6 +421,7 @@ async def test_create_execution(
     exec = response.json()
     assert "id" in exec
     assert exec["org_id"] == str(authed_org.id)
+    exec_id = exec["id"]
 
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/experiments/{x['id']}/executions",  # noqa
@@ -430,6 +431,22 @@ async def test_create_execution(
     execs = response.json()
     assert execs["count"] == 1
     assert len(execs["items"]) == 1
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/series/executions/per/experiment",  # noqa
+        headers=headers,
+        params={"exp_id": x["id"]},
+    )
+    assert response.status_code == 200
+    series = response.json()
+    assert series["labels"] == []
+
+    response = await client.put(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{x['id']}/executions/{exec_id}/results",  # noqa
+        headers=headers,
+        json={"result": ujson.dumps(EXECUTION)},
+    )
+    assert response.status_code == 200
 
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/series/executions/per/experiment",  # noqa

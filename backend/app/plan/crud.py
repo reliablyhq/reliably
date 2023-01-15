@@ -265,3 +265,27 @@ async def is_environment_used_by_any_plan(
         .limit(1)
     )
     return result.scalars().first() is not None
+
+
+async def increment_executions_count(
+    db: AsyncSession, org_id: UUID4, plan_id: UUID4, current_count: int
+) -> None:
+    await db.execute(
+        update(models.Plan)
+        .where(models.Plan.id == str(plan_id))
+        .where(models.Plan.org_id == str(org_id))
+        .values(executions_count=current_count + 1)
+    )
+    await db.commit()
+
+
+async def decrement_executions_count(
+    db: AsyncSession, org_id: UUID4, plan_id: UUID4, current_count: int
+) -> None:
+    await db.execute(
+        update(models.Plan)
+        .where(models.Plan.id == str(plan_id))
+        .where(models.Plan.org_id == str(org_id))
+        .values(executions_count=max(current_count - 1, 0))
+    )
+    await db.commit()

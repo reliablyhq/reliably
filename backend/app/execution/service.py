@@ -7,7 +7,7 @@ from fastapi.responses import PlainTextResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import experiment, organization, plan, series
-from app.dependencies.database import get_db
+from app.dependencies.database import SessionLocal, get_db
 from app.dependencies.org import valid_org
 
 from . import crud, models, schemas, validators
@@ -38,16 +38,16 @@ async def index(
     page: int | None = Query(1, ge=1, le=sys.maxsize),
     limit: int | None = Query(10, gt=0, le=10),
     db: AsyncSession = Depends(get_db),
-    experiment: experiment.models.Experiment = Depends(
+    exp: experiment.models.Experiment = Depends(
         experiment.validators.valid_experiment
     ),
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, int | List[models.Execution]]:
     count = await crud.count_executions_by_experiment(
-        db, experiment.id  # type: ignore
+        db, exp.id  # type: ignore
     )
     executions = await crud.get_executions_by_experiment(
-        db, experiment.id, page=page - 1, limit=limit  # type: ignore
+        db, exp.id, page=page - 1, limit=limit  # type: ignore
     )
 
     return {"count": count, "items": executions}
@@ -69,22 +69,32 @@ async def index(
 )
 async def create(
     exec: schemas.ExecutionCreate,
-    experiment: experiment.models.Experiment = Depends(
+    exp: experiment.models.Experiment = Depends(
         experiment.validators.valid_experiment
     ),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> models.Execution:
-    x = await crud.create_execution(
-        db, org.id, experiment.id, exec  # type: ignore
-    )
+    x = await crud.create_execution(db, org.id, exp.id, exec)  # type: ignore
+
+    async with SessionLocal() as session:
+        await experiment.crud.increment_executions_count(
+            session, org.id, exp.id, exp.executions_count  # type: ignore
+        )
+
+    if exec.plan_id:
+        async with SessionLocal() as session:
+            p = await plan.crud.get_plan(session, exec.plan_id, status=None)
+            if p:
+                await plan.crud.increment_executions_count(
+                    session, org.id, p.id, p.executions_count  # type: ignore
+                )
 
     return x
 
 
 @router.put(
     "/{exec_id}/results",
-    response_model=schemas.Execution,
     status_code=status.HTTP_200_OK,
     description="Set execution results",
     tags=["Execution"],
@@ -97,7 +107,7 @@ async def create(
 )
 async def replace(
     result: schemas.ExecutionCreate,
-    experiment: experiment.models.Experiment = Depends(
+    exp: experiment.models.Experiment = Depends(
         experiment.validators.valid_experiment
     ),
     exec: models.Execution = Depends(validators.valid_execution),
@@ -105,17 +115,17 @@ async def replace(
     db: AsyncSession = Depends(get_db),
 ) -> None:
     if not await crud.is_execution_linked_to_experiment(
-        db, experiment.id, exec.id  # type: ignore
+        db, exp.id, exec.id  # type: ignore
     ):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
     await crud.update_execution_result(
-        db, org.id, experiment.id, exec.id, result  # type: ignore
+        db, org.id, exp.id, exec.id, result  # type: ignore
     )
 
     await series.crud.consume_journal_as_series(
         org.id,  # type: ignore
-        experiment.id,  # type: ignore
+        exp.id,  # type: ignore
         exec.id,  # type: ignore
         result.plan_id,  # type: ignore
         result.result,
@@ -204,6 +214,9 @@ async def get_result(
     },
 )
 async def delete(
+    exp: experiment.models.Experiment = Depends(
+        experiment.validators.valid_experiment
+    ),
     exec: models.Execution = Depends(validators.valid_execution),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
@@ -219,6 +232,21 @@ async def delete(
         )
 
     await crud.delete_execution(db, exec.id)  # type: ignore
+
+    async with SessionLocal() as session:
+        await experiment.crud.decrement_executions_count(
+            session, org.id, exp.id, exp.executions_count  # type: ignore
+        )
+
+    if exec.plan_id:
+        async with SessionLocal() as session:
+            p = await plan.crud.get_plan(
+                session, exec.plan_id, status=None  # type: ignore
+            )
+            if p:
+                await plan.crud.decrement_executions_count(
+                    session, org.id, p.id, p.executions_count  # type: ignore
+                )
 
 
 @org_exec_router.get(
@@ -268,8 +296,7 @@ async def index_by_plan(
     db: AsyncSession = Depends(get_db),
     plan: plan.models.Plan = Depends(plan.validators.valid_plan),
 ) -> Dict[str, int | List[models.Execution]]:
-    count = await crud.count_executions_by_plan(db, plan.id)  # type: ignore
     executions = await crud.get_executions_by_plan(
         db, plan.id, page=page - 1, limit=limit  # type: ignore
     )
-    return {"count": count, "items": executions}
+    return {"count": int(plan.executions_count), "items": executions}

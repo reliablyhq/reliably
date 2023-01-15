@@ -1,4 +1,4 @@
-from sqlalchemy import Column, DateTime, Index, func, text
+from sqlalchemy import Column, DateTime, Index, Integer, func, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from app.database import Base
@@ -23,4 +23,5 @@ class Experiment(Base):
     )
     created_date = Column(DateTime(timezone=True), server_default=func.now())
     org_id = Column(UUID, nullable=False, index=True)
+    executions_count = Column(Integer, nullable=True, default=0)
     definition = Column(JSONB, nullable=False)

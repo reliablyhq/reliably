@@ -33,6 +33,7 @@ class Plan(Base):
     org_id = Column(UUID, nullable=False, index=True)
     ref = Column(String, nullable=False, index=True, unique=True)
     status = Column(String, nullable=False, index=True)
+    executions_count = Column(Integer, nullable=True, default=0)
     error = Column(String)
     definition = Column(JSONB, nullable=False)
 
