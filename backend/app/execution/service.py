@@ -79,10 +79,6 @@ async def create(
         db, org.id, experiment.id, exec  # type: ignore
     )
 
-    await series.crud.consume_journal_as_series(
-        org.id, experiment.id, x.id, None, exec.result  # type: ignore
-    )
-
     return x
 
 
@@ -115,6 +111,14 @@ async def replace(
 
     await crud.update_execution_result(
         db, org.id, experiment.id, exec.id, result  # type: ignore
+    )
+
+    await series.crud.consume_journal_as_series(
+        org.id,  # type: ignore
+        experiment.id,  # type: ignore
+        exec.id,  # type: ignore
+        result.plan_id,  # type: ignore
+        result.result,
     )
 
 
