@@ -81,6 +81,7 @@ async def get_all_experiments(
                 "x",
                 models.Experiment.id.label("id"),
                 models.Experiment.definition["title"].label("title"),
+                models.Experiment.executions_count.label("executions_count"),
             ),
         )
         .where(models.Experiment.org_id == str(org_id))
@@ -101,6 +102,7 @@ async def get_experiments_summary(
                 models.Experiment.id.label("id"),
                 models.Experiment.created_date.label("created_date"),
                 models.Experiment.definition["title"].label("title"),
+                models.Experiment.executions_count.label("executions_count"),
             )
         )
         .where(models.Experiment.org_id == str(org_id))
@@ -136,6 +138,7 @@ async def get_experiments_summary(
             "org_id": str(org_id),
             "last_statuses": [],
             "last_execution": None,
+            "executions_count": x["executions_count"],
         }
         for x in experiments
     }

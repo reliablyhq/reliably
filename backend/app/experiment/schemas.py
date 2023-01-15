@@ -30,6 +30,7 @@ class Experiment(ExperimentBase):
     id: UUID4
     org_id: UUID4
     created_date: datetime
+    executions_count: int | None
 
     class Config:
         orm_mode = True
@@ -38,6 +39,7 @@ class Experiment(ExperimentBase):
 class ExperimentBasic(BaseSchema):
     id: str
     title: str
+    executions_count: int | None
 
 
 class ExperimentSummary(BaseSchema):
@@ -48,6 +50,7 @@ class ExperimentSummary(BaseSchema):
     org_id: UUID4
     last_statuses: List[str | None]
     last_execution: datetime | None
+    executions_count: int | None
 
 
 class ExperimentCreate(ExperimentBase):

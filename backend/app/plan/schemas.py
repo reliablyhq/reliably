@@ -70,6 +70,7 @@ class Plan(BaseSchema):
     ref: str
     status: PlanStatus
     error: str | None
+    executions_count: int | None
 
     class Config:
         orm_mode = True
