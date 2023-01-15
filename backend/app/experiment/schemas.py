@@ -46,7 +46,7 @@ class ExperimentSummary(BaseSchema):
     created_by: str | None
     created_date: datetime
     org_id: UUID4
-    last_statuses: List[str]
+    last_statuses: List[str | None]
     last_execution: datetime | None
 
 
