@@ -123,11 +123,16 @@ async def replace(
         db, org.id, exp.id, exec.id, result  # type: ignore
     )
 
-    await series.crud.experiment.consume_journal_as_series(
+    await series.crud.experiment.consume_execution(
         org.id,  # type: ignore
         exp.id,  # type: ignore
         exec.id,  # type: ignore
         result.plan_id,  # type: ignore
+        result.result,
+    )
+
+    await series.crud.org.consume_execution(
+        org.id,  # type: ignore
         result.result,
     )
 
@@ -222,7 +227,7 @@ async def delete(
     db: AsyncSession = Depends(get_db),
 ) -> None:
     try:
-        await series.crud.experiment.remove_execution_series_data(
+        await series.crud.experiment.drop_execution(
             org.id, exp.id, exec.id, exec.result  # type: ignore
         )
     except Exception:

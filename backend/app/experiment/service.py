@@ -150,7 +150,7 @@ async def import_experiment(
         org.id, xp.id, experiment.experiment  # type: ignore
     )
 
-    await series.crud.experiment.consume_experiment_as_series(
+    await series.crud.experiment.consume_experiment(
         org.id, experiment.experiment  # type: ignore
     )
 
@@ -197,7 +197,7 @@ async def get(
         await series.crud.experiment.initialize_experiment_series(
             org.id, exp.id, exp.definition  # type: ignore
         )
-        await series.crud.experiment.consume_experiment_as_series(
+        await series.crud.experiment.consume_experiment(
             org.id, exp.definition  # type: ignore
         )
 
@@ -241,7 +241,7 @@ async def delete(
     async with SessionLocal() as session:
         await execution.crud.delete_experiment_executions(session, exp_id)
 
-    await series.crud.experiment.remove_experiment_series_data(
+    await series.crud.org.drop_experiment(
         org.id,  # type: ignore
         experiment.definition,
         experiment.executions_count or 0,

@@ -1,8 +1,10 @@
 import logging
+from typing import Any, Dict
 
 from pydantic import UUID4
-from sqlalchemy import delete, select
+from sqlalchemy import delete, desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm.attributes import flag_modified
 
 from app.database import SessionLocal
 
@@ -12,6 +14,10 @@ __all__ = [
     "initialize_org_series",
     "has_org_series",
     "delete_org_series",
+    "consume_execution",
+    "consume_experiment",
+    "drop_experiment",
+    "drop_execution",
 ]
 logger = logging.getLogger()
 
@@ -67,3 +73,236 @@ async def delete_org_series(db: AsyncSession, org_id: UUID4) -> None:
 
     await db.execute(q)
     await db.commit()
+
+
+async def consume_execution(org_id: UUID4, journal: Dict[str, Any]) -> None:
+    async with SessionLocal() as db:
+        r = (
+            (
+                await db.execute(
+                    select(models.Series)
+                    .where(models.Series.org_id == str(org_id))
+                    .where(
+                        models.Series.kind == "org-contributions-for-executions"
+                    )
+                    .order_by(desc(models.Series.created_date))
+                    .limit(1)
+                    .with_for_update()
+                )
+            )
+            .scalars()
+            .first()
+        )
+
+        if r:
+            if add_contributions_from_executions(r.data, journal) is True:
+                # tell SA that we changed something
+                flag_modified(r, "data")
+                await db.commit()
+            else:
+                await db.rollback()
+
+
+async def drop_execution(org_id: UUID4, journal: Dict[str, Any]) -> None:
+    async with SessionLocal() as db:
+        r = (
+            (
+                await db.execute(
+                    select(models.Series)
+                    .where(models.Series.org_id == str(org_id))
+                    .where(
+                        models.Series.kind == "org-contributions-for-executions"
+                    )
+                    .order_by(desc(models.Series.created_date))
+                    .limit(1)
+                    .with_for_update()
+                )
+            )
+            .scalars()
+            .first()
+        )
+
+        if r:
+            experiment = journal.get("experiment", {})
+            if remove_contributions_from_execution(r.data, experiment) is True:
+                # tell SA that we changed something
+                flag_modified(r, "data")
+                await db.commit()
+            else:
+                await db.rollback()
+
+    return None
+
+
+async def consume_experiment(org_id: UUID4, experiment: Dict[str, Any]) -> None:
+    async with SessionLocal() as db:
+        r = (
+            (
+                await db.execute(
+                    select(models.Series)
+                    .where(models.Series.org_id == str(org_id))
+                    .where(
+                        models.Series.kind
+                        == "org-contributions-for-experiments"
+                    )
+                    .order_by(desc(models.Series.created_date))
+                    .limit(1)
+                    .with_for_update()
+                )
+            )
+            .scalars()
+            .first()
+        )
+
+        if r:
+            if add_contributions_from_experiment(r.data, experiment) is True:
+                # tell SA that we changed something
+                flag_modified(r, "data")
+                await db.commit()
+            else:
+                await db.rollback()
+
+    return None
+
+
+async def drop_experiment(
+    org_id: UUID4, experiment: Dict[str, Any], executions_count: int = 0
+) -> None:
+    async with SessionLocal() as db:
+        r = (
+            (
+                await db.execute(
+                    select(models.Series)
+                    .where(models.Series.org_id == str(org_id))
+                    .where(
+                        models.Series.kind
+                        == "org-contributions-for-experiments"
+                    )
+                    .order_by(desc(models.Series.created_date))
+                    .limit(1)
+                    .with_for_update()
+                )
+            )
+            .scalars()
+            .first()
+        )
+
+        if r:
+            if remove_contributions_from_experiment(r.data, experiment) is True:
+                # tell SA that we changed something
+                flag_modified(r, "data")
+                await db.commit()
+            else:
+                await db.rollback()
+
+    if executions_count > 0:
+        async with SessionLocal() as db:
+            r = (
+                (
+                    await db.execute(
+                        select(models.Series)
+                        .where(models.Series.org_id == str(org_id))
+                        .where(
+                            models.Series.kind
+                            == "org-contributions-for-executions"
+                        )
+                        .order_by(desc(models.Series.created_date))
+                        .limit(1)
+                        .with_for_update()
+                    )
+                )
+                .scalars()
+                .first()
+            )
+
+            if r:
+                if (
+                    remove_contributions_from_execution(
+                        r.data, experiment, executions_count
+                    )
+                    is True
+                ):
+                    # tell SA that we changed something
+                    flag_modified(r, "data")
+                    await db.commit()
+                else:
+                    await db.rollback()
+
+    return None
+
+
+###############################################################################
+# Internal series handling functions
+###############################################################################
+def add_contributions_from_executions(
+    recorded_contribs: Dict[str, int], journal: Dict[str, Any]
+) -> bool:
+    contributions = journal.get("experiment", {}).get("contributions")
+    if not contributions:
+        return False
+
+    for c, w in contributions.items():
+        k = f"{c} - {w}"
+        if k in recorded_contribs:
+            recorded_contribs[k] = recorded_contribs[k] + 1
+        else:
+            recorded_contribs[k] = 1
+
+    return True
+
+
+def remove_contributions_from_execution(
+    recorded_contribs: Dict[str, int],
+    experiment: Dict[str, Any],
+    count: int = 1,
+) -> bool:
+    contributions = experiment.get("contributions")
+    if not contributions:
+        return False
+
+    for c, w in contributions.items():
+        k = f"{c} - {w}"
+        if k in recorded_contribs:
+            recorded_contribs[k] = recorded_contribs[k] - count
+            if recorded_contribs[k] < 1:
+                recorded_contribs.pop(k, None)
+        else:
+            recorded_contribs.pop(k, None)
+
+    return True
+
+
+def add_contributions_from_experiment(
+    recorded_contribs: Dict[str, int], experiment: Dict[str, Any]
+) -> bool:
+    contributions = experiment.get("contributions")
+    if not contributions:
+        return False
+
+    for c, w in contributions.items():
+        k = f"{c} - {w}"
+        if k in recorded_contribs:
+            recorded_contribs[k] = recorded_contribs[k] + 1
+        else:
+            recorded_contribs[k] = 1
+
+    return True
+
+
+def remove_contributions_from_experiment(
+    recorded_contribs: Dict[str, int], experiment: Dict[str, Any]
+) -> bool:
+    contributions = experiment.get("contributions")
+    if not contributions:
+        return False
+
+    for c, w in contributions.items():
+        k = f"{c} - {w}"
+        if k in recorded_contribs:
+            recorded_contribs[k] = recorded_contribs[k] - 1
+            if recorded_contribs[k] < 1:
+                recorded_contribs.pop(k, None)
+        else:
+            recorded_contribs.pop(k, None)
+
+    return True
