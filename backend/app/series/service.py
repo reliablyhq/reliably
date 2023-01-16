@@ -1,5 +1,5 @@
 import sys
-from typing import Any, Dict
+from typing import Any, Dict, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import UUID4
@@ -106,4 +106,4 @@ async def contributions_for_executions_in_org(
     if not result:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
-    return crud.transform_contributions_series(result)  # type: ignore
+    return cast(Dict, result.data)
