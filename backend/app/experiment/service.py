@@ -69,7 +69,7 @@ async def create(
     db: AsyncSession = Depends(get_db),
 ) -> models.Experiment:
     x = await crud.create_experiment(db, org.id, exp)  # type: ignore
-    await series.crud.initialize_experiment_series(
+    await series.crud.experiment.initialize_experiment_series(
         org.id, x.id, exp.definition  # type: ignore
     )
     return x
@@ -146,11 +146,11 @@ async def import_experiment(
     x = schemas.ExperimentCreate(definition=experiment.experiment)
     xp = await crud.create_experiment(db, org.id, x)  # type: ignore
 
-    await series.crud.initialize_experiment_series(
+    await series.crud.experiment.initialize_experiment_series(
         org.id, xp.id, experiment.experiment  # type: ignore
     )
 
-    await series.crud.consume_experiment_as_series(
+    await series.crud.experiment.consume_experiment_as_series(
         org.id, experiment.experiment  # type: ignore
     )
 
@@ -188,16 +188,16 @@ async def get(
     if not exp:  # pragma: no cover
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
-    if not await series.crud.has_experiment_series(
+    if not await series.crud.experiment.has_experiment_series(
         db, org.id, exp_id  # type: ignore
     ):
-        await series.crud.delete_experiment_series(
+        await series.crud.experiment.delete_experiment_series(
             db, org.id, exp.id  # type: ignore
         )
-        await series.crud.initialize_experiment_series(
+        await series.crud.experiment.initialize_experiment_series(
             org.id, exp.id, exp.definition  # type: ignore
         )
-        await series.crud.consume_experiment_as_series(
+        await series.crud.experiment.consume_experiment_as_series(
             org.id, exp.definition  # type: ignore
         )
 
@@ -241,14 +241,14 @@ async def delete(
     async with SessionLocal() as session:
         await execution.crud.delete_experiment_executions(session, exp_id)
 
-    await series.crud.remove_experiment_series_data(
+    await series.crud.experiment.remove_experiment_series_data(
         org.id,  # type: ignore
         experiment.definition,
         experiment.executions_count or 0,
     )
 
     async with SessionLocal() as session:
-        await series.crud.delete_experiment_series(
+        await series.crud.experiment.delete_experiment_series(
             session, org.id, exp_id  # type: ignore
         )
 

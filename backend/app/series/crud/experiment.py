@@ -1,130 +1,35 @@
 import logging
-from copy import deepcopy
 from datetime import datetime, timezone
-from typing import Any, Dict, List, cast
+from typing import Any, Dict, List
 
 from pydantic import UUID4
-from sqlalchemy import asc, delete, desc, select
+from sqlalchemy import delete, desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import flag_modified
 
 from app.database import SessionLocal
 
-from . import models
+from .. import models
 
 __all__ = [
-    "consume_journal_as_series",
-    "get_series_by_kind",
-    "initialize_org_series",
     "initialize_experiment_series",
-    "transform_series",
-    "has_org_series",
+    "has_experiment_series",
     "delete_experiment_series",
+    "consume_journal_as_series",
+    "consume_journal_as_series",
     "consume_experiment_as_series",
     "remove_experiment_series_data",
-    "transform_contributions_series",
     "remove_execution_series_data",
+    "add_activities_duration",
+    "remove_activities_duration",
+    "add_contributions_from_experiment",
+    "add_contributions_from_executions",
+    "remove_contributions_from_experiment",
+    "add_contributions_from_executions",
+    "remove_contributions_from_experiment",
+    "remove_contributions_from_execution",
 ]
 logger = logging.getLogger()
-
-
-async def get_series_by_kind(
-    db: AsyncSession,
-    org_id: UUID4,
-    kind: str,
-    exp_id: UUID4 | None = None,
-    limit: int | None = 100,
-    page: int | None = 0,
-) -> models.Series | None:
-    q = select(models.Series).where(models.Series.org_id == str(org_id))
-    q = q.where(models.Series.kind == kind)
-
-    if exp_id:
-        q = q.where(models.Series.experiment_id == str(exp_id))
-
-    if limit is not None and page is not None:
-        q = (
-            q.order_by(asc(models.Series.created_date))
-            .offset(page)
-            .limit(limit)
-        )
-
-    return (await db.execute(q)).scalars().first()
-
-
-async def initialize_org_series(org_id: UUID4) -> None:
-    async with SessionLocal() as db:
-        db.add(
-            models.Series(
-                kind="org-executions-dist-per-day",
-                org_id=org_id,
-                experiment_id=None,
-                execution_id=None,
-                plan_id=None,
-                data=[],
-            )
-        )
-
-        db.add(
-            models.Series(
-                kind="org-contributions-for-experiments",
-                org_id=org_id,
-                experiment_id=None,
-                execution_id=None,
-                plan_id=None,
-                data={},
-            )
-        )
-
-        db.add(
-            models.Series(
-                kind="org-contributions-for-executions",
-                org_id=org_id,
-                experiment_id=None,
-                execution_id=None,
-                plan_id=None,
-                data={},
-            )
-        )
-
-        await db.commit()
-
-
-async def has_org_series(db: AsyncSession, org_id: UUID4) -> bool:
-    q = select(models.Series.id).where(models.Series.org_id == str(org_id))
-    q = q.limit(1)
-
-    return (await db.execute(q)).scalars().first() is not None
-
-
-async def has_experiment_series(
-    db: AsyncSession, org_id: UUID4, exp_id: UUID4
-) -> bool:
-    q = select(models.Series.id)
-    q = q.where(models.Series.org_id == str(org_id))
-    q = q.where(models.Series.experiment_id == str(exp_id))
-    q = q.limit(1)
-
-    return (await db.execute(q)).scalars().first() is not None
-
-
-async def delete_org_series(db: AsyncSession, org_id: UUID4) -> None:
-    q = delete(models.Series)
-    q = q.where(models.Series.org_id == str(org_id))
-
-    await db.execute(q)
-    await db.commit()
-
-
-async def delete_experiment_series(
-    db: AsyncSession, org_id: UUID4, exp_id: UUID4
-) -> None:
-    q = delete(models.Series)
-    q = q.where(models.Series.org_id == str(org_id))
-    q = q.where(models.Series.experiment_id == str(exp_id))
-
-    await db.execute(q)
-    await db.commit()
 
 
 async def initialize_experiment_series(
@@ -220,6 +125,31 @@ async def initialize_experiment_series(
         await db.commit()
 
 
+async def has_experiment_series(
+    db: AsyncSession, org_id: UUID4, exp_id: UUID4
+) -> bool:
+    q = select(models.Series.id)
+    q = q.where(models.Series.org_id == str(org_id))
+    q = q.where(models.Series.experiment_id == str(exp_id))
+    q = q.limit(1)
+
+    return (await db.execute(q)).scalars().first() is not None
+
+
+async def delete_experiment_series(
+    db: AsyncSession, org_id: UUID4, exp_id: UUID4
+) -> None:
+    q = delete(models.Series)
+    q = q.where(models.Series.org_id == str(org_id))
+    q = q.where(models.Series.experiment_id == str(exp_id))
+
+    await db.execute(q)
+    await db.commit()
+
+
+###############################################################################
+# Internal series handling functions
+###############################################################################
 async def consume_journal_as_series(
     org_id: UUID4,
     exp_id: UUID4,
@@ -645,69 +575,3 @@ def remove_contributions_from_execution(
             recorded_contribs.pop(k, None)
 
     return True
-
-
-def to_utc_timestamp(ts: str) -> float:
-    return (
-        datetime.strptime(ts, "%Y-%m-%dT%H:%M:%S.%f")
-        .replace(tzinfo=timezone.utc)
-        .timestamp()
-    )
-
-
-def transform_series(
-    series: models.Series, offset: int = 0, count: int = 1
-) -> Dict[str, Any]:
-    s: Dict[str, Any] = {"labels": [], "datasets": []}
-    results = cast(List, series.data)[offset : (offset + count)]  # noqa: E203
-    num_results = len(results)
-
-    by_locs = {}
-    collated = []
-    for loc in ("ssh-before", "method", "ssh-after", "rollback"):
-        global_loc = {
-            "name": loc,
-            "data": [None] * num_results,
-            "stack": "aggregate",
-        }
-        by_locs[loc] = global_loc
-        collated.append(global_loc)
-
-    for j, r in enumerate(results):
-        collated_durations: Dict[str, int | None] = {
-            "ssh-before": None,
-            "ssh-after": None,
-            "method": None,
-            "rollback": None,
-        }
-
-        s["labels"].append(r["id"])
-        for i, d in enumerate(r["data"]):
-            try:
-                serie = s["datasets"][i]
-                serie["data"].append(d["data"][0])
-            except IndexError:
-                serie = deepcopy(d)
-                serie["stack"] = "breakdown"
-                s["datasets"].append(serie)
-
-            c = collated_durations[serie["loc"]] or 0
-            collated_durations[serie["loc"]] = c + (d["data"][0] or 0)
-
-        for loc in collated_durations:
-            by_locs[loc]["data"][j] = collated_durations[loc]  # type: ignore
-
-    s["datasets"].extend(collated)
-    return s
-
-
-def transform_contributions_series(series: models.Series) -> Dict[str, Any]:
-    s: Dict[str, Any] = {"labels": [], "datasets": [{"data": []}]}
-
-    data = cast(Dict, series.data)
-
-    for c, v in data.items():
-        s["labels"].append(c)
-        s["datasets"][0]["data"].append(v)
-
-    return s

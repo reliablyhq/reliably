@@ -68,7 +68,7 @@ async def create_org_and_user_from_registration(
             raise account.errors.UserAlreadyExistError()
         raise errors.OrgAlreadyExistError()
 
-    await series.crud.initialize_org_series(org_id)
+    await series.crud.org.initialize_org_series(org_id)
 
     return (db_org, db_user)
 

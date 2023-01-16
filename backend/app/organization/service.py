@@ -48,7 +48,7 @@ async def create(
     async with SessionLocal() as db:
         await crud.add_user(db, db_org, user)
 
-    await series.crud.initialize_org_series(db_org.id)  # type: ignore
+    await series.crud.org.initialize_org_series(db_org.id)  # type: ignore
 
     return db_org
 

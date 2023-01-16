@@ -144,10 +144,10 @@ async def auth_with(
                 )
 
             async with SessionLocal() as d:
-                if not await series.crud.has_org_series(
+                if not await series.crud.org.has_org_series(
                     d, org_id  # type: ignore
                 ):
-                    await series.crud.initialize_org_series(
+                    await series.crud.org.initialize_org_series(
                         org.id  # type: ignore
                     )
 
