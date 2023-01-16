@@ -234,7 +234,7 @@ async def delete(
                 "title": "experiment is used by at least one plan",
                 "status": status.HTTP_400_BAD_REQUEST,
                 "detail": "cannot delete this experiment has it is used "
-                "by at least one plan",
+                "by at least one plan or its plan is still being deleted",
             },
         )
 
@@ -242,7 +242,9 @@ async def delete(
         await execution.crud.delete_experiment_executions(session, exp_id)
 
     await series.crud.remove_experiment_series_data(
-        org.id, experiment.definition  # type: ignore
+        org.id,  # type: ignore
+        experiment.definition,
+        experiment.executions_count or 0,
     )
 
     async with SessionLocal() as session:

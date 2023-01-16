@@ -223,7 +223,7 @@ async def delete(
 ) -> None:
     try:
         await series.crud.remove_execution_series_data(
-            org.id, exec.result  # type: ignore
+            org.id, exp.id, exec.id, exec.result  # type: ignore
         )
     except Exception:
         logger.warning(

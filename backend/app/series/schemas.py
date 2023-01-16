@@ -13,6 +13,8 @@ class ExperimentExecutionsDurationBreakdownItem(BaseSchema):  # noqa
     kind: Literal["action", "probe"]
     loc: Literal["ssh-before", "ssh-after", "ssh-during", "method", "rollback"]
     stack: str | None
+    status: List[str | None]
+    tolerance_met: List[bool | None]
 
 
 class ExperimentExecutionsDurationCollatedItem(BaseSchema):

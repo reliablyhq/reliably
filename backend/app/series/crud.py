@@ -308,31 +308,6 @@ async def consume_journal_as_series(
                     select(models.Series)
                     .where(models.Series.org_id == str(org_id))
                     .where(models.Series.experiment_id == str(exp_id))
-                    .where(models.Series.kind == "exp-executions-per-activity")
-                    .order_by(desc(models.Series.created_date))
-                    .limit(1)
-                    .with_for_update()
-                )
-            )
-            .scalars()
-            .first()
-        )
-
-        if r:
-            r.data.append(add_activities(journal, exec_id, journal_dt_ts))
-
-            # tell SA that we changed something
-            flag_modified(r, "data")
-
-            await db.commit()
-
-    async with SessionLocal() as db:
-        r = (
-            (
-                await db.execute(
-                    select(models.Series)
-                    .where(models.Series.org_id == str(org_id))
-                    .where(models.Series.experiment_id == str(exp_id))
                     .where(models.Series.kind == "exp-executions-as-series")
                     .order_by(desc(models.Series.created_date))
                     .limit(1)
@@ -414,7 +389,7 @@ async def consume_experiment_as_series(
 
 
 async def remove_experiment_series_data(
-    org_id: UUID4, experiment: Dict[str, Any]
+    org_id: UUID4, experiment: Dict[str, Any], executions_count: int = 0
 ) -> None:
     async with SessionLocal() as db:
         r = (
@@ -443,12 +418,70 @@ async def remove_experiment_series_data(
             else:
                 await db.rollback()
 
+    if executions_count > 0:
+        async with SessionLocal() as db:
+            r = (
+                (
+                    await db.execute(
+                        select(models.Series)
+                        .where(models.Series.org_id == str(org_id))
+                        .where(
+                            models.Series.kind
+                            == "org-contributions-for-executions"
+                        )
+                        .order_by(desc(models.Series.created_date))
+                        .limit(1)
+                        .with_for_update()
+                    )
+                )
+                .scalars()
+                .first()
+            )
+
+            if r:
+                if (
+                    remove_contributions_from_execution(
+                        r.data, experiment, executions_count
+                    )
+                    is True
+                ):
+                    # tell SA that we changed something
+                    flag_modified(r, "data")
+                    await db.commit()
+                else:
+                    await db.rollback()
+
     return None
 
 
 async def remove_execution_series_data(
-    org_id: UUID4, journal: Dict[str, Any]
+    org_id: UUID4, exp_id: UUID4, exec_id: UUID4, journal: Dict[str, Any]
 ) -> None:
+    async with SessionLocal() as db:
+        r = (
+            (
+                await db.execute(
+                    select(models.Series)
+                    .where(models.Series.org_id == str(org_id))
+                    .where(models.Series.experiment_id == str(exp_id))
+                    .where(models.Series.kind == "exp-executions-as-series")
+                    .order_by(desc(models.Series.created_date))
+                    .limit(1)
+                    .with_for_update()
+                )
+            )
+            .scalars()
+            .first()
+        )
+
+        if r:
+            remove_activities_duration(r.data, exec_id)
+
+            # tell SA that we changed something
+            flag_modified(r, "data")
+
+            await db.commit()
+
     async with SessionLocal() as db:
         r = (
             (
@@ -468,7 +501,8 @@ async def remove_execution_series_data(
         )
 
         if r:
-            if remove_contributions_from_execution(r.data, journal) is True:
+            experiment = journal.get("experiment", {})
+            if remove_contributions_from_execution(r.data, experiment) is True:
                 # tell SA that we changed something
                 flag_modified(r, "data")
                 await db.commit()
@@ -476,52 +510,6 @@ async def remove_execution_series_data(
                 await db.rollback()
 
     return None
-
-
-def add_activities(
-    journal: Dict[str, Any], exec_id: UUID4, journal_dt_ts: float
-) -> Dict[str, Any]:
-    activities: Dict[str, List[Any]] = {
-        "ssh-before": [],
-        "ssh-during": [],
-        "ssh-after": [],
-        "method": [],
-        "rollback": [],
-    }
-
-    series: Dict[str, Any] = {
-        "id": str(exec_id),
-        "ts": journal_dt_ts,
-        "data": {"max_activities": 0, "activities": []},
-    }
-
-    ssh = journal.get("steady_states", {})
-    activities["ssh-before"].extend((ssh.get("before") or {}).get("probes", []))
-    activities["ssh-after"].extend((ssh.get("after") or {}).get("probes", []))
-    activities["method"].extend(journal.get("run", []))
-    activities["rollback"].extend(journal.get("rollbacks", []))
-
-    data = []
-    for loc in activities:
-        for activity in activities[loc]:
-            data.append(
-                {
-                    "name": activity["activity"]["name"],
-                    "kind": activity["activity"]["type"],
-                    "start": to_utc_timestamp(activity["start"]),
-                    "end": to_utc_timestamp(activity["end"]),
-                    "status": activity["status"],
-                    "loc": loc,
-                    "value": activity["duration"],
-                }
-            )
-
-    series["data"]["max_activities"] = max(
-        series["data"]["max_activities"], len(data)
-    )
-    series["data"]["activities"] = sorted(data, key=lambda a: a["start"])
-
-    return series
 
 
 def add_activities_duration(
@@ -541,6 +529,8 @@ def add_activities_duration(
             item = {
                 "name": activity["name"],
                 "kind": activity["type"],
+                "status": [None],
+                "tolerance_met": [None],
                 "loc": loc,
                 "data": [None],
             }
@@ -564,12 +554,23 @@ def add_activities_duration(
         for activity in activities[loc]:
             item = items[index]
             item["data"][0] = activity["duration"]
+            item["status"][0] = activity.get("status", None)
+            item["tolerance_met"][0] = activity.get("tolerance_met", None)
 
             index = index + 1
 
     series = {"id": str(exec_id), "ts": journal_dt_ts, "data": items}
 
     return series
+
+
+def remove_activities_duration(
+    series: List[Dict[str, Any]], exec_id: UUID4
+) -> None:
+    for s in series:
+        if s["id"] == exec_id:
+            series.remove(s)
+            break
 
 
 def add_contributions_from_experiment(
@@ -626,16 +627,18 @@ def remove_contributions_from_experiment(
 
 
 def remove_contributions_from_execution(
-    recorded_contribs: Dict[str, int], journal: Dict[str, Any]
+    recorded_contribs: Dict[str, int],
+    experiment: Dict[str, Any],
+    count: int = 1,
 ) -> bool:
-    contributions = journal.get("experiment", {}).get("contributions")
+    contributions = experiment.get("contributions")
     if not contributions:
         return False
 
     for c, w in contributions.items():
         k = f"{c} - {w}"
         if k in recorded_contribs:
-            recorded_contribs[k] = recorded_contribs[k] - 1
+            recorded_contribs[k] = recorded_contribs[k] - count
             if recorded_contribs[k] < 1:
                 recorded_contribs.pop(k, None)
         else:
