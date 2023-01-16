@@ -9,7 +9,6 @@ from sqlalchemy.orm.attributes import flag_modified
 from app.database import SessionLocal
 
 from .. import models
-from . import to_utc_timestamp
 
 __all__ = [
     "initialize_org_series",
@@ -260,7 +259,7 @@ def add_contributions_from_executions(
 
     current = experiments.setdefault(x_id, {"x": [], "c": {}})
     current["c"] = contributions
-    current["x"].append((xc_id, to_utc_timestamp(start)))
+    current["x"].append((xc_id, start))
 
     return True
 
