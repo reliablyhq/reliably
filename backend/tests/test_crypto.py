@@ -33,3 +33,19 @@ def test_decrypt_with_cryptography_requires_a_key(settings: Settings) -> None:
 
     with pytest.raises(ValueError):
         decrypt(b"hello", settings)
+
+
+def test_encrypt_with_cryptography_requires_secret_key(settings: Settings):
+    settings.CRYPTO_PROVIDER = "cryptography"
+    settings.CRYPTO_CRYPTOGRAPHY_SECRET_KEY = None
+
+    with pytest.raises(ValueError):
+        encrypt("hello", settings)
+
+
+def test_decrypt_with_cryptography_requires_secret_key(settings: Settings):
+    settings.CRYPTO_PROVIDER = "cryptography"
+    settings.CRYPTO_CRYPTOGRAPHY_SECRET_KEY = None
+
+    with pytest.raises(ValueError):
+        decrypt(b"hello", settings)

@@ -5,7 +5,7 @@ import pytest
 import ujson
 from starlette.requests import Request
 
-from app import deployment, experiment, plan
+from app import deployment, environment, experiment, plan
 from app.database import SessionLocal
 from app.plan.providers import utils
 
@@ -157,3 +157,97 @@ async def test_get_experiment_fails(stack_ready):
 
     with pytest.raises(plan.errors.PlanFailedError):
         await utils.get_experiment(p)
+
+
+@pytest.mark.anyio
+async def test_get_environment_from_plan(stack_ready):
+    org_id = str(uuid.uuid4())
+
+    e = environment.schemas.EnvironmentCreate(
+        name="test",
+        envvars=[],
+        secrets=[],
+    )
+
+    async with SessionLocal() as db:
+        env = await environment.crud.create_environment(db, org_id, e)
+        assert env.id is not None
+
+    dc = deployment.schemas.DeploymentCreate(
+        name="test",
+        definition=deployment.schemas.DeploymentNoopDefinition(),
+    )
+
+    async with SessionLocal() as db:
+        dep = await deployment.crud.create_deployment(db, org_id, dc)
+        assert dep.id is not None
+
+    base = plan.schemas.PlanBase(
+        environment=plan.schemas.PlanReliablyEnvironment(id=env.id),
+        deployment=plan.schemas.PlanDeployment(deployment_id=dep.id),
+        schedule=plan.schemas.PlanScheduleNow(),
+        experiments=[str(uuid.uuid4())],
+    )
+
+    async with SessionLocal() as db:
+        p = await plan.crud.create_plan(db, org_id, base)
+        assert p.id is not None
+
+    d = await utils.get_environment_from_plan(plan.schemas.Plan.from_orm(p))
+    assert str(d.id) == str(env.id)
+
+
+@pytest.mark.anyio
+async def test_get_environment_from_plan_may_not_be_set(stack_ready):
+    org_id = str(uuid.uuid4())
+
+    dc = deployment.schemas.DeploymentCreate(
+        name="test",
+        definition=deployment.schemas.DeploymentNoopDefinition(),
+    )
+
+    async with SessionLocal() as db:
+        dep = await deployment.crud.create_deployment(db, org_id, dc)
+        assert dep.id is not None
+
+    base = plan.schemas.PlanBase(
+        environment=plan.schemas.PlanReliablyEnvironment(id=None),
+        deployment=plan.schemas.PlanDeployment(deployment_id=dep.id),
+        schedule=plan.schemas.PlanScheduleNow(),
+        experiments=[str(uuid.uuid4())],
+    )
+
+    async with SessionLocal() as db:
+        p = await plan.crud.create_plan(db, org_id, base)
+        assert p.id is not None
+
+    d = await utils.get_environment_from_plan(plan.schemas.Plan.from_orm(p))
+    assert d is None
+
+
+@pytest.mark.anyio
+async def test_get_environment_from_plan_fails_when_not_found(stack_ready):
+    org_id = str(uuid.uuid4())
+
+    dc = deployment.schemas.DeploymentCreate(
+        name="test",
+        definition=deployment.schemas.DeploymentNoopDefinition(),
+    )
+
+    async with SessionLocal() as db:
+        dep = await deployment.crud.create_deployment(db, org_id, dc)
+        assert dep.id is not None
+
+    base = plan.schemas.PlanBase(
+        environment=plan.schemas.PlanReliablyEnvironment(id=uuid.uuid4()),
+        deployment=plan.schemas.PlanDeployment(deployment_id=dep.id),
+        schedule=plan.schemas.PlanScheduleNow(),
+        experiments=[str(uuid.uuid4())],
+    )
+
+    async with SessionLocal() as db:
+        p = await plan.crud.create_plan(db, org_id, base)
+        assert p.id is not None
+
+    with pytest.raises(environment.errors.EnvironmentNotFoundError):
+        await utils.get_environment_from_plan(plan.schemas.Plan.from_orm(p))

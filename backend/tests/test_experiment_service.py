@@ -138,6 +138,53 @@ async def test_cannot_get_experiment_from_another_org(
 
 
 @pytest.mark.anyio
+async def test_cannot_delete_experiment_if_plan_still_exists(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    d = response.json()
+    exp_id = d["id"]
+
+    env_name = fake.name()
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": env_name,
+            "definition": {"type": "noop"},
+        },
+    )
+    assert response.status_code == 201
+    dep_id = response.json()["id"]
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/plans",
+        headers=headers,
+        json={
+            "environment": {"type": "github", "name": env_name},
+            "deployment": {"deployment_id": dep_id},
+            "schedule": {"type": "now"},
+            "experiments": [exp_id],
+        },
+    )
+    assert response.status_code == 201
+
+    response = await client.delete(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{exp_id}",
+        headers=headers,
+    )
+    assert response.status_code == 400
+
+
+@pytest.mark.anyio
 async def test_cannot_delete_experiment_from_another_org(
     client: AsyncClient, authed: None, fake: Faker
 ) -> None:

@@ -322,3 +322,121 @@ async def test_environment_limit_cannot_be_greater_than_10(
         headers=headers,
     )
     assert response.status_code == 422
+
+
+@pytest.mark.anyio
+async def test_get_environment_plans(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.name()
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": name,
+            "definition": {"type": "noop"},
+        },
+    )
+    assert response.status_code == 201
+    dep = response.json()
+    assert "id" in dep
+    assert dep["org_id"] == str(authed_org.id)
+
+    dep_id = dep["id"]
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/environments",
+        headers=headers,
+        json={
+            "name": name,
+            "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
+            "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
+        },
+    )
+    assert response.status_code == 201
+    env = response.json()
+    env_id = env["id"]
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/plans",
+        headers=headers,
+        json={
+            "environment": {"provider": "reliably_cloud", "id": env_id},
+            "deployment": {"deployment_id": dep_id},
+            "schedule": {"type": "now"},
+            "experiments": [str(uuid.uuid4())],
+        },
+    )
+    assert response.status_code == 201
+    plan = response.json()
+    plan_id = plan["id"]
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/plans",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    plan_ids = response.json()
+    assert [plan_id] == plan_ids
+
+
+@pytest.mark.anyio
+async def test_cannot_environment_if_plan_still_exists(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.name()
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": name,
+            "definition": {"type": "noop"},
+        },
+    )
+    assert response.status_code == 201
+    dep = response.json()
+    assert "id" in dep
+    assert dep["org_id"] == str(authed_org.id)
+
+    dep_id = dep["id"]
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/environments",
+        headers=headers,
+        json={
+            "name": name,
+            "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
+            "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
+        },
+    )
+    assert response.status_code == 201
+    env = response.json()
+    env_id = env["id"]
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/plans",
+        headers=headers,
+        json={
+            "environment": {"provider": "reliably_cloud", "id": env_id},
+            "deployment": {"deployment_id": dep_id},
+            "schedule": {"type": "now"},
+            "experiments": [str(uuid.uuid4())],
+        },
+    )
+    assert response.status_code == 201
+    plan = response.json()
+    plan_id = plan["id"]
+
+    response = await client.delete(
+        f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}",
+        headers=headers,
+    )
+    assert response.status_code == 400

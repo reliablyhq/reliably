@@ -232,13 +232,8 @@ async def delete(
         await series.crud.experiment.drop_execution(
             org.id, exp.id, exec.id, exec.result  # type: ignore
         )
-    except Exception:
-        logger.warning(
-            f"failed to delete series data for execution {str(exec.id)}",
-            exc_info=True,
-        )
-
-    await crud.delete_execution(db, exec.id)  # type: ignore
+    finally:
+        await crud.delete_execution(db, exec.id)  # type: ignore
 
     async with SessionLocal() as session:
         await experiment.crud.decrement_executions_count(

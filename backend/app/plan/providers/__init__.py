@@ -6,7 +6,7 @@ from app import deployment
 from app.database import SessionLocal
 
 from .. import crud, errors, schemas
-from . import gcp, github, noop, rbly
+from . import github, noop, rbly
 from .utils import get_deployment_from_plan, get_environment_from_plan
 
 __all__ = ["delete_plan", "schedule_plan"]
@@ -42,8 +42,6 @@ async def schedule_plan(
         match dep.definition.type:  # noqa
             case "github":
                 await github.execute_plan(plan, dep, org_id)
-            case "gcp_cloud_run":
-                await gcp.cloud_run_job.execute_plan(plan, dep, org_id, request)
             case "reliably_cloud":
                 try:
                     env = await get_environment_from_plan(plan)
@@ -89,8 +87,6 @@ async def delete_plan(plan: schemas.Plan, org_id: str) -> None:
         match dep.definition.type:
             case "github":
                 await github.delete_plan(plan, dep, org_id)
-            case "gcp_cloud_run":
-                await gcp.cloud_run_job.delete_plan(plan, dep)
             case "reliably_cloud":
                 try:
                     env = await get_environment_from_plan(plan)

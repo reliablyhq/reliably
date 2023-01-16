@@ -173,7 +173,7 @@ async def delete(
                 "title": "environment is used by at least another plan",
                 "status": status.HTTP_400_BAD_REQUEST,
                 "detail": "cannot delete this environment has it is used "
-                "by at least one plan",
+                "by at least one plan or its plan is being deleted still",
             },
         )
 
