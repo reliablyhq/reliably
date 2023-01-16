@@ -293,12 +293,12 @@ def add_contributions_from_experiment(
     if not contributions:
         return False
 
-    for c, w in contributions.items():
-        k = f"{c} - {w}"
-        if k in recorded_contribs:
-            recorded_contribs[k] = recorded_contribs[k] + 1
+    for c in contributions:
+        c = c.lower()
+        if c in recorded_contribs:
+            recorded_contribs[c] = recorded_contribs[c] + 1
         else:
-            recorded_contribs[k] = 1
+            recorded_contribs[c] = 1
 
     return True
 
@@ -310,13 +310,13 @@ def remove_contributions_from_experiment(
     if not contributions:
         return False
 
-    for c, w in contributions.items():
-        k = f"{c} - {w}"
-        if k in recorded_contribs:
-            recorded_contribs[k] = recorded_contribs[k] - 1
-            if recorded_contribs[k] < 1:
-                recorded_contribs.pop(k, None)
+    for c in contributions:
+        c = c.lower()
+        if c in recorded_contribs:
+            recorded_contribs[c] = recorded_contribs[c] - 1
+            if recorded_contribs[c] < 1:
+                recorded_contribs.pop(c, None)
         else:
-            recorded_contribs.pop(k, None)
+            recorded_contribs.pop(c, None)
 
     return True
