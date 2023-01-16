@@ -81,14 +81,14 @@ async def contributions_for_experiments_in_org(
 
 @router.get(
     "/contributions/for/executions",
-    response_model=schemas.ExecutionBreakdownSeries,
+    response_model=schemas.ExecutionsContributionsOrgDistribution,
     status_code=status.HTTP_200_OK,
     description="Get execution's contributions breakdown",
     tags=["Series", "Experiment"],
     summary="Get execution's contributions breakdown",
     responses={
         status.HTTP_200_OK: {
-            "model": schemas.ExecutionBreakdownSeries,
+            "model": schemas.ExecutionsContributionsOrgDistribution,
             "description": "Ok Response",
         },
         status.HTTP_404_NOT_FOUND: {

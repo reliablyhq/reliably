@@ -1,4 +1,5 @@
-from typing import Any, Dict, List, Literal
+from datetime import datetime
+from typing import Any, Dict, List, Literal, Tuple
 
 from pydantic import UUID4
 
@@ -38,6 +39,15 @@ class ExecutionBreakdownSeries(BaseSchema):  # noqa
 
 class ExperimentlExecutionsDistPerOrg(BaseSchema):
     data: Dict[str, Any]
+
+
+class ExecutionsContributionOrgDistribution(BaseSchema):
+    x: Dict[str, str]
+    c: List[Tuple[str, datetime]]
+
+
+class ExecutionsContributionsOrgDistribution(BaseSchema):
+    experiments: Dict[UUID4, ExecutionsContributionOrgDistribution]
 
 
 # select experiment_id, jsonb_build_object('id', id, 'ts', dt),
