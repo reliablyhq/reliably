@@ -154,6 +154,10 @@ async def import_experiment(
         org.id, experiment.experiment  # type: ignore
     )
 
+    await series.crud.org.consume_experiment(
+        org.id, experiment.experiment  # type: ignore
+    )
+
     return xp
 
 
@@ -187,19 +191,6 @@ async def get(
     exp = await crud.get_experiment(db, exp_id)
     if not exp:  # pragma: no cover
         raise HTTPException(status.HTTP_404_NOT_FOUND)
-
-    if not await series.crud.experiment.has_experiment_series(
-        db, org.id, exp_id  # type: ignore
-    ):
-        await series.crud.experiment.delete_experiment_series(
-            db, org.id, exp.id  # type: ignore
-        )
-        await series.crud.experiment.initialize_experiment_series(
-            org.id, exp.id, exp.definition  # type: ignore
-        )
-        await series.crud.experiment.consume_experiment(
-            org.id, exp.definition  # type: ignore
-        )
 
     return exp
 
