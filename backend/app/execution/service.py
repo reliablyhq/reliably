@@ -133,6 +133,8 @@ async def replace(
 
     await series.crud.org.consume_execution(
         org.id,  # type: ignore
+        exp.id,  # type: ignore
+        exec.id,  # type: ignore
         result.result,
     )
 

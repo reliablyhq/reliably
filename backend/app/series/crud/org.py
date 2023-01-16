@@ -53,7 +53,7 @@ async def initialize_org_series(org_id: UUID4) -> None:
                 experiment_id=None,
                 execution_id=None,
                 plan_id=None,
-                data={},
+                data={"experiments": {}},
             )
         )
 
@@ -75,7 +75,9 @@ async def delete_org_series(db: AsyncSession, org_id: UUID4) -> None:
     await db.commit()
 
 
-async def consume_execution(org_id: UUID4, journal: Dict[str, Any]) -> None:
+async def consume_execution(
+    org_id: UUID4, exp_id: UUID4, exec_id: UUID4, journal: Dict[str, Any]
+) -> None:
     async with SessionLocal() as db:
         r = (
             (
@@ -95,7 +97,12 @@ async def consume_execution(org_id: UUID4, journal: Dict[str, Any]) -> None:
         )
 
         if r:
-            if add_contributions_from_executions(r.data, journal) is True:
+            if (
+                add_contributions_from_executions(
+                    r.data, exp_id, exec_id, journal
+                )
+                is True
+            ):
                 # tell SA that we changed something
                 flag_modified(r, "data")
                 await db.commit()
@@ -103,7 +110,9 @@ async def consume_execution(org_id: UUID4, journal: Dict[str, Any]) -> None:
                 await db.rollback()
 
 
-async def drop_execution(org_id: UUID4, journal: Dict[str, Any]) -> None:
+async def drop_execution(
+    org_id: UUID4, exp_id: UUID4, exec_id: UUID4, journal: Dict[str, Any]
+) -> None:
     async with SessionLocal() as db:
         r = (
             (
@@ -123,8 +132,11 @@ async def drop_execution(org_id: UUID4, journal: Dict[str, Any]) -> None:
         )
 
         if r:
-            experiment = journal.get("experiment", {})
-            if remove_contributions_from_execution(r.data, experiment) is True:
+            journal.get("experiment", {})
+            if (
+                remove_contributions_from_execution(r.data, exp_id, exec_id)
+                is True
+            ):
                 # tell SA that we changed something
                 flag_modified(r, "data")
                 await db.commit()
@@ -166,7 +178,9 @@ async def consume_experiment(org_id: UUID4, experiment: Dict[str, Any]) -> None:
 
 
 async def drop_experiment(
-    org_id: UUID4, experiment: Dict[str, Any], executions_count: int = 0
+    org_id: UUID4,
+    exp_id: UUID4,
+    experiment: Dict[str, Any],
 ) -> None:
     async with SessionLocal() as db:
         r = (
@@ -195,38 +209,31 @@ async def drop_experiment(
             else:
                 await db.rollback()
 
-    if executions_count > 0:
-        async with SessionLocal() as db:
-            r = (
-                (
-                    await db.execute(
-                        select(models.Series)
-                        .where(models.Series.org_id == str(org_id))
-                        .where(
-                            models.Series.kind
-                            == "org-contributions-for-executions"
-                        )
-                        .order_by(desc(models.Series.created_date))
-                        .limit(1)
-                        .with_for_update()
+    async with SessionLocal() as db:
+        r = (
+            (
+                await db.execute(
+                    select(models.Series)
+                    .where(models.Series.org_id == str(org_id))
+                    .where(
+                        models.Series.kind == "org-contributions-for-executions"
                     )
+                    .order_by(desc(models.Series.created_date))
+                    .limit(1)
+                    .with_for_update()
                 )
-                .scalars()
-                .first()
             )
+            .scalars()
+            .first()
+        )
 
-            if r:
-                if (
-                    remove_contributions_from_execution(
-                        r.data, experiment, executions_count
-                    )
-                    is True
-                ):
-                    # tell SA that we changed something
-                    flag_modified(r, "data")
-                    await db.commit()
-                else:
-                    await db.rollback()
+        if r:
+            if remove_contributions_from_execution(r.data, exp_id) is True:
+                # tell SA that we changed something
+                flag_modified(r, "data")
+                await db.commit()
+            else:
+                await db.rollback()
 
     return None
 
@@ -235,39 +242,41 @@ async def drop_experiment(
 # Internal series handling functions
 ###############################################################################
 def add_contributions_from_executions(
-    recorded_contribs: Dict[str, int], journal: Dict[str, Any]
+    recorded_contribs: Dict[str, Dict[str, Any]],
+    exp_id: UUID4,
+    exec_id: UUID4,
+    journal: Dict[str, Any],
 ) -> bool:
     contributions = journal.get("experiment", {}).get("contributions")
-    if not contributions:
-        return False
+    experiments = recorded_contribs.get("experiments", {})
 
-    for c, w in contributions.items():
-        k = f"{c} - {w}"
-        if k in recorded_contribs:
-            recorded_contribs[k] = recorded_contribs[k] + 1
-        else:
-            recorded_contribs[k] = 1
+    x_id = str(exp_id)
+    xc_id = str(exec_id)
+    current = experiments.setdefault(x_id, {"x": [], "c": {}})
+    current["c"] = contributions
+    current["x"].append((xc_id, journal.get("start")))
 
     return True
 
 
 def remove_contributions_from_execution(
-    recorded_contribs: Dict[str, int],
-    experiment: Dict[str, Any],
-    count: int = 1,
+    recorded_contribs: Dict[str, Dict[str, Any]],
+    exp_id: UUID4,
+    exec_id: UUID4 | None = None,
 ) -> bool:
-    contributions = experiment.get("contributions")
-    if not contributions:
+    x_id = str(exp_id)
+    experiments = recorded_contribs.get("experiments", {})
+    if x_id not in experiments:
         return False
 
-    for c, w in contributions.items():
-        k = f"{c} - {w}"
-        if k in recorded_contribs:
-            recorded_contribs[k] = recorded_contribs[k] - count
-            if recorded_contribs[k] < 1:
-                recorded_contribs.pop(k, None)
-        else:
-            recorded_contribs.pop(k, None)
+    if exec_id:
+        xc_id = str(exec_id)
+        for key in experiments[x_id]["x"]:
+            if key[0] == xc_id:
+                experiments[x_id]["x"].remove(key)
+                break
+    else:
+        experiments.pop(x_id)
 
     return True
 
