@@ -251,14 +251,17 @@ def add_contributions_from_executions(
     if not start:
         return False
 
-    contributions = journal.get("experiment", {}).get("contributions")
+    x = journal.get("experiment", {})
+    title = x.get("title")
+    contributions = x.get("contributions")
     experiments = recorded_contribs.get("experiments", {})
 
     x_id = str(exp_id)
     xc_id = str(exec_id)
 
-    current = experiments.setdefault(x_id, {"x": [], "c": {}})
+    current = experiments.setdefault(x_id, {"x": [], "c": {}, "t": None})
     current["c"] = contributions
+    current["t"] = title
     current["x"].append((xc_id, start))
 
     return True

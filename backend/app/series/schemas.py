@@ -43,6 +43,7 @@ class ExperimentlExecutionsDistPerOrg(BaseSchema):
 
 class ExecutionsContributionOrgDistribution(BaseSchema):
     c: Dict[str, str]
+    t: str | None
     x: List[Tuple[str, datetime]]
 
 
