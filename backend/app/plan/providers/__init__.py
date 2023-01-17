@@ -60,9 +60,19 @@ async def schedule_plan(
                 db, plan.id, schemas.PlanStatus.creation_error, error=x.message
             )
         raise
-
-    async with SessionLocal() as db:
-        await crud.set_status(db, plan.id, schemas.PlanStatus.created)
+    except Exception as x:
+        async with SessionLocal() as db:
+            dep_id = plan.definition.deployment.deployment_id
+            await crud.set_status(
+                db,
+                plan.id,
+                schemas.PlanStatus.deletion_error,
+                error=f"failed to create plan '{plan.id}': {str(x)}",
+            )
+        raise
+    else:
+        async with SessionLocal() as db:
+            await crud.set_status(db, plan.id, schemas.PlanStatus.created)
 
 
 async def delete_plan(plan: schemas.Plan, org_id: str) -> None:
@@ -103,16 +113,16 @@ async def delete_plan(plan: schemas.Plan, org_id: str) -> None:
                 db, plan.id, schemas.PlanStatus.deletion_error, error=e.message
             )
         raise
-    except Exception:
+    except Exception as x:
         async with SessionLocal() as db:
             dep_id = plan.definition.deployment.deployment_id
             await crud.set_status(
                 db,
                 plan.id,
                 schemas.PlanStatus.deletion_error,
-                error=f"failed to delete plan '{plan.id}'",
+                error=f"failed to delete plan '{plan.id}': {str(x)}",
             )
         raise
-
-    async with SessionLocal() as db:
-        await crud.set_status(db, plan.id, schemas.PlanStatus.deleted)
+    else:
+        async with SessionLocal() as db:
+            await crud.set_status(db, plan.id, schemas.PlanStatus.deleted)

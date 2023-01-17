@@ -36,22 +36,17 @@ async def execute_plan(
 ) -> None:
     logger.info(f"Executing plan {str(plan.id)} with Reliably")
 
-    try:
-        await create_cloud_run_job(
-            plan,
-            cast(
-                deployment.schemas.DeploymentReliablyCloudDefinition,
-                dep.definition,
-            ),
-            env,
-            org_id,
-            user_id,
-            request,
-        )
-    except PlanFailedError:
-        raise
-    except Exception:
-        raise PlanFailedError(str(plan.id), "Failed to create the Reliably Job")
+    await create_cloud_run_job(
+        plan,
+        cast(
+            deployment.schemas.DeploymentReliablyCloudDefinition,
+            dep.definition,
+        ),
+        env,
+        org_id,
+        user_id,
+        request,
+    )
 
 
 async def delete_plan(
@@ -61,19 +56,14 @@ async def delete_plan(
 ) -> None:
     logger.info(f"Deleting plan {str(plan.id)} from Reliably")
 
-    try:
-        await delete_cloud_resources(
-            plan,
-            cast(
-                deployment.schemas.DeploymentReliablyCloudDefinition,
-                dep.definition,
-            ),
-            env,
-        )
-    except PlanFailedError:
-        raise
-    except Exception:
-        raise PlanFailedError(str(plan.id), "Failed to delete the Reliably Job")
+    await delete_cloud_resources(
+        plan,
+        cast(
+            deployment.schemas.DeploymentReliablyCloudDefinition,
+            dep.definition,
+        ),
+        env,
+    )
 
 
 ###############################################################################

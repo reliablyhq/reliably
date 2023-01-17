@@ -12,9 +12,8 @@ from ruamel.yaml import YAML
 
 from app import deployment
 from app.config import get_settings
-from app.database import SessionLocal
 
-from .. import crud, errors, schemas
+from .. import schemas
 from ..errors import PlanFailedError
 
 __all__ = ["delete_plan", "execute_plan"]
@@ -56,20 +55,9 @@ async def execute_plan(
 ) -> None:
     context = prepare_context(plan, dep, org_id)
 
-    try:
-        workflow_id = await configure_workflow(plan, context)
-        if workflow_id and context.schedule is None:
-            await trigger_workflow(plan, context, workflow_id)
-    except RuntimeError as r:
-        async with SessionLocal() as db:
-            await crud.set_status(
-                db, plan.id, schemas.PlanStatus.creation_error, str(r)
-            )
-
-        raise errors.PlanFailedError(str(plan.id), str(r)) from r
-    else:
-        async with SessionLocal() as db:
-            await crud.set_status(db, plan.id, schemas.PlanStatus.created)
+    workflow_id = await configure_workflow(plan, context)
+    if workflow_id and context.schedule is None:
+        await trigger_workflow(plan, context, workflow_id)
 
 
 async def delete_plan(
@@ -79,18 +67,7 @@ async def delete_plan(
 
     context = prepare_context(plan, dep, org_id)
 
-    try:
-        await delete_workflow(plan, context)
-    except Exception as r:
-        async with SessionLocal() as db:
-            await crud.set_status(
-                db, plan.id, schemas.PlanStatus.deletion_error, str(r)
-            )
-
-        raise errors.PlanFailedError(str(plan.id), str(r)) from r
-    else:
-        async with SessionLocal() as db:
-            await crud.set_status(db, plan.id, schemas.PlanStatus.deleted)
+    await delete_workflow(plan, context)
 
 
 ###############################################################################

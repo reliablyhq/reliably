@@ -416,7 +416,7 @@ async def test_delete_reliably_plan_fails_on_exception(
     async with SessionLocal() as db:
         p = await plan.crud.get_plan(db, p.id, status=None)
         assert p.status == plan.schemas.PlanStatus.deletion_error
-        assert p.error == f"failed to delete plan '{p.id}'"
+        assert p.error.startswith(f"failed to delete plan '{p.id}'")
 
 
 @pytest.mark.anyio
@@ -526,4 +526,4 @@ async def test_delete_github_plan_fails_on_exception(stack_ready, application):
     async with SessionLocal() as db:
         p = await plan.crud.get_plan(db, p.id, status=None)
         assert p.status == plan.schemas.PlanStatus.deletion_error
-        assert p.error == f"failed to delete plan '{p.id}'"
+        assert p.error.startswith(f"failed to delete plan '{p.id}'")
