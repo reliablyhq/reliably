@@ -18,11 +18,26 @@ let verification = {
         func: "scale_deployment",
         arguments: {
           name: "${reliably_deployment_name}",
-          replicas: "${reliably_deployment_num}"
+          replicas: "${reliably_deployment_down}"
         }
       },
       pauses: {
         after: "${reliably_deployment_scaling_wait_time}"
+      }
+    }
+  ],
+  rollbacks: [
+    {
+      type: "action",
+      name: "scale-deployment-up",
+      provider: {
+        type: "python",
+        module: "chaosk8s.deployment.actions",
+        func: "scale_deployment",
+        arguments: {
+          name: "${reliably_deployment_name}",
+          replicas: "${reliably_deployment_up}"
+        }
       }
     }
   ]
