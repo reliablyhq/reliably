@@ -110,6 +110,7 @@ const isSubmitDisabled = computed<boolean>(() => {
 
 const create = async (run: boolean) => {
   if (!isSubmitDisabled.value) {
+    verification.title = `Restarting pods labelled '${podLabelSelector.value}'`
     verification.contributions = contributions.value;
     verification.tags = tags.value;
     verification.configuration = {
