@@ -4,9 +4,12 @@ import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 import { addNotification } from "../stores/notifications";
+import { contributionToNumber } from "@/utils/contributions";
 
 import type {
   SeriesContributionsForExperiments,
+  SeriesContributionsForExperimentsDataset,
+  SeriesContributionsForExecutionsPayload,
   SeriesExecutionsPerExperiment,
 } from "@/types/series";
 import type { Notification } from "@/types/ui-types";
@@ -101,6 +104,27 @@ export const contributionsForExecutions =
     state: "empty",
   });
 
+// Old payload
+// {
+//   "organizationId": "1",
+//   "labels": [
+//     "quality",
+//     "security",
+//     "performance",
+//     "availability"
+//   ],
+//   "datasets": [
+//     {
+//       "data": [
+//         54,
+//         72,
+//         13,
+//         1
+//       ]
+//     }
+//   ]
+// }
+
 const updateCfExe = action(
   contributionsForExecutions,
   "updateCfExe",
@@ -118,12 +142,49 @@ const fetchCfExe = async () => {
     if (!response.ok) {
       throw new Error(response.statusText);
     }
-    const json: SeriesContributionsForExperiments = await response.json();
+    const json: SeriesContributionsForExecutionsPayload = await response.json();
+    console.log(json);
+    let labels: string[] = [];
+    let numbers: number[] = [];
+    for (const [key, value] of Object.entries(json.experiments)) {
+      const c = json.experiments[key].c;
+      const x = json.experiments[key].x;
+      for (const [key, value] of Object.entries(c)) {
+        console.log(`${key} - ${value}`);
+        let indexToUpdate: number = -1;
+        const index = labels.findIndex((e) => e === key);
+        console.log(index);
+        if (index !== -1) {
+          indexToUpdate = index;
+          console.log("old", indexToUpdate);
+        } else {
+          labels.push(key);
+          numbers.push(0);
+          indexToUpdate = labels.length - 1;
+          console.log("new", indexToUpdate);
+        }
+        const base = contributionToNumber(value);
+        let score = 0;
+        if (base !== null) {
+          score = base * x.length;
+        }
+        console.log(score);
+        console.log("oldScore", numbers[indexToUpdate]);
+        numbers[indexToUpdate] = numbers[indexToUpdate] + score;
+        console.log("newScore", numbers[indexToUpdate]);
+      }
+    }
+    console.log(numbers);
     let data: SeriesContributionsForExperiments = {
-      labels: json.labels,
-      datasets: json.datasets,
+      labels: labels,
+      datasets: [
+        {
+          data: [...numbers],
+        },
+      ],
       state: "ready",
     };
+    console.log(data);
     updateCfExe(data);
   } catch (e) {
     const n: Notification = {

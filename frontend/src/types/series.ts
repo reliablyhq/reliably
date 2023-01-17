@@ -8,6 +8,17 @@ export interface SeriesContributionsForExperiments {
   state?: string;
 }
 
+export interface SeriesContributionsForExecutionsPayload {
+  experiments: {
+    [key: string]: {
+      c: {
+        [key: string]: string;
+      };
+      x: Array<[string, string]>;
+    };
+  };
+}
+
 export interface SeriesExecutionsPerExperimentDataset {
   name: string;
   data: number[];
