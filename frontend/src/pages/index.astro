@@ -3,6 +3,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import { Icon } from "astro-icon";
 import ExperimentsContributionsRadar from "@/components/charts/ExperimentsContributionsRadar.vue";
 import ExecutionsContributionsRadar from "@/components/charts/ExecutionsContributionsRadar.vue";
+import ContributionsScatterChart from "@/components/charts/ContributionsScatterChart.vue";
 ---
 
 <BaseLayout
@@ -37,6 +38,19 @@ each time they are actually run"
         </h2>
         <ExecutionsContributionsRadar client:load />
       </section>
+      <section class="dashboardItem dashboardItem--wide">
+        <h2>
+          Executions Contributions Timeline
+          <span
+            class="hasTooltip hasTooltip--bottom-right"
+            aria-label="Displays the contributions 
+for your recent executions"
+          >
+            <Icon name="help-circle" />
+          </span>
+        </h2>
+        <ContributionsScatterChart client:load />
+      </section>
     </div>
   </div>
 </BaseLayout>
@@ -52,6 +66,10 @@ each time they are actually run"
 
       background-color: var(--section-background);
       border-radius: var(--border-radius-s);
+
+      &--medium {
+        grid-column-end: span 2;
+      }
       &--wide {
         grid-column: 1 / span 4;
       }
