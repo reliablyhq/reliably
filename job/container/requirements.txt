@@ -11,6 +11,7 @@ chaostoolkit-reliably
 chaostoolkit-addons
 chaostoolkit-grafana
 chaostoolkit-slack
+aws-az-failure-chaostoolkit
 opentelemetry-api
 opentelemetry-sdk
 opentelemetry-instrumentation-httpx
