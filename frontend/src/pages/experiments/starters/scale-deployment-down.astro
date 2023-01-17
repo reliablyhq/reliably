@@ -1,0 +1,35 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHeader from "@/components/_ui/PageHeader.astro";
+import ScaleDeploymentDown from "@/components/starters/ScaleDeploymentDown.vue";
+---
+
+<BaseLayout
+  title="Experiment the impact of scaling down a Kubernetes deployment · Reliably"
+  description="How far down can we scale our deployment and still meet our criteria."
+>
+  <div class="container">
+    <PageHeader title="Experiment the impact of scaling down a Kubernetes deployment" />
+    <section class="experimentStarter">
+      <p class="experimentStarter__intro">
+        Fill the form with the requested information, and we will generate a
+        Chaos Engineering experiment for you. You can then run it wherever you want:
+        on your own system, with a Reliably Deployment, or in the Reliably
+        Cloud.
+      </p>
+      <section class="experimentStarter__form">
+        <div class="experimentStarter__info">
+          <div
+            class="experimentStarter__infoWrapper experimentStarter__infoWrapper--pink"
+          >
+            <p>
+                How far down can we scale our deployment and still meet our 
+                capacity and availibility criteria.
+            </p>
+          </div>
+        </div>
+        <ScaleDeploymentDown client:load />
+      </section>
+    </section>
+  </div>
+</BaseLayout>
