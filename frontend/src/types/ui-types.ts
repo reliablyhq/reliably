@@ -71,6 +71,6 @@ export interface ExperimentStarter {
   description: string;
   tags: string[];
   url: string;
-  color?: "pink" | "yellow" | "blue";
+  color?: "pink" | "yellow" | "blue" | "violet";
   icon?: string;
 }
