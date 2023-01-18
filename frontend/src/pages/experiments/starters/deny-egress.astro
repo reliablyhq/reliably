@@ -5,27 +5,28 @@ import DenyEgress from "@/components/starters/kubernetes/DenyEgress.vue";
 ---
 
 <BaseLayout
-  title="Experiment the impact of a Kubernetes pod restart · Reliably"
-  description="Evaluate the impact of randomly losing a bit of capacity in the a service. This may inform us if our system has errors because of this temporary loss."
+  title="Experiment the impact of dropping Egress from Kubernetes pods · Reliably"
+  description="Egress loss from pods is a pretty bad condition that we need to monitor for."
 >
   <div class="container">
-    <PageHeader title="Verify TLS Certificate is valid" />
+    <PageHeader
+      title="Experiment the impact of dropping Egress from Kubernetes pods"
+    />
     <section class="experimentStarter">
       <p class="experimentStarter__intro">
         Fill the form with the requested information, and we will generate a
-        Chaos Engineering experiment for you. You can then run it wherever you want:
-        on your own system, with a Reliably Deployment, or in the Reliably
+        Chaos Engineering experiment for you. You can then run it wherever you
+        want: on your own system, with a Reliably Deployment, or in the Reliably
         Cloud.
       </p>
       <section class="experimentStarter__form">
         <div class="experimentStarter__info">
           <div
-            class="experimentStarter__infoWrapper experimentStarter__infoWrapper--pink"
+            class="experimentStarter__infoWrapper experimentStarter__infoWrapper--k8sBlue"
           >
             <p>
-                Evaluate the impact of randomly losing a bit of capacity in the a
-                service. This may inform us if our system has errors because
-                of this temporary loss.
+              Egress loss from pods is a pretty bad condition that we need to
+              monitor for.
             </p>
           </div>
         </div>
