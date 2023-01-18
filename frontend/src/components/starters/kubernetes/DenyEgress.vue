@@ -1,5 +1,5 @@
 <template>
-  <form class="terminatePodVerificationForm starterForm form">
+  <form class="denyEgressVerificationForm starterForm form">
     <fieldset>
       <div
         class="inputWrapper"
@@ -10,9 +10,9 @@
           type="text"
           name="label_selector"
           id="label_selector"
-          v-model="podLabelSelector"
-          @blur="onLabelselectorBlur"
+          v-model="labelSelector"
           placeholder="app=my-app,other=value"
+          @blur="onLabelSelectorBlur"
           required
         />
         <p class="inputWrapper__help">A list of comma-separated selectors.</p>
@@ -20,7 +20,31 @@
           v-if="!isLabelSelectorValid"
           class="inputWrapper__help inputWrapper__help--error"
         >
-          Label doesn't seem to be a valid selector.
+          Label selectors are not set or invalid.
+        </p>
+      </div>
+      <div
+        class="inputWrapper"
+        :class="{ 'inputWrapper--error': !isWaitForValid }"
+      >
+        <label for="scaleUpNumber"
+          >Wait in seconds before allowing Egress again (required)</label
+        >
+        <input
+          type="number"
+          name="waitFor"
+          id="waitFor"
+          min="0"
+          v-model="waitFor"
+          @blur="onWaitFordBlur"
+          placeholder="30"
+          required
+        />
+        <p
+          v-if="!onWaitFordBlur"
+          class="inputWrapper__help inputWrapper__help--error"
+        >
+          Invalid value. It must be a positive number or zero.
         </p>
       </div>
       <ExperimentContributions v-model="contributions" />
@@ -51,29 +75,26 @@ import type {
   ExperimentDefinition,
   ExperimentImportPayload,
   Contributions,
+  Action,
 } from "@/types/experiments";
 import { importExperiment } from "@/stores/experiments";
 import ExperimentContributions from "@/components/experiments/ExperimentContributions.vue";
 import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
+import { validateLabelSelector } from "@/utils/strings";
 
-const podLabelSelector = ref<string>("");
+const labelSelector = ref<string>("");
 const isLabelSelectorValid = ref<boolean>(true);
-const onLabelselectorBlur = (): void => {
-  if (podLabelSelector.value === "") {
-    isLabelSelectorValid.value = true;
+const onLabelSelectorBlur = (): void => {
+  isLabelSelectorValid.value = validateLabelSelector(labelSelector.value);
+};
+
+const waitFor = ref<number>(30);
+const isWaitForValid = ref<boolean>(true);
+const onWaitFordBlur = (): void => {
+  if (waitFor.value < 0) {
+    isWaitForValid.value = false;
   } else {
-    isLabelSelectorValid.value = true;
-    const arr: string[] = podLabelSelector.value.split(",");
-    arr.every((l) => {
-      if (l !== "") {
-        let index = l.indexOf("=");
-        if (index === -1 || index === 0 || index === l.length - 1) {
-          isLabelSelectorValid.value = false;
-        } else {
-          return true;
-        }
-      }
-    });
+    isWaitForValid.value = true;
   }
 };
 
@@ -88,10 +109,10 @@ const tags = ref<string[]>([]);
 
 let verification: ExperimentDefinition = {
   version: "1.0.0",
-  title: "Temporarily losing capacity does not impact our availability",
+  title: "Losing egress from pods should be alerted in some capacity",
   description:
-    "Evaluate the impact of randomly losing a bit of capacity in the a service. This may inform us if we need to increase or decrease it.",
-  tags: ["kubernetes", "pod"],
+    "Egress loss from pods is a pretty bad condition that we need to monitor for",
+  tags: ["kubernetes", "pod", "egress"],
   contributions: {
     availability: "high",
     security: "none",
@@ -100,31 +121,50 @@ let verification: ExperimentDefinition = {
   method: [
     {
       type: "action",
-      name: "terminate-service-pod",
+      name: "deny-egress-from-pods",
       provider: {
         type: "python",
-        module: "chaosk8s.pod.actions",
-        func: "terminate_pods",
+        module: "chaosk8s.networking.actions",
+        func: "deny_all_egress",
         arguments: {
-          label_selector: "${reliably_pod_label_selector}",
+          label_selectors: "${reliably_pod_label_selectors}",
         },
+      },
+      pauses: {
+        after: 30,
+      },
+    },
+  ],
+  rollbacks: [
+    {
+      type: "action",
+      name: "undo-deny-egress-from-pods",
+      provider: {
+        type: "python",
+        module: "chaosk8s.networking.actions",
+        func: "remove_deny_all_egress",
       },
     },
   ],
 };
 
 const isSubmitDisabled = computed<boolean>(() => {
-  return podLabelSelector.value === "" || !isLabelSelectorValid.value;
+  return !isWaitForValid.value || !isLabelSelectorValid.value;
 });
 
 const create = async (run: boolean) => {
   if (!isSubmitDisabled.value) {
-    verification.title = `Restarting pods labelled '${podLabelSelector.value}'`;
+    verification.title = `Drop egress from pods '${labelSelector.value}' during ${waitFor.value}s`;
     verification.contributions = contributions.value;
     verification.tags = tags.value;
     verification.configuration = {
-      reliably_pod_label_selector: podLabelSelector.value,
+      reliably_pod_label_selectors: labelSelector.value,
     };
+    let action = verification.method?.at(0) as Action;
+    action.pauses = {
+      after: waitFor.value,
+    };
+
     let e: ExperimentImportPayload = {
       experiment: JSON.stringify(verification),
     };
@@ -138,7 +178,7 @@ const create = async (run: boolean) => {
 </script>
 
 <style lang="scss" scoped>
-.terminatePodVerificationForm {
+.denyEgressVerificationForm {
   &__delay {
     > div {
       display: flex;

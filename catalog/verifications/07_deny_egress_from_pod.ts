@@ -33,9 +33,6 @@ let verification = {
         type: "python",
         module: "chaosk8s.networking.actions",
         func: "remove_deny_all_egress",
-      },
-      pauses: {
-        after: "${reliably_egress_back_wait_time}"
       }
     }
   ]

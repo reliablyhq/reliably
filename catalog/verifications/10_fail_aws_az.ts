@@ -4,7 +4,7 @@ let verification = {
   tags: ["aws", "az", "elbv2"],
   contributions: {
     availability: "high",
-    security: "low"
+    security: "none"
   },
   "steady-state-hypothesis": {
     title: "Users should always see the service available",

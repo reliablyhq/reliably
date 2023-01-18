@@ -1,0 +1,37 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHeader from "@/components/_ui/PageHeader.astro";
+import DenyEgress from "@/components/starters/kubernetes/DenyEgress.vue";
+---
+
+<BaseLayout
+  title="Experiment the impact of dropping Egress from Kubernetes pods · Reliably"
+  description="Egress loss from pods is a pretty bad condition that we need to monitor for."
+>
+  <div class="container">
+    <PageHeader
+      title="Experiment the impact of dropping Egress from Kubernetes pods"
+    />
+    <section class="experimentStarter">
+      <p class="experimentStarter__intro">
+        Fill the form with the requested information, and we will generate a
+        Chaos Engineering experiment for you. You can then run it wherever you
+        want: on your own system, with a Reliably Deployment, or in the Reliably
+        Cloud.
+      </p>
+      <section class="experimentStarter__form">
+        <div class="experimentStarter__info">
+          <div
+            class="experimentStarter__infoWrapper experimentStarter__infoWrapper--k8sBlue"
+          >
+            <p>
+              Egress loss from pods is a pretty bad condition that we need to
+              monitor for.
+            </p>
+          </div>
+        </div>
+        <DenyEgress client:load />
+      </section>
+    </section>
+  </div>
+</BaseLayout>
