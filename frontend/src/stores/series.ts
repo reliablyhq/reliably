@@ -4,9 +4,14 @@ import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 import { addNotification } from "../stores/notifications";
+import { contributionToNumber } from "@/utils/contributions";
 
 import type {
-  SeriesContributionsForExperiments,
+  SeriesContributionsForRadar,
+  SeriesContributionsForRadarDataset,
+  SeriesContributionsForTimeline,
+  SeriesContributionsForTimelineDataset,
+  SeriesContributionsForExecutionsPayload,
   SeriesExecutionsPerExperiment,
 } from "@/types/series";
 import type { Notification } from "@/types/ui-types";
@@ -29,18 +34,56 @@ const ExePExpUrl: string = useMockApi
 
 const context = useStore(organizationToken);
 
+// Timeline Colors
+const colorsCerulean = [
+  "rgb(174, 218, 225)",
+  "rgb(139, 201, 212)",
+  "rgb(104, 185, 199)",
+  "rgb(69, 169, 186)",
+  "rgb(34, 153, 173)",
+  "rgb(2, 136, 159)",
+];
+
+const colorsRose = [
+  "rgb(252, 215, 234)",
+  "rgb(251, 198, 224)",
+  "rgb(250, 180, 215)",
+  "rgb(248, 163, 206)",
+  "rgb(247, 146, 197)",
+  "rgb(243, 129, 186)",
+];
+
+const colorsMagma = [
+  "rgb(254, 215, 184)",
+  "rgb(254, 197, 154)",
+  "rgb(253, 180, 123)",
+  "rgb(253, 162, 93)",
+  "rgb(252, 145, 62)",
+  "rgb(249, 128, 34)",
+];
+
+const colorsPurple = [
+  "rgb(247, 181, 235)",
+  "rgb(243, 149, 227)",
+  "rgb(239, 117, 218)",
+  "rgb(236, 85, 209)",
+  "rgb(232, 53, 201)",
+  "rgb(227, 23, 191)",
+];
+
+const timelineColors = [colorsCerulean, colorsRose, colorsMagma, colorsPurple];
+
 // Contributions for Experiments
-export const contributionsForExperiments =
-  map<SeriesContributionsForExperiments>({
-    labels: [],
-    datasets: [],
-    state: "empty",
-  });
+export const contributionsForExperiments = map<SeriesContributionsForRadar>({
+  labels: [],
+  datasets: [],
+  state: "empty",
+});
 
 const updateCfExp = action(
   contributionsForExperiments,
   "updateCfExp",
-  async (store, data: SeriesContributionsForExperiments) => {
+  async (store, data: SeriesContributionsForRadar) => {
     store.set(data);
     return store.get();
   }
@@ -54,8 +97,8 @@ const fetchCfExp = async () => {
     if (!response.ok) {
       throw new Error(response.statusText);
     }
-    const json: SeriesContributionsForExperiments = await response.json();
-    let data: SeriesContributionsForExperiments = {
+    const json: SeriesContributionsForRadar = await response.json();
+    let data: SeriesContributionsForRadar = {
       labels: json.labels,
       datasets: json.datasets,
       state: "ready",
@@ -74,7 +117,7 @@ const fetchCfExp = async () => {
 // This is the method to call from components
 export const loadCfExp = async () => {
   increaseLoaderCounter();
-  let currentCfExp: SeriesContributionsForExperiments =
+  let currentCfExp: SeriesContributionsForRadar =
     contributionsForExperiments.get();
   /* c8 ignore start */
   // I'll find out how to test this later ;)
@@ -93,56 +136,152 @@ export const loadCfExp = async () => {
 };
 // End Contributions for Experiments
 
-// Contributions for Executions
-export const contributionsForExecutions =
-  map<SeriesContributionsForExperiments>({
-    labels: [],
-    datasets: [],
-    state: "empty",
-  });
+// Contributions for Executions (Radar)
+export const contributionsForRadar = map<SeriesContributionsForRadar>({
+  labels: [],
+  datasets: [],
+  state: "empty",
+});
 
-const updateCfExe = action(
-  contributionsForExecutions,
-  "updateCfExe",
-  async (store, data: SeriesContributionsForExperiments) => {
+const updateContributionsForRadar = action(
+  contributionsForRadar,
+  "updateContributionsForRadar",
+  async (store, data: SeriesContributionsForRadar) => {
     store.set(data);
     return store.get();
   }
 );
 
+// Contributions for Executions (Timeline)
+export const contributionsForTimeline = map<SeriesContributionsForTimeline>({
+  labels: [],
+  datasets: [],
+  state: "empty",
+});
+
+const updateContributionsForTimeline = action(
+  contributionsForTimeline,
+  "updateContributionsForTimeline",
+  async (store, data: SeriesContributionsForTimeline) => {
+    console.log("timeline data updated");
+    store.set(data);
+    return store.get();
+  }
+);
+
+function setContributionsForRadar(
+  json: SeriesContributionsForExecutionsPayload
+) {
+  let labels: string[] = [];
+  let numbers: number[] = [];
+  for (const [key, value] of Object.entries(json.experiments)) {
+    const c = json.experiments[key].c;
+    const x = json.experiments[key].x;
+    for (const [key, value] of Object.entries(c)) {
+      let indexToUpdate: number = -1;
+      const index = labels.findIndex((e) => e === key);
+      if (index !== -1) {
+        indexToUpdate = index;
+      } else {
+        labels.push(key);
+        numbers.push(0);
+        indexToUpdate = labels.length - 1;
+      }
+      const base = contributionToNumber(value);
+      let score = 0;
+      if (base !== null) {
+        score = base * x.length;
+      }
+      numbers[indexToUpdate] = numbers[indexToUpdate] + score;
+    }
+  }
+  let data: SeriesContributionsForRadar = {
+    labels: labels,
+    datasets: [
+      {
+        data: [...numbers],
+      },
+    ],
+    state: "ready",
+  };
+  updateContributionsForRadar(data);
+}
+
+function setContributionsForTimeline(
+  json: SeriesContributionsForExecutionsPayload
+) {
+  let labels: string[] = [];
+  let datasets: SeriesContributionsForTimelineDataset[] = [];
+  for (const [key, value] of Object.entries(json.experiments)) {
+    const c = json.experiments[key].c;
+    const x = json.experiments[key].x;
+    for (const execution of x) {
+      labels.push(execution[1]);
+      for (const [key, value] of Object.entries(c)) {
+        let indexToUpdate: number = -1;
+        const index = datasets.findIndex((s) => s.label === key);
+        if (index !== -1) {
+          datasets[index].data.push(contributionToNumber(value)!);
+        } else {
+          const newDataset: SeriesContributionsForTimelineDataset = {
+            label: key,
+            backgroundColor: timelineColorPicker(datasets.length),
+            borderColor: timelineColorPicker(datasets.length),
+            pointRadius: 6,
+            pointHoverRadius: 8,
+            data: [contributionToNumber(value)!],
+          };
+          datasets.push(newDataset);
+        }
+      }
+    }
+  }
+  let data: SeriesContributionsForTimeline = {
+    labels: labels,
+    datasets: [...datasets],
+    state: "ready",
+  };
+  updateContributionsForTimeline(data);
+}
+
+function timelineColorPicker(i: number): string {
+  const shade = timelineColors[i % 4];
+  const color = shade[Math.floor(i / 4) % 6];
+  return color;
+}
+
 const fetchCfExe = async () => {
-  contributionsForExecutions.setKey("state", "loading");
+  contributionsForRadar.setKey("state", "loading");
+  contributionsForTimeline.setKey("state", "loading");
   const url = `${baseApiUrl}/organization/${context.value}/${cfExeUrl}`;
   try {
     const response = await fetch(url);
     if (!response.ok) {
       throw new Error(response.statusText);
     }
-    const json: SeriesContributionsForExperiments = await response.json();
-    let data: SeriesContributionsForExperiments = {
-      labels: json.labels,
-      datasets: json.datasets,
-      state: "ready",
-    };
-    updateCfExe(data);
+    const json: SeriesContributionsForExecutionsPayload = await response.json();
+    setContributionsForRadar(json);
+    setContributionsForTimeline(json);
   } catch (e) {
     const n: Notification = {
       title: "Contributions couldn't be fetched",
       message: (e as Error).message,
     };
     addNotification(n);
-    contributionsForExecutions.setKey("state", "error");
+    contributionsForRadar.setKey("state", "error");
+    contributionsForTimeline.setKey("state", "error");
   }
 };
 
 // This is the method to call from components
-export const loadCfExe = async () => {
+export const loadContributionsData = async () => {
   increaseLoaderCounter();
-  let currentCfExe: SeriesContributionsForExperiments =
-    contributionsForExecutions.get();
+  let currentContributions: SeriesContributionsForRadar =
+    contributionsForRadar.get();
   /* c8 ignore start */
   // I'll find out how to test this later ;)
-  if (currentCfExe.state === "loading") {
+  if (currentContributions.state === "loading") {
+    console.log("data is loading");
     // Do nothing.
     // All components expecting data will be updated when stats are ready
     decreaseLoaderCounter();
@@ -150,6 +289,7 @@ export const loadCfExe = async () => {
   }
   /* c8 ignore stop */
   try {
+    console.log("i will fetch");
     await fetchCfExe();
   } finally {
     decreaseLoaderCounter();
