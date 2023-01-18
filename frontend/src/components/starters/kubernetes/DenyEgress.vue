@@ -28,7 +28,7 @@
         :class="{ 'inputWrapper--error': !isWaitForValid }"
       >
         <label for="scaleUpNumber"
-          >Wait in seconds before allowing egress again (required)</label
+          >Wait in seconds before allowing Egress again (required)</label
         >
         <input
           type="number"
@@ -44,8 +44,7 @@
           v-if="!onWaitFordBlur"
           class="inputWrapper__help inputWrapper__help--error"
         >
-          Waiting, before allowing egress again, must be a positive number or
-          zero.
+          Invalid value. It must be a positive number or zero.
         </p>
       </div>
       <ExperimentContributions v-model="contributions" />
