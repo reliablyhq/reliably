@@ -19,9 +19,6 @@ let verification = {
         arguments: {
           label_selector: "${reliably_pod_label_selector}"
         }
-      },
-      pauses: {
-        after: "${reliably_pod_deletion_wait_time}"
       }
     }
   ]

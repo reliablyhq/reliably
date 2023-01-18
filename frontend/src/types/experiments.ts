@@ -183,9 +183,9 @@ export interface Action {
   type: "action";
   name: string;
   provider: Provider;
-  controls: Control[];
+  controls?: Control[];
   configuration?: string;
-  background: boolean;
+  background?: boolean;
   pauses?: Pauses;
   ref?: string;
 }
