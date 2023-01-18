@@ -1,10 +1,25 @@
-export interface SeriesContributionsForExperimentsDataset {
+export interface SeriesContributionsForRadarDataset {
   data: number[];
 }
 
-export interface SeriesContributionsForExperiments {
+export interface SeriesContributionsForRadar {
   labels: string[];
-  datasets: SeriesContributionsForExperimentsDataset[];
+  datasets: SeriesContributionsForRadarDataset[];
+  state?: string;
+}
+
+export interface SeriesContributionsForTimelineDataset {
+  label: string;
+  backgroundColor: string;
+  borderColor: string;
+  pointRadius: number;
+  pointHoverRadius: number;
+  data: number[];
+}
+
+export interface SeriesContributionsForTimeline {
+  labels: string[];
+  datasets: SeriesContributionsForTimelineDataset[];
   state?: string;
 }
 

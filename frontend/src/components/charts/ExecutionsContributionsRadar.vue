@@ -9,10 +9,7 @@ import { ref, onMounted } from "vue";
 import type { RadarChartData } from "@/types/ui-types";
 
 import { useStore } from "@nanostores/vue";
-import {
-  contributionsForRadar,
-  loadContributionsForRadar,
-} from "@/stores/series";
+import { contributionsForRadar, loadContributionsData } from "@/stores/series";
 
 import { Radar } from "vue-chartjs";
 import * as ChartImport from "chart.js";
@@ -38,7 +35,7 @@ Chart.register(
 );
 
 const isLoading = ref(true);
-const cfExeStore = useStore(contributionsForRadar);
+const storedData = useStore(contributionsForRadar);
 
 const chartData = ref<RadarChartData>({
   labels: [],
@@ -57,9 +54,9 @@ const chartData = ref<RadarChartData>({
 });
 
 async function getData(): Promise<void> {
-  await loadContributionsForRadar();
-  chartData.value.labels = [...cfExeStore.value.labels];
-  chartData.value.datasets[0].data = [...cfExeStore.value.datasets[0].data];
+  await loadContributionsData();
+  chartData.value.labels = [...storedData.value.labels];
+  chartData.value.datasets[0].data = [...storedData.value.datasets[0].data];
 }
 
 const chartOptions = {
