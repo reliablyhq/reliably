@@ -1,3 +1,5 @@
+import uuid
+
 import pytest
 import ujson
 from faker import Faker
@@ -418,10 +420,10 @@ async def test_create_execution(
         json={"result": ujson.dumps(EXECUTION)},
     )
     assert response.status_code == 201
-    exec = response.json()
-    assert "id" in exec
-    assert exec["org_id"] == str(authed_org.id)
-    exec_id = exec["id"]
+    xc = response.json()
+    assert "id" in xc
+    assert xc["org_id"] == str(authed_org.id)
+    exec_id = xc["id"]
 
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/experiments/{x['id']}/executions",  # noqa
@@ -455,7 +457,7 @@ async def test_create_execution(
     )
     assert response.status_code == 200
     series = response.json()
-    assert series["labels"] == [exec["id"]]
+    assert series["labels"] == [xc["id"]]
 
 
 @pytest.mark.anyio
@@ -473,27 +475,70 @@ async def test_delete_execution(
     assert response.status_code == 201
     x = response.json()
 
+    env_name = fake.name()
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": env_name,
+            "definition": {"type": "noop"},
+        },
+    )
+    assert response.status_code == 201
+    dep_id = response.json()["id"]
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/plans",
+        headers=headers,
+        json={
+            "environment": {"type": "github", "name": env_name},
+            "deployment": {"deployment_id": dep_id},
+            "schedule": {"type": "now"},
+            "experiments": [str(uuid.uuid4())],
+        },
+    )
+    assert response.status_code == 201
+    plan = response.json()
+    plan_id = plan["id"]
+
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/experiments/{x['id']}/executions",  # noqa
         headers=headers,
-        json={"result": ujson.dumps({"title": "hello world"})},
+        json={
+            "result": ujson.dumps({"title": "hello world"}),
+            "plan_id": plan_id,
+        },
     )
     assert response.status_code == 201
-    exec = response.json()
-    assert "id" in exec
-    assert exec["org_id"] == str(authed_org.id)
+    xc = response.json()
+    assert "id" in xc
+    assert xc["org_id"] == str(authed_org.id)
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/plans/{plan_id}",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    assert response.json()["executions_count"] == 1
 
     response = await client.delete(
-        f"/api/v1/organization/{str(authed_org.id)}/experiments/{x['id']}/executions/{exec['id']}",  # noqa
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{x['id']}/executions/{xc['id']}",  # noqa
         headers=headers,
     )
     assert response.status_code == 200
 
     response = await client.get(
-        f"/api/v1/organization/{str(authed_org.id)}/experiments/{x['id']}/executions/{exec['id']}",  # noqa
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{x['id']}/executions/{xc['id']}",  # noqa
         headers=headers,
     )
     assert response.status_code == 404
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/plans/{plan_id}",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    assert response.json()["executions_count"] == 0
 
 
 @pytest.mark.anyio
@@ -618,7 +663,7 @@ async def test_execution_get_journal(
     exec = response.json()
 
     response = await client.get(
-        f"/api/v1/organization/{org['id']}/experiments/{x['id']}/executions/{exec['id']}/result",  # noqa
+        f"/api/v1/organization/{org['id']}/experiments/{x['id']}/executions/{exec['id']}/results",  # noqa
         headers=headers,
     )
     assert response.status_code == 200
@@ -709,6 +754,52 @@ async def test_cannot_delete_execution_from_another_org(
         headers=headers,
     )
     assert response.status_code == 200
+
+
+@pytest.mark.anyio
+async def test_cannot_update_execution_result_from_another_org(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.company()
+    response = await client.post(
+        "/api/v1/organization", json={"name": name}, headers=headers
+    )
+    assert response.status_code == 201
+    org = response.json()
+
+    response = await client.post(
+        f"/api/v1/organization/{org['id']}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    x = response.json()
+
+    response = await client.post(
+        f"/api/v1/organization/{org['id']}/experiments/{x['id']}/executions",
+        headers=headers,
+        json={"result": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    exec = response.json()
+
+    response = await client.put(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{x['id']}/executions/{exec['id']}/results",  # noqa
+        headers=headers,
+        json={"result": ujson.dumps({"title": "hello monde"})},
+    )
+    assert response.status_code == 404
+
+    response = await client.get(
+        f"/api/v1/organization/{org['id']}/experiments/{x['id']}/executions/{exec['id']}/results",  # noqa
+        headers=headers,
+    )
+    assert response.status_code == 200
+    assert response.json() == {"title": "hello world"}
+
 
 
 @pytest.mark.anyio

@@ -1,0 +1,63 @@
+import uuid
+
+from cryptography.fernet import Fernet
+import pytest
+from sqlalchemy import asc, delete, func, select
+
+from app import environment
+from app.config import Settings
+from app.database import SessionLocal
+
+
+@pytest.mark.anyio
+async def test_secret_type_encryption(stack_ready, settings: Settings) -> None:
+    settings.CRYPTO_PROVIDER = "cryptography"
+
+    secret_key = Fernet.generate_key()
+    settings.CRYPTO_CRYPTOGRAPHY_SECRET_KEY = secret_key
+
+    s = [
+        {
+            "key": "message",
+            "var_name": "MESSAGE",
+            "value": "try to catch me"
+        }
+    ]
+
+    e = environment.models.Environment(
+        name="test",
+        org_id=str(uuid.uuid4()),
+        envvars=[],
+        secrets=environment.schemas.EnvironmentSecrets.parse_obj(s)
+    )
+
+    async with SessionLocal() as db:
+        db.add(e)
+        await db.commit()
+
+    async with SessionLocal() as db:
+        r = await db.get(environment.models.Environment, e.id)
+        assert r.secrets == s
+
+
+@pytest.mark.anyio
+async def test_secret_type_encryption_on_no_secrets(stack_ready, settings: Settings) -> None:
+    settings.CRYPTO_PROVIDER = "cryptography"
+
+    secret_key = Fernet.generate_key()
+    settings.CRYPTO_CRYPTOGRAPHY_SECRET_KEY = secret_key
+
+    e = environment.models.Environment(
+        name="test",
+        org_id=str(uuid.uuid4()),
+        envvars=[],
+        secrets=None
+    )
+
+    async with SessionLocal() as db:
+        db.add(e)
+        await db.commit()
+
+    async with SessionLocal() as db:
+        r = await db.get(environment.models.Environment, e.id)
+        assert r.secrets is None

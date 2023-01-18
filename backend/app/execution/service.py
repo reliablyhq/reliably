@@ -184,7 +184,7 @@ async def get_log(
 
 
 @router.get(
-    "/{exec_id}/result",
+    "/{exec_id}/results",
     response_model=Dict[str, Any],
     status_code=status.HTTP_200_OK,
     description="Retrieve an execution's result",
