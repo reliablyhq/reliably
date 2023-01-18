@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Any, Dict, List
 
 from pydantic import UUID4
@@ -34,71 +34,7 @@ async def initialize_experiment_series(
                 experiment_id=exp_id,
                 execution_id=None,
                 plan_id=None,
-                data=[],
-            )
-        )
-
-        series = []
-        ssh_probes = experiment.get("steady-state-hypothesis", {}).get(
-            "probes", []
-        )
-        for p in ssh_probes:
-            series.append(
-                {
-                    "name": p["name"],
-                    "kind": p["type"],
-                    "loc": "ssh-before",
-                    "data": [],
-                }
-            )
-
-            series.append(
-                {
-                    "name": p["name"],
-                    "kind": p["type"],
-                    "loc": "ssh-during",
-                    "data": [],
-                }
-            )
-
-        for p in experiment.get("method", []):
-            series.append(
-                {
-                    "name": p["name"],
-                    "kind": p["type"],
-                    "loc": "method",
-                    "data": [],
-                }
-            )
-
-        for p in ssh_probes:
-            series.append(
-                {
-                    "name": p["name"],
-                    "kind": p["type"],
-                    "loc": "ssh-after",
-                    "data": [],
-                }
-            )
-
-        for p in experiment.get("rollbacks", []):
-            series.append(
-                {
-                    "name": p["name"],
-                    "kind": p["type"],
-                    "loc": "rollback",
-                    "data": [],
-                }
-            )
-
-        db.add(
-            models.Series(
-                kind="exp-executions-per-activity",
-                org_id=org_id,
-                experiment_id=exp_id,
-                execution_id=None,
-                plan_id=None,
-                data=[],
+                data={},
             )
         )
 
@@ -145,20 +81,32 @@ async def consume_execution(
     plan_id: UUID4 | None,
     journal: Dict[str, Any],
 ) -> None:
-    start_date = journal.get("start")
-    if not start_date:
-        logger.warn(
-            f"Execution '{exec_id}' is missing a `start` field in in its "
-            f"journal: {journal}"
+    async with SessionLocal() as db:
+        r = (
+            (
+                await db.execute(
+                    select(models.Series)
+                    .where(models.Series.org_id == str(org_id))
+                    .where(models.Series.experiment_id == str(exp_id))
+                    .where(models.Series.kind == "exp-executions-as-series")
+                    .order_by(desc(models.Series.created_date))
+                    .limit(1)
+                    .with_for_update()
+                )
+            )
+            .scalars()
+            .first()
         )
-        return None
 
-    journal_dt = datetime.strptime(
-        start_date, "%Y-%m-%dT%H:%M:%S.%f"  # type: ignore
-    )
-    journal_dt = journal_dt.replace(tzinfo=timezone.utc)
-    journal_dt_ts = journal_dt.timestamp()
-    the_day = journal_dt.date().isoformat()
+        if r:
+            series = add_activities_duration(journal, exec_id)
+            if series:
+                r.data.append()
+                # tell SA that we changed something
+                flag_modified(r, "data")
+                await db.commit()
+            else:
+                await db.rollback()
 
     async with SessionLocal() as db:
         r = (
@@ -178,44 +126,12 @@ async def consume_execution(
         )
 
         if r:
-            for item in r.data:
-                if the_day in item["day"]:
-                    item["value"] = item["value"] + 1
-                    break
+            if add_results_to_distribution(r.data, journal) is True:
+                # tell SA that we changed something
+                flag_modified(r, "data")
+                await db.commit()
             else:
-                r.data.append({"day": the_day, "value": 1})
-
-            # tell SA that we changed something
-            flag_modified(r, "data")
-
-            await db.commit()
-
-    async with SessionLocal() as db:
-        r = (
-            (
-                await db.execute(
-                    select(models.Series)
-                    .where(models.Series.org_id == str(org_id))
-                    .where(models.Series.experiment_id == str(exp_id))
-                    .where(models.Series.kind == "exp-executions-as-series")
-                    .order_by(desc(models.Series.created_date))
-                    .limit(1)
-                    .with_for_update()
-                )
-            )
-            .scalars()
-            .first()
-        )
-
-        if r:
-            r.data.append(
-                add_activities_duration(journal, exec_id, journal_dt_ts)
-            )
-
-            # tell SA that we changed something
-            flag_modified(r, "data")
-
-            await db.commit()
+                await db.rollback()
 
 
 async def consume_experiment(org_id: UUID4, experiment: Dict[str, Any]) -> None:
@@ -256,15 +172,57 @@ async def drop_execution(
 
             await db.commit()
 
+    async with SessionLocal() as db:
+        r = (
+            (
+                await db.execute(
+                    select(models.Series)
+                    .where(models.Series.org_id == str(org_id))
+                    .where(models.Series.experiment_id == str(exp_id))
+                    .where(models.Series.kind == "exp-executions-dist-per-day")
+                    .order_by(desc(models.Series.created_date))
+                    .limit(1)
+                    .with_for_update()
+                )
+            )
+            .scalars()
+            .first()
+        )
+
+        if r:
+            if remove_results_from_distribution(r.data, journal) is True:
+                # tell SA that we changed something
+                flag_modified(r, "data")
+                await db.commit()
+            else:
+                await db.rollback()
+
     return None
 
 
 ###############################################################################
 # Internal series handling functions
 ###############################################################################
+def to_date(ts: str) -> date:
+    """
+    Convert a Chaos Toolkit timestamp to its date only.
+    """
+    return (
+        datetime.strptime(ts, "%Y-%m-%dT%H:%M:%S.%f")
+        .replace(tzinfo=timezone.utc)
+        .date()
+    )
+
+
 def add_activities_duration(
-    journal: Dict[str, Any], exec_id: UUID4, journal_dt_ts: float
-) -> Dict[str, Any]:
+    journal: Dict[str, Any], exec_id: UUID4
+) -> Dict[str, Any] | None:
+    start = journal.get("start")
+    if not start:
+        return None
+
+    journal_dt_ts = to_date(start)
+
     activities = {}
     x = journal.get("experiment", {})
     ssh = x.get("steady-state-hypothesis", {})
@@ -321,3 +279,68 @@ def remove_activities_duration(
         if s["id"] == exec_id:
             series.remove(s)
             break
+
+
+def add_results_to_distribution(
+    dist: Dict[str, Dict[str, Any]],
+    journal: Dict[str, Any],
+) -> bool:
+    start = journal.get("start")
+    if not start:
+        return False
+
+    dt = str(to_date(start))
+
+    r = dist.setdefault(
+        dt,
+        {
+            "deviated": 0,
+            "failed": 0,
+            "completed": 0,
+            "interrupted": 0,
+            "aborted": 0,
+        },
+    )
+
+    if journal.get("deviated"):
+        r["deviated"] += 1
+    elif journal.get("status") == "failed":
+        r["failed"] += 1
+    elif journal.get("status") == "completed":
+        r["completed"] += 1
+    elif journal.get("status") == "interrupted":
+        r["interrupted"] += 1
+    elif journal.get("status") == "aborted":
+        r["aborted"] += 1
+
+    return True
+
+
+def remove_results_from_distribution(
+    dist: Dict[str, Dict[str, Any]],
+    journal: Dict[str, Any],
+) -> bool:
+    start = journal.get("start")
+    if not start:
+        return False
+
+    dt = str(to_date(start))
+
+    r = dist.get(dt)
+    if not r:
+        return False
+
+    if journal.get("deviated"):
+        r["deviated"] += 1
+    elif journal.get("status") == "failed":
+        r["failed"] += 1
+    elif journal.get("status") == "completed":
+        r["completed"] += 1
+    elif journal.get("status") == "aborted":
+        r["aborted"] += 1
+
+    # back to zeros... let's not waste space
+    if any(list(r.values())) is False:
+        dist.pop(r, None)  # type: ignore
+
+    return True

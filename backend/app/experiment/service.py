@@ -236,6 +236,9 @@ async def delete(
         await series.crud.org.drop_execution(
             org.id, experiment.id, None, x  # type: ignore
         )
+        await series.crud.experiment.drop_execution(
+            org.id, experiment.id, None, x  # type: ignore
+        )
 
     async with SessionLocal() as session:
         await execution.crud.delete_experiment_executions(session, exp_id)
