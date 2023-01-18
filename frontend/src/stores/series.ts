@@ -163,7 +163,6 @@ const updateContributionsForTimeline = action(
   contributionsForTimeline,
   "updateContributionsForTimeline",
   async (store, data: SeriesContributionsForTimeline) => {
-    console.log("timeline data updated");
     store.set(data);
     return store.get();
   }
@@ -281,7 +280,6 @@ export const loadContributionsData = async () => {
   /* c8 ignore start */
   // I'll find out how to test this later ;)
   if (currentContributions.state === "loading") {
-    console.log("data is loading");
     // Do nothing.
     // All components expecting data will be updated when stats are ready
     decreaseLoaderCounter();
@@ -289,7 +287,6 @@ export const loadContributionsData = async () => {
   }
   /* c8 ignore stop */
   try {
-    console.log("i will fetch");
     await fetchCfExe();
   } finally {
     decreaseLoaderCounter();
