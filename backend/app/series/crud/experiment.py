@@ -101,7 +101,7 @@ async def consume_execution(
         if r:
             series = add_activities_duration(journal, exec_id)
             if series:
-                r.data.append()
+                r.data.append(series)
                 # tell SA that we changed something
                 flag_modified(r, "data")
                 await db.commit()
