@@ -20,7 +20,7 @@
           v-if="!isLabelSelectorValid"
           class="inputWrapper__help inputWrapper__help--error"
         >
-          Label selectors must be set.
+          Label selectors are not set or invalid.
         </p>
       </div>
       <div
@@ -81,26 +81,12 @@ import type {
 import { importExperiment } from "@/stores/experiments";
 import ExperimentContributions from "@/components/experiments/ExperimentContributions.vue";
 import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
+import { validateLabelSelector } from "@/utils/strings";
 
 const labelSelector = ref<string>("");
 const isLabelSelectorValid = ref<boolean>(true);
 const onLabelSelectorBlur = (): void => {
-  if (labelSelector.value === "") {
-    isLabelSelectorValid.value = true;
-  } else {
-    isLabelSelectorValid.value = true;
-    const arr: string[] = labelSelector.value.split(",");
-    arr.every((l) => {
-      if (l !== "") {
-        let index = l.indexOf("=");
-        if (index === -1 || index === 0 || index === l.length - 1) {
-          isLabelSelectorValid.value = false;
-        } else {
-          return true;
-        }
-      }
-    });
-  }
+  isLabelSelectorValid.value = validateLabelSelector(labelSelector.value);
 };
 
 const waitFor = ref<number>(30);

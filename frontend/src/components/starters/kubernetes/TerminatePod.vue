@@ -55,26 +55,12 @@ import type {
 import { importExperiment } from "@/stores/experiments";
 import ExperimentContributions from "@/components/experiments/ExperimentContributions.vue";
 import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
+import { validateLabelSelector } from "@/utils/strings";
 
 const podLabelSelector = ref<string>("");
 const isLabelSelectorValid = ref<boolean>(true);
 const onLabelselectorBlur = (): void => {
-  if (podLabelSelector.value === "") {
-    isLabelSelectorValid.value = true;
-  } else {
-    isLabelSelectorValid.value = true;
-    const arr: string[] = podLabelSelector.value.split(",");
-    arr.every((l) => {
-      if (l !== "") {
-        let index = l.indexOf("=");
-        if (index === -1 || index === 0 || index === l.length - 1) {
-          isLabelSelectorValid.value = false;
-        } else {
-          return true;
-        }
-      }
-    });
-  }
+  isLabelSelectorValid.value = validateLabelSelector(podLabelSelector.value);
 };
 
 const contributions = ref<Contributions>({

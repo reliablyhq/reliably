@@ -110,6 +110,24 @@ export function formatTolerance(t: Probe["tolerance"]): string {
   }
 }
 
+export function validateLabelSelector(l: string): boolean {
+  let isValid: boolean = true;
+  if (l !== "") {
+    const arr: string[] = l.split(",").map((element) => element.trim());
+    arr.every((l) => {
+      if (l !== "") {
+        let index = l.indexOf("=");
+        if (index === -1 || index === 0 || index === l.length - 1) {
+          isValid = false;
+        } else {
+          return true;
+        }
+      }
+    });
+  }
+  return isValid;
+}
+
 // dec2hex :: Integer -> String
 // i.e. 0-255 -> '00'-'ff'
 // Used by generateKey()
