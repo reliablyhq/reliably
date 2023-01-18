@@ -8,8 +8,8 @@
         <label for="name">Deployment Name (required)</label>
         <input
           type="text"
-          name="label_selector"
-          id="label_selector"
+          name="name"
+          id="name"
           v-model="deploymentName"
           @blur="onNameBlur"
           required
@@ -26,7 +26,9 @@
         class="inputWrapper"
         :class="{ 'inputWrapper--error': !isScaleDownValid }"
       >
-        <label for="scaleDownNumber">Number of replicas to scale down to (required)</label>
+        <label for="scaleDownNumber"
+          >Number of replicas to scale down to (required)</label
+        >
         <input
           type="number"
           name="scaleDownNumber"
@@ -47,7 +49,9 @@
         class="inputWrapper"
         :class="{ 'inputWrapper--error': !isScaleUpValid }"
       >
-        <label for="scaleUpNumber">Number of replicas to scale back up to (required)</label>
+        <label for="scaleUpNumber"
+          >Number of replicas to scale back up to (required)</label
+        >
         <input
           type="number"
           name="scaleUpNumber"
@@ -68,7 +72,9 @@
         class="inputWrapper"
         :class="{ 'inputWrapper--error': !isWaitForValid }"
       >
-        <label for="scaleUpNumber">Wait in seconds before scaling back up (required)</label>
+        <label for="scaleUpNumber"
+          >Wait in seconds before scaling back up (required)</label
+        >
         <input
           type="number"
           name="waitFor"
@@ -168,7 +174,8 @@ const tags = ref<string[]>([]);
 let verification: ExperimentDefinition = {
   version: "1.0.0",
   title: "Scaling deployment down has minimum impact over our availability",
-  description: "How far down can we scale our deployment and still meet our criteria",
+  description:
+    "How far down can we scale our deployment and still meet our criteria",
   tags: ["kubernetes", "deployment"],
   contributions: {
     availability: "high",
@@ -185,13 +192,13 @@ let verification: ExperimentDefinition = {
         func: "scale_deployment",
         arguments: {
           name: "${reliably_deployment_name}",
-          replicas: "${reliably_deployment_down}"
-        }
+          replicas: "${reliably_deployment_down}",
+        },
       },
       pauses: {
-        after: 30
-      }
-    }
+        after: 30,
+      },
+    },
   ],
   rollbacks: [
     {
@@ -203,11 +210,11 @@ let verification: ExperimentDefinition = {
         func: "scale_deployment",
         arguments: {
           name: "${reliably_deployment_name}",
-          replicas: "${reliably_deployment_up}"
-        }
-      }
-    }
-  ]
+          replicas: "${reliably_deployment_up}",
+        },
+      },
+    },
+  ],
 };
 
 const isSubmitDisabled = computed<boolean>(() => {
@@ -220,13 +227,13 @@ const create = async (run: boolean) => {
     verification.contributions = contributions.value;
     verification.tags = tags.value;
     verification.configuration = {
-        reliably_deployment_name: deploymentName.value,
-        reliably_deployment_down: scaleDownNumber.value,
-        reliably_deployment_up: scaleUpNumber.value
+      reliably_deployment_name: deploymentName.value,
+      reliably_deployment_down: scaleDownNumber.value,
+      reliably_deployment_up: scaleUpNumber.value,
     };
     let action = verification.method?.at(0) as Action;
     action.pauses = {
-      after: waitFor.value
+      after: waitFor.value,
     };
     let e: ExperimentImportPayload = {
       experiment: JSON.stringify(verification),
