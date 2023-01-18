@@ -1,8 +1,10 @@
-from typing import List, cast
+from typing import Any, Dict, List, cast
 
 from pydantic import UUID4
-from sqlalchemy import delete, desc, func, select, update
+from sqlalchemy import asc, delete, desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database import DictBundle
 
 from . import models, schemas
 
@@ -20,6 +22,7 @@ __all__ = [
     "count_executions_by_experiment",
     "delete_experiment_executions",
     "update_execution_result",
+    "get_executions_summary",
 ]
 
 
@@ -175,3 +178,24 @@ async def is_execution_linked_to_experiment(
         .where(models.Execution.experiment_id == str(exp_id))
     )
     return result.scalar() is not None
+
+
+async def get_executions_summary(
+    db: AsyncSession, org_id: UUID4, exp_id: UUID4
+) -> List[Dict[str, Any]]:
+    results = await db.execute(
+        select(
+            DictBundle(
+                "x",
+                models.Execution.id.label("id"),
+                models.Execution.result["deviated"].label("deviated"),
+                models.Execution.result["status"].label("status"),
+                models.Execution.result["start"].label("start"),
+                models.Execution.result["end"].label("end"),
+            )
+        )
+        .where(models.Execution.org_id == str(org_id))
+        .where(models.Execution.experiment_id == str(exp_id))
+        .order_by(asc(models.Execution.created_date))
+    )
+    return results.scalars().all()

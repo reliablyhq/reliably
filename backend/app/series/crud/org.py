@@ -1,4 +1,5 @@
 import logging
+from datetime import date, datetime, timezone
 from typing import Any, Dict
 
 from pydantic import UUID4
@@ -31,7 +32,7 @@ async def initialize_org_series(org_id: UUID4) -> None:
                 experiment_id=None,
                 execution_id=None,
                 plan_id=None,
-                data=[],
+                data={},
             )
         )
 
@@ -109,19 +110,13 @@ async def consume_execution(
             else:
                 await db.rollback()
 
-
-async def drop_execution(
-    org_id: UUID4, exp_id: UUID4, exec_id: UUID4, journal: Dict[str, Any]
-) -> None:
     async with SessionLocal() as db:
         r = (
             (
                 await db.execute(
                     select(models.Series)
                     .where(models.Series.org_id == str(org_id))
-                    .where(
-                        models.Series.kind == "org-contributions-for-executions"
-                    )
+                    .where(models.Series.kind == "org-executions-dist-per-day")
                     .order_by(desc(models.Series.created_date))
                     .limit(1)
                     .with_for_update()
@@ -132,11 +127,66 @@ async def drop_execution(
         )
 
         if r:
-            journal.get("experiment", {})
-            if (
-                remove_contributions_from_execution(r.data, exp_id, exec_id)
-                is True
-            ):
+            if add_results_to_distribution(r.data, journal) is True:
+                # tell SA that we changed something
+                flag_modified(r, "data")
+                await db.commit()
+            else:
+                await db.rollback()
+
+
+async def drop_execution(
+    org_id: UUID4, exp_id: UUID4, exec_id: UUID4 | None, journal: Dict[str, Any]
+) -> None:
+    if not exec_id:
+        async with SessionLocal() as db:
+            r = (
+                (
+                    await db.execute(
+                        select(models.Series)
+                        .where(models.Series.org_id == str(org_id))
+                        .where(
+                            models.Series.kind
+                            == "org-contributions-for-executions"
+                        )
+                        .order_by(desc(models.Series.created_date))
+                        .limit(1)
+                        .with_for_update()
+                    )
+                )
+                .scalars()
+                .first()
+            )
+
+            if r:
+                if (
+                    remove_contributions_from_execution(r.data, exp_id, exec_id)
+                    is True
+                ):
+                    # tell SA that we changed something
+                    flag_modified(r, "data")
+                    await db.commit()
+                else:
+                    await db.rollback()
+
+    async with SessionLocal() as db:
+        r = (
+            (
+                await db.execute(
+                    select(models.Series)
+                    .where(models.Series.org_id == str(org_id))
+                    .where(models.Series.kind == "org-executions-dist-per-day")
+                    .order_by(desc(models.Series.created_date))
+                    .limit(1)
+                    .with_for_update()
+                )
+            )
+            .scalars()
+            .first()
+        )
+
+        if r:
+            if remove_results_from_distribution(r.data, journal) is True:
                 # tell SA that we changed something
                 flag_modified(r, "data")
                 await db.commit()
@@ -241,6 +291,17 @@ async def drop_experiment(
 ###############################################################################
 # Internal series handling functions
 ###############################################################################
+def to_date(ts: str) -> date:
+    """
+    Convert a Chaos Toolkit timestamp to its date only.
+    """
+    return (
+        datetime.strptime(ts, "%Y-%m-%dT%H:%M:%S.%f")
+        .replace(tzinfo=timezone.utc)
+        .date()
+    )
+
+
 def add_contributions_from_executions(
     recorded_contribs: Dict[str, Dict[str, Any]],
     exp_id: UUID4,
@@ -321,5 +382,70 @@ def remove_contributions_from_experiment(
                 recorded_contribs.pop(c, None)
         else:
             recorded_contribs.pop(c, None)
+
+    return True
+
+
+def add_results_to_distribution(
+    dist: Dict[str, Dict[str, Any]],
+    journal: Dict[str, Any],
+) -> bool:
+    start = journal.get("start")
+    if not start:
+        return False
+
+    dt = str(to_date(start))
+
+    r = dist.setdefault(
+        dt,
+        {
+            "deviated": 0,
+            "failed": 0,
+            "completed": 0,
+            "interrupted": 0,
+            "aborted": 0,
+        },
+    )
+
+    if journal.get("deviated"):
+        r["deviated"] += 1
+    elif journal.get("status") == "failed":
+        r["failed"] += 1
+    elif journal.get("status") == "completed":
+        r["completed"] += 1
+    elif journal.get("status") == "interrupted":
+        r["interrupted"] += 1
+    elif journal.get("status") == "aborted":
+        r["aborted"] += 1
+
+    return True
+
+
+def remove_results_from_distribution(
+    dist: Dict[str, Dict[str, Any]],
+    journal: Dict[str, Any],
+) -> bool:
+    start = journal.get("start")
+    if not start:
+        return False
+
+    dt = str(to_date(start))
+
+    r = dist.get(dt)
+    if not r:
+        return False
+
+    if journal.get("deviated"):
+        r["deviated"] += 1
+    elif journal.get("status") == "failed":
+        r["failed"] += 1
+    elif journal.get("status") == "completed":
+        r["completed"] += 1
+    elif journal.get("status") == "aborted":
+        r["aborted"] += 1
+
+    # back to zeros... let's not waste space
+    if any(list(r.values())) is False:
+        dist.pop(r, None)  # type: ignore
 
     return True
