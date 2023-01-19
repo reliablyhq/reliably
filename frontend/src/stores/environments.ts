@@ -108,8 +108,8 @@ export const deleteEnvironment = async (id: string): Promise<boolean> => {
     if (response.status === 400) {
       let r = await response.json();
       const n: Notification = {
-        title: r.title,
-        message: r.detail,
+        title: "Environment couldn't be deleted",
+        message: "This environment is used by a plan. You must delete the plan before proceeding.",
       };
       addNotification(n);
       success = false;

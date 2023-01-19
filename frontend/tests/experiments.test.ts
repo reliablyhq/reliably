@@ -196,6 +196,30 @@ test("delete experiment", async () => {
   assert.equal(y, expected); // Experiment can't be found
 });
 
+test("handle error 400 while deleting experiment", async () => {
+  const idToDelete = "5653c16d-1e17-44b4-9f12-2fea9b246749";
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.mock(
+    `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/${idToDelete}`,
+    {
+      status: 400,
+      body: {
+        title: "Experiment couldn't be deleted",
+        detail:
+          "This experiment is used by a plan. You must delete the plan before proceeding.",
+      },
+    }
+  );
+  await deleteExperiment(idToDelete);
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Experiment couldn't be deleted");
+  assert.equal(
+    x[x.length - 1].message,
+    "This experiment is used by a plan. You must delete the plan before proceeding."
+  );
+});
+
 test("catch error while deleting experiment", async () => {
   const idToDelete = "5653c16d-1e17-44b4-9f12-2fea9b246749";
   const notificationsBefore: Notification[] = notifications.get();

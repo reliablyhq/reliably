@@ -47,16 +47,20 @@ const cancel = () => {
 };
 
 const proceed = async () => {
-  await deleteExperiment(id.value);
-  if (inPlace?.value === true) {
-    let p: number = 1;
-    if (page !== undefined && page.value) {
-      p = page.value;
+  let s: boolean = await deleteExperiment(id.value);
+  if (s) {
+    if (inPlace?.value === true) {
+      let p: number = 1;
+      if (page !== undefined && page.value) {
+        p = page.value;
+      }
+      await fetchExperiments(p);
+      emit("close");
+    } else {
+      window.location.replace("/experiments/");
     }
-    await fetchExperiments(p);
-    emit("close");
   } else {
-    window.location.replace("/experiments/");
+    emit("close");
   }
 };
 </script>

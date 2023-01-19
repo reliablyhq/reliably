@@ -166,14 +166,21 @@ test("handle error 400 while deleting environment", async () => {
     `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/environments/${idToDelete}`,
     {
       status: 400,
-      body: { title: "Response title", detail: "Response detail" },
+      body: {
+        title: "Environment couldn't be deleted",
+        detail:
+          "This environment is used by a plan. You must delete the plan before proceeding.",
+      },
     }
   );
   await deleteEnvironment(idToDelete);
   const x: Notification[] = notifications.get();
   assert.equal(x.length, notificationsBefore.length + 1);
-  assert.equal(x[x.length - 1].title, "Response title");
-  assert.equal(x[x.length - 1].message, "Response detail");
+  assert.equal(x[x.length - 1].title, "Environment couldn't be deleted");
+  assert.equal(
+    x[x.length - 1].message,
+    "This environment is used by a plan. You must delete the plan before proceeding."
+  );
 });
 
 test("catch error while deleting environment", async () => {

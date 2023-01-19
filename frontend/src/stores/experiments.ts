@@ -117,10 +117,19 @@ export const fetchExperiment = async (id: string) => {
 
 export const deleteExperiment = async (id: string) => {
   increaseLoaderCounter();
+  let success: boolean = true;
   const url = `${baseApiUrl}/organization/${context.value}/experiments/${id}`;
   try {
     const response = await fetch(url, { method: "DELETE" });
-    if (!response.ok) {
+    if (response.status === 400) {
+      let r = await response.json();
+      const n: Notification = {
+        title: "Experiment couldn't be deleted",
+        message: "This experiment is used by a plan. You must delete the plan before proceeding.",
+      };
+      addNotification(n);
+      success = false;
+    } else if (!response.ok) {
       throw new Error(response.statusText);
     }
   } catch (e) {
@@ -129,8 +138,10 @@ export const deleteExperiment = async (id: string) => {
       message: (e as Error).message
     }
     addNotification(n);
+    success = false;
   } finally {
     decreaseLoaderCounter();
+    return success;
   }
 };
 
