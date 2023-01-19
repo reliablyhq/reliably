@@ -61,6 +61,21 @@ const starters: ExperimentStarter[] = [
     icon: "kubernetes-logo",
   },
 ];
+
+const filters: string[] = [];
+starters.forEach((s) => {
+  const tags: string[] = s.tags;
+  tags.forEach((t) => {
+    if (!filters.includes(t)) {
+      filters.push(t);
+    }
+  });
+});
+
+function tagsAsArray(tags: string[]): string {
+  let arr: string = JSON.stringify(tags);
+  return arr;
+}
 ---
 
 <BaseLayout
@@ -75,10 +90,26 @@ const starters: ExperimentStarter[] = [
         and play it with Chaos Toolkit, on your own system, your own deployment,
         or with the Reliably cloud.
       </p>
-      <ul class="experimentStarters__list">
+      <ul class="experimentStarters__filters list-reset" id="startersFilters">
+        <li>
+          <button class="pill" data-filter="clear" data-active="null">
+            Clear
+          </button>
+        </li>
+        {
+          filters.map((f) => (
+            <li>
+              <button class="pill" data-filter={f} data-active="false">
+                {f}
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="experimentStarters__list" id="startersList">
         {
           starters.map((starter: ExperimentStarter) => (
-            <li>
+            <li data-tags={tagsAsArray(starter.tags)}>
               <StarterCard starter={starter} />
             </li>
           ))
@@ -94,6 +125,28 @@ const starters: ExperimentStarter[] = [
         color: var(--text-color-dim);
         font-size: 2rem;
       }
+
+      &__filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-small);
+        margin-top: var(--space-medium) !important;
+
+        .pill {
+          // padding: 0.2rem 0.3rem;
+
+          // background-color: var(--grey-200);
+          // border: 0.1rem solid var(--pill-background);
+
+          &[data-active="true"] {
+            background-color: var(--pink-100);
+            // border-color: var(--pink-200);
+
+            color: var(--pink-500);
+          }
+        }
+      }
+
       &__list {
         display: grid;
         grid-template-columns: 1fr;
@@ -113,6 +166,14 @@ const starters: ExperimentStarter[] = [
 
         li {
           align-self: stretch;
+
+          &.hidden {
+            opacity: 0.2;
+
+            pointer-events: none;
+
+            transition: opacity 0.3s ease-in-out;
+          }
         }
       }
     }
@@ -130,6 +191,51 @@ const starters: ExperimentStarter[] = [
       up = +new Date();
       if (up - down < 200) {
         link.click();
+      }
+    };
+  });
+
+  let activeFilters = [];
+  const filters = document.querySelectorAll("#startersFilters button");
+  const starters = document.querySelectorAll("#startersList li");
+  Array.prototype.forEach.call(filters, (filter) => {
+    filter.onclick = (event) => {
+      const set = event.target.dataset;
+      if (set.filter === "clear") {
+        activeFilters = [];
+        for (let i = 1; i < filters.length; i++) {
+          filters[i].dataset.active = "false";
+        }
+        Array.prototype.forEach.call(starters, (starter) => {
+          starter.classList.remove("hidden");
+        });
+      }
+      if (set.active === "false") {
+        set.active = "true";
+        activeFilters.push(set.filter);
+      } else if (set.active === "true") {
+        set.active = "false";
+        const index = activeFilters.indexOf(set.filter);
+        if (index > -1) {
+          activeFilters.splice(index, 1);
+        }
+      }
+      if (activeFilters.length) {
+        Array.prototype.forEach.call(starters, (starter) => {
+          starter.classList.remove("hidden");
+          const tags = JSON.parse(starter.dataset.tags);
+          activeFilters.every((filter) => {
+            if (tags.includes(filter)) {
+              return true;
+            } else {
+              starter.classList.add("hidden");
+            }
+          });
+        });
+      } else {
+        Array.prototype.forEach.call(starters, (starter) => {
+          starter.classList.remove("hidden");
+        });
       }
     };
   });
