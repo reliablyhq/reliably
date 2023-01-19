@@ -324,11 +324,11 @@ async def test_get_user_state(stack_ready, fake: Faker):
 
     async with SessionLocal() as db:
         state = await crud.get_user_state(db, org_id, xc.id)
-        assert state == schemas.ExecutionState.create
+        assert state == {"state": schemas.ExecutionState.create}
 
     async with SessionLocal() as db:
         await crud.set_user_state(db, org_id, xc.id, schemas.ExecutionState.terminate)
 
     async with SessionLocal() as db:
         state = await crud.get_user_state(db, org_id, xc.id)
-        assert state == schemas.ExecutionState.terminate
+        assert state == {"state": schemas.ExecutionState.terminate}
