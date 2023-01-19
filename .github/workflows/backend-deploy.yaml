@@ -66,21 +66,21 @@ jobs:
     - name: set up Docker Buildx
       uses: docker/setup-buildx-action@v2
     - name: configure docker
-      run: gcloud auth configure-docker
+      run: gcloud auth configure-docker europe-west1-docker.pkg.dev,us-central1-docker.pkg.dev,us-east1-docker.pkg.dev
     - name: build backend container image
       uses: docker/build-push-action@v3
       with:
         context: ./backend
         push: ${{ github.event_name != 'pull_request' }}
         file: ./backend/Dockerfile
-        tags: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
+        tags: europe-west1-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
     - name: build frontend container image
       uses: docker/build-push-action@v3
       with:
         context: ./frontend
         push: ${{ github.event_name != 'pull_request' }}
         file: ./frontend/Dockerfile
-        tags: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend:${{ github.sha }}
+        tags: europe-west1-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend:${{ github.sha }}
 
   deploy_backend:
     name: deploy backend
@@ -128,8 +128,8 @@ jobs:
         -var oauth_github_client_id="${{ secrets.OAUTH_GITHUB_CLIENT_ID }}" \
         -var oauth_github_client_secret="${{ secrets.OAUTH_GITHUB_CLIENT_SECRET }}" \
         -var session_key="${{ secrets.SESSION_KEY }}" \
-        -var backend_image_name=gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }} \
-        -var frontend_image_name=gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend:${{ github.sha }}
+        -var backend_image_name=europe-west1-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }} \
+        -var frontend_image_name=europe-west1-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend:${{ github.sha }}
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
       run: terraform apply ".tfplan"
