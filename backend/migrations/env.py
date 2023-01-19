@@ -74,6 +74,7 @@ def run_migrations_online() -> None:
             target_metadata=target_metadata,
             render_as_batch=True,
             include_object=include_object,
+            compare_type=True,
         )
 
         with context.begin_transaction():

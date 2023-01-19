@@ -296,14 +296,18 @@ async def test_set_user_state(stack_ready, fake: Faker):
         xc = await crud.create_execution(db, org_id, exp_id, dc)
         assert xc.id is not None
 
-    assert xc.user_state is schemas.ExecutionState.create
+    assert xc.user_state is None
 
+    s = {
+        "current": "terminate",
+        "skip_rollbacks": True,
+    }
     async with SessionLocal() as db:
-        await crud.set_user_state(db, org_id, xc.id, schemas.ExecutionState.terminate)
+        await crud.set_user_state(db, org_id, xc.id, s)
 
     async with SessionLocal() as db:
         xc = await crud.get_execution(db, xc.id)
-        assert xc.user_state == schemas.ExecutionState.terminate
+        assert xc.user_state == s
 
 
 @pytest.mark.anyio
@@ -320,15 +324,19 @@ async def test_get_user_state(stack_ready, fake: Faker):
         xc = await crud.create_execution(db, org_id, exp_id, dc)
         assert xc.id is not None
 
-    assert xc.user_state is schemas.ExecutionState.create
+    assert xc.user_state is None
+
+    s = {
+        "current": "terminate",
+        "skip_rollbacks": True,
+    }
+    async with SessionLocal() as db:
+        state = await crud.get_user_state(db, org_id, xc.id)
+        assert state is None
+
+    async with SessionLocal() as db:
+        await crud.set_user_state(db, org_id, xc.id, s)
 
     async with SessionLocal() as db:
         state = await crud.get_user_state(db, org_id, xc.id)
-        assert state == {"state": schemas.ExecutionState.create}
-
-    async with SessionLocal() as db:
-        await crud.set_user_state(db, org_id, xc.id, schemas.ExecutionState.terminate)
-
-    async with SessionLocal() as db:
-        state = await crud.get_user_state(db, org_id, xc.id)
-        assert state == {"state": schemas.ExecutionState.terminate}
+        assert state == s

@@ -1337,13 +1337,14 @@ async def test_execution_set_user_state(
     )
     assert response.status_code == 200
     state = response.json()
-    assert state["state"] == "create"
+    assert state is None
 
     response = await client.put(
         f"/api/v1/organization/{org['id']}/experiments/{x['id']}/executions/{exec['id']}/state",  # noqa
         headers=headers,
         json={
-            "state": "terminate"
+            "state": "terminate",
+            "skip_rollbacks": True,
         }
     )
     assert response.status_code == 200
@@ -1354,4 +1355,5 @@ async def test_execution_set_user_state(
     )
     assert response.status_code == 200
     state = response.json()
-    assert state["state"] == "terminate"
+    assert state["current"] == "terminate"
+    assert state["skip_rollbacks"] is True

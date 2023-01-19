@@ -1,22 +1,26 @@
 from datetime import datetime
-from enum import Enum, unique
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Literal
 
 import orjson
-from pydantic import UUID4, Json, validator
+from pydantic import UUID4, Json, conint, validator
 
 from app.schemas import BaseSchema
 
-__all__ = ["Execution", "ExecutionCreate", "Executions", "ExecutionUserState"]
+__all__ = ["Execution", "ExecutionCreate", "Executions"]
 
 
-@unique
-class ExecutionState(str, Enum):
-    create = "create"
-    terminate = "terminate"
-    pause = "pause"
-    resume = "resume"
-    delete = "delete"
+class ExecutionTerminateState(BaseSchema):
+    current: Literal["terminate"] = "terminate"
+    skip_rollbacks: bool = False
+
+
+class ExecutionPauseState(BaseSchema):
+    current: Literal["pause"] = "pause"
+    duration: conint(ge=0, le=3300, strict=True)  # type: ignore
+
+
+class ExecutionResumeState(BaseSchema):
+    current: Literal["resume"] = "resume"
 
 
 class ExecutionBase(BaseSchema):  # pragma: no cover
@@ -35,7 +39,7 @@ class Execution(ExecutionBase):
     experiment_id: UUID4
     plan_id: UUID4 | None
     created_date: datetime
-    user_state: ExecutionState
+    user_state: ExecutionTerminateState | ExecutionPauseState | ExecutionResumeState | None  # noqa
 
     class Config:
         orm_mode = True
@@ -50,7 +54,3 @@ class ExecutionCreate(ExecutionBase):
 class Executions(BaseSchema):
     count: int
     items: List[Execution]
-
-
-class ExecutionUserState(BaseSchema):
-    state: ExecutionState

@@ -141,14 +141,20 @@ async def replace(
 
 @router.get(
     "/{exec_id}/state",
-    response_model=schemas.ExecutionUserState,
+    response_model=schemas.ExecutionTerminateState
+    | schemas.ExecutionPauseState
+    | schemas.ExecutionResumeState
+    | None,
     status_code=status.HTTP_200_OK,
     description="Get execution user state",
     tags=["Execution"],
     summary="Get execution user state",
     responses={
         status.HTTP_200_OK: {
-            "model": schemas.ExecutionUserState,
+            "model": schemas.ExecutionTerminateState
+            | schemas.ExecutionPauseState
+            | schemas.ExecutionResumeState
+            | None,
             "description": "Ok",
         }
     },
@@ -160,7 +166,7 @@ async def get_user_state(
     exec: models.Execution = Depends(validators.valid_execution),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
-) -> None:
+) -> Dict[str, Any] | None:
     if not await crud.is_execution_linked_to_experiment(
         db, exp.id, exec.id  # type: ignore
     ):
@@ -182,7 +188,9 @@ async def get_user_state(
     },
 )
 async def set_user_state(
-    state: schemas.ExecutionUserState,
+    state: schemas.ExecutionTerminateState
+    | schemas.ExecutionPauseState
+    | schemas.ExecutionResumeState,
     exp: experiment.models.Experiment = Depends(
         experiment.validators.valid_experiment
     ),
@@ -195,7 +203,7 @@ async def set_user_state(
     ):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
-    await crud.set_user_state(db, org.id, exec.id, state.state)  # type: ignore
+    await crud.set_user_state(db, org.id, exec.id, state.dict())  # type: ignore
 
 
 @router.get(

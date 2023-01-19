@@ -5,17 +5,26 @@ Revises: 759fa192c75f
 Create Date: 2023-01-19 10:08:38.350715
 
 """
+from enum import Enum, unique
+
 from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
-
-from app.execution.schemas import ExecutionState
 
 # revision identifiers, used by Alembic.
 revision = 'ec9fb2b8b369'
 down_revision = '759fa192c75f'
 branch_labels = None
 depends_on = None
+
+
+@unique
+class ExecutionState(str, Enum):
+    create = "create"
+    terminate = "terminate"
+    pause = "pause"
+    resume = "resume"
+    delete = "delete"
 
 
 def upgrade() -> None:
