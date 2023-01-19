@@ -82,7 +82,7 @@ jobs:
         context: ./backend
         push: ${{ github.event_name != 'pull_request' }}
         file: ./backend/Dockerfile
-        tags: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
+        tags: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:latest,gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
         labels: ${{ steps.metabasic.outputs.labels }}
     - name: build frontend container image
       uses: docker/build-push-action@v3
@@ -90,7 +90,7 @@ jobs:
         context: ./frontend
         push: ${{ github.event_name != 'pull_request' }}
         file: ./frontend/Dockerfile
-        tags: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend:${{ github.sha }}
+        tags: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend:latest,gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend:${{ github.sha }}
 
   deploy_backend:
     name: deploy backend
