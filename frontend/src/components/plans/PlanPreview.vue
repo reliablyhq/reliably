@@ -20,12 +20,12 @@
       </template>
     </div>
     <div class="tableList__cell planPreview__env">
-      <span
+      <span v-if="plan.definition.environment"
         ><GithubLogo
           v-if="plan.definition.environment.provider === 'github'"
           title="GitHub Environment"
         />
-        {{ plan.definition.environment.name }}
+        {{ (plan.definition.environment as PlanGitHubEnvironment).name  }}
       </span>
       <small
         >Deployment:
@@ -63,7 +63,7 @@
 <script setup lang="ts">
 import { toRefs, ref, computed, onMounted } from "vue";
 
-import type { Plan } from "@/types/plans";
+import type { Plan, PlanGitHubEnvironment } from "@/types/plans";
 import type { Experiment } from "@/types/experiments";
 import type { Deployment } from "@/types/deployments";
 import { shortenUuid } from "@/utils/strings";
