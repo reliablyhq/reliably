@@ -35,6 +35,7 @@ async def create_execution(
         plan_id=str(exp.plan_id) if exp.plan_id else None,
         result=exp.result,
         log=exp.log,
+        user_state=schemas.ExecutionState.create,
     )
     db.add(db_exp)
     await db.commit()
@@ -199,3 +200,33 @@ async def get_executions_summary(
         .order_by(asc(models.Execution.created_date))
     )
     return results.scalars().all()
+
+
+async def set_user_state(
+    db: AsyncSession,
+    org_id: UUID4,
+    exec_id: UUID4,
+    state: schemas.ExecutionState,
+) -> None:
+    q = (
+        update(models.Execution)
+        .where(models.Execution.id == str(exec_id))
+        .where(models.Execution.org_id == str(org_id))
+        .values(user_state=state.value)
+    )
+
+    await db.execute(q)
+    await db.commit()
+
+
+async def get_user_state(
+    db: AsyncSession, org_id: UUID4, exec_id: UUID4
+) -> Dict[str, str]:
+    q = (
+        select(models.Execution.user_state)
+        .where(models.Execution.id == str(exec_id))
+        .where(models.Execution.org_id == str(org_id))
+    )
+
+    result = await db.execute(q)
+    return {"state": result.scalars().first()}  # type: ignore

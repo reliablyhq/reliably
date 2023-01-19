@@ -1298,3 +1298,60 @@ async def test_execution_limit_cannot_be_greater_than_10_for_plan(
         headers=headers,
     )
     assert response.status_code == 422
+
+
+@pytest.mark.anyio
+async def test_execution_set_user_state(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.company()
+    response = await client.post(
+        "/api/v1/organization", json={"name": name}, headers=headers
+    )
+    assert response.status_code == 201
+    org = response.json()
+
+    response = await client.post(
+        f"/api/v1/organization/{org['id']}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    x = response.json()
+
+    response = await client.post(
+        f"/api/v1/organization/{org['id']}/experiments/{x['id']}/executions",
+        headers=headers,
+        json={"result": ujson.dumps(
+            {"title": "hello world"}), "log": "hello world"},
+    )
+    assert response.status_code == 201
+    exec = response.json()
+
+    response = await client.get(
+        f"/api/v1/organization/{org['id']}/experiments/{x['id']}/executions/{exec['id']}/state",  # noqa
+        headers=headers,
+    )
+    assert response.status_code == 200
+    state = response.json()
+    assert state["state"] == "create"
+
+    response = await client.put(
+        f"/api/v1/organization/{org['id']}/experiments/{x['id']}/executions/{exec['id']}/state",  # noqa
+        headers=headers,
+        json={
+            "state": "terminate"
+        }
+    )
+    assert response.status_code == 200
+
+    response = await client.get(
+        f"/api/v1/organization/{org['id']}/experiments/{x['id']}/executions/{exec['id']}/state",  # noqa
+        headers=headers,
+    )
+    assert response.status_code == 200
+    state = response.json()
+    assert state["state"] == "terminate"

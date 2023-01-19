@@ -140,6 +140,65 @@ async def replace(
 
 
 @router.get(
+    "/{exec_id}/state",
+    response_model=schemas.ExecutionUserState,
+    status_code=status.HTTP_200_OK,
+    description="Get execution user state",
+    tags=["Execution"],
+    summary="Get execution user state",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.ExecutionUserState,
+            "description": "Ok",
+        }
+    },
+)
+async def get_user_state(
+    exp: experiment.models.Experiment = Depends(
+        experiment.validators.valid_experiment
+    ),
+    exec: models.Execution = Depends(validators.valid_execution),
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    if not await crud.is_execution_linked_to_experiment(
+        db, exp.id, exec.id  # type: ignore
+    ):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+    return await crud.get_user_state(db, org.id, exec.id)  # type: ignore
+
+
+@router.put(
+    "/{exec_id}/state",
+    status_code=status.HTTP_200_OK,
+    description="Set execution user state",
+    tags=["Execution"],
+    summary="Set execution user state",
+    responses={
+        status.HTTP_200_OK: {
+            "description": "Updated",
+        }
+    },
+)
+async def set_user_state(
+    state: schemas.ExecutionUserState,
+    exp: experiment.models.Experiment = Depends(
+        experiment.validators.valid_experiment
+    ),
+    exec: models.Execution = Depends(validators.valid_execution),
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    if not await crud.is_execution_linked_to_experiment(
+        db, exp.id, exec.id  # type: ignore
+    ):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+    await crud.set_user_state(db, org.id, exec.id, state.state)  # type: ignore
+
+
+@router.get(
     "/{exec_id}",
     response_model=schemas.Execution,
     status_code=status.HTTP_200_OK,

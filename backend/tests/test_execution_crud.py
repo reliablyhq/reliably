@@ -280,3 +280,55 @@ async def test_is_execution_linked_to_experiment(stack_ready, fake: Faker):
             )
             is False
         )
+
+
+@pytest.mark.anyio
+async def test_set_user_state(stack_ready, fake: Faker):
+    org_id = str(uuid.uuid4())
+    exp_id = str(uuid.uuid4())
+    plan_id = str(uuid.uuid4())
+
+    dc = schemas.ExecutionCreate(
+        result=ujson.dumps({"title": "hello world"}), plan_id=plan_id
+    )
+
+    async with SessionLocal() as db:
+        xc = await crud.create_execution(db, org_id, exp_id, dc)
+        assert xc.id is not None
+
+    assert xc.user_state is schemas.ExecutionState.create
+
+    async with SessionLocal() as db:
+        await crud.set_user_state(db, org_id, xc.id, schemas.ExecutionState.terminate)
+
+    async with SessionLocal() as db:
+        xc = await crud.get_execution(db, xc.id)
+        assert xc.user_state == schemas.ExecutionState.terminate
+
+
+@pytest.mark.anyio
+async def test_get_user_state(stack_ready, fake: Faker):
+    org_id = str(uuid.uuid4())
+    exp_id = str(uuid.uuid4())
+    plan_id = str(uuid.uuid4())
+
+    dc = schemas.ExecutionCreate(
+        result=ujson.dumps({"title": "hello world"}), plan_id=plan_id
+    )
+
+    async with SessionLocal() as db:
+        xc = await crud.create_execution(db, org_id, exp_id, dc)
+        assert xc.id is not None
+
+    assert xc.user_state is schemas.ExecutionState.create
+
+    async with SessionLocal() as db:
+        state = await crud.get_user_state(db, org_id, xc.id)
+        assert state == schemas.ExecutionState.create
+
+    async with SessionLocal() as db:
+        await crud.set_user_state(db, org_id, xc.id, schemas.ExecutionState.terminate)
+
+    async with SessionLocal() as db:
+        state = await crud.get_user_state(db, org_id, xc.id)
+        assert state == schemas.ExecutionState.terminate
