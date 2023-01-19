@@ -289,12 +289,6 @@ const populateFromParams = () => {
       onPlanDeploymentChange();
     }
   }
-  if (params.has("env")) {
-    let e = params.get("env");
-    if (e !== null) {
-      planEnvName.value = e;
-    }
-  }
 };
 
 const exps = ref<{ title: string; id: string }[]>([]);

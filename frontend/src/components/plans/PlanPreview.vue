@@ -7,9 +7,9 @@
     </div>
     <div class="tableList__cell planPreview__meta">
       <a :href="`/plans/view/?id=${plan.id}`">
-        {{ shortenUuid(plan.id!) }}
+        {{ shortenUuid(plan.id) }}
       </a>
-      <small>Created <TimeAgo :timestamp="plan.created_date!" /></small>
+      <small>Created <TimeAgo :timestamp="plan.created_date" /></small>
     </div>
     <div class="tableList__cell planPreview__exp">
       <template v-if="experiments.length > 1">
@@ -20,13 +20,16 @@
       </template>
     </div>
     <div class="tableList__cell planPreview__env">
-      <span
-        ><GithubLogo
-          v-if="plan.definition.environment.provider === 'github'"
-          title="GitHub Environment"
-        />
-        {{ plan.definition.environment.name }}
-      </span>
+      <template v-if="plan.definition.environment">
+        <span v-if="plan.definition.environment.provider === 'github'">
+          <GithubLogo title="GitHub Environment" />
+          {{ (plan.definition.environment as PlanGitHubEnvironment).name }}
+        </span>
+        <span v-if="plan.definition.environment.provider === 'reliably_cloud'">
+          <ReliablyLogo title="Reliably Environment" />
+          {{ (plan.definition.environment as PlanReliablyEnvironment).id }}
+        </span>
+      </template>
       <small
         >Deployment:
         <a
@@ -50,7 +53,7 @@
       <template #title>Delete Experiment</template>
       <template #content>
         <ConfirmDeletePlan
-          :id="plan.id!"
+          :id="plan.id"
           :in-place="true"
           :page="page"
           @close="closeDelete"
@@ -63,13 +66,18 @@
 <script setup lang="ts">
 import { toRefs, ref, computed, onMounted } from "vue";
 
-import type { Plan } from "@/types/plans";
+import type {
+  Plan,
+  PlanGitHubEnvironment,
+  PlanReliablyEnvironment,
+} from "@/types/plans";
 import type { Experiment } from "@/types/experiments";
 import type { Deployment } from "@/types/deployments";
 import { shortenUuid } from "@/utils/strings";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import GithubLogo from "@/components/svg/GithubLogo.vue";
+import ReliablyLogo from "@/components/svg/ReliablyRLogo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeletePlan from "@/components/plans/ConfirmDeletePlan.vue";
 import PlanMiniStatus from "@/components/plans/PlanMiniStatus.vue";

@@ -17,9 +17,7 @@
         <a
           :href="`/plans/new/?exp=${planExpsIds}${sanitizeSchedule(
             p.definition.schedule
-          )}&d=${p.definition.deployment.deployment_id}&env=${
-            p.definition.environment.name
-          }`"
+          )}&d=${p.definition.deployment.deployment_id}`"
           class="button button--primary"
         >
           Duplicate plan
@@ -29,12 +27,15 @@
     </header>
     <section class="planInfo">
       <PlanStatus :status="computedStatus" />
-      Created <TimeAgo :timestamp="p.created_date!" /> for Environment
+      Created <TimeAgo :timestamp="p.created_date!" /> <span v-if="p.definition.environment && p.definition.environment.provider === 'github'">for Environment
       <GithubLogo
-        v-if="p.definition.environment.provider === 'github'"
         title="GitHub Environment"
       />
-      <strong>{{ p.definition.environment.name }}</strong> in Deployment
+      <strong>{{ p.definition.environment.name }}</strong> </span><span v-if="p.definition.environment && p.definition.environment.provider === 'reliably_cloud'">for Environment
+      <ReliablyLogo
+        title="Reliably Environment"
+      />
+      <strong>{{ p.definition.environment.id }}</strong> </span>in Deployment
       <a
         :href="`/deployments/view/?id=${p.definition.deployment.deployment_id}`"
         >{{ shortenUuid(p.definition.deployment.deployment_id) }}</a
@@ -104,6 +105,7 @@ import ConfirmDeletePlan from "@/components/plans/ConfirmDeletePlan.vue";
 import PlanStatus from "@/components/plans/PlanStatus.vue";
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";
+import ReliablyLogo from "@/components/svg/ReliablyRLogo.vue";
 import { hasProp } from "@/utils/objects";
 
 const isLoading = ref(true);
