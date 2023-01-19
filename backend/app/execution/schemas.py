@@ -35,7 +35,7 @@ class Execution(ExecutionBase):
     experiment_id: UUID4
     plan_id: UUID4 | None
     created_date: datetime
-    state: ExecutionState | None
+    user_state: ExecutionState
 
     class Config:
         orm_mode = True
