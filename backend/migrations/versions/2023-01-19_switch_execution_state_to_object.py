@@ -51,5 +51,4 @@ def downgrade() -> None:
         state = postgresql.ENUM(ExecutionState, name='executionstate')
         state.create(op.get_bind(), checkfirst=True)
         batch_op.add_column(sa.Column('user_state', state, nullable=True))
-
     # ### end Alembic commands ###
