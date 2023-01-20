@@ -35,7 +35,7 @@ async def create_execution(
         plan_id=str(exp.plan_id) if exp.plan_id else None,
         result=exp.result,
         log=exp.log,
-        user_state=None,
+        user_state=schemas.ExecutionPendingState().dict(),
     )
     db.add(db_exp)
     await db.commit()

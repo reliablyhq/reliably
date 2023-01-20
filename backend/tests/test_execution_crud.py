@@ -296,7 +296,7 @@ async def test_set_user_state(stack_ready, fake: Faker):
         xc = await crud.create_execution(db, org_id, exp_id, dc)
         assert xc.id is not None
 
-    assert xc.user_state is None
+    assert xc.user_state["current"] == "pending"
 
     s = {
         "current": "terminate",
@@ -324,7 +324,7 @@ async def test_get_user_state(stack_ready, fake: Faker):
         xc = await crud.create_execution(db, org_id, exp_id, dc)
         assert xc.id is not None
 
-    assert xc.user_state is None
+    assert xc.user_state["current"] == "pending"
 
     s = {
         "current": "terminate",
@@ -332,7 +332,7 @@ async def test_get_user_state(stack_ready, fake: Faker):
     }
     async with SessionLocal() as db:
         state = await crud.get_user_state(db, org_id, xc.id)
-        assert state is None
+        assert state["current"] == "pending"
 
     async with SessionLocal() as db:
         await crud.set_user_state(db, org_id, xc.id, s)

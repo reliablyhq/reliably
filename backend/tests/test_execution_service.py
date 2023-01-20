@@ -1337,7 +1337,7 @@ async def test_execution_set_user_state(
     )
     assert response.status_code == 200
     state = response.json()
-    assert state is None
+    assert state["current"] == "pending"
 
     response = await client.put(
         f"/api/v1/organization/{org['id']}/experiments/{x['id']}/executions/{exec['id']}/state",  # noqa

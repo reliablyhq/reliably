@@ -1,12 +1,33 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Literal
 
 import orjson
-from pydantic import UUID4, Json, conint, validator
+from pydantic import UUID4, Field, Json, conint, validator
 
 from app.schemas import BaseSchema
 
 __all__ = ["Execution", "ExecutionCreate", "Executions"]
+
+
+class ExecutionPendingState(BaseSchema):
+    current: Literal["pending"] = "pending"
+    created_on: datetime = Field(
+        default_factory=lambda: datetime.utcnow().replace(tzinfo=timezone.utc)
+    )
+
+
+class ExecutionRunningState(BaseSchema):
+    current: Literal["running"] = "running"
+    started_on: datetime = Field(
+        default_factory=lambda: datetime.utcnow().replace(tzinfo=timezone.utc)
+    )
+
+
+class ExecutionFinishedState(BaseSchema):
+    current: Literal["finished"] = "finished"
+    finished_on: datetime = Field(
+        default_factory=lambda: datetime.utcnow().replace(tzinfo=timezone.utc)
+    )
 
 
 class ExecutionTerminateState(BaseSchema):
@@ -39,7 +60,7 @@ class Execution(ExecutionBase):
     experiment_id: UUID4
     plan_id: UUID4 | None
     created_date: datetime
-    user_state: ExecutionTerminateState | ExecutionPauseState | ExecutionResumeState | None  # noqa
+    user_state: ExecutionTerminateState | ExecutionPauseState | ExecutionPendingState | ExecutionRunningState | ExecutionFinishedState | ExecutionResumeState | None  # noqa
 
     class Config:
         orm_mode = True

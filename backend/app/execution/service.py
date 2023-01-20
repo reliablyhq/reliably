@@ -143,6 +143,9 @@ async def replace(
     "/{exec_id}/state",
     response_model=schemas.ExecutionTerminateState
     | schemas.ExecutionPauseState
+    | schemas.ExecutionPendingState
+    | schemas.ExecutionRunningState
+    | schemas.ExecutionFinishedState
     | schemas.ExecutionResumeState
     | None,
     status_code=status.HTTP_200_OK,
@@ -153,6 +156,9 @@ async def replace(
         status.HTTP_200_OK: {
             "model": schemas.ExecutionTerminateState
             | schemas.ExecutionPauseState
+            | schemas.ExecutionPendingState
+            | schemas.ExecutionRunningState
+            | schemas.ExecutionFinishedState
             | schemas.ExecutionResumeState
             | None,
             "description": "Ok",
@@ -190,6 +196,9 @@ async def get_user_state(
 async def set_user_state(
     state: schemas.ExecutionTerminateState
     | schemas.ExecutionPauseState
+    | schemas.ExecutionPendingState
+    | schemas.ExecutionRunningState
+    | schemas.ExecutionFinishedState
     | schemas.ExecutionResumeState,
     exp: experiment.models.Experiment = Depends(
         experiment.validators.valid_experiment
