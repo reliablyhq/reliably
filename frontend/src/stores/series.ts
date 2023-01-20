@@ -25,7 +25,7 @@ const cfExpUrl: string = useMockApi
   ? "series-contributions-for-experiments"
   : "series/contributions/for/experiments";
 const cfExeUrl: string = useMockApi
-  ? "series-contributions-for-executionssss"
+  ? "series-contributions-for-executions"
   : "series/contributions/for/executions";
 const ExePExpUrl: string = useMockApi
   ? "series-executions-per-experiment"

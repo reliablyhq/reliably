@@ -1,6 +1,19 @@
 <template>
   <div class="executionsScatter">
-    <Line :chart-data="(storedData as any)" :chart-options="chartOptions" />
+    <Line v-if="hasData" :chart-data="(storedData as any)" :chart-options="chartOptions" />
+    <div class="emptyChart" v-else>
+      <PieChart />
+      <p>
+        You have no executions yet, or your experiments don't declare
+        contributions. <a href="/experiments/new/">Create an experiment</a> or
+        <a
+          href="https://reliably.com/docs/"
+          target="_blank"
+          rel="noopener noreferer"
+          >read the docs about contributions</a
+        >.
+      </p>
+    </div>
   </div>
 </template>
 
@@ -14,6 +27,8 @@ import {
 } from "@/stores/series";
 
 import dayjs from "dayjs";
+
+import PieChart from "@/components/svg/PieChart.vue";
 
 import * as ChartImport from "chart.js";
 import "chartjs-adapter-dayjs-3";
@@ -45,8 +60,11 @@ Chart.register(
   LineElement
 );
 
-const isLoading = ref(true);
+const isLoading = ref<boolean>(true);
 const storedData = useStore(contributionsForTimeline);
+const hasData = computed<boolean>(() => {
+  return storedData.value.datasets.length > 0;
+});
 
 const startingPoint = computed<string>(() => {
   return dayjs(
