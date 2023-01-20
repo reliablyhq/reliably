@@ -37,11 +37,13 @@ jobs:
       id: meta
       uses: docker/metadata-action@v4
       with:
+        flavor: |
+          prefix=
         images: |
           europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/job
         tags: |
           type=sha
-          type=raw,value=latest,enable={{is_default_branch}}
+          type=raw,prefix=,value=latest,enable={{is_default_branch}}
     - name: build job container image
       uses: docker/build-push-action@v3
       with:
