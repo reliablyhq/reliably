@@ -38,8 +38,7 @@ jobs:
       uses: docker/metadata-action@v4
       with:
         images: |
-          europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/job
-          us-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/job
+          europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/job
         tags: |
           type=sha
           type=raw,value=latest,enable={{is_default_branch}}

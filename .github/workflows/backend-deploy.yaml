@@ -75,8 +75,7 @@ jobs:
       uses: docker/metadata-action@v4
       with:
         images: |
-          europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend
-          us-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend
+          europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/backend
         tags: |
           type=sha
           type=raw,value=latest,enable={{is_default_branch}}
@@ -85,8 +84,7 @@ jobs:
       uses: docker/metadata-action@v4
       with:
         images: |
-          europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend
-          us-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend
+          europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/frontend
         tags: |
           type=sha
           type=raw,value=latest,enable={{is_default_branch}}
@@ -151,8 +149,8 @@ jobs:
         -var oauth_github_client_id="${{ secrets.OAUTH_GITHUB_CLIENT_ID }}" \
         -var oauth_github_client_secret="${{ secrets.OAUTH_GITHUB_CLIENT_SECRET }}" \
         -var session_key="${{ secrets.SESSION_KEY }}" \
-        -var backend_image_name=europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }} \
-        -var frontend_image_name=europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend:${{ github.sha }}
+        -var backend_image_name=europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/backend:${{ github.sha }} \
+        -var frontend_image_name=europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/frontend:${{ github.sha }}
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
       run: terraform apply ".tfplan"
