@@ -74,19 +74,23 @@ jobs:
       id: meta_backend
       uses: docker/metadata-action@v4
       with:
+        flavor: |
+          prefix=
         images: |
           europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/backend
         tags: |
-          type=sha
+          type=sha,prefix=
           type=raw,value=latest,enable={{is_default_branch}}
     - name: meta for the frontend image
       id: meta_frontend
       uses: docker/metadata-action@v4
       with:
+        flavor: |
+          prefix=
         images: |
           europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/frontend
         tags: |
-          type=sha
+          type=sha,prefix=
           type=raw,value=latest,enable={{is_default_branch}}
     - name: build backend container image
       uses: docker/build-push-action@v3
