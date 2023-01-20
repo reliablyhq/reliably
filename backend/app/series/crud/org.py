@@ -404,8 +404,11 @@ def add_results_to_distribution(
             "completed": 0,
             "interrupted": 0,
             "aborted": 0,
+            "total": 0,
         },
     )
+
+    r["total"] += 1
 
     if journal.get("deviated"):
         r["deviated"] += 1
@@ -435,14 +438,16 @@ def remove_results_from_distribution(
     if not r:
         return False
 
+    r["total"] -= 1
+
     if journal.get("deviated"):
-        r["deviated"] += 1
+        r["deviated"] -= 1
     elif journal.get("status") == "failed":
-        r["failed"] += 1
+        r["failed"] -= 1
     elif journal.get("status") == "completed":
-        r["completed"] += 1
+        r["completed"] -= 1
     elif journal.get("status") == "aborted":
-        r["aborted"] += 1
+        r["aborted"] -= 1
 
     # back to zeros... let's not waste space
     if any(list(r.values())) is False:

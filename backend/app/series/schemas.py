@@ -51,6 +51,19 @@ class ExecutionsContributionsOrgDistribution(BaseSchema):
     experiments: Dict[UUID4, ExecutionsContributionOrgDistribution]
 
 
+class OrgExecutionCalendarDay(BaseSchema):
+    deviated: int = 0
+    failed: int = 0
+    completed: int = 0
+    interrupted: int = 0
+    aborted: int = 0
+    total: int = 0
+
+
+class OrgExecutionCalendar(BaseSchema):
+    __root__: Dict[str, OrgExecutionCalendarDay]
+
+
 # select experiment_id, jsonb_build_object('id', id, 'ts', dt),
 # probe -> 'activity' ->> 'name', probe ->> 'duration'
 # from (select experiment_id, id, result ->> 'start' as dt,

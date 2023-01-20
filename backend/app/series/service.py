@@ -107,3 +107,33 @@ async def contributions_for_executions_in_org(
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
     return cast(Dict, result.data)
+
+
+@router.get(
+    "/executions/calendar",
+    response_model=schemas.OrgExecutionCalendar,
+    status_code=status.HTTP_200_OK,
+    description="Get organization's calendar of all its executions",
+    tags=["Series", "Experiment"],
+    summary="Get organization's calendar of all its executions",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.OrgExecutionCalendar,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Series for execution was not found",
+        },
+    },
+)
+async def org_executions_calendar(
+    db: AsyncSession = Depends(get_db),
+    org: organization.models.Organization = Depends(valid_org),
+) -> Dict[str, Dict[str, int]]:
+    result = await crud.get_series_by_kind(
+        db, org.id, "org-executions-dist-per-day"  # type: ignore
+    )
+    if not result:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    return cast(Dict, result.data)
