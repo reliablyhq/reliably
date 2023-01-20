@@ -51,6 +51,11 @@ def fix_slow_fastapi_issue(patcher: MonkeyPatch) -> None:
     patcher.setattr(fastapi.routing, "create_cloned_field", patch)
 
 
+@pytest.fixture(scope="session")
+def docker_compose_command():
+    return "docker compose"
+
+
 @pytest.fixture
 def anyio_backend(request):
     return "asyncio"

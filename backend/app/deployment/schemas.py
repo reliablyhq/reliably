@@ -33,31 +33,6 @@ class DeploymentGitHubDefinition(BaseSchema):
         return v
 
 
-class DeploymentGCPCloudRunSecret(BaseSchema):
-    env: str
-    name: str
-    version: str = "latest"
-
-
-class DeploymentGCPCloudRunDefinition(BaseSchema):
-    type: Literal["gcp_cloud_run"] = "gcp_cloud_run"
-    image: str = "europe-west1-docker.pkg.dev/reliably-staging-project/chaostoolkit/chaostoolkit:full"  # noqa
-    project_id: str
-    location: str
-    service_acount_name: SecretStr
-    access_token: SecretStr | None
-    vpc_connector: str | None
-    encryption_key: SecretStr | None
-    labels: Dict[str, str] | None
-    env_vars: List[Dict[str, str]] | None
-    secret_names: List[DeploymentGCPCloudRunSecret] | None
-
-    class Config:
-        json_encoders = {
-            SecretStr: lambda v: v.get_secret_value() if v else None,
-        }
-
-
 class DeploymentReliablyCloudSecret(BaseSchema):
     env: str
     name: str
@@ -66,13 +41,13 @@ class DeploymentReliablyCloudSecret(BaseSchema):
 
 class DeploymentReliablyCloudDefinition(BaseSchema):
     type: Literal["reliably_cloud"] = "reliably_cloud"
-    image: str = "gcr.io/reliably-staging-project/reliably/job:latest"
+    image: str = "europe-docker.pkg.dev/reliably-staging-project/eu-reliably/job/job:latest"
     location: str = "europe-west1"
 
 
 class DeploymentBase(BaseSchema):  # pragma: no cover
     name: str
-    definition: DeploymentGitHubDefinition | DeploymentReliablyCloudDefinition | DeploymentGCPCloudRunDefinition | DeploymentNoopDefinition  # noqa
+    definition: DeploymentGitHubDefinition | DeploymentReliablyCloudDefinition | DeploymentNoopDefinition  # noqa
 
     class Config:
         smart_union = True

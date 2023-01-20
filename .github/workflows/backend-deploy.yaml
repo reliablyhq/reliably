@@ -99,6 +99,7 @@ jobs:
         push: ${{ github.event_name != 'pull_request' }}
         file: ./backend/Dockerfile
         tags: ${{ steps.meta_backend.outputs.tags }}
+        labels: ${{ steps.meta_backend.outputs.labels }}
     - name: build frontend container image
       uses: docker/build-push-action@v3
       with:
@@ -106,6 +107,7 @@ jobs:
         push: ${{ github.event_name != 'pull_request' }}
         file: ./frontend/Dockerfile
         tags: ${{ steps.meta_frontend.outputs.tags }}
+        labels: ${{ steps.meta_frontend.outputs.labels }}
 
   deploy_backend:
     name: deploy backend

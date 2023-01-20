@@ -187,7 +187,7 @@ async def set_status(
     },
 )
 async def get_next_schedulable(
-    deployment_type: Literal["noop", "github", "gcp_cloud_run"] = Query(),
+    deployment_type: Literal["noop", "github"] = Query(),
     user: account.models.User = Depends(with_user_in_org),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
