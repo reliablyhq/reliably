@@ -69,21 +69,41 @@ jobs:
         # https://github.com/docker/setup-buildx-action/issues/187
         version: v0.9.1
     - name: configure docker
-      run: gcloud auth configure-docker europe-docker.pkg.dev
+      run: gcloud auth configure-docker europe-docker.pkg.dev,us-docker.pkg.dev
+    - name: meta for the backend image
+      id: meta_backend
+      uses: docker/metadata-action@v4
+      with:
+        images: |
+          europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend
+          us-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend
+        tags: |
+          type=sha
+          type=raw,value=latest,enable={{is_default_branch}}
+    - name: meta for the frontend image
+      id: meta_frontend
+      uses: docker/metadata-action@v4
+      with:
+        images: |
+          europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend
+          us-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend
+        tags: |
+          type=sha
+          type=raw,value=latest,enable={{is_default_branch}}
     - name: build backend container image
       uses: docker/build-push-action@v3
       with:
         context: ./backend
         push: ${{ github.event_name != 'pull_request' }}
         file: ./backend/Dockerfile
-        tags: europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/backend:${{ github.sha }}
+        tags: ${{ steps.meta_backend.outputs.tags }}
     - name: build frontend container image
       uses: docker/build-push-action@v3
       with:
         context: ./frontend
         push: ${{ github.event_name != 'pull_request' }}
         file: ./frontend/Dockerfile
-        tags: europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/frontend:${{ github.sha }}
+        tags: ${{ steps.meta_frontend.outputs.tags }}
 
   deploy_backend:
     name: deploy backend
