@@ -1,6 +1,23 @@
 <template>
   <div class="contributionsRadar">
-    <Radar :chart-data="chartData" :chart-options="chartOptions" />
+    <Radar
+      v-if="hasData"
+      :chart-data="chartData"
+      :chart-options="chartOptions"
+    />
+    <div class="emptyChart" v-else>
+      <PieChart />
+      <p>
+        You have no experiments yet, or your experiments don't declare
+        contributions. <a href="/experiments/new/">Create an experiment</a> or
+        <a
+          href="https://reliably.com/docs/"
+          target="_blank"
+          rel="noopener noreferer"
+          >read the docs about contributions</a
+        >.
+      </p>
+    </div>
   </div>
 </template>
 
@@ -10,6 +27,8 @@ import type { RadarChartData } from "@/types/ui-types";
 
 import { useStore } from "@nanostores/vue";
 import { contributionsForExperiments, loadCfExp } from "@/stores/series";
+
+import PieChart from "@/components/svg/PieChart.vue";
 
 import { Radar } from "vue-chartjs";
 import * as ChartImport from "chart.js";
@@ -34,7 +53,8 @@ Chart.register(
   Filler
 );
 
-const isLoading = ref(true);
+const isLoading = ref<boolean>(true);
+const hasData = ref<boolean>(false);
 const cfExpStore = useStore(contributionsForExperiments);
 
 const chartData = ref<RadarChartData>({
@@ -55,8 +75,13 @@ const chartData = ref<RadarChartData>({
 
 async function getData(): Promise<void> {
   await loadCfExp();
-  chartData.value.labels = [...cfExpStore.value.labels];
-  chartData.value.datasets[0].data = [...cfExpStore.value.datasets[0].data];
+  if (cfExpStore.value.datasets.length === 0) {
+    hasData.value = false;
+  } else {
+    hasData.value = true;
+    chartData.value.labels = [...cfExpStore.value.labels];
+    chartData.value.datasets[0].data = [...cfExpStore.value.datasets[0].data];
+  }
 }
 
 const chartOptions = {
@@ -91,10 +116,3 @@ onMounted(() => {
   isLoading.value = false;
 });
 </script>
-
-<style lang="scss" scoped>
-.contributionsRadar {
-  width: 30rem;
-  height: 30rem;
-}
-</style>

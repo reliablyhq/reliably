@@ -15,10 +15,12 @@
 
 @use "components/button";
 @use "components/container";
+@use "components/empty-chart";
 @use "components/page-header";
 @use "components/pill";
 @use "components/radio-toggle";
 @use "components/table-list";
 @use "components/tooltip";
 
+@use "pages/dashboard";
 @use "pages/experiment-starter";
