@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Dict, List, Literal
+from typing import List, Literal
 
 from pydantic import UUID4, HttpUrl, SecretStr, validator
 
@@ -41,7 +41,7 @@ class DeploymentReliablyCloudSecret(BaseSchema):
 
 class DeploymentReliablyCloudDefinition(BaseSchema):
     type: Literal["reliably_cloud"] = "reliably_cloud"
-    image: str = "europe-docker.pkg.dev/reliably-staging-project/eu-reliably/job/job:latest"
+    image: str = "europe-docker.pkg.dev/reliably-staging-project/eu-reliably/job/job:latest"  # noqa
     location: str = "europe-west1"
 
 
