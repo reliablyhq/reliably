@@ -7,7 +7,7 @@ import ujson
 from httpx import Response
 from starlette.requests import Request
 
-from app import agent, deployment, environment, experiment, organization, plan
+from app import agent, deployment, environment, experiment, integration, organization, plan
 from app.database import SessionLocal
 from app.plan.errors import PlanFailedError
 from app.plan.providers import rbly
@@ -49,6 +49,26 @@ async def test_reliably_execute_plan(stack_ready, application):
     async with SessionLocal() as db:
         env = await environment.crud.create_environment(db, org.id, e)
         assert env.id is not None
+
+    ei = environment.schemas.EnvironmentCreate(
+        name="my-integration-env",
+        envvars=[],
+        secrets=environment.schemas.EnvironmentSecrets(
+            __root__=[{"var_name": "MY_SEC_VAR", "value": "hey", "key": "boom"}]
+        )
+    )
+    async with SessionLocal() as db:
+        envint = await environment.crud.create_environment(db, org.id, ei)
+        assert envint.id is not None
+
+    i = integration.schemas.IntegrationCreate(
+        name="slack",
+        provider="slack",
+        environment=ei
+    )
+    async with SessionLocal() as db:
+        intg = await integration.crud.create_integration(db, org.id, i, envint.id)
+        assert intg.id is not None
 
     plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
@@ -120,10 +140,44 @@ async def test_reliably_execute_plan(stack_ready, application):
             f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{sec_name}:addVersion"  # noqa
         ).mock(return_value=Response(200, json={}))
 
+        sec_name = f"SET-{str(plan_id)}-settings"
+        respx_mock.post(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets?secretId={sec_name}"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.post(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{sec_name}:addVersion"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        m = f"{str(plan_id)}-{str(envint.id)}-boom"
+        k = hashlib.sha256(m.encode("utf-8")).hexdigest()
+        sec_name = f"SEC-{k}"
+        respx_mock.post(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets?secretId={sec_name}"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.post(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{sec_name}:addVersion"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.post(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{sec_name}:addVersion"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
         await rbly.execute_plan(
             p,
             d,
             environment.schemas.Environment.from_orm(env),
+            [
+                integration.schemas.IntegrationFull(
+                    id=str(intg.id),
+                    name=i.name,
+                    provider=i.provider,
+                    environment=environment.schemas.Environment.from_orm(
+                        envint
+                    )
+                )
+            ],
             org.id,
             user_id,
             Request(
@@ -173,6 +227,26 @@ async def test_execute_plan_with_error(stack_ready, application):
         env = await environment.crud.create_environment(db, org.id, e)
         assert env.id is not None
 
+    ei = environment.schemas.EnvironmentCreate(
+        name="my-integration-env",
+        envvars=[],
+        secrets=environment.schemas.EnvironmentSecrets(
+            __root__=[{"var_name": "MY_SEC_VAR", "value": "hey", "key": "boom"}]
+        )
+    )
+    async with SessionLocal() as db:
+        envint = await environment.crud.create_environment(db, org.id, ei)
+        assert envint.id is not None
+
+    i = integration.schemas.IntegrationCreate(
+        name="slack",
+        provider="slack",
+        environment=ei
+    )
+    async with SessionLocal() as db:
+        intg = await integration.crud.create_integration(db, org.id, i, envint.id)
+        assert intg.id is not None
+
     plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
         id=plan_id,
@@ -218,6 +292,26 @@ async def test_execute_plan_with_error(stack_ready, application):
             f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{sec_name}:addVersion"  # noqa
         ).mock(return_value=Response(200, json={}))
 
+        m = f"{str(plan_id)}-{str(envint.id)}-boom"
+        k = hashlib.sha256(m.encode("utf-8")).hexdigest()
+        sec_name = f"SEC-{k}"
+        respx_mock.post(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets?secretId={sec_name}"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.post(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{sec_name}:addVersion"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        sec_name = f"SET-{str(plan_id)}-settings"
+        respx_mock.post(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets?secretId={sec_name}"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.post(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{sec_name}:addVersion"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
         respx_mock.get(
             "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
         ).mock(return_value=Response(200, json={"access_token": "abc"}))
@@ -231,6 +325,16 @@ async def test_execute_plan_with_error(stack_ready, application):
                 p,
                 d,
                 environment.schemas.Environment.from_orm(env),
+                [
+                    integration.schemas.IntegrationFull(
+                        id=str(intg.id),
+                        name=i.name,
+                        provider=i.provider,
+                        environment=environment.schemas.Environment.from_orm(
+                            envint
+                        )
+                    )
+                ],
                 org.id,
                 user_id,
                 Request(
@@ -313,6 +417,10 @@ async def test_reliably_delete_plan(stack_ready, application):
         k = hashlib.sha256(m.encode("utf-8")).hexdigest()
         respx_mock.delete(
             f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/SEC-{k}"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.delete(
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/SET-{str(plan_id)}-settings"  # noqa
         ).mock(return_value=Response(200, json={}))
 
         respx_mock.get(

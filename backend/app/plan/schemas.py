@@ -56,6 +56,7 @@ class PlanBase(BaseSchema):  # pragma: no cover
     environment: PlanGitHubEnvironment | PlanReliablyEnvironment | None
     deployment: PlanDeployment
     schedule: PlanScheduleNow | PlanScheduleCron
+    integrations: List[UUID4] | None
     experiments: List[UUID4]
 
 

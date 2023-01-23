@@ -1,8 +1,11 @@
-from typing import Any, Dict, cast
+import io
+import logging
+from typing import Any, Dict, List, Literal, cast
 
+from ruamel.yaml import YAML
 from starlette.requests import Request
 
-from app import deployment, environment, experiment
+from app import deployment, environment, experiment, integration
 from app.database import SessionLocal
 
 from .. import errors, schemas
@@ -12,7 +15,11 @@ __all__ = [
     "get_experiment",
     "get_experiment_direct_url",
     "get_environment_from_plan",
+    "get_integrations_from_plan",
+    "create_controls_from_integrations",
+    "get_integrations_as_a_settings_representation",
 ]
+logger = logging.getLogger(__name__)
 
 
 async def get_experiment(plan: schemas.Plan) -> Dict[str, Any]:  # noqa
@@ -68,3 +75,85 @@ async def get_environment_from_plan(
             raise environment.errors.EnvironmentNotFoundError()
 
         return environment.schemas.Environment.from_orm(env)
+
+
+async def get_integrations_from_plan(
+    plan: schemas.Plan,
+) -> List[integration.schemas.IntegrationFull]:  # noqa
+    if not plan.definition.integrations:
+        return []
+
+    async with SessionLocal() as db:
+        integrations = await integration.crud.get_many_integrations(
+            db, plan.org_id, plan.definition.integrations  # type: ignore
+        )
+
+        results = []
+        for i in integrations:
+            e = await environment.crud.get_environment(
+                db, i.environment_id  # type: ignore
+            )
+            if not e:
+                logger.warning(
+                    f"Integration {str(i.id)} uses an environment that is "
+                    f"missing: {str(i.environment_id)}"
+                )
+                continue
+
+            results.append(
+                integration.schemas.IntegrationFull(
+                    id=i.id,
+                    name=i.name,
+                    provider=i.provider,
+                    environment=environment.schemas.Environment.from_orm(e),
+                )
+            )
+
+        return results
+
+
+def create_controls_from_integrations(
+    integrations: List[integration.schemas.IntegrationFull],
+) -> Dict[Literal["controls"], List[Dict[str, Any]]]:
+    controls = []
+
+    for intg in integrations:
+        match intg.provider:  # noqa
+            case "slack":
+                controls.append(
+                    {
+                        "name": "reliably-integration-slack",
+                        "provider": {
+                            "type": "python",
+                            "module": "chaosslack.control",
+                            "arguments": {
+                                "channel": "${reliably_integration_slack__channel}"  # noqa: E501
+                            },
+                        },
+                    }
+                )
+            case "opentelemetry":
+                controls.append(
+                    {
+                        "name": "reliably-integration-opentelemetry",
+                        "provider": {
+                            "type": "python",
+                            "module": "chaostracing.oltp",
+                        },
+                    }
+                )
+
+    return {"controls": controls}
+
+
+def get_integrations_as_a_settings_representation(
+    integrations: List[integration.schemas.IntegrationFull],
+) -> str:
+    controls = create_controls_from_integrations(integrations)
+
+    yaml = YAML()
+    yaml.default_flow_style = False
+
+    with io.StringIO() as s:
+        yaml.dump(controls, s)
+        return s.getvalue()

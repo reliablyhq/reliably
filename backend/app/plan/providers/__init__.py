@@ -7,7 +7,11 @@ from app.database import SessionLocal
 
 from .. import crud, errors, schemas
 from . import github, noop, rbly
-from .utils import get_deployment_from_plan, get_environment_from_plan
+from .utils import (
+    get_deployment_from_plan,
+    get_environment_from_plan,
+    get_integrations_from_plan,
+)
 
 __all__ = ["delete_plan", "schedule_plan"]
 
@@ -38,6 +42,8 @@ async def schedule_plan(
             )
         return None
 
+    integrations = await get_integrations_from_plan(plan)
+
     try:
         match dep.definition.type:  # noqa
             case "github":
@@ -50,7 +56,7 @@ async def schedule_plan(
                         str(plan.id), f"failed to fetch environment: {str(x)}"
                     ) from x
                 await rbly.execute_plan(
-                    plan, dep, env, org_id, user_id, request
+                    plan, dep, env, integrations, org_id, user_id, request
                 )
             case "noop":  # noqa
                 await noop.execute_plan(plan, dep)

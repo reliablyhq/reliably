@@ -28,7 +28,8 @@ async def test_secret_type_encryption(stack_ready, settings: Settings) -> None:
         name="test",
         org_id=str(uuid.uuid4()),
         envvars=[],
-        secrets=environment.schemas.EnvironmentSecrets.parse_obj(s)
+        secrets=environment.schemas.EnvironmentSecrets.parse_obj(s),
+        used_for="plan",
     )
 
     async with SessionLocal() as db:
@@ -51,7 +52,8 @@ async def test_secret_type_encryption_on_no_secrets(stack_ready, settings: Setti
         name="test",
         org_id=str(uuid.uuid4()),
         envvars=[],
-        secrets=None
+        secrets=None,
+        used_for="plan",
     )
 
     async with SessionLocal() as db:

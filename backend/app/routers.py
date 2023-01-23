@@ -23,6 +23,7 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     )
     from app.experiment.service import router as exp_router
     from app.health.service import router as health_router
+    from app.integration.service import router as integration_router
     from app.login.service import router as login_router
     from app.me.service import router as me_router
     from app.organization.service import router as org_router, top_level_router
@@ -60,6 +61,7 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     needs_org_router.include_router(catalog_router)
     needs_org_router.include_router(series_router)
     needs_org_router.include_router(env_router)
+    needs_org_router.include_router(integration_router)
 
     web_router = APIRouter(prefix="/api")
 
@@ -85,6 +87,9 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     needs_org_webrouter.include_router(catalog_router, include_in_schema=False)
     needs_org_webrouter.include_router(series_router, include_in_schema=False)
     needs_org_webrouter.include_router(env_router, include_in_schema=False)
+    needs_org_webrouter.include_router(
+        integration_router, include_in_schema=False
+    )
 
     api_router.include_router(admin_api_router)
     api_router.include_router(needs_org_router)

@@ -18,13 +18,17 @@ __all__ = [
 
 
 async def create_environment(
-    db: AsyncSession, org_id: UUID4, env: schemas.EnvironmentCreate
+    db: AsyncSession,
+    org_id: UUID4,
+    env: schemas.EnvironmentCreate,
+    used_for: str = "plan",
 ) -> models.Environment:
     db_env = models.Environment(
         name=env.name,
         org_id=org_id,
         envvars=orjson.loads(env.envvars.json()),
         secrets=env.secrets,
+        used_for=used_for,
     )
     db.add(db_env)
     await db.commit()
@@ -32,12 +36,14 @@ async def create_environment(
     return db_env
 
 
-async def count_environments(db: AsyncSession, org_id: UUID4) -> int:
+async def count_environments(
+    db: AsyncSession, org_id: UUID4, used_for: str = "plan"
+) -> int:
     return (
         await db.execute(
-            select(func.count(models.Environment.id)).where(
-                models.Environment.org_id == str(org_id)
-            )
+            select(func.count(models.Environment.id))
+            .where(models.Environment.org_id == str(org_id))
+            .where(models.Environment.used_for == used_for)
         )
     ).scalar_one()
 
@@ -51,11 +57,16 @@ async def get_environment(
 
 
 async def get_environments(
-    db: AsyncSession, org_id: UUID4, page: int = 0, limit: int = 10
+    db: AsyncSession,
+    org_id: UUID4,
+    page: int = 0,
+    limit: int = 10,
+    used_for: str = "plan",
 ) -> List[models.Environment]:
     results = await db.execute(
         select(models.Environment)
         .where(models.Environment.org_id == str(org_id))
+        .where(models.Environment.used_for == used_for)
         .order_by(asc(models.Environment.name))
         .offset(page)
         .limit(limit)

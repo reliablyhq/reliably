@@ -54,5 +54,6 @@ class Environment(Base):
     name = Column(String, index=True)
     created_date = Column(DateTime(timezone=True), server_default=func.now())
     org_id = Column(UUID, nullable=False, index=True)
+    used_for = Column(String, nullable=False)
     envvars = Column(JSONB, nullable=False)
     secrets = Column(EnvironmentSecretType, nullable=True)
