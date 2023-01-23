@@ -451,6 +451,6 @@ def remove_results_from_distribution(
 
     # back to zeros... let's not waste space
     if dist and any(list(r.values())) is False:
-        dist.pop(r, None)  # type: ignore
+        dist.pop(dt, None)  # type: ignore
 
     return True
