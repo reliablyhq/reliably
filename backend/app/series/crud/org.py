@@ -450,7 +450,7 @@ def remove_results_from_distribution(
         r["aborted"] -= 1
 
     # back to zeros... let's not waste space
-    if any(list(r.values())) is False:
+    if dist and any(list(r.values())) is False:
         dist.pop(r, None)  # type: ignore
 
     return True
