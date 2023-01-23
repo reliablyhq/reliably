@@ -27,23 +27,16 @@ jobs:
     - name: set up Docker Buildx
       uses: docker/setup-buildx-action@v1
     - name: configure docker
-      run: gcloud auth configure-docker
+      run: gcloud auth configure-docker europe-docker.pkg.dev
       env:
-        IMAGE_NAME: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/sqlmigration:${{ github.sha }}
-    - name: meta for the container image
-      uses: docker/metadata-action@v3
-      with:
-        images: |
-          gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/sqlmigration
-        labels: |
-          org.opencontainers.image.version=${{steps.latest_tag.outputs.git_latest_tag}}
+        IMAGE_NAME: europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/sqlmigration:${{ github.sha }}
     - name: build container image
       uses: docker/build-push-action@v2
       with:
         context: ./backend
         push: ${{ github.event_name != 'pull_request' }}
         file: ./backend/migrations/Dockerfile
-        tags: gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/dbmigration:${{ github.sha }}
+        tags: europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/dbmigration:${{ github.sha }}
         labels: ${{ steps.metabasic.outputs.labels }}
 
   run_migration:
@@ -64,7 +57,7 @@ jobs:
         export CLOUDSQL_INST=$(gcloud secrets versions access latest --secret="psql_connection_name" --format='get(payload.data)' | tr '_-' '/+' | base64 -d)
         gcloud components install beta --quiet
         gcloud beta run jobs create migration-${{ github.sha }} \
-        --image gcr.io/${{ secrets.RELIABLY_PROJECT_ID }}/reliably/dbmigration:${{ github.sha }} \
+        --image europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/dbmigration:${{ github.sha }} \
         --max-retries 0 \
         --project ${{ secrets.RELIABLY_PROJECT_ID }} \
         --region europe-west1 \
