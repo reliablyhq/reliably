@@ -457,7 +457,7 @@ resource "google_monitoring_service" "backend" {
   basic_service {
     service_type = "CLOUD_RUN"
     service_labels = {
-      location : var.location
+      location : var.google_region
       service_name : google_cloud_run_service.backend_service.name
     }
   }
