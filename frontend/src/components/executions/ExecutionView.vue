@@ -264,6 +264,7 @@ import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import ConfirmDeleteExecution from "@/components/executions/ConfirmDeleteExecution.vue";
+import ConfirmStopExecution from "@/components/executions/ConfirmStopExecution.vue";
 import ExecutionTimeline from "@/components/executions/ExecutionTimeline.vue";
 
 import { shortenUuid, humanReadableTime } from "@/utils/strings";
@@ -299,6 +300,7 @@ const setTitleTag = () => {
 
 const status = computed<string>(() => {
   if (exec.value!.user_state.current !== "finished") {
+    console.log("status in view:", exec.value!.user_state.current);
     return exec.value!.user_state.current;
   } else if (exec.value!.result.deviated) {
     return "deviated";

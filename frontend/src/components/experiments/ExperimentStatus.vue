@@ -36,7 +36,14 @@ const props = defineProps<{
 }>();
 const { status, timestamp } = toRefs(props);
 
-const statuses = ["deviated", "completed", "interrupted", "aborted"];
+const statuses = [
+  "deviated",
+  "completed",
+  "interrupted",
+  "aborted",
+  "running",
+  "paused",
+];
 const isStatusKnown = computed<boolean>(() => {
   return statuses.includes(status.value);
 });
