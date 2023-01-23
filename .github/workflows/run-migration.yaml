@@ -36,6 +36,7 @@ jobs:
         file: ./backend/migrations/Dockerfile
         tags: europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/dbmigration:${{ github.sha }}
         labels: ${{ steps.metabasic.outputs.labels }}
+        provenance: false
 
   run_migration:
     name: run database migration
