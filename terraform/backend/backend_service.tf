@@ -447,30 +447,47 @@ resource "google_cloud_run_service_iam_policy" "noauth" {
 }
 
 
-resource "google_monitoring_custom_service" "backend" {
+resource "google_monitoring_service" "backend" {
   depends_on = [
     google_cloud_run_service.backend_service
   ]
   project      = data.google_project.project.number
   display_name = "Backend API service"
 
-  telemetry {
-    resource_name = google_cloud_run_service.backend_service.name
+  basic_service {
+    service_type = "CLOUD_RUN"
+    service_labels = {
+      location : var.location
+      service_name : google_cloud_run_service.backend_service.name
+    }
   }
 }
 
-resource "google_monitoring_slo" "backend_http_error_slo" {
+resource "google_monitoring_slo" "backend_availability" {
   project      = data.google_project.project.number
-  service      = google_monitoring_custom_service.backend.service_id
-  display_name = "Backend service error rate"
+  service      = google_monitoring_service.backend.service_id
+  display_name = "95% - Availability - Calendar week"
 
-  goal                = 0.95
-  rolling_period_days = 7
+  goal            = 0.95
+  calendar_period = "WEEK"
 
-  request_based_sli {
-    good_total_ratio {
-      total_service_filter = "metric.type=\"loadbalancing.googleapis.com/https/request_count\" resource.type=\"https_lb_rule\" resource.label.\"url_map_name\"=\"main-lb\""
-      good_service_filter  = "metric.type=\"loadbalancing.googleapis.com/https/request_count\" resource.type=\"https_lb_rule\" resource.label.\"url_map_name\"=\"main-lb\" metric.label.\"response_code_class\"<=\"499\""
+  basic_sli {
+    availability {
+    }
+  }
+}
+
+resource "google_monitoring_slo" "backend_latency" {
+  project      = data.google_project.project.number
+  service      = google_monitoring_service.backend.service_id
+  display_name = "95% - Availability - Calendar week"
+
+  goal            = 0.95
+  calendar_period = "WEEK"
+
+  basic_sli {
+    latency {
+      threshold = "0.25s"
     }
   }
 }
