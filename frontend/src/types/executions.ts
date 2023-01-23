@@ -6,7 +6,10 @@ export interface Execution {
   created_date: Date | string;
   user_state: {
     current: string;
-    duration: number;
+    duration?: number;
+    finished_on?: number;
+    status?: string;
+    deviated?: boolean;
   };
   result: ExecutionResult;
 }

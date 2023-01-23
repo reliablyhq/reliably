@@ -42,7 +42,11 @@ const isStatusKnown = computed<boolean>(() => {
 });
 
 const statusClass = computed<string>(() => {
-  if (status.value === "deviated") {
+  if (status.value === "running") {
+    return "experimentStatus--running";
+  } else if (status.value === "paused") {
+    return "experimentStatus--paused";
+  } else if (status.value === "deviated") {
     return "experimentStatus--deviated";
   } else if (status.value === "completed") {
     return "experimentStatus--completed";
@@ -70,6 +74,33 @@ const humanReadableTime = computed<string>(() => {
   font-weight: 500;
   text-align: center;
   text-transform: capitalize;
+
+  &--running,
+  &--paused {
+    animation: 2.25s infinite linear runningPulse;
+
+    @keyframes runningPulse {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(0.9);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+  }
+
+  &--running {
+    background-color: var(--statusColor-ok);
+  }
+
+  &--paused {
+    background-color: var(--statusColor-ok-dim);
+  }
 
   &--deviated {
     background-color: var(--statusColor-ko);

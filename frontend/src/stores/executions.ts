@@ -14,6 +14,7 @@ import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 import { addNotification } from "../stores/notifications";
+import { update } from "lodash-es";
 
 const context = useStore(organizationToken);
 
@@ -95,6 +96,104 @@ export const deleteExecution = async (id: string, exp: string) => {
   } catch (e) {
     const n: Notification = {
       title: "Execution couldn't be deleted",
+      message: (e as Error).message
+    }
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+export const stopExecution = async (id: string, exp: string, skip_rollbacks: boolean) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/experiments/${exp}/executions/${id}/state`;
+  try {
+    const response = await fetch(
+      url,
+      { 
+        method: "PUT",
+        body: JSON.stringify(
+          {
+            current: "terminate",
+            skip_rollbacks: skip_rollbacks
+          }
+        )
+      }
+    );
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    let e = execution.get();
+    e!.user_state.current = "terminated";
+    updateExecution(e!);
+  } catch (e) {
+    const n: Notification = {
+      title: "Execution couldn't be stopped",
+      message: (e as Error).message
+    }
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+export const pauseExecution = async (id: string, exp: string) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/experiments/${exp}/executions/${id}/state`;
+  try {
+    const response = await fetch(
+      url,
+      { 
+        method: "PUT",
+        body: JSON.stringify(
+          {
+            current: "pause",
+            duration: 300
+          }
+        )
+      }
+    );
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    let e = execution.get();
+    e!.user_state.current = "paused";
+    updateExecution(e!);
+  } catch (e) {
+    const n: Notification = {
+      title: "Execution couldn't be paused",
+      message: (e as Error).message
+    }
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+export const resumeExecution = async (id: string, exp: string) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/experiments/${exp}/executions/${id}/state`;
+  try {
+    const response = await fetch(
+      url,
+      { 
+        method: "PUT",
+        body: JSON.stringify(
+          {
+            current: "resume",
+          }
+        )
+      }
+    );
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    let e = execution.get();
+    e!.user_state.current = "running";
+    updateExecution(e!);
+  } catch (e) {
+    const n: Notification = {
+      title: "Execution couldn't be resumed",
       message: (e as Error).message
     }
     addNotification(n);
