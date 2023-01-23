@@ -41,7 +41,7 @@ class DeploymentReliablyCloudSecret(BaseSchema):
 
 class DeploymentReliablyCloudDefinition(BaseSchema):
     type: Literal["reliably_cloud"] = "reliably_cloud"
-    image: str = "europe-docker.pkg.dev/reliably-staging-project/eu-reliably/job/job:latest"  # noqa
+    image: str = "europe-docker.pkg.dev/reliably-staging-project/eu-reliably/job:latest"  # noqa
     location: str = "europe-west1"
 
 
