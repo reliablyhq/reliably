@@ -467,7 +467,7 @@ resource "google_monitoring_service" "backend" {
 resource "google_monitoring_slo" "backend_availability" {
   project      = data.google_project.project.number
   service      = google_monitoring_service.backend.service_id
-  display_name = "95% - Availability - Calendar week"
+  display_name = "95% - Latency - Calendar week"
 
   goal            = 0.95
   calendar_period = "WEEK"
