@@ -124,6 +124,7 @@ resource "google_compute_ssl_policy" "ssl_policy" {
 }
 
 resource "google_compute_security_policy" "cloud-armor-security-policy" {
+  count   = 1
   project = data.google_project.project.number
   name    = "cloud-armor-waf-policy"
   dynamic "rule" {
