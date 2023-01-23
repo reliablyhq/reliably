@@ -29,7 +29,7 @@ jobs:
     - name: configure docker
       run: gcloud auth configure-docker europe-docker.pkg.dev
     - name: build container image
-      uses: docker/build-push-action@v4
+      uses: docker/build-push-action@v3
       with:
         context: ./backend
         push: ${{ github.event_name != 'pull_request' }}
