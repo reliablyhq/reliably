@@ -451,6 +451,7 @@ resource "google_monitoring_service" "backend" {
   depends_on = [
     google_cloud_run_service.backend_service
   ]
+  service_id   = "backend-service"
   project      = data.google_project.project.number
   display_name = "Backend API service"
 
