@@ -23,6 +23,39 @@ export interface SeriesContributionsForTimeline {
   state?: string;
 }
 
+export interface SeriesExecutionsForMatrixPayload {
+  [key: string]: {
+    deviated: number;
+    failed: number;
+    completed: number;
+    interrupted: number;
+    aborted: number;
+    total: number;
+  };
+}
+
+export interface SeriesExecutionsForMatrixDataset {
+  label: string;
+  data: {
+    x: string;
+    y: string;
+    d: string;
+    v: number;
+  }[];
+  backgroundColor: string;
+  hoverBackgroundColor: string;
+  borderColor: string;
+  hoverBorderColor: string;
+  borderWidth: number;
+  height: number;
+  width: number;
+}
+
+export interface SeriesExecutionsForMatrix {
+  datasets: SeriesExecutionsForMatrixDataset[];
+  state?: string;
+}
+
 export interface SeriesContributionsForExecutionsPayload {
   experiments: {
     [key: string]: {

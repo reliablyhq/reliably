@@ -11,10 +11,15 @@ import type {
   SeriesContributionsForRadarDataset,
   SeriesContributionsForTimeline,
   SeriesContributionsForTimelineDataset,
+  SeriesExecutionsForMatrixPayload,
+  SeriesExecutionsForMatrix,
+  SeriesExecutionsForMatrixDataset,
   SeriesContributionsForExecutionsPayload,
   SeriesExecutionsPerExperiment,
 } from "@/types/series";
 import type { Notification } from "@/types/ui-types";
+
+import dayjs from "dayjs";
 
 /* c8 ignore start */
 const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
@@ -30,6 +35,9 @@ const cfExeUrl: string = useMockApi
 const ExePExpUrl: string = useMockApi
   ? "series-executions-per-experiment"
   : "series/executions/per/experiment";
+const matrixUrl: string = useMockApi
+  ? "series-executions-calendar"
+  : "series/executions/calendar";
 /* c8 ignore stop */
 
 const context = useStore(organizationToken);
@@ -295,6 +303,99 @@ export const loadContributionsData = async () => {
   }
 };
 // End Contributions for Executions
+
+// Executions per day (Matrix)
+export const executionsForMatrix = map<SeriesExecutionsForMatrix>({
+  datasets: [],
+  state: "empty",
+});
+
+const updateExecutionsForMatrix = action(
+  executionsForMatrix,
+  "updateExecutionsForMatrix",
+  async (store, data: SeriesExecutionsForMatrix) => {
+    store.set(data);
+    return store.get();
+  }
+);
+
+function setExecutionsForMatrix(json: SeriesExecutionsForMatrixPayload) {
+  let datasets: SeriesExecutionsForMatrixDataset[] = [
+    {
+      label: "Executions",
+      data: [],
+      backgroundColor: "#f00",
+      hoverBackgroundColor: "#f00",
+      borderColor: "#f0f",
+      hoverBorderColor: "#f0f",
+      borderWidth: 1,
+      height: 300,
+      width: 300,
+    },
+  ];
+  // Set empty matrix
+  const end = dayjs().startOf("day");
+  let start = dayjs(end).subtract(365, "days");
+  let dt = start;
+  while (dt <= end) {
+    const iso = dt.toISOString().substring(0, 10);
+    datasets[0].data.push({
+      x: iso,
+      y: (((dt.day() + 6) % 7) + 1).toString(),
+      d: iso,
+      v: 0,
+    });
+    dt = dt.add(1, "day");
+  }
+  let data: SeriesExecutionsForMatrix = {
+    datasets: [...datasets],
+    state: "ready",
+  };
+  updateExecutionsForMatrix(data);
+}
+
+async function fetchExecutionsMatrix() {
+  executionsForMatrix.setKey("state", "loading");
+  const url = `${baseApiUrl}/organization/${context.value}/${matrixUrl}`;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    const json: SeriesContributionsForExecutionsPayload = await response.json();
+    setContributionsForRadar(json);
+    setContributionsForTimeline(json);
+  } catch (e) {
+    const n: Notification = {
+      title: "Contributions couldn't be fetched",
+      message: (e as Error).message,
+    };
+    addNotification(n);
+    contributionsForRadar.setKey("state", "error");
+    contributionsForTimeline.setKey("state", "error");
+  }
+}
+
+// // This is the method to call from components
+export const loadExecutionsMatrix = async () => {
+  increaseLoaderCounter();
+  let currentMatrix: SeriesExecutionsForMatrix = executionsForMatrix.get();
+  /* c8 ignore start */
+  // I'll find out how to test this later ;)
+  if (currentMatrix.state === "loading") {
+    // Do nothing.
+    // All components expecting data will be updated when stats are ready
+    decreaseLoaderCounter();
+    return;
+  }
+  /* c8 ignore stop */
+  try {
+    await fetchExecutionsMatrix();
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+// End executions per day (matrix)
 
 // Executions per Experiment
 export const executionsPerExperiment = map<SeriesExecutionsPerExperiment>({
