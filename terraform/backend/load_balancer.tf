@@ -122,3 +122,34 @@ resource "google_compute_ssl_policy" "ssl_policy" {
   name    = "ssl-policy"
   profile = "MODERN"
 }
+
+resource "google_compute_security_policy" "cloud-armor-security-policy" {
+  project = data.google_project.project.number
+  name    = "cloud-armor-waf-policy"
+  dynamic "rule" {
+    for_each = var.default_rules
+    content {
+      action      = rule.value.action
+      priority    = rule.value.priority
+      description = rule.value.description
+      match {
+        versioned_expr = rule.value.versioned_expr
+        config {
+          src_ip_ranges = rule.value.src_ip_ranges
+        }
+      }
+    }
+  }
+  dynamic "rule" {
+    for_each = var.owasp_rules
+    content {
+      action   = rule.value.action
+      priority = rule.value.priority
+      match {
+        expr {
+          expression = rule.value.expression
+        }
+      }
+    }
+  }
+}

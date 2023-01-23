@@ -14,3 +14,75 @@ variable "otel_api_key" {}
 variable "oauth_github_client_id" {}
 variable "oauth_github_client_secret" {}
 variable "session_key" {}
+
+# taken from https://github.com/GoogleCloudPlatform/terraform-google-cloud-run/blob/main/modules/secure-cloud-run-core/variables.tf
+variable "default_rules" {
+  description = "Default rule for Cloud Armor."
+  default = {
+    default_rule = {
+      action         = "allow"
+      priority       = "2147483647"
+      versioned_expr = "SRC_IPS_V1"
+      src_ip_ranges  = ["*"]
+      description    = "Default allow all rule"
+    }
+  }
+  type = map(object({
+    action         = string
+    priority       = string
+    versioned_expr = string
+    src_ip_ranges  = list(string)
+    description    = string
+  }))
+}
+
+variable "owasp_rules" {
+  description = "These are additional Cloud Armor rules for SQLi, XSS, LFI, RCE, RFI, Scannerdetection, Protocolattack and Sessionfixation (requires Cloud Armor default_rule)."
+  default = {
+    rule_sqli = {
+      action     = "deny(403)"
+      priority   = "1000"
+      expression = "evaluatePreconfiguredExpr('sqli-v33-stable')"
+    }
+    rule_xss = {
+      action     = "deny(403)"
+      priority   = "1001"
+      expression = "evaluatePreconfiguredExpr('xss-v33-stable')"
+    }
+    rule_lfi = {
+      action     = "deny(403)"
+      priority   = "1002"
+      expression = "evaluatePreconfiguredExpr('lfi-v33-stable')"
+    }
+    rule_canary = {
+      action     = "deny(403)"
+      priority   = "1003"
+      expression = "evaluatePreconfiguredExpr('rce-v33-stable')"
+    }
+    rule_rfi = {
+      action     = "deny(403)"
+      priority   = "1004"
+      expression = "evaluatePreconfiguredExpr('rfi-v33-stable')"
+    }
+    rule_scannerdetection = {
+      action     = "deny(403)"
+      priority   = "1005"
+      expression = "evaluatePreconfiguredExpr('scannerdetection-v33-stable')"
+    }
+    rule_protocolattack = {
+      action     = "deny(403)"
+      priority   = "1006"
+      expression = "evaluatePreconfiguredExpr('protocolattack-v33-stable')"
+    }
+    rule_sessionfixation = {
+      action     = "deny(403)"
+      priority   = "1007"
+      expression = "evaluatePreconfiguredExpr('sessionfixation-v33-stable')"
+    }
+  }
+  type = map(object({
+    action     = string
+    priority   = string
+    expression = string
+  }))
+}
