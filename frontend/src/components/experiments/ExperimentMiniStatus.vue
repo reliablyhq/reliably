@@ -26,13 +26,24 @@ const props = defineProps<{
 }>();
 const { status, timestamp } = toRefs(props);
 
-const statuses = ["deviated", "completed", "interrupted", "aborted"];
+const statuses = [
+  "deviated",
+  "completed",
+  "interrupted",
+  "aborted",
+  "paused",
+  "running",
+];
 const isStatusKnown = computed<boolean>(() => {
   return statuses.includes(status.value);
 });
 
 const statusClass = computed<string>(() => {
-  if (status.value === "deviated") {
+  if (status.value === "paused") {
+    return "experimentStatus--paused";
+  } else if (status.value === "running") {
+    return "experimentStatus--running";
+  } else if (status.value === "deviated") {
     return "experimentStatus--deviated";
   } else if (status.value === "completed") {
     return "experimentStatus--completed";
@@ -57,6 +68,124 @@ const statusClass = computed<string>(() => {
   font-weight: 500;
   text-align: center;
   text-transform: capitalize;
+
+  &--running {
+    position: relative;
+    z-index: 3;
+
+    height: 1rem;
+    width: 1rem;
+
+    background-color: var(--statusColor-ok-dim);
+
+    &::before,
+    &::after {
+      content: "";
+
+      position: absolute;
+      top: 50%;
+      left: 50%;
+
+      display: inline-block;
+      height: 1.8rem;
+      width: 1.8rem;
+
+      background-color: transparent;
+      border-radius: 50%;
+
+      transform: translate(-50%, -50%);
+    }
+
+    &::before {
+      border: 0.2rem solid var(--statusColor-ok-dim);
+    }
+
+    &::after {
+      border: 0.2rem solid transparent;
+      border-top-color: var(--statusColor-ok);
+
+      animation: 1s infinite linear rotateRunning;
+      transform-origin: center center;
+
+      @keyframes rotateRunning {
+        0% {
+          transform: translate(-50%, -50%) rotate(0deg);
+        }
+
+        50% {
+          transform: translate(-50%, -50%) rotate(180deg);
+        }
+
+        100% {
+          transform: translate(-50%, -50%) rotate(360deg);
+        }
+      }
+    }
+  }
+
+  &--paused {
+    position: relative;
+    z-index: 3;
+
+    height: 0.8rem;
+    width: 0.8rem;
+
+    // background-color: var(--statusColor-ok-dim);
+    background-image: linear-gradient(
+      90deg,
+      var(--statusColor-ok-dim) 0.3rem,
+      transparent 0.3rem,
+      transparent 0.5rem,
+      var(--statusColor-ok-dim) 0.5rem,
+      var(--statusColor-ok-dim) 0.8rem
+    );
+    background-size: 0.8rem 0.8rem;
+    border-radius: 0;
+
+    &::before,
+    &::after {
+      content: "";
+
+      position: absolute;
+      top: 50%;
+      left: 50%;
+
+      display: inline-block;
+      height: 1.8rem;
+      width: 1.8rem;
+
+      background-color: transparent;
+      border-radius: 50%;
+
+      transform: translate(-50%, -50%);
+    }
+
+    &::before {
+      border: 0.2rem solid var(--statusColor-ok-dim);
+    }
+
+    &::after {
+      border: 0.2rem solid transparent;
+      border-top-color: var(--statusColor-ok);
+
+      animation: 1s infinite linear rotateRunning;
+      transform-origin: center center;
+
+      @keyframes rotateRunning {
+        0% {
+          transform: translate(-50%, -50%) rotate(0deg);
+        }
+
+        50% {
+          transform: translate(-50%, -50%) rotate(180deg);
+        }
+
+        100% {
+          transform: translate(-50%, -50%) rotate(360deg);
+        }
+      }
+    }
+  }
 
   &--deviated {
     background-color: var(--statusColor-ko);

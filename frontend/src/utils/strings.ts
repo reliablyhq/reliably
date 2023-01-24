@@ -120,7 +120,13 @@ export function validateLabelSelector(l: string): boolean {
         if (index === -1 || index === 0 || index === l.length - 1) {
           isValid = false;
         } else {
-          return true;
+          let index2 = l.indexOf("=", index + 1);
+          if (index2 === -1) {
+            // There's a second equal sign
+            return true;
+          } else {
+            isValid = false;
+          }
         }
       }
     });

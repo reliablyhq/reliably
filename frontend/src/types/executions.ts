@@ -4,6 +4,13 @@ export interface Execution {
   experiment_id?: string;
   plan_id?: string;
   created_date: Date | string;
+  user_state: {
+    current: string;
+    duration?: number;
+    finished_on?: number;
+    status?: string;
+    deviated?: boolean;
+  };
   result: ExecutionResult;
 }
 

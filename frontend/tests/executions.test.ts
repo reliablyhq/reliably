@@ -14,6 +14,9 @@ import {
   execution,
   fetchExecution,
   deleteExecution,
+  stopExecution,
+  pauseExecution,
+  resumeExecution,
   executions,
   fetchExecutions,
   experimentStatus,
@@ -242,6 +245,215 @@ test("catch error while getting experiment status", async () => {
     x[x.length - 1].title,
     "Experiment Status couldn't be retrieved"
   );
+});
+
+test("pausing an execution changes its state", async () => {
+  const expected: string = "paused";
+  const idToPause = "59b92bba-9071-48f9-a110-665b3afa790a";
+  const experimentId = "5653c16d-1e17-44b4-9f12-2fea9b246749";
+  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/${experimentId}/executions/${idToPause}`;
+  const currentExecution: Execution = JSON.parse(
+    readFileSync(
+      join(__dirname, "./data/executions/single-execution.json"),
+      "utf-8"
+    )
+  ) as unknown as Execution;
+  fetchMock.mock(url, currentExecution, { overwriteRoutes: true });
+  await fetchExecution(
+    "59b92bba-9071-48f9-a110-665b3afa790a",
+    "5653c16d-1e17-44b4-9f12-2fea9b246749"
+  );
+  fetchMock.put(
+    `${url}/state`,
+    { current: "pause", duration: 300 },
+    { overwriteRoutes: true }
+  );
+  await pauseExecution(idToPause, experimentId);
+  fetchMock.mock(
+    url,
+    { status: 200, body: { current: "paused" } },
+    { overwriteRoutes: true }
+  );
+  let response = await fetch(url);
+  let state = await response.json();
+  assert.equal(expected, state.current);
+});
+
+test("pausing an execution displays the correct notification", async () => {
+  const idToPause = "59b92bba-9071-48f9-a110-665b3afa790a";
+  const experimentId = "5653c16d-1e17-44b4-9f12-2fea9b246749";
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.put(
+    `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/${experimentId}/executions/${idToPause}/state`,
+    { current: "pause", duration: 300 },
+    { overwriteRoutes: true }
+  );
+  await pauseExecution(idToPause, experimentId);
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Execution successfully paused");
+});
+
+test("error while pausing an execution displays the correct notification", async () => {
+  const idToPause = "59b92bba-9071-48f9-a110-665b3afa790a";
+  const experimentId = "5653c16d-1e17-44b4-9f12-2fea9b246749";
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.put(
+    `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/${experimentId}/executions/${idToPause}/state`,
+    404,
+    { overwriteRoutes: true }
+  );
+  await pauseExecution(idToPause, experimentId);
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Execution couldn't be paused");
+});
+
+test("resuming an execution changes its state", async () => {
+  const expected: string = "running";
+  const idToResume = "59b92bba-9071-48f9-a110-665b3afa790a";
+  const experimentId = "5653c16d-1e17-44b4-9f12-2fea9b246749";
+  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/${experimentId}/executions/${idToResume}`;
+  const currentExecution: Execution = JSON.parse(
+    readFileSync(
+      join(__dirname, "./data/executions/single-execution-paused.json"),
+      "utf-8"
+    )
+  ) as unknown as Execution;
+  fetchMock.mock(url, currentExecution, { overwriteRoutes: true });
+  await fetchExecution(
+    "59b92bba-9071-48f9-a110-665b3afa790a",
+    "5653c16d-1e17-44b4-9f12-2fea9b246749"
+  );
+  fetchMock.put(
+    `${url}/state`,
+    { current: "resume" },
+    { overwriteRoutes: true }
+  );
+  await resumeExecution(idToResume, experimentId);
+  fetchMock.mock(
+    url,
+    { status: 200, body: { current: "running" } },
+    { overwriteRoutes: true }
+  );
+  let response = await fetch(url);
+  let state = await response.json();
+  assert.equal(expected, state.current);
+});
+
+test("resuming an execution displays the correct notification", async () => {
+  const idToPause = "59b92bba-9071-48f9-a110-665b3afa790a";
+  const experimentId = "5653c16d-1e17-44b4-9f12-2fea9b246749";
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.put(
+    `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/${experimentId}/executions/${idToPause}/state`,
+    { current: "resume" },
+    { overwriteRoutes: true }
+  );
+  await resumeExecution(idToPause, experimentId);
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Execution successfully resumed");
+});
+
+test("error while resuming an execution displays the correct notification", async () => {
+  const idToPause = "59b92bba-9071-48f9-a110-665b3afa790a";
+  const experimentId = "5653c16d-1e17-44b4-9f12-2fea9b246749";
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.put(
+    `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/${experimentId}/executions/${idToPause}/state`,
+    500,
+    { overwriteRoutes: true }
+  );
+  await resumeExecution(idToPause, experimentId);
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Execution couldn't be resumed");
+});
+
+test("stopping an execution changes its state", async () => {
+  const expected: string = "terminate";
+  const idToStop = "59b92bba-9071-48f9-a110-665b3afa790a";
+  const experimentId = "5653c16d-1e17-44b4-9f12-2fea9b246749";
+  const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/${experimentId}/executions/${idToStop}`;
+  const currentExecution: Execution = JSON.parse(
+    readFileSync(
+      join(__dirname, "./data/executions/single-execution.json"),
+      "utf-8"
+    )
+  ) as unknown as Execution;
+  fetchMock.mock(url, currentExecution, { overwriteRoutes: true });
+  await fetchExecution(
+    "59b92bba-9071-48f9-a110-665b3afa790a",
+    "5653c16d-1e17-44b4-9f12-2fea9b246749"
+  );
+  fetchMock.put(
+    `${url}/state`,
+    { current: "terminate" },
+    { overwriteRoutes: true }
+  );
+  await stopExecution(idToStop, experimentId, true);
+  fetchMock.mock(
+    url,
+    { status: 200, body: { current: "terminate" } },
+    { overwriteRoutes: true }
+  );
+  let response = await fetch(url);
+  let state = await response.json();
+  assert.equal(expected, state.current);
+});
+
+test("stopping an execution displays the correct notification", async () => {
+  const idToStop = "59b92bba-9071-48f9-a110-665b3afa790a";
+  const experimentId = "5653c16d-1e17-44b4-9f12-2fea9b246749";
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.put(
+    `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/${experimentId}/executions/${idToStop}/state`,
+    { current: "terminate", skip_rollbacks: false },
+    { overwriteRoutes: true }
+  );
+  await stopExecution(idToStop, experimentId, false);
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Execution successfully stopped");
+  assert.equal(
+    x[x.length - 1].message,
+    "Termination can take a few seconds to proceed."
+  );
+});
+
+test("stopping and skipping rollbacks displays the correct notification", async () => {
+  const idToStop = "59b92bba-9071-48f9-a110-665b3afa790a";
+  const experimentId = "5653c16d-1e17-44b4-9f12-2fea9b246749";
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.put(
+    `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/${experimentId}/executions/${idToStop}/state`,
+    { current: "terminate", skip_rollbacks: true },
+    { overwriteRoutes: true }
+  );
+  await stopExecution(idToStop, experimentId, true);
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Execution successfully stopped");
+  assert.equal(
+    x[x.length - 1].message,
+    "Termination can take a few seconds to proceed. Rollbacks will not be played."
+  );
+});
+
+test("error while stopping an execution displays the correct notification", async () => {
+  const idToStop = "59b92bba-9071-48f9-a110-665b3afa790a";
+  const experimentId = "5653c16d-1e17-44b4-9f12-2fea9b246749";
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.put(
+    `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/${experimentId}/executions/${idToStop}/state`,
+    500,
+    { overwriteRoutes: true }
+  );
+  await stopExecution(idToStop, experimentId, false);
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Execution couldn't be stopped");
 });
 
 test.run();

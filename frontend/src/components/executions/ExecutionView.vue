@@ -7,7 +7,32 @@
           {{ exec.id }}
         </h1>
       </div>
-      <div class="pageHeader__actions">
+      <div
+        v-if="status === 'running' || status === 'paused'"
+        class="pageHeader__actions"
+      >
+        <button
+          class="button button--destructiveLight"
+          @click.prevent="displayStopExecution"
+        >
+          Stop execution
+        </button>
+        <a
+        v-if="status === 'running'"
+          class="button button--creative"
+          @click.prevent="pauseExec"
+        >
+          Pause execution</a
+        >
+        <a
+        v-if="status === 'paused'"
+          class="button button--creative"
+          @click.prevent="resumeExec"
+        >
+          Resume execution</a
+        >
+      </div>
+      <div v-else class="pageHeader__actions">
         <button
           class="button button--destructiveLight"
           @click.prevent="displayDelete"
@@ -196,12 +221,27 @@
       :hasPadding="true"
       @close="closeDelete"
     >
-      <template #title>Delete Experiment</template>
+      <template #title>Delete Execution</template>
       <template #content>
         <ConfirmDeleteExecution
           :id="exec.id"
-          :exp="exec.experiment_id!"
+          :exp="exec.id"
           @close="closeDelete"
+        />
+      </template>
+    </ModalWindow>
+    <ModalWindow
+      v-if="isStopDisplayed"
+      :hasCloseButton="true"
+      :hasPadding="true"
+      @close="closeStop"
+    >
+      <template #title>Stop Execution</template>
+      <template #content>
+        <ConfirmStopExecution
+          :id="exec.id"
+          :exp="exec.experiment_id!"
+          @close="closeStop"
         />
       </template>
     </ModalWindow>
@@ -215,7 +255,7 @@ import { ref, computed, onMounted } from "vue";
 import type { Execution } from "@/types/executions";
 
 import { useStore } from "@nanostores/vue";
-import { execution, fetchExecution } from "@/stores/executions";
+import { execution, pauseExecution, resumeExecution, fetchExecution } from "@/stores/executions";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
@@ -224,6 +264,7 @@ import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import ConfirmDeleteExecution from "@/components/executions/ConfirmDeleteExecution.vue";
+import ConfirmStopExecution from "@/components/executions/ConfirmStopExecution.vue";
 import ExecutionTimeline from "@/components/executions/ExecutionTimeline.vue";
 
 import { shortenUuid, humanReadableTime } from "@/utils/strings";
@@ -258,7 +299,12 @@ const setTitleTag = () => {
 };
 
 const status = computed<string>(() => {
-  if (exec.value!.result.deviated) {
+  if (
+    exec.value!.user_state !== undefined &&
+    exec.value!.user_state.current !== "finished"
+  ) {
+    return exec.value!.user_state.current;
+  } else if (exec.value!.result.deviated) {
     return "deviated";
   } else {
     return exec.value!.result.status;
@@ -278,6 +324,22 @@ const displayDelete = () => {
 const closeDelete = () => {
   isDeleteDisplayed.value = false;
 };
+
+const isStopDisplayed = ref<boolean>(false);
+function displayStopExecution(): void {
+  isStopDisplayed.value = true;
+}
+function closeStop(): void {
+  isStopDisplayed.value = false;
+}
+
+function pauseExec(): void {
+  pauseExecution(exec.value!.id, exec.value!.experiment_id!);
+}
+
+function resumeExec(): void {
+  resumeExecution(exec.value!.id, exec.value!.experiment_id!);
+}
 
 onMounted(async () => {
   isLoading.value = true;
