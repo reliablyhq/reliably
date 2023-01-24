@@ -174,10 +174,8 @@ resource "google_compute_security_policy" "api-throttling" {
       }
     }
     match {
-      match {
-        expr {
-          expression = "request.path.lower().matches('/api/v1/*$')"
-        }
+      expr {
+        expression = "request.path.lower().matches('/api/v1/*$')"
       }
     }
   }
@@ -202,10 +200,8 @@ resource "google_compute_security_policy" "session-throttling" {
       }
     }
     match {
-      match {
-        expr {
-          expression = "!request.path.lower().matches('/api/v1/*$')"
-        }
+      expr {
+        expression = "!request.path.lower().matches('/api/v1/*$')"
       }
     }
   }
@@ -229,10 +225,8 @@ resource "google_compute_security_policy" "login-throttling" {
       }
     }
     match {
-      match {
-        expr {
-          expression = "request.path.lower().matches('/login/*$')"
-        }
+      expr {
+        expression = "request.path.lower().matches('/login/*$')"
       }
     }
   }
