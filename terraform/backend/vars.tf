@@ -36,6 +36,7 @@ variable "default_rules" {
   }))
 }
 
+// see https://cloud.google.com/armor/docs/waf-rules
 variable "owasp_rules" {
   description = "These are additional Cloud Armor rules for SQLi, XSS, LFI, RCE, RFI, Scannerdetection, Protocolattack and Sessionfixation (requires Cloud Armor default_rule)."
   default = {
@@ -78,6 +79,11 @@ variable "owasp_rules" {
       action     = "deny(403)"
       priority   = "1007"
       expression = "evaluatePreconfiguredExpr('sessionfixation-v33-stable')"
+    }
+    rule_sessionfixation = {
+      action     = "deny(403)"
+      priority   = "1008"
+      expression = "evaluatePreconfiguredExpr('cve-canary')"
     }
   }
   type = map(object({
