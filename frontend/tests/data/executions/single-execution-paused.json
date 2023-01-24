@@ -288,7 +288,7 @@
   "plan_id": null,
   "created_date": "2022-09-22T11:45:49.054927+00:00",
   "user_state": {
-    "current": "paused",
+    "current": "pause",
     "duration": 120
   }
 }

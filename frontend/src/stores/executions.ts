@@ -170,7 +170,7 @@ export const pauseExecution = async (id: string, exp: string) => {
       throw new Error(response.statusText);
     }
     let exec = execution.get();
-    exec!.user_state.current = "paused";
+    exec!.user_state.current = "pause";
     updateExecution(exec!);
     const n: Notification = {
       title: "Execution successfully paused",

@@ -248,7 +248,7 @@ test("catch error while getting experiment status", async () => {
 });
 
 test("pausing an execution changes its state", async () => {
-  const expected: string = "paused";
+  const expected: string = "pause";
   const idToPause = "59b92bba-9071-48f9-a110-665b3afa790a";
   const experimentId = "5653c16d-1e17-44b4-9f12-2fea9b246749";
   const url = `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/${experimentId}/executions/${idToPause}`;
@@ -271,7 +271,7 @@ test("pausing an execution changes its state", async () => {
   await pauseExecution(idToPause, experimentId);
   fetchMock.mock(
     url,
-    { status: 200, body: { current: "paused" } },
+    { status: 200, body: { current: "pause" } },
     { overwriteRoutes: true }
   );
   let response = await fetch(url);

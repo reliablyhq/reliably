@@ -5,19 +5,21 @@
     leave your system in an unknown state.
   </p>
   <form class="form">
-    <div class="inputWrapper">
-      <label for="skipRollbacks"></label>
-      <input
-        type="checkbox"
-        id="skipRollbacks"
-        name="skipRollbacks"
-        v-model="areRollbacksSkipped"
-      />
+    <div class="inputWrapper inputWrapper--tick">
+      <div>
+        <input
+          type="checkbox"
+          id="skipRollbacks"
+          name="skipRollbacks"
+          v-model="areRollbacksSkipped"
+        />
+        <label for="skipRollbacks">Skip rollbacks</label>
+      </div>
     </div>
     <div class="inputWrapper">
       <button @click.prevent="cancel" class="button">Cancel</button>
       <button @click.prevent="proceed" class="button button--destructive">
-        Delete
+        Stop execution
       </button>
     </div>
   </form>
