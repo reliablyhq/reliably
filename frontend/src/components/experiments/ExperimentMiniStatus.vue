@@ -31,7 +31,7 @@ const statuses = [
   "completed",
   "interrupted",
   "aborted",
-  "paused",
+  "pause",
   "running",
 ];
 const isStatusKnown = computed<boolean>(() => {
@@ -39,7 +39,7 @@ const isStatusKnown = computed<boolean>(() => {
 });
 
 const statusClass = computed<string>(() => {
-  if (status.value === "paused") {
+  if (status.value === "pause") {
     return "experimentStatus--paused";
   } else if (status.value === "running") {
     return "experimentStatus--running";

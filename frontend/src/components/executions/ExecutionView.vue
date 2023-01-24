@@ -8,7 +8,7 @@
         </h1>
       </div>
       <div
-        v-if="status === 'running' || status === 'paused'"
+        v-if="status === 'running' || status === 'pause'"
         class="pageHeader__actions"
       >
         <button
@@ -25,7 +25,7 @@
           Pause execution</a
         >
         <a
-        v-if="status === 'paused'"
+        v-if="status === 'pause'"
           class="button button--creative"
           @click.prevent="resumeExec"
         >
