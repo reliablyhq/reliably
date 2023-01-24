@@ -10,6 +10,7 @@ import {
   humanReadableTime,
   isStringSerializedJson,
   formatScalarTolerance,
+  validateLabelSelector,
   formatTolerance,
   generateKey,
 } from "../src/utils/strings";
@@ -290,6 +291,50 @@ test("probe tolerance is returned as a 'Probe'", () => {
     },
   };
   const x = formatTolerance(t);
+  assert.equal(x, expected);
+});
+
+test("app=my-app is a valid label selector", () => {
+  const ls: string = "app=my-app";
+  const expected: boolean = true;
+  const x = validateLabelSelector(ls);
+  assert.equal(x, expected);
+});
+
+test("a label selector can contain multiple requirements", () => {
+  const ls: string = "app=my-app, truc=bidule";
+  const expected: boolean = true;
+  const x = validateLabelSelector(ls);
+  assert.equal(x, expected);
+});
+
+test("a label selector requirement must contain an equal sign", () => {
+  const ls: string = "app:my-app, truc=bidule";
+  const expected: boolean = false;
+  const x = validateLabelSelector(ls);
+  assert.equal(x, expected);
+});
+
+test("a label selector requirement can't start with an equal sign", () => {
+  const ls: string = "=my-app, truc=bidule";
+  const expected: boolean = false;
+  const x = validateLabelSelector(ls);
+  assert.equal(x, expected);
+});
+
+test("a label selector requirement can't end with an equal sign", () => {
+  const ls: string = "app=, truc=bidule";
+  const expected: boolean = false;
+  const x = validateLabelSelector(ls);
+  assert.equal(x, expected);
+});
+
+test("a label selector requirement can't contain more than one equal sign", () => {
+  console.log("================================");
+  const ls: string = "app=myapp, truc=bidule=machin";
+  const expected: boolean = false;
+  const x = validateLabelSelector(ls);
+  console.log("================================");
   assert.equal(x, expected);
 });
 

@@ -137,6 +137,37 @@ test("import experiment", async () => {
   fetchMock.restore();
 });
 
+test("import and experiment", async () => {
+  const mockUserInput: string = readFileSync(
+    join(__dirname, "./data/experiments/import-user-input.txt"),
+    "utf-8"
+  );
+  const mockPayload: ExperimentImportPayload = {
+    experiment: mockUserInput,
+  };
+  const expected: Experiment = JSON.parse(
+    readFileSync(
+      join(__dirname, "./data/experiments/import-success.json"),
+      "utf-8"
+    )
+  );
+  fetchMock.post(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/import",
+    mockPayload,
+    { overwriteRoutes: true }
+  );
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/experiments/f9d4cf86-c36c-48a0-9614-94af887204bd",
+    expected,
+    { overwriteRoutes: true }
+  );
+  await importExperiment(mockPayload, true);
+  await fetchExperiment("f9d4cf86-c36c-48a0-9614-94af887204bd");
+  const x = experiment.get();
+  assert.equal(x, expected);
+  fetchMock.restore();
+});
+
 test("catch error while importing experiment", async () => {
   const mockUserInput: string = readFileSync(
     join(__dirname, "./data/experiments/import-user-input.txt"),
