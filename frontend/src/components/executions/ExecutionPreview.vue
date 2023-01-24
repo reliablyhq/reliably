@@ -65,7 +65,12 @@ const props = defineProps<{
 const { execution, page } = toRefs(props);
 
 const status = computed<string>(() => {
-  if (execution.value.result.deviated) {
+  if (
+    execution.value!.user_state !== undefined &&
+    execution.value!.user_state.current !== "finished"
+  ) {
+    return execution.value!.user_state.current;
+  } else if (execution.value.result.deviated) {
     return "deviated";
   } else {
     return execution.value.result.status;

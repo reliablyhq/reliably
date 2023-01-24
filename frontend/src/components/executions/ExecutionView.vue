@@ -299,8 +299,10 @@ const setTitleTag = () => {
 };
 
 const status = computed<string>(() => {
-  if (exec.value!.user_state.current !== "finished") {
-    console.log("status in view:", exec.value!.user_state.current);
+  if (
+    exec.value!.user_state !== undefined &&
+    exec.value!.user_state.current !== "finished"
+  ) {
     return exec.value!.user_state.current;
   } else if (exec.value!.result.deviated) {
     return "deviated";
