@@ -271,7 +271,7 @@ test("pausing an execution changes its state", async () => {
   await pauseExecution(idToPause, experimentId);
   fetchMock.mock(
     url,
-    { status: 200, body: { current: "paused" } },
+    { status: 200, body: { current: "pause" } },
     { overwriteRoutes: true }
   );
   let response = await fetch(url);
