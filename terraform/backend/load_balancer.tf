@@ -155,7 +155,7 @@ resource "google_compute_security_policy" "cloud-armor-security-policy" {
   }
   rule {
     action   = "throttle"
-    preview  = true
+    preview  = false
     priority = "902"
     rate_limit_options {
       conform_action      = "allow"
@@ -163,7 +163,7 @@ resource "google_compute_security_policy" "cloud-armor-security-policy" {
       enforce_on_key      = "HTTP_HEADER"
       enforce_on_key_name = "Authorization"
       rate_limit_threshold {
-        count        = "30"
+        count        = "300"
         interval_sec = "60"
       }
     }
@@ -175,7 +175,7 @@ resource "google_compute_security_policy" "cloud-armor-security-policy" {
   }
   rule {
     action   = "throttle"
-    preview  = true
+    preview  = false
     priority = "901"
     rate_limit_options {
       conform_action      = "allow"
@@ -183,7 +183,7 @@ resource "google_compute_security_policy" "cloud-armor-security-policy" {
       enforce_on_key      = "HTTP_COOKIE"
       enforce_on_key_name = "session"
       rate_limit_threshold {
-        count        = "30"
+        count        = "240"
         interval_sec = "60"
       }
     }
@@ -195,14 +195,14 @@ resource "google_compute_security_policy" "cloud-armor-security-policy" {
   }
   rule {
     action   = "throttle"
-    preview  = true
+    preview  = false
     priority = "900"
     rate_limit_options {
       conform_action = "allow"
       exceed_action  = "deny(429)"
       enforce_on_key = "IP"
       rate_limit_threshold {
-        count        = "10"
+        count        = "120"
         interval_sec = "60"
       }
     }
