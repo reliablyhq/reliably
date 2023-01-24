@@ -153,12 +153,6 @@ resource "google_compute_security_policy" "cloud-armor-security-policy" {
       }
     }
   }
-}
-
-resource "google_compute_security_policy" "api-throttling" {
-  name     = "api-throttle"
-  provider = google-beta
-
   rule {
     action   = "throttle"
     preview  = true
@@ -179,12 +173,6 @@ resource "google_compute_security_policy" "api-throttling" {
       }
     }
   }
-}
-
-resource "google_compute_security_policy" "session-throttling" {
-  name     = "session-throttle"
-  provider = google-beta
-
   rule {
     action   = "throttle"
     preview  = true
@@ -205,12 +193,6 @@ resource "google_compute_security_policy" "session-throttling" {
       }
     }
   }
-}
-
-resource "google_compute_security_policy" "login-throttling" {
-  name     = "login-throttle"
-  provider = google-beta
-
   rule {
     action   = "throttle"
     preview  = true
