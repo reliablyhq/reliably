@@ -58,7 +58,7 @@ variable "owasp_rules" {
     rule_canary = {
       action     = "deny(403)"
       priority   = "1003"
-      expression = "evaluatePreconfiguredExpr('rce-v33-stable')"
+      expression = "evaluatePreconfiguredWaf('rce-v33-stable', {'sensitivity': 1}) && evaluatePreconfiguredWaf('rce-v33-stable', {'sensitivity': 3})"
     }
     rule_rfi = {
       action     = "deny(403)"
