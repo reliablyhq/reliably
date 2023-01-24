@@ -112,6 +112,10 @@ export const stopExecution = async (id: string, exp: string, skip_rollbacks: boo
       url,
       { 
         method: "PUT",
+        headers: {
+          Accept: "application/json, text/plain, */*",
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(
           {
             current: "terminate",
@@ -150,6 +154,10 @@ export const pauseExecution = async (id: string, exp: string) => {
       url,
       { 
         method: "PUT",
+        headers: {
+          Accept: "application/json, text/plain, */*",
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(
           {
             current: "pause",
@@ -188,6 +196,10 @@ export const resumeExecution = async (id: string, exp: string) => {
       url,
       { 
         method: "PUT",
+        headers: {
+          Accept: "application/json, text/plain, */*",
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(
           {
             current: "resume",
