@@ -39,11 +39,6 @@ variable "default_rules" {
 variable "owasp_rules" {
   description = "These are additional Cloud Armor rules for SQLi, XSS, LFI, RCE, RFI, Scannerdetection, Protocolattack and Sessionfixation (requires Cloud Armor default_rule)."
   default = {
-    rule_sqli = {
-      action     = "deny(403)"
-      priority   = "1000"
-      expression = "evaluatePreconfiguredExpr('sqli-v33-stable')"
-    }
     rule_xss = {
       action     = "deny(403)"
       priority   = "1001"
