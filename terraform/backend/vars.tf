@@ -48,7 +48,7 @@ variable "owasp_rules" {
     rule_xss = {
       action     = "deny(403)"
       priority   = "1001"
-      expression = "evaluatePreconfiguredExpr('xss-v33-stable')"
+      expression = "evaluatePreconfiguredWaf('xss-v33-stable', {'sensitivity': 1})"
     }
     rule_lfi = {
       action     = "deny(403)"
