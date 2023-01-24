@@ -43,7 +43,7 @@ variable "owasp_rules" {
     rule_sqli = {
       action     = "deny(403)"
       priority   = "1000"
-      expression = "evaluatePreconfiguredWaf('sqli-v33-stable', {'sensitivity': 1}) && evaluatePreconfiguredWaf('sqli-v33-stable', {'sensitivity': 2})"
+      expression = "evaluatePreconfiguredWaf('sqli-v33-stable', {'sensitivity': 1}) || evaluatePreconfiguredWaf('sqli-v33-stable', {'sensitivity': 2})"
     }
     rule_xss = {
       action     = "deny(403)"
@@ -58,7 +58,7 @@ variable "owasp_rules" {
     rule_canary = {
       action     = "deny(403)"
       priority   = "1003"
-      expression = "evaluatePreconfiguredWaf('rce-v33-stable', {'sensitivity': 1}) && evaluatePreconfiguredWaf('rce-v33-stable', {'sensitivity': 3})"
+      expression = "evaluatePreconfiguredWaf('rce-v33-stable', {'sensitivity': 1}) || evaluatePreconfiguredWaf('rce-v33-stable', {'sensitivity': 3})"
     }
     rule_rfi = {
       action     = "deny(403)"
