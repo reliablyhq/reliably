@@ -154,3 +154,86 @@ resource "google_compute_security_policy" "cloud-armor-security-policy" {
     }
   }
 }
+
+resource "google_compute_security_policy" "api-throttling" {
+  name     = "api-throttle"
+  provider = google-beta
+
+  rule {
+    action   = "throttle"
+    preview  = true
+    priority = "902"
+    rate_limit_options {
+      conform_action      = "allow"
+      exceed_action       = "deny(429)"
+      enforce_on_key      = "HTTP_HEADER"
+      enforce_on_key_name = "Authorization"
+      rate_limit_threshold {
+        count        = "30"
+        interval_sec = "60"
+      }
+    }
+    match {
+      match {
+        expr {
+          expression = "request.path.lower().matches('/api/v1/*$')"
+        }
+      }
+    }
+  }
+}
+
+resource "google_compute_security_policy" "session-throttling" {
+  name     = "session-throttle"
+  provider = google-beta
+
+  rule {
+    action   = "throttle"
+    preview  = true
+    priority = "901"
+    rate_limit_options {
+      conform_action      = "allow"
+      exceed_action       = "deny(429)"
+      enforce_on_key      = "HTTP_COOKIE"
+      enforce_on_key_name = "session"
+      rate_limit_threshold {
+        count        = "30"
+        interval_sec = "60"
+      }
+    }
+    match {
+      match {
+        expr {
+          expression = "!request.path.lower().matches('/api/v1/*$')"
+        }
+      }
+    }
+  }
+}
+
+resource "google_compute_security_policy" "login-throttling" {
+  name     = "login-throttle"
+  provider = google-beta
+
+  rule {
+    action   = "throttle"
+    preview  = true
+    priority = "900"
+    rate_limit_options {
+      conform_action = "allow"
+      exceed_action  = "deny(429)"
+      enforce_on_key = "IP"
+      rate_limit_threshold {
+        count        = "10"
+        interval_sec = "60"
+      }
+    }
+    match {
+      match {
+        expr {
+          expression = "request.path.lower().matches('/login/*$')"
+        }
+      }
+    }
+  }
+}
