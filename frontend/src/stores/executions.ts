@@ -123,9 +123,14 @@ export const stopExecution = async (id: string, exp: string, skip_rollbacks: boo
     if (!response.ok) {
       throw new Error(response.statusText);
     }
-    let e = execution.get();
-    e!.user_state.current = "terminated";
-    updateExecution(e!);
+    let exec = execution.get();
+    exec!.user_state.current = "terminated";
+    updateExecution(exec!);
+    const n: Notification = {
+      title: "Execution successfully stopped",
+      message: `Termination can take a few seconds to proceed.${ skip_rollbacks ? " Rollbacks will not be played." : ""}`
+    }
+    addNotification(n);
   } catch (e) {
     const n: Notification = {
       title: "Execution couldn't be stopped",
@@ -156,9 +161,14 @@ export const pauseExecution = async (id: string, exp: string) => {
     if (!response.ok) {
       throw new Error(response.statusText);
     }
-    let e = execution.get();
-    e!.user_state.current = "paused";
-    updateExecution(e!);
+    let exec = execution.get();
+    exec!.user_state.current = "paused";
+    updateExecution(exec!);
+    const n: Notification = {
+      title: "Execution successfully paused",
+      message: "It will be paused after the current activity is over."
+    }
+    addNotification(n);
   } catch (e) {
     const n: Notification = {
       title: "Execution couldn't be paused",
@@ -188,9 +198,14 @@ export const resumeExecution = async (id: string, exp: string) => {
     if (!response.ok) {
       throw new Error(response.statusText);
     }
-    let e = execution.get();
-    e!.user_state.current = "running";
-    updateExecution(e!);
+    let exec = execution.get();
+    exec!.user_state.current = "running";
+    updateExecution(exec!);
+    const n: Notification = {
+      title: "Execution successfully resumed",
+      message: "The next queued activity will start in a few seconds."
+    }
+    addNotification(n);
   } catch (e) {
     const n: Notification = {
       title: "Execution couldn't be resumed",
