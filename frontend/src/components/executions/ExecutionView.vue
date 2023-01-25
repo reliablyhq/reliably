@@ -109,102 +109,12 @@
       <h2>Timeline</h2>
       <ExecutionTimeline :execution="exec" />
     </section>
-    <section class="executionSection executionSection--ssh">
-      <h2>Steady States</h2>
-      <dl>
-        <div>
-          <dt>Before</dt>
-          <dd>
-            <JsonViewer
-              :json="
-                JSON.stringify(exec.result['steady_states'].before, null, 2)
-              "
-              :no-padding="true"
-            />
-          </dd>
-        </div>
-        <div>
-          <dt>During</dt>
-          <dd>
-            <JsonViewer
-              :json="
-                JSON.stringify(exec.result['steady_states'].during, null, 2)
-              "
-              :no-padding="true"
-            />
-          </dd>
-        </div>
-        <div>
-          <dt>After</dt>
-          <dd>
-            <JsonViewer
-              :json="
-                JSON.stringify(exec.result['steady_states'].after, null, 2)
-              "
-              :no-padding="true"
-            />
-          </dd>
-        </div>
-      </dl>
-    </section>
-    <section class="executionSection executionSection--run">
-      <h2>Run</h2>
-      <div v-for="(run, index) in exec.result.run" :key="index">
-        <dl>
-          <div>
-            <dt>Status</dt>
-            <dd>{{ run.status }}</dd>
-          </div>
-          <div>
-            <dt>Duration (seconds)</dt>
-            <dd>{{ run.duration }}</dd>
-          </div>
-          <div>
-            <dt>Start</dt>
-            <dd>{{ humanReadableTime(run.start, "short") }}</dd>
-          </div>
-          <div>
-            <dt>End</dt>
-            <dd>{{ humanReadableTime(run.end, "short") }}</dd>
-          </div>
-        </dl>
-        <dl>
-          <div>
-            <dt>Output</dt>
-            <dd>
-              <JsonViewer
-                :json="JSON.stringify(run.output, null, 2)"
-                :no-padding="true"
-              />
-            </dd>
-          </div>
-          <div>
-            <dt>Activity</dt>
-            <dd>
-              <JsonViewer
-                :json="JSON.stringify(run.activity, null, 2)"
-                :no-padding="true"
-              />
-            </dd>
-          </div>
-        </dl>
-      </div>
-    </section>
-    <section class="executionSection executionSection--rollbacks">
-      <h2>Rollbacks</h2>
-      <div>
-        <JsonViewer
-          :json="JSON.stringify(exec.result.rollbacks, null, 2)"
-          :no-padding="true"
-        />
-      </div>
-    </section>
     <section class="executionSection executionSection--experiment">
       <header>
         <h2>Experiment</h2>
         <div>
           <a :href="`/experiments/view/?id=${exec.experiment_id}`">
-            View details
+            View experiment
           </a>
         </div>
       </header>
@@ -405,6 +315,10 @@ onMounted(async () => {
         align-items: baseline;
         gap: var(--space-small);
       }
+    }
+
+    &--timeline {
+      margin-bottom: var(--space-small);
     }
   }
 }

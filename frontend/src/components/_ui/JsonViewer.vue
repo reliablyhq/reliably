@@ -143,6 +143,7 @@ onMounted(async () => {
 <style lang="scss">
 .jsonViewer {
   .shiki {
+    margin-bottom: 0;
     overflow-x: auto;
   }
 }
