@@ -138,8 +138,9 @@ export const stopExecution = async (id: string, exp: string, skip_rollbacks: boo
   } catch (e) {
     const n: Notification = {
       title: "Execution couldn't be stopped",
-      message: (e as Error).message
-    }
+      message: (e as Error).message,
+      type: "error",
+    };
     addNotification(n);
   } finally {
     decreaseLoaderCounter();
