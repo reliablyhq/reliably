@@ -261,7 +261,7 @@ def add_activities_duration(
     for loc in ("ssh-before", "method", "ssh-after", "rollback"):
         for activity in activities[loc]:
             item = items[index]
-            item["data"][0] = activity["duration"]
+            item["data"][0] = activity.get("duration", 0)
             item["status"][0] = activity.get("status", None)
             item["tolerance_met"][0] = activity.get("tolerance_met", None)
 
