@@ -111,7 +111,8 @@ export const tryLogin = async (context: string) => {
     } catch (e) {
       const n: Notification = {
         title: "We couldn't log you in",
-        message: (e as Error).message
+        message: (e as Error).message,
+        type: "error",
       }
       addNotification(n);
     }
@@ -165,7 +166,8 @@ export const fetchTokens = async () => {
   } catch (e) {
     const n: Notification = {
       title: "Tokens couldn't be fetched",
-      message: (e as Error).message
+      message: (e as Error).message,
+      type: "error",
     }
     addNotification(n);
   } finally {
@@ -202,7 +204,8 @@ export const fetchToken = async (tokenId: string) => {
   } catch (e) {
     const n: Notification = {
       title: "Token couldn't be fetched",
-      message: (e as Error).message
+      message: (e as Error).message,
+      type: "error",
     }
     addNotification(n);
   } finally {
@@ -232,7 +235,8 @@ export const createToken = async (tokenName: string): Promise<void | Token> => {
     // Error 409: a token with this name already exists
     const n: Notification = {
       title: "Token couldn't be created",
-      message: (e as Error).message
+      message: (e as Error).message,
+      type: "error",
     }
     addNotification(n);
   } finally {
@@ -251,7 +255,8 @@ export const deleteToken = async (id: string, orgId: string) => {
   } catch (e) {
     const n: Notification = {
       title: "Token couldn't be deleted",
-      message: (e as Error).message
+      message: (e as Error).message,
+      type: "error",
     }
     addNotification(n);
   } finally {

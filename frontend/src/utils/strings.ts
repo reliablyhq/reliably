@@ -46,6 +46,7 @@ export function urlToRepository(url: string): Repository {
     const n: Notification = {
       title: "This is not a valid repository URL",
       message: (e as Error).message,
+      type: "error",
     };
     addNotification(n);
   } finally {

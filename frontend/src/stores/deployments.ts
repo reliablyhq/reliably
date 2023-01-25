@@ -61,7 +61,8 @@ export const fetchDeployments = async (page: number) => {
   } catch (e) {
     const n: Notification = {
       title: "Deployments couldn't be fetched",
-      message: (e as Error).message
+      message: (e as Error).message,
+      type: "error"
     }
     addNotification(n);
   } finally {
@@ -89,7 +90,8 @@ export const createDeployment = async (deployment: Deployment) => {
   } catch (e) {
     const n: Notification = {
       title: "Deployment couldn't be created",
-      message: (e as Error).message
+      message: (e as Error).message,
+      type: "error"
     }
     addNotification(n);
   } finally {
@@ -122,7 +124,8 @@ export const fetchDeployment = async (id: string) => {
   } catch (e) {
     const n: Notification = {
       title: "Deployment couldn't be fetched",
-      message: (e as Error).message
+      message: (e as Error).message,
+      type: "error"
     }
     addNotification(n);
   }
@@ -140,6 +143,7 @@ export const deleteDeployment = async (id: string): Promise<boolean> => {
       const n: Notification = {
         title: "Deployment couldn't be deleted",
         message: "This deployment is used by a plan. You must delete the plan before proceeding.",
+        type: "error",
       };
       addNotification(n);
       success = false;
@@ -149,7 +153,8 @@ export const deleteDeployment = async (id: string): Promise<boolean> => {
   } catch (e) {
     const n: Notification = {
       title: "Deployment couldn't be deleted",
-      message: (e as Error).message
+      message: (e as Error).message,
+      type: "error"
     }
     addNotification(n);
     success = false;

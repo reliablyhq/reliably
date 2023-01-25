@@ -74,7 +74,8 @@ export const fetchExperiments = async (page: number) => {
   } catch (e) {
     const n: Notification = {
       title: "Experiments couldn't be fetched",
-      message: (e as Error).message
+      message: (e as Error).message,
+      type: "error",
     }
     addNotification(n);
   } finally {
@@ -107,7 +108,8 @@ export const fetchExperiment = async (id: string) => {
   } catch (e) {
     const n: Notification = {
       title: "Experiment couldn't be fetched",
-      message: (e as Error).message
+      message: (e as Error).message,
+      type: "error",
     }
     addNotification(n);
   } finally {
@@ -126,6 +128,7 @@ export const deleteExperiment = async (id: string) => {
       const n: Notification = {
         title: "Experiment couldn't be deleted",
         message: "This experiment is used by a plan. You must delete the plan before proceeding.",
+        type: "warning",
       };
       addNotification(n);
       success = false;
@@ -135,7 +138,8 @@ export const deleteExperiment = async (id: string) => {
   } catch (e) {
     const n: Notification = {
       title: "Experiment couldn't be deleted",
-      message: (e as Error).message
+      message: (e as Error).message,
+      type: "error",
     }
     addNotification(n);
     success = false;
@@ -170,7 +174,8 @@ export const importExperiment = async (experiment: ExperimentImportPayload, run?
   } catch (e) {
     const n: Notification = {
       title: "Experiment couldn't be imported",
-      message: (e as Error).message
+      message: (e as Error).message,
+      type: "error",
     }
     addNotification(n);
   } finally {
@@ -204,7 +209,8 @@ export const fetchAllExperiments = async () => {
   } catch (e) {
     const n: Notification = {
       title: "Experiments couldn't be fetched",
-      message: (e as Error).message
+      message: (e as Error).message,
+      type: "error",
     }
     addNotification(n);
   } finally {
