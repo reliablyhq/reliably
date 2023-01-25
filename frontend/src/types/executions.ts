@@ -1,4 +1,4 @@
-import type { Experiment } from "./experiments";
+import type { ExperimentDefinition } from "./experiments";
 
 export interface Execution {
   id: string;
@@ -14,12 +14,12 @@ export interface Execution {
     deviated?: boolean;
   };
   result: ExecutionResult;
-  experiment: Experiment;
 }
 
 export interface ExecutionResult {
   deviated: boolean;
   status: string;
+  experiment: ExperimentDefinition;
   [key: string]: any;
 }
 

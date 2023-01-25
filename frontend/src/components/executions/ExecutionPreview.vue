@@ -18,7 +18,7 @@
       </div>
       <div class="executionPreview__exp">
         <a :href="`/experiments/view/?id=${execution.experiment_id}`">
-          View experiment <strong v-if="execution.experiment !== undefined">{{ execution.experiment.definition.title }}</strong>
+          View experiment <strong v-if="execution.result.experiment !== undefined">{{ execution.result.experiment.title }}</strong>
         </a>
       </div>
     </div>
