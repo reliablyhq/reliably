@@ -32,18 +32,26 @@ class ExecutionFinishedState(BaseSchema):
     deviated: bool = False
 
 
+class ExecutionStateUser(BaseSchema):
+    name: str
+    id: UUID4
+
+
 class ExecutionTerminateState(BaseSchema):
     current: Literal["terminate"] = "terminate"
     skip_rollbacks: bool = False
+    user: ExecutionStateUser | None
 
 
 class ExecutionPauseState(BaseSchema):
     current: Literal["pause"] = "pause"
     duration: conint(ge=0, le=3300, strict=True)  # type: ignore
+    user: ExecutionStateUser | None
 
 
 class ExecutionResumeState(BaseSchema):
     current: Literal["resume"] = "resume"
+    user: ExecutionStateUser | None
 
 
 class ExecutionBase(BaseSchema):  # pragma: no cover

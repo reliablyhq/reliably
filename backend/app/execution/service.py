@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import experiment, organization, plan, series
+from app import account, experiment, organization, plan, series
 from app.dependencies.database import SessionLocal, get_db
 from app.dependencies.org import valid_org
 
@@ -200,6 +200,7 @@ async def set_user_state(
     | schemas.ExecutionRunningState
     | schemas.ExecutionFinishedState
     | schemas.ExecutionResumeState,
+    user: account.models.User = Depends(account.validators.valid_user),
     exp: experiment.models.Experiment = Depends(
         experiment.validators.valid_experiment
     ),
@@ -211,6 +212,18 @@ async def set_user_state(
         db, exp.id, exec.id  # type: ignore
     ):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+    if isinstance(
+        state,
+        (
+            schemas.ExecutionTerminateState,
+            schemas.ExecutionPauseState,
+            schemas.ExecutionResumeState,
+        ),
+    ):
+        state.user = schemas.ExecutionStateUser(
+            name=user.username, id=str(user.id)
+        )
 
     await crud.set_user_state(db, org.id, exec.id, state.dict())  # type: ignore
 
