@@ -1,3 +1,5 @@
+import type { Experiment } from "./experiments";
+
 export interface Execution {
   id: string;
   org_id: string;
@@ -12,6 +14,7 @@ export interface Execution {
     deviated?: boolean;
   };
   result: ExecutionResult;
+  experiment: Experiment;
 }
 
 export interface ExecutionResult {
