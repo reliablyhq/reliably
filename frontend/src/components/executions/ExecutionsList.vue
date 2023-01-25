@@ -13,7 +13,7 @@
     </li>
     <ExecutionPreview
       v-for="exe in execs.executions"
-      :execution="exe"
+      :execution="(exe as Execution)"
       :page="page"
       :key="exe.id"
       class="tableList__row"
