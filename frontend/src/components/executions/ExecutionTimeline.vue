@@ -16,6 +16,7 @@ import { toRefs, ref, onMounted } from "vue";
 
 import TimelineEvent from "@/components/executions/ExecutionTimelineEvent.vue";
 import type { Execution, ExecutionTimelineEvent } from "@/types/executions";
+import type { Probe } from "@/types/experiments";
 
 const props = defineProps<{
   execution: Execution;
@@ -58,6 +59,8 @@ const buildTimeline = () => {
         date: probe.end,
         tolerance_met: probe.tolerance_met,
         status: probe.status,
+        details: probe,
+        details_type: "probe",
       });
     });
     ssBeforeEvents.sort((a, b) => {
@@ -97,6 +100,8 @@ const buildTimeline = () => {
         subtitle: `${type} ends`,
         type: type,
         date: r.end,
+        details: r,
+        details_type: "run",
       });
     });
   }
@@ -117,6 +122,8 @@ const buildTimeline = () => {
         date: probe.end,
         tolerance_met: probe.tolerance_met,
         status: probe.status,
+        details: probe,
+        details_type: "probe",
       });
     });
     ssDuringEvents.sort((a, b) => {
@@ -177,6 +184,8 @@ const buildTimeline = () => {
         date: probe.end,
         tolerance_met: probe.tolerance_met,
         status: probe.status,
+        details: probe,
+        details_type: "probe",
       });
     });
     ssAfterEvents.sort((a, b) => {
@@ -216,6 +225,8 @@ const buildTimeline = () => {
         type: "rollback",
         date: rollback.end,
         status: rollback.status,
+        details: rollback,
+        details_type: "rollback",
       });
     });
     rollbacksEvents.sort((a, b) => {

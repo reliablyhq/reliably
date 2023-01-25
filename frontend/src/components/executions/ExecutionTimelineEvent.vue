@@ -49,6 +49,61 @@
       >
         <ExperimentStatus :status="event.execution_status" />
       </div>
+      <details v-if="event.details" class="timelineEventDetail">
+        <summary>
+          <MaximizeIcon />
+          <MinimizeIcon />
+          Details
+        </summary>
+        <div
+          v-if="
+            event.details_type === 'probe' || event.details_type === 'rollback'
+          "
+          class="timelineEventDetail__content timelineEventDetail__content--json"
+        >
+          <JsonViewer
+            :json="JSON.stringify(event.details, null, 2)"
+            :no-padding="true"
+          />
+        </div>
+        <div
+          v-if="event.details_type === 'run'"
+          class="timelineEventDetail__content timelineEventDetail__content--run"
+        >
+          <dl>
+            <div>
+              <dt>Status</dt>
+              <dd>{{ event.details.status }}</dd>
+            </div>
+            <div>
+              <dt>Duration (seconds)</dt>
+              <dd>{{ event.details.duration }}</dd>
+            </div>
+          </dl>
+          <dl>
+            <div>
+              <dt>Output</dt>
+              <dd>
+                <JsonViewer
+                  :json="JSON.stringify(event.details.output, null, 2)"
+                  :no-padding="true"
+                />
+              </dd>
+            </div>
+          </dl>
+          <dl>
+            <div>
+              <dt>Activity</dt>
+              <dd>
+                <JsonViewer
+                  :json="JSON.stringify(event.details.activity, null, 2)"
+                  :no-padding="true"
+                />
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </details>
     </div>
   </li>
 </template>
@@ -59,6 +114,9 @@ import dayjs from "dayjs";
 
 import ExecutionTimelineEventIcon from "@/components/executions/ExecutionTimelineEventIcon.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
+import JsonViewer from "@/components/_ui/JsonViewer.vue";
+import MaximizeIcon from "@/components/svg/MaximizeIcon.vue";
+import MinimizeIcon from "@/components/svg/MinimizeIcon.vue";
 import type { ExecutionTimelineEvent } from "@/types/executions";
 
 const props = defineProps<{
@@ -181,6 +239,88 @@ const preciseTime = computed<string>(() => {
 
   &__experimentStatus {
     margin-top: var(--space-small);
+  }
+
+  .timelineEventDetail {
+    padding-top: var(--space-small);
+
+    summary {
+      display: inline-flex;
+      gap: 0.6rem;
+      padding: 0.4rem;
+
+      border-radius: var(--border-radius-s);
+      cursor: pointer;
+      list-style: none;
+
+      color: var(--text-color-dim);
+      font-size: 1.2rem;
+      text-transform: uppercase;
+
+      svg {
+        height: 1.6rem;
+
+        &:nth-child(2) {
+          display: none;
+        }
+      }
+
+      &:hover {
+        background-color: var(--grey-200);
+      }
+    }
+
+    &[open] {
+      summary {
+        svg {
+          &:first-child {
+            display: none;
+          }
+          &:nth-child(2) {
+            display: inline-block;
+          }
+        }
+      }
+    }
+
+    &__content {
+      padding-top: var(--space-small);
+
+      &--run {
+        > div,
+        > dl {
+          padding: var(--space-small);
+
+          background-color: var(--section-background);
+          border-radius: var(--border-radius-s);
+        }
+
+        dl {
+          display: flex;
+          gap: var(--space-medium);
+
+          > div {
+            flex: 1;
+          }
+
+          > div + div {
+            padding-left: var(--space-small);
+
+            border-left: 1px solid var(--section-separator-color);
+          }
+
+          dt {
+            color: var(--text-color-dim);
+            font-size: 1.4rem;
+            text-transform: uppercase;
+          }
+        }
+
+        dl + dl {
+          margin-top: var(--space-small);
+        }
+      }
+    }
   }
 
   &--odd {

@@ -204,7 +204,7 @@
         <h2>Experiment</h2>
         <div>
           <a :href="`/experiments/view/?id=${exec.experiment_id}`">
-            View details
+            View experiment
           </a>
         </div>
       </header>
