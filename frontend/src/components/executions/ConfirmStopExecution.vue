@@ -49,18 +49,7 @@ const cancel = () => {
 
 const proceed = async () => {
   await stopExecution(id.value, exp.value, areRollbacksSkipped.value);
-  // if (inPlace?.value === true) {
-  //   let p: number = 1;
-  //   if (page !== undefined && page.value) {
-  //     p = page.value;
-  //   }
-  //   await fetchExecutions(p);
-  //   emit("close");
-  // } else if (toExp?.value === true) {
-  //   window.location.replace(`/deployments?view=${exp}`);
-  // } else {
-  //   window.location.replace("/deployments");
-  // }
+  emit("close");
 };
 </script>
 
