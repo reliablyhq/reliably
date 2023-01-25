@@ -144,6 +144,7 @@ function dec2hex(dec: number): string {
 
 // generateKey :: Integer -> String
 // Used to generate a random key for environment secrets
+// and some v-models
 export function generateKey(len: number) {
   var arr = new Uint8Array(len / 2);
   crypto.getRandomValues(arr);
