@@ -316,6 +316,10 @@ onMounted(async () => {
         gap: var(--space-small);
       }
     }
+
+    &--timeline {
+      margin-bottom: var(--space-small);
+    }
   }
 }
 </style>
