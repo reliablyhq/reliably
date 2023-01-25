@@ -109,22 +109,6 @@
       <h2>Timeline</h2>
       <ExecutionTimeline :execution="exec" />
     </section>
-    <section class="executionSection executionSection--experiment">
-      <header>
-        <h2>Experiment</h2>
-        <div>
-          <a :href="`/experiments/view/?id=${exec.experiment_id}`">
-            View experiment
-          </a>
-        </div>
-      </header>
-      <div>
-        <JsonViewer
-          :json="JSON.stringify(exec.result.experiment, null, 2)"
-          :no-padding="true"
-        />
-      </div>
-    </section>
     <ModalWindow
       v-if="isDeleteDisplayed"
       :hasCloseButton="true"
@@ -307,18 +291,6 @@ onMounted(async () => {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-    }
-
-    &--experiment {
-      header {
-        display: flex;
-        align-items: baseline;
-        gap: var(--space-small);
-      }
-    }
-
-    &--timeline {
-      margin-bottom: var(--space-small);
     }
   }
 }
