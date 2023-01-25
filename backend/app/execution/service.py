@@ -7,6 +7,7 @@ from fastapi.responses import PlainTextResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import account, experiment, organization, plan, series
+from app.dependencies.auth import with_user_in_org
 from app.dependencies.database import SessionLocal, get_db
 from app.dependencies.org import valid_org
 
@@ -200,7 +201,7 @@ async def set_user_state(
     | schemas.ExecutionRunningState
     | schemas.ExecutionFinishedState
     | schemas.ExecutionResumeState,
-    user: account.models.User = Depends(account.validators.valid_user),
+    user: account.models.User = Depends(with_user_in_org),
     exp: experiment.models.Experiment = Depends(
         experiment.validators.valid_experiment
     ),
