@@ -55,21 +55,7 @@
           <MinimizeIcon />
           Details
         </summary>
-        <div
-          v-if="
-            event.details_type === 'probe' || event.details_type === 'rollback'
-          "
-          class="timelineEventDetail__content timelineEventDetail__content--json"
-        >
-          <JsonViewer
-            :json="JSON.stringify(event.details, null, 2)"
-            :no-padding="true"
-          />
-        </div>
-        <div
-          v-if="event.details_type === 'run'"
-          class="timelineEventDetail__content timelineEventDetail__content--run"
-        >
+        <div class="timelineEventDetail__content">
           <dl>
             <div>
               <dt>Status</dt>
@@ -286,39 +272,37 @@ const preciseTime = computed<string>(() => {
     &__content {
       padding-top: var(--space-small);
 
-      &--run {
-        > div,
-        > dl {
-          padding: var(--space-small);
+      > div,
+      > dl {
+        padding: var(--space-small);
 
-          background-color: var(--section-background);
-          border-radius: var(--border-radius-s);
+        background-color: var(--section-background);
+        border-radius: var(--border-radius-s);
+      }
+
+      dl {
+        display: flex;
+        gap: var(--space-medium);
+
+        > div {
+          flex: 1;
         }
 
-        dl {
-          display: flex;
-          gap: var(--space-medium);
+        > div + div {
+          padding-left: var(--space-small);
 
-          > div {
-            flex: 1;
-          }
-
-          > div + div {
-            padding-left: var(--space-small);
-
-            border-left: 1px solid var(--section-separator-color);
-          }
-
-          dt {
-            color: var(--text-color-dim);
-            font-size: 1.4rem;
-            text-transform: uppercase;
-          }
+          border-left: 1px solid var(--section-separator-color);
         }
 
-        dl + dl {
-          margin-top: var(--space-small);
+        dt {
+          color: var(--text-color-dim);
+          font-size: 1.4rem;
+          text-transform: uppercase;
         }
+      }
+
+      dl + dl {
+        margin-top: var(--space-small);
       }
     }
   }
