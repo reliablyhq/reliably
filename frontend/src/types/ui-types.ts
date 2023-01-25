@@ -77,6 +77,7 @@ export interface Notification {
   id?: string;
   title: string;
   message: string;
+  type?: string | null;
   autoClose?: boolean;
   hide?: boolean;
   createdAt?: Date | string;

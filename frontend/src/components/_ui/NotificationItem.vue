@@ -1,8 +1,15 @@
 <template>
-  <li class="notification" :class="{ 'notification--closing': isClosing }">
+  <li class="notification" :class="classObject">
     <article>
-      <h3>{{ n.title }}</h3>
-      <p>{{ n.message }}</p>
+      <div v-if="n.type !== undefined" class="notification__icon">
+        <NotificationError v-if="n.type === 'error'" />
+        <NotificationWarning v-if="n.type === 'warning'" />
+        <NotificationSuccess v-if="n.type === 'success'" />
+      </div>
+      <div class="notification__text">
+        <h3>{{ n.title }}</h3>
+        <p>{{ n.message }}</p>
+      </div>
       <button @click.prevent="close">
         <span class="screen-reader-text">Close</span>
         <CloseIcon />
@@ -12,8 +19,11 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref } from "vue";
+import { toRefs, ref, computed } from "vue";
 import CloseIcon from "@/components/svg/CloseIcon.vue";
+import NotificationError from "@/components/svg/NotificationErrorIcon.vue";
+import NotificationWarning from "@/components/svg/NotificationWarningIcon.vue";
+import NotificationSuccess from "@/components/svg/NotificationSuccessIcon.vue";
 
 import { removeNotification } from "@/stores/notifications";
 
@@ -27,6 +37,11 @@ const { n } = toRefs(props);
 
 const isClosing = ref<boolean>(false);
 
+const classObject = computed(() => ({
+  "notification--closing": isClosing.value,
+  "notification--error": n.value.type !== undefined && n.value.type === "error",
+}));
+
 const close = () => {
   removeNotification(n.value.id!);
 };
@@ -35,14 +50,23 @@ const close = () => {
 <style lang="scss" scoped>
 @use "../../styles/abstracts/mixins" as *;
 .notification {
+  --notificationColor: var(--grey-100);
+  // --notificationBackground: hsla(240, 3.7%, 15.88%, 0.9);
+
   article {
     position: relative;
 
+    display: flex;
     width: 100%;
 
     padding: var(--space-small);
 
-    background-color: hsla(240, 3.7%, 15.88%, 0.9);
+    // background-color: hsla(240, 3.7%, 15.88%, 0.9);
+    background: linear-gradient(
+      to right,
+      var(--notificationColor) -60%,
+      hsla(240, 3.7%, 15.88%, 0.9) 10rem
+    );
     border-radius: var(--border-radius-s);
 
     color: var(--grey-200);
@@ -52,7 +76,7 @@ const close = () => {
     h3 {
       margin-bottom: 0;
 
-      color: var(--grey-100);
+      color: var(--notificationColor);
       font-size: 1.6rem;
     }
 
@@ -98,6 +122,29 @@ const close = () => {
         pointer-events: all;
       }
     }
+  }
+
+  &__icon {
+    display: flex;
+    align-items: center;
+    width: 4rem;
+
+    svg {
+      height: 2.4rem;
+      color: var(--notificationColor);
+    }
+  }
+
+  &--error {
+    --notificationColor: rgb(255, 60, 88);
+  }
+
+  &--success {
+    --notificationColor: var(--green-400);
+  }
+
+  &--warning {
+    --notificationColor: var(--yellow-500);
   }
 }
 </style>

@@ -108,6 +108,7 @@ const fetchCfExp = async () => {
     const n: Notification = {
       title: "Contributions couldn't be fetched",
       message: (e as Error).message,
+      type: "error",
     };
     addNotification(n);
     contributionsForExperiments.setKey("state", "error");
@@ -265,6 +266,7 @@ const fetchCfExe = async () => {
     const n: Notification = {
       title: "Contributions couldn't be fetched",
       message: (e as Error).message,
+      type: "error",
     };
     addNotification(n);
     contributionsForRadar.setKey("state", "error");
@@ -329,6 +331,7 @@ const fetchExePExp = async (id: string) => {
     const n: Notification = {
       title: "Executions data couldn't be fetched",
       message: (e as Error).message,
+      type: "error",
     };
     addNotification(n);
     executionsPerExperiment.setKey("state", "error");

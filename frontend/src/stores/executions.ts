@@ -96,7 +96,8 @@ export const deleteExecution = async (id: string, exp: string) => {
   } catch (e) {
     const n: Notification = {
       title: "Execution couldn't be deleted",
-      message: (e as Error).message
+      message: (e as Error).message,
+      type: "error",
     }
     addNotification(n);
   } finally {
@@ -132,14 +133,16 @@ export const stopExecution = async (id: string, exp: string, skip_rollbacks: boo
     updateExecution(exec!);
     const n: Notification = {
       title: "Execution successfully stopped",
-      message: `Termination can take a few seconds to proceed.${ skip_rollbacks ? " Rollbacks will not be played." : ""}`
+      message: `Termination can take a few seconds to proceed.${ skip_rollbacks ? " Rollbacks will not be played." : ""}`,
+      type: "success",
     }
     addNotification(n);
   } catch (e) {
     const n: Notification = {
       title: "Execution couldn't be stopped",
-      message: (e as Error).message
-    }
+      message: (e as Error).message,
+      type: "error",
+    };
     addNotification(n);
   } finally {
     decreaseLoaderCounter();
@@ -174,13 +177,15 @@ export const pauseExecution = async (id: string, exp: string) => {
     updateExecution(exec!);
     const n: Notification = {
       title: "Execution successfully paused",
-      message: "It will be paused after the current activity is over."
+      message: "It will be paused after the current activity is over.",
+      type: "success",
     }
     addNotification(n);
   } catch (e) {
     const n: Notification = {
       title: "Execution couldn't be paused",
-      message: (e as Error).message
+      message: (e as Error).message,
+      type: "error",
     }
     addNotification(n);
   } finally {
@@ -215,13 +220,15 @@ export const resumeExecution = async (id: string, exp: string) => {
     updateExecution(exec!);
     const n: Notification = {
       title: "Execution successfully resumed",
-      message: "The next queued activity will start in a few seconds."
+      message: "The next queued activity will start in a few seconds.",
+      type: "success",
     }
     addNotification(n);
   } catch (e) {
     const n: Notification = {
       title: "Execution couldn't be resumed",
-      message: (e as Error).message
+      message: (e as Error).message,
+      type: "error",
     }
     addNotification(n);
   } finally {
@@ -277,7 +284,8 @@ export const fetchExperimentStatus = async (id: string) => {
   } catch (e) {
     const n: Notification = {
       title: "Experiment Status couldn't be retrieved",
-      message: (e as Error).message
+      message: (e as Error).message,
+      type: "error",
     }
     addNotification(n);
   } finally {

@@ -60,6 +60,7 @@ export const fetchEnvironments = async (page: number) => {
     const n: Notification = {
       title: "Environments couldn't be fetched",
       message: (e as Error).message,
+      type: "error",
     };
     addNotification(n);
   } finally {
@@ -93,6 +94,7 @@ export const fetchEnvironment = async (id: string) => {
     const n: Notification = {
       title: "Environment couldn't be fetched",
       message: (e as Error).message,
+      type: "error",
     };
     addNotification(n);
   }
@@ -110,6 +112,8 @@ export const deleteEnvironment = async (id: string): Promise<boolean> => {
       const n: Notification = {
         title: "Environment couldn't be deleted",
         message: "This environment is used by a plan. You must delete the plan before proceeding.",
+        type: "warning",
+
       };
       addNotification(n);
       success = false;
@@ -120,6 +124,7 @@ export const deleteEnvironment = async (id: string): Promise<boolean> => {
     const n: Notification = {
       title: "Environment couldn't be deleted",
       message: (e as Error).message,
+      type: "error",
     };
     addNotification(n);
     success = false;
@@ -150,6 +155,7 @@ export const createEnvironment = async (environment: Environment) => {
     const n: Notification = {
       title: "Environment couldn't be created",
       message: (e as Error).message,
+      type: "error",
     };
     addNotification(n);
   } finally {

@@ -98,6 +98,7 @@ export const fetchRelatedPlans = async (id: string, type: string) => {
     const n: Notification = {
       title: "Plans couldn't be fetched",
       message: (e as Error).message,
+      type: "error",
     };
     addNotification(n);
   } finally {
@@ -126,6 +127,7 @@ export const createPlan = async (plan: PlanCreate) => {
     const n: Notification = {
       title: "Plan couldn't be created",
       message: (e as Error).message,
+      type: "error",
     };
     addNotification(n);
   } finally {
@@ -145,6 +147,7 @@ export const deletePlan = async (id: string) => {
     const n: Notification = {
       title: "Plan couldn't be deleted",
       message: (e as Error).message,
+      type: "error",
     };
     addNotification(n);
   } finally {

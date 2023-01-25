@@ -16,6 +16,7 @@ export const addNotification = action(
       hide: n.hide === undefined ? false : n.hide,
       createdAt: new Date(),
       id: uuid.v4(),
+      type: n.type === undefined ? null : n.type,
     };
     store.set([...store.get(), notification]);
     return store.get();
