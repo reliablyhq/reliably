@@ -13,7 +13,7 @@
           name="skipRollbacks"
           v-model="areRollbacksSkipped"
         />
-        <label for="skipRollbacks">Skip rollbacks</label>
+        <label for="skipRollbacks">Terminate ungracefully</label>
       </div>
     </div>
     <div class="inputWrapper">
@@ -65,6 +65,9 @@ const proceed = async () => {
 </script>
 
 <style lang="scss" scoped>
+form {
+  margin-top: var(--space-small);
+}
 .button + .button {
   margin-left: var(--space-small);
 }
