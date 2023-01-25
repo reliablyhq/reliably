@@ -1,14 +1,20 @@
 <template>
   <div class="jsonViewer" :class="{ 'jsonViewer--noPadding': noPadding }">
-    <div class="jsonViewer__switcher radioToggle">
-      <div class="radioToggle__inputWrapper">
-        <input type="radio" id="json" value="json" v-model="displayedLang" />
-        <label for="json">JSON</label>
-      </div>
-      <div class="radioToggle__inputWrapper">
-        <input type="radio" id="yaml" value="yaml" v-model="displayedLang" />
-        <label for="yaml">YAML</label>
-      </div>
+    <div class="jsonViewer__switcher">
+      <button
+        class="jsonViewerSwitch"
+        :class="{ 'jsonViewerSwitch--active': displayedLang === 'json' }"
+        @click.prevent="switchLangTo('json')"
+      >
+        JSON
+      </button>
+      <button
+        class="jsonViewerSwitch"
+        :class="{ 'jsonViewerSwitch--active': displayedLang === 'yaml ' }"
+        @click.prevent="switchLangTo('yaml')"
+      >
+        YAML
+      </button>
     </div>
     <div
       class="jsonViewer__content"
@@ -57,6 +63,11 @@ const { json } = toRefs(props);
 const rawYaml = ref<string>("");
 
 const displayedLang = ref<string>("json");
+function switchLangTo(l: string): void {
+  if (l === "json" || l === "yaml") {
+    displayedLang.value = l;
+  }
+}
 
 const highlightedJson = ref<string>("");
 const highlightedYaml = ref<string>("");
@@ -105,6 +116,36 @@ onMounted(async () => {
     padding: 0;
   }
 
+  &__switcher {
+    display: flex;
+    gap: 0.6rem;
+
+    .jsonViewerSwitch {
+      padding: 0.4rem;
+
+      background-color: var(--lang-switcher-label);
+      border: none;
+      border-radius: var(--border-radius-s);
+      cursor: pointer;
+
+      color: var(--text-color-dim);
+      font-size: 1.4rem;
+
+      &:hover {
+        background-color: var(--lang-switcher-label-hover);
+
+        color: var(--text-color-bright);
+      }
+
+      &--active {
+        background-color: var(--lang-switcher-label-active);
+        cursor: default;
+
+        color: var(--text-color);
+      }
+    }
+  }
+
   &__content {
     visibility: hidden;
 
@@ -115,6 +156,8 @@ onMounted(async () => {
     &--yaml {
       position: absolute;
       top: 4rem;
+
+      width: 100%;
     }
   }
 
@@ -132,19 +175,15 @@ onMounted(async () => {
     }
   }
 
+  .shiki {
+    margin-bottom: 0;
+    overflow-x: auto;
+  }
+
   &:hover {
     .clipboard {
       visibility: visible;
     }
-  }
-}
-</style>
-
-<style lang="scss">
-.jsonViewer {
-  .shiki {
-    margin-bottom: 0;
-    overflow-x: auto;
   }
 }
 </style>
