@@ -4,6 +4,7 @@ from pydantic import UUID4
 from sqlalchemy import asc, delete, desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import execution
 from app.database import DictBundle, SessionLocal
 
 from . import models, schemas
@@ -193,26 +194,18 @@ def add_control_block(
     )
 
 
-async def increment_executions_count(
-    db: AsyncSession, org_id: UUID4, exp_id: UUID4, current_count: int
+async def update_executions_count(
+    db: AsyncSession, org_id: UUID4, exp_id: UUID4
 ) -> None:
     await db.execute(
         update(models.Experiment)
         .where(models.Experiment.id == str(exp_id))
         .where(models.Experiment.org_id == str(org_id))
-        .values(executions_count=current_count + 1)
-    )
-    await db.commit()
-
-
-async def decrement_executions_count(
-    db: AsyncSession, org_id: UUID4, exp_id: UUID4, current_count: int
-) -> None:
-    await db.execute(
-        update(models.Experiment)
-        .where(models.Experiment.id == str(exp_id))
-        .where(models.Experiment.org_id == str(org_id))
-        .values(executions_count=max(current_count - 1, 0))
+        .values(
+            executions_count=select(func.count(execution.models.Execution.id))
+            .where(execution.models.Execution.org_id == str(org_id))
+            .where(execution.models.Execution.experiment_id == str(exp_id))
+        )
     )
     await db.commit()
 

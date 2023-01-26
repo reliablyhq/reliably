@@ -79,8 +79,8 @@ async def create(
     x = await crud.create_execution(db, org.id, exp.id, exec)  # type: ignore
 
     async with SessionLocal() as session:
-        await experiment.crud.increment_executions_count(
-            session, org.id, exp.id, exp.executions_count  # type: ignore
+        await experiment.crud.update_executions_count(
+            session, org.id, exp.id  # type: ignore
         )
 
     if exec.plan_id:
@@ -326,8 +326,8 @@ async def delete(
         await crud.delete_execution(db, exec.id)  # type: ignore
 
     async with SessionLocal() as session:
-        await experiment.crud.decrement_executions_count(
-            session, org.id, exp.id, exp.executions_count  # type: ignore
+        await experiment.crud.update_executions_count(
+            session, org.id, exp.id  # type: ignore
         )
 
     if exec.plan_id:
