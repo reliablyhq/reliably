@@ -3,6 +3,7 @@
     <ActivityIcon v-if="event.type === 'experiment'" />
     <ThermometerIcon v-else-if="event.type === 'probe'" />
     <ToolIcon v-else-if="event.type === 'action'" />
+    <PauseCircle v-else-if="event.type === 'pause'" />
     <AlertCircle v-else-if="event.type === 'info'" />
     <RefreshCcw v-else-if="event.type === 'rollback'" />
   </div>
@@ -13,6 +14,7 @@ import { toRefs, computed } from "vue";
 
 import ActivityIcon from "@/components/svg/ActivityIcon.vue";
 import AlertCircle from "@/components/svg/AlertCircle.vue";
+import PauseCircle from "@/components/svg/PauseCircle.vue";
 import ThermometerIcon from "@/components/svg/ThermometerIcon.vue";
 import ToolIcon from "@/components/svg/ToolIcon.vue";
 import RefreshCcw from "@/components/svg/RefreshCcw.vue";
@@ -31,6 +33,7 @@ const classObject = computed(() => ({
   "eventIcon--action": event.value.type === "action",
   "eventIcon--info": event.value.type === "info",
   "eventIcon--rollback": event.value.type === "rollback",
+  "eventIcon--pause": event.value.type === "pause",
 }));
 </script>
 
@@ -69,7 +72,8 @@ const classObject = computed(() => ({
     color: var(--green-500);
   }
 
-  &--info {
+  &--info,
+  &--pause {
     background-color: var(--blue-100);
 
     color: var(--blue-500);
