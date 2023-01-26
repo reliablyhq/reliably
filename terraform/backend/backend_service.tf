@@ -259,7 +259,7 @@ resource "google_cloud_run_service" "backend_service" {
         resources {
           limits = {
             "cpu"    = "1.0",
-            "memory" = "256Mi"
+            "memory" = "512Mi"
           }
         }
 
