@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import duration from "dayjs/plugin/duration";
 import type { Repository, Notification } from "@/types/ui-types";
 import type { Experiment, Probe } from "@/types/experiments";
 import { addNotification } from "../stores/notifications";
@@ -63,6 +64,26 @@ export function humanReadableTime(
   } else {
     return dayjs(timestamp).format("D MMMM YYYY, H:mm:ss");
   }
+}
+
+export function humanReadableDuration(seconds: number): string {
+  dayjs.extend(duration);
+  let d: duration.Duration = dayjs.duration(seconds, "seconds");
+  const ms = Math.floor(d.milliseconds());
+  const s = d.seconds();
+  const m = d.minutes();
+  const h = d.hours();
+
+  let str: string = "";
+  if (h > 0) {
+    str += `${h.toString()}h `;
+  }
+  if (m > 0) {
+    str += `${m.toString()}m `;
+  }
+  str += `${s.toString()}`;
+  str += `.${ms.toString()}s`;
+  return str;
 }
 
 export function isStringSerializedJson(str: string): boolean {
