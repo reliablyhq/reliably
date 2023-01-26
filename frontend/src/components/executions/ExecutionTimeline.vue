@@ -361,27 +361,29 @@ const buildTimeline = () => {
     timeline.value.push(...rollbacksEvents);
   }
   // Experiment Ends
-  let status: "deviated" | "completed" | "interrupted" | "aborted" | "" = "";
-  if (execution.value.result.deviated) {
-    status = "deviated";
-  } else if (
-    ["aborted", "interrupted", "completed"].includes(
-      execution.value.result.status
-    )
-  ) {
-    status = execution.value.result.status as unknown as
-      | "completed"
-      | "interrupted"
-      | "aborted"
-      | "";
+  if (execution.value.user_state.current === "finished") {
+    let status: "deviated" | "completed" | "interrupted" | "aborted" | "" = "";
+    if (execution.value.result.deviated) {
+      status = "deviated";
+    } else if (
+      ["aborted", "interrupted", "completed"].includes(
+        execution.value.result.status
+      )
+    ) {
+      status = execution.value.result.status as unknown as
+        | "completed"
+        | "interrupted"
+        | "aborted"
+        | "";
+    }
+    let end: ExecutionTimelineEvent = {
+      title: "Experiment Ends",
+      date: execution.value.result.end,
+      type: "experiment",
+      execution_status: status,
+    };
+    timeline.value.push(end);
   }
-  let end: ExecutionTimelineEvent = {
-    title: "Experiment Ends",
-    date: execution.value.result.end,
-    type: "experiment",
-    execution_status: status,
-  };
-  timeline.value.push(end);
 };
 
 onMounted(async () => {
