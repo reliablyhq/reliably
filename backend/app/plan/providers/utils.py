@@ -2,6 +2,7 @@ import io
 import logging
 from typing import Any, Dict, List, Literal, cast
 
+import orjson
 from ruamel.yaml import YAML
 from starlette.requests import Request
 
@@ -126,8 +127,9 @@ def create_controls_from_integrations(
                         "provider": {
                             "type": "python",
                             "module": "chaosslack.control",
+                            "secrets": ["reliably-integration-slack"],
                             "arguments": {
-                                "channel": "${reliably_integration_slack__channel}"  # noqa: E501
+                                "channel": "${reliably_integration_slack_channel}"  # noqa: E501
                             },
                         },
                     }
@@ -157,3 +159,30 @@ def get_integrations_as_a_settings_representation(
     with io.StringIO() as s:
         yaml.dump(controls, s)
         return s.getvalue()
+
+
+def create_var_file_from_integrations(
+    integrations: List[integration.schemas.IntegrationFull],
+) -> bytes:
+    var_info: Dict[str, Any] = {"configuration": {}, "secrets": {}}
+
+    for intg in integrations:
+        match intg.provider:  # noqa
+            case "slack":
+                var_info["secrets"]["reliably-integration-slack"] = {
+                    "channel": get_value_from_secrets(intg, "channel")
+                }
+
+    return orjson.dumps(var_info, option=orjson.OPT_INDENT_2)
+
+
+def get_value_from_secrets(
+    intg: integration.schemas.IntegrationFull,
+    key: str,
+    default: str = "",
+) -> str:
+    for s in intg.environment.secrets.__root__:
+        if s.key == key:
+            return s.value.get_secret_value()
+
+    return default

@@ -14,6 +14,7 @@ from app.database import SessionLocal
 from app.plan import schemas
 from app.plan.errors import PlanFailedError
 from app.plan.providers.utils import (
+    create_var_file_from_integrations,
     get_experiment_direct_url,
     get_integrations_as_a_settings_representation,
 )
@@ -165,6 +166,8 @@ async def create_cloud_run_job(
 
         addon_vars: List[Any] = []
         sec_names = []
+        varfile_sec = None
+        varfile_path = "/home/svc/.chaostoolkit/varfile.json"
         settings_sec = None
         settings_path = "/home/svc/.chaostoolkit/settings.yaml"
 
@@ -177,13 +180,34 @@ async def create_cloud_run_job(
                     {
                         "name": "settings",
                         "secret": {
-                            "items": [{"key": "latest", "path": settings_path}],
+                            "items": [
+                                {"key": "latest", "path": "settings.yaml"}
+                            ],
                             "secretName": settings_sec,
                         },
                     }
                 )
                 volume_mounts.append(
                     {"mountPath": "/home/svc/.chaostoolkit", "name": "settings"}
+                )
+
+            varfile_sec = await store_var_file(
+                project_id, plan_id, integrations, tk
+            )
+            if varfile_sec:
+                volumes.append(
+                    {
+                        "name": "varfile",
+                        "secret": {
+                            "items": [
+                                {"key": "latest", "path": "varfile.json"}
+                            ],
+                            "secretName": varfile_sec,
+                        },
+                    }
+                )
+                volume_mounts.append(
+                    {"mountPath": "/home/svc/.chaostoolkit", "name": "varfile"}
                 )
 
             for i in integrations:
@@ -285,6 +309,21 @@ async def create_cloud_run_job(
             }
         )
 
+        args = [
+            "--no-version-check",
+            "--verbose",
+            "--settings",
+            settings_path,
+            "run",
+            "--rollback-strategy",
+            "always",
+        ]
+
+        if varfile_sec:
+            args.extend(["--var-file", varfile_path])
+
+        args.append(experiment_url)
+
         job_name = f"plan-{plan_id}"
         r = await client.post(
             f"/v1/namespaces/{project_id}/jobs",
@@ -315,15 +354,7 @@ async def create_cloud_run_job(
                                         {
                                             "image": dep.image,
                                             "volumeMounts": volume_mounts,
-                                            "args": [
-                                                "--verbose",
-                                                "--settings",
-                                                settings_path,
-                                                "run",
-                                                "--rollback-strategy",
-                                                "always",
-                                                experiment_url,
-                                            ],
+                                            "args": args,
                                             "resources": {
                                                 "limits": {
                                                     "memory": "512Mi",
@@ -620,6 +651,16 @@ async def delete_cloud_resources(
                 f"{r.status_code} => {r.json()}",
             )
 
+        secret_name = f"SET-{plan_id}-var-file"
+        secret_url = f"https://secretmanager.googleapis.com/v1/projects/{project_id}/secrets/{secret_name}"  # noqa
+        r = await client.delete(secret_url)
+        if r.status_code > 399 and r.status_code != 404:
+            raise PlanFailedError(
+                plan_id,
+                "Failed to delete secret for Reliably var file: "
+                f"{r.status_code} => {r.json()}",
+            )
+
         if env and env.secrets:
             for sec in env.secrets.__root__:
                 m = f"{plan_id}-{str(env.id)}-{sec.key}"
@@ -683,5 +724,56 @@ async def store_settings(
             )
 
     logger.info(f"Stored '{secret_name}' to hold plan '{plan_id}' settings")
+
+    return secret_name
+
+
+async def store_var_file(
+    project_id: str,
+    plan_id: str,
+    integrations: List[integration.schemas.IntegrationFull],
+    gcp_token: str,
+) -> str | None:
+    if not integrations:
+        return None
+
+    var_file = create_var_file_from_integrations(integrations)
+
+    async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
+        client.base_url = httpx.URL("https://secretmanager.googleapis.com")
+        client.headers = httpx.Headers(
+            {
+                "Accept": "application/json; charset=utf-8",
+                "Authorization": f"Bearer {gcp_token}",
+            }
+        )
+
+        secret_name = f"SET-{str(plan_id)}-var-file"
+        r = await client.post(
+            f"/v1/projects/{project_id}/secrets",
+            params={"secretId": secret_name},
+            json={"replication": {"automatic": {}}},
+        )
+        if r.status_code > 399:
+            raise PlanFailedError(
+                plan_id,
+                f"Failed to create var file for plan '{plan_id}'"
+                f"{r.status_code} => {r.json()}",
+            )
+
+        sec_value = b64encode(var_file)
+
+        r = await client.post(
+            f"/v1/projects/{project_id}/secrets/{secret_name}:addVersion",
+            json={"payload": {"data": sec_value.decode("utf-8")}},
+        )
+        if r.status_code > 399:
+            raise PlanFailedError(
+                plan_id,
+                f"Failed to add a secret version for plan '{plan_id}' var file "
+                f"{r.status_code} => {r.json()}",
+            )
+
+    logger.info(f"Stored '{secret_name}' to hold plan '{plan_id}' var file")
 
     return secret_name
