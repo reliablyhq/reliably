@@ -77,6 +77,7 @@
           <BookOpen />
         </a>
         <a
+          v-if="exec.user_state.current === 'finished'"
           :href="`/api/organization/${orgId}/experiments/${exec.experiment_id}/executions/${exec.id}/log`"
           class="button button--icon hasTooltip hasTooltip--bottom-center"
           aria-label="Logs"

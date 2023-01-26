@@ -16,7 +16,6 @@ import { toRefs, ref, onMounted } from "vue";
 
 import TimelineEvent from "@/components/executions/ExecutionTimelineEvent.vue";
 import type { Execution, ExecutionTimelineEvent } from "@/types/executions";
-import type { Probe } from "@/types/experiments";
 
 const props = defineProps<{
   execution: Execution;
