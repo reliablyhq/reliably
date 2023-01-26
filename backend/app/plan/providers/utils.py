@@ -126,9 +126,6 @@ def create_controls_from_integrations(
                         "type": "python",
                         "module": "chaosslack.control",
                         "secrets": ["reliably-integration-slack"],
-                        "arguments": {
-                            "channel": "${reliably_integration_slack_channel}"  # noqa: E501
-                        },
                     },
                 }
             case "opentelemetry":
@@ -166,12 +163,6 @@ def create_var_file_from_integrations(
                 token = get_value_from_secrets(intg, "slack-token")
                 var_info["secrets"]["reliably-integration-slack"] = {
                     "token": token
-                }
-
-                cfg = var_info["configuration"]
-                cfg["reliably_integration_slack_channel"] = {
-                    "type": "env",
-                    "key": "RELIABLY_INTEGRATION_SLACK_CHANNEL",
                 }
 
     return orjson.dumps(var_info, option=orjson.OPT_INDENT_2)
