@@ -72,7 +72,9 @@ const buildTimeline = () => {
         });
         ssBeforeEvents.push({
           title: probe.activity.name,
-          subtitle: `Experiment resumed after ${Math.floor(probe.duration)} s`,
+          subtitle: `Experiment resumed after ${Math.floor(
+            probe.duration
+          )} seconds`,
           type: "pause",
           date: probe.end,
           details: probe,
@@ -131,7 +133,9 @@ const buildTimeline = () => {
         });
         runEvents.push({
           title: r.activity.name,
-          subtitle: `Experiment resumed after ${Math.floor(r.duration)} s`,
+          subtitle: `Experiment resumed after ${Math.floor(
+            r.duration
+          )} seconds`,
           type: "pause",
           date: r.end,
           details: r,
@@ -169,7 +173,9 @@ const buildTimeline = () => {
         });
         ssDuringEvents.push({
           title: probe.activity.name,
-          subtitle: `Experiment resumed after ${Math.floor(probe.duration)} s`,
+          subtitle: `Experiment resumed after ${Math.floor(
+            probe.duration
+          )} seconds`,
           type: "pause",
           date: probe.end,
           details: probe,
@@ -248,7 +254,9 @@ const buildTimeline = () => {
         });
         ssAfterEvents.push({
           title: probe.activity.name,
-          subtitle: `Experiment resumed after ${Math.floor(probe.duration)} s`,
+          subtitle: `Experiment resumed after ${Math.floor(
+            probe.duration
+          )} seconds`,
           type: "pause",
           date: probe.end,
           details: probe,
@@ -309,7 +317,7 @@ const buildTimeline = () => {
           title: rollback.activity.name,
           subtitle: `Experiment resumed after ${Math.floor(
             rollback.duration
-          )} s`,
+          )}s`,
           type: "pause",
           date: rollback.end,
           details: rollback,
