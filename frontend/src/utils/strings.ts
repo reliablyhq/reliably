@@ -72,7 +72,7 @@ export function humanReadableDuration(seconds: number): string {
   const ms = Math.floor(d.milliseconds());
   const s = d.seconds();
   const m = d.minutes();
-  const h = d.hours();
+  const h = Math.floor(d.asHours());
 
   let str: string = "";
   if (h > 0) {

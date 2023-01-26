@@ -195,6 +195,12 @@ test("longer duration is correctly converted", () => {
   assert.equal(x, expected);
 });
 
+test("very long duration is correctly converted", () => {
+  const expected: string = "173h 17m 17.234s";
+  const x = humanReadableDuration(623837.2345678);
+  assert.equal(x, expected);
+});
+
 test("string is serialized JSON", () => {
   const expected: boolean = true;
   const str: string = '{"name":"John"}';
