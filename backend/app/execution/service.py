@@ -44,16 +44,22 @@ async def index(
     ),
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, int | List[models.Execution]]:
-    page = page - 1
+    count = int(exp.executions_count or 0)
 
-    if (limit * page) > exp.executions_count:
-        return {"count": exp.executions_count, "items": []}
+    if count == 0:
+        return {"count": count, "items": []}
+
+    page = (page - 1) if page is not None else 0
+    limit = limit if limit is not None else 10
+
+    if (limit * page) > count:
+        return {"count": count, "items": []}
 
     executions = await crud.get_executions_by_experiment(
         db, exp.id, page=page, limit=limit  # type: ignore
     )
 
-    return {"count": exp.executions_count, "items": executions}
+    return {"count": count, "items": executions}
 
 
 @router.post(
@@ -392,7 +398,18 @@ async def index_by_plan(
     db: AsyncSession = Depends(get_db),
     plan: plan.models.Plan = Depends(plan.validators.valid_plan),
 ) -> Dict[str, int | List[models.Execution]]:
+    count = int(plan.executions_count or 0)
+
+    if count == 0:
+        return {"count": count, "items": []}
+
+    page = (page - 1) if page is not None else 0
+    limit = limit if limit is not None else 10
+
+    if (limit * page) > count:
+        return {"count": count, "items": []}
+
     executions = await crud.get_executions_by_plan(
         db, plan.id, page=page - 1, limit=limit  # type: ignore
     )
-    return {"count": int(plan.executions_count), "items": executions}
+    return {"count": count, "items": executions}
