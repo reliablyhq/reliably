@@ -34,6 +34,23 @@ const sortEventsByDate = (
   return dateA.valueOf() - dateB.valueOf();
 };
 
+function isPause(event: any): boolean {
+  return event.activity.provider.module === "chaosreliably.activities.pauses";
+}
+
+function pauseTriggeredBy(event: any): string {
+  console.log(event);
+  if (isPause(event) && event.activity.provider.arguments.username) {
+    if (event.activity.provider.arguments.username !== "") {
+      return `by ${event.activity.provider.arguments.username}`;
+    } else {
+      return "";
+    }
+  } else {
+    return "";
+  }
+}
+
 const buildTimeline = () => {
   // Experiment Start
   let start: ExecutionTimelineEvent = {
@@ -46,22 +63,39 @@ const buildTimeline = () => {
   if (ssBefore !== undefined && ssBefore.length) {
     let ssBeforeEvents: ExecutionTimelineEvent[] = [];
     ssBefore.forEach((probe: any) => {
-      ssBeforeEvents.push({
-        title: probe.activity.name,
-        subtitle: "Probe starts",
-        type: "probe",
-        date: probe.start,
-      });
-      ssBeforeEvents.push({
-        title: probe.activity.name,
-        subtitle: "Probe ends",
-        type: "probe",
-        date: probe.end,
-        tolerance_met: probe.tolerance_met,
-        status: probe.status,
-        details: probe,
-        details_type: "probe",
-      });
+      if (isPause(probe)) {
+        ssBeforeEvents.push({
+          title: probe.activity.name,
+          subtitle: `Experiment paused ${pauseTriggeredBy(probe)}`,
+          type: "pause",
+          date: probe.start,
+        });
+        ssBeforeEvents.push({
+          title: probe.activity.name,
+          subtitle: `Experiment resumed after ${Math.floor(probe.duration)} s`,
+          type: "pause",
+          date: probe.end,
+          details: probe,
+          details_type: "pause",
+        });
+      } else {
+        ssBeforeEvents.push({
+          title: probe.activity.name,
+          subtitle: "Probe starts",
+          type: "probe",
+          date: probe.start,
+        });
+        ssBeforeEvents.push({
+          title: probe.activity.name,
+          subtitle: "Probe ends",
+          type: "probe",
+          date: probe.end,
+          tolerance_met: probe.tolerance_met,
+          status: probe.status,
+          details: probe,
+          details_type: "probe",
+        });
+      }
     });
     ssBeforeEvents.sort((a, b) => {
       return sortEventsByDate(a, b);
@@ -88,43 +122,77 @@ const buildTimeline = () => {
   let runEvents: ExecutionTimelineEvent[] = [];
   if (run.length) {
     run.forEach((r: any) => {
-      let type: string = r.activity.type;
-      runEvents.push({
-        title: r.activity.name,
-        subtitle: `${type} starts`,
-        type: type,
-        date: r.start,
-      });
-      runEvents.push({
-        title: r.activity.name,
-        subtitle: `${type} ends`,
-        type: type,
-        date: r.end,
-        details: r,
-        details_type: "run",
-      });
+      if (isPause(r)) {
+        runEvents.push({
+          title: r.activity.name,
+          subtitle: `Experiment paused ${pauseTriggeredBy(r)}`,
+          type: "pause",
+          date: r.start,
+        });
+        runEvents.push({
+          title: r.activity.name,
+          subtitle: `Experiment resumed after ${Math.floor(r.duration)} s`,
+          type: "pause",
+          date: r.end,
+          details: r,
+          details_type: "pause",
+        });
+      } else {
+        let type: string = r.activity.type;
+        runEvents.push({
+          title: r.activity.name,
+          subtitle: `${type} starts`,
+          type: type,
+          date: r.start,
+        });
+        runEvents.push({
+          title: r.activity.name,
+          subtitle: `${type} ends`,
+          type: type,
+          date: r.end,
+          details: r,
+          details_type: "run",
+        });
+      }
     });
   }
   let ssDuring = execution.value.result.steady_states.during.probes;
   let ssDuringEvents: ExecutionTimelineEvent[] = [];
   if (ssDuring !== undefined && ssDuring.length) {
     ssDuring.forEach((probe: any) => {
-      ssDuringEvents.push({
-        title: probe.activity.name,
-        subtitle: "Probe starts",
-        type: "probe",
-        date: probe.start,
-      });
-      ssDuringEvents.push({
-        title: probe.activity.name,
-        subtitle: "Probe ends",
-        type: "probe",
-        date: probe.end,
-        tolerance_met: probe.tolerance_met,
-        status: probe.status,
-        details: probe,
-        details_type: "probe",
-      });
+      if (isPause(probe)) {
+        ssDuringEvents.push({
+          title: probe.activity.name,
+          subtitle: `Experiment paused ${pauseTriggeredBy(probe)}`,
+          type: "pause",
+          date: probe.start,
+        });
+        ssDuringEvents.push({
+          title: probe.activity.name,
+          subtitle: `Experiment resumed after ${Math.floor(probe.duration)} s`,
+          type: "pause",
+          date: probe.end,
+          details: probe,
+          details_type: "pause",
+        });
+      } else {
+        ssDuringEvents.push({
+          title: probe.activity.name,
+          subtitle: "Probe starts",
+          type: "probe",
+          date: probe.start,
+        });
+        ssDuringEvents.push({
+          title: probe.activity.name,
+          subtitle: "Probe ends",
+          type: "probe",
+          date: probe.end,
+          tolerance_met: probe.tolerance_met,
+          status: probe.status,
+          details: probe,
+          details_type: "probe",
+        });
+      }
     });
     ssDuringEvents.sort((a, b) => {
       return sortEventsByDate(a, b);
@@ -171,22 +239,39 @@ const buildTimeline = () => {
   if (ssAfter !== undefined && ssAfter.length) {
     let ssAfterEvents: ExecutionTimelineEvent[] = [];
     ssAfter.forEach((probe: any) => {
-      ssAfterEvents.push({
-        title: probe.activity.name,
-        subtitle: "Probe starts",
-        type: "probe",
-        date: probe.start,
-      });
-      ssAfterEvents.push({
-        title: probe.activity.name,
-        subtitle: "Probe ends",
-        type: "probe",
-        date: probe.end,
-        tolerance_met: probe.tolerance_met,
-        status: probe.status,
-        details: probe,
-        details_type: "probe",
-      });
+      if (isPause(probe)) {
+        ssAfterEvents.push({
+          title: probe.activity.name,
+          subtitle: `Experiment paused ${pauseTriggeredBy(probe)}`,
+          type: "pause",
+          date: probe.start,
+        });
+        ssAfterEvents.push({
+          title: probe.activity.name,
+          subtitle: `Experiment resumed after ${Math.floor(probe.duration)} s`,
+          type: "pause",
+          date: probe.end,
+          details: probe,
+          details_type: "pause",
+        });
+      } else {
+        ssAfterEvents.push({
+          title: probe.activity.name,
+          subtitle: "Probe starts",
+          type: "probe",
+          date: probe.start,
+        });
+        ssAfterEvents.push({
+          title: probe.activity.name,
+          subtitle: "Probe ends",
+          type: "probe",
+          date: probe.end,
+          tolerance_met: probe.tolerance_met,
+          status: probe.status,
+          details: probe,
+          details_type: "probe",
+        });
+      }
     });
     ssAfterEvents.sort((a, b) => {
       return sortEventsByDate(a, b);
@@ -213,21 +298,40 @@ const buildTimeline = () => {
   if (rollbacks !== undefined && rollbacks.length) {
     let rollbacksEvents: ExecutionTimelineEvent[] = [];
     rollbacks.forEach((rollback: any) => {
-      rollbacksEvents.push({
-        title: rollback.activity.name,
-        subtitle: "Rollback starts",
-        type: "rollback",
-        date: rollback.start,
-      });
-      rollbacksEvents.push({
-        title: rollback.activity.name,
-        subtitle: "Rollback ends",
-        type: "rollback",
-        date: rollback.end,
-        status: rollback.status,
-        details: rollback,
-        details_type: "rollback",
-      });
+      if (isPause(rollback)) {
+        rollbacksEvents.push({
+          title: rollback.activity.name,
+          subtitle: `Experiment paused ${pauseTriggeredBy(rollback)}`,
+          type: "pause",
+          date: rollback.start,
+        });
+        rollbacksEvents.push({
+          title: rollback.activity.name,
+          subtitle: `Experiment resumed after ${Math.floor(
+            rollback.duration
+          )} s`,
+          type: "pause",
+          date: rollback.end,
+          details: rollback,
+          details_type: "pause",
+        });
+      } else {
+        rollbacksEvents.push({
+          title: rollback.activity.name,
+          subtitle: "Rollback starts",
+          type: "rollback",
+          date: rollback.start,
+        });
+        rollbacksEvents.push({
+          title: rollback.activity.name,
+          subtitle: "Rollback ends",
+          type: "rollback",
+          date: rollback.end,
+          status: rollback.status,
+          details: rollback,
+          details_type: "rollback",
+        });
+      }
     });
     rollbacksEvents.sort((a, b) => {
       return sortEventsByDate(a, b);
