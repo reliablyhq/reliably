@@ -39,6 +39,10 @@ async def index(
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, int | List[models.Experiment]]:
     count = await crud.count_experiments(db, org.id)  # type: ignore
+
+    if count == 0:
+        return {"count": count, "items": []}
+
     experiments = await crud.get_experiments(
         db, org.id, page=page - 1, limit=limit  # type: ignore
     )
@@ -118,10 +122,15 @@ async def summary_experiments(
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, int | List[Dict[str, str]]]:
+    count = await crud.total_experiments_per_org(db, org.id)  # type: ignore
+
+    if count == 0:
+        return {"count": count, "items": []}
+
     result = await crud.get_experiments_summary(
         db, org.id, page - 1, limit  # type: ignore
     )
-    return {"count": len(result), "items": result}
+    return {"count": count, "items": result}
 
 
 @router.post(

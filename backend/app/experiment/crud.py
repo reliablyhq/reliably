@@ -218,3 +218,13 @@ async def total_executions_per_org(db: AsyncSession, org_id: UUID4) -> int:
     )
 
     return r.scalar_one()
+
+
+async def total_experiments_per_org(db: AsyncSession, org_id: UUID4) -> int:
+    r = await db.execute(
+        select(func.count(models.Experiment.id)).where(
+            models.Experiment.org_id == str(org_id)
+        )
+    )
+
+    return r.scalar_one()

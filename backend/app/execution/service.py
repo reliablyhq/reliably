@@ -371,7 +371,20 @@ async def index_by_org(
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, int | List[models.Execution]]:
-    count = await crud.count_executions_by_org(db, org.id)  # type: ignore
+    count = await experiment.crud.total_executions_per_org(
+        db,
+        org.id,  # type: ignore
+    )
+
+    if count == 0:
+        return {"count": count, "items": []}
+
+    page = (page - 1) if page is not None else 0
+    limit = limit if limit is not None else 10
+
+    if (limit * page) > count:
+        return {"count": count, "items": []}
+
     executions = await crud.get_executions_by_org(
         db, org.id, page=page - 1, limit=limit  # type: ignore
     )

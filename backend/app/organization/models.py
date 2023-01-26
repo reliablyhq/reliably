@@ -28,6 +28,9 @@ class Organization(Base):
     )
     name = Column(String, nullable=False, index=True, unique=True)
     created_date = Column(DateTime(timezone=True), server_default=func.now())
+    experiments_count = Column(Integer, nullable=False, default=0)
+    executions_count = Column(Integer, nullable=False, default=0)
+    plans_count = Column(Integer, nullable=False, default=0)
 
 
 # we don't want strict foreignkey many-to-many relationships here.
