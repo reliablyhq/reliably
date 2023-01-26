@@ -88,7 +88,9 @@ async def create(
             p = await plan.crud.get_plan(session, exec.plan_id, status=None)
             if p:
                 await plan.crud.update_executions_count(
-                    session, org.id, p.id,  # type: ignore
+                    session,
+                    org.id,  # type: ignore
+                    p.id,  # type: ignore
                 )
 
     return x
