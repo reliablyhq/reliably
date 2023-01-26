@@ -6,6 +6,7 @@ from pydantic import UUID4
 from sqlalchemy import asc, delete, desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import execution
 from app.database import SessionLocal
 
 from . import models, schemas
@@ -23,6 +24,7 @@ __all__ = [
     "get_plans_using_deployment",
     "get_plans_using_environment",
     "is_environment_used_by_any_plan",
+    "update_executions_count",
 ]
 
 
@@ -267,26 +269,18 @@ async def is_environment_used_by_any_plan(
     return result.scalars().first() is not None
 
 
-async def increment_executions_count(
-    db: AsyncSession, org_id: UUID4, plan_id: UUID4, current_count: int
+async def update_executions_count(
+    db: AsyncSession, org_id: UUID4, plan_id: UUID4
 ) -> None:
     await db.execute(
         update(models.Plan)
         .where(models.Plan.id == str(plan_id))
         .where(models.Plan.org_id == str(org_id))
-        .values(executions_count=current_count + 1)
-    )
-    await db.commit()
-
-
-async def decrement_executions_count(
-    db: AsyncSession, org_id: UUID4, plan_id: UUID4, current_count: int
-) -> None:
-    await db.execute(
-        update(models.Plan)
-        .where(models.Plan.id == str(plan_id))
-        .where(models.Plan.org_id == str(org_id))
-        .values(executions_count=max(current_count - 1, 0))
+        .values(
+            executions_count=select(func.count(execution.models.Execution.id))
+            .where(execution.models.Execution.org_id == str(org_id))
+            .where(execution.models.Execution.plan_id == str(plan_id))
+        )
     )
     await db.commit()
 

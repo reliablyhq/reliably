@@ -87,8 +87,8 @@ async def create(
         async with SessionLocal() as session:
             p = await plan.crud.get_plan(session, exec.plan_id, status=None)
             if p:
-                await plan.crud.increment_executions_count(
-                    session, org.id, p.id, p.executions_count  # type: ignore
+                await plan.crud.update_executions_count(
+                    session, org.id, p.id,  # type: ignore
                 )
 
     return x
@@ -336,8 +336,8 @@ async def delete(
                 session, exec.plan_id, status=None  # type: ignore
             )
             if p:
-                await plan.crud.decrement_executions_count(
-                    session, org.id, p.id, p.executions_count  # type: ignore
+                await plan.crud.update_executions_count(
+                    session, org.id, p.id  # type: ignore
                 )
 
 
