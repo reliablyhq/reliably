@@ -168,9 +168,6 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
-import dayjs from "dayjs";
-import duration from "dayjs/plugin/duration";
-import relativeTime from "dayjs/plugin/relativeTime";
 
 import type { Execution } from "@/types/executions";
 
@@ -188,7 +185,7 @@ import ExecutionTimeline from "@/components/executions/ExecutionTimeline.vue";
 import FileText from "@/components/svg/FileText.vue";
 import BookOpen from "@/components/svg/BookOpen.vue";
 
-import { shortenUuid, humanReadableTime } from "@/utils/strings";
+import { shortenUuid, humanReadableTime, humanReadableDuration } from "@/utils/strings";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
@@ -235,28 +232,8 @@ const status = computed<string>(() => {
 });
 
 const executionDuration = computed<string>(() => {
-  dayjs.extend(duration);
   if (exec.value) {
-    let d: duration.Duration = dayjs.duration(exec.value.result.duration, "seconds");
-    const ms = Math.floor(d.milliseconds());
-    const s = d.seconds();
-    const m = d.minutes();
-    const h = d.hours();
-
-    let str: string = "";
-    if (h > 0) {
-      str += `${h.toString()}h `;
-    }
-    if (m > 0) {
-      str += `${m.toString()}m `;
-    }
-    if (s > 0) {
-      str += `${s.toString()}`;
-    } else {
-      str += "0";
-    }
-    str += `.${ms.toString()}s`;
-    return str;
+    return humanReadableDuration(exec.value.result.duration);
   } else {
     return "-";
   }

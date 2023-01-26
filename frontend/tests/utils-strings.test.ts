@@ -8,6 +8,7 @@ import {
   shortenUuid,
   urlToRepository,
   humanReadableTime,
+  humanReadableDuration,
   isStringSerializedJson,
   formatScalarTolerance,
   validateLabelSelector,
@@ -17,6 +18,7 @@ import {
 
 import type { Repository } from "@/types/ui-types";
 import type { Probe } from "@/types/experiments";
+import { createPlan } from "@/stores/plans";
 
 test("remove one leading slash", () => {
   const expected: string = "path";
@@ -172,6 +174,24 @@ test("Incorrect format parameter is ignored", () => {
   const expected: string = "17 December 1995, 3:24:00";
   const date = new Date("1995-12-17T03:24:00");
   const x = humanReadableTime(date, "long");
+  assert.equal(x, expected);
+});
+
+test("duration under one minute is correctly converted", () => {
+  const expected: string = "17.234s";
+  const x = humanReadableDuration(17.2345678);
+  assert.equal(x, expected);
+});
+
+test("duration under one hour is correctly converted", () => {
+  const expected: string = "17m 17.234s";
+  const x = humanReadableDuration(1037.2345678);
+  assert.equal(x, expected);
+});
+
+test("longer duration is correctly converted", () => {
+  const expected: string = "17h 17m 17.234s";
+  const x = humanReadableDuration(62237.2345678);
   assert.equal(x, expected);
 });
 
