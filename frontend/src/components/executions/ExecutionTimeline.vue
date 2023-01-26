@@ -57,66 +57,68 @@ const buildTimeline = () => {
     type: "experiment",
   };
   timeline.value.push(start);
-  let ssBefore = execution.value.result.steady_states.before.probes;
-  if (ssBefore !== undefined && ssBefore.length) {
-    let ssBeforeEvents: ExecutionTimelineEvent[] = [];
-    ssBefore.forEach((probe: any) => {
-      if (isPause(probe)) {
-        ssBeforeEvents.push({
-          title: probe.activity.name,
-          subtitle: `Experiment paused ${pauseTriggeredBy(probe)}`,
-          type: "pause",
-          date: probe.start,
-        });
-        ssBeforeEvents.push({
-          title: probe.activity.name,
-          subtitle: `Experiment resumed after ${Math.floor(
-            probe.duration
-          )} seconds`,
-          type: "pause",
-          date: probe.end,
-          details: probe,
-          details_type: "pause",
-        });
-      } else {
-        ssBeforeEvents.push({
-          title: probe.activity.name,
-          subtitle: "Probe starts",
-          type: "probe",
-          date: probe.start,
-        });
-        ssBeforeEvents.push({
-          title: probe.activity.name,
-          subtitle: "Probe ends",
-          type: "probe",
-          date: probe.end,
-          tolerance_met: probe.tolerance_met,
-          status: probe.status,
-          details: probe,
-          details_type: "probe",
-        });
-      }
-    });
-    ssBeforeEvents.sort((a, b) => {
-      return sortEventsByDate(a, b);
-    });
-    let start = ssBeforeEvents[0].date;
-    let end = ssBeforeEvents[ssBeforeEvents.length - 1].date;
-    ssBeforeEvents.unshift({
-      title: "Starting Steady States (Before Experiment) Probes",
-      subtitle: "Info",
-      date: start,
-      type: "info",
-    });
-    ssBeforeEvents.push({
-      title: "Steady States (Before Experiment) Probes Ended",
-      subtitle: "Info",
-      date: end,
-      type: "info",
-      steady_state_met:
-        execution.value.result.steady_states.before.steady_state_met,
-    });
-    timeline.value.push(...ssBeforeEvents);
+  if (execution.value.result.steady_states.before !== null) {
+    let ssBefore = execution.value.result.steady_states.before.probes;
+    if (ssBefore !== undefined && ssBefore.length) {
+      let ssBeforeEvents: ExecutionTimelineEvent[] = [];
+      ssBefore.forEach((probe: any) => {
+        if (isPause(probe)) {
+          ssBeforeEvents.push({
+            title: probe.activity.name,
+            subtitle: `Experiment paused ${pauseTriggeredBy(probe)}`,
+            type: "pause",
+            date: probe.start,
+          });
+          ssBeforeEvents.push({
+            title: probe.activity.name,
+            subtitle: `Experiment resumed after ${Math.floor(
+              probe.duration
+            )} seconds`,
+            type: "pause",
+            date: probe.end,
+            details: probe,
+            details_type: "pause",
+          });
+        } else {
+          ssBeforeEvents.push({
+            title: probe.activity.name,
+            subtitle: "Probe starts",
+            type: "probe",
+            date: probe.start,
+          });
+          ssBeforeEvents.push({
+            title: probe.activity.name,
+            subtitle: "Probe ends",
+            type: "probe",
+            date: probe.end,
+            tolerance_met: probe.tolerance_met,
+            status: probe.status,
+            details: probe,
+            details_type: "probe",
+          });
+        }
+      });
+      ssBeforeEvents.sort((a, b) => {
+        return sortEventsByDate(a, b);
+      });
+      let start = ssBeforeEvents[0].date;
+      let end = ssBeforeEvents[ssBeforeEvents.length - 1].date;
+      ssBeforeEvents.unshift({
+        title: "Starting Steady States (Before Experiment) Probes",
+        subtitle: "Info",
+        date: start,
+        type: "info",
+      });
+      ssBeforeEvents.push({
+        title: "Steady States (Before Experiment) Probes Ended",
+        subtitle: "Info",
+        date: end,
+        type: "info",
+        steady_state_met:
+          execution.value.result.steady_states.before.steady_state_met,
+      });
+      timeline.value.push(...ssBeforeEvents);
+    }
   }
   let run = execution.value.result.run;
   let runEvents: ExecutionTimelineEvent[] = [];
@@ -239,66 +241,68 @@ const buildTimeline = () => {
     });
     timeline.value.push(...execEvents);
   }
-  let ssAfter = execution.value.result.steady_states.after.probes;
-  if (ssAfter !== undefined && ssAfter.length) {
-    let ssAfterEvents: ExecutionTimelineEvent[] = [];
-    ssAfter.forEach((probe: any) => {
-      if (isPause(probe)) {
-        ssAfterEvents.push({
-          title: probe.activity.name,
-          subtitle: `Experiment paused ${pauseTriggeredBy(probe)}`,
-          type: "pause",
-          date: probe.start,
-        });
-        ssAfterEvents.push({
-          title: probe.activity.name,
-          subtitle: `Experiment resumed after ${Math.floor(
-            probe.duration
-          )} seconds`,
-          type: "pause",
-          date: probe.end,
-          details: probe,
-          details_type: "pause",
-        });
-      } else {
-        ssAfterEvents.push({
-          title: probe.activity.name,
-          subtitle: "Probe starts",
-          type: "probe",
-          date: probe.start,
-        });
-        ssAfterEvents.push({
-          title: probe.activity.name,
-          subtitle: "Probe ends",
-          type: "probe",
-          date: probe.end,
-          tolerance_met: probe.tolerance_met,
-          status: probe.status,
-          details: probe,
-          details_type: "probe",
-        });
-      }
-    });
-    ssAfterEvents.sort((a, b) => {
-      return sortEventsByDate(a, b);
-    });
-    let start = ssAfterEvents[0].date;
-    let end = ssAfterEvents[ssAfterEvents.length - 1].date;
-    ssAfterEvents.unshift({
-      title: "Starting Steady States (After Execution) Probes",
-      subtitle: "Info",
-      date: start,
-      type: "info",
-    });
-    ssAfterEvents.push({
-      title: "Steady States (After Execution) Probes Ended",
-      subtitle: "Info",
-      date: end,
-      type: "info",
-      steady_state_met:
-        execution.value.result.steady_states.after.steady_state_met,
-    });
-    timeline.value.push(...ssAfterEvents);
+  if (execution.value.result.steady_states.after !== null) {
+    let ssAfter = execution.value.result.steady_states.after.probes;
+    if (ssAfter !== undefined && ssAfter.length) {
+      let ssAfterEvents: ExecutionTimelineEvent[] = [];
+      ssAfter.forEach((probe: any) => {
+        if (isPause(probe)) {
+          ssAfterEvents.push({
+            title: probe.activity.name,
+            subtitle: `Experiment paused ${pauseTriggeredBy(probe)}`,
+            type: "pause",
+            date: probe.start,
+          });
+          ssAfterEvents.push({
+            title: probe.activity.name,
+            subtitle: `Experiment resumed after ${Math.floor(
+              probe.duration
+            )} seconds`,
+            type: "pause",
+            date: probe.end,
+            details: probe,
+            details_type: "pause",
+          });
+        } else {
+          ssAfterEvents.push({
+            title: probe.activity.name,
+            subtitle: "Probe starts",
+            type: "probe",
+            date: probe.start,
+          });
+          ssAfterEvents.push({
+            title: probe.activity.name,
+            subtitle: "Probe ends",
+            type: "probe",
+            date: probe.end,
+            tolerance_met: probe.tolerance_met,
+            status: probe.status,
+            details: probe,
+            details_type: "probe",
+          });
+        }
+      });
+      ssAfterEvents.sort((a, b) => {
+        return sortEventsByDate(a, b);
+      });
+      let start = ssAfterEvents[0].date;
+      let end = ssAfterEvents[ssAfterEvents.length - 1].date;
+      ssAfterEvents.unshift({
+        title: "Starting Steady States (After Execution) Probes",
+        subtitle: "Info",
+        date: start,
+        type: "info",
+      });
+      ssAfterEvents.push({
+        title: "Steady States (After Execution) Probes Ended",
+        subtitle: "Info",
+        date: end,
+        type: "info",
+        steady_state_met:
+          execution.value.result.steady_states.after.steady_state_met,
+      });
+      timeline.value.push(...ssAfterEvents);
+    }
   }
   let rollbacks = execution.value.result.rollbacks;
   if (rollbacks !== undefined && rollbacks.length) {
