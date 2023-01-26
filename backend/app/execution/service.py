@@ -44,14 +44,16 @@ async def index(
     ),
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, int | List[models.Execution]]:
-    count = await crud.count_executions_by_experiment(
-        db, exp.id  # type: ignore
-    )
+    page = page - 1
+
+    if (limit * page) > exp.executions_count:
+        return {"count": exp.executions_count, "items": []}
+
     executions = await crud.get_executions_by_experiment(
-        db, exp.id, page=page - 1, limit=limit  # type: ignore
+        db, exp.id, page=page, limit=limit  # type: ignore
     )
 
-    return {"count": count, "items": executions}
+    return {"count": exp.executions_count, "items": executions}
 
 
 @router.post(
