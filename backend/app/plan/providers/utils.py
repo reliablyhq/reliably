@@ -169,8 +169,9 @@ def create_var_file_from_integrations(
     for intg in integrations:
         match intg.provider:  # noqa
             case "slack":
+                value = get_value_from_secrets(intg, "channel")
                 var_info["secrets"]["reliably-integration-slack"] = {
-                    "channel": get_value_from_secrets(intg, "channel")
+                    "reliably_integration_slack_channel": value
                 }
 
     return orjson.dumps(var_info, option=orjson.OPT_INDENT_2)
