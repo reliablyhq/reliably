@@ -38,7 +38,6 @@ function isPause(event: any): boolean {
 }
 
 function pauseTriggeredBy(event: any): string {
-  console.log(event);
   if (isPause(event) && event.activity.provider.arguments.username) {
     if (event.activity.provider.arguments.username !== "") {
       return `by ${event.activity.provider.arguments.username}`;
