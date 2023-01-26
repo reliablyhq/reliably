@@ -42,6 +42,12 @@
             Tolerance Not Met
           </div>
         </template>
+        <div
+          class="timelineEvent__pill timelineEvent__pill--ko pill"
+          v-if="event.details && event.details.status === 'failed'"
+        >
+          Failed
+        </div>
       </div>
       <div
         v-if="event.execution_status"
@@ -229,7 +235,7 @@ const preciseTime = computed<string>(() => {
     }
 
     &--ko {
-      background-color: var(--statusColor-warning);
+      background-color: var(--statusColor-ko);
     }
   }
 
