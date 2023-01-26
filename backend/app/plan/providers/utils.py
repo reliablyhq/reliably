@@ -115,35 +115,29 @@ async def get_integrations_from_plan(
 
 def create_controls_from_integrations(
     integrations: List[integration.schemas.IntegrationFull],
-) -> Dict[Literal["controls"], List[Dict[str, Any]]]:
-    controls = []
+) -> Dict[Literal["controls"], Dict[str, Any]]:
+    controls = {}
 
     for intg in integrations:
         match intg.provider:  # noqa
             case "slack":
-                controls.append(
-                    {
-                        "name": "reliably-integration-slack",
-                        "provider": {
-                            "type": "python",
-                            "module": "chaosslack.control",
-                            "secrets": ["reliably-integration-slack"],
-                            "arguments": {
-                                "channel": "${reliably_integration_slack_channel}"  # noqa: E501
-                            },
+                controls["reliably-integration-slack"] = {
+                    "provider": {
+                        "type": "python",
+                        "module": "chaosslack.control",
+                        "secrets": ["reliably-integration-slack"],
+                        "arguments": {
+                            "channel": "${reliably_integration_slack_channel}"  # noqa: E501
                         },
-                    }
-                )
+                    },
+                }
             case "opentelemetry":
-                controls.append(
-                    {
-                        "name": "reliably-integration-opentelemetry",
-                        "provider": {
-                            "type": "python",
-                            "module": "chaostracing.oltp",
-                        },
-                    }
-                )
+                controls["reliably-integration-opentelemetry"] = {
+                    "provider": {
+                        "type": "python",
+                        "module": "chaostracing.oltp",
+                    },
+                }
 
     return {"controls": controls}
 
@@ -174,9 +168,11 @@ def create_var_file_from_integrations(
                     "token": token
                 }
 
-                channel = get_value_from_secrets(intg, "channel")
                 cfg = var_info["configuration"]
-                cfg["reliably_integration_slack_channel"] = channel
+                cfg["reliably_integration_slack_channel"] = {
+                    "type": "env",
+                    "key": "RELIABLY_INTEGRATION_SLACK_CHANNEL",
+                }
 
     return orjson.dumps(var_info, option=orjson.OPT_INDENT_2)
 
