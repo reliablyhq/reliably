@@ -167,7 +167,7 @@ async def create_cloud_run_job(
         addon_vars: List[Any] = []
         sec_names = []
         varfile_sec = None
-        varfile_path = "/home/svc/.chaostoolkit/varfile.json"
+        varfile_path = "/home/svc/vars/varfile.json"
         settings_sec = None
         settings_path = "/home/svc/.chaostoolkit/settings.yaml"
 
@@ -207,7 +207,7 @@ async def create_cloud_run_job(
                     }
                 )
                 volume_mounts.append(
-                    {"mountPath": "/home/svc/.chaostoolkit", "name": "varfile"}
+                    {"mountPath": "/home/svc/vars", "name": "varfile"}
                 )
 
             for i in integrations:
