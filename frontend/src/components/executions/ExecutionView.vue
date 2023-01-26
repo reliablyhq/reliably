@@ -64,7 +64,29 @@
       </span>
     </section>
     <section class="executionSection executionSection--result">
-      <h2>Result</h2>
+      <header class="executionSection__header">
+        <h2>Result</h2>
+        <a
+          :href="`/api/organization/${orgId}/experiments/${exec.experiment_id}/executions/${exec.id}/results`"
+          class="button button--icon hasTooltip hasTooltip--bottom-center"
+          aria-label="Journal"
+          label="Journal"
+          target="_blank"
+          rel="noopener noreferer"
+        >
+          <BookOpen />
+        </a>
+        <a
+          :href="`/api/organization/${orgId}/experiments/${exec.experiment_id}/executions/${exec.id}/log`"
+          class="button button--icon hasTooltip hasTooltip--bottom-center"
+          aria-label="Logs"
+          label="Logs"
+          target="_blank"
+          rel="noopener noreferer"
+        >
+          <FileText />
+        </a>
+      </header>
       <dl>
         <div>
           <dt>Status</dt>
@@ -155,11 +177,12 @@ import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
-import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import ConfirmDeleteExecution from "@/components/executions/ConfirmDeleteExecution.vue";
 import ConfirmStopExecution from "@/components/executions/ConfirmStopExecution.vue";
 import ExecutionTimeline from "@/components/executions/ExecutionTimeline.vue";
+import FileText from "@/components/svg/FileText.vue";
+import BookOpen from "@/components/svg/BookOpen.vue";
 
 import { shortenUuid, humanReadableTime } from "@/utils/strings";
 
@@ -167,6 +190,7 @@ const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
 const expId = ref<string | undefined>(undefined);
 const exec = ref<Execution | undefined>(undefined);
+const orgId = ref<string | undefined>(undefined);
 
 const getCurrentParams = () => {
   let location = window.location;
@@ -182,6 +206,7 @@ const getCurrentParams = () => {
 const getExecution = async () => {
   await fetchExecution(id.value!, expId.value!);
   exec.value = useStore(execution).value as Execution;
+  orgId.value = exec.value.org_id;
 };
 
 const setTitleTag = () => {
@@ -250,6 +275,17 @@ onMounted(async () => {
     margin-bottom: var(--space-large);
   }
   .executionSection {
+    &__header {
+      display: flex;
+      gap: var(--space-small);
+
+      h2 {
+        margin-right: auto;
+        margin-bottom: 0;
+      }
+
+    }
+
     > div,
     > dl {
       padding: var(--space-small);

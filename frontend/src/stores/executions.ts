@@ -292,3 +292,24 @@ export const fetchExperimentStatus = async (id: string) => {
     decreaseLoaderCounter();
   }
 };
+
+// // Execution Journal
+// export const journal = atom<string | null>(null);
+
+// export const updateJournal = action(
+//   journal,
+//   "updateJournal",
+//   async (store, j: string) => {
+//     store.set(j);
+//     return store.get();
+//   }
+// );
+
+// export const fetchExecution = async (id: string, exp: string) => {
+//   increaseLoaderCounter();
+//   const url = `${baseApiUrl}/organization/${context.value}/experiments/${exp}/executions/${id}`;
+//   const response = await fetch(url);
+//   const e: Execution = await response.json();
+//   updateExecution(e);
+//   decreaseLoaderCounter();
+// };

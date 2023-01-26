@@ -139,10 +139,16 @@
   &--icon {
     background-color: var(--button-icon-background);
 
-    color: var(--text-color);
+    color: var(--text-color-dim);
+
+    &:visited {
+      color: var(--text-color-dim);
+    }
 
     &:hover {
       background-color: var(--button-icon-background-hover);
+
+      color: var(--text-color);
     }
   }
 
