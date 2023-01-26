@@ -62,6 +62,7 @@ class PlanBase(BaseSchema):  # pragma: no cover
 
 class Plan(BaseSchema):
     id: UUID4
+    org_id: UUID4
     created_date: datetime
     definition: PlanBase
     ref: str
