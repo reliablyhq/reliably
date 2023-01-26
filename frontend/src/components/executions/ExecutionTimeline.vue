@@ -16,7 +16,6 @@ import { toRefs, ref, onMounted } from "vue";
 
 import TimelineEvent from "@/components/executions/ExecutionTimelineEvent.vue";
 import type { Execution, ExecutionTimelineEvent } from "@/types/executions";
-import type { Probe } from "@/types/experiments";
 
 const props = defineProps<{
   execution: Execution;
@@ -39,7 +38,6 @@ function isPause(event: any): boolean {
 }
 
 function pauseTriggeredBy(event: any): string {
-  console.log(event);
   if (isPause(event) && event.activity.provider.arguments.username) {
     if (event.activity.provider.arguments.username !== "") {
       return `by ${event.activity.provider.arguments.username}`;
@@ -361,27 +359,29 @@ const buildTimeline = () => {
     timeline.value.push(...rollbacksEvents);
   }
   // Experiment Ends
-  let status: "deviated" | "completed" | "interrupted" | "aborted" | "" = "";
-  if (execution.value.result.deviated) {
-    status = "deviated";
-  } else if (
-    ["aborted", "interrupted", "completed"].includes(
-      execution.value.result.status
-    )
-  ) {
-    status = execution.value.result.status as unknown as
-      | "completed"
-      | "interrupted"
-      | "aborted"
-      | "";
+  if (execution.value.user_state.current === "finished") {
+    let status: "deviated" | "completed" | "interrupted" | "aborted" | "" = "";
+    if (execution.value.result.deviated) {
+      status = "deviated";
+    } else if (
+      ["aborted", "interrupted", "completed"].includes(
+        execution.value.result.status
+      )
+    ) {
+      status = execution.value.result.status as unknown as
+        | "completed"
+        | "interrupted"
+        | "aborted"
+        | "";
+    }
+    let end: ExecutionTimelineEvent = {
+      title: "Experiment Ends",
+      date: execution.value.result.end,
+      type: "experiment",
+      execution_status: status,
+    };
+    timeline.value.push(end);
   }
-  let end: ExecutionTimelineEvent = {
-    title: "Experiment Ends",
-    date: execution.value.result.end,
-    type: "experiment",
-    execution_status: status,
-  };
-  timeline.value.push(end);
 };
 
 onMounted(async () => {

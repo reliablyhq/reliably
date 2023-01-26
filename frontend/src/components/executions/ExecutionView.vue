@@ -77,6 +77,7 @@
           <BookOpen />
         </a>
         <a
+          v-if="exec.user_state.current === 'finished'"
           :href="`/api/organization/${orgId}/experiments/${exec.experiment_id}/executions/${exec.id}/log`"
           class="button button--icon hasTooltip hasTooltip--bottom-center"
           aria-label="Logs"
@@ -105,8 +106,8 @@
           <dd>{{ humanReadableTime(exec.result.end, "short") }}</dd>
         </div>
         <div>
-          <dt>Duration (seconds)</dt>
-          <dd>{{ exec.result.duration }}</dd>
+          <dt>Duration</dt>
+          <dd>{{ executionDuration }}</dd>
         </div>
       </dl>
     </section>
@@ -167,6 +168,9 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
+import dayjs from "dayjs";
+import duration from "dayjs/plugin/duration";
+import relativeTime from "dayjs/plugin/relativeTime";
 
 import type { Execution } from "@/types/executions";
 
@@ -227,6 +231,34 @@ const status = computed<string>(() => {
     return "deviated";
   } else {
     return exec.value!.result.status;
+  }
+});
+
+const executionDuration = computed<string>(() => {
+  dayjs.extend(duration);
+  if (exec.value) {
+    let d: duration.Duration = dayjs.duration(exec.value.result.duration, "seconds");
+    const ms = Math.floor(d.milliseconds());
+    const s = d.seconds();
+    const m = d.minutes();
+    const h = d.hours();
+
+    let str: string = "";
+    if (h > 0) {
+      str += `${h.toString()}h `;
+    }
+    if (m > 0) {
+      str += `${m.toString()}m `;
+    }
+    if (s > 0) {
+      str += `${s.toString()}`;
+    } else {
+      str += "0";
+    }
+    str += `.${ms.toString()}s`;
+    return str;
+  } else {
+    return "-";
   }
 });
 
