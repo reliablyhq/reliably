@@ -49,8 +49,8 @@ async def index(
     if count == 0:
         return {"count": count, "items": []}
 
-    page = (page - 1) if page is not None else 0
-    limit = limit if limit is not None else 10
+    page = max((page - 1) if page is not None else 0, 0)
+    limit = max(limit if limit is not None else 10, 0)
 
     if (limit * page) > count:
         return {"count": count, "items": []}
@@ -379,8 +379,8 @@ async def index_by_org(
     if count == 0:
         return {"count": count, "items": []}
 
-    page = (page - 1) if page is not None else 0
-    limit = limit if limit is not None else 10
+    page = max((page - 1) if page is not None else 0, 0)
+    limit = max(limit if limit is not None else 10, 0)
 
     if (limit * page) > count:
         return {"count": count, "items": []}
@@ -416,8 +416,8 @@ async def index_by_plan(
     if count == 0:
         return {"count": count, "items": []}
 
-    page = (page - 1) if page is not None else 0
-    limit = limit if limit is not None else 10
+    page = max((page - 1) if page is not None else 0, 0)
+    limit = max(limit if limit is not None else 10, 0)
 
     if (limit * page) > count:
         return {"count": count, "items": []}
