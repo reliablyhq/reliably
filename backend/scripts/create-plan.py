@@ -93,6 +93,14 @@ PLAN = {
     "experiments": []
 }
 
+INTEGRATION_SLACK = {
+    "name": "communication with team A",
+    "provider": "slack",
+    "environment": {
+
+    }
+}
+
 EXPERIMENT_6 = {
     "experiment": orjson.dumps({"version": "1.0.0",
         "title": "DEMO: Terminate pods",

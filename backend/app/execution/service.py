@@ -386,7 +386,7 @@ async def index_by_org(
         return {"count": count, "items": []}
 
     executions = await crud.get_executions_by_org(
-        db, org.id, page=page - 1, limit=limit  # type: ignore
+        db, org.id, page=page, limit=limit  # type: ignore
     )
     return {"count": count, "items": executions}
 
@@ -423,6 +423,6 @@ async def index_by_plan(
         return {"count": count, "items": []}
 
     executions = await crud.get_executions_by_plan(
-        db, plan.id, page=page - 1, limit=limit  # type: ignore
+        db, plan.id, page=page, limit=limit  # type: ignore
     )
     return {"count": count, "items": executions}
