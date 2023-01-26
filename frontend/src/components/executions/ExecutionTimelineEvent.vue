@@ -42,6 +42,12 @@
             Tolerance Not Met
           </div>
         </template>
+        <div
+          class="timelineEvent__pill timelineEvent__pill--ko pill"
+          v-if="event.details && event.details.status === 'failed'"
+        >
+          Failed
+        </div>
       </div>
       <div
         v-if="event.execution_status"
@@ -64,6 +70,16 @@
             <div>
               <dt>Duration (seconds)</dt>
               <dd>{{ event.details.duration }}</dd>
+            </div>
+          </dl>
+          <dl v-if="event.details.exception">
+            <div class="timelineEventDetail__exception">
+              <dt>Exception</dt>
+              <dd>
+                <div>
+                  <pre>{{ event.details.exception }}</pre>
+                </div>
+              </dd>
             </div>
           </dl>
           <dl>
@@ -219,7 +235,7 @@ const preciseTime = computed<string>(() => {
     }
 
     &--ko {
-      background-color: var(--statusColor-warning);
+      background-color: var(--statusColor-ko);
     }
   }
 
@@ -303,6 +319,44 @@ const preciseTime = computed<string>(() => {
 
       dl + dl {
         margin-top: var(--space-small);
+      }
+    }
+
+    &__exception {
+      width: 100%;
+
+      pre {
+        margin-bottom: 0;
+        overflow-x: auto;
+
+        background-color: white;
+
+        &::-webkit-scrollbar {
+          height: 1rem;
+          width: 1rem;
+
+          background-color: transparent;
+        }
+
+        &::-webkit-scrollbar-corner {
+          background-color: transparent;
+        }
+
+        &::-webkit-scrollbar-track {
+          padding: 0.1rem;
+        }
+
+        &::-webkit-scrollbar-thumb {
+          height: 0.6rem;
+          width: 0.6rem;
+
+          background-color: var(--grey-500);
+          border-radius: 0.3rem;
+          border: 0.1rem solid transparent;
+        }
+
+        scrollbar-color: var(--grey-500) transparent;
+        scrollbar-width: thin;
       }
     }
   }
