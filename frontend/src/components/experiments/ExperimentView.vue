@@ -116,9 +116,6 @@
     <section class="experimentExecutions">
       <ExperimentExecutions :experimentId="exp.id" />
     </section>
-    <section class="experimentExecutions">
-      <ExperimentExecutions :experimentId="exp.id" />
-    </section>
     <ModalWindow
       v-if="isDeleteDisplayed"
       :hasCloseButton="true"
