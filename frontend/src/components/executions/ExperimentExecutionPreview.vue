@@ -93,5 +93,15 @@ const closeDelete = () => {
       color: var(--text-color);
     }
   }
+
+  .deleteButton {
+    visibility: hidden;
+  }
+
+  &:hover {
+    .deleteButton {
+      visibility: visible;
+    }
+  }
 }
 </style>
