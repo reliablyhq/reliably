@@ -34,25 +34,24 @@ export interface SeriesExecutionsForMatrixPayload {
   };
 }
 
+export interface SeriesExecutionsForMatrixDay {
+  dayinweek: string;
+  date: string;
+  total: number;
+}
+
+export interface SeriesExecutionsForMatrixWeek {
+  days: SeriesExecutionsForMatrixDay[];
+  month: string;
+}
+
 export interface SeriesExecutionsForMatrixDataset {
-  label: string;
-  data: {
-    x: string;
-    y: string;
-    d: string;
-    v: number;
-  }[];
-  backgroundColor: string;
-  hoverBackgroundColor: string;
-  borderColor: string;
-  hoverBorderColor: string;
-  borderWidth: number;
-  height: number;
-  width: number;
+  weeks: SeriesExecutionsForMatrixWeek[];
+  max: number;
 }
 
 export interface SeriesExecutionsForMatrix {
-  datasets: SeriesExecutionsForMatrixDataset[];
+  data: SeriesExecutionsForMatrixDataset;
   state?: string;
 }
 

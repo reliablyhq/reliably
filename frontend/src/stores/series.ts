@@ -5,6 +5,7 @@ import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 import { addNotification } from "../stores/notifications";
 import { contributionToNumber } from "@/utils/contributions";
+import { hasProp } from "@/utils/objects";
 
 import type {
   SeriesContributionsForRadar,
@@ -13,6 +14,7 @@ import type {
   SeriesContributionsForTimelineDataset,
   SeriesExecutionsForMatrixPayload,
   SeriesExecutionsForMatrix,
+  SeriesExecutionsForMatrixWeek,
   SeriesExecutionsForMatrixDataset,
   SeriesContributionsForExecutionsPayload,
   SeriesExecutionsPerExperiment,
@@ -306,7 +308,10 @@ export const loadContributionsData = async () => {
 
 // Executions per day (Matrix)
 export const executionsForMatrix = map<SeriesExecutionsForMatrix>({
-  datasets: [],
+  data: {
+    weeks: [],
+    max: 0,
+  },
   state: "empty",
 });
 
@@ -320,35 +325,54 @@ const updateExecutionsForMatrix = action(
 );
 
 function setExecutionsForMatrix(json: SeriesExecutionsForMatrixPayload) {
-  let datasets: SeriesExecutionsForMatrixDataset[] = [
-    {
-      label: "Executions",
-      data: [],
-      backgroundColor: "#f00",
-      hoverBackgroundColor: "#f00",
-      borderColor: "#f0f",
-      hoverBorderColor: "#f0f",
-      borderWidth: 1,
-      height: 300,
-      width: 300,
-    },
-  ];
+  let dataset: SeriesExecutionsForMatrixDataset = {
+    weeks: [],
+    max: 0,
+  };
   // Set empty matrix
+  let max: number = 0;
   const end = dayjs().startOf("day");
-  let start = dayjs(end).subtract(365, "days");
+  const startOfWeek = end.startOf("week");
+  let start = startOfWeek.subtract(6, "months").startOf("week");
   let dt = start;
+  let week: SeriesExecutionsForMatrixWeek = {
+    days: [],
+    month: "",
+  };
+  let i: number = 0;
   while (dt <= end) {
     const iso = dt.toISOString().substring(0, 10);
-    datasets[0].data.push({
-      x: iso,
-      y: (((dt.day() + 6) % 7) + 1).toString(),
-      d: iso,
-      v: 0,
+    const v: number = hasProp(json, iso) ? json[iso].total : 0;
+    max = Math.max(max, v);
+    week.days.push({
+      dayinweek: (((dt.day() + 6) % 7) + 1).toString(),
+      date: iso,
+      total: v,
     });
+    if (week.month === "") {
+      week.month = dayjs(dt).format("MMM");
+    }
+    i++;
+    if (i === 7) {
+      // console.log("week", week);
+      dataset.weeks.push(week);
+      // console.log("weeks", dataset.weeks);
+      week = {
+        days: [],
+        month: "",
+      };
+      i = 0;
+    }
+    console.log(iso);
     dt = dt.add(1, "day");
   }
+  if (week.days.length) {
+    // Add possibly incomplete last week.
+    dataset.weeks.push(week);
+  }
+  dataset.max = max;
   let data: SeriesExecutionsForMatrix = {
-    datasets: [...datasets],
+    data: dataset,
     state: "ready",
   };
   updateExecutionsForMatrix(data);
@@ -362,17 +386,15 @@ async function fetchExecutionsMatrix() {
     if (!response.ok) {
       throw new Error(response.statusText);
     }
-    const json: SeriesContributionsForExecutionsPayload = await response.json();
-    setContributionsForRadar(json);
-    setContributionsForTimeline(json);
+    const json: SeriesExecutionsForMatrixPayload = await response.json();
+    setExecutionsForMatrix(json);
   } catch (e) {
     const n: Notification = {
       title: "Contributions couldn't be fetched",
       message: (e as Error).message,
     };
     addNotification(n);
-    contributionsForRadar.setKey("state", "error");
-    contributionsForTimeline.setKey("state", "error");
+    executionsForMatrix.setKey("state", "error");
   }
 }
 

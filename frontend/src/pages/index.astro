@@ -3,7 +3,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import { Icon } from "astro-icon";
 import ExperimentsContributionsRadar from "@/components/charts/ExperimentsContributionsRadar.vue";
 import ExecutionsContributionsRadar from "@/components/charts/ExecutionsContributionsRadar.vue";
-import ExecutionsMatrix from "@/components/charts/ExecutionsMatrix.vue";
+import AsyncExecutionsMatrix from "@/components/charts/AsyncExecutionsMatrix.vue";
 import ContributionsScatterChart from "@/components/charts/ContributionsScatterChart.vue";
 ---
 
@@ -41,7 +41,7 @@ each time they are actually run"
       </section>
       <section class="dashboardItem dashboardItem--medium">
         <h2>Executions</h2>
-        <ExecutionsMatrix client:load />
+        <AsyncExecutionsMatrix client:load />
       </section>
       <section class="dashboardItem dashboardItem--wide">
         <h2>
