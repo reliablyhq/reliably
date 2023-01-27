@@ -1,14 +1,11 @@
 <template>
-  <!-- <div v-if="isLoading">Loading</div>
-  <div v-else class="executionsMatrix">
-    <Matrix :chartData="storedData" :options="options" />
-  </div> -->
   <div v-if="storedData.state === 'loading'">loading</div>
   <div v-else-if="storedData.state === 'empty'">nodata</div>
   <div v-else>
-    <svg class="executionsMatrix">
-      <template v-for="(w, windex) in storedData.data.weeks">
+    <svg class="executionsMatrix" width="480" height="142">
+      <g transform="translate(40, 28)">
         <g
+          v-for="(w, windex) in storedData.data.weeks"
           :transform="`translate(${windex * 16}, 0)`"
           class="executionsMatrix__week"
         >
@@ -26,8 +23,16 @@
           >
             {{ computeDataText(d) }}
           </rect>
+          <text
+            v-if="isNewMonth(w.month)"
+            class="executionsMatrix__label"
+            x="0"
+            y="-8"
+          >
+            {{ w.month }}
+          </text>
         </g>
-      </template>
+      </g>
     </svg>
   </div>
 </template>
@@ -86,92 +91,18 @@ function computeDataText(d: SeriesExecutionsForMatrixDay): string {
     return `${d.total} executions on ${dayjs(d.date).format("MMMM D, YYYY")}`;
   }
 }
-// const chartData = computed(() => {
-//   return {
-//     datasets: [],
-//   };
-// });
 
-const scales = {
-  y: {
-    type: "time",
-    offset: true,
-    time: {
-      unit: "day",
-      round: "day",
-      isoWeekday: 1,
-      parser: "i",
-      displayFormats: {
-        day: "iiiiii",
-      },
-    },
-    reverse: true,
-    position: "right",
-    ticks: {
-      maxRotation: 0,
-      autoSkip: true,
-      padding: 1,
-      font: {
-        size: 9,
-      },
-    },
-    grid: {
-      display: false,
-      drawBorder: false,
-      tickLength: 0,
-    },
-  },
-  x: {
-    type: "time",
-    position: "bottom",
-    offset: true,
-    time: {
-      unit: "week",
-      round: "week",
-      isoWeekday: 1,
-      displayFormats: {
-        week: "MMM dd",
-      },
-    },
-    ticks: {
-      maxRotation: 0,
-      autoSkip: true,
-      font: {
-        size: 9,
-      },
-    },
-    grid: {
-      display: false,
-      drawBorder: false,
-      tickLength: 0,
-    },
-  },
-};
-
-const options = {
-  aspectRatio: 5,
-  plugins: {
-    legend: false,
-    tooltip: {
-      displayColors: false,
-      callbacks: {
-        title() {
-          return "";
-        },
-        label(context: any) {
-          const v = context.dataset.data[context.dataIndex];
-          return ["d: " + v.d, "v: " + v.v.toFixed(2)];
-        },
-      },
-    },
-  },
-  scales: scales,
-  layout: {
-    padding: {
-      top: 10,
-    },
-  },
-};
+let currentDisplayedMonth: string = "";
+function isNewMonth(month: string): boolean {
+  console.log("is new month ", month);
+  if (month === currentDisplayedMonth) {
+    return false;
+  } else {
+    currentDisplayedMonth = month;
+    return true;
+  }
+  // return true;
+}
 
 onMounted(async () => {
   isLoading.value = true;
@@ -225,6 +156,15 @@ onMounted(async () => {
     fill: var(--green-800);
     background-color: var(--green-800);
     outline: 0.1rem solid var(--green-900);
+  }
+
+  &__label {
+    padding: 0.125em 0.5em 0.125em 0;
+    font-size: 1.2rem;
+    font-weight: 400;
+    color: var(--text-color);
+    text-align: left;
+    fill: var(--text-color);
   }
 }
 </style>

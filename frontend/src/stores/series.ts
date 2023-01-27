@@ -354,16 +354,13 @@ function setExecutionsForMatrix(json: SeriesExecutionsForMatrixPayload) {
     }
     i++;
     if (i === 7) {
-      // console.log("week", week);
       dataset.weeks.push(week);
-      // console.log("weeks", dataset.weeks);
       week = {
         days: [],
         month: "",
       };
       i = 0;
     }
-    console.log(iso);
     dt = dt.add(1, "day");
   }
   if (week.days.length) {
