@@ -50,7 +50,7 @@ async def store_environment_secrets(
                 raise errors.EnvironmentSecretCreationError(
                     env_id,
                     f"Failed to create secret '{sec.key}' env:{env_id} "
-                    f"{r.status_code} => {r.json()}",
+                    f"{r.status_code} => {r.text}",
                 )
 
             sec_value = b64encode(sec.value.get_secret_value().encode("utf-8"))
@@ -63,7 +63,7 @@ async def store_environment_secrets(
                 raise errors.EnvironmentSecretCreationError(
                     env_id,
                     f"Failed to add version '{sec.key}' env:{env_id}  "
-                    f"{r.status_code} => {r.json()}",
+                    f"{r.status_code} => {r.text}",
                 )
 
 
@@ -101,5 +101,5 @@ async def delete_environment_secrets(environment: schemas.Environment) -> None:
             if r.status_code > 399 and r.status_code != 404:
                 logger.error(
                     f"failed to delete environment secret: {env_id} ",
-                    f"{r.status_code} => {r.json()}",
+                    f"{r.status_code} => {r.text}",
                 )

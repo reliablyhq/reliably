@@ -54,7 +54,7 @@ async def store_integration_secrets(
             raise errors.IntegrationSecretCreationError(
                 integration_id,
                 f"failed to create a secret to hold integration '{r}' controls "
-                f"{r.status_code} => {r.json()}",
+                f"{r.status_code} => {r.text}",
             )
         logger.info(f"Secret added: {secret_name}")
 
@@ -67,7 +67,7 @@ async def store_integration_secrets(
             raise errors.IntegrationSecretCreationError(
                 integration_id,
                 f"Failed to add a secret version for integration controls "
-                f"{r.status_code} => {r.json()}",
+                f"{r.status_code} => {r.text}",
             )
         logger.info(f"Secret version added: {secret_name}")
 
@@ -81,7 +81,7 @@ async def store_integration_secrets(
             raise errors.IntegrationSecretCreationError(
                 integration_id,
                 f"failed to create a secret to hold integration '{r}' varfile "
-                f"{r.status_code} => {r.json()}",
+                f"{r.status_code} => {r.text}",
             )
         logger.info(f"Secret added: {secret_name}")
 
@@ -94,7 +94,7 @@ async def store_integration_secrets(
             raise errors.IntegrationSecretCreationError(
                 integration_id,
                 f"Failed to add a secret version for integration varfile "
-                f"{r.status_code} => {r.json()}",
+                f"{r.status_code} => {r.text}",
             )
         logger.info(f"Secret version added: {secret_name}")
 
@@ -112,7 +112,7 @@ async def store_integration_secrets(
                     integration_id,
                     f"Failed to create secret '{sec.key}' "
                     f"integration:{integration_id} "
-                    f"{r.status_code} => {r.json()}",
+                    f"{r.status_code} => {r.text}",
                 )
             logger.info(f"Secret added: {secret_name}")
 
@@ -127,7 +127,7 @@ async def store_integration_secrets(
                     integration_id,
                     f"Failed to add version '{sec.key}' "
                     f"integration:{integration_id}  "
-                    f"{r.status_code} => {r.json()}",
+                    f"{r.status_code} => {r.text}",
                 )
             logger.info(f"Secret version added: {secret_name}")
 
@@ -165,7 +165,7 @@ async def delete_integration_secrets(
         if r.status_code > 399 and r.status_code != 404:
             logger.error(
                 f"failed to delete integration secret {secret_name}",
-                f"{r.status_code} => {r.json()}",
+                f"{r.status_code} => {r.text}",
             )
         else:
             logger.info(f"Secret deleted: {secret_name}")
@@ -176,7 +176,7 @@ async def delete_integration_secrets(
         if r.status_code > 399 and r.status_code != 404:
             logger.error(
                 f"failed to delete integration secret {secret_name}",
-                f"{r.status_code} => {r.json()}",
+                f"{r.status_code} => {r.text}",
             )
         else:
             logger.info(f"Secret deleted: {secret_name}")
@@ -192,7 +192,7 @@ async def delete_integration_secrets(
                 logger.error(
                     f"failed to delete integration '{integration_id}' "
                     f"secret {secret_name} ",
-                    f"{r.status_code} => {r.json()}",
+                    f"{r.status_code} => {r.text}",
                 )
             else:
                 logger.info(f"Secret deleted: {secret_name}")
