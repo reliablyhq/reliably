@@ -238,7 +238,7 @@ async def delete(
                         id=intg.id,
                         name=intg.name,
                         provider=intg.provider,
-                        environment=e
+                        environment=e,
                     )
                     await environment.crud.delete_environment(s, e.id)
         finally:
