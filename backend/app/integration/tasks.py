@@ -34,6 +34,9 @@ async def store_integration_secrets(
     varfile = create_varfile_from_integration(integration)
 
     async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
+        client.base_url = httpx.URL(
+            f"https://secretmanager.googleapis.com/v1/projects/{project_id}"
+        )
         client.headers = httpx.Headers(
             {
                 "Accept": "application/json; charset=utf-8",
