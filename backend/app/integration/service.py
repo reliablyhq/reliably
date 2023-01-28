@@ -214,7 +214,7 @@ async def delete(
             },
         )
 
-    intg = crud.get_integration(db, integration_id)
+    intg = await crud.get_integration(db, integration_id)
     if not intg:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
