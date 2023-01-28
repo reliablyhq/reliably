@@ -1,3 +1,4 @@
+import logging
 import sys
 from typing import Dict, List
 
@@ -22,6 +23,7 @@ from . import crud, errors, models, schemas, tasks
 
 __all__ = ["router"]
 
+logger = logging.getLogger()
 router = APIRouter(prefix="/integrations")
 
 
@@ -95,18 +97,22 @@ async def create(
 
         return integ
 
-    except errors.IntegrationSecretCreationError:
+    except errors.IntegrationSecretCreationError as x:
+        logger.error(
+            f"failed to create integration '{x.integration_id} "
+            f"secret: {x.message}"
+        )
         async with SessionLocal() as s:
-            environment.crud.delete_environment(s, env.id)  # type: ignore
+            await environment.crud.delete_environment(s, env.id)  # type: ignore
 
         async with SessionLocal() as s:
-            crud.delete_integration(s, integ.id)  # type: ignore
+            await crud.delete_integration(s, integ.id)  # type: ignore
 
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     except errors.IntegrationAlreadyExistsError:
         async with SessionLocal() as s:
-            environment.crud.delete_environment(s, env.id)  # type: ignore
+            await environment.crud.delete_environment(s, env.id)  # type: ignore
 
         raise HTTPException(status.HTTP_409_CONFLICT)
 
