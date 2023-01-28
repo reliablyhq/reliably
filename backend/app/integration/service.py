@@ -85,7 +85,7 @@ async def create(
             db, org.id, intg, env.id  # type: ignore
         )
 
-        itg = schemas.IntegrationFull.from_orm(intg)
+        itg = schemas.IntegrationFull.from_orm(integ)
         itg.environment = environment.schemas.Environment.from_orm(env)
         await tasks.store_integration_secrets(itg)
 
