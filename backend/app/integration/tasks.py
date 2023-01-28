@@ -46,7 +46,7 @@ async def store_integration_secrets(
 
         secret_name = f"INT-{integration_id}-control"
         r = await client.post(
-            f"/v1/projects/{project_id}/secrets",
+            f"/secrets",
             params={"secretId": secret_name},
             json={"replication": {"automatic": {}}},
         )
@@ -60,7 +60,7 @@ async def store_integration_secrets(
 
         sec_value = b64encode(controls)
         r = await client.post(
-            f"/v1/projects/{project_id}/secrets/{secret_name}:addVersion",
+            f"/secrets/{secret_name}:addVersion",
             json={"payload": {"data": sec_value.decode("utf-8")}},
         )
         if r.status_code > 399:
@@ -73,7 +73,7 @@ async def store_integration_secrets(
 
         secret_name = f"INT-{integration_id}-varfile"
         r = await client.post(
-            f"/v1/projects/{project_id}/secrets",
+            f"/secrets",
             params={"secretId": secret_name},
             json={"replication": {"automatic": {}}},
         )
@@ -87,7 +87,7 @@ async def store_integration_secrets(
 
         sec_value = b64encode(varfile)
         r = await client.post(
-            f"/v1/projects/{project_id}/secrets/{secret_name}:addVersion",
+            f"/secrets/{secret_name}:addVersion",
             json={"payload": {"data": sec_value.decode("utf-8")}},
         )
         if r.status_code > 399:
@@ -119,7 +119,7 @@ async def store_integration_secrets(
             sec_value = b64encode(sec.value.get_secret_value().encode("utf-8"))
 
             r = await client.post(
-                f"/v1/projects/{project_id}/secrets/{secret_name}:addVersion",
+                f"/secrets/{secret_name}:addVersion",
                 json={"payload": {"data": sec_value.decode("utf-8")}},
             )
             if r.status_code > 399:
