@@ -53,7 +53,7 @@ async def store_integration_secrets(
         if r.status_code > 399:
             raise errors.IntegrationSecretCreationError(
                 integration_id,
-                f"failed to create a secret to hold integration '{r}' controls "
+                f"failed to create a secret to hold integration controls "
                 f"{r.status_code} => {r.text}",
             )
         logger.info(f"Secret added: {secret_name}")
@@ -80,7 +80,7 @@ async def store_integration_secrets(
         if r.status_code > 399:
             raise errors.IntegrationSecretCreationError(
                 integration_id,
-                f"failed to create a secret to hold integration '{r}' varfile "
+                f"failed to create a secret to hold integration varfile "
                 f"{r.status_code} => {r.text}",
             )
         logger.info(f"Secret added: {secret_name}")
@@ -103,7 +103,7 @@ async def store_integration_secrets(
             k = hashlib.sha256(m.encode("utf-8")).hexdigest()
             secret_name = f"SEC-INT-{k}"
             r = await client.post(
-                f"/v1/projects/{project_id}/secrets",
+                f"/secrets",
                 params={"secretId": secret_name},
                 json={"replication": {"automatic": {}}},
             )
@@ -160,8 +160,7 @@ async def delete_integration_secrets(
         )
 
         secret_name = f"INT-{integration_id}-control"
-        secret_url = f"https://secretmanager.googleapis.com/v1/projects/{project_id}/secrets/{secret_name}"  # noqa
-        r = await client.delete(secret_url)
+        r = await client.delete(f"/secrets/{secret_name}")
         if r.status_code > 399 and r.status_code != 404:
             logger.error(
                 f"failed to delete integration secret {secret_name}",
@@ -171,8 +170,7 @@ async def delete_integration_secrets(
             logger.info(f"Secret deleted: {secret_name}")
 
         secret_name = f"INT-{integration_id}-varfile"
-        secret_url = f"https://secretmanager.googleapis.com/v1/projects/{project_id}/secrets/{secret_name}"  # noqa
-        r = await client.delete(secret_url)
+        r = await client.delete(f"/secrets/{secret_name}")
         if r.status_code > 399 and r.status_code != 404:
             logger.error(
                 f"failed to delete integration secret {secret_name}",
@@ -185,9 +183,7 @@ async def delete_integration_secrets(
             m = f"{integration_id}-{sec.key}"
             k = hashlib.sha256(m.encode("utf-8")).hexdigest()
             secret_name = f"SEC-INT-{k}"
-
-            secret_url = f"https://secretmanager.googleapis.com/v1/projects/{project_id}/secrets/{secret_name}"  # noqa
-            r = await client.delete(secret_url)
+            r = await client.delete(f"/secrets/{secret_name}")
             if r.status_code > 399 and r.status_code != 404:
                 logger.error(
                     f"failed to delete integration '{integration_id}' "

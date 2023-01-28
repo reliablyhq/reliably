@@ -99,7 +99,7 @@ async def create(
 
     except errors.IntegrationSecretCreationError as x:
         logger.error(
-            f"failed to create integration '{x.integration_id} "
+            f"Failed to create integration '{x.integration_id}' "
             f"secret: {x.message}"
         )
         async with SessionLocal() as s:
