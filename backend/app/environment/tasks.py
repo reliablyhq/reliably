@@ -81,6 +81,9 @@ async def delete_environment_secrets(environment: schemas.Environment) -> None:
         return None
 
     async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
+        client.base_url = httpx.URL(
+            f"https://secretmanager.googleapis.com/v1/projects/{project_id}"
+        )
         client.headers = httpx.Headers(
             {
                 "Accept": "application/json; charset=utf-8",
