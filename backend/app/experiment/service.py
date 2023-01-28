@@ -40,8 +40,8 @@ async def index(
 ) -> Dict[str, int | List[models.Experiment]]:
     count = await crud.count_experiments(db, org.id)  # type: ignore
 
-    if count == 0:
-        return {"count": count, "items": []}
+    if not count:
+        return {"count": 0, "items": []}
 
     experiments = await crud.get_experiments(
         db, org.id, page=page - 1, limit=limit  # type: ignore
@@ -124,8 +124,8 @@ async def summary_experiments(
 ) -> Dict[str, int | List[Dict[str, str]]]:
     count = await crud.total_experiments_per_org(db, org.id)  # type: ignore
 
-    if count == 0:
-        return {"count": count, "items": []}
+    if not count:
+        return {"count": 0, "items": []}
 
     result = await crud.get_experiments_summary(
         db, org.id, page - 1, limit  # type: ignore

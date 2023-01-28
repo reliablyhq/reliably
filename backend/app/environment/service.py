@@ -1,17 +1,25 @@
 import sys
 from typing import Dict, List
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Query,
+    status,
+)
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import organization, plan
+from app.database import SessionLocal
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 
-from . import crud, models, schemas
+from . import crud, errors, models, schemas, tasks
 
 __all__ = ["router"]
 
@@ -68,7 +76,16 @@ async def create(
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> models.Environment:
-    return await crud.create_environment(db, org.id, env)  # type: ignore
+    e = await crud.create_environment(db, org.id, env)  # type: ignore
+
+    try:
+        await tasks.store_environment_secrets(schemas.Environment.from_orm(e))
+    except errors.EnvironmentSecretCreationError:
+        async with SessionLocal() as s:
+            crud.delete_environment(s, e.id)  # type: ignore
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    return e
 
 
 @router.get(
@@ -154,6 +171,7 @@ async def get_plans(
 )
 async def delete(
     env_id: UUID4,
+    background_tasks: BackgroundTasks,
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> JSONResponse | None:
@@ -177,6 +195,15 @@ async def delete(
             },
         )
 
-    await crud.delete_environment(db, env_id)
+    env = await crud.get_environment(db, env_id)
+    if not env:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    try:
+        await crud.delete_environment(db, env_id)
+    finally:
+        background_tasks.add_task(
+            tasks.delete_environment_secrets, schemas.Environment.from_orm(env)
+        )
 
     return None

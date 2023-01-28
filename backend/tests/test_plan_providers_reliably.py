@@ -28,6 +28,7 @@ async def test_reliably_execute_plan(stack_ready, application):
         oc = organization.schemas.OrganizationCreate(name="hello")
         org = await organization.crud.create_org(db, oc)
         assert org.id is not None
+    org_id = str(org.id)
 
     dc = experiment.schemas.ExperimentCreate(
         definition=ujson.dumps({"title": "hello world"})
@@ -73,6 +74,7 @@ async def test_reliably_execute_plan(stack_ready, application):
     plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
         id=plan_id,
+        org_id=org_id,
         created_date=datetime.utcnow(),
         ref="myref",
         status=plan.schemas.PlanStatus.creating,
@@ -129,41 +131,6 @@ async def test_reliably_execute_plan(stack_ready, application):
             "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
         ).mock(return_value=Response(200, text="my-project"))
 
-        m = f"{str(plan_id)}-{str(env.id)}-blah"
-        k = hashlib.sha256(m.encode("utf-8")).hexdigest()
-        sec_name = f"SEC-{k}"
-        respx_mock.post(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets?secretId={sec_name}"  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        respx_mock.post(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{sec_name}:addVersion"  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        sec_name = f"SET-{str(plan_id)}-settings"
-        respx_mock.post(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets?secretId={sec_name}"  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        respx_mock.post(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{sec_name}:addVersion"  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        m = f"{str(plan_id)}-{str(envint.id)}-boom"
-        k = hashlib.sha256(m.encode("utf-8")).hexdigest()
-        sec_name = f"SEC-{k}"
-        respx_mock.post(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets?secretId={sec_name}"  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        respx_mock.post(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{sec_name}:addVersion"  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        respx_mock.post(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{sec_name}:addVersion"  # noqa
-        ).mock(return_value=Response(200, json={}))
-
         await rbly.execute_plan(
             p,
             d,
@@ -209,6 +176,7 @@ async def test_execute_plan_with_error(stack_ready, application):
         oc = organization.schemas.OrganizationCreate(name="hello")
         org = await organization.crud.create_org(db, oc)
         assert org.id is not None
+    org_id = str(org.id)
 
     async with SessionLocal() as db:
         exp = await experiment.crud.create_experiment(db, org.id, dc)
@@ -250,6 +218,7 @@ async def test_execute_plan_with_error(stack_ready, application):
     plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
         id=plan_id,
+        org_id=org_id,
         created_date=datetime.utcnow(),
         ref="myref",
         status=plan.schemas.PlanStatus.creating,
@@ -279,37 +248,6 @@ async def test_execute_plan_with_error(stack_ready, application):
 
         respx_mock.post(
             f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{secret_name}:addVersion",  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        m = f"{str(plan_id)}-{str(env.id)}-blah"
-        k = hashlib.sha256(m.encode("utf-8")).hexdigest()
-        sec_name = f"SEC-{k}"
-        respx_mock.post(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets?secretId={sec_name}"  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        respx_mock.post(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{sec_name}:addVersion"  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        m = f"{str(plan_id)}-{str(envint.id)}-boom"
-        k = hashlib.sha256(m.encode("utf-8")).hexdigest()
-        sec_name = f"SEC-{k}"
-        respx_mock.post(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets?secretId={sec_name}"  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        respx_mock.post(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{sec_name}:addVersion"  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        sec_name = f"SET-{str(plan_id)}-settings"
-        respx_mock.post(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets?secretId={sec_name}"  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        respx_mock.post(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{sec_name}:addVersion"  # noqa
         ).mock(return_value=Response(200, json={}))
 
         respx_mock.get(
@@ -362,6 +300,7 @@ async def test_reliably_delete_plan(stack_ready, application):
         oc = organization.schemas.OrganizationCreate(name="hello")
         org = await organization.crud.create_org(db, oc)
         assert org.id is not None
+    org_id = str(org.id)
 
     dc = experiment.schemas.ExperimentCreate(
         definition=ujson.dumps({"title": "hello world"})
@@ -387,6 +326,7 @@ async def test_reliably_delete_plan(stack_ready, application):
     plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
         id=plan_id,
+        org_id=org_id,
         created_date=datetime.utcnow(),
         ref="myref",
         status=plan.schemas.PlanStatus.creating,
@@ -411,16 +351,6 @@ async def test_reliably_delete_plan(stack_ready, application):
 
         respx_mock.delete(
             f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/RAT_{plan_id}"  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        m = f"{str(plan_id)}-{str(env.id)}-blah"
-        k = hashlib.sha256(m.encode("utf-8")).hexdigest()
-        respx_mock.delete(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/SEC-{k}"  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        respx_mock.delete(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/SET-{str(plan_id)}-settings"  # noqa
         ).mock(return_value=Response(200, json={}))
 
         respx_mock.get(

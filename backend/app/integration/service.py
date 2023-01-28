@@ -1,7 +1,14 @@
 import sys
 from typing import Dict, List
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Query,
+    status,
+)
 from fastapi.responses import JSONResponse
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,7 +18,7 @@ from app.database import SessionLocal
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 
-from . import crud, errors, models, schemas
+from . import crud, errors, models, schemas, tasks
 
 __all__ = ["router"]
 
@@ -68,15 +75,31 @@ async def create(
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> models.Integration:
-    async with SessionLocal() as s:
-        env = await environment.crud.create_environment(
-            s, org.id, intg.environment  # type: ignore
+    try:
+        async with SessionLocal() as s:
+            env = await environment.crud.create_environment(
+                s, org.id, intg.environment  # type: ignore
+            )
+
+        integ = await crud.create_integration(
+            db, org.id, intg, env.id  # type: ignore
         )
 
-    try:
-        return await crud.create_integration(
-            db, org.id, intg, env.id  # type: ignore
-        )  # type: ignore
+        itg = schemas.IntegrationFull.from_orm(intg)
+        itg.environment = environment.schemas.Environment.from_orm(env)
+        await tasks.store_integration_secrets(itg)
+
+        return integ
+
+    except errors.IntegrationSecretCreationError:
+        async with SessionLocal() as s:
+            environment.crud.delete_environment(s, env.id)  # type: ignore
+
+        async with SessionLocal() as s:
+            crud.delete_integration(s, integ.id)  # type: ignore
+
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
     except errors.IntegrationAlreadyExistsError:
         async with SessionLocal() as s:
             environment.crud.delete_environment(s, env.id)  # type: ignore
@@ -167,6 +190,7 @@ async def get_plans(
 )
 async def delete(
     integration_id: UUID4,
+    background_tasks: BackgroundTasks,
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> JSONResponse | None:
@@ -190,6 +214,29 @@ async def delete(
             },
         )
 
-    await crud.delete_integration(db, integration_id)
+    intg = crud.get_integration(db, integration_id)
+    if not intg:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    try:
+        await crud.delete_integration(db, integration_id)
+    finally:
+        full: schemas.IntegrationFull | None = None
+        try:
+            async with SessionLocal() as s:
+                env = await environment.crud.get_environment(
+                    s,
+                    intg.environment_id,  # type: ignore
+                )
+                if env:
+                    e = environment.schemas.Environment.from_orm(env)
+                    full = schemas.IntegrationFull.from_orm(intg)
+                    full.environment = e
+                    await environment.crud.delete_environment(s, e.id)
+        finally:
+            if full is not None:
+                background_tasks.add_task(
+                    tasks.delete_integration_secrets, full
+                )
 
     return None

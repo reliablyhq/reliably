@@ -1,7 +1,43 @@
+import re
+from contextlib import contextmanager
+
 import pytest
+import respx
 import ujson
 from faker import Faker
-from httpx import AsyncClient
+from httpx import AsyncClient, Response
+
+
+@contextmanager
+def mock_gcp_calls(with_delete: bool = False) -> None:
+    with respx.mock() as respx_mock:
+
+        respx_mock.get(
+            "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
+        ).mock(return_value=Response(200, json={"access_token": "abc"}))
+
+        respx_mock.get(
+            "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
+        ).mock(return_value=Response(200, text="my-project"))
+
+        respx_mock.post(
+            url__startswith="https://secretmanager.googleapis.com/v1/projects/my-project/secrets?secretId=",  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.post(
+            re.compile(
+                r"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/(?P<secret_name>.*):addVersion",  # noqa
+            )
+        ).mock(return_value=Response(200, json={}))
+
+        if with_delete:
+            respx_mock.delete(
+                re.compile(
+                    r"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/(?P<secret_name>.*)",  # noqa
+                )
+            ).mock(return_value=Response(200, json={}))
+
+        yield respx_mock
 
 
 @pytest.mark.anyio

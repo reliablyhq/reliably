@@ -1,9 +1,6 @@
-import io
 import logging
-from typing import Any, Dict, List, Literal, cast
+from typing import Any, Dict, List, cast
 
-import orjson
-from ruamel.yaml import YAML
 from starlette.requests import Request
 
 from app import deployment, environment, experiment, integration
@@ -17,10 +14,8 @@ __all__ = [
     "get_experiment_direct_url",
     "get_environment_from_plan",
     "get_integrations_from_plan",
-    "create_controls_from_integrations",
-    "get_integrations_as_a_settings_representation",
 ]
-logger = logging.getLogger(__name__)
+logger = logging.getLogger()
 
 
 async def get_experiment(plan: schemas.Plan) -> Dict[str, Any]:  # noqa
@@ -111,70 +106,3 @@ async def get_integrations_from_plan(
             )
 
         return results
-
-
-def create_controls_from_integrations(
-    integrations: List[integration.schemas.IntegrationFull],
-) -> Dict[Literal["controls"], Dict[str, Any]]:
-    controls = {}
-
-    for intg in integrations:
-        match intg.provider:  # noqa
-            case "slack":
-                controls["reliably-integration-slack"] = {
-                    "provider": {
-                        "type": "python",
-                        "module": "chaosslack.control",
-                        "secrets": ["reliably-integration-slack"],
-                    },
-                }
-            case "opentelemetry":
-                controls["reliably-integration-opentelemetry"] = {
-                    "provider": {
-                        "type": "python",
-                        "module": "chaostracing.oltp",
-                    },
-                }
-
-    return {"controls": controls}
-
-
-def get_integrations_as_a_settings_representation(
-    integrations: List[integration.schemas.IntegrationFull],
-) -> str:
-    controls = create_controls_from_integrations(integrations)
-
-    yaml = YAML()
-    yaml.default_flow_style = False
-
-    with io.StringIO() as s:
-        yaml.dump(controls, s)
-        return s.getvalue()
-
-
-def create_var_file_from_integrations(
-    integrations: List[integration.schemas.IntegrationFull],
-) -> bytes:
-    var_info: Dict[str, Any] = {"configuration": {}, "secrets": {}}
-
-    for intg in integrations:
-        match intg.provider:  # noqa
-            case "slack":
-                token = get_value_from_secrets(intg, "slack-token")
-                var_info["secrets"]["reliably-integration-slack"] = {
-                    "token": token
-                }
-
-    return orjson.dumps(var_info, option=orjson.OPT_INDENT_2)
-
-
-def get_value_from_secrets(
-    intg: integration.schemas.IntegrationFull,
-    key: str,
-    default: str = "",
-) -> str:
-    for s in intg.environment.secrets.__root__:
-        if s.key == key:
-            return s.value.get_secret_value()
-
-    return default

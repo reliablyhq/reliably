@@ -70,6 +70,7 @@ def test_get_experiment_direct_url(application):
 
     p = plan.schemas.Plan(
         id=uuid.uuid4(),
+        org_id=org_id,
         created_date=datetime.utcnow(),
         ref="abc",
         status=plan.schemas.PlanStatus.completed,
@@ -111,6 +112,7 @@ async def test_get_experiment(stack_ready):
 
     p = plan.schemas.Plan(
         id=uuid.uuid4(),
+        org_id=org_id,
         created_date=datetime.utcnow(),
         ref="abc",
         status=plan.schemas.PlanStatus.completed,
@@ -149,6 +151,7 @@ async def test_get_experiment_fails(stack_ready):
 
     p = plan.schemas.Plan(
         id=uuid.uuid4(),
+        org_id=org_id,
         created_date=datetime.utcnow(),
         ref="abc",
         status=plan.schemas.PlanStatus.completed,

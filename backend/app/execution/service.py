@@ -46,8 +46,8 @@ async def index(
 ) -> Dict[str, int | List[models.Execution]]:
     count = int(exp.executions_count or 0)
 
-    if count == 0:
-        return {"count": count, "items": []}
+    if not count:
+        return {"count": 0, "items": []}
 
     page = max((page - 1) if page is not None else 0, 0)
     limit = max(limit if limit is not None else 10, 0)
@@ -376,8 +376,8 @@ async def index_by_org(
         org.id,  # type: ignore
     )
 
-    if count == 0:
-        return {"count": count, "items": []}
+    if not count:
+        return {"count": 0, "items": []}
 
     page = max((page - 1) if page is not None else 0, 0)
     limit = max(limit if limit is not None else 10, 0)
@@ -413,8 +413,8 @@ async def index_by_plan(
 ) -> Dict[str, int | List[models.Execution]]:
     count = int(plan.executions_count or 0)
 
-    if count == 0:
-        return {"count": count, "items": []}
+    if not count:
+        return {"count": 0, "items": []}
 
     page = max((page - 1) if page is not None else 0, 0)
     limit = max(limit if limit is not None else 10, 0)

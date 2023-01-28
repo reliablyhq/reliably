@@ -3,7 +3,7 @@ import hashlib
 import logging
 import secrets
 from base64 import b64encode
-from typing import Any, List, Literal, Tuple, cast
+from typing import Any, List, Tuple, cast
 
 import httpx
 from starlette.requests import Request
@@ -13,11 +13,7 @@ from app.config import get_settings
 from app.database import SessionLocal
 from app.plan import schemas
 from app.plan.errors import PlanFailedError
-from app.plan.providers.utils import (
-    create_var_file_from_integrations,
-    get_experiment_direct_url,
-    get_integrations_as_a_settings_representation,
-)
+from app.plan.providers.utils import get_experiment_direct_url
 
 __all__ = ["delete_plan", "execute_plan"]
 
@@ -135,7 +131,7 @@ async def create_cloud_run_job(
             plan_id, "failed to lookup credentials or project_id"
         )
 
-    secret_name = await store_agent_token_as_secret(
+    token_secret_name = await store_agent_token_as_secret(
         project_id, org_id, user_id, plan_id, tk
     )
 
@@ -160,167 +156,31 @@ async def create_cloud_run_job(
             "reliably.com/plan": plan_id,
         }
 
-        volumes = []
-        volume_mounts = []
-        envs: List[Any] = []
-
-        addon_vars: List[Any] = []
-        sec_names = []
-        varfile_sec = None
-        varfile_path = "/home/svc/vars/varfile.json"
-        settings_sec = None
-        settings_path = "/home/svc/.chaostoolkit/settings.yaml"
-
-        if integrations:
-            settings_sec = await store_settings(
-                project_id, plan_id, integrations, tk
-            )
-            if settings_sec:
-                volumes.append(
-                    {
-                        "name": "settings",
-                        "secret": {
-                            "items": [
-                                {"key": "latest", "path": "settings.yaml"}
-                            ],
-                            "secretName": settings_sec,
-                        },
-                    }
-                )
-                volume_mounts.append(
-                    {"mountPath": "/home/svc/.chaostoolkit", "name": "settings"}
-                )
-
-            varfile_sec = await store_var_file(
-                project_id, plan_id, integrations, tk
-            )
-            if varfile_sec:
-                volumes.append(
-                    {
-                        "name": "varfile",
-                        "secret": {
-                            "items": [
-                                {"key": "latest", "path": "varfile.json"}
-                            ],
-                            "secretName": varfile_sec,
-                        },
-                    }
-                )
-                volume_mounts.append(
-                    {"mountPath": "/home/svc/vars", "name": "varfile"}
-                )
-
-            for i in integrations:
-                if i.environment.envvars:
-                    addon_vars.extend(i.environment.envvars.__root__)
-
-                if i.environment.secrets:
-                    sec_names.extend(
-                        await store_secrets(
-                            project_id, plan_id, i.environment, tk
-                        )
-                    )
-
-        if env:
-            if env.envvars:
-                addon_vars.extend(env.envvars.__root__)
-
-            if env.secrets:
-                sec_names.extend(
-                    await store_secrets(project_id, plan_id, env, tk)
-                )
-
-        for e in addon_vars:
-            envs.append({"name": e.var_name, "value": e.value})
-
-        for (
-            as_file,
-            env_name,
-            sec_path,
-            filepath,
-            mountpath,
-            volume_name,
-        ) in sec_names:
-            if as_file:
-                volumes.append(
-                    {
-                        "name": volume_name,  # type: ignore
-                        "secret": {
-                            "items": [{"key": "latest", "path": filepath}],
-                            "secretName": sec_path,
-                        },
-                    }
-                )
-                volume_mounts.append(
-                    {
-                        "mountPath": mountpath,  # type: ignore
-                        "name": volume_name,  # type: ignore
-                    }
-                )
-            else:
-                envs.append(
-                    {
-                        "name": env_name,
-                        "valueFrom": {  # type: ignore
-                            "secretKeyRef": {
-                                "key": "latest",
-                                "name": sec_path,
-                            }
-                        },
-                    }
-                )
-
-        envs.append({"name": "RELIABLY_PLAN_ID", "value": plan_id})
-        envs.append({"name": "RELIABLY_HOST", "value": host})
-
-        envs.append(
-            {
-                "name": "CHAOSTOOLKIT_LOADER_AUTH_BEARER_TOKEN",
-                "valueFrom": {  # type: ignore
-                    "secretKeyRef": {"key": "latest", "name": secret_name}
-                },
-            }
-        )
-
-        envs.append(
-            {
-                "name": "RELIABLY_TOKEN",
-                "valueFrom": {  # type: ignore
-                    "secretKeyRef": {"key": "latest", "name": secret_name}
-                },
-            }
-        )
-
-        envs.append(
-            {
-                "name": "RELIABLY_OTEL_EXPORTER_OTLP_ENDPOINT",
-                "valueFrom": {  # type: ignore
-                    "secretKeyRef": {"key": "latest", "name": "otel_endpoint"}
-                },
-            }
-        )
-
-        envs.append(
-            {
-                "name": "RELIABLY_OTEL_EXPORTER_OTLP_HEADERS",
-                "valueFrom": {  # type: ignore
-                    "secretKeyRef": {"key": "latest", "name": "otel_api_key"}
-                },
-            }
+        (
+            envs,
+            volumes,
+            volume_mounts,
+            control_files,
+            var_files,
+        ) = build_env_and_volumes(
+            org_id, plan_id, host, token_secret_name, env, integrations
         )
 
         args = [
             "--no-version-check",
             "--verbose",
             "--settings",
-            settings_path,
+            "/home/svc/.chaostoolkit/settings.yaml",
             "run",
             "--rollback-strategy",
             "always",
         ]
 
-        if varfile_sec:
+        for varfile_path in var_files:
             args.extend(["--var-file", varfile_path])
+
+        for control_path in control_files:
+            args.extend(["--control-file", control_path])
 
         args.append(experiment_url)
 
@@ -460,78 +320,6 @@ async def create_cloud_run_job(
                 )
 
 
-async def store_secrets(
-    project_id: str,
-    plan_id: str,
-    env: environment.schemas.Environment,
-    gcp_token: str,
-) -> List[
-    Tuple[Literal[False], str, str, None, None, None]
-    | Tuple[Literal[True], None, str, str, str, str]
-]:
-    secret_names = []
-
-    if not env.secrets:
-        return []
-
-    async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
-        client.base_url = httpx.URL("https://secretmanager.googleapis.com")
-        client.headers = httpx.Headers(
-            {
-                "Accept": "application/json; charset=utf-8",
-                "Authorization": f"Bearer {gcp_token}",
-            }
-        )
-
-        for sec in env.secrets.__root__:
-            k = hashlib.sha256(
-                f"{plan_id}-{str(env.id)}-{sec.key}".encode("utf-8")
-            ).hexdigest()
-            secret_name = f"SEC-{k}"
-            r = await client.post(
-                f"/v1/projects/{project_id}/secrets",
-                params={"secretId": secret_name},
-                json={"replication": {"automatic": {}}},
-            )
-            if r.status_code > 399:
-                raise PlanFailedError(
-                    plan_id,
-                    f"Failed to create secret '{sec.key}' env:{str(env.id)} "
-                    f"{r.status_code} => {r.json()}",
-                )
-
-            sec_value = b64encode(sec.value.get_secret_value().encode("utf-8"))
-
-            r = await client.post(
-                f"/v1/projects/{project_id}/secrets/{secret_name}:addVersion",
-                json={"payload": {"data": sec_value.decode("utf-8")}},
-            )
-            if r.status_code > 399:
-                raise PlanFailedError(
-                    plan_id,
-                    f"Failed to add version '{sec.key}' env:{str(env.id)}  "
-                    f"{r.status_code} => {r.json()}",
-                )
-
-            if isinstance(sec, environment.schemas.EnvironmentSecret):
-                secret_names.append(
-                    (False, sec.var_name, secret_name, None, None, None)
-                )
-            else:
-                secret_names.append(
-                    (  # type: ignore
-                        True,
-                        None,
-                        secret_name,
-                        sec.file,
-                        sec.mount,
-                        secrets.token_hex(8),
-                    )
-                )
-
-    return secret_names  # type: ignore
-
-
 async def store_agent_token_as_secret(
     project_id: str, org_id: str, user_id: str, plan_id: str, gcp_token: str
 ) -> str:
@@ -641,139 +429,128 @@ async def delete_cloud_resources(
                 f"{r.status_code} => {r.json()}",
             )
 
-        secret_name = f"SET-{plan_id}-settings"
-        secret_url = f"https://secretmanager.googleapis.com/v1/projects/{project_id}/secrets/{secret_name}"  # noqa
-        r = await client.delete(secret_url)
-        if r.status_code > 399 and r.status_code != 404:
-            raise PlanFailedError(
-                plan_id,
-                "Failed to delete secret for Reliably settings: "
-                f"{r.status_code} => {r.json()}",
-            )
 
-        secret_name = f"SET-{plan_id}-var-file"
-        secret_url = f"https://secretmanager.googleapis.com/v1/projects/{project_id}/secrets/{secret_name}"  # noqa
-        r = await client.delete(secret_url)
-        if r.status_code > 399 and r.status_code != 404:
-            raise PlanFailedError(
-                plan_id,
-                "Failed to delete secret for Reliably var file: "
-                f"{r.status_code} => {r.json()}",
-            )
-
-        if env and env.secrets:
-            for sec in env.secrets.__root__:
-                m = f"{plan_id}-{str(env.id)}-{sec.key}"
-                k = hashlib.sha256(m.encode("utf-8")).hexdigest()
-                secret_name = f"SEC-{k}"
-
-                secret_url = f"https://secretmanager.googleapis.com/v1/projects/{project_id}/secrets/{secret_name}"  # noqa
-                r = await client.delete(secret_url)
-                if r.status_code > 399 and r.status_code != 404:
-                    raise PlanFailedError(
-                        plan_id,
-                        f"Failed to delete secret {m}"
-                        f"{r.status_code} => {r.json()}",
-                    )
-
-
-async def store_settings(
-    project_id: str,
+def build_env_and_volumes(
+    org_id: str,
     plan_id: str,
+    host: str,
+    token_secret_name: str,
+    env: environment.schemas.Environment | None,
     integrations: List[integration.schemas.IntegrationFull],
-    gcp_token: str,
-) -> str | None:
-    if not integrations:
-        return None
+) -> Tuple[List, List, List, List[str], List[str]]:
 
-    controls = get_integrations_as_a_settings_representation(integrations)
+    volumes = []
+    volume_mounts = []
+    envs: List[Any] = []
+    var_files: List[str] = []
+    control_files: List[str] = []
 
-    async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
-        client.base_url = httpx.URL("https://secretmanager.googleapis.com")
-        client.headers = httpx.Headers(
+    if env:
+        env_id = str(env.id)
+
+        for sec in env.secrets.__root__:
+            k = hashlib.sha256(
+                f"{env_id}-{sec.key}".encode("utf-8")
+            ).hexdigest()
+            secret_name = f"SEC-{k}"
+
+            if isinstance(sec, environment.schemas.EnvironmentSecretAsFile):
+                volume_name = secrets.token_hex(8)
+                volumes.append(
+                    {
+                        "name": volume_name,
+                        "secret": {
+                            "items": [{"key": "latest", "path": sec.file}],
+                            "secretName": secret_name,
+                        },
+                    }
+                )
+                volume_mounts.append(
+                    {
+                        "mountPath": sec.mount,
+                        "name": volume_name,
+                    }
+                )
+            else:
+                envs.append(
+                    {
+                        "name": sec.var_name,
+                        "valueFrom": {  # type: ignore
+                            "secretKeyRef": {
+                                "key": "latest",
+                                "name": secret_name,
+                            }
+                        },
+                    }
+                )
+
+        for envvar in env.envvars.__root__:
+            envs.append({"name": envvar.var_name, "value": envvar.value})
+
+    for intg in integrations:
+        int_id = str(intg.id)
+
+        for envvar in intg.environment.envvars.__root__:
+            envs.append({"name": envvar.var_name, "value": envvar.value})
+
+        volume_name = f"ctrl_file_{int_id}"
+        control_files.append(
+            f"/home/svc/.chaostoolkit/controls/{int_id}/controls.json"
+        )
+        volumes.append(
             {
-                "Accept": "application/json; charset=utf-8",
-                "Authorization": f"Bearer {gcp_token}",
+                "name": volume_name,
+                "secret": {
+                    "items": [{"key": "latest", "path": "controls.json"}],
+                    "secretName": f"INT-{int_id}-control",
+                },
+            }
+        )
+        volume_mounts.append(
+            {
+                "mountPath": f"/home/svc/.chaostoolkit/controls/{int_id}",
+                "name": volume_name,
             }
         )
 
-        secret_name = f"SET-{str(plan_id)}-settings"
-        r = await client.post(
-            f"/v1/projects/{project_id}/secrets",
-            params={"secretId": secret_name},
-            json={"replication": {"automatic": {}}},
-        )
-        if r.status_code > 399:
-            raise PlanFailedError(
-                plan_id,
-                f"Failed to create a secret to hold plan '{plan_id}' settings "
-                f"{r.status_code} => {r.json()}",
-            )
-
-        sec_value = b64encode(controls.encode("utf-8"))
-
-        r = await client.post(
-            f"/v1/projects/{project_id}/secrets/{secret_name}:addVersion",
-            json={"payload": {"data": sec_value.decode("utf-8")}},
-        )
-        if r.status_code > 399:
-            raise PlanFailedError(
-                plan_id,
-                f"Failed to add a secret version for plan '{plan_id}' settings "
-                f"{r.status_code} => {r.json()}",
-            )
-
-    logger.info(f"Stored '{secret_name}' to hold plan '{plan_id}' settings")
-
-    return secret_name
-
-
-async def store_var_file(
-    project_id: str,
-    plan_id: str,
-    integrations: List[integration.schemas.IntegrationFull],
-    gcp_token: str,
-) -> str | None:
-    if not integrations:
-        return None
-
-    var_file = create_var_file_from_integrations(integrations)
-
-    async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
-        client.base_url = httpx.URL("https://secretmanager.googleapis.com")
-        client.headers = httpx.Headers(
+        volume_name = f"var_file_{int_id}"
+        var_files.append(f"/home/svc/.chaostoolkit/vars/{int_id}/varfile.json")
+        volumes.append(
             {
-                "Accept": "application/json; charset=utf-8",
-                "Authorization": f"Bearer {gcp_token}",
+                "name": volume_name,
+                "secret": {
+                    "items": [{"key": "latest", "path": "varfile.json"}],
+                    "secretName": f"INT-{int_id}-varfile",
+                },
+            }
+        )
+        volume_mounts.append(
+            {
+                "mountPath": f"/home/svc/.chaostoolkit/vars/{int_id}",
+                "name": volume_name,
             }
         )
 
-        secret_name = f"SET-{str(plan_id)}-var-file"
-        r = await client.post(
-            f"/v1/projects/{project_id}/secrets",
-            params={"secretId": secret_name},
-            json={"replication": {"automatic": {}}},
-        )
-        if r.status_code > 399:
-            raise PlanFailedError(
-                plan_id,
-                f"Failed to create var file for plan '{plan_id}'"
-                f"{r.status_code} => {r.json()}",
-            )
+    envs.append({"name": "RELIABLY_PLAN_ID", "value": plan_id})
+    envs.append({"name": "RELIABLY_HOST", "value": host})
+    envs.append({"name": "RELIABLY_ORG", "value": org_id})
 
-        sec_value = b64encode(var_file)
+    envs.append(
+        {
+            "name": "CHAOSTOOLKIT_LOADER_AUTH_BEARER_TOKEN",
+            "valueFrom": {  # type: ignore
+                "secretKeyRef": {"key": "latest", "name": token_secret_name}
+            },
+        }
+    )
 
-        r = await client.post(
-            f"/v1/projects/{project_id}/secrets/{secret_name}:addVersion",
-            json={"payload": {"data": sec_value.decode("utf-8")}},
-        )
-        if r.status_code > 399:
-            raise PlanFailedError(
-                plan_id,
-                f"Failed to add a secret version for plan '{plan_id}' var file "
-                f"{r.status_code} => {r.json()}",
-            )
+    envs.append(
+        {
+            "name": "RELIABLY_TOKEN",
+            "valueFrom": {  # type: ignore
+                "secretKeyRef": {"key": "latest", "name": token_secret_name}
+            },
+        }
+    )
 
-    logger.info(f"Stored '{secret_name}' to hold plan '{plan_id}' var file")
-
-    return secret_name
+    return (envs, volumes, volume_mounts, control_files, var_files)

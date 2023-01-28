@@ -31,6 +31,7 @@ async def test_schedule_github_plan(github: Mock, stack_ready) -> None:
     plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
         id=plan_id,
+        org_id=org_id,
         created_date=datetime.utcnow(),
         ref="myref",
         status=plan.schemas.PlanStatus.creating,
@@ -131,6 +132,7 @@ async def test_schedule_noop_plan(noop: Mock, stack_ready) -> None:
     plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
         id=plan_id,
+        org_id=org_id,
         created_date=datetime.utcnow(),
         ref="myref",
         status=plan.schemas.PlanStatus.creating,

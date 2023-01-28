@@ -40,6 +40,7 @@ async def test_prepare_context(settings: Settings):
     plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
         id=plan_id,
+        org_id=org_id,
         created_date=datetime.utcnow(),
         ref="myref",
         status=plan.schemas.PlanStatus.creating,
@@ -102,6 +103,7 @@ async def test_configure_workflow(settings: Settings):
     plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
         id=plan_id,
+        org_id=org_id,
         created_date=datetime.utcnow(),
         ref="myref",
         status=plan.schemas.PlanStatus.creating,
@@ -193,6 +195,7 @@ async def test_configure_workflow_with_cron_schedule(settings: Settings):
     plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
         id=plan_id,
+        org_id=org_id,
         created_date=datetime.utcnow(),
         ref="myref",
         status=plan.schemas.PlanStatus.creating,
@@ -275,6 +278,7 @@ async def test_trigger_workflow(settings: Settings):
     plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
         id=plan_id,
+        org_id=org_id,
         created_date=datetime.utcnow(),
         ref="myref",
         status=plan.schemas.PlanStatus.creating,

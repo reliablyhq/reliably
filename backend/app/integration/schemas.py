@@ -33,6 +33,9 @@ class IntegrationFull(IntegrationBase):
     id: UUID4
     environment: environment.schemas.Environment
 
+    class Config:
+        orm_mode = True
+
 
 class IntegrationCreate(IntegrationBase):
     environment: environment.schemas.EnvironmentCreate

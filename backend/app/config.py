@@ -52,6 +52,9 @@ class Settings(CommonSettings):
     # Reliably GCP jobs
     CLOUDRUN_JOB_SA: str | None
     PLAN_SCHEDULER_SA: str | None
+    GCP_LOCATION: str = "europe-west1"
+    GCP_PROJECT_ID: str | None
+    JOB_CONTAINER_IMAGE: str = "europe-docker.pkg.dev/{settings.GCP_PROJECT_ID}/eu-reliably/job:latest"  # noqa
 
 
 @lru_cache()
