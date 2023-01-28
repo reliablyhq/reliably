@@ -234,8 +234,12 @@ async def delete(
                 )
                 if env:
                     e = environment.schemas.Environment.from_orm(env)
-                    full = schemas.IntegrationFull.from_orm(intg)
-                    full.environment = e
+                    full = schemas.IntegrationFull(
+                        id=intg.id,
+                        name=intg.name,
+                        provider=intg.provider,
+                        environment=e
+                    )
                     await environment.crud.delete_environment(s, e.id)
         finally:
             if full is not None:
