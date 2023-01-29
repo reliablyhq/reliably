@@ -26,11 +26,25 @@ export interface SimpleExperiment {
   last_execution?: Date | string;
 }
 
+export interface HypothesisRuntime {
+    strategy: ("default" | "before-method-only" | "after-method-only" | "during-method-only" | "continuously" | "continously");
+}
+
+export interface RollbacksRuntime {
+    strategy: ("default" | "always" | "never" | "deviated");
+}
+
+export interface Runtime {
+    hypothesis?: HypothesisRuntime;
+    rollbacks?: RollbacksRuntime;
+}
+
 export interface ExperimentDefinition {
   version?: string;
   id?: string;
   title: string;
   description: string;
+  runtime?: Runtime;
   contributions?: Contributions;
   tags?: string[];
   uuid?: string;
