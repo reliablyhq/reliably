@@ -117,6 +117,11 @@ let verification: ExperimentDefinition = {
   title: "Latency remains under 200ms",
   description:
     "Verify that our endpoint responds under a reasonable amount of time",
+  runtime: {
+    hypothesis: {
+      strategy: "after-method-only",
+    }
+  },
   configuration: {
     reliably_latency: 0.2,
     reliably_url: "https://reliably.com",
