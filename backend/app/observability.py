@@ -18,11 +18,11 @@ from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
 try:
     from opentelemetry.exporter.cloud_trace import CloudTraceSpanExporter
-    from opentelemetry.resourcedetector.gcp_resource_detector import (
-        GoogleCloudResourceDetector,
-    )
     from opentelemetry.propagators.cloud_trace_propagator import (
         CloudTraceFormatPropagator,
+    )
+    from opentelemetry.resourcedetector.gcp_resource_detector import (
+        GoogleCloudResourceDetector,
     )
 
     HAS_GCP_EXPORTER = True
