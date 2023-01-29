@@ -368,6 +368,10 @@ resource "google_cloud_run_service" "backend_service" {
           }
         }
         env {
+          name  = "OTEL_GCP_EXPORTER"
+          value = var.otel_enable_gcp
+        }
+        env {
           name = "SESSION_SECRET_KEY"
           value_from {
             secret_key_ref {

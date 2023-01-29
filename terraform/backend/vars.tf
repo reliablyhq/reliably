@@ -11,6 +11,7 @@ variable "frontend_image_name" {}
 # these will be filled from environment variables
 variable "otel_endpoint" {}
 variable "otel_api_key" {}
+variable "otel_enable_gcp" {}
 variable "oauth_github_client_id" {}
 variable "oauth_github_client_secret" {}
 variable "session_key" {}
