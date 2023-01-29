@@ -11,14 +11,18 @@ from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 from opentelemetry.instrumentation.logging import LoggingInstrumentor
 from opentelemetry.instrumentation.psycopg2 import Psycopg2Instrumentor
 from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
+from opentelemetry.propagate import set_global_textmap
 from opentelemetry.sdk.resources import Resource, get_aggregated_resources
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
 try:
     from opentelemetry.exporter.cloud_trace import CloudTraceSpanExporter
-    from opentelemetry.tools.resource_detector import (
+    from opentelemetry.resourcedetector.gcp_resource_detector import (
         GoogleCloudResourceDetector,
+    )
+    from opentelemetry.propagators.cloud_trace_propagator import (
+        CloudTraceFormatPropagator,
     )
 
     HAS_GCP_EXPORTER = True
@@ -59,6 +63,7 @@ def setup_exporter(settings: Settings) -> None:  # pragma: no cover
         )
         provider = TracerProvider(resource=resources)
         exporter = CloudTraceSpanExporter()
+        set_global_textmap(CloudTraceFormatPropagator())
     else:
         collector_endpoint = settings.OTEL_EXPORTER_OTLP_ENDPOINT
         if not collector_endpoint:
