@@ -531,6 +531,25 @@ def build_env_and_volumes(
             }
         )
 
+        for sec in intg.environment.secrets.__root__:
+            k = hashlib.sha256(
+                f"{int_id}-{sec.key}".encode("utf-8")
+            ).hexdigest()
+            secret_name = f"SEC-INT-{k}"
+
+            if isinstance(sec, environment.schemas.EnvironmentSecret):
+                envs.append(
+                    {
+                        "name": sec.var_name,
+                        "valueFrom": {  # type: ignore
+                            "secretKeyRef": {
+                                "key": "latest",
+                                "name": secret_name,
+                            }
+                        },
+                    }
+                )
+
     envs.append({"name": "RELIABLY_PLAN_ID", "value": plan_id})
     envs.append({"name": "RELIABLY_HOST", "value": host})
     envs.append({"name": "RELIABLY_ORG", "value": org_id})
