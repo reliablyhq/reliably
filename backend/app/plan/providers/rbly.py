@@ -172,8 +172,6 @@ async def create_cloud_run_job(
             "--settings",
             "/home/svc/.chaostoolkit/settings.yaml",
             "run",
-            "--rollback-strategy",
-            "always",
         ]
 
         for varfile_path in var_files:
