@@ -18,7 +18,8 @@ resource "google_project_service" "service" {
     "sqladmin.googleapis.com",
     "sql-component.googleapis.com",
     "cloudkms.googleapis.com",
-    "artifactregistry.googleapis.com"
+    "artifactregistry.googleapis.com",
+    "cloudtrace.googleapis.com"
   ])
 
   service = each.key

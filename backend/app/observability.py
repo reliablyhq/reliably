@@ -11,9 +11,19 @@ from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 from opentelemetry.instrumentation.logging import LoggingInstrumentor
 from opentelemetry.instrumentation.psycopg2 import Psycopg2Instrumentor
 from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
-from opentelemetry.sdk.resources import Resource
+from opentelemetry.sdk.resources import Resource, get_aggregated_resources
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+try:
+    from opentelemetry.exporter.cloud_trace import CloudTraceSpanExporter
+    from opentelemetry.tools.resource_detector import (
+        GoogleCloudResourceDetector,
+    )
+
+    HAS_GCP_EXPORTER = True
+except ImportError:
+    HAS_GCP_EXPORTER = False
 
 from .config import Settings
 
@@ -43,20 +53,31 @@ def instrument_app(app: FastAPI) -> None:  # pragma: no cover
 
 
 def setup_exporter(settings: Settings) -> None:  # pragma: no cover
-    collector_endpoint = settings.OTEL_EXPORTER_OTLP_ENDPOINT
-    if not collector_endpoint:
-        return
+    if settings.OTEL_GCP_EXPORTER:
+        resources = get_aggregated_resources(
+            [GoogleCloudResourceDetector(raise_on_error=True)]
+        )
+        provider = TracerProvider(resource=resources)
+        exporter = CloudTraceSpanExporter()
+    else:
+        collector_endpoint = settings.OTEL_EXPORTER_OTLP_ENDPOINT
+        if not collector_endpoint:
+            return
 
-    headers = {}
-    if settings.OTEL_EXPORTER_OTLP_HEADERS:
-        for s in settings.OTEL_EXPORTER_OTLP_HEADERS.split(","):
-            k, v = s.split("=", 1)
-            headers[k] = v
+        headers = {}
+        if settings.OTEL_EXPORTER_OTLP_HEADERS:
+            for s in settings.OTEL_EXPORTER_OTLP_HEADERS.split(","):
+                k, v = s.split("=", 1)
+                headers[k] = v
 
-    resource = Resource(attributes={"service.name": settings.OTEL_SERVICE_NAME})
+        resource = Resource(
+            attributes={"service.name": settings.OTEL_SERVICE_NAME}
+        )
+        provider = TracerProvider(resource=resource)
+        exporter = OTLPSpanExporter(  # type: ignore
+            endpoint=collector_endpoint, headers=headers
+        )
 
-    provider = TracerProvider(resource=resource)
-    exporter = OTLPSpanExporter(endpoint=collector_endpoint, headers=headers)
     processor = BatchSpanProcessor(exporter)
     provider.add_span_processor(processor)
     trace.set_tracer_provider(provider)

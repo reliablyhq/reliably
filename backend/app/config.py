@@ -23,6 +23,7 @@ class CommonSettings(BaseSettings):
     OTEL_ENABLED: bool = False
     OTEL_EXPORTER_OTLP_ENDPOINT: AnyUrl | None
     OTEL_EXPORTER_OTLP_HEADERS: str | None
+    OTEL_GCP_EXPORTER: bool = False
     OTEL_SERVICE_NAME: str = "reliably"
 
 
