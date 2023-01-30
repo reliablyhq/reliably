@@ -29,7 +29,7 @@ def create_app(env_file: str = ".env") -> FastAPI:
     register_oauth_providers(settings)
 
     if settings.OTEL_ENABLED:  # pragma: no cover
-        instrument_app(app)
         setup_exporter(settings)
+        instrument_app(app)
 
     return app
