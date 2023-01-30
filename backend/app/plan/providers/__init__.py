@@ -4,6 +4,7 @@ from starlette.requests import Request
 
 from app import deployment
 from app.database import SessionLocal
+from app.observability import span
 
 from .. import crud, errors, schemas
 from . import github, noop, rbly
@@ -21,64 +22,69 @@ logger = logging.getLogger(__name__)
 async def schedule_plan(
     plan: schemas.Plan, org_id: str, user_id: str, request: Request
 ) -> None:
-    try:
-        dep = await get_deployment_from_plan(plan)
-    except deployment.errors.DeploymentNotFoundError:
-        async with SessionLocal() as db:
-            dep_id = plan.definition.deployment.deployment_id
-            await crud.set_status(
-                db,
-                plan.id,
-                schemas.PlanStatus.creation_error,
-                error=f"deployment '{dep_id}' not found",
-            )
-        raise
-
-    # do not schedule from here when the deployment is carried by the agent
-    if plan.definition.schedule.via_agent:
-        async with SessionLocal() as db:
-            await crud.mark_schedulable(
-                db, org_id, plan.id, dep.definition.type
-            )
-        return None
-
-    integrations = await get_integrations_from_plan(plan)
-
-    try:
-        match dep.definition.type:  # noqa
-            case "github":
-                await github.execute_plan(plan, dep, org_id)
-            case "reliably_cloud":
-                try:
-                    env = await get_environment_from_plan(plan)
-                except Exception as x:
-                    raise errors.PlanFailedError(
-                        str(plan.id), f"failed to fetch environment: {str(x)}"
-                    ) from x
-                await rbly.execute_plan(
-                    plan, dep, env, integrations, org_id, user_id, request
+    with span("plan-create-schedule"):
+        try:
+            dep = await get_deployment_from_plan(plan)
+        except deployment.errors.DeploymentNotFoundError:
+            async with SessionLocal() as db:
+                dep_id = plan.definition.deployment.deployment_id
+                await crud.set_status(
+                    db,
+                    plan.id,
+                    schemas.PlanStatus.creation_error,
+                    error=f"deployment '{dep_id}' not found",
                 )
-            case "noop":  # noqa
-                await noop.execute_plan(plan, dep)
-    except errors.PlanFailedError as x:
-        async with SessionLocal() as db:
-            await crud.set_status(
-                db, plan.id, schemas.PlanStatus.creation_error, error=x.message
-            )
-        raise
-    except Exception as x:
-        async with SessionLocal() as db:
-            dep_id = plan.definition.deployment.deployment_id
-            await crud.set_status(
-                db,
-                plan.id,
-                schemas.PlanStatus.deletion_error,
-                error=f"failed to create plan '{plan.id}': {str(x)}",
-            )
-        raise
-    else:
-        async with SessionLocal() as db:
-            await crud.set_status(db, plan.id, schemas.PlanStatus.created)
+            raise
+
+        # do not schedule from here when the deployment is carried by the agent
+        if plan.definition.schedule.via_agent:
+            async with SessionLocal() as db:
+                await crud.mark_schedulable(
+                    db, org_id, plan.id, dep.definition.type
+                )
+            return None
+
+        integrations = await get_integrations_from_plan(plan)
+
+        try:
+            match dep.definition.type:  # noqa
+                case "github":
+                    await github.execute_plan(plan, dep, org_id)
+                case "reliably_cloud":
+                    try:
+                        env = await get_environment_from_plan(plan)
+                    except Exception as x:
+                        raise errors.PlanFailedError(
+                            str(plan.id),
+                            f"failed to fetch environment: {str(x)}",
+                        ) from x
+                    await rbly.execute_plan(
+                        plan, dep, env, integrations, org_id, user_id, request
+                    )
+                case "noop":  # noqa
+                    await noop.execute_plan(plan, dep)
+        except errors.PlanFailedError as x:
+            async with SessionLocal() as db:
+                await crud.set_status(
+                    db,
+                    plan.id,
+                    schemas.PlanStatus.creation_error,
+                    error=x.message,
+                )
+            raise
+        except Exception as x:
+            async with SessionLocal() as db:
+                dep_id = plan.definition.deployment.deployment_id
+                await crud.set_status(
+                    db,
+                    plan.id,
+                    schemas.PlanStatus.deletion_error,
+                    error=f"failed to create plan '{plan.id}': {str(x)}",
+                )
+            raise
+        else:
+            async with SessionLocal() as db:
+                await crud.set_status(db, plan.id, schemas.PlanStatus.created)
 
 
 async def delete_plan(plan: schemas.Plan, org_id: str) -> None:

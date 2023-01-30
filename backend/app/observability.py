@@ -1,3 +1,6 @@
+from contextlib import contextmanager
+from typing import Dict, Iterator
+
 from fastapi import FastAPI
 from opentelemetry import trace  # type: ignore
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import (
@@ -15,6 +18,7 @@ from opentelemetry.propagate import set_global_textmap
 from opentelemetry.sdk.resources import Resource, get_aggregated_resources
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry.trace.span import Span
 
 try:
     from opentelemetry.exporter.cloud_trace import CloudTraceSpanExporter
@@ -31,7 +35,7 @@ except ImportError:
 
 from .config import Settings
 
-__all__ = ["setup_exporter", "instrument_app"]
+__all__ = ["setup_exporter", "instrument_app", "span"]
 
 
 def instrument_app(app: FastAPI) -> None:  # pragma: no cover
@@ -87,3 +91,10 @@ def setup_exporter(settings: Settings) -> None:  # pragma: no cover
     provider.add_span_processor(processor)
     trace.set_tracer_provider(provider)
     trace.get_tracer(__name__)
+
+
+@contextmanager
+def span(name: str, attributes: Dict[str, str] | None = None) -> Iterator[Span]:
+    tracer = trace.get_tracer(__name__)
+    with tracer.start_as_current_span(name, attributes=attributes) as span:
+        yield span
