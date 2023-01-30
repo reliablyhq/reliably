@@ -2,8 +2,8 @@
   <div v-if="storedData.state === 'loading'">loading</div>
   <div v-else-if="storedData.state === 'empty'">nodata</div>
   <div v-else class="executionsMatrixWrapper">
-    <svg class="executionsMatrix" width="480" height="140">
-      <g transform="translate(40, 28)">
+    <svg class="executionsMatrix" width="480" height="120">
+      <g transform="translate(40, 16)">
         <g
           v-for="(w, windex) in storedData.data.weeks"
           :transform="`translate(${windex * 16}, 0)`"
@@ -218,7 +218,6 @@ function isNewMonth(month: string): boolean {
     currentDisplayedMonth = month;
     return true;
   }
-  // return true;
 }
 
 const tipContent = ref<string>("");
@@ -233,7 +232,6 @@ const tipClasses = computed(() => ({
 const tipX = ref<string>("0");
 const tipY = ref<string>("0");
 function handleMouseEnter(event: MouseEvent) {
-  // console.log(event.target);
   if (event.target !== null) {
     let t = event.target;
     tipContent.value = (t as HTMLElement).innerHTML;
@@ -280,6 +278,7 @@ onMounted(async () => {
 .executionsMatrixWrapper {
   position: relative;
 
+  margin-top: var(--space-large);
   padding: var(--space-small);
 
   background-color: white;
