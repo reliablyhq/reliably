@@ -1,7 +1,7 @@
 <template>
   <div v-if="storedData.state === 'loading'">loading</div>
   <div v-else-if="storedData.state === 'empty'">nodata</div>
-  <div v-else>
+  <div v-else class="executionsMatrixWrapper">
     <svg class="executionsMatrix" width="480" height="168">
       <g transform="translate(40, 28)">
         <g
@@ -18,8 +18,12 @@
             class="executionsMatrix__day"
             :data-date="d.date"
             :data-level="computeDataLevel(d.total)"
+            :data-day="d.dayinweek"
+            :data-week="windex"
             rx="2"
             ry="2"
+            @mouseenter.stop="handleMouseEnter"
+            @mouseleave.stop="handleMouseLeave"
           >
             {{ computeDataText(d) }}
           </rect>
@@ -94,46 +98,24 @@
         </text>
       </g>
     </svg>
+    <div
+      class="executionsMatrix__tip"
+      :class="tipClasses"
+      :style="`${tipY} ${tipX}`"
+    >
+      {{ tipContent }}
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
 
 import { useStore } from "@nanostores/vue";
 import dayjs from "dayjs";
 
 import { executionsForMatrix, loadExecutionsMatrix } from "@/stores/series";
 import type { SeriesExecutionsForMatrixDay } from "@/types/series";
-
-// import * as ChartImport from "chart.js";
-// import { MatrixController, MatrixElement } from "chartjs-chart-matrix";
-// import { generateChart } from "vue-chartjs";
-// import "chartjs-adapter-dayjs-3";
-// const {
-//   Chart,
-//   Title,
-//   Tooltip,
-//   Legend,
-//   LinearScale,
-//   TimeScale,
-//   PointElement,
-//   LineElement,
-// } = ChartImport;
-
-// Chart.register(
-//   Title,
-//   Tooltip,
-//   Legend,
-//   LinearScale,
-//   TimeScale,
-//   PointElement,
-//   LineElement,
-//   MatrixController,
-//   MatrixElement
-// );
-
-// const Matrix = generateChart("MatrixChart", "matrix", MatrixController);
 
 const isLoading = ref<boolean>(true);
 const storedData = useStore(executionsForMatrix);
@@ -163,6 +145,54 @@ function isNewMonth(month: string): boolean {
   // return true;
 }
 
+const tipContent = ref<string>("");
+const isTipVisible = ref<boolean>(false);
+const tipPosition = ref<string>("left");
+const tipClasses = computed(() => ({
+  "executionsMatrix__tip--visible": isTipVisible.value,
+  "executionsMatrix__tip--left": tipPosition.value === "left",
+  "executionsMatrix__tip--right": tipPosition.value === "right",
+  "executionsMatrix__tip--center": tipPosition.value === "center",
+}));
+const tipX = ref<string>("0");
+const tipY = ref<string>("0");
+function handleMouseEnter(event: MouseEvent) {
+  // console.log(event.target);
+  if (event.target !== null) {
+    let t = event.target;
+    tipContent.value = (t as HTMLElement).innerHTML;
+    tipY.value = computeTipY((t as HTMLElement).dataset.day!);
+    tipX.value = computeTipX((t as HTMLElement).dataset.week!);
+    isTipVisible.value = true;
+  }
+}
+function computeTipX(week: string): string {
+  let weekAsInt: number = parseInt(week);
+  if (weekAsInt < 10) {
+    tipPosition.value = "left";
+    let value = (weekAsInt * 16 + 45).toString();
+    return `left: ${value}px;`;
+  } else if (weekAsInt < 20) {
+    tipPosition.value = "center";
+    let value = (weekAsInt * 16 + 58).toString();
+    return `left: ${value}px; transform: translateX(-50%);`;
+  } else {
+    tipPosition.value = "right";
+    let numberOfWeeks = storedData.value.data.weeks.length;
+    let value = ((numberOfWeeks - weekAsInt) * 16 + 6).toString();
+    return `right: ${value}px;`;
+  }
+}
+
+function computeTipY(day: string): string {
+  let value: string = ((parseInt(day) % 7) * 15 + 14).toString();
+  return `top: ${value}px;`;
+}
+
+function handleMouseLeave() {
+  isTipVisible.value = false;
+}
+
 onMounted(async () => {
   isLoading.value = true;
   await loadExecutionsMatrix();
@@ -171,6 +201,10 @@ onMounted(async () => {
 </script>
 
 <style lang="scss">
+.executionsMatrixWrapper {
+  position: relative;
+}
+
 .executionsMatrix {
   padding: var(--space-small);
   width: 100%;
@@ -181,7 +215,7 @@ onMounted(async () => {
   &__day[data-level="0"] {
     fill: var(--grey-200);
     shape-rendering: geometricPrecision;
-    background-color: var(--grey-200);
+    background-color: var(--grey-100);
     border-radius: 0.2rem;
     outline: 0.1rem solid var(--grey-300);
     outline-offset: -1px;
@@ -207,14 +241,14 @@ onMounted(async () => {
 
   &__day[data-level="4"] {
     fill: var(--green-700);
-    background-color: var(--green-700);
-    outline: 0.1rem solid var(--green-800);
+    background-color: var(--green-600);
+    outline: 0.1rem solid var(--green-700);
   }
 
   &__day[data-level="5"] {
     fill: var(--green-800);
-    background-color: var(--green-800);
-    outline: 0.1rem solid var(--green-900);
+    background-color: var(--green-700);
+    outline: 0.1rem solid var(--green-800);
   }
 
   &__label {
@@ -224,6 +258,61 @@ onMounted(async () => {
     color: var(--text-color);
     text-align: left;
     fill: var(--text-color);
+  }
+
+  &__tip {
+    position: absolute;
+
+    display: none;
+    padding: 0.4rem 0.8rem;
+    height: auto;
+    width: auto;
+
+    background-color: var(--grey-900);
+    border-radius: var(--border-radius-s);
+    pointer-events: none;
+
+    color: white;
+    font-size: 1.2rem;
+    font-weight: 400;
+    line-height: 1.5;
+    white-space: nowrap;
+
+    &::after {
+      content: "";
+
+      position: absolute;
+      top: 100%;
+
+      height: 0;
+      width: 0;
+
+      border: 0.6rem solid transparent;
+      border-top-color: var(--grey-900);
+      border-bottom: none;
+    }
+
+    &--visible {
+      display: block;
+    }
+
+    &--left {
+      &::after {
+        left: 1rem;
+      }
+    }
+
+    &--right {
+      &::after {
+        right: 1rem;
+      }
+    }
+
+    &--center {
+      &::after {
+        left: calc(50% - 0.3rem);
+      }
+    }
   }
 }
 </style>

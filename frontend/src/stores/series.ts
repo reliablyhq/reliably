@@ -332,11 +332,8 @@ function setExecutionsForMatrix(json: SeriesExecutionsForMatrixPayload) {
   // Set empty matrix
   let max: number = 0;
   const end = dayjs().startOf("day");
-  // console.log("end", end);
   const startOfWeek = end.startOf("week");
-  // console.log("week", startOfWeek);
   let start = startOfWeek.subtract(6, "months").startOf("week");
-  console.log("start", start);
   let dt = start;
   let week: SeriesExecutionsForMatrixWeek = {
     days: [],
