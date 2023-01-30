@@ -356,11 +356,9 @@ test("a label selector requirement can't end with an equal sign", () => {
 });
 
 test("a label selector requirement can't contain more than one equal sign", () => {
-  console.log("================================");
   const ls: string = "app=myapp, truc=bidule=machin";
   const expected: boolean = false;
   const x = validateLabelSelector(ls);
-  console.log("================================");
   assert.equal(x, expected);
 });
 

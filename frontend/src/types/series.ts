@@ -23,6 +23,38 @@ export interface SeriesContributionsForTimeline {
   state?: string;
 }
 
+export interface SeriesExecutionsForMatrixPayload {
+  [key: string]: {
+    deviated: number;
+    failed: number;
+    completed: number;
+    interrupted: number;
+    aborted: number;
+    total: number;
+  };
+}
+
+export interface SeriesExecutionsForMatrixDay {
+  dayinweek: string;
+  date: string;
+  total: number;
+}
+
+export interface SeriesExecutionsForMatrixWeek {
+  days: SeriesExecutionsForMatrixDay[];
+  month: string;
+}
+
+export interface SeriesExecutionsForMatrixDataset {
+  weeks: SeriesExecutionsForMatrixWeek[];
+  max: number;
+}
+
+export interface SeriesExecutionsForMatrix {
+  data: SeriesExecutionsForMatrixDataset;
+  state?: string;
+}
+
 export interface SeriesContributionsForExecutionsPayload {
   experiments: {
     [key: string]: {

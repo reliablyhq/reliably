@@ -5,16 +5,23 @@ import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 import { addNotification } from "../stores/notifications";
 import { contributionToNumber } from "@/utils/contributions";
+import { hasProp } from "@/utils/objects";
 
 import type {
   SeriesContributionsForRadar,
   SeriesContributionsForRadarDataset,
   SeriesContributionsForTimeline,
   SeriesContributionsForTimelineDataset,
+  SeriesExecutionsForMatrixPayload,
+  SeriesExecutionsForMatrix,
+  SeriesExecutionsForMatrixWeek,
+  SeriesExecutionsForMatrixDataset,
   SeriesContributionsForExecutionsPayload,
   SeriesExecutionsPerExperiment,
 } from "@/types/series";
 import type { Notification } from "@/types/ui-types";
+
+import dayjs from "dayjs";
 
 /* c8 ignore start */
 const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
@@ -30,6 +37,9 @@ const cfExeUrl: string = useMockApi
 const ExePExpUrl: string = useMockApi
   ? "series-executions-per-experiment"
   : "series/executions/per/experiment";
+const matrixUrl: string = useMockApi
+  ? "series-executions-calendar"
+  : "series/executions/calendar";
 /* c8 ignore stop */
 
 const context = useStore(organizationToken);
@@ -295,6 +305,116 @@ export const loadContributionsData = async () => {
   }
 };
 // End Contributions for Executions
+
+// Executions per day (Matrix)
+export const executionsForMatrix = map<SeriesExecutionsForMatrix>({
+  data: {
+    weeks: [],
+    max: 0,
+  },
+  state: "empty",
+});
+
+const updateExecutionsForMatrix = action(
+  executionsForMatrix,
+  "updateExecutionsForMatrix",
+  async (store, data: SeriesExecutionsForMatrix) => {
+    store.set(data);
+    return store.get();
+  }
+);
+
+function setExecutionsForMatrix(json: SeriesExecutionsForMatrixPayload) {
+  let dataset: SeriesExecutionsForMatrixDataset = {
+    weeks: [],
+    max: 0,
+  };
+  // Set empty matrix
+  let max: number = 0;
+  const end = dayjs().startOf("day");
+  const startOfWeek = end.startOf("week");
+  let start = startOfWeek.subtract(6, "months").startOf("week");
+  let dt = start;
+  let week: SeriesExecutionsForMatrixWeek = {
+    days: [],
+    month: "",
+  };
+  let i: number = 0;
+  while (dt <= end) {
+    const iso = dt.format("YYYY-MM-DD");
+    const v: number = hasProp(json, iso) ? json[iso].total : 0;
+    max = Math.max(max, v);
+    week.days.push({
+      dayinweek: (((dt.day() + 6) % 7) + 1).toString(),
+      date: iso,
+      total: v,
+    });
+    if (week.month === "") {
+      week.month = dayjs(dt).format("MMM");
+    }
+    i++;
+    if (i === 7) {
+      dataset.weeks.push(week);
+      week = {
+        days: [],
+        month: "",
+      };
+      i = 0;
+    }
+    dt = dt.add(1, "day");
+  }
+  if (week.days.length) {
+    // Add possibly incomplete last week.
+    dataset.weeks.push(week);
+  }
+  dataset.max = max;
+  let data: SeriesExecutionsForMatrix = {
+    data: dataset,
+    state: "ready",
+  };
+  updateExecutionsForMatrix(data);
+}
+
+async function fetchExecutionsMatrix() {
+  executionsForMatrix.setKey("state", "loading");
+  const url = `${baseApiUrl}/organization/${context.value}/${matrixUrl}`;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    const json: SeriesExecutionsForMatrixPayload = await response.json();
+    setExecutionsForMatrix(json);
+  } catch (e) {
+    const n: Notification = {
+      title: "Contributions couldn't be fetched",
+      message: (e as Error).message,
+    };
+    addNotification(n);
+    executionsForMatrix.setKey("state", "error");
+  }
+}
+
+// // This is the method to call from components
+export const loadExecutionsMatrix = async () => {
+  increaseLoaderCounter();
+  let currentMatrix: SeriesExecutionsForMatrix = executionsForMatrix.get();
+  /* c8 ignore start */
+  // I'll find out how to test this later ;)
+  if (currentMatrix.state === "loading") {
+    // Do nothing.
+    // All components expecting data will be updated when stats are ready
+    decreaseLoaderCounter();
+    return;
+  }
+  /* c8 ignore stop */
+  try {
+    await fetchExecutionsMatrix();
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+// End executions per day (matrix)
 
 // Executions per Experiment
 export const executionsPerExperiment = map<SeriesExecutionsPerExperiment>({
