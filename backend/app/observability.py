@@ -47,12 +47,13 @@ def instrument_app(app: FastAPI) -> None:  # pragma: no cover
     LoggingInstrumentor().instrument(
         tracer_provider=provider, set_logging_format=False
     )
-    FastAPIInstrumentor.instrument_app(app)
-    AsyncPGInstrumentor().instrument()
+    FastAPIInstrumentor.instrument_app(app, tracer_provider=provider)
+    AsyncPGInstrumentor().instrument(tracer_provider=provider)
     Psycopg2Instrumentor().instrument(
-        enable_commenter=True, commenter_options={}
+        tracer_provider=provider, enable_commenter=True, commenter_options={}
     )
     SQLAlchemyInstrumentor().instrument(
+        tracer_provider=provider,
         engine=app.db_engine.sync_engine,  # type: ignore
         enable_commenter=True,
         commenter_options={},
