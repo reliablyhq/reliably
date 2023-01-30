@@ -59,14 +59,16 @@ def to_utc_timestamp(ts: str) -> float:
 
 
 def transform_series(
-    series: models.Series, offset: int = 0, count: int = 1
+    series: models.Series, offset: int | None = 0, count: int | None = 1
 ) -> Dict[str, Any]:
     """
     Transform any recorded series and prepare it to be handled on the client
     side in an uniform way.
     """
     s: Dict[str, Any] = {"labels": [], "datasets": []}
-    results = cast(List, series.data)[offset : (offset + count)]  # noqa: E203
+    results = cast(List, series.data)  # noqa: E203
+    if (offset is not None) and (count is not None):
+        results = results[offset : (offset + count)]
     num_results = len(results)
 
     by_locs = {}
