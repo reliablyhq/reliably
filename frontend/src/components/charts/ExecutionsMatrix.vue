@@ -2,7 +2,7 @@
   <div v-if="storedData.state === 'loading'">loading</div>
   <div v-else-if="storedData.state === 'empty'">nodata</div>
   <div v-else class="executionsMatrixWrapper">
-    <svg class="executionsMatrix" width="480" height="168">
+    <svg class="executionsMatrix" width="480" height="140">
       <g transform="translate(40, 28)">
         <g
           v-for="(w, windex) in storedData.data.weeks"
@@ -11,8 +11,8 @@
         >
           <rect
             v-for="(d, dindex) in w.days"
-            width="11"
-            height="11"
+            width="10"
+            height="10"
             x="0"
             :y="dindex * 15"
             class="executionsMatrix__day"
@@ -104,6 +104,82 @@
       :style="`${tipY} ${tipX}`"
     >
       {{ tipContent }}
+    </div>
+    <div class="executionsMatrix__legend">
+      <span>Less</span>
+      <svg height="13" width="13">
+        <rect
+          width="10"
+          height="10"
+          x="2"
+          y="2"
+          class="executionsMatrix__day"
+          data-level="0"
+          rx="2"
+          ry="2"
+        ></rect>
+      </svg>
+      <svg height="13" width="13">
+        <rect
+          width="10"
+          height="10"
+          x="2"
+          y="2"
+          class="executionsMatrix__day"
+          data-level="1"
+          rx="2"
+          ry="2"
+        ></rect>
+      </svg>
+      <svg height="13" width="13">
+        <rect
+          width="10"
+          height="10"
+          x="2"
+          y="2"
+          class="executionsMatrix__day"
+          data-level="2"
+          rx="2"
+          ry="2"
+        ></rect>
+      </svg>
+      <svg height="13" width="13">
+        <rect
+          width="10"
+          height="10"
+          x="2"
+          y="2"
+          class="executionsMatrix__day"
+          data-level="3"
+          rx="2"
+          ry="2"
+        ></rect>
+      </svg>
+      <svg height="13" width="13">
+        <rect
+          width="10"
+          height="10"
+          x="2"
+          y="2"
+          class="executionsMatrix__day"
+          data-level="4"
+          rx="2"
+          ry="2"
+        ></rect>
+      </svg>
+      <svg height="13" width="13">
+        <rect
+          width="10"
+          height="10"
+          x="2"
+          y="2"
+          class="executionsMatrix__day"
+          data-level="5"
+          rx="2"
+          ry="2"
+        ></rect>
+      </svg>
+      <span>More</span>
     </div>
   </div>
 </template>
@@ -203,13 +279,14 @@ onMounted(async () => {
 <style lang="scss">
 .executionsMatrixWrapper {
   position: relative;
+
+  padding: var(--space-small);
+
+  background-color: white;
 }
 
 .executionsMatrix {
-  padding: var(--space-small);
   width: 100%;
-
-  background-color: white;
 
   &__day,
   &__day[data-level="0"] {
@@ -218,37 +295,36 @@ onMounted(async () => {
     background-color: var(--grey-100);
     border-radius: 0.2rem;
     outline: 0.1rem solid var(--grey-300);
-    outline-offset: -1px;
   }
 
   &__day[data-level="1"] {
-    fill: var(--green-100);
-    background-color: var(--green-100);
-    outline: 0.1rem solid var(--green-200);
+    fill: var(--green-200);
+    background-color: var(--green-200);
+    outline: 0.1rem solid var(--green-400);
   }
 
   &__day[data-level="2"] {
     fill: var(--green-300);
     background-color: var(--green-300);
-    outline: 0.1rem solid var(--green-400);
+    outline: 0.1rem solid var(--green-500);
   }
 
   &__day[data-level="3"] {
     fill: var(--green-500);
     background-color: var(--green-500);
-    outline: 0.1rem solid var(--green-600);
-  }
-
-  &__day[data-level="4"] {
-    fill: var(--green-700);
-    background-color: var(--green-600);
     outline: 0.1rem solid var(--green-700);
   }
 
-  &__day[data-level="5"] {
-    fill: var(--green-800);
-    background-color: var(--green-700);
+  &__day[data-level="4"] {
+    fill: var(--green-600);
+    background-color: var(--green-600);
     outline: 0.1rem solid var(--green-800);
+  }
+
+  &__day[data-level="5"] {
+    fill: var(--green-700);
+    background-color: var(--green-700);
+    outline: 0.1rem solid var(--green-900);
   }
 
   &__label {
@@ -312,6 +388,20 @@ onMounted(async () => {
       &::after {
         left: calc(50% - 0.3rem);
       }
+    }
+  }
+
+  &__legend {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding-right: var(--space-small);
+
+    color: var(--text-color-dim);
+    font-size: 1.4rem;
+
+    > :first-child {
+      margin-left: auto;
     }
   }
 }
