@@ -1,7 +1,7 @@
 
 module "lb-http" {
   source  = "GoogleCloudPlatform/lb-http/google//modules/serverless_negs"
-  version = "~> 6.3"
+  version = "~> 7.0"
 
   project        = data.google_project.project.number
   name           = "main-lb"
@@ -17,6 +17,7 @@ module "lb-http" {
     default = {
       description             = "Frontend service"
       enable_cdn              = true
+      compression_mode        = "AUTOMATIC"
       custom_request_headers  = null
       custom_response_headers = null
       security_policy         = google_compute_security_policy.cloud-armor-security-policy[0].id
