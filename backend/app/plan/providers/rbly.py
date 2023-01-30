@@ -11,6 +11,7 @@ from starlette.requests import Request
 from app import agent, deployment, environment, integration, token
 from app.config import get_settings
 from app.database import SessionLocal
+from app.observability import span
 from app.plan import schemas
 from app.plan.errors import PlanFailedError
 from app.plan.providers.utils import get_experiment_direct_url
@@ -74,30 +75,31 @@ async def delete_plan(
 async def get_gcp_token(audience: str) -> Tuple[str, str]:
     token = project_id = None
 
-    async with httpx.AsyncClient() as client:
-        r = await client.get(
-            METADATA_TOKEN_URL,
-            headers={
-                "Metadata-Flavor": "Google",
-            },
-        )
-        if r.status_code > 399:
-            raise RuntimeError("failed to load id token from service")
+    with span("plan-schedule-get-gcp-info"):
+        async with httpx.AsyncClient(http2=True) as client:
+            r = await client.get(
+                METADATA_TOKEN_URL,
+                headers={
+                    "Metadata-Flavor": "Google",
+                },
+            )
+            if r.status_code > 399:
+                raise RuntimeError("failed to load id token from service")
 
-        token = r.json()["access_token"]
+            token = r.json()["access_token"]
 
-        r = await client.get(
-            METADATA_PROJECT_ID_URL,
-            headers={
-                "Metadata-Flavor": "Google",
-            },
-        )
-        if r.status_code > 399:
-            raise RuntimeError("failed to load project id from service")
+            r = await client.get(
+                METADATA_PROJECT_ID_URL,
+                headers={
+                    "Metadata-Flavor": "Google",
+                },
+            )
+            if r.status_code > 399:
+                raise RuntimeError("failed to load project id from service")
 
-        project_id = r.text
+            project_id = r.text
 
-    return (token, project_id)
+        return (token, project_id)
 
 
 async def create_cloud_run_job(
@@ -322,56 +324,58 @@ async def store_agent_token_as_secret(
     project_id: str, org_id: str, user_id: str, plan_id: str, gcp_token: str
 ) -> str:
     secret_name = f"RAT_{plan_id}"
+    attrs = {"project_id": project_id, "secret_name": secret_name}
 
-    async with SessionLocal() as db:
-        agt = await agent.crud.get_user_internal_agent(
-            db, org_id, user_id  # type: ignore
-        )
-        if not agt:
-            raise PlanFailedError(
-                plan_id, "failed to lookup internal agent to run plan"
+    with span("plan-schedule-get-gcp-info", attributes=attrs):
+        async with SessionLocal() as db:
+            agt = await agent.crud.get_user_internal_agent(
+                db, org_id, user_id  # type: ignore
+            )
+            if not agt:
+                raise PlanFailedError(
+                    plan_id, "failed to lookup internal agent to run plan"
+                )
+
+            tc = token.schemas.TokenCreate(name=secret_name)
+            agt_token = await token.crud.create_token(
+                db, org_id, agt.user_id, tc  # type: ignore
             )
 
-        tc = token.schemas.TokenCreate(name=secret_name)
-        agt_token = await token.crud.create_token(
-            db, org_id, agt.user_id, tc  # type: ignore
-        )
-
-    async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
-        client.base_url = httpx.URL("https://secretmanager.googleapis.com")
-        client.headers = httpx.Headers(
-            {
-                "Accept": "application/json; charset=utf-8",
-                "Authorization": f"Bearer {gcp_token}",
-            }
-        )
-
-        r = await client.post(
-            f"/v1/projects/{project_id}/secrets",
-            params={"secretId": secret_name},
-            json={"replication": {"automatic": {}}},
-        )
-        if r.status_code > 399:
-            raise PlanFailedError(
-                plan_id,
-                "Failed to create secret for Reliably cloud job's token: "
-                f"{r.status_code} => {r.json()}",
+        async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
+            client.base_url = httpx.URL("https://secretmanager.googleapis.com")
+            client.headers = httpx.Headers(
+                {
+                    "Accept": "application/json; charset=utf-8",
+                    "Authorization": f"Bearer {gcp_token}",
+                }
             )
 
-        token_payload = b64encode(cast(bytes, agt_token.token))
-
-        r = await client.post(
-            f"/v1/projects/{project_id}/secrets/{secret_name}:addVersion",
-            json={"payload": {"data": token_payload.decode("utf-8")}},
-        )
-        if r.status_code > 399:
-            raise PlanFailedError(
-                plan_id,
-                "Failed to add secret version for Reliably cloud job's token: "
-                f"{r.status_code} => {r.json()}",
+            r = await client.post(
+                f"/v1/projects/{project_id}/secrets",
+                params={"secretId": secret_name},
+                json={"replication": {"automatic": {}}},
             )
+            if r.status_code > 399:
+                raise PlanFailedError(
+                    plan_id,
+                    "Failed to create secret for Reliably cloud job's token: "
+                    f"{r.status_code} => {r.json()}",
+                )
 
-    return secret_name
+            token_payload = b64encode(cast(bytes, agt_token.token))
+
+            r = await client.post(
+                f"/v1/projects/{project_id}/secrets/{secret_name}:addVersion",
+                json={"payload": {"data": token_payload.decode("utf-8")}},
+            )
+            if r.status_code > 399:
+                raise PlanFailedError(
+                    plan_id,
+                    "Failed to add secret version for Reliably job's token: "
+                    f"{r.status_code} => {r.json()}",
+                )
+
+        return secret_name
 
 
 async def delete_cloud_resources(
@@ -386,46 +390,56 @@ async def delete_cloud_resources(
         f"https://{dep.location}-run.googleapis.com/apis/run.googleapis.com"
     )
 
-    tk, project_id = await get_gcp_token(audience=base_url)
-    if not tk or not project_id:
-        raise PlanFailedError(
-            plan_id, "failed to lookup credentials or project_id"
-        )
+    attrs = {
+        "plan_id": plan_id,
+        "secret_name": secret_name,
+        "job_name": job_name,
+    }
 
-    async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
-        client.base_url = httpx.URL(base_url)
-        client.headers = httpx.Headers(
-            {
-                "Accept": "application/json; charset=utf-8",
-                "Authorization": f"Bearer {tk}",
-            }
-        )
+    with span("plan-schedule-get-gcp-info", attributes=attrs):
+        tk, project_id = await get_gcp_token(audience=base_url)
+        if not tk or not project_id:
+            raise PlanFailedError(
+                plan_id, "failed to lookup credentials or project_id"
+            )
 
-        if plan.definition.schedule.type == "cron":
-            sched_url = f"https://cloudscheduler.googleapis.com/v1/projects/{project_id}/locations/{dep.location}/jobs/{job_name}"  # noqa
-            r = await client.delete(sched_url)
+        async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
+            client.base_url = httpx.URL(base_url)
+            client.headers = httpx.Headers(
+                {
+                    "Accept": "application/json; charset=utf-8",
+                    "Authorization": f"Bearer {tk}",
+                }
+            )
+
+            if plan.definition.schedule.type == "cron":
+                sched_url = f"https://cloudscheduler.googleapis.com/v1/projects/{project_id}/locations/{dep.location}/jobs/{job_name}"  # noqa
+                r = await client.delete(sched_url)
+                if r.status_code > 399 and r.status_code != 404:
+                    raise PlanFailedError(
+                        str(plan.id),
+                        "Failed to delete Reliably scheduler job"
+                        f"{r.status_code} => {r.text}",
+                    )
+
+            r = await client.delete(
+                f"/v1/namespaces/{project_id}/jobs/{job_name}"
+            )
             if r.status_code > 399 and r.status_code != 404:
                 raise PlanFailedError(
                     str(plan.id),
-                    "Failed to delete Reliably scheduler job"
+                    "Failed to delete Reliably job"
                     f"{r.status_code} => {r.text}",
                 )
 
-        r = await client.delete(f"/v1/namespaces/{project_id}/jobs/{job_name}")
-        if r.status_code > 399 and r.status_code != 404:
-            raise PlanFailedError(
-                str(plan.id),
-                "Failed to delete Reliably job" f"{r.status_code} => {r.text}",
-            )
-
-        secret_url = f"https://secretmanager.googleapis.com/v1/projects/{project_id}/secrets/{secret_name}"  # noqa
-        r = await client.delete(secret_url)
-        if r.status_code > 399 and r.status_code != 404:
-            raise PlanFailedError(
-                plan_id,
-                "Failed to delete secret for Reliably cloud job's token: "
-                f"{r.status_code} => {r.json()}",
-            )
+            secret_url = f"https://secretmanager.googleapis.com/v1/projects/{project_id}/secrets/{secret_name}"  # noqa
+            r = await client.delete(secret_url)
+            if r.status_code > 399 and r.status_code != 404:
+                raise PlanFailedError(
+                    plan_id,
+                    "Failed to delete secret for Reliably cloud job's token: "
+                    f"{r.status_code} => {r.json()}",
+                )
 
 
 def build_env_and_volumes(

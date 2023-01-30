@@ -22,7 +22,8 @@ logger = logging.getLogger(__name__)
 async def schedule_plan(
     plan: schemas.Plan, org_id: str, user_id: str, request: Request
 ) -> None:
-    with span("plan-create-schedule"):
+    attrs = {"plan_id": str(plan.id), "org_id": org_id, "user_id": user_id}
+    with span("plan-create-schedule", attributes=attrs):
         try:
             dep = await get_deployment_from_plan(plan)
         except deployment.errors.DeploymentNotFoundError:
@@ -88,53 +89,59 @@ async def schedule_plan(
 
 
 async def delete_plan(plan: schemas.Plan, org_id: str) -> None:
-    try:
-        dep = await get_deployment_from_plan(plan)
-    except deployment.errors.DeploymentNotFoundError:
-        dep_id = plan.definition.deployment.deployment_id
-        logger.warning(
-            f"Plan {plan.id} was referencing deployment {dep_id} "
-            f"which does not exist. Some resources may remain undeleted."
-        )
-        async with SessionLocal() as db:
-            await crud.set_status(db, plan.id, schemas.PlanStatus.deleted)
-        return None
-
-    if plan.definition.schedule.via_agent:
-        async with SessionLocal() as db:
-            await crud.set_status(db, plan.id, schemas.PlanStatus.deleted)
-        return None
-
-    try:
-        match dep.definition.type:
-            case "github":
-                await github.delete_plan(plan, dep, org_id)
-            case "reliably_cloud":
-                try:
-                    env = await get_environment_from_plan(plan)
-                except Exception as x:
-                    raise errors.PlanFailedError(
-                        str(plan.id), f"failed to fetch environment: {str(x)}"
-                    ) from x
-                await rbly.delete_plan(plan, dep, env)
-            case "noop":  # noqa
-                await noop.delete_plan(plan, dep)
-    except errors.PlanFailedError as e:
-        async with SessionLocal() as db:
-            await crud.set_status(
-                db, plan.id, schemas.PlanStatus.deletion_error, error=e.message
-            )
-        raise
-    except Exception as x:
-        async with SessionLocal() as db:
+    attrs = {"plan_id": str(plan.id), "org_id": org_id}
+    with span("plan-delete-schedule", attributes=attrs):
+        try:
+            dep = await get_deployment_from_plan(plan)
+        except deployment.errors.DeploymentNotFoundError:
             dep_id = plan.definition.deployment.deployment_id
-            await crud.set_status(
-                db,
-                plan.id,
-                schemas.PlanStatus.deletion_error,
-                error=f"failed to delete plan '{plan.id}': {str(x)}",
+            logger.warning(
+                f"Plan {plan.id} was referencing deployment {dep_id} "
+                f"which does not exist. Some resources may remain undeleted."
             )
-        raise
-    else:
-        async with SessionLocal() as db:
-            await crud.set_status(db, plan.id, schemas.PlanStatus.deleted)
+            async with SessionLocal() as db:
+                await crud.set_status(db, plan.id, schemas.PlanStatus.deleted)
+            return None
+
+        if plan.definition.schedule.via_agent:
+            async with SessionLocal() as db:
+                await crud.set_status(db, plan.id, schemas.PlanStatus.deleted)
+            return None
+
+        try:
+            match dep.definition.type:
+                case "github":
+                    await github.delete_plan(plan, dep, org_id)
+                case "reliably_cloud":
+                    try:
+                        env = await get_environment_from_plan(plan)
+                    except Exception as x:
+                        raise errors.PlanFailedError(
+                            str(plan.id),
+                            f"failed to fetch environment: {str(x)}",
+                        ) from x
+                    await rbly.delete_plan(plan, dep, env)
+                case "noop":  # noqa
+                    await noop.delete_plan(plan, dep)
+        except errors.PlanFailedError as e:
+            async with SessionLocal() as db:
+                await crud.set_status(
+                    db,
+                    plan.id,
+                    schemas.PlanStatus.deletion_error,
+                    error=e.message,
+                )
+            raise
+        except Exception as x:
+            async with SessionLocal() as db:
+                dep_id = plan.definition.deployment.deployment_id
+                await crud.set_status(
+                    db,
+                    plan.id,
+                    schemas.PlanStatus.deletion_error,
+                    error=f"failed to delete plan '{plan.id}': {str(x)}",
+                )
+            raise
+        else:
+            async with SessionLocal() as db:
+                await crud.set_status(db, plan.id, schemas.PlanStatus.deleted)

@@ -57,7 +57,7 @@ def instrument_app(app: FastAPI) -> None:  # pragma: no cover
         enable_commenter=True,
         commenter_options={},
     )
-    HTTPXClientInstrumentor().instrument()
+    HTTPXClientInstrumentor().instrument(tracer_provider=tracer)
 
 
 def setup_exporter(settings: Settings) -> None:  # pragma: no cover
