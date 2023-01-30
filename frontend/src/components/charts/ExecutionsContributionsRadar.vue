@@ -1,7 +1,8 @@
 <template>
   <div class="contributionsRadar">
+    <ReliablyLoader v-if="isLoading" />
     <Radar
-      v-if="hasData"
+      v-else-if="hasData"
       :chart-data="chartData"
       :chart-options="chartOptions"
     />
@@ -22,13 +23,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
 import type { RadarChartData } from "@/types/ui-types";
 
 import { useStore } from "@nanostores/vue";
 import { contributionsForRadar, loadContributionsData } from "@/stores/series";
 
 import PieChart from "@/components/svg/PieChart.vue";
+import ReliablyLoader from "@/components/_ui/ReliablyLoader.vue";
 
 import { Radar } from "vue-chartjs";
 import * as ChartImport from "chart.js";
@@ -53,9 +55,16 @@ Chart.register(
   Filler
 );
 
-const isLoading = ref<boolean>(true);
+const isMounting = ref<boolean>(true);
 const hasData = ref<boolean>(false);
 const storedData = useStore(contributionsForRadar);
+const isLoading = computed(() => {
+  return (
+    isMounting.value ||
+    storedData.value.state === "empty" ||
+    storedData.value.state === "loading"
+  );
+});
 
 const chartData = ref<RadarChartData>({
   labels: [],
@@ -110,9 +119,9 @@ const chartOptions = {
   },
 };
 
-onMounted(() => {
-  isLoading.value = true;
-  getData();
-  isLoading.value = false;
+onMounted(async () => {
+  isMounting.value = true;
+  await getData();
+  isMounting.value = false;
 });
 </script>
