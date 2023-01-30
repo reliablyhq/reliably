@@ -43,9 +43,9 @@ def instrument_app(app: FastAPI) -> None:  # pragma: no cover
     Configure various OLTP instrumentations to record traces, metrics and
     events of our application.
     """
-    tracer = trace.get_tracer(__name__)
+    provider = trace.get_tracer_provider()
     LoggingInstrumentor().instrument(
-        tracer_provider=tracer, set_logging_format=False
+        tracer_provider=provider, set_logging_format=False
     )
     FastAPIInstrumentor.instrument_app(app)
     AsyncPGInstrumentor().instrument()
@@ -57,7 +57,7 @@ def instrument_app(app: FastAPI) -> None:  # pragma: no cover
         enable_commenter=True,
         commenter_options={},
     )
-    HTTPXClientInstrumentor().instrument(tracer_provider=tracer)
+    HTTPXClientInstrumentor().instrument(tracer_provider=provider)
 
 
 def setup_exporter(settings: Settings) -> None:  # pragma: no cover
