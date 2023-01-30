@@ -136,6 +136,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cron-validator"
+version = "1.0.6"
+summary = "Unix cron implementation by Python"
+dependencies = [
+    "python-dateutil",
+    "pytz",
+]
+
+[[package]]
 name = "cryptography"
 version = "39.0.0"
 requires_python = ">=3.6"
@@ -828,6 +837,11 @@ requires_python = ">=3.5"
 summary = "A python library adding a json log formatter"
 
 [[package]]
+name = "pytz"
+version = "2022.7.1"
+summary = "World timezone definitions, modern and historical"
+
+[[package]]
 name = "pyyaml"
 version = "6.0"
 requires_python = ">=3.6"
@@ -1064,7 +1078,7 @@ summary = "Module for decorators, wrappers and monkey patching."
 
 [metadata]
 lock_version = "4.1"
-content_hash = "sha256:f45504f65ac2d4ead03bcd4ff74343bbcd0a532b5fa5354de33be698f7cd97ba"
+content_hash = "sha256:2b89c046a03597bfa439626cf870296561114dda49792fa2002306f8ea871485"
 
 [metadata.files]
 "alembic 1.9.2" = [
@@ -1371,6 +1385,10 @@ content_hash = "sha256:f45504f65ac2d4ead03bcd4ff74343bbcd0a532b5fa5354de33be698f
     {url = "https://files.pythonhosted.org/packages/ec/36/d7e3235268624b7b8b8da9ce31f586e562bfaeaaf736b44f742dc0e82c92/coverage-7.1.0-cp38-cp38-macosx_11_0_arm64.whl", hash = "sha256:beeb129cacea34490ffd4d6153af70509aa3cda20fdda2ea1a2be870dfec8d52"},
     {url = "https://files.pythonhosted.org/packages/ef/92/edd214c7099c76a003238a342daf78621a04a9a8f37ce5dc61f3e4e91410/coverage-7.1.0-cp310-cp310-musllinux_1_1_x86_64.whl", hash = "sha256:63ffd21aa133ff48c4dff7adcc46b7ec8b565491bfc371212122dd999812ea1c"},
     {url = "https://files.pythonhosted.org/packages/f8/f6/c978a4f888393779725b64a1b1de5137a30b00d8a017be3074c225827d1b/coverage-7.1.0-cp310-cp310-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:32df215215f3af2c1617a55dbdfb403b772d463d54d219985ac7cd3bf124cada"},
+]
+"cron-validator 1.0.6" = [
+    {url = "https://files.pythonhosted.org/packages/e1/ab/ecbfcb9f42312fe87e3cb46514b7c3b1fc63f4d8d2529a7006a49792b059/cron-validator-1.0.6.tar.gz", hash = "sha256:becb627772f57cf733751be48094149a55d422df7887ff95ac1ac72df5b56bb9"},
+    {url = "https://files.pythonhosted.org/packages/f0/b6/6ccaa995a1c6671529b78daaa25e5c180ebe2eb2bcd915d8c95c32d058df/cron_validator-1.0.6-py3-none-any.whl", hash = "sha256:0d387bf722fc10d8bde6dae6e21c67d6857e3e558b7eb3010b0ee8f69af2f455"},
 ]
 "cryptography 39.0.0" = [
     {url = "https://files.pythonhosted.org/packages/06/b1/6b6f8dccd1432a6a998e92f75ff235b0f69e8a8c509b5739d673ea2ba548/cryptography-39.0.0-cp36-abi3-win32.whl", hash = "sha256:f671c1bb0d6088e94d61d80c606d65baacc0d374e67bf895148883461cd848de"},
@@ -2065,6 +2083,10 @@ content_hash = "sha256:f45504f65ac2d4ead03bcd4ff74343bbcd0a532b5fa5354de33be698f
 "python-json-logger 2.0.4" = [
     {url = "https://files.pythonhosted.org/packages/0a/c9/3d58b02da0966cd3067ebf99f454bfa01b18d83cfa69b5fb09ddccf94066/python-json-logger-2.0.4.tar.gz", hash = "sha256:764d762175f99fcc4630bd4853b09632acb60a6224acb27ce08cd70f0b1b81bd"},
     {url = "https://files.pythonhosted.org/packages/cd/c7/beaf6614f94fcaf02f7f2e6dd29c15a4d4da863ee13b7a791964be24e87b/python_json_logger-2.0.4-py3-none-any.whl", hash = "sha256:3b03487b14eb9e4f77e4fc2a023358b5394b82fd89cecf5586259baed57d8c6f"},
+]
+"pytz 2022.7.1" = [
+    {url = "https://files.pythonhosted.org/packages/03/3e/dc5c793b62c60d0ca0b7e58f1fdd84d5aaa9f8df23e7589b39cc9ce20a03/pytz-2022.7.1.tar.gz", hash = "sha256:01a0681c4b9684a28304615eba55d1ab31ae00bf68ec157ec3708a8182dbbcd0"},
+    {url = "https://files.pythonhosted.org/packages/2e/09/fbd3c46dce130958ee8e0090f910f1fe39e502cc5ba0aadca1e8a2b932e5/pytz-2022.7.1-py2.py3-none-any.whl", hash = "sha256:78f4f37d8198e0627c5f1143240bb0206b8691d8d7ac6d78fee88b78733f8c4a"},
 ]
 "pyyaml 6.0" = [
     {url = "https://files.pythonhosted.org/packages/02/25/6ba9f6bb50a3d4fbe22c1a02554dc670682a07c8701d1716d19ddea2c940/PyYAML-6.0-cp310-cp310-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_12_x86_64.manylinux2010_x86_64.whl", hash = "sha256:f84fbc98b019fef2ee9a1cb3ce93e3187a6df0b2538a651bfb890254ba9f90b5"},

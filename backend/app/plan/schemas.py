@@ -2,7 +2,8 @@ from datetime import datetime
 from enum import Enum
 from typing import List, Literal
 
-from pydantic import UUID4
+from cron_validator import CronValidator
+from pydantic import UUID4, validator
 
 from app.schemas import BaseSchema
 
@@ -50,6 +51,13 @@ class PlanScheduleNow(PlanScheduleBase):
 class PlanScheduleCron(PlanScheduleBase):
     type: Literal["cron"] = "cron"
     pattern: str
+
+    @validator("pattern")
+    def ensure_valid_cron_pattern(cls, v, **kwargs) -> str:  # type: ignore
+        # can also raise ValueError itself
+        if not CronValidator.parse(v):
+            raise ValueError("invalid cron pattern")
+        return v
 
 
 class PlanBase(BaseSchema):  # pragma: no cover
