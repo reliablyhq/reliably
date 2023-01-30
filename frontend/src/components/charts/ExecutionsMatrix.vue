@@ -1,184 +1,186 @@
 <template>
-  <ReliablyLoader v-if="isLoading" />
-  <div v-else class="executionsMatrixWrapper">
-    <svg class="executionsMatrix" width="480" height="120">
-      <g transform="translate(40, 16)">
-        <g
-          v-for="(w, windex) in storedData.data.weeks"
-          :transform="`translate(${windex * 16}, 0)`"
-          class="executionsMatrix__week"
-        >
-          <rect
-            v-for="(d, dindex) in w.days"
-            width="10"
-            height="10"
-            x="0"
-            :y="dindex * 15"
-            class="executionsMatrix__day"
-            :data-date="d.date"
-            :data-level="computeDataLevel(d.total)"
-            :data-day="d.dayinweek"
-            :data-week="windex"
-            rx="2"
-            ry="2"
-            @mouseenter.stop="handleMouseEnter"
-            @mouseleave.stop="handleMouseLeave"
+  <div class="executionsMatrixWrapper">
+    <ReliablyLoader v-if="isLoading" />
+    <div v-else class="executionsMatrix">
+      <svg width="480" height="120">
+        <g transform="translate(40, 18)">
+          <g
+            v-for="(w, windex) in storedData.data.weeks"
+            :transform="`translate(${windex * 16}, 0)`"
+            class="executionsMatrix__week"
           >
-            {{ computeDataText(d) }}
-          </rect>
+            <rect
+              v-for="(d, dindex) in w.days"
+              width="10"
+              height="10"
+              x="0"
+              :y="dindex * 15"
+              class="executionsMatrix__day"
+              :data-date="d.date"
+              :data-level="computeDataLevel(d.total)"
+              :data-day="d.dayinweek"
+              :data-week="windex"
+              rx="2"
+              ry="2"
+              @mouseenter.stop="handleMouseEnter"
+              @mouseleave.stop="handleMouseLeave"
+            >
+              {{ computeDataText(d) }}
+            </rect>
+            <text
+              v-if="isNewMonth(w.month)"
+              class="executionsMatrix__label"
+              x="0"
+              y="-8"
+            >
+              {{ w.month }}
+            </text>
+          </g>
           <text
-            v-if="isNewMonth(w.month)"
             class="executionsMatrix__label"
-            x="0"
-            y="-8"
+            text-anchor="start"
+            dx="-30"
+            dy="9"
+            style="display: none"
           >
-            {{ w.month }}
+            Sun
+          </text>
+          <text
+            class="executionsMatrix__label"
+            text-anchor="start"
+            dx="-30"
+            dy="24"
+          >
+            Mon
+          </text>
+          <text
+            class="executionsMatrix__label"
+            text-anchor="start"
+            dx="-30"
+            dy="39"
+            style="display: none"
+          >
+            Tue
+          </text>
+          <text
+            class="executionsMatrix__label"
+            text-anchor="start"
+            dx="-30"
+            dy="55"
+          >
+            Wed
+          </text>
+          <text
+            class="executionsMatrix__label"
+            text-anchor="start"
+            dx="-30"
+            dy="70"
+            style="display: none"
+          >
+            Thu
+          </text>
+          <text
+            class="executionsMatrix__label"
+            text-anchor="start"
+            dx="-30"
+            dy="85"
+          >
+            Fri
+          </text>
+          <text
+            class="executionsMatrix__label"
+            text-anchor="start"
+            dx="-30"
+            dy="99"
+            style="display: none"
+          >
+            Sat
           </text>
         </g>
-        <text
-          class="executionsMatrix__label"
-          text-anchor="start"
-          dx="-30"
-          dy="9"
-          style="display: none"
-        >
-          Sun
-        </text>
-        <text
-          class="executionsMatrix__label"
-          text-anchor="start"
-          dx="-30"
-          dy="24"
-        >
-          Mon
-        </text>
-        <text
-          class="executionsMatrix__label"
-          text-anchor="start"
-          dx="-30"
-          dy="39"
-          style="display: none"
-        >
-          Tue
-        </text>
-        <text
-          class="executionsMatrix__label"
-          text-anchor="start"
-          dx="-30"
-          dy="55"
-        >
-          Wed
-        </text>
-        <text
-          class="executionsMatrix__label"
-          text-anchor="start"
-          dx="-30"
-          dy="70"
-          style="display: none"
-        >
-          Thu
-        </text>
-        <text
-          class="executionsMatrix__label"
-          text-anchor="start"
-          dx="-30"
-          dy="85"
-        >
-          Fri
-        </text>
-        <text
-          class="executionsMatrix__label"
-          text-anchor="start"
-          dx="-30"
-          dy="99"
-          style="display: none"
-        >
-          Sat
-        </text>
-      </g>
-    </svg>
-    <div
-      class="executionsMatrix__tip"
-      :class="tipClasses"
-      :style="`${tipY} ${tipX}`"
-    >
-      {{ tipContent }}
-    </div>
-    <div class="executionsMatrix__legend">
-      <span>Less</span>
-      <svg height="13" width="13">
-        <rect
-          width="10"
-          height="10"
-          x="2"
-          y="2"
-          class="executionsMatrix__day"
-          data-level="0"
-          rx="2"
-          ry="2"
-        ></rect>
       </svg>
-      <svg height="13" width="13">
-        <rect
-          width="10"
-          height="10"
-          x="2"
-          y="2"
-          class="executionsMatrix__day"
-          data-level="1"
-          rx="2"
-          ry="2"
-        ></rect>
-      </svg>
-      <svg height="13" width="13">
-        <rect
-          width="10"
-          height="10"
-          x="2"
-          y="2"
-          class="executionsMatrix__day"
-          data-level="2"
-          rx="2"
-          ry="2"
-        ></rect>
-      </svg>
-      <svg height="13" width="13">
-        <rect
-          width="10"
-          height="10"
-          x="2"
-          y="2"
-          class="executionsMatrix__day"
-          data-level="3"
-          rx="2"
-          ry="2"
-        ></rect>
-      </svg>
-      <svg height="13" width="13">
-        <rect
-          width="10"
-          height="10"
-          x="2"
-          y="2"
-          class="executionsMatrix__day"
-          data-level="4"
-          rx="2"
-          ry="2"
-        ></rect>
-      </svg>
-      <svg height="13" width="13">
-        <rect
-          width="10"
-          height="10"
-          x="2"
-          y="2"
-          class="executionsMatrix__day"
-          data-level="5"
-          rx="2"
-          ry="2"
-        ></rect>
-      </svg>
-      <span>More</span>
+      <div
+        class="executionsMatrix__tip"
+        :class="tipClasses"
+        :style="`${tipY} ${tipX}`"
+      >
+        {{ tipContent }}
+      </div>
+      <div class="executionsMatrix__legend">
+        <span>Less</span>
+        <svg height="13" width="13">
+          <rect
+            width="10"
+            height="10"
+            x="2"
+            y="2"
+            class="executionsMatrix__day"
+            data-level="0"
+            rx="2"
+            ry="2"
+          ></rect>
+        </svg>
+        <svg height="13" width="13">
+          <rect
+            width="10"
+            height="10"
+            x="2"
+            y="2"
+            class="executionsMatrix__day"
+            data-level="1"
+            rx="2"
+            ry="2"
+          ></rect>
+        </svg>
+        <svg height="13" width="13">
+          <rect
+            width="10"
+            height="10"
+            x="2"
+            y="2"
+            class="executionsMatrix__day"
+            data-level="2"
+            rx="2"
+            ry="2"
+          ></rect>
+        </svg>
+        <svg height="13" width="13">
+          <rect
+            width="10"
+            height="10"
+            x="2"
+            y="2"
+            class="executionsMatrix__day"
+            data-level="3"
+            rx="2"
+            ry="2"
+          ></rect>
+        </svg>
+        <svg height="13" width="13">
+          <rect
+            width="10"
+            height="10"
+            x="2"
+            y="2"
+            class="executionsMatrix__day"
+            data-level="4"
+            rx="2"
+            ry="2"
+          ></rect>
+        </svg>
+        <svg height="13" width="13">
+          <rect
+            width="10"
+            height="10"
+            x="2"
+            y="2"
+            class="executionsMatrix__day"
+            data-level="5"
+            rx="2"
+            ry="2"
+          ></rect>
+        </svg>
+        <span>More</span>
+      </div>
     </div>
   </div>
 </template>
@@ -284,16 +286,20 @@ onMounted(async () => {
 
 <style lang="scss">
 .executionsMatrixWrapper {
-  position: relative;
-
-  margin-top: var(--space-large);
-  padding: var(--space-small);
-
-  background-color: white;
+  height: 30rem;
+  padding-top: var(--space-large);
 }
 
 .executionsMatrix {
-  width: 100%;
+  position: relative;
+
+  padding: var(--space-small);
+
+  background-color: white;
+
+  > svg {
+    width: 100%;
+  }
 
   &__day,
   &__day[data-level="0"] {

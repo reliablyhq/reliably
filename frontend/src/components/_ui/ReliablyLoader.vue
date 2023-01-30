@@ -13,7 +13,7 @@ import ReliablyAnimated from "@/components/svg/ReliablyAnimated.vue";
   display: flex;
   align-items: center;
   justify-content: center;
-  height: calc(100% - var(--space-medium));
+  height: 100%;
   width: 100%;
 
   svg {
