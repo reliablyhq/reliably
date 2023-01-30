@@ -5,7 +5,7 @@ import httpx
 import orjson
 
 
-ENVIRONMENT_3 = {
+ENVIRONMENT = {
     "name": "myenv94",
     "envvars": [
         {
@@ -26,7 +26,7 @@ ENVIRONMENT_3 = {
     ]
 }
 
-ENVIRONMENT = {
+ENVIRONMENT9 = {
     "name": "k8s-aws",
     "envvars": [
         {
@@ -73,7 +73,7 @@ ENVIRONMENT = {
 }
 
 DEPLOYMENT = {
-    "name": "cloud",
+    "name": "cloud2",
     "definition": {
         "type": "reliably_cloud"
     }
@@ -90,14 +90,45 @@ PLAN = {
     "schedule": {
         "type": "now"
     },
-    "experiments": []
+    "experiments": [],
+    "integrations": [],
 }
 
 INTEGRATION_SLACK = {
-    "name": "communication with team A",
+    "name": "communication with team A1",
     "provider": "slack",
     "environment": {
+        "name": "slack",
+        "envvars": [{
+            "var_name": "SLACK_CHANNEL",
+            "value": "#demo"
+        }],
+        "secrets": [{
+            "key": "slack-token",
+            "var_name": "SLACK_BOT_TOKEN",
+            "value": os.getenv("SLACK_TOKEN")
+        }]
+    }
+}
 
+INTEGRATION_OTEL = {
+    "name": "send traces",
+    "provider": "opentelemetry",
+    "environment": {
+        "name": "otel",
+        "envvars": [{
+            "var_name": "OTEL_VENDOR",
+            "value": "honeycomb",
+        },
+        {
+            "var_name": "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
+            "value": os.getenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"),
+        }],
+        "secrets": [{
+            "key": "otel-headers",
+            "var_name": "OTEL_EXPORTER_OTLP_TRACES_HEADERS",
+            "value": os.getenv("OTEL_EXPORTER_OTLP_TRACES_HEADERS"),
+        }]
     }
 }
 
@@ -129,7 +160,7 @@ EXPERIMENT_6 = {
     }).decode('utf-8'),
 }
 
-EXPERIMENT_4 = {
+EXPERIMENT = {
     "experiment": orjson.dumps({
         "version": "1.0.0",
         "title": "DEMO: Teams can sustain a healthy capacity towards closing PRs",
@@ -194,7 +225,7 @@ EXPERIMENT_4 = {
 }
 
 
-EXPERIMENT = {
+EXPERIMENT9 = {
     "experiment": orjson.dumps({
         "version": "1.0.0",
         "title": "Temporarily losing capacity does not impact our availability",
@@ -282,7 +313,7 @@ async def run():
     org = os.getenv("RELIABLY_ORG")
     host = os.getenv("RELIABLY_HOST", "https://app.reliably.dev")
 
-    async with httpx.AsyncClient(http2=True) as client:
+    async with httpx.AsyncClient(http2=True, timeout=30) as client:
         client.base_url = httpx.URL(f"{host}/api/v1/organization/{org}")
         client.headers = httpx.Headers(
             {
@@ -303,6 +334,18 @@ async def run():
             return
         dep_id = r.json()["id"]
 
+        r = await client.post("/integrations", json=INTEGRATION_SLACK)
+        if r.status_code > 399:
+            print("Integration: ", r.status_code, r.json())
+            return
+        slack_integration_id = r.json()["id"]
+
+        r = await client.post("/integrations", json=INTEGRATION_OTEL)
+        if r.status_code > 399:
+            print("Integration: ", r.status_code, r.json())
+            return
+        otel_integration_id = r.json()["id"]
+
         r = await client.post("/experiments/import", json=EXPERIMENT)
         if r.status_code > 399:
             print("Experiment: ", r.status_code, r.json())
@@ -311,6 +354,7 @@ async def run():
 
         PLAN["environment"]["id"] = env_id
         PLAN["deployment"]["deployment_id"] = dep_id
+        PLAN["integrations"] = [otel_integration_id, slack_integration_id]
         PLAN["experiments"].append(x_id)
     
         r = await client.post("/plans", json=PLAN)
