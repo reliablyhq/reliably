@@ -1,6 +1,5 @@
 <template>
-  <div v-if="storedData.state === 'loading'">loading</div>
-  <div v-else-if="storedData.state === 'empty'">nodata</div>
+  <ReliablyLoader v-if="isLoading" />
   <div v-else class="executionsMatrixWrapper">
     <svg class="executionsMatrix" width="480" height="120">
       <g transform="translate(40, 16)">
@@ -193,7 +192,16 @@ import dayjs from "dayjs";
 import { executionsForMatrix, loadExecutionsMatrix } from "@/stores/series";
 import type { SeriesExecutionsForMatrixDay } from "@/types/series";
 
-const isLoading = ref<boolean>(true);
+import ReliablyLoader from "@/components/_ui/ReliablyLoader.vue";
+
+const isMounting = ref<boolean>(true);
+const isLoading = computed<boolean>(() => {
+  return (
+    isMounting.value ||
+    storedData.value.state === "empty" ||
+    storedData.value.state === "loading"
+  );
+});
 const storedData = useStore(executionsForMatrix);
 
 function computeDataLevel(n: number): number {
@@ -268,9 +276,9 @@ function handleMouseLeave() {
 }
 
 onMounted(async () => {
-  isLoading.value = true;
+  isMounting.value = true;
   await loadExecutionsMatrix();
-  isLoading.value = false;
+  isMounting.value = false;
 });
 </script>
 
