@@ -17,6 +17,8 @@ module "lb-http" {
     default = {
       description             = "Frontend service"
       enable_cdn              = true
+      port_name               = null
+      protocol                = "HTTP"
       compression_mode        = "AUTOMATIC"
       custom_request_headers  = null
       custom_response_headers = null
@@ -44,7 +46,9 @@ module "lb-http" {
     backend = {
       description             = "Backend service"
       enable_cdn              = false
-      compression_mode        = "AUTOMATIC"
+      port_name               = null
+      protocol                = "HTTP"
+      compression_mode        = "DISABLED"
       custom_request_headers  = null
       custom_response_headers = null
       security_policy         = google_compute_security_policy.cloud-armor-security-policy[0].id
