@@ -2,7 +2,7 @@
   <div v-if="storedData.state === 'loading'">loading</div>
   <div v-else-if="storedData.state === 'empty'">nodata</div>
   <div v-else>
-    <svg class="executionsMatrix" width="480" height="148">
+    <svg class="executionsMatrix" width="480" height="168">
       <g transform="translate(40, 28)">
         <g
           v-for="(w, windex) in storedData.data.weeks"
@@ -32,6 +32,66 @@
             {{ w.month }}
           </text>
         </g>
+        <text
+          class="executionsMatrix__label"
+          text-anchor="start"
+          dx="-30"
+          dy="9"
+          style="display: none"
+        >
+          Sun
+        </text>
+        <text
+          class="executionsMatrix__label"
+          text-anchor="start"
+          dx="-30"
+          dy="24"
+        >
+          Mon
+        </text>
+        <text
+          class="executionsMatrix__label"
+          text-anchor="start"
+          dx="-30"
+          dy="39"
+          style="display: none"
+        >
+          Tue
+        </text>
+        <text
+          class="executionsMatrix__label"
+          text-anchor="start"
+          dx="-30"
+          dy="55"
+        >
+          Wed
+        </text>
+        <text
+          class="executionsMatrix__label"
+          text-anchor="start"
+          dx="-30"
+          dy="70"
+          style="display: none"
+        >
+          Thu
+        </text>
+        <text
+          class="executionsMatrix__label"
+          text-anchor="start"
+          dx="-30"
+          dy="85"
+        >
+          Fri
+        </text>
+        <text
+          class="executionsMatrix__label"
+          text-anchor="start"
+          dx="-30"
+          dy="99"
+          style="display: none"
+        >
+          Sat
+        </text>
       </g>
     </svg>
   </div>
@@ -94,7 +154,6 @@ function computeDataText(d: SeriesExecutionsForMatrixDay): string {
 
 let currentDisplayedMonth: string = "";
 function isNewMonth(month: string): boolean {
-  console.log("is new month ", month);
   if (month === currentDisplayedMonth) {
     return false;
   } else {

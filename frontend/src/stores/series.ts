@@ -332,8 +332,11 @@ function setExecutionsForMatrix(json: SeriesExecutionsForMatrixPayload) {
   // Set empty matrix
   let max: number = 0;
   const end = dayjs().startOf("day");
+  // console.log("end", end);
   const startOfWeek = end.startOf("week");
+  // console.log("week", startOfWeek);
   let start = startOfWeek.subtract(6, "months").startOf("week");
+  console.log("start", start);
   let dt = start;
   let week: SeriesExecutionsForMatrixWeek = {
     days: [],
@@ -341,7 +344,7 @@ function setExecutionsForMatrix(json: SeriesExecutionsForMatrixPayload) {
   };
   let i: number = 0;
   while (dt <= end) {
-    const iso = dt.toISOString().substring(0, 10);
+    const iso = dt.format("YYYY-MM-DD");
     const v: number = hasProp(json, iso) ? json[iso].total : 0;
     max = Math.max(max, v);
     week.days.push({
