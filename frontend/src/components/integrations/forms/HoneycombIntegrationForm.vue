@@ -1,5 +1,5 @@
 <template>
-  <form class="integrationForm">
+  <form class="integrationForm form">
     <div class="inputWrapper" :class="{ 'inputWrapper--error': !isNameValid }">
       <label for="name">Name (required)</label>
       <input
@@ -58,7 +58,7 @@
       <p
         v-if="!isHeadersValid"
         class="inputWrapper__help inputWrapper__help--error"
-        :v-html="invalidHeadersMessage"
+        v-html="invalidHeadersMessage"
       ></p>
     </div>
     <div class="inputWrapper">
@@ -107,7 +107,7 @@ const invalidHeadersMessage = ref<string>("");
 function onHeadersBlur(): void {
   if (headers.value === "") {
     isHeadersValid.value = false;
-    invalidHeadersMessage.value = "You must your Honeycomb API Key.";
+    invalidHeadersMessage.value = "You must provide your Honeycomb API Key.";
   } else if (!validateLabelSelector(headers.value)) {
     isHeadersValid.value = false;
     invalidHeadersMessage.value =
@@ -119,7 +119,14 @@ function onHeadersBlur(): void {
 }
 
 const isSubmitDisabled = computed<boolean>(() => {
-  return !isNameValid || !isEndpointValid || !isHeadersValid;
+  return (
+    !isNameValid.value ||
+    name.value === "" ||
+    !isEndpointValid.value ||
+    endpoint.value === "" ||
+    !isHeadersValid.value ||
+    headers.value === ""
+  );
 });
 
 async function create(): Promise<void> {

@@ -1,5 +1,5 @@
 <template>
-  <form class="integrationForm">
+  <form class="integrationForm form">
     <div class="inputWrapper" :class="{ 'inputWrapper--error': !isNameValid }">
       <label for="name">Name (required)</label>
       <input
@@ -105,7 +105,14 @@ function onTokenBlur(): void {
 }
 
 const isSubmitDisabled = computed<boolean>(() => {
-  return !isNameValid || !isEndpointValid || !isTokenValid;
+  return (
+    !isNameValid.value ||
+    name.value === "" ||
+    !isEndpointValid.value ||
+    endpoint.value === "" ||
+    !isTokenValid.value ||
+    token.value === ""
+  );
 });
 
 async function create(): Promise<void> {

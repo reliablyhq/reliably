@@ -1,5 +1,5 @@
 <template>
-  <form class="integrationForm">
+  <form class="integrationForm form">
     <div class="inputWrapper" :class="{ 'inputWrapper--error': !isNameValid }">
       <label for="name">Name (required)</label>
       <input
@@ -24,6 +24,7 @@
     >
       <label for="serviceaccount">Service Account Credentials (required)</label>
       <textarea
+        rows="5"
         name="serviceaccount"
         id="serviceaccount"
         v-model="serviceAccount"
@@ -77,7 +78,12 @@ function onServiceAccountBlur(): void {
 }
 
 const isSubmitDisabled = computed<boolean>(() => {
-  return !isNameValid || !isServiceAccountValid;
+  return (
+    !isNameValid.value ||
+    name.value === "" ||
+    !isServiceAccountValid.value ||
+    serviceAccount.value === ""
+  );
 });
 
 async function create(): Promise<void> {
