@@ -21,7 +21,7 @@ resource "google_sql_database_instance" "demo-db" {
     backup_configuration {
       enabled                        = true
       point_in_time_recovery_enabled = true
-      start_time                     = "07:00"
+      start_time                     = "09:00"
     }
   }
   deletion_protection = false
