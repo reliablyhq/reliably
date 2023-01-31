@@ -33,7 +33,7 @@ resource "google_sql_database_instance" "read_replica" {
   database_version     = "POSTGRES_14"
 
   replica_configuration {
-    failover_target = false
+    failover_target = true
   }
 
   settings {
