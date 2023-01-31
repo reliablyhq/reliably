@@ -24,6 +24,7 @@ resource "google_sql_database_instance" "demo-db" {
       start_time                     = "07:00"
     }
   }
+  deletion_protection = false
 }
 
 resource "google_sql_database_instance" "read_replica" {
@@ -41,6 +42,7 @@ resource "google_sql_database_instance" "read_replica" {
     availability_type = "ZONAL"
     disk_size         = "100"
   }
+  deletion_protection = false
 }
 
 resource "random_id" "demo-db-pwd" {
