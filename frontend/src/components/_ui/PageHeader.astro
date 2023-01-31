@@ -1,21 +1,31 @@
 ---
 import type { PageHeaderAction } from "@/types/ui-types";
+import { Icon } from "astro-icon";
 
 export interface Props {
   title: string;
+  icon?: string;
   actions?: PageHeaderAction[];
 }
 
-const { title, actions, type } = Astro.props;
+const { title, actions, icon } = Astro.props;
 ---
-<header class="pageHeader">
-  <h1 class="pageHeader__title">{title}</h1>
 
-  {actions !== undefined && actions.length > 0 && (
-    <div class="pageHeader__actions">
+<header class="pageHeader">
+  <h1 class="pageHeader__title">
+    {icon !== undefined && <Icon name={icon} />}
+    {title}
+  </h1>
+
+  {
+    actions !== undefined && actions.length > 0 && (
+      <div class="pageHeader__actions">
         {actions.map((action: PageHeaderAction) => (
-          <a href={action.to} class="button button--primary">{action.label}</a>
+          <a href={action.to} class="button button--primary">
+            {action.label}
+          </a>
         ))}
-    </div>
-  )}
+      </div>
+    )
+  }
 </header>

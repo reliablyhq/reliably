@@ -10,6 +10,10 @@
       color: var(--text-color-dim);
       font-weight: 400;
     }
+
+    svg {
+      height: 3rem;
+    }
   }
 
   &__description {
