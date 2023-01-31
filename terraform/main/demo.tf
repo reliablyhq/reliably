@@ -139,19 +139,19 @@ resource "google_secret_manager_secret_version" "db_demo_ca_cert_version" {
   secret_data = google_sql_ssl_cert.db_demo_client_cert.server_ca_cert
 }
 
-resource "google_secret_manager_secret_version" "db_client_cert_version" {
+resource "google_secret_manager_secret_version" "db_demo_client_cert_version" {
   secret = google_secret_manager_secret.db_demo_client_cert.id
 
   secret_data = google_sql_ssl_cert.db_demo_client_cert.cert
 }
 
-resource "google_secret_manager_secret_version" "db_client_key_version" {
+resource "google_secret_manager_secret_version" "db_demo_client_key_version" {
   secret = google_secret_manager_secret.db_demo_client_key.id
 
   secret_data = google_sql_ssl_cert.db_demo_client_cert.private_key
 }
 
-resource "google_secret_manager_secret_version" "db_connection_name_version" {
+resource "google_secret_manager_secret_version" "db_demo_connection_name_version" {
   secret = google_secret_manager_secret.db_demo_connection_name.id
 
   secret_data = google_sql_database_instance.demo-db.connection_name
