@@ -91,3 +91,11 @@ export interface ExperimentStarter {
   color?: "pink" | "yellow" | "darkBlue" | "k8sBlue";
   icon?: string;
 }
+
+export interface IntegrationDescription {
+  title: string;
+  description: string;
+  type: string;
+  url: string;
+  icon?: string;
+}
