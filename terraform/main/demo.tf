@@ -28,20 +28,19 @@ resource "google_sql_database_instance" "demo-db" {
   deletion_protection = false
 }
 
-resource "google_sql_database_instance" "failover_replica" {
-  name                 = "demo-failover-replica"
+resource "google_sql_database_instance" "read_replica" {
+  name                 = "demo-read-replica"
   master_instance_name = google_sql_database_instance.demo-db.name
   region               = var.google_region
   database_version     = "POSTGRES_14"
 
   replica_configuration {
-    failover_target = true
+    failover_target = false
   }
 
   settings {
-    tier              = "db-g1-small"
-    availability_type = "ZONAL"
-    disk_size         = "100"
+    tier      = "db-g1-small"
+    disk_size = "100"
   }
   deletion_protection = false
 }
