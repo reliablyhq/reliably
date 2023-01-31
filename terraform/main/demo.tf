@@ -8,21 +8,21 @@ resource "google_sql_database_instance" "demo-db" {
   database_version = "POSTGRES_14"
   settings {
     tier = "db-g1-small"
-  }
-  location_preference {
-    zone = "${var.google_region}-b"
-  }
+    location_preference {
+      zone = "${var.google_region}-b"
+    }
 
-  ip_configuration {
-    require_ssl     = true
-    ipv4_enabled    = true
-    private_network = module.vpc.network_id
-  }
+    ip_configuration {
+      require_ssl     = true
+      ipv4_enabled    = true
+      private_network = module.vpc.network_id
+    }
 
-  backup_configuration {
-    enabled                        = true
-    point_in_time_recovery_enabled = true
-    start_time                     = "07:00"
+    backup_configuration {
+      enabled                        = true
+      point_in_time_recovery_enabled = true
+      start_time                     = "07:00"
+    }
   }
 }
 
