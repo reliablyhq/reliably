@@ -164,7 +164,7 @@ resource "google_secret_manager_secret_version" "db_demo_ip_version" {
 }
 
 resource "google_secret_manager_secret_version" "db_demo_user_name_version" {
-  secret = google_secret_manager_secret.db_demo_user_name.id
+  secret = google_secret_manager_secret.db_demo_username.id
 
   secret_data = google_sql_user.demo-db-user.name
 }
