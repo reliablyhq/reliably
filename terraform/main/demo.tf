@@ -28,8 +28,8 @@ resource "google_sql_database_instance" "demo-db" {
   deletion_protection = false
 }
 
-resource "google_sql_database_instance" "read_replica" {
-  name                 = "demo-replica"
+resource "google_sql_database_instance" "failover_replica" {
+  name                 = "demo-failover-replica"
   master_instance_name = google_sql_database_instance.demo-db.name
   region               = var.google_region
   database_version     = "POSTGRES_14"
