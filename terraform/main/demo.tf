@@ -27,6 +27,24 @@ resource "google_sql_database_instance" "demo-db" {
   deletion_protection = false
 }
 
+resource "google_sql_database_instance" "read_replica" {
+  name                 = "demo-replica"
+  master_instance_name = google_sql_database_instance.demo-db.name
+  region               = var.google_region
+  database_version     = "POSTGRES_14"
+
+  replica_configuration {
+    failover_target = true
+  }
+
+  settings {
+    tier              = "db-g1-small"
+    availability_type = "ZONAL"
+    disk_size         = "100"
+  }
+  deletion_protection = false
+}
+
 resource "random_id" "demo-db-pwd" {
   byte_length = 8
 }
