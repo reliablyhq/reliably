@@ -25,7 +25,7 @@ resource "google_sql_database_instance" "demo-db" {
       start_time                     = "09:00"
     }
   }
-  deletion_protection = false
+  deletion_protection = true
 }
 
 resource "google_sql_database_instance" "read_replica" {
@@ -39,10 +39,11 @@ resource "google_sql_database_instance" "read_replica" {
   }
 
   settings {
-    tier      = "db-g1-small"
-    disk_size = "100"
+    tier              = "db-g1-small"
+    availability_type = "ZONAL"
+    disk_size         = "100"
   }
-  deletion_protection = false
+  deletion_protection = true
 }
 
 resource "random_id" "demo-db-pwd" {
