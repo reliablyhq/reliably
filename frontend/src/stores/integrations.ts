@@ -1,7 +1,11 @@
 // Do not remove the (empty) line above it helps with code coverage in c8
 import { atom, map, action } from "nanostores";
 
-import type { Integration } from "@/types/integrations";
+import type {
+  Integration,
+  IntegrationsPage,
+  IntegrationsApiJsonResponse,
+} from "@/types/integrations";
 import type { Notification } from "@/types/ui-types";
 
 import { useStore } from "@nanostores/vue";
@@ -19,6 +23,48 @@ const apiUrlPrefix: string = useMockApi ? "&limit=10" : "";
 /* c8 ignore stop */
 
 const context = useStore(organizationToken);
+
+export const integrations = map<IntegrationsPage>({
+  page: 0,
+  integrations: [],
+  total: 0,
+  isReady: false,
+});
+
+export const updateIntegrations = action(
+  integrations,
+  "updateIntegrations",
+  async (store, data: IntegrationsPage) => {
+    store.set(data);
+    return store.get();
+  }
+);
+
+export const fetchIntegrations = async (page: number) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/integrations?page=${page}${apiUrlPrefix}`;
+  try {
+    const response = await fetch(url);
+
+    const e: IntegrationsApiJsonResponse = await response.json();
+    let data: IntegrationsPage = {
+      page: page,
+      integrations: e.items,
+      total: e.count,
+      isReady: true,
+    };
+    updateIntegrations(data);
+  } catch (e) {
+    const n: Notification = {
+      title: "Integrations couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
 
 export const createIntegration = async (integration: Integration) => {
   increaseLoaderCounter();
@@ -47,5 +93,38 @@ export const createIntegration = async (integration: Integration) => {
     addNotification(n);
   } finally {
     decreaseLoaderCounter();
+  }
+};
+
+export const deleteIntegration = async (id: string): Promise<boolean> => {
+  increaseLoaderCounter();
+  let success: boolean = true;
+  const url = `${baseApiUrl}/organization/${context.value}/integrations/${id}`;
+  try {
+    const response = await fetch(url, { method: "DELETE" });
+    if (response.status === 400) {
+      let r = await response.json();
+      const n: Notification = {
+        title: "Integration couldn't be deleted",
+        message:
+          "This integration is used by a plan. You must delete the plan before proceeding.",
+        type: "warning",
+      };
+      addNotification(n);
+      success = false;
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Integration couldn't be deleted",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+    success = false;
+  } finally {
+    decreaseLoaderCounter();
+    return success;
   }
 };
