@@ -135,6 +135,32 @@
           >
         </p>
       </div>
+    </fieldset>
+    <fieldset>
+      <legend>Integrations</legend>
+      <div class="planForm__integrations inputWrapper">
+        <div>
+          <div
+            v-for="(i, index) in ints"
+            :index="index"
+            class="inputWrapper inputWrapper--tick"
+          >
+            <div>
+              <input
+                type="checkbox"
+                :value="i.id"
+                :id="`int-${index}`"
+                :name="`int-${index}`"
+                v-model="planIntegrations"
+              />
+              <label :for="`int-${index}`">
+                <IntegrationPlanIcon :vendor="i.vendor" />
+                {{ i.name }}
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="inputWrapper">
         <button
           @click.prevent="proceed"
@@ -154,12 +180,16 @@ import { useStore } from "@nanostores/vue";
 import { isValidCron } from "cron-validator";
 import type { PlanCreate } from "@/types/plans";
 import type { Deployment, DeploymentForPlanForm } from "@/types/deployments";
+import type { Integration, IntegrationForPlanForm } from "@/types/integrations";
 import type { ExperimentShortForm } from "@/types/experiments";
 import { deployments, fetchDeployments } from "@/stores/deployments";
+import { integrations, fetchIntegrations } from "@/stores/integrations";
 import { allExperiments, fetchAllExperiments } from "@/stores/experiments";
 import { createPlan } from "@/stores/plans";
 import { environments, fetchEnvironments } from "@/stores/environments";
 import { formatDeploymentType } from "@/utils/deployments";
+
+import IntegrationPlanIcon from "@/components/integrations/IntegrationPlanIcon.vue";
 
 // const sourceId = ref<string | null>(null);
 
@@ -211,6 +241,7 @@ const planExperiments = ref<string[]>([]);
 const planSchedule = ref<string>("");
 const isCronValid = ref<boolean>(true);
 const planViaAgent = ref<boolean>(false);
+const planIntegrations = ref<string[]>([]);
 
 const setSchedule = (cron: string): void => {
   planSchedule.value = cron;
@@ -301,6 +332,28 @@ const getExperiments = async () => {
   // TODO add message in form when no experiments exist
 };
 
+const ints = ref<IntegrationForPlanForm[]>([]);
+const totalInts = ref<number>(0);
+const intsPage = ref<number>(1);
+const getIntegrations = async () => {
+  await fetchIntegrations(intsPage.value);
+  let latestInts = useStore(integrations);
+  latestInts.value.integrations.forEach((i) => {
+    ints.value.push({
+      name: i.name,
+      provider: i.provider,
+      id: i.id!,
+      vendor: i.vendor!,
+    });
+  });
+  intsPage.value++;
+};
+const getMoreIntegrations = async () => {
+  for (let i: number = 1; 10 * i < totalInts.value; i++) {
+    await getIntegrations();
+  }
+};
+
 const proceed = async () => {
   let schedulePayload: PlanCreate["schedule"] = {
     type: "now",
@@ -321,6 +374,7 @@ const proceed = async () => {
     },
     schedule: schedulePayload,
     experiments: planExperiments.value,
+    integrations: planIntegrations.value,
   };
   if (targetDeployment.value!.type === "github") {
     newPlan.environment = {
@@ -341,6 +395,8 @@ const proceed = async () => {
 onMounted(async () => {
   await getDeployments();
   await getMoreDeployments();
+  await getIntegrations();
+  await getMoreIntegrations();
   await getExperiments();
   populateFromParams();
 });
@@ -405,6 +461,15 @@ onMounted(async () => {
         transparent,
         var(--section-background)
       );
+    }
+  }
+
+  &__integrations {
+    label {
+      svg {
+        height: 1.6rem;
+        margin-left: 0.3rem;
+      }
     }
   }
 

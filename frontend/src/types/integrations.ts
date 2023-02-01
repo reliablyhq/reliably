@@ -3,8 +3,19 @@ import type { Environment } from "./environments";
 export interface Integration {
   name: string;
   provider: string;
-  environment: Environment;
+  environment?: Environment;
   id?: string;
+  org_id?: string;
+  created_date?: string;
+  environment_id?: string;
+  vendor?: string | null;
+}
+
+export interface IntegrationForPlanForm {
+  name: string;
+  provider: string;
+  vendor: string;
+  id: string;
 }
 
 export interface IntegrationsApiJsonResponse {

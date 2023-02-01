@@ -1,0 +1,20 @@
+<template>
+  <SlackLogo v-if="vendor === 'slack'" />
+  <HoneycombMark v-else-if="vendor === 'honeycomb'" />
+  <DynatraceLogo v-else-if="vendor === 'dynatrace'" />
+  <GoogleCloudLogo v-else-if="vendor === 'gcp'" />
+</template>
+
+<script setup lang="ts">
+import { toRefs } from "vue";
+
+import SlackLogo from "@/components/svg/SlackLogo.vue";
+import HoneycombMark from "@/components/svg/HoneycombMark.vue";
+import DynatraceLogo from "@/components/svg/DynatraceLogo.vue";
+import GoogleCloudLogo from "@/components/svg/GoogleCloudLogo.vue";
+
+const props = defineProps<{
+  vendor: string;
+}>();
+const { vendor } = toRefs(props);
+</script>
