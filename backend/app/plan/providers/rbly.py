@@ -549,7 +549,24 @@ def build_env_and_volumes(
             ).hexdigest()
             secret_name = f"SEC-INT-{k}"
 
-            if isinstance(sec, environment.schemas.EnvironmentSecret):
+            if isinstance(sec, environment.schemas.EnvironmentSecretAsFile):
+                volume_name = secrets.token_hex(8)
+                volumes.append(
+                    {
+                        "name": volume_name,
+                        "secret": {
+                            "items": [{"key": "latest", "path": sec.file}],
+                            "secretName": secret_name,
+                        },
+                    }
+                )
+                volume_mounts.append(
+                    {
+                        "mountPath": sec.mount,
+                        "name": volume_name,
+                    }
+                )
+            elif isinstance(sec, environment.schemas.EnvironmentSecret):
                 envs.append(
                     {
                         "name": sec.var_name,
