@@ -53,6 +53,7 @@
         v-model="headers"
         @blur="onHeadersBlur"
         placeholder="x-honeycomb-team=your-api-key"
+        autocomplete="off"
         required
       />
       <p

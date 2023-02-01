@@ -47,6 +47,7 @@
         id="token"
         v-model="token"
         @blur="onTokenBlur"
+        autocomplete="off"
         required
       />
       <p
