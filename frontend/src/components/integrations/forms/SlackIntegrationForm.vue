@@ -135,6 +135,7 @@ async function create(): Promise<void> {
     const int: Integration = {
       name: name.value,
       provider: "slack",
+      vendor: "slack",
       environment: {
         name: "slack",
         envvars: [
