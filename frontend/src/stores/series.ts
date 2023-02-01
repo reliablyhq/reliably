@@ -387,8 +387,9 @@ async function fetchExecutionsMatrix() {
     setExecutionsForMatrix(json);
   } catch (e) {
     const n: Notification = {
-      title: "Contributions couldn't be fetched",
+      title: "Executions couldn't be fetched",
       message: (e as Error).message,
+      type: "error",
     };
     addNotification(n);
     executionsForMatrix.setKey("state", "error");
