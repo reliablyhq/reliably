@@ -28,6 +28,7 @@ async def create_integration(
         org_id=org_id,
         environment_id=env_id,
         provider=intg.provider,
+        vendor=intg.vendor,
     )
     try:
         db.add(db_env)

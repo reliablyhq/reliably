@@ -22,4 +22,5 @@ class Integration(Base):
     org_id = Column(UUID, nullable=False, index=True)
     environment_id = Column(UUID, nullable=False, unique=True, index=True)
     provider = Column(String, nullable=False, unique=False, index=True)
+    vendor = Column(String, nullable=True, unique=False)
     name = Column(String, nullable=False, unique=True, index=True)
