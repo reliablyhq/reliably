@@ -20,4 +20,7 @@ opentelemetry-exporter-otlp-proto-http
 opentelemetry-opentracing-shim
 opentelemetry-propagator-b3
 opentelemetry-semantic-conventions
+opentelemetry-exporter-gcp-trace
+opentelemetry-resourcedetector-gcp
+opentelemetry-propagator-gcp
 httpx[http2]
