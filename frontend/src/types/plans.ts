@@ -29,6 +29,7 @@ export interface PlanCreate {
     via_agent?: boolean;
   };
   experiments: string[];
+  integrations: string[];
 }
 
 export interface PlanGitHubEnvironment {

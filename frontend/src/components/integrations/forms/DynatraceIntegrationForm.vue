@@ -120,6 +120,7 @@ async function create(): Promise<void> {
     const int: Integration = {
       name: name.value,
       provider: "opentelemetry",
+      vendor: "dynatrace",
       environment: {
         name: "otel",
         envvars: [

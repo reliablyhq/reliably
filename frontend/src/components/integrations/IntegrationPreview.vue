@@ -1,7 +1,21 @@
 <template>
   <li class="integrationPreview tableList__row">
-    <div class="tableList__cell integrationPreview__name">
-      <span>{{ integration.name }}</span>
+    <div
+      class="tableList__cell tableList__cell--center integrationPreview__icon"
+    >
+      <IntegrationVendorIcon
+        v-if="integration.vendor && integration.vendor !== null"
+        :vendor="integration.vendor"
+      />
+    </div>
+    <div class="tableList__cell integrationPreview__meta">
+      <div class="integrationPreview__name">{{ integration.name }}</div>
+      <div class="integrationPreview__info">
+        Created <TimeAgo :timestamp="integration.created_date" />
+      </div>
+    </div>
+    <div class="tableList__cell">
+      {{ readableProvider }}
     </div>
     <div class="tableList__cell tableList__cell--small">
       <DeleteButton @click.prevent="displayDelete" />
@@ -34,12 +48,31 @@ import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeleteIntegration from "@/components/integrations/ConfirmDeleteIntegration.vue";
+import IntegrationVendorIcon from "@/components/integrations/IntegrationVendorIcon.vue";
 
 const props = defineProps<{
   integration: Integration;
   page?: number;
 }>();
 const { integration, page } = toRefs(props);
+
+const readableProvider = computed<string>(() => {
+  if (integration.value.vendor === "slack") {
+    return "Slack";
+  } else if (integration.value.provider === "opentelemetry") {
+    if (integration.value.vendor === "honeycomb") {
+      return "OpenTelemetry (Honeycomb)";
+    } else if (integration.value.vendor === "dynatrace") {
+      return "OpenTelemetry (Dynatrace)";
+    } else if (integration.value.vendor === "gcp") {
+      return "OpenTelemetry (Google Cloud)";
+    } else {
+      return "";
+    }
+  } else {
+    return "";
+  }
+});
 
 const isDeleteDisplayed = ref<boolean>(false);
 
@@ -62,11 +95,22 @@ const closeDelete = () => {
     }
   }
 
-  &__name {
-    span {
-      font-size: 1.8rem;
-      font-weight: 700;
+  &__icon {
+    width: 3.2rem;
+
+    svg {
+      height: 2.4rem;
     }
+  }
+
+  &__name {
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+
+  &__info {
+    color: var(--text-color-dim);
+    font-size: 1.2rem;
   }
 
   .deleteButton {
