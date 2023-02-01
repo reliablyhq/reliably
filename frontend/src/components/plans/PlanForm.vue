@@ -154,7 +154,7 @@
                 v-model="planIntegrations"
               />
               <label :for="`int-${index}`">
-                <IntegrationPlanIcon :vendor="i.vendor" />
+                <IntegrationVendorIcon :vendor="i.vendor" />
                 {{ i.name }}
               </label>
             </div>
@@ -189,7 +189,7 @@ import { createPlan } from "@/stores/plans";
 import { environments, fetchEnvironments } from "@/stores/environments";
 import { formatDeploymentType } from "@/utils/deployments";
 
-import IntegrationPlanIcon from "@/components/integrations/IntegrationPlanIcon.vue";
+import IntegrationVendorIcon from "@/components/integrations/IntegrationVendorIcon.vue";
 
 // const sourceId = ref<string | null>(null);
 

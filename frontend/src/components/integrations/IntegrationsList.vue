@@ -2,7 +2,9 @@
   <LoadingPlaceholder v-if="isLoading" />
   <ul v-else-if="ints.total > 0" class="environmentsList tableList">
     <li class="tableList__row tableList__row--header">
+      <div class="tableList__cell"></div>
       <div class="tableList__cell">Name</div>
+      <div class="tableList__cell">Provider</div>
       <div class="tableList__cell">
         <span class="screen-reader-text">Actions</span>
       </div>
