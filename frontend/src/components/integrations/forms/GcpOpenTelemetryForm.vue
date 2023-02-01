@@ -55,6 +55,8 @@
 import { ref, computed } from "vue";
 import { createIntegration } from "@/stores/integrations";
 
+import { generateKey } from "@/utils/strings";
+
 import type { Integration } from "@/types/integrations";
 
 const name = ref<string>("");
@@ -88,6 +90,7 @@ const isSubmitDisabled = computed<boolean>(() => {
 
 async function create(): Promise<void> {
   if (!isSubmitDisabled.value) {
+    const identifier: string = generateKey(32);
     const int: Integration = {
       name: name.value,
       provider: "opentelemetry",
@@ -104,11 +107,11 @@ async function create(): Promise<void> {
           {
             key: "gcp-creds",
             var_name: "GOOGLE_APPLICATION_CREDENTIALS",
-            value: "/home/svc/.chaostoolkit/integrations/${env_id}/sa.json",
+            value: `/home/svc/.chaostoolkit/integrations/${identifier}/sa.json`,
           },
           {
             key: "service-account",
-            path: "/home/svc/.chaostoolkit/integrations/${env_id}/sa.json",
+            path: `/home/svc/.chaostoolkit/integrations/${identifier}/sa.json`,
             value: serviceAccount.value,
           },
         ],
