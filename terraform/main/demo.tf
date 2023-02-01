@@ -7,7 +7,9 @@ resource "google_sql_database_instance" "demo-db" {
   region           = var.google_region
   database_version = "POSTGRES_14"
   settings {
-    tier = "db-g1-small"
+    tier              = "db-g1-small"
+    availability_type = "REGIONAL"
+
     location_preference {
       zone = "${var.google_region}-b"
     }
