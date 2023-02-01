@@ -102,8 +102,13 @@ async function create(): Promise<void> {
         ],
         secrets: [
           {
-            key: "service-account",
+            key: "gcp-creds",
             var_name: "GOOGLE_APPLICATION_CREDENTIALS",
+            value: "/home/svc/.chaostoolkit/integrations/${env_id}/sa.json",
+          },
+          {
+            key: "service-account",
+            path: "/home/svc/.chaostoolkit/integrations/${env_id}/sa.json",
             value: serviceAccount.value,
           },
         ],
