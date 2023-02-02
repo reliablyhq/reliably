@@ -238,11 +238,11 @@ let verification: ExperimentDefinition = {
         name: "compute-pr-closing-ratio",
         tolerance: {
           type: "probe",
-          name: "verifiy-closed-prs-ratio",
+          name: "verify-closed-prs-ratio",
           provider: {
             type: "python",
             module: "chaosreliably.activities.gh.tolerances",
-            func: "ratio_under",
+            func: "ratio_above_or_equal",
             arguments: {
               target: "${reliably_gh_target}",
             },
