@@ -134,21 +134,6 @@ async def replace(
         db, org.id, exp.id, exec.id, result  # type: ignore
     )
 
-    await series.crud.experiment.consume_execution(
-        org.id,  # type: ignore
-        exp.id,  # type: ignore
-        exec.id,  # type: ignore
-        result.plan_id,  # type: ignore
-        result.result,
-    )
-
-    await series.crud.org.consume_execution(
-        org.id,  # type: ignore
-        exp.id,  # type: ignore
-        exec.id,  # type: ignore
-        result.result,
-    )
-
 
 @router.get(
     "/{exec_id}/state",
@@ -237,6 +222,23 @@ async def set_user_state(
         )
 
     await crud.set_user_state(db, org.id, exec.id, state.dict())  # type: ignore
+
+    if isinstance(state, schemas.ExecutionTerminateState):
+        journal = cast(Dict, exec.result)
+        await series.crud.experiment.consume_execution(
+            org.id,  # type: ignore
+            exp.id,  # type: ignore
+            exec.id,  # type: ignore
+            exec.plan_id,  # type: ignore
+            journal,
+        )
+
+        await series.crud.org.consume_execution(
+            org.id,  # type: ignore
+            exp.id,  # type: ignore
+            exec.id,  # type: ignore
+            journal,
+        )
 
 
 @router.get(
