@@ -46,7 +46,7 @@ async def executions_per_experiment(
     if not result:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
-    return crud.transform_series(result, page, limit)  # type: ignore
+    return crud.transform_series(result, 0, 30)  # type: ignore
 
 
 @router.get(
