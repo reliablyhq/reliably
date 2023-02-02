@@ -68,7 +68,7 @@ def transform_series(
     s: Dict[str, Any] = {"labels": [], "datasets": []}
     results = cast(List, series.data)  # noqa: E203
     if (offset is not None) and (count is not None):
-        results = results[offset : (offset + count)]
+        results = results[-count:]
     num_results = len(results)
 
     by_locs = {}
