@@ -81,21 +81,21 @@ const chartData = ref<StackBarsChartData>({
 
 async function getData(): Promise<void> {
   await loadExePerExp(experimentId.value);
-  exeStore.value.labels.forEach((l) => {
-    chartData.value.labels.push(shortenUuid(l));
-  });
-  exeStore.value.datasets.forEach((d, index) => {
+  const limit: number = Math.max(20, exeStore.value.labels.length);
+  for (let i = 0; i++; i < limit) {
+    chartData.value.labels.push(shortenUuid(exeStore.value.labels[i]));
+    let d = exeStore.value.datasets[i];
     const obj = {
       label: d.name,
       data: [...d.data],
       stack: d.stack,
       backgroundColor: setBackgroundColor(
         d as SeriesExecutionsPerExperimentDataset,
-        index
+        i
       ),
     };
     chartData.value.datasets.push(obj);
-  });
+  }
 }
 
 function setBackgroundColor(
