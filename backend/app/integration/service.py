@@ -257,7 +257,7 @@ async def delete(
 
 
 @router.get(
-    "/control",
+    "/{integration_id}/control",
     response_model=schemas.IntegrationControl,
     status_code=status.HTTP_200_OK,
     description="Retrieve the control representation of an integration",
