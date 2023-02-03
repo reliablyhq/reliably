@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import List, Literal
+from typing import Any, Dict, List, Literal
 
 from pydantic import UUID4
 
@@ -11,6 +11,7 @@ __all__ = [
     "IntegrationCreate",
     "Integrations",
     "IntegrationFull",
+    "IntegrationControl",
 ]
 
 
@@ -45,3 +46,15 @@ class IntegrationCreate(IntegrationBase):
 class Integrations(BaseSchema):
     count: int
     items: List[Integration]
+
+
+class IntegrationControlPythonProvider(BaseSchema):
+    type: Literal["python"] = "python"
+    module: str
+    secrets: List[str] | None
+    arguments: Dict[str, Any] | None
+
+
+class IntegrationControl(BaseSchema):
+    name: str
+    provider: IntegrationControlPythonProvider

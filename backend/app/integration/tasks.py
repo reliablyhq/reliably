@@ -199,8 +199,33 @@ async def delete_integration_secrets(
 ###############################################################################
 # Private functions
 ###############################################################################
+def get_control_from_integration(
+    integration: schemas.Integration,
+) -> Dict[str, Any] | None:
+    match integration.provider:  # noqa
+        case "slack":
+            return {
+                "name": "reliably-integration-slack",
+                "provider": {
+                    "type": "python",
+                    "module": "chaosslack.control",
+                    "secrets": ["reliably-integration-slack"],
+                },
+            }
+        case "opentelemetry":
+            return {
+                "name": "reliably-integration-opentelemetry",
+                "provider": {
+                    "type": "python",
+                    "module": "chaostracing.oltp",
+                },
+            }
+
+    return None
+
+
 def create_controls_from_integration(
-    integration: schemas.IntegrationFull,
+    integration: schemas.Integration | schemas.IntegrationFull,
 ) -> bytes:
     controls = {}
 

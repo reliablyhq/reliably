@@ -1,6 +1,6 @@
 import logging
 import sys
-from typing import Dict, List
+from typing import Any, Dict, List
 
 from fastapi import (
     APIRouter,
@@ -19,7 +19,7 @@ from app.database import SessionLocal
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 
-from . import crud, errors, models, schemas, tasks
+from . import crud, errors, models, schemas, tasks, validators
 
 __all__ = ["router"]
 
@@ -254,3 +254,24 @@ async def delete(
                 )
 
     return None
+
+
+@router.get(
+    "/control",
+    response_model=schemas.IntegrationControl,
+    status_code=status.HTTP_200_OK,
+    description="Retrieve the control representation of an integration",
+    tags=["Integration"],
+    summary="Retrieve the control representation of an integration",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.IntegrationControl,
+            "description": "Ok Response",
+        }
+    },
+)
+async def get_control(
+    integration: models.Integration = Depends(validators.valid_integration),
+) -> Dict[str, Any] | None:
+    intg = schemas.Integration.from_orm(integration)
+    return tasks.get_control_from_integration(intg)
