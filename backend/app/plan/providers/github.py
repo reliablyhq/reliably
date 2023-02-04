@@ -188,6 +188,10 @@ async def configure_workflow(
                     at = r"${{ secrets.RELIABLY_AGENT_TOKEN }}"  # nosec B105
                     step_with["reliably-agent-token"] = at
 
+                if "reliably-service-token" not in step_with:
+                    at = r"${{ secrets.RELIABLY_SERVICE_TOKEN }}"  # nosec B105
+                    step_with["reliably-service-token"] = at
+
                 if "github-token" not in step_with:
                     gh_token = r"${{ secrets.GITHUB_TOKEN }}"  # nosec B105
                     step_with["github-token"] = gh_token
