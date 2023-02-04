@@ -184,10 +184,6 @@ async def configure_workflow(
                     ]
                 ).decode("utf-8")
 
-                if "reliably-agent-token" not in step_with:
-                    at = r"${{ secrets.RELIABLY_AGENT_TOKEN }}"  # nosec B105
-                    step_with["reliably-agent-token"] = at
-
                 if "reliably-service-token" not in step_with:
                     at = r"${{ secrets.RELIABLY_SERVICE_TOKEN }}"  # nosec B105
                     step_with["reliably-service-token"] = at
