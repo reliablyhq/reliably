@@ -146,6 +146,7 @@ async def configure_workflow(
     plan: schemas.Plan, git: GitHubContext
 ) -> str | None:
     plan_id = str(plan.id)
+    org_id = str(plan.org_id)
 
     yaml = YAML(typ="safe", pure=True)
     workflow = yaml.load(DEFAULT_WORKFLOW)
@@ -172,6 +173,7 @@ async def configure_workflow(
                 step_with["reliably-host"] = git.reliably_host
                 step_with["experiment-url"] = git.experiment_url
                 step_with["plan-id"] = plan_id
+                step_with["org-id"] = org_id
                 step_with["reliably-experiment-extra"] = orjson.dumps(
                     [
                         {
@@ -276,7 +278,7 @@ async def delete_workflow(plan: schemas.Plan, git: GitHubContext) -> None:
         )
         if r.status_code == 401:
             logger.warning(
-                f"GitHUb credentials are not valid for plan {plan_id}."
+                f"GitHub credentials are not valid for plan {plan_id}."
                 f"Let's assume the user deleted the token directly."
                 "Nothing we can do."
             )
