@@ -149,7 +149,8 @@ async def configure_workflow(
     org_id = str(plan.org_id)
 
     yaml = YAML(typ="safe", pure=True)
-    workflow = yaml.load(DEFAULT_WORKFLOW)
+    w = await get_repository_workflow(git)
+    workflow = yaml.load(w)
 
     workflow["name"] = f"Reliably Plan {plan_id}"
 
@@ -197,7 +198,7 @@ async def configure_workflow(
         yaml.dump(workflow, s)
         content = s.getvalue().encode("utf-8")
 
-    async with httpx.AsyncClient() as h:
+    async with httpx.AsyncClient(http2=True) as h:
         gh_workflow_id = f"reliably-plan-{plan_id}.yaml"
         url = f"{git.content_base_url}/.github/workflows/{gh_workflow_id}"
 
@@ -244,7 +245,7 @@ async def trigger_workflow(
     )
     logger.debug(f"Calling GitHub workflow at {url}")
 
-    async with httpx.AsyncClient() as h:
+    async with httpx.AsyncClient(http2=True) as h:
         r = await h.post(
             url,
             headers={
@@ -268,7 +269,7 @@ async def delete_workflow(plan: schemas.Plan, git: GitHubContext) -> None:
     url = f"{git.content_base_url}/.github/workflows/{workflow_id}"
     logger.debug(f"Calling GitHub workflow at {url}")
 
-    async with httpx.AsyncClient() as h:
+    async with httpx.AsyncClient(http2=True) as h:
         r = await h.get(
             url,
             headers={
@@ -321,3 +322,29 @@ async def delete_workflow(plan: schemas.Plan, git: GitHubContext) -> None:
                 f"from repository {git.repo} "
                 f"{r.status_code} => {r.text}",
             )
+
+
+async def get_repository_workflow(
+    git: GitHubContext, default: bytes = DEFAULT_WORKFLOW
+) -> bytes:
+    async with httpx.AsyncClient(http2=True) as h:
+        url = f"{git.content_base_url}/.github/workflows/reliably-plan.yaml"
+        r = await h.get(
+            url,
+            headers={
+                "Accept": "application/vnd.github.raw",
+                "Authorization": f"Bearer {git.token.get_secret_value()}",
+            },
+        )
+
+        if r.status_code == 404:
+            return default
+
+        if r.status_code > 399:
+            logger.warning(
+                f"Failed to fetch from {url}: {r.status_code} - {r.text}"
+            )
+            return default
+
+        logger.debug(f"Using workflow from {url}")
+        return r.text.encode("utf-8")
