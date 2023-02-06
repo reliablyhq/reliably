@@ -6,13 +6,13 @@ module "demo-vpc" {
   source  = "terraform-google-modules/network/google"
   version = "~> 6.0"
 
-  project_id   = vars.google_project
-  network_name = "${vars.google_project}-demo-vpc"
+  project_id   = var.google_project
+  network_name = "${var.google_project}-demo-vpc"
   routing_mode = "GLOBAL"
 
   subnets = [
     {
-      subnet_name   = "${vars.google_project}-subnet"
+      subnet_name   = "${var.google_project}-subnet"
       subnet_ip     = "10.10.11.0/24"
       subnet_region = var.google_region
     }
@@ -20,7 +20,7 @@ module "demo-vpc" {
 }
 
 resource "google_vpc_access_connector" "demo-connector" {
-  project       = vars.google_project
+  project       = var.google_project
   name          = "demo"
   region        = var.google_region
   ip_cidr_range = "10.9.0.0/28"
@@ -28,7 +28,7 @@ resource "google_vpc_access_connector" "demo-connector" {
 }
 
 resource "google_compute_global_address" "demo-private_ip_address" {
-  project       = vars.google_project
+  project       = var.google_project
   name          = "private-ip-address"
   purpose       = "VPC_PEERING"
   address_type  = "INTERNAL"
@@ -80,7 +80,7 @@ resource "google_sql_database_instance" "demo-db" {
 
 resource "google_sql_database" "demo" {
   name      = "demo"
-  project   = vars.google_project
+  project   = var.google_project
   instance  = google_sql_database_instance.demo-db.name
   charset   = "UTF8"
   collation = "en_US.UTF8"
@@ -275,7 +275,7 @@ resource "random_password" "demo-sa-suffix" {
 }
 
 resource "google_service_account" "demo-sa" {
-  project      = vars.google_project
+  project      = var.google_project
   account_id   = "demo-service-${random_password.demo-sa-suffix.result}"
   display_name = "Demo service Cloud Run"
 }
@@ -291,7 +291,7 @@ resource "google_project_iam_member" "demo_sa" {
   ])
   role    = each.key
   member  = "serviceAccount:${google_service_account.demo-sa.email}"
-  project = vars.google_project
+  project = var.google_project
 }
 
 resource "google_kms_crypto_key_iam_member" "demo-kms" {
