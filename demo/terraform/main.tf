@@ -33,7 +33,7 @@ module "demo-vpc" {
 
   subnets = [
     {
-      subnet_name   = "${var.google_project}-subnet"
+      subnet_name   = "${var.google_project}-demo-subnet"
       subnet_ip     = "10.10.11.0/24"
       subnet_region = var.google_region
     }
@@ -50,7 +50,7 @@ resource "google_vpc_access_connector" "demo-connector" {
 
 resource "google_compute_global_address" "demo-private_ip_address" {
   project       = var.google_project
-  name          = "private-ip-address"
+  name          = "demo-private-ip-address"
   purpose       = "VPC_PEERING"
   address_type  = "INTERNAL"
   prefix_length = 16
