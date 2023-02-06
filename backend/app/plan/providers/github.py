@@ -180,6 +180,7 @@ async def configure_workflow(
                         {
                             "type": "url",
                             "provider": "github",
+                            "topic": "commit",
                             "value": git.dir_url,
                         }
                     ]
