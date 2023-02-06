@@ -1,6 +1,6 @@
+
 resource "google_sql_database_instance" "demo-db" {
   depends_on = [
-    google_sql_database.db,
     google_service_networking_connection.private_vpc_connection
   ]
   name             = "demo"
@@ -30,6 +30,15 @@ resource "google_sql_database_instance" "demo-db" {
   deletion_protection = true
 }
 
+resource "google_sql_database" "demo" {
+  name      = "demo"
+  project   = vars.google_project
+  instance  = google_sql_database_instance.demo-db.name
+  charset   = "UTF8"
+  collation = "en_US.UTF8"
+}
+
+
 resource "google_sql_database_instance" "read_replica" {
   name                 = "demo-read-replica"
   master_instance_name = google_sql_database_instance.demo-db.name
@@ -46,14 +55,6 @@ resource "google_sql_database_instance" "read_replica" {
     disk_size         = "100"
   }
   deletion_protection = true
-}
-
-resource "google_sql_database" "demo" {
-  name      = "demo"
-  project   = vars.google_project
-  instance  = google_sql_database_instance.demo-db.name
-  charset   = "UTF8"
-  collation = "en_US.UTF8"
 }
 
 resource "random_id" "demo-db-pwd" {
