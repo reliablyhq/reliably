@@ -138,7 +138,7 @@ resource "google_sql_user" "demo-db-user" {
 
 
 resource "google_sql_ssl_cert" "db_demo_client_cert" {
-  project     = google_project.project.project_id
+  project     = var.google_project
   common_name = "reliably_db_cert"
   instance    = google_sql_database_instance.demo-db.name
 }
