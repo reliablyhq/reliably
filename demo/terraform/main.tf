@@ -65,7 +65,7 @@ resource "google_sql_database_instance" "demo-db" {
     ip_configuration {
       require_ssl     = true
       ipv4_enabled    = true
-      private_network = module.vpc.network_id
+      private_network = module.demo-vpc.network_id
     }
 
     backup_configuration {
@@ -280,7 +280,7 @@ resource "google_service_account" "demo-sa" {
   display_name = "Demo service Cloud Run"
 }
 
-resource "google_project_iam_member" "demo_sa" {
+resource "google_project_iam_member" "demo-sa" {
   for_each = toset([
     "roles/storage.objectViewer",
     "roles/run.developer",
