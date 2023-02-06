@@ -4,15 +4,15 @@
 
 module "demo-vpc" {
   source  = "terraform-google-modules/network/google"
-  version = "~> 4.0"
+  version = "~> 6.0"
 
-  project_id   = google_project.project.project_id
-  network_name = "${google_project.project.project_id}-demo-vpc"
+  project_id   = vars.google_project
+  network_name = "${vars.google_project}-demo-vpc"
   routing_mode = "GLOBAL"
 
   subnets = [
     {
-      subnet_name   = "${google_project.project.project_id}-subnet"
+      subnet_name   = "${vars.google_project}-subnet"
       subnet_ip     = "10.10.11.0/24"
       subnet_region = var.google_region
     }
