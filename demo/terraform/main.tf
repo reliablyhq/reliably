@@ -92,7 +92,6 @@ resource "google_sql_database_instance" "demo-db" {
     backup_configuration {
       enabled                        = true
       point_in_time_recovery_enabled = true
-      binary_log_enabled             = true
       start_time                     = "09:00"
     }
   }
@@ -360,10 +359,11 @@ resource "google_cloud_run_service" "demo-service" {
   template {
     metadata {
       annotations = {
-        "run.googleapis.com/vpc-access-egress" = "private-ranges-only"
-        "run.googleapis.com/cpu-throttling"    = true
-        "autoscaling.knative.dev/maxScale"     = 30
-        "autoscaling.knative.dev/minScale"     = 0
+        "run.googleapis.com/vpc-access-egress"    = "private-ranges-only"
+        "run.googleapis.com/vpc-access-connector" = "projects/${var.google_project}/locations/${var.google_region}/connectors/demo"
+        "run.googleapis.com/cpu-throttling"       = true
+        "autoscaling.knative.dev/maxScale"        = 30
+        "autoscaling.knative.dev/minScale"        = 0
       }
     }
     spec {
