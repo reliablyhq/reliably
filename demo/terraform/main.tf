@@ -1,0 +1,386 @@
+resource "google_sql_database_instance" "demo-db" {
+  depends_on = [
+    google_sql_database.db,
+    google_service_networking_connection.private_vpc_connection
+  ]
+  name             = "demo"
+  region           = var.google_region
+  database_version = "POSTGRES_14"
+  settings {
+    tier              = "db-g1-small"
+    availability_type = "REGIONAL"
+
+    location_preference {
+      zone = "${var.google_region}-b"
+    }
+
+    ip_configuration {
+      require_ssl     = true
+      ipv4_enabled    = true
+      private_network = module.vpc.network_id
+    }
+
+    backup_configuration {
+      enabled                        = true
+      point_in_time_recovery_enabled = true
+      binary_log_enabled             = true
+      start_time                     = "09:00"
+    }
+  }
+  deletion_protection = true
+}
+
+resource "google_sql_database_instance" "read_replica" {
+  name                 = "demo-read-replica"
+  master_instance_name = google_sql_database_instance.demo-db.name
+  region               = var.google_region
+  database_version     = "POSTGRES_14"
+
+  replica_configuration {
+    failover_target = false
+  }
+
+  settings {
+    tier              = "db-g1-small"
+    availability_type = "ZONAL"
+    disk_size         = "100"
+  }
+  deletion_protection = true
+}
+
+resource "google_sql_database" "demo" {
+  name      = "demo"
+  project   = vars.google_project
+  instance  = google_sql_database_instance.demo-db.name
+  charset   = "UTF8"
+  collation = "en_US.UTF8"
+}
+
+resource "random_id" "demo-db-pwd" {
+  byte_length = 8
+}
+
+resource "google_sql_user" "demo-db-user" {
+  name     = "demo"
+  instance = google_sql_database_instance.demo-db.name
+  password = random_id.demo-db-pwd.hex
+}
+
+
+resource "google_sql_ssl_cert" "db_demo_client_cert" {
+  project     = google_project.project.project_id
+  common_name = "reliably_db_cert"
+  instance    = google_sql_database_instance.demo-db.name
+}
+
+# store cert in secret
+resource "google_secret_manager_secret" "db_demo_ca_cert" {
+  secret_id = "psql_demo_server_ssl_cert"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret" "db_demo_client_cert" {
+  secret_id = "psql_demo_client_ssl_cert"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret" "db_demo_client_key" {
+  secret_id = "psql_demo_client_ssl_key"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret" "db_demo_connection_name" {
+  secret_id = "psql_demo_connection_name"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret" "db_demo_ip" {
+  secret_id = "psql_demo_ip"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret" "db_demo_username" {
+  secret_id = "demo_db_user_name"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret" "db_demo_user_password" {
+  secret_id = "demo_db_user_password"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+
+resource "google_secret_manager_secret" "db_demo_uri" {
+  secret_id = "psql_demo_uri"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret_version" "db_demo_ca_cert_version" {
+  secret = google_secret_manager_secret.db_demo_ca_cert.id
+
+  secret_data = google_sql_ssl_cert.db_demo_client_cert.server_ca_cert
+}
+
+resource "google_secret_manager_secret_version" "db_demo_client_cert_version" {
+  secret = google_secret_manager_secret.db_demo_client_cert.id
+
+  secret_data = google_sql_ssl_cert.db_demo_client_cert.cert
+}
+
+resource "google_secret_manager_secret_version" "db_demo_client_key_version" {
+  secret = google_secret_manager_secret.db_demo_client_key.id
+
+  secret_data = google_sql_ssl_cert.db_demo_client_cert.private_key
+}
+
+resource "google_secret_manager_secret_version" "db_demo_connection_name_version" {
+  secret = google_secret_manager_secret.db_demo_connection_name.id
+
+  secret_data = google_sql_database_instance.demo-db.connection_name
+}
+
+resource "google_secret_manager_secret_version" "db_demo_ip_version" {
+  secret = google_secret_manager_secret.db_demo_ip.id
+
+  secret_data = google_sql_database_instance.demo-db.private_ip_address
+}
+
+resource "google_secret_manager_secret_version" "db_demo_user_name_version" {
+  secret = google_secret_manager_secret.db_demo_username.id
+
+  secret_data = google_sql_user.demo-db-user.name
+}
+
+resource "google_secret_manager_secret_version" "db_demo_user_password_version" {
+  secret = google_secret_manager_secret.db_demo_user_password.id
+
+  secret_data = random_id.demo-db-pwd.hex
+}
+
+resource "google_secret_manager_secret_version" "db_demo_uri_version" {
+  secret = google_secret_manager_secret.db_demo_uri.id
+
+  secret_data = "postgresql+asyncpg://${google_secret_manager_secret_version.db_demo_user_name_version.secret_data}:${random_id.demo-db-pwd.hex}@${google_sql_database_instance.demo-db.private_ip_address}:5432/demo"
+}
+
+
+##############################################################################
+
+resource "random_password" "demo-sa-suffix" {
+  length  = 8
+  special = false
+  upper   = false
+
+  // force recreating everytime
+  keepers = {
+    uuid = "${uuid()}"
+  }
+}
+
+resource "google_service_account" "demo-sa" {
+  project      = vars.google_project
+  account_id   = "demo-service-${random_password.demo-sa-suffix.result}"
+  display_name = "Demo service Cloud Run"
+}
+
+resource "google_project_iam_member" "demo_sa" {
+  for_each = toset([
+    "roles/storage.objectViewer",
+    "roles/run.developer",
+    "roles/iam.serviceAccountUser",
+    "roles/secretmanager.secretAccessor",
+    "roles/cloudtrace.agent",
+
+  ])
+  role    = each.key
+  member  = "serviceAccount:${google_service_account.demo-sa.email}"
+  project = vars.google_project
+}
+
+resource "google_kms_crypto_key_iam_member" "demo-kms" {
+  depends_on = [
+    google_project_iam_member.demo-sa
+  ]
+  role          = "roles/cloudkms.cryptoKeyEncrypterDecrypter"
+  crypto_key_id = "global/verification/environment"
+
+  member = "serviceAccount:${google_service_account.demo-sa.email}"
+}
+
+
+resource "google_cloud_run_service" "demo-service" {
+  provider                   = google-beta
+  name                       = "reliably-demo"
+  location                   = var.google_region
+  autogenerate_revision_name = true
+  depends_on = [
+    google_project_iam_member.demo-sa
+  ]
+
+  metadata {
+    annotations = {
+      "run.googleapis.com/launch-stage" = "BETA"
+      "run.googleapis.com/ingress"      = "internal-and-cloud-load-balancing"
+      "run.googleapis.com/client-name"  = "terraform"
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [
+      template[0].metadata[0].annotations["client.knative.dev/user-image"],
+      template[0].metadata[0].annotations["run.googleapis.com/client-name"],
+      template[0].metadata[0].annotations["run.googleapis.com/client-version"],
+      template[0].metadata[0].annotations["run.googleapis.com/sandbox"],
+      metadata[0].annotations["serving.knative.dev/creator"],
+      metadata[0].annotations["serving.knative.dev/lastModifier"],
+      metadata[0].annotations["run.googleapis.com/ingress-status"],
+      metadata[0].annotations["run.googleapis.com/launch-stage"],
+      metadata[0].labels["cloud.googleapis.com/location"],
+    ]
+  }
+
+  template {
+    metadata {
+      annotations = {
+        "run.googleapis.com/vpc-access-egress" = "private-ranges-only"
+        "run.googleapis.com/cpu-throttling"    = true
+        "autoscaling.knative.dev/maxScale"     = 30
+        "autoscaling.knative.dev/minScale"     = 0
+      }
+    }
+    spec {
+      timeout_seconds = 60
+
+      service_account_name = google_service_account.demo-sa.email
+
+      containers {
+        image = var.backend_image_name
+        resources {
+          limits = {
+            "cpu"    = "1.0",
+            "memory" = "512Mi"
+          }
+        }
+
+        ports {
+          container_port = 8000
+        }
+
+        env {
+          name = "RELIABLY_DEMO_DB_CONNECTION_NAME"
+          value_from {
+            secret_key_ref {
+              name = "db_demo_connection_name"
+              key  = "latest"
+            }
+          }
+        }
+        env {
+          name = "RELIABLY_DEMO_DB_USER"
+          value_from {
+            secret_key_ref {
+              name = "db_demo_username"
+              key  = "latest"
+            }
+          }
+        }
+        env {
+          name = "RELIABLY_DEMO_DB_PASSWORD"
+          value_from {
+            secret_key_ref {
+              name = "db_demo_user_password"
+              key  = "latest"
+            }
+          }
+        }
+        env {
+          name  = "RELIABLY_DEMO_DB_NAME"
+          value = "demo"
+        }
+      }
+    }
+  }
+
+  traffic {
+    percent         = 100
+    latest_revision = true
+  }
+}
+
+resource "google_compute_region_network_endpoint_group" "demo-service" {
+  depends_on = [
+    google_cloud_run_service.demo-service
+  ]
+  name                  = "reliably-demo-neg"
+  network_endpoint_type = "SERVERLESS"
+  region                = var.google_region
+  cloud_run {
+    service = google_cloud_run_service.demo-service.name
+  }
+}
+
+data "google_iam_policy" "noauth" {
+  binding {
+    role    = "roles/run.invoker"
+    members = ["allUsers"]
+  }
+}
+
+resource "google_cloud_run_service_iam_policy" "noauth" {
+  depends_on = [
+    google_cloud_run_service.demo-service
+  ]
+  location = google_cloud_run_service.demo-service.location
+  project  = google_cloud_run_service.demo-service.project
+  service  = google_cloud_run_service.demo-service.name
+
+  policy_data = data.google_iam_policy.noauth.policy_data
+}

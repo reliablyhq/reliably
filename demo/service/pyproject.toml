@@ -1,0 +1,48 @@
+[tool]
+[tool.pdm]
+
+[project]
+name = "reliably-demo"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Sylvain Hellegouarch", email = "sylvain@reliably.com"},
+]
+dependencies = [
+    "fastapi>=0.89.1",
+    "pydantic[dotenv]>=1.10.4",
+    "httpx[http2]>=0.23.3",
+    "asyncpg>=0.27.0",
+    "sqlalchemy[asyncio]>=2.0.1",
+    "orjson>=3.8.5",
+    "uvicorn[standard]>=0.20.0",
+    "uvloop>=0.17.0",
+    "cloud-sql-python-connector[asyncpg]>=1.1.0",
+    "psycopg2>=2.9.5",
+    "opentelemetry-api>=1.15.0",
+    "opentelemetry-sdk>=1.15.0",
+    "opentelemetry-instrumentation-fastapi>=0.36b0",
+    "opentelemetry-instrumentation-sqlalchemy>=0.36b0",
+    "opentelemetry-instrumentation-asyncpg>=0.36b0",
+    "opentelemetry-exporter-otlp-proto-http>=1.15.0",
+    "opentelemetry-semantic-conventions>=0.36b0",
+    "opentelemetry-exporter-gcp-trace>=1.4.0",
+    "opentelemetry-resourcedetector-gcp>=1.4.0a0",
+    "opentelemetry-propagator-gcp>=1.4.0",
+    "httptools>=0.5.0",
+    "opentelemetry-instrumentation-asgi>=0.36b0",
+    "opentelemetry-instrumentation-httpx>=0.36b0",
+]
+requires-python = ">=3.10"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+
+[build-system]
+requires = ["pdm-pep517>=1.0"]
+build-backend = "pdm.pep517.api"
+
+
+[tool.pdm.resolution.overrides]
+opentelemetry-instrumentation = "0.36b0"
+opentelemetry-semantic-conventions = "0.36b0"
+opentelemetry-util-http = "0.36b0"
