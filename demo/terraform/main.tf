@@ -351,7 +351,7 @@ resource "google_cloud_run_service" "demo-service" {
       service_account_name = google_service_account.demo-sa.email
 
       containers {
-        image = var.backend_image_name
+        image = var.demo_image_name
         resources {
           limits = {
             "cpu"    = "1.0",
