@@ -22,7 +22,7 @@ RUN apt-get update && \
 FROM ubuntu:rolling
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends python3.10 libpq5 && \
+    apt-get install -y --no-install-recommends ca-certificates python3.10 libpq5 && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc
