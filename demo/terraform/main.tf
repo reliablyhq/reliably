@@ -199,7 +199,7 @@ resource "google_secret_manager_secret" "db_demo_ip" {
 }
 
 resource "google_secret_manager_secret" "db_demo_username" {
-  secret_id = "demo_db_user_name"
+  secret_id = "demo_db_username"
   replication {
     user_managed {
       replicas {
