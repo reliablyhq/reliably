@@ -503,3 +503,140 @@ resource "google_monitoring_slo" "demo-latency" {
     }
   }
 }
+
+###############################################################################
+
+
+module "demo-lb" {
+  source  = "GoogleCloudPlatform/lb-http/google//modules/serverless_negs"
+  version = "~> 7.0"
+
+  project        = var.google_project
+  name           = "demo-lb"
+  url_map        = google_compute_url_map.demo.id
+  create_url_map = false
+
+  ssl                             = true
+  ssl_policy                      = google_compute_ssl_policy.ssl_policy.id
+  managed_ssl_certificate_domains = ["demo.reliably.com"]
+  https_redirect                  = true
+
+  backends = {
+    default = {
+      description             = "Demo service"
+      enable_cdn              = false
+      port_name               = null
+      protocol                = "HTTP"
+      compression_mode        = "DISABLED"
+      custom_request_headers  = null
+      custom_response_headers = null
+      security_policy         = google_compute_security_policy.cloud-armor-security-policy[0].id
+
+      health_check = {
+        check_interval_sec = 10
+        timeout_sec        = 2
+        request_path       = "/health"
+        port               = 15550
+        logging            = true
+      }
+
+      log_config = {
+        enable      = true
+        sample_rate = 1.0
+      }
+
+      groups = [
+        {
+          group = google_compute_region_network_endpoint_group.backend_service.id
+        }
+      ]
+
+      iap_config = {
+        enable               = false
+        oauth2_client_id     = null
+        oauth2_client_secret = null
+      }
+    }
+  }
+}
+
+resource "google_compute_url_map" "demo" {
+  project         = var.google_project
+  name            = "demo-urlmap"
+  default_service = module.demo-http.backend_services["default"].self_link
+
+
+  host_rule {
+    hosts        = ["demo.reliably.com"]
+    path_matcher = "allpaths"
+  }
+
+  path_matcher {
+    name            = "allpaths"
+    default_service = module.demo-http.backend_services["default"].self_link
+
+    path_rule {
+      paths   = ["/", "/*"]
+      service = module.demo-http.backend_services["default"].self_link
+
+    }
+  }
+}
+
+
+resource "google_compute_ssl_policy" "ssl_policy" {
+  project = var.google_project
+  name    = "demo-ssl-policy"
+  profile = "MODERN"
+}
+
+resource "google_compute_security_policy" "cloud-armor-security-policy" {
+  count   = 1
+  project = var.google_project
+  name    = "demo-cloud-armor-waf-policy"
+  dynamic "rule" {
+    for_each = var.default_rules
+    content {
+      action      = rule.value.action
+      priority    = rule.value.priority
+      description = rule.value.description
+      match {
+        versioned_expr = rule.value.versioned_expr
+        config {
+          src_ip_ranges = rule.value.src_ip_ranges
+        }
+      }
+    }
+  }
+  dynamic "rule" {
+    for_each = var.owasp_rules
+    content {
+      action   = rule.value.action
+      priority = rule.value.priority
+      match {
+        expr {
+          expression = rule.value.expression
+        }
+      }
+    }
+  }
+  rule {
+    action   = "throttle"
+    preview  = false
+    priority = "900"
+    rate_limit_options {
+      conform_action = "allow"
+      exceed_action  = "deny(429)"
+      enforce_on_key = "IP"
+      rate_limit_threshold {
+        count        = "120"
+        interval_sec = "60"
+      }
+    }
+    match {
+      expr {
+        expression = "request.path.lower().matches('/*$')"
+      }
+    }
+  }
+}
