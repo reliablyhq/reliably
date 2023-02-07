@@ -307,6 +307,7 @@ resource "google_project_iam_member" "demo-sa" {
     "roles/iam.serviceAccountUser",
     "roles/secretmanager.secretAccessor",
     "roles/cloudtrace.agent",
+    "roles/cloudsql.client",
 
   ])
   role    = each.key
