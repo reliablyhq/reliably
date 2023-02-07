@@ -454,3 +454,51 @@ resource "google_cloud_run_service_iam_policy" "noauth" {
 
   policy_data = data.google_iam_policy.noauth.policy_data
 }
+
+###############################################################################
+
+resource "google_monitoring_service" "demo" {
+  depends_on = [
+    google_cloud_run_service.demo-service
+  ]
+  service_id   = "demo-service"
+  project      = var.google_project
+  display_name = "Demo service"
+
+  basic_service {
+    service_type = "CLOUD_RUN"
+    service_labels = {
+      location : var.google_region
+      service_name : google_cloud_run_service.demo-service.name
+    }
+  }
+}
+
+resource "google_monitoring_slo" "demo-service-availability" {
+  project      = var.google_project
+  service      = google_monitoring_service.demo.service_id
+  display_name = "95% - Availability - Calendar week"
+
+  goal            = 0.95
+  calendar_period = "WEEK"
+
+  basic_sli {
+    availability {
+    }
+  }
+}
+
+resource "google_monitoring_slo" "demo-latency" {
+  project      = var.google_project
+  service      = google_monitoring_service.demo.service_id
+  display_name = "95% - Latency - Calendar week"
+
+  goal            = 0.95
+  calendar_period = "WEEK"
+
+  basic_sli {
+    latency {
+      threshold = "0.25s"
+    }
+  }
+}
