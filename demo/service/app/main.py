@@ -204,7 +204,6 @@ async def fanout(to_dispatch: asyncio.Queue) -> None:
 
 @app.on_event("startup")
 async def startup_event() -> None:
-
     default_sigint_handler = signal.getsignal(signal.SIGINT)
     def terminate_now(signum: int, frame: FrameType = None):
         finished_event.set()
@@ -225,7 +224,6 @@ async def startup_event() -> None:
 
 @app.on_event("shutdown")
 async def shutdown_event() -> None:
-    print("BOOOOM")
     await users_queue.put(None)
 
     with span("shutdown-app"):
