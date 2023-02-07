@@ -547,7 +547,7 @@ module "demo-lb" {
 
       groups = [
         {
-          group = google_compute_region_network_endpoint_group.backend_service.id
+          group = google_compute_region_network_endpoint_group.demo-service.id
         }
       ]
 
