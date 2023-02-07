@@ -3,3 +3,60 @@ variable "google_billing_acount" {}
 variable "google_org_id" {}
 variable "google_region" {}
 variable "demo_image_name" {}
+
+// see https://cloud.google.com/armor/docs/waf-rules
+variable "owasp_rules" {
+  description = "These are additional Cloud Armor rules for SQLi, XSS, LFI, RCE, RFI, Scannerdetection, Protocolattack and Sessionfixation (requires Cloud Armor default_rule)."
+  default = {
+    rule_sqli = {
+      action     = "deny(403)"
+      priority   = "1000"
+      expression = "evaluatePreconfiguredWaf('sqli-v33-stable', {'sensitivity': 1}) || evaluatePreconfiguredWaf('sqli-v33-stable', {'sensitivity': 2})"
+    }
+    rule_xss = {
+      action     = "deny(403)"
+      priority   = "1001"
+      expression = "evaluatePreconfiguredWaf('xss-v33-stable', {'sensitivity': 1})"
+    }
+    rule_lfi = {
+      action     = "deny(403)"
+      priority   = "1002"
+      expression = "evaluatePreconfiguredExpr('lfi-v33-stable')"
+    }
+    rule_canary = {
+      action     = "deny(403)"
+      priority   = "1003"
+      expression = "evaluatePreconfiguredWaf('rce-v33-stable', {'sensitivity': 1}) || evaluatePreconfiguredWaf('rce-v33-stable', {'sensitivity': 3})"
+    }
+    rule_rfi = {
+      action     = "deny(403)"
+      priority   = "1004"
+      expression = "evaluatePreconfiguredExpr('rfi-v33-stable')"
+    }
+    rule_scannerdetection = {
+      action     = "deny(403)"
+      priority   = "1005"
+      expression = "evaluatePreconfiguredExpr('scannerdetection-v33-stable')"
+    }
+    rule_protocolattack = {
+      action     = "deny(403)"
+      priority   = "1006"
+      expression = "evaluatePreconfiguredExpr('protocolattack-v33-stable')"
+    }
+    rule_sessionfixation = {
+      action     = "deny(403)"
+      priority   = "1007"
+      expression = "evaluatePreconfiguredExpr('sessionfixation-v33-stable')"
+    }
+    rule_sessionfixation = {
+      action     = "deny(403)"
+      priority   = "1008"
+      expression = "evaluatePreconfiguredExpr('cve-canary')"
+    }
+  }
+  type = map(object({
+    action     = string
+    priority   = string
+    expression = string
+  }))
+}
