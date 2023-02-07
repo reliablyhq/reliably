@@ -10,7 +10,7 @@ COPY pyproject.toml pdm.lock README.md /home/svc/
 COPY app/ /home/svc/app
 RUN apt-get update && \
     apt-get install -y --no-install-recommends build-essential libpq-dev gcc && \
-    apt-get install -y python3.11 python3.11-dev python3-pip python3.11-venv && \
+    apt-get install -y python3.10 python3.10-dev python3-pip python3.10-venv && \
     pip install --no-cache-dir -q -U --disable-pip-version-check --prefer-binary pip && \
     pip install --no-cache-dir -q --prefer-binary setuptools wheel pdm && \
     pdm config python.use_venv false && \
@@ -22,11 +22,11 @@ RUN apt-get update && \
 FROM ubuntu:rolling
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends python3.11 libpq5 && \
+    apt-get install -y --no-install-recommends python3.10 libpq5 && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc
-COPY --from=build-venv --chown=svc:svc /home/svc/__pypackages__/3.11 /home/svc/pkgs
+COPY --from=build-venv --chown=svc:svc /home/svc/__pypackages__/3.10 /home/svc/pkgs
 
 WORKDIR /home/svc
 COPY --chown=svc:svc ./entrypoint.sh entrypoint.sh
