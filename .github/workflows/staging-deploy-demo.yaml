@@ -8,6 +8,7 @@ on:
       - main
     paths: 
       - 'demo/terraform/**'
+      - 'demo/service/**'
       - '.github/workflows/demo-deploy.yaml'
       - '.github/workflows/staging-deploy-demo.yaml'
     tags-ignore:
