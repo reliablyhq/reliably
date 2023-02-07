@@ -563,7 +563,7 @@ module "demo-lb" {
 resource "google_compute_url_map" "demo" {
   project         = var.google_project
   name            = "demo-urlmap"
-  default_service = module.demo-http.backend_services["default"].self_link
+  default_service = module.demo-lb.backend_services["default"].self_link
 
 
   host_rule {
@@ -573,11 +573,11 @@ resource "google_compute_url_map" "demo" {
 
   path_matcher {
     name            = "allpaths"
-    default_service = module.demo-http.backend_services["default"].self_link
+    default_service = module.demo-lb.backend_services["default"].self_link
 
     path_rule {
       paths   = ["/", "/*"]
-      service = module.demo-http.backend_services["default"].self_link
+      service = module.demo-lb.backend_services["default"].self_link
 
     }
   }
