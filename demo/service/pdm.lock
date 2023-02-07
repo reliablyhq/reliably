@@ -732,7 +732,7 @@ dependencies = [
 
 [metadata]
 lock_version = "4.1"
-content_hash = "sha256:a76aa1a78b9cad2d46c1ff97ccdd185058a145c32d4e9f870fb082f7ed2493d1"
+content_hash = "sha256:548d41f6aad7dab319e141b70cb8099c4ce17f27d11743ccffa15d90a155d7cd"
 
 [metadata.files]
 "aiohttp 3.8.3" = [
