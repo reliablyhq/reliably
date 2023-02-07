@@ -4,6 +4,26 @@ variable "google_org_id" {}
 variable "google_region" {}
 variable "demo_image_name" {}
 
+variable "default_rules" {
+  description = "Default rule for Cloud Armor."
+  default = {
+    default_rule = {
+      action         = "allow"
+      priority       = "2147483647"
+      versioned_expr = "SRC_IPS_V1"
+      src_ip_ranges  = ["*"]
+      description    = "Default allow all rule"
+    }
+  }
+  type = map(object({
+    action         = string
+    priority       = string
+    versioned_expr = string
+    src_ip_ranges  = list(string)
+    description    = string
+  }))
+}
+
 // see https://cloud.google.com/armor/docs/waf-rules
 variable "owasp_rules" {
   description = "These are additional Cloud Armor rules for SQLi, XSS, LFI, RCE, RFI, Scannerdetection, Protocolattack and Sessionfixation (requires Cloud Armor default_rule)."
