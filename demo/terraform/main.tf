@@ -388,7 +388,7 @@ resource "google_cloud_run_service" "demo-service" {
           name = "RELIABLY_DEMO_DB_CONNECTION_NAME"
           value_from {
             secret_key_ref {
-              name = "db_demo_connection_name"
+              name = "psql_demo_connection_name"
               key  = "latest"
             }
           }
@@ -397,7 +397,7 @@ resource "google_cloud_run_service" "demo-service" {
           name = "RELIABLY_DEMO_DB_USER"
           value_from {
             secret_key_ref {
-              name = "db_demo_username"
+              name = "demo_db_username"
               key  = "latest"
             }
           }
@@ -406,7 +406,7 @@ resource "google_cloud_run_service" "demo-service" {
           name = "RELIABLY_DEMO_DB_PASSWORD"
           value_from {
             secret_key_ref {
-              name = "db_demo_user_password"
+              name = "demo_db_user_password"
               key  = "latest"
             }
           }
