@@ -518,7 +518,7 @@ module "demo-lb" {
 
   ssl                             = true
   ssl_policy                      = google_compute_ssl_policy.ssl_policy.id
-  managed_ssl_certificate_domains = ["demo.reliably.com"]
+  managed_ssl_certificate_domains = ["demo.reliably.dev"]
   https_redirect                  = true
 
   backends = {
@@ -567,7 +567,7 @@ resource "google_compute_url_map" "demo" {
 
 
   host_rule {
-    hosts        = ["demo.reliably.com"]
+    hosts        = ["demo.reliably.dev"]
     path_matcher = "allpaths"
   }
 
