@@ -189,7 +189,7 @@ const isSubmitDisabled = computed<boolean>(() => {
 
 function filterVars() {
   envVars.value = envVars.value.filter((v) => {
-    v.value !== "" && v.var_name !== "";
+    return v.value !== "" && v.var_name !== "";
   });
 }
 
