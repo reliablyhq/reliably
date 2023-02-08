@@ -67,7 +67,11 @@
           class="environmentVars__item"
           :key="index"
         >
-          <select v-model="envSecretsTypes[index]" aria-labelledby="secretType">
+          <select
+            v-model="envSecretsTypes[index]"
+            aria-labelledby="secretType"
+            @change="onSecretTypeChange(index)"
+          >
             <option value="var">Variable</option>
             <option value="path">Path</option>
           </select>
@@ -171,6 +175,19 @@ const addSecret = () => {
   });
   envSecretsTypes.value.push("var");
 };
+
+function onSecretTypeChange(index: number) {
+  let secret = envSecrets.value[index];
+  if (envSecretsTypes.value[index] === "var") {
+    const current = secret.path;
+    secret.var_name = current;
+    delete secret.path;
+  } else if (envSecretsTypes.value[index] === "path") {
+    const current = secret.var_name;
+    secret.path = current;
+    delete secret.var_name;
+  }
+}
 
 const removeSecret = (index: number) => {
   envSecrets.value.splice(index, 1);
