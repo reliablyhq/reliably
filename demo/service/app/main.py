@@ -227,9 +227,9 @@ async def shutdown_event() -> None:
     await users_queue.put(None)
 
     with span("shutdown-app"):
-        async with engine.connect() as conn:
-            await conn.run_sync(Base.metadata.drop_all)
-            await conn.commit()
+        #async with engine.connect() as conn:
+        #    await conn.run_sync(Base.metadata.drop_all)
+        #    await conn.commit()
         await engine.dispose()
 
 
