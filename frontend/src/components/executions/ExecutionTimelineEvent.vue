@@ -302,6 +302,7 @@ const preciseTime = computed<string>(() => {
 
         > div {
           flex: 1;
+          max-width: 100%;
         }
 
         > div + div {

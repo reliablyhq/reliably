@@ -106,7 +106,7 @@ onMounted(async () => {
 });
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 .jsonViewer {
   position: relative;
 
