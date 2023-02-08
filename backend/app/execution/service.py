@@ -223,7 +223,7 @@ async def set_user_state(
 
     await crud.set_user_state(db, org.id, exec.id, state.dict())  # type: ignore
 
-    if isinstance(state, schemas.ExecutionTerminateState):
+    if isinstance(state, schemas.ExecutionFinishedState):
         journal = cast(Dict, exec.result)
         await series.crud.experiment.consume_execution(
             org.id,  # type: ignore
