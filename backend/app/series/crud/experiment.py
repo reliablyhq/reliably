@@ -260,7 +260,14 @@ def add_activities_duration(
     index = 0
     for loc in ("ssh-before", "method", "ssh-after", "rollback"):
         for activity in activities[loc]:
-            item = items[index]
+            try:
+                item = items[index]
+            except IndexError:
+                logger.warning(
+                    f"Execution {exec_id}: index {index} outside of items "
+                    f"boundaries: {items}"
+                )
+                continue
             item["data"][0] = activity.get("duration", 0)
             item["status"][0] = activity.get("status", None)
             item["tolerance_met"][0] = activity.get("tolerance_met", None)
