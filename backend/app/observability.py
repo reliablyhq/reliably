@@ -62,9 +62,7 @@ def instrument_app(app: FastAPI) -> None:  # pragma: no cover
 
 
 def setup_exporter(settings: Settings) -> None:  # pragma: no cover
-    resource = Resource(
-        attributes={"service.name": settings.OTEL_SERVICE_NAME}
-    )
+    resource = Resource(attributes={"service.name": settings.OTEL_SERVICE_NAME})
 
     if settings.OTEL_GCP_EXPORTER:
         resources = get_aggregated_resources(
