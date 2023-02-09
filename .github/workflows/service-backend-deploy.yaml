@@ -16,21 +16,14 @@ on:
       STRIPE_API_KEY:
         required: true
 
-  pull_request:
-    paths:
-      - "backend/**"
-      - ".github/workflows/shared/services/backend/**"
-    branches:
-      - main
-
 jobs:
   build:
-    uses: ./build.yaml
+    uses: ./.github/workflows/service-backend-build.yaml
     secrets:
       TEAM_PLAN_PRICE_ID: ${{ secrets.TEAM_PLAN_PRICE_ID }}
       STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
   publish:
-    uses: ./container.yaml
+    uses: ./.github/workflows/service-backend-publish.yaml
     with:
       PROJECT_ENV: staging
     secrets:

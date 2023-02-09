@@ -12,18 +12,11 @@ on:
       RELIABLY_PROJECT_ID:
         required: true
 
-  pull_request:
-    paths:
-      - "frontend/**"
-      - ".github/workflows/shared/services/frontend/**"
-    branches:
-      - main
-
 jobs:
   build:
-    uses: ./build.yaml
+    uses: ./service-frontend-build.yaml
   publish:
-    uses: ./container.yaml
+    uses: ./service-frontend-publish.yaml
     with:
       PROJECT_ENV: staging
     secrets:

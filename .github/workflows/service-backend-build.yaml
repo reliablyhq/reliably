@@ -8,18 +8,6 @@ on:
       STRIPE_API_KEY:
         required: true
 
-
-  pull_request:
-    paths:
-      - "backend/**"
-      - ".github/workflows/shared/services/backend/build.yaml"
-    branches:
-      - main
-
-env:
-  PR_NUMBER: ${{ github.event.number }}
-
-
 jobs:
   lint-and-test:
     name: lint-and-test
