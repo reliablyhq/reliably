@@ -124,16 +124,12 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
-import { shortenUuid, urlToRepository } from "@/utils/strings";
-import type {
-  Deployment,
-  GitHubDeploymentDefinition,
-} from "@/types/deployments";
+import { shortenUuid } from "@/utils/strings";
+import type { Deployment } from "@/types/deployments";
 import type { Plan } from "@/types/plans";
 import type { Integration } from "@/types/integrations";
-import type { PageHeaderAction, Repository } from "@/types/ui-types";
 
-import { plan, fetchPlan, plans } from "@/stores/plans";
+import { plan, fetchPlan } from "@/stores/plans";
 import { experiment, fetchExperiment } from "@/stores/experiments";
 import { integration, fetchIntegration } from "@/stores/integrations";
 import { deployment, fetchDeployment } from "@/stores/deployments";
@@ -148,7 +144,6 @@ import IntegrationPreview from "@/components/integrations/IntegrationPreview.vue
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 import ReliablyLogo from "@/components/svg/ReliablyRLogo.vue";
-import { hasProp } from "@/utils/objects";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
