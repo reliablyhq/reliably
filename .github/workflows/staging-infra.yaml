@@ -6,7 +6,7 @@ on:
 
   push:
     branches:
-      - main
+      - prod_09022023
     paths: 
       - 'terraform/main/**'
       - '.github/workflows/infra-base.yaml'
