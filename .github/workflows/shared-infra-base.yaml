@@ -1,4 +1,4 @@
-name: reliably main project infra deploy
+name: Base Infrastructure Deployment
 
 on:
   workflow_call:
@@ -48,7 +48,7 @@ jobs:
       working-directory: ${{ env.TF_DIR }}
       run: terraform init
         -backend-config "bucket=reliably-tf-backends"
-        -backend-config "prefix=${{ secrets.RELIABLY_PROJECT_ID }}/main/state"
+        -backend-config "prefix=${{ secrets.INFRA_PROJECT_ID }}/${{secrets.RELIABLY_PROJECT_ID}}/main/state"
     #- name: terraform unlock
     #  working-directory: ${{ env.TF_DIR }}
     #  run: terraform force-unlock -force 1663268367408721
@@ -59,6 +59,7 @@ jobs:
       working-directory: ${{ env.TF_DIR }}
       run: terraform plan
         -out .tfplan
+        -var google_root_folder_name=${{ vars.ROOT_FOLDER }}
         -var google_region=${{ inputs.GOOGLE_REGION }}
         -var google_billing_acount=${{ secrets.BILLING_ACCOUNT }}
         -var google_project=${{ secrets.RELIABLY_PROJECT_ID }}

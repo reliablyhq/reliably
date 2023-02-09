@@ -5,13 +5,19 @@ resource "google_sql_database_instance" "db" {
   project          = google_project.project.project_id
   database_version = "POSTGRES_14"
   region           = var.google_region
-  depends_on       = [google_service_networking_connection.private_vpc_connection]
+  depends_on = [
+    google_project.project,
+    google_service_networking_connection.private_vpc_connection
+  ]
+
+  deletion_protection = true
 
   settings {
     tier                  = var.db_tier
     availability_type     = "REGIONAL"
     disk_autoresize       = true
-    disk_autoresize_limit = 100
+    disk_autoresize_limit = 150
+    disk_size             = 50
 
     location_preference {
       zone = "${var.google_region}-b"
@@ -25,7 +31,7 @@ resource "google_sql_database_instance" "db" {
 
     ip_configuration {
       require_ssl     = true
-      ipv4_enabled    = true
+      ipv4_enabled    = false
       private_network = module.vpc.network_id
     }
 

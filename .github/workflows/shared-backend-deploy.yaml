@@ -18,12 +18,12 @@ on:
 
 jobs:
   build-backend:
-    uses: ./.github/workflows/service-backend-build.yaml
+    uses: ./.github/workflows/shared-backend-build.yaml
     secrets:
       TEAM_PLAN_PRICE_ID: ${{ secrets.TEAM_PLAN_PRICE_ID }}
       STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
   publish-backend:
-    uses: ./.github/workflows/service-backend-publish.yaml
+    uses: ./.github/workflows/shared-backend-publish.yaml
     needs:
     - build-backend
     with:

@@ -6,10 +6,9 @@ on:
 
   push:
     branches:
-      - prod_09022023
+      - main
     paths: 
       - 'terraform/main/**'
-      - '.github/workflows/infra-base.yaml'
       - '.github/workflows/staging-infra.yaml'
     tags-ignore:
       - "**"
