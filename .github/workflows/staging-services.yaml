@@ -18,7 +18,7 @@ on:
 
 jobs:
   backend-ci:
-    uses: ./.github/workflows/shared/services/backend/main.yaml
+    uses: ./shared/services/backend/main.yaml
     with:
       PROJECT_ENV: staging
     secrets:
@@ -27,11 +27,11 @@ jobs:
       STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
       GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
   frontend-ci:
-    uses: ./.github/workflows/shared/services/frontend/main.yaml
+    uses: ./shared/services/frontend/main.yaml
     with:
       PROJECT_ENV: staging
   deploy:
-    uses: ./.github/workflows/shared/infra/services.yaml
+    uses: ./shared/infra/services.yaml
     needs:
     - backend-ci
     - frontend-ci

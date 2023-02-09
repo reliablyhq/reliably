@@ -16,7 +16,7 @@ on:
 
 jobs:
   infra-deploy:
-    uses: ./.github/workflows/shared/infra/base.yaml
+    uses: ./shared/infra/base.yaml
     with:
       # Note: because of a quirk in Github Actions, environment variables used in GH Environments, need to be declared here AND in the callable workflow
       PROJECT_ENV: staging
