@@ -9,14 +9,14 @@ on:
       - main
     paths: 
       - 'terraform/main/**'
-      - '.github/workflows/shared/infra/base.yaml'
-      - '.github/workflows/staging/infra.yaml'
+      - '.github/workflows/infra-base.yaml'
+      - '.github/workflows/staging-infra.yaml'
     tags-ignore:
       - "**"
 
 jobs:
   infra-deploy:
-    uses: ./shared/infra/base.yaml
+    uses: ./.github/workflows/infra-base.yaml
     with:
       # Note: because of a quirk in Github Actions, environment variables used in GH Environments, need to be declared here AND in the callable workflow
       PROJECT_ENV: staging
