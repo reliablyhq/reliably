@@ -62,9 +62,14 @@ def instrument_app(app: FastAPI) -> None:  # pragma: no cover
 
 
 def setup_exporter(settings: Settings) -> None:  # pragma: no cover
+    resource = Resource(
+        attributes={"service.name": settings.OTEL_SERVICE_NAME}
+    )
+
     if settings.OTEL_GCP_EXPORTER:
         resources = get_aggregated_resources(
-            [GoogleCloudResourceDetector(raise_on_error=True)]
+            [GoogleCloudResourceDetector(raise_on_error=True)],
+            initial_resource=resource,
         )
         provider = TracerProvider(resource=resources)
         exporter = CloudTraceSpanExporter()
@@ -80,9 +85,6 @@ def setup_exporter(settings: Settings) -> None:  # pragma: no cover
                 k, v = s.split("=", 1)
                 headers[k] = v
 
-        resource = Resource(
-            attributes={"service.name": settings.OTEL_SERVICE_NAME}
-        )
         provider = TracerProvider(resource=resource)
         exporter = OTLPSpanExporter(  # type: ignore
             endpoint=collector_endpoint, headers=headers
