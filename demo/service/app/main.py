@@ -233,7 +233,6 @@ async def shutdown_event() -> None:
         await engine.dispose()
 
 
-
 @app.get("/users")
 async def get_users() -> UsersSchema:
     with span("get-users"):

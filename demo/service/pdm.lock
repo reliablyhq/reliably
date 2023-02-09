@@ -149,12 +149,12 @@ dependencies = [
 
 [[package]]
 name = "fastapi"
-version = "0.89.1"
+version = "0.90.0"
 requires_python = ">=3.7"
 summary = "FastAPI framework, high performance, easy to learn, fast to code, ready for production"
 dependencies = [
     "pydantic!=1.7,!=1.7.1,!=1.7.2,!=1.7.3,!=1.8,!=1.8.1,<2.0.0,>=1.6.2",
-    "starlette==0.22.0",
+    "starlette<=0.23.0,>=0.22.0",
 ]
 
 [[package]]
@@ -626,7 +626,7 @@ summary = "Sniff out which async library your code is running under"
 
 [[package]]
 name = "sqlalchemy"
-version = "2.0.1"
+version = "2.0.2"
 requires_python = ">=3.7"
 summary = "Database Abstraction Library"
 dependencies = [
@@ -636,13 +636,13 @@ dependencies = [
 
 [[package]]
 name = "sqlalchemy"
-version = "2.0.1"
+version = "2.0.2"
 extras = ["asyncio"]
 requires_python = ">=3.7"
 summary = "Database Abstraction Library"
 dependencies = [
     "greenlet!=0.4.17",
-    "sqlalchemy==2.0.1",
+    "sqlalchemy==2.0.2",
 ]
 
 [[package]]
@@ -1005,9 +1005,9 @@ content_hash = "sha256:548d41f6aad7dab319e141b70cb8099c4ce17f27d11743ccffa15d90a
     {url = "https://files.pythonhosted.org/packages/51/6a/c3a0408646408f7283b7bc550c30a32cc791181ec4618592eec13e066ce3/Deprecated-1.2.13-py2.py3-none-any.whl", hash = "sha256:64756e3e14c8c5eea9795d93c524551432a0be75629f8f29e67ab8caf076c76d"},
     {url = "https://files.pythonhosted.org/packages/c8/d1/e412abc2a358a6b9334250629565fe12697ca1cdee4826239eddf944ddd0/Deprecated-1.2.13.tar.gz", hash = "sha256:43ac5335da90c31c24ba028af536a91d41d53f9e6901ddb021bcc572ce44e38d"},
 ]
-"fastapi 0.89.1" = [
-    {url = "https://files.pythonhosted.org/packages/09/b3/d259ee31dfe35e583a629f39b16047a9afe455694403bf51510981414721/fastapi-0.89.1.tar.gz", hash = "sha256:15d9271ee52b572a015ca2ae5c72e1ce4241dd8532a534ad4f7ec70c376a580f"},
-    {url = "https://files.pythonhosted.org/packages/8f/89/adf4525d1870021b65ec562e83e9f46d96494ad95f238d0264ef1ab6b604/fastapi-0.89.1-py3-none-any.whl", hash = "sha256:f9773ea22290635b2f48b4275b2bf69a8fa721fda2e38228bed47139839dc877"},
+"fastapi 0.90.0" = [
+    {url = "https://files.pythonhosted.org/packages/0a/5d/bc9d118f2ab83d1a08afbf47d5e8cb73e73f7bb54cc441d88f2c605030e3/fastapi-0.90.0.tar.gz", hash = "sha256:8ebb3e1349f8f8a9932fb7cbc072e502c405298bc9145fdb2cca085a138f692b"},
+    {url = "https://files.pythonhosted.org/packages/9c/76/a127502eb94aed0ad863ead6a8c9ccdf1e77b7b3a840cdc78ba6fa3c3296/fastapi-0.90.0-py3-none-any.whl", hash = "sha256:e95fc14d7823db6b70c409288edec7823150e77d5c4a28da2794d3b24979eefe"},
 ]
 "frozenlist 1.3.3" = [
     {url = "https://files.pythonhosted.org/packages/01/a3/a3c18bfd7bd2a56831b985140f98eb6dda684a2d8b2a54b1077b45c7f9d9/frozenlist-1.3.3-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:23d16d9f477bb55b6154654e0e74557040575d9d19fe78a161bd33d7d76808e8"},
@@ -1626,48 +1626,48 @@ content_hash = "sha256:548d41f6aad7dab319e141b70cb8099c4ce17f27d11743ccffa15d90a
     {url = "https://files.pythonhosted.org/packages/c3/a0/5dba8ed157b0136607c7f2151db695885606968d1fae123dc3391e0cfdbf/sniffio-1.3.0-py3-none-any.whl", hash = "sha256:eecefdce1e5bbfb7ad2eeaabf7c1eeb404d7757c379bd1f7e5cce9d8bf425384"},
     {url = "https://files.pythonhosted.org/packages/cd/50/d49c388cae4ec10e8109b1b833fd265511840706808576df3ada99ecb0ac/sniffio-1.3.0.tar.gz", hash = "sha256:e60305c5e5d314f5389259b7f22aaa33d8f7dee49763119234af3755c55b9101"},
 ]
-"sqlalchemy 2.0.1" = [
-    {url = "https://files.pythonhosted.org/packages/07/ce/5fb045459e9567173b79a707b2ce7a650319318ba168a0021c87376eae7a/SQLAlchemy-2.0.1-cp37-cp37m-macosx_10_9_x86_64.whl", hash = "sha256:7e23205506a437476dce8193357ce47254cce7c94018b1b4856476ad2e74f1ae"},
-    {url = "https://files.pythonhosted.org/packages/0f/24/4e451b081fb44f47410021a8d969efc8e0d9ab53d193baea04df846c1b71/SQLAlchemy-2.0.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:a97c4b5527ea563867ccbee031af93932d9699c6c73f1ea70adcbc935c80379e"},
-    {url = "https://files.pythonhosted.org/packages/11/55/6ff16fa27ee033cb8d5a3d8523df819b0a2c5df15f0d0225b6972f568a07/SQLAlchemy-2.0.1-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:e60bec8fdd753212aa8cec012bbb3060e9c2227496fa935ca8918744a34c864d"},
-    {url = "https://files.pythonhosted.org/packages/15/96/14533d5c25d30bd5e2abda8cd258b79beb1988b5a21205731d234f30afb0/SQLAlchemy-2.0.1-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:1f504779e6e68d0cb7043825958125abd7742c7c73ce9c6b652d20c6b5f17022"},
-    {url = "https://files.pythonhosted.org/packages/16/10/d306fcb0fb6f747de60c1cd033c6ae43ef921708f82eb7a6a48b82f7df9a/SQLAlchemy-2.0.1-cp310-cp310-win_amd64.whl", hash = "sha256:664a21613d7eff895de9ef731632575cfca773ddbac9b7f7adad288ab971bcbd"},
-    {url = "https://files.pythonhosted.org/packages/1a/69/ac67e150f26105711c8edc4b956cb17cfcbf509e6f0456d316f8de45438b/SQLAlchemy-2.0.1-cp37-cp37m-win32.whl", hash = "sha256:101df3fa8f207ade1124d7729f6c9eab28a2560baa31b3e131e76a599d884b33"},
-    {url = "https://files.pythonhosted.org/packages/1f/bd/853416441ab604fa5a7f75ee815db59818221503d09a2c18b6099b560e89/SQLAlchemy-2.0.1-cp38-cp38-musllinux_1_1_aarch64.whl", hash = "sha256:54b24a20cca275ada37ba40aa87dd257fda6e7da7f448d3282b6124d940f64d5"},
-    {url = "https://files.pythonhosted.org/packages/22/3e/4f20c2186a141f54aeb494215cb3dd49420dbcd9f3a2a82b47b735bf689f/SQLAlchemy-2.0.1-cp39-cp39-macosx_11_0_arm64.whl", hash = "sha256:a5e1826a1ebbbbc26285a0304d7cafff4ec63cdae83fde89d5f2ec67f4444a44"},
-    {url = "https://files.pythonhosted.org/packages/35/3a/b2f80d503ff032eb3639e1de089b3ce5d753617f2851afdd7f9a6f2f5700/SQLAlchemy-2.0.1-cp39-cp39-musllinux_1_1_x86_64.whl", hash = "sha256:31d019c60f4817b24c484d3110c7754cd2b8f7070057eddef5822994bf16da5a"},
-    {url = "https://files.pythonhosted.org/packages/41/2a/b21f8096222063d74ac6bafdd1aefb105265266b9737e852d26746366d09/SQLAlchemy-2.0.1-cp39-cp39-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:08c9169692722df8a2ef6c6ff1055e11563c990e9c74df9af62139a0c6397b8c"},
-    {url = "https://files.pythonhosted.org/packages/42/5d/e93bdb52f364c1ec6bfc48a3be241cdfbf9fa9a5b625223d65a87691cea2/SQLAlchemy-2.0.1-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:8f9085bedb9e2f2bf714cfd86be6deaa7050f998843a3a0e595ec3eb0d25c743"},
-    {url = "https://files.pythonhosted.org/packages/43/ef/0fd50d746e3a7cdf2c261b4ed2e85f10d490cb9378b7fd725d9322544984/SQLAlchemy-2.0.1-cp38-cp38-win32.whl", hash = "sha256:6dd8405bd1ffcbf11fda0e6b172e7e90044610de16325295efe92367551f666d"},
-    {url = "https://files.pythonhosted.org/packages/54/78/7869292dbc421966176b3e4a6448525fe125a66cd618fe5c6ba40ebb41d4/SQLAlchemy-2.0.1-cp310-cp310-musllinux_1_1_aarch64.whl", hash = "sha256:eff376cc201363634b5b60a828b3998b088a71e16f7a43da26fc0e2201e25a05"},
-    {url = "https://files.pythonhosted.org/packages/5a/67/b4ceea361606ed2eeaa2370999468c6ce8c64443dd1b5458d322dac4a3df/SQLAlchemy-2.0.1-cp311-cp311-musllinux_1_1_aarch64.whl", hash = "sha256:f707729cc35dbd1d672b11037f5464b8a42c1e89772d7fc60648da215fa72fc6"},
-    {url = "https://files.pythonhosted.org/packages/5b/84/f54f2d15fd87055c831ecd9957492ce5e8c62da15fbdbbf1d312d71a36cc/SQLAlchemy-2.0.1-cp311-cp311-win_amd64.whl", hash = "sha256:9efb27e899cf7d43cf42c0852ef772a8b568c39dc7b55768a5a80c67bb64dfc2"},
-    {url = "https://files.pythonhosted.org/packages/61/af/6bed112a2dbcdb5b142a9520652d70978522976623cc9d0f409854b4f8fb/SQLAlchemy-2.0.1-cp311-cp311-musllinux_1_1_x86_64.whl", hash = "sha256:3846d36c1ca113a7fa078abb5e69a8c3d1c7642baf12267dcd9a0d660cf1bdeb"},
-    {url = "https://files.pythonhosted.org/packages/6b/e2/b51e754572cb2b2f4d4d612dadc84a94ed5984458d1d65ec2977e5bbd432/SQLAlchemy-2.0.1-cp39-cp39-musllinux_1_1_aarch64.whl", hash = "sha256:c34c6b7975cb9e4848d4366d54a634bbced7b491a36029642c7e738a44b595a3"},
-    {url = "https://files.pythonhosted.org/packages/70/01/604ae02eaf6132e9db9977005004fa4984d039bbe021d76828ba0dc1ae71/SQLAlchemy-2.0.1-py3-none-any.whl", hash = "sha256:f44c37e03cb941dd0db371a9f391cfb586c9966f436bf18b5492ee26f5ac6a5b"},
-    {url = "https://files.pythonhosted.org/packages/7b/7f/4362d1ae428dec40c1f9a82462a8712672ff92036d61de7e3d6f0e922d05/SQLAlchemy-2.0.1-cp37-cp37m-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:ca2ce5f3125cb6e043c90dd901446b74878f35eb6660e0e58d7ef02832f7d332"},
-    {url = "https://files.pythonhosted.org/packages/7e/a6/8df8ad91e81f76803ec5f8b11de7fa19069bf474ca223097667291f027d5/SQLAlchemy-2.0.1-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:3997238968fa495fac4b17fa18b36616c41a6e6759f323dfb3f83cbcf1d3b1bb"},
-    {url = "https://files.pythonhosted.org/packages/88/b8/7b5c30eaca76c04f2968330b2e9a0f30252c4a355b67739612e7d7571209/SQLAlchemy-2.0.1-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:0fcc9b2f5b334fdaf278459dfc0fb86d3a0317ae8ce813a7a3ef8639b44b6e4a"},
-    {url = "https://files.pythonhosted.org/packages/8b/be/cf1325fcf3dbf97ee27fc5870d05979bac6b9c39d90b3f275decde0c5b90/SQLAlchemy-2.0.1-cp37-cp37m-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:67c35b33a0828b4f5ac6e76a1b6a54b27d693599c93ea7a4c8e53ff52796378f"},
-    {url = "https://files.pythonhosted.org/packages/90/1e/16bb79f7a9735b94180bcf9669f98758ff604d01e088693ddccb4abcfb60/SQLAlchemy-2.0.1-cp310-cp310-musllinux_1_1_x86_64.whl", hash = "sha256:20b9e36f0219285c580dc5e98cadb59b751e259f3829460bc58d45e7a770dd36"},
-    {url = "https://files.pythonhosted.org/packages/96/24/b7a43a759bae8b1d65fb5ddc56fbefa77a97e59c10cc531caaf1ea201dff/SQLAlchemy-2.0.1-cp38-cp38-macosx_10_9_x86_64.whl", hash = "sha256:7b07b83789997cf83ce9a5e7156a2b9a6cb54a4137add8ad95eff32f6746279b"},
-    {url = "https://files.pythonhosted.org/packages/9e/13/9d207bb114d21004c430ae12cdff008ebdcb5cad66c18c4a83c2cd60d48a/SQLAlchemy-2.0.1-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:db3e4db26c1a771d7b23a1031eaf351cfcaaa96d463ae900bb56c6a6f0585fbf"},
-    {url = "https://files.pythonhosted.org/packages/a3/6c/5359f76e334250c9c54fa32caa74f6cbb5baed6be766df950652453c26f6/SQLAlchemy-2.0.1-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:d1588f6ba25dbb2d6eb1531e56f419e02cdc9ec06d9f082195877c5148f6f6ab"},
-    {url = "https://files.pythonhosted.org/packages/a8/81/244c3cd0467f5638e56268a98cddac5a48bf41ffd96f5425066f0d5e42c0/SQLAlchemy-2.0.1-cp39-cp39-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:8770318683c8e08976633cec2c9711eb4279553ecbad1ca97f82c5b9174e0e76"},
-    {url = "https://files.pythonhosted.org/packages/ac/48/715f89d516a50b59785cf8e1698d6245e3406ceeabb660c3bceadc20ad53/SQLAlchemy-2.0.1-cp310-cp310-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:01704ec4a6877b74608264992a87979a27a8927cefd14ccdc0d478acacc1ed85"},
-    {url = "https://files.pythonhosted.org/packages/bc/c4/baa1a840e106c08820885f0ed8dd02eae36f81f62cf71589a7773ac0031b/SQLAlchemy-2.0.1-cp39-cp39-win_amd64.whl", hash = "sha256:619784c399f5c4240b002e4dba30cfba15696274614da77846b69b2c9a74066b"},
-    {url = "https://files.pythonhosted.org/packages/ce/d2/2589836d5e8e974817be56ac22920568d6f17fde9e33cd984ef23dd2ebd6/SQLAlchemy-2.0.1-cp37-cp37m-musllinux_1_1_x86_64.whl", hash = "sha256:476bd377f430b1871f058332696ef61c42dfa8ad242ebb8bcf212c3d4127ea8a"},
-    {url = "https://files.pythonhosted.org/packages/d9/9d/10fa69b1f5386fafd17c5242e692e3f5f4d1b2d5ebe82f926ed99b9877c7/SQLAlchemy-2.0.1-cp37-cp37m-musllinux_1_1_aarch64.whl", hash = "sha256:eeec87ebe90018bc871b84b03e4bff5dbdc722e28b8f5a6e9a94486eb0cb4902"},
-    {url = "https://files.pythonhosted.org/packages/da/f1/d362c9aa51ca4374828a89a62e628815ac5f67c268416465bb158e54a73a/SQLAlchemy-2.0.1-cp311-cp311-win32.whl", hash = "sha256:aeb49e1436d6558d31c006b385a5071e802be6db257ce36940e66cefce92aa72"},
-    {url = "https://files.pythonhosted.org/packages/dd/06/d6990db52d7a2c388d6d5ebeea18c11e35e333c2cc2ca9fca50ae9612124/SQLAlchemy-2.0.1.tar.gz", hash = "sha256:70d38432d75f6c95973f9713b30881e40a4e8d8ccfe8bbeb55466d8c737acc79"},
-    {url = "https://files.pythonhosted.org/packages/e9/85/606c1f344685f4d7d979c94dcf9e3edbad81ba8261e9da853923794a9326/SQLAlchemy-2.0.1-cp39-cp39-win32.whl", hash = "sha256:c681d0f59c8ed12fd3f68d08d423354b1cc501220ddabc7a20b9ca8ed52b8f70"},
-    {url = "https://files.pythonhosted.org/packages/eb/a3/f3d483941914c9c263a5241293ba9171370cdbb753cf0a80acd8686cf36c/SQLAlchemy-2.0.1-cp37-cp37m-win_amd64.whl", hash = "sha256:05b81afdc25d1ce43cb59647c9992559dc7487b1670ccab0426fc8b8f859e933"},
-    {url = "https://files.pythonhosted.org/packages/eb/c2/8c68863d7b33b1cbd63eba9d4340be8d738e577c91357d7f0557ab7981ed/SQLAlchemy-2.0.1-cp38-cp38-win_amd64.whl", hash = "sha256:5bc451ee18776dcb6b2ac8c154db0536f75a2535f5da055179734f5e7f2e7b72"},
-    {url = "https://files.pythonhosted.org/packages/ed/39/afb5173825ffcef2ba0f4143f9d3222b50ceb56c6d4f714a4938fc61e5a9/SQLAlchemy-2.0.1-cp39-cp39-macosx_10_9_x86_64.whl", hash = "sha256:655e93fabd11bf53e6af44cee152b608d49ece4b4d9cc29328dd476faaa47c0c"},
-    {url = "https://files.pythonhosted.org/packages/ee/bb/a34ab77f7897ab36bb388a8930f47d7682fd4c38489ddab12153be07288e/SQLAlchemy-2.0.1-cp38-cp38-macosx_11_0_arm64.whl", hash = "sha256:e49e9aefffe9c598a6ccf8d2dbb4556f4d93d0ae346b9d199b3712d24af0ce75"},
-    {url = "https://files.pythonhosted.org/packages/ef/1d/6fc3c5588fec74df485699a98c36ae77ea92502e9667b88211a082aff7c7/SQLAlchemy-2.0.1-cp38-cp38-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:34a4e134eac68354cce40b35ccdbc91ff67ce0c791ea4aa81e021f2ee14bfefb"},
-    {url = "https://files.pythonhosted.org/packages/ef/fc/2eba85c6c08a52b577ed94b213cdf962c6bee10b6a20e85ca7425478ef71/SQLAlchemy-2.0.1-cp310-cp310-win32.whl", hash = "sha256:0186b970fd4561def531b582a86819d8f8af65c8b1a78cf015ee47e526f4cfb6"},
-    {url = "https://files.pythonhosted.org/packages/f9/ae/a824d3c14fce816fe08bf12471749f36f1ad18b88d3d776d647b85d5cd09/SQLAlchemy-2.0.1-cp38-cp38-musllinux_1_1_x86_64.whl", hash = "sha256:664ec164bc01ab66dfd19062ca7982a9ea12274596e17732908eb78621adc147"},
+"sqlalchemy 2.0.2" = [
+    {url = "https://files.pythonhosted.org/packages/0a/c8/a02f3c3b5ced1a62207d9e21d105bead8827c659f980a4b35b82276ebce6/SQLAlchemy-2.0.2-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:d8efcdfe08efd12ee91f5e858adb34a0a73071a95c09c47303a656a9bac3b93b"},
+    {url = "https://files.pythonhosted.org/packages/0e/02/ff8f0167d233e318abde87c1faf95442ce4303bc0f25fac184143a59a522/SQLAlchemy-2.0.2-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:b80ddc3bf6088ce83437cdfb2e32099b82a2819c409c85b782a84aa1143f8eda"},
+    {url = "https://files.pythonhosted.org/packages/21/36/f2f8b2863a6e7d7124b04602e7d526dfcd0c9eafbb8cc30ccc46e3d4d7e7/SQLAlchemy-2.0.2-cp311-cp311-musllinux_1_1_x86_64.whl", hash = "sha256:f91a4d0815fa9d236380a27762f7bd1304631605b8e2aa75b6b7d03343fd8fe8"},
+    {url = "https://files.pythonhosted.org/packages/22/af/b7b5c4952923cade206d1c1809eeebfdec07096201d7473dd70faa5ffaa1/SQLAlchemy-2.0.2.tar.gz", hash = "sha256:e4d3cf5352f724237e27463de4bf19888235342af2efa37ef1cd391d8b702a16"},
+    {url = "https://files.pythonhosted.org/packages/22/f0/100cad03ac135901ab92342ad215c990cf6021c4be5298d5d3ce0d279b63/SQLAlchemy-2.0.2-cp38-cp38-win32.whl", hash = "sha256:35765bf1ff823d05cf9c4eb18ba2db2290b2a2e2196d1a1d06d714ea55c1b997"},
+    {url = "https://files.pythonhosted.org/packages/24/3d/e48bec0094bdd6a5d053ead3b2654f8eab1f3d56e117268797ed3a643914/SQLAlchemy-2.0.2-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:4b1f661cc378d61f495af49d8af83f779bb802046394e63ab1269b4180fceba0"},
+    {url = "https://files.pythonhosted.org/packages/26/30/e90e72b50a8b76871a261d95de73e8cbc19be1d636d65868024a4132c7c3/SQLAlchemy-2.0.2-cp310-cp310-musllinux_1_1_aarch64.whl", hash = "sha256:dd3595576c6cdfd91eb1aaa18f542e9db87b5a5f3552573892d37d91102fd951"},
+    {url = "https://files.pythonhosted.org/packages/29/00/b0678401dcb5fc59b219c70d88d14923ac8c4f1d2b5d5d39ca5678c572e0/SQLAlchemy-2.0.2-cp310-cp310-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:293c51d60da2ad52fb88d3f2357ff7ac3c156c5cb81feadd8258d45ebeea0a65"},
+    {url = "https://files.pythonhosted.org/packages/2b/01/4e4283d4465443b8a700e8de476da16bd999a20de98a66689a31850602c8/SQLAlchemy-2.0.2-cp39-cp39-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:fec1aebc9256b02a59e8a69d4b7aa2299e04e7b51bb4fd11daaba5df1ad592c7"},
+    {url = "https://files.pythonhosted.org/packages/30/59/3795be254cd176e2bf1f5c4ff6524e36c5dc745bb5eefba981fffd05087b/SQLAlchemy-2.0.2-cp38-cp38-win_amd64.whl", hash = "sha256:9a9205379388e57c486244e285d5d5c047ef9241bd4238e9469a4873b75d1e4a"},
+    {url = "https://files.pythonhosted.org/packages/32/a6/65e63dd28b220a8e1b526c35a6d5a67dcb201a4dba57d339d15c272a12a1/SQLAlchemy-2.0.2-cp39-cp39-macosx_10_9_x86_64.whl", hash = "sha256:6282a712dbcfd86e3fee2e4c459c7337141f774450f60809fd0f0edebd07f37a"},
+    {url = "https://files.pythonhosted.org/packages/34/1a/8c31ca80a51bd831fd1170f91c7f5d391c937c75a86f65038a86cf11e5b0/SQLAlchemy-2.0.2-cp39-cp39-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:5e8baa4e421136a582f5d9d262ce568ce3eb413d3455650c34d674e5a9f092aa"},
+    {url = "https://files.pythonhosted.org/packages/40/e9/d818c6f5124dfa5f6572148dab9230710d3bb73d0f344864664005d81fe1/SQLAlchemy-2.0.2-cp37-cp37m-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:92dc029273615ffbb40fa0e1cc8190618f1603ad98b1ad59d57078f1feb969b9"},
+    {url = "https://files.pythonhosted.org/packages/56/c1/6e05b2c55b6482de2e56553870d25a11ad208283e35698be77ddeb61b57e/SQLAlchemy-2.0.2-cp37-cp37m-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:3b79ab1b7f5c39050daa03c100115efa2d8f996f14bc33cc9535cb60ca8357c4"},
+    {url = "https://files.pythonhosted.org/packages/5a/4e/c7f10c492c470703205805846497039f807dabeb318fb22056c055a7f5aa/SQLAlchemy-2.0.2-cp38-cp38-musllinux_1_1_x86_64.whl", hash = "sha256:301f5fb0718e000d47db6ebcee64de91fa94865d7b59872258ba36e4eafbfe8f"},
+    {url = "https://files.pythonhosted.org/packages/60/0d/226cc9bc83f8784005f89d52d6c63a2dbbac53e741e61933d1df45b970fa/SQLAlchemy-2.0.2-cp311-cp311-win32.whl", hash = "sha256:27e8a5359c6227f3d665b1556169de840b375cf055c800a9bc27ed33f3c51e1b"},
+    {url = "https://files.pythonhosted.org/packages/6d/01/979d8b6aa5d3a2f6a352b81b38ae0a3e8d985c7878354a6f333ade19d36c/SQLAlchemy-2.0.2-cp37-cp37m-win_amd64.whl", hash = "sha256:8f3e9b71425af186fa51ab0d6172ef81809eb0e9f89b035612a913f8a9b44e4b"},
+    {url = "https://files.pythonhosted.org/packages/71/1f/70dd624bc8351fcc6ca3427e7e17072ed2af3122604acdc8ea57bc6a3745/SQLAlchemy-2.0.2-cp310-cp310-musllinux_1_1_x86_64.whl", hash = "sha256:0666025f44119bd18e1c5ceb536422356dc176d3230a13979ab2a7dd5d24b899"},
+    {url = "https://files.pythonhosted.org/packages/71/94/31e236055b1a2264c9ebca8bafd8051ee01e396288c0bb42d6d7920aa7f4/SQLAlchemy-2.0.2-cp310-cp310-win32.whl", hash = "sha256:9e28dc39dd739f48d38486811f5a703673ed11e5968402fff835e60cbf379833"},
+    {url = "https://files.pythonhosted.org/packages/72/1d/9bfbae2201e04277e8aff2b6344cad62f76c7451492f5bb1a8a125d1acf5/SQLAlchemy-2.0.2-cp39-cp39-macosx_11_0_arm64.whl", hash = "sha256:43482b8f0bed711b3769037e86c45619370bf529aee605975586fdd80ee770a0"},
+    {url = "https://files.pythonhosted.org/packages/73/58/6f6d722f01045142a6c98e1b71e596e3e5d07c9abbca8ea1dfea496de04f/SQLAlchemy-2.0.2-cp38-cp38-macosx_10_9_x86_64.whl", hash = "sha256:004459a78d376ab9c79ac1b613e0f0d44e88a105e4232357d0c7fa4c7b7e3a49"},
+    {url = "https://files.pythonhosted.org/packages/77/26/49ca229f4408f557d024b15255f5a6d5fa6326266aef8387ade9502ca403/SQLAlchemy-2.0.2-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:f2acafb0ef17d591a13621581b5d1abddb3dd25f601f368173135922915f56cd"},
+    {url = "https://files.pythonhosted.org/packages/78/c0/00ec0d43899687979c5025704907bc8b7e1a41bc3ab101e99dc2798b15cd/SQLAlchemy-2.0.2-cp38-cp38-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:5d34374993910d4520681b7b95ea60e05aa18a8ef7d36ffa94bde87730f6426d"},
+    {url = "https://files.pythonhosted.org/packages/7a/8e/7ffcc71fd74e46097c0faedb2483a054a94f3a448d01fd369052a9dae45c/SQLAlchemy-2.0.2-cp39-cp39-musllinux_1_1_aarch64.whl", hash = "sha256:90550ff7a96143579472a93aff6dae0999316528ce0f3165083f93d036e313bf"},
+    {url = "https://files.pythonhosted.org/packages/7c/52/d83a21d55370ed6d81750e0a46753d80ceda8e5cfdeb89844586982e2b3d/SQLAlchemy-2.0.2-cp311-cp311-musllinux_1_1_aarch64.whl", hash = "sha256:55a72010983b655a638ea318b4efa30b04b001c158298ceb47fbf5da296092b0"},
+    {url = "https://files.pythonhosted.org/packages/90/d1/7db568608b10243732d6930da163d9d20063977c4b2233f72e3c219d060d/SQLAlchemy-2.0.2-cp39-cp39-musllinux_1_1_x86_64.whl", hash = "sha256:edf1a0cfd9979a805ad0d725e436d6460a5b44afc7de0ffae3321a9d2afeff54"},
+    {url = "https://files.pythonhosted.org/packages/97/b1/2405cf68ff26efaea60255e553ce4e0e72c4d92b90b7ea7965bc06539d70/SQLAlchemy-2.0.2-py3-none-any.whl", hash = "sha256:d561e44c0b480b7e74fa002bea949c9f5aff555724f4d10883391cbd8790c81b"},
+    {url = "https://files.pythonhosted.org/packages/ab/75/191ca7176850cfb51c520fe0b5cd3a90eecf0217c44f7222924852e27348/SQLAlchemy-2.0.2-cp39-cp39-win32.whl", hash = "sha256:abeb371ff47633c7d16b1e1e56e3d41a9b0ab34463c1726f22e1b68401d28cac"},
+    {url = "https://files.pythonhosted.org/packages/b0/83/a2ea80364a2b5eb82c248483b0eaeb34af3c0a10727bc12db1dbab6de46c/SQLAlchemy-2.0.2-cp37-cp37m-win32.whl", hash = "sha256:3381fa42e2b388abf448800cf550bbf174eff41f6c57b362077db142417d2922"},
+    {url = "https://files.pythonhosted.org/packages/b0/e0/0a76acb8dada9a1367861b9bdffd90c60ae9fa0d115ec95ad2892968276d/SQLAlchemy-2.0.2-cp37-cp37m-musllinux_1_1_aarch64.whl", hash = "sha256:fc486297fe7f1465a2baac371d2153643a34ea1af803b68443bc359cfdc2bbcf"},
+    {url = "https://files.pythonhosted.org/packages/b2/1c/8219e2c512c08a3f039a8971cfe115295ddcf627fe63074f6e79ede91d88/SQLAlchemy-2.0.2-cp37-cp37m-macosx_10_9_x86_64.whl", hash = "sha256:ebf6fe4cfd3b79f582b750b7ba69ba779d3fc7498818f8251dc6d38f5d5e206f"},
+    {url = "https://files.pythonhosted.org/packages/c0/cc/d3954330509a8c86dc4e567dd4bc72699bc38927b7bd51f247becbe91ee6/SQLAlchemy-2.0.2-cp38-cp38-musllinux_1_1_aarch64.whl", hash = "sha256:061c7be6b7042f298187e39528c85b4de233361412c88de9fba62a3ee727eb71"},
+    {url = "https://files.pythonhosted.org/packages/c3/da/6db3ac40410f3e6e4387a38326e503d5ffa7d3e98ce2fadcd1943f605474/SQLAlchemy-2.0.2-cp39-cp39-win_amd64.whl", hash = "sha256:b0323d65b4cd9408261026495a650566d62d056adeb848d1f1f8be0da38a1e0a"},
+    {url = "https://files.pythonhosted.org/packages/c9/16/a335b2d9724a8c34bfbdb0b892ee86a946e54960d8a6e8e30e016d797279/SQLAlchemy-2.0.2-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:afd9326886d424616f6c1b90d99b58c8a99c51f4515c8f8550830f9d4ac04ef3"},
+    {url = "https://files.pythonhosted.org/packages/d5/73/de7114ed765bc423d7e4778db5a7bd78133991c7d94f9f2c75fff9b67f3a/SQLAlchemy-2.0.2-cp310-cp310-win_amd64.whl", hash = "sha256:8a3bd94c7d04fed688ba333bfb5a0106800112b9f623aed1e5b0b6466e8c5c66"},
+    {url = "https://files.pythonhosted.org/packages/d6/06/cdba7b36a0a7e52da40d08470530702199d95ccb42cc27319fe0a5d50277/SQLAlchemy-2.0.2-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:c7892245a79d612e163d2ce72b1e77c863840f7453e9469f6dd3e6b9ded67739"},
+    {url = "https://files.pythonhosted.org/packages/dc/32/e8e8e28db29e88278168a0ef9f7298503300f6d60517a67972af3cfd9fbf/SQLAlchemy-2.0.2-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:ba1ec69fa7abb23c2bc9fcd10b3386ea1f62f9d558b7f3a749988374e6cb6ee5"},
+    {url = "https://files.pythonhosted.org/packages/df/ec/f6ed86f02601d618b6aa0c7297e38653ec1ddf385084ae477b91c9ebc94f/SQLAlchemy-2.0.2-cp311-cp311-win_amd64.whl", hash = "sha256:bfac4cb8585d7c5b06567c754e999410eb12248f8ce2474dc2d9bc53be1fba0c"},
+    {url = "https://files.pythonhosted.org/packages/e6/ba/96b8d29ed3e073c50668e01f2d6588d788ddf9a368cf79bc7da228000432/SQLAlchemy-2.0.2-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:0c6c556e01b0bbaea85ce030af4347e47fcb695c3254cfd480099ec1ed6ea609"},
+    {url = "https://files.pythonhosted.org/packages/e9/93/9e1b44190675cffb3b136b4a30b24c331c2b0c686ca8d2b661670dc7127d/SQLAlchemy-2.0.2-cp38-cp38-macosx_11_0_arm64.whl", hash = "sha256:38ab55db6ce10c1ab2424d1dfed0add6e6afdeb1c65cec776ac6a01c1fb2f90a"},
+    {url = "https://files.pythonhosted.org/packages/f2/82/63f3eaa860b816b15acb0a7e1aa063c5833f7fbe0517b3dd002d2861519d/SQLAlchemy-2.0.2-cp37-cp37m-musllinux_1_1_x86_64.whl", hash = "sha256:1a9d46844f4c88dc6cbfcabc6985beebd34661ef3b0e75c216a6428939fb3669"},
 ]
 "starlette 0.22.0" = [
     {url = "https://files.pythonhosted.org/packages/1d/4e/30eda84159d5b3ad7fe663c40c49b16dd17436abe838f10a56c34bee44e8/starlette-0.22.0-py3-none-any.whl", hash = "sha256:b5eda991ad5f0ee5d8ce4c4540202a573bb6691ecd0c712262d0bc85cf8f2c50"},
