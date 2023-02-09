@@ -128,3 +128,36 @@ export const deleteIntegration = async (id: string): Promise<boolean> => {
     return success;
   }
 };
+
+export const integration = atom<Integration | null>(null);
+
+export const updateIntegration = action(
+  integration,
+  "updateIntegration",
+  async (store, i: Integration) => {
+    store.set(i);
+    return store.get();
+  }
+);
+
+export const fetchIntegration = async (id: string) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/integrations/${id}`;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    const i: Integration = await response.json();
+    updateIntegration(i);
+  } catch (e) {
+    const n: Notification = {
+      title: "Integration couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};

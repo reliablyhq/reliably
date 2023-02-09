@@ -320,6 +320,11 @@ const populateFromParams = () => {
       onPlanDeploymentChange();
     }
   }
+  if (params.has("int")) {
+    let ids = params.get("int")!;
+    let idsArr = ids.split(",");
+    planIntegrations.value = [...idsArr];
+  }
 };
 
 const exps = ref<{ title: string; id: string }[]>([]);

@@ -1,3 +1,5 @@
+import type { integrations } from "@/stores/integrations";
+
 export interface Plan {
   id: string;
   created_date: Date | string;
@@ -11,6 +13,7 @@ export interface Plan {
       pattern?: string;
       via_agent?: boolean;
     };
+    integrations?: string[];
     experiments: string[];
   };
   ref: string;
