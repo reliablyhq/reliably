@@ -94,6 +94,7 @@ const closeDelete = () => {
 
       color: var(--text-color-dim);
       font-size: 1.4rem;
+      white-space: nowrap;
     }
   }
 
