@@ -17,13 +17,15 @@ on:
         required: true
 
 jobs:
-  build:
+  build-backend:
     uses: ./.github/workflows/service-backend-build.yaml
     secrets:
       TEAM_PLAN_PRICE_ID: ${{ secrets.TEAM_PLAN_PRICE_ID }}
       STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
-  publish:
+  publish-backend:
     uses: ./.github/workflows/service-backend-publish.yaml
+    needs:
+    - build-backend
     with:
       PROJECT_ENV: staging
     secrets:

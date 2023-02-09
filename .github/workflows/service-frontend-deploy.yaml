@@ -13,10 +13,12 @@ on:
         required: true
 
 jobs:
-  build:
+  build-frontend:
     uses: ./.github/workflows/service-frontend-build.yaml
-  publish:
+  publish-frontend:
     uses: ./.github/workflows/service-frontend-publish.yaml
+    needs:
+    - build-frontend
     with:
       PROJECT_ENV: staging
     secrets:
