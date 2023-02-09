@@ -14,9 +14,9 @@ on:
 
 jobs:
   build:
-    uses: ./service-frontend-build.yaml
+    uses: ./.github/workflows/service-frontend-build.yaml
   publish:
-    uses: ./service-frontend-publish.yaml
+    uses: ./.github/workflows/service-frontend-publish.yaml
     with:
       PROJECT_ENV: staging
     secrets:
