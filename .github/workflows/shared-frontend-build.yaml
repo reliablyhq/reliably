@@ -1,10 +1,13 @@
-name: Front-end Tests (Pull Request)
+name: Frontend Build and Test
 
 on:
+  workflow_call:
+
   pull_request:
     paths:
       - "frontend/**"
-    branches:
+      - ".github/workflows/shared-frontend-build.yaml"
+    branches-ignore:
       - main
 
 env:
@@ -43,6 +46,7 @@ jobs:
           body="${body//$'\r'/'%0D'}"
           echo "::set-output name=body::$body"
       - name: Comment uvu output
+        if: github.event_name == 'pull_request'
         uses: peter-evans/create-or-update-comment@v2
         with:
           issue-number: ${{ env.PR_NUMBER }}
@@ -70,6 +74,7 @@ jobs:
           body="${body//$'\r'/'%0D'}"
           echo "::set-output name=body::$body"
       - name: Comment ts-coverage output
+        if: github.event_name == 'pull_request'
         uses: peter-evans/create-or-update-comment@v2
         with:
           issue-number: ${{ env.PR_NUMBER }}

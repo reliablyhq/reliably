@@ -14,9 +14,9 @@ on:
 
 jobs:
   build-frontend:
-    uses: ./.github/workflows/service-frontend-build.yaml
+    uses: ./.github/workflows/shared-frontend-build.yaml
   publish-frontend:
-    uses: ./.github/workflows/service-frontend-publish.yaml
+    uses: ./.github/workflows/shared-frontend-publish.yaml
     needs:
     - build-frontend
     with:

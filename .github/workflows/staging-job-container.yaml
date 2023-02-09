@@ -14,7 +14,7 @@ on:
 
 jobs:
   call_project_deploy:
-    uses: ./.github/workflows/job-container.yaml
+    uses: ./.github/workflows/shared-job-container.yaml
     with:
       # Note: because of a quirk in Github Actions, environment variables used in GH Environments, need to be declared here AND in the callable workflow
       PROJECT_ENV: staging

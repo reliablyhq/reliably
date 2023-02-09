@@ -6,21 +6,22 @@ on:
 
   push:
     branches:
-      - main
+      - infra-core
     paths:
+      - '.github/workflows/shared-infra-base.yaml'
       - '.github/workflows/prod-infra.yaml'
     tags-ignore:
       - "**"
 
 jobs:
   infra-deploy:
-    uses: ./.github/workflows/infra-base.yaml
+    uses: ./.github/workflows/shared-infra-base.yaml
     with:
       # Note: because of a quirk in Github Actions, environment variables used in GH Environments, need to be declared here AND in the callable workflow
-      PROJECT_ENV: prod-09022023
+      PROJECT_ENV: infra-core
       DOMAIN: app.reliably.com
       GOOGLE_REGION: europe-west1
-      DB_TIER: db-g1-small
+      DB_TIER: db-custom-2-7680
     secrets:
       RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
       BILLING_ACCOUNT: ${{ secrets.BILLING_ACCOUNT }}

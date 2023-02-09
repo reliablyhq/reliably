@@ -1,8 +1,25 @@
+resource "google_folder" "root-folder" {
+  display_name = var.google_root_folder_name
+  parent       = "organizations/${var.google_org_id}"
+}
+
+resource "google_folder" "services-folder" {
+  depends_on = [
+    google_folder.root-folder,
+  ]
+  display_name = "services"
+  parent       = google_folder.root-folder.id
+}
+
 resource "google_project" "project" {
+  depends_on = [
+    google_folder.services-folder,
+  ]
   name            = var.google_project
   project_id      = var.google_project
-  org_id          = var.google_org_id
   billing_account = var.google_billing_acount
+  folder_id       = google_folder.services-folder.id
+  skip_delete     = true
 }
 
 resource "google_project_service" "service" {
@@ -26,3 +43,4 @@ resource "google_project_service" "service" {
 
   project = google_project.project.project_id
 }
+

@@ -1,3 +1,4 @@
+variable "google_root_folder_name" {}
 variable "google_project" {}
 variable "google_billing_acount" {}
 variable "google_org_id" {}
