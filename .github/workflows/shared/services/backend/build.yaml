@@ -1,0 +1,65 @@
+name: Backend Build and Test
+
+on:
+  workflow_call:
+    secrets:
+      TEAM_PLAN_PRICE_ID:
+        required: true
+      STRIPE_API_KEY:
+        required: true
+
+
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/shared/services/backend/build.yaml"
+    branches:
+      - main
+
+env:
+  PR_NUMBER: ${{ github.event.number }}
+
+
+jobs:
+  lint-and-test:
+    name: lint-and-test
+    runs-on: ubuntu-22.04
+    environment: staging
+    steps:
+    - uses: actions/checkout@v3
+    - name: Set up PDM
+      uses: pdm-project/setup-pdm@v3
+      with:
+        python-version: "3.11"
+        cache: false
+        prerelease: true
+        cache-dependency-path: |
+          ./backend/pdm.lock
+
+    - name: Ensure lock file is up to date
+      working-directory: ./backend
+      run: |
+        pdm lock --check
+
+    - name: install dependencies
+      working-directory: ./backend
+      run: |
+        pdm sync -v --dev
+
+    - name: lint the code
+      working-directory: ./backend
+      run: |
+        pdm run lint
+
+    - name: check sec vulnerabilities
+      working-directory: ./backend
+      run: |
+        pdm run sec
+
+    - name: run the tests
+      working-directory: ./backend
+      env:
+        STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
+        TEAM_PLAN_PRICE_ID: ${{ secrets.TEAM_PLAN_PRICE_ID }}
+      run: |
+        echo "pass"

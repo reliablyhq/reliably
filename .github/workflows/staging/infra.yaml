@@ -1,0 +1,30 @@
+name: Staging Infra Deployment
+run-name: Infra deploy to staging by @${{ github.actor }}
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - main
+    paths: 
+      - 'terraform/main/**'
+      - '.github/workflows/shared/infra/base.yaml'
+      - '.github/workflows/staging/infra.yaml'
+    tags-ignore:
+      - "**"
+
+jobs:
+  infra-deploy:
+    uses: ./.github/workflows/shared/infra/base.yaml
+    with:
+      # Note: because of a quirk in Github Actions, environment variables used in GH Environments, need to be declared here AND in the callable workflow
+      PROJECT_ENV: staging
+      DOMAIN: app.reliably.dev
+      GOOGLE_REGION: europe-west1
+      DB_TIER: db-g1-small
+    secrets:
+      RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
+      BILLING_ACCOUNT: ${{ secrets.BILLING_ACCOUNT }}
+      ORG_ID: ${{ secrets.ORG_ID }}
+      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}

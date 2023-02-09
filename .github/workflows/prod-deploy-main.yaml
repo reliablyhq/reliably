@@ -5,6 +5,7 @@ on:
   # TODO: we probably need to be stricter here, otherwise any tags send to prod
     paths: 
       - 'terraform/main/**'
+      - '.github/workflows/main-deploy.yaml'
       - '.github/workflows/prod-deploy-main.yaml'
     tags:
       - "**"

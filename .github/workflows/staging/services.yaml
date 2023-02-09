@@ -1,0 +1,54 @@
+name: Services CI/CD
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - main
+    paths:
+      - 'terraform/backend/**'
+      - 'backend/**'
+      - 'terraform/frontend/**'
+      - 'frontend/**'
+      - '.github/workflows/staging/services.yaml'
+      - '!backend/migrations/**'
+    tags-ignore:
+      - "**"
+
+jobs:
+  backend-ci:
+    uses: ./.github/workflows/shared/services/backend/main.yaml
+    with:
+      PROJECT_ENV: staging
+    secrets:
+      RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
+      TEAM_PLAN_PRICE_ID: ${{ secrets.TEAM_PLAN_PRICE_ID }}
+      STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
+      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+  frontend-ci:
+    uses: ./.github/workflows/shared/services/frontend/main.yaml
+    with:
+      PROJECT_ENV: staging
+  deploy:
+    uses: ./.github/workflows/shared/infra/services.yaml
+    needs:
+    - backend-ci
+    - frontend-ci
+    with:
+      PROJECT_ENV: staging
+      DOMAIN: app.reliably.dev
+      GOOGLE_REGION: europe-west1
+    secrets:
+      RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
+      TEAM_PLAN_PRICE_ID: ${{ secrets.TEAM_PLAN_PRICE_ID }}
+      STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
+      BILLING_ACCOUNT: ${{ secrets.BILLING_ACCOUNT }}
+      ORG_ID: ${{ secrets.ORG_ID }}
+      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}
+      OTEL_EXPORTER_OTLP_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}
+      OTEL_GCP_EXPORTER: "true"
+      OAUTH_GITHUB_CLIENT_ID: ${{ secrets.OAUTH_GITHUB_CLIENT_ID }}
+      OAUTH_GITHUB_CLIENT_SECRET: ${{ secrets.OAUTH_GITHUB_CLIENT_SECRET }}
+      SESSION_KEY: ${{ secrets.SESSION_KEY }}

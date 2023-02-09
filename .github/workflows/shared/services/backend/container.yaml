@@ -1,0 +1,54 @@
+name: Backend Container Build
+
+on:
+  workflow_call:
+    inputs:
+      PROJECT_ENV:
+        required: true
+        type: string
+    secrets:
+      GCP_SA_KEY:
+        required: true
+      RELIABLY_PROJECT_ID:
+        required: true
+
+jobs:
+  build_and_push:
+    name: build and push
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.PROJECT_ENV }}
+    steps:
+    - uses: actions/checkout@v3
+    - name: Set up GCP Authentication
+      id: auth
+      uses: google-github-actions/auth@v1
+      with:
+        project_id: ${{ secrets.RELIABLY_PROJECT_ID }}
+        credentials_json: ${{ secrets.GCP_SA_KEY }}
+        export_environment_variables: true
+    - name: Set up Cloud SDK
+      uses: google-github-actions/setup-gcloud@v1
+    - name: set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+    - name: configure docker
+      run: gcloud auth configure-docker europe-docker.pkg.dev,us-docker.pkg.dev
+    - name: meta for the backend image
+      id: meta_backend
+      uses: docker/metadata-action@v4
+      with:
+        flavor: |
+          prefix=
+        images: |
+          europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/backend
+        tags: |
+          type=sha,prefix=,format=long
+          type=raw,value=latest,enable={{is_default_branch}}
+    - name: build backend container image
+      uses: docker/build-push-action@v3
+      with:
+        context: ./backend
+        push: ${{ github.event_name != 'pull_request' }}
+        file: ./backend/Dockerfile
+        tags: ${{ steps.meta_backend.outputs.tags }}
+        labels: ${{ steps.meta_backend.outputs.labels }}
+        provenance: false

@@ -1,0 +1,38 @@
+name: Backend CI
+
+on:
+  workflow_call:
+    inputs:
+      PROJECT_ENV:
+        required: true
+        type: string
+    secrets:
+      GCP_SA_KEY:
+        required: true
+      RELIABLY_PROJECT_ID:
+        required: true
+      TEAM_PLAN_PRICE_ID:
+        required: true
+      STRIPE_API_KEY:
+        required: true
+
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/shared/services/backend/**"
+    branches:
+      - main
+
+jobs:
+  build:
+    uses: ./build.yaml
+    secrets:
+      TEAM_PLAN_PRICE_ID: ${{ secrets.TEAM_PLAN_PRICE_ID }}
+      STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
+  publish:
+    uses: ./container.yaml
+    with:
+      PROJECT_ENV: staging
+    secrets:
+      RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
+      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
