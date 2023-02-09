@@ -17,7 +17,7 @@
         <a
           :href="`/plans/new/?exp=${planExpsIds}${sanitizeSchedule(
             p.definition.schedule
-          )}&d=${p.definition.deployment.deployment_id}`"
+          )}&d=${p.definition.deployment.deployment_id}&int=${planIntsIds}`"
           class="button button--primary"
         >
           Duplicate plan
@@ -228,6 +228,7 @@ const hasIntegrations = computed<boolean>(() => {
   return i !== undefined && i.length > 0;
 });
 const planIntegrations = ref<Integration[]>([]);
+const planIntsIds = ref<string>("");
 async function buildIntegrationsList() {
   if (hasIntegrations) {
     p.value?.definition.integrations!.forEach(async (i) => {
@@ -235,6 +236,11 @@ async function buildIntegrationsList() {
       let int = integration.get();
       if (int !== null) {
         planIntegrations.value.push(int);
+        if (planIntsIds.value === "") {
+          planIntsIds.value = int.id!;
+        } else {
+          planIntsIds.value = planIntsIds.value.concat(",", int.id!);
+        }
       }
     });
   }
@@ -255,6 +261,7 @@ onMounted(async () => {
   await getPlan();
   setTitleTag();
   await getDeployment();
+  await buildIntegrationsList();
   await buildExperimentsList();
   isLoading.value = false;
 });
