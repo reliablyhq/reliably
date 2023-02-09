@@ -11,6 +11,7 @@ on:
       - 'backend/**'
       - 'terraform/frontend/**'
       - 'frontend/**'
+      - '.github/workflows/infra-services.yaml'
       - '.github/workflows/service-backend-*.yaml'
       - '.github/workflows/service-frontend-*.yaml'
       - '!backend/migrations/**'
