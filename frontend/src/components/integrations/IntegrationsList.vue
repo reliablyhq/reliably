@@ -14,7 +14,6 @@
       :integration="(i as Integration)"
       :page="page"
       :key="i.id"
-      class="tableList__row"
     />
   </ul>
   <Pager v-if="ints.total > 10" :page="pagerData" />

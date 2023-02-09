@@ -17,7 +17,7 @@
     <div class="tableList__cell">
       {{ readableProvider }}
     </div>
-    <div class="tableList__cell tableList__cell--small">
+    <div v-if="!hideActions" class="tableList__cell tableList__cell--small">
       <DeleteButton @click.prevent="displayDelete" />
     </div>
     <ModalWindow
@@ -53,8 +53,9 @@ import IntegrationVendorIcon from "@/components/integrations/IntegrationVendorIc
 const props = defineProps<{
   integration: Integration;
   page?: number;
+  hideActions?: boolean;
 }>();
-const { integration, page } = toRefs(props);
+const { integration, page, hideActions } = toRefs(props);
 
 const readableProvider = computed<string>(() => {
   if (integration.value.vendor === "slack") {
