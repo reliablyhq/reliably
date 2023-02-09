@@ -18,14 +18,14 @@
           Stop execution
         </button>
         <a
-        v-if="status === 'running'"
+          v-if="status === 'running'"
           class="button button--creative"
           @click.prevent="pauseExec"
         >
           Pause execution</a
         >
         <a
-        v-if="status === 'pause'"
+          v-if="status === 'pause'"
           class="button button--creative"
           @click.prevent="resumeExec"
         >
@@ -66,6 +66,19 @@
     <section class="executionSection executionSection--result">
       <header class="executionSection__header">
         <h2>Result</h2>
+        <a
+          v-for="(e, index) in githubLinks"
+          :key="index"
+          :href="e.value"
+          class="button button--github"
+          target="_blank"
+          rel="noopener noreferer"
+        >
+          <GithubLogo />
+          <span v-if="e.topic === 'commit'">View commit</span>
+          <span v-else-if="e.topic === 'repo'">View repository</span>
+          <span v-else-if="e.topic === 'run'">View Action run</span>
+        </a>
         <a
           :href="`/api/organization/${orgId}/experiments/${exec.experiment_id}/executions/${exec.id}/results`"
           class="button button--icon hasTooltip hasTooltip--bottom-center"
@@ -172,7 +185,12 @@ import { ref, computed, onMounted } from "vue";
 import type { Execution } from "@/types/executions";
 
 import { useStore } from "@nanostores/vue";
-import { execution, pauseExecution, resumeExecution, fetchExecution } from "@/stores/executions";
+import {
+  execution,
+  pauseExecution,
+  resumeExecution,
+  fetchExecution,
+} from "@/stores/executions";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
@@ -184,8 +202,13 @@ import ConfirmStopExecution from "@/components/executions/ConfirmStopExecution.v
 import ExecutionTimeline from "@/components/executions/ExecutionTimeline.vue";
 import FileText from "@/components/svg/FileText.vue";
 import BookOpen from "@/components/svg/BookOpen.vue";
+import GithubLogo from "@/components/svg/GithubLogo.vue";
 
-import { shortenUuid, humanReadableTime, humanReadableDuration } from "@/utils/strings";
+import {
+  shortenUuid,
+  humanReadableTime,
+  humanReadableDuration,
+} from "@/utils/strings";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
@@ -231,6 +254,33 @@ const status = computed<string>(() => {
   }
 });
 
+const githubLinks = ref<
+  {
+    type: string;
+    topic: string;
+    value: string;
+    provider: string;
+  }[]
+>([]);
+function handleExtras() {
+  if (exec.value?.result.experiment.extensions) {
+    let reliably = exec.value?.result.experiment.extensions.find(
+      (extension) => {
+        return extension.name === "reliably";
+      }
+    );
+    if (reliably !== undefined) {
+      reliably.extra.forEach((e: any) => {
+        if (e.type === "url") {
+          if (e.provider === "github") {
+            githubLinks.value.push(e);
+          }
+        }
+      });
+    }
+  }
+}
+
 const executionDuration = computed<string>(() => {
   if (exec.value) {
     return humanReadableDuration(exec.value.result.duration);
@@ -274,6 +324,7 @@ onMounted(async () => {
   getCurrentParams();
   await getExecution();
   setTitleTag();
+  handleExtras();
   isLoading.value = false;
 });
 </script>
@@ -292,7 +343,6 @@ onMounted(async () => {
         margin-right: auto;
         margin-bottom: 0;
       }
-
     }
 
     > div,

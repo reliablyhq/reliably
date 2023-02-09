@@ -27,16 +27,22 @@ export interface SimpleExperiment {
 }
 
 export interface HypothesisRuntime {
-    strategy: ("default" | "before-method-only" | "after-method-only" | "during-method-only" | "continuously" | "continously");
+  strategy:
+    | "default"
+    | "before-method-only"
+    | "after-method-only"
+    | "during-method-only"
+    | "continuously"
+    | "continously";
 }
 
 export interface RollbacksRuntime {
-    strategy: ("default" | "always" | "never" | "deviated");
+  strategy: "default" | "always" | "never" | "deviated";
 }
 
 export interface Runtime {
-    hypothesis?: HypothesisRuntime;
-    rollbacks?: RollbacksRuntime;
+  hypothesis?: HypothesisRuntime;
+  rollbacks?: RollbacksRuntime;
 }
 
 export interface ExperimentDefinition {
@@ -130,7 +136,7 @@ export interface VaultSecret {
 
 export interface Extension {
   name: string;
-  [key: string]: string;
+  [key: string]: any;
 }
 
 export interface Control {

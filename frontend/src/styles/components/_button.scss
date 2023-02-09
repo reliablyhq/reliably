@@ -162,6 +162,26 @@
     }
   }
 
+  &--github {
+    display: flex;
+    align-items: center;
+    padding: 0.4rem 0.8rem;
+
+    background-color: var(--github-background);
+
+    color: var(--github-color);
+    font-size: 1.2rem;
+
+    &:visited {
+      color: var(--github-color);
+    }
+
+    svg {
+      height: 1.8rem;
+      margin-right: 0.6rem;
+    }
+  }
+
   &.disabled,
   &:disabled {
     background-color: var(--grey-200) !important;

@@ -60,7 +60,7 @@
             "
           >
             <ReliablyLogo title="Reliably Environment" />
-            {{ p.definition.environment.id }}
+            {{ shortenUuid(p.definition.environment.id!) }}
           </dd>
         </div>
         <div class="planDetails__item">
