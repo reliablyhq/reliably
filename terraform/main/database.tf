@@ -34,8 +34,8 @@ resource "google_sql_database_instance" "db" {
       ipv4_enabled    = true
       private_network = module.vpc.network_id
 
-      authorized_networks = {
-        name = "GitHub Runner"
+      authorized_networks {
+        name  = "GitHub Runner"
         value = "${var.db_allow_ip}/32"
       }
     }
