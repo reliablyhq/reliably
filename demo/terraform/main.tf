@@ -122,7 +122,7 @@ resource "google_sql_database_instance" "read_replica" {
     availability_type = "ZONAL"
     disk_size         = "100"
   }
-  deletion_protection = true
+  deletion_protection = false
 }
 
 resource "random_id" "demo-db-pwd" {
