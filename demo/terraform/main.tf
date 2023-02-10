@@ -95,7 +95,7 @@ resource "google_sql_database_instance" "demo-db" {
       start_time                     = "09:00"
     }
   }
-  deletion_protection = true
+  deletion_protection = false
 }
 
 resource "google_sql_database" "demo" {
