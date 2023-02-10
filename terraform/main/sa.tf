@@ -32,3 +32,20 @@ resource "google_project_iam_member" "plan_sched_sa" {
   member  = "serviceAccount:${google_service_account.plan_sched_sa.email}"
   project = google_project.project.project_id
 }
+
+resource "google_service_account" "reliably_migration_sa" {
+  project      = google_project.project.project_id
+  account_id   = "migration-job"
+  display_name = "Migration Job"
+  description  = "Associated to the cloud run job running a Backend migration"
+}
+
+
+resource "google_project_iam_member" "reliably_job_sa" {
+  for_each = toset([
+    "roles/secretmanager.secretAccessor",
+  ])
+  role    = each.key
+  member  = "serviceAccount:${google_service_account.reliably_migration_sa.email}"
+  project = google_project.project.project_id
+}
