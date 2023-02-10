@@ -1,7 +1,0 @@
-# Because of c8...
-**/frontend/src/stores/deployments.ts
-**/frontend/src/stores/experiments.ts
-**/frontend/src/stores/environments.ts
-**/frontend/src/stores/executions.ts
-**/frontend/src/stores/plans.ts
-**/frontend/src/stores/user.ts
