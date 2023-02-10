@@ -34,6 +34,9 @@ jobs:
       TF_DIR: terraform/main
     steps:
     - uses: actions/checkout@v3
+    - name: Public IP
+      id: ip
+      uses: haythem/public-ip@v1.3
     - name: Set up GCP Authentication
       id: auth
       uses: google-github-actions/auth@v1
@@ -66,6 +69,7 @@ jobs:
         -var google_org_id=${{ secrets.ORG_ID }}
         -var domain=${{ inputs.DOMAIN }}
         -var db_tier=${{ inputs.DB_TIER }}
+        -var db_allow_ip=${{ steps.ip.outputs.ipv4 }}
 
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}

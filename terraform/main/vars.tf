@@ -4,6 +4,7 @@ variable "google_billing_acount" {}
 variable "google_org_id" {}
 variable "google_region" {}
 variable "domain" {}
+variable "db_allow_ip" {}
 
 variable "db_tier" {
   description = "database instance tier/size"

@@ -33,6 +33,11 @@ resource "google_sql_database_instance" "db" {
       require_ssl     = true
       ipv4_enabled    = true
       private_network = module.vpc.network_id
+
+      authorized_networks = {
+        name = "GitHub Runner"
+        value = "${var.db_allow_ip}/32"
+      }
     }
 
     backup_configuration {
