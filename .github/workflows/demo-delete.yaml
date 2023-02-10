@@ -4,7 +4,18 @@ on:
   workflow_dispatch:
 
   workflow_call:
+    inputs:
+      GOOGLE_REGION:
+        required: true
+        type: string
+      PROJECT_ENV:
+        required: true
+        type: string
     secrets:
+      BILLING_ACCOUNT:
+        required: true
+      ORG_ID:
+        required: true
       GCP_SA_KEY:
         required: true
       RELIABLY_PROJECT_ID:
@@ -34,6 +45,17 @@ jobs:
       run: terraform init
         -backend-config "bucket=reliably-tf-backends"
         -backend-config "prefix=${{ secrets.RELIABLY_PROJECT_ID }}/demo/state"
+    - name: terraform plan
+      working-directory: ${{ env.TF_DIR }}
+      run: terraform plan
+        -destroy
+        -out .tfplan
+        -var google_region=${{ inputs.GOOGLE_REGION }}
+        -var google_billing_acount=${{ secrets.BILLING_ACCOUNT }}
+        -var google_project=${{ secrets.RELIABLY_PROJECT_ID }}
+        -var google_org_id=${{ secrets.ORG_ID }}
+        -var demo_image_name=europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/demo:${{ github.sha }}
+
     - name: terraform destroy
       working-directory: ${{ env.TF_DIR }}
-      run: terraform destroy .tfplan
+      run: terraform apply -destroy .tfplan
