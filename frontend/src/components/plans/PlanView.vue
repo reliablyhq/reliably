@@ -49,9 +49,7 @@
             "
           >
             <GithubLogo title="GitHub Environment" />
-            <a :href="`/environments/view/?id=${p.definition.environment}`">{{
-              p.definition.environment.name
-            }}</a>
+            {{ p.definition.environment.name }}
           </dd>
           <dd
             v-else-if="
@@ -60,7 +58,10 @@
             "
           >
             <ReliablyLogo title="Reliably Environment" />
-            {{ shortenUuid(p.definition.environment.id!) }}
+            <a
+              :href="`/environments/view/?id=${p.definition.environment.id}`"
+              >{{ shortenUuid(p.definition.environment.id!) }}</a
+            >
           </dd>
         </div>
         <div class="planDetails__item">
@@ -292,6 +293,14 @@ onMounted(async () => {
         color: var(--text-color-dim);
         font-size: 1.4rem;
         text-transform: uppercase;
+      }
+
+      a {
+        color: var(--text-color);
+
+        &:hover {
+          color: var(--link-color);
+        }
       }
 
       &--env {
