@@ -1,0 +1,60 @@
+name: Services CI/CD
+run-name: Services CI/CD to prod by @${{ github.actor }}
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - services
+    paths:
+      - 'terraform/backend/**'
+      - 'backend/**'
+      - 'terraform/frontend/**'
+      - 'frontend/**'
+      - '.github/workflows/shared-infra-services.yaml'
+      - '.github/workflows/shared-backend-*.yaml'
+      - '.github/workflows/shared-frontend-*.yaml'
+      - '.github/workflows/prod-services.yaml'
+    tags-ignore:
+      - "**"
+
+jobs:
+  backend-ci:
+    uses: ./.github/workflows/shared-backend-deploy.yaml
+    with:
+      PROJECT_ENV: services
+    secrets:
+      RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
+      TEAM_PLAN_PRICE_ID: ${{ secrets.TEAM_PLAN_PRICE_ID }}
+      STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
+      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+  frontend-ci:
+    uses: ./.github/workflows/shared-frontend-deploy.yaml
+    with:
+      PROJECT_ENV: services
+    secrets:
+      RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
+      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+  deploy:
+    uses: ./.github/workflows/shared-infra-services.yaml
+    needs:
+    - backend-ci
+    - frontend-ci
+    with:
+      PROJECT_ENV: services
+      DOMAIN: app.reliably.com
+      GOOGLE_REGION: europe-west1
+    secrets:
+      RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
+      TEAM_PLAN_PRICE_ID: ${{ secrets.TEAM_PLAN_PRICE_ID }}
+      STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
+      BILLING_ACCOUNT: ${{ secrets.BILLING_ACCOUNT }}
+      ORG_ID: ${{ secrets.ORG_ID }}
+      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+      OTEL_GCP_EXPORTER: "true"
+      SESSION_KEY: ${{ secrets.SESSION_KEY }}
+      OAUTH_GITHUB_CLIENT_ID: ${{ secrets.OAUTH_GITHUB_CLIENT_ID }}
+      OAUTH_GITHUB_CLIENT_SECRET: ${{ secrets.OAUTH_GITHUB_CLIENT_SECRET }}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}
+      OTEL_EXPORTER_OTLP_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}
