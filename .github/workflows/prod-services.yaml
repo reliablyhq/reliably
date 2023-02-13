@@ -6,7 +6,7 @@ on:
 
   push:
     branches:
-      - services
+      - prod-services
     paths:
       - 'terraform/backend/**'
       - 'backend/**'
@@ -23,7 +23,7 @@ jobs:
   backend-ci:
     uses: ./.github/workflows/shared-backend-deploy.yaml
     with:
-      PROJECT_ENV: services
+      PROJECT_ENV: prod-09022023
     secrets:
       RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
       TEAM_PLAN_PRICE_ID: ${{ secrets.TEAM_PLAN_PRICE_ID }}
@@ -32,7 +32,7 @@ jobs:
   frontend-ci:
     uses: ./.github/workflows/shared-frontend-deploy.yaml
     with:
-      PROJECT_ENV: services
+      PROJECT_ENV: prod-09022023
     secrets:
       RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
       GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
@@ -42,7 +42,7 @@ jobs:
     - backend-ci
     - frontend-ci
     with:
-      PROJECT_ENV: services
+      PROJECT_ENV: prod-09022023
       DOMAIN: app.reliably.com
       GOOGLE_REGION: europe-west1
     secrets:
