@@ -20,7 +20,7 @@ jobs:
     needs:
     - build-frontend
     with:
-      PROJECT_ENV: staging
+      PROJECT_ENV: ${{ inputs.PROJECT_ENV }}
     secrets:
       RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
       GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
