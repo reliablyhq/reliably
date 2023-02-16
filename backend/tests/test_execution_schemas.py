@@ -19,6 +19,7 @@ def test_execution(fake: Faker):
         experiment_id=exp_id,
         created_date=now,
         result=ujson.dumps({"title": "hello world"}),
+        user_state=schemas.ExecutionRunningState()
     )
     assert u.id == exec_id
     assert u.org_id == org_id
@@ -26,6 +27,7 @@ def test_execution(fake: Faker):
     assert u.plan_id is None
     assert u.created_date == now
     assert u.result["title"] == "hello world"
+    assert u.user_state.current == "running"
 
 
 def test_execution_may_have_a_plan(fake: Faker):
@@ -42,6 +44,7 @@ def test_execution_may_have_a_plan(fake: Faker):
         plan_id=plan_id,
         created_date=now,
         result=ujson.dumps({"title": "hello world"}),
+        user_state=schemas.ExecutionRunningState()
     )
     assert u.id == exec_id
     assert u.org_id == org_id
@@ -49,6 +52,7 @@ def test_execution_may_have_a_plan(fake: Faker):
     assert u.plan_id == plan_id
     assert u.created_date == now
     assert u.result["title"] == "hello world"
+    assert u.user_state.current == "running"
 
 
 def test_execution_requires_a_dict(fake: Faker):
@@ -64,4 +68,5 @@ def test_execution_requires_a_dict(fake: Faker):
             experiment_id=exp_id,
             created_date=now,
             result=ujson.dumps(["hello world"]),
+            user_state=schemas.ExecutionRunningState()
         )

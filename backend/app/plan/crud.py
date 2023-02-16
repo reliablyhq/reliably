@@ -181,7 +181,6 @@ async def get_next_schedulable_plan(
 async def get_plans_using_deployment(
     db: AsyncSession, org_id: UUID4, dep_id: UUID4
 ) -> List[UUID4]:
-
     result = await db.execute(
         select(models.Plan.id)
         .where(models.Plan.org_id == str(org_id))
@@ -214,7 +213,6 @@ async def is_deployment_used_by_any_plan(
 async def get_plans_using_experiment(
     db: AsyncSession, org_id: UUID4, exp_id: UUID4
 ) -> List[UUID4]:
-
     result = await db.execute(
         select(models.Plan.id)
         .where(models.Plan.org_id == str(org_id))
@@ -241,7 +239,6 @@ async def is_experiment_used_by_any_plans(
 async def get_plans_using_environment(
     db: AsyncSession, org_id: UUID4, dep_id: UUID4
 ) -> List[UUID4]:
-
     result = await db.execute(
         select(models.Plan.id)
         .where(models.Plan.org_id == str(org_id))
@@ -288,7 +285,6 @@ async def update_executions_count(
 async def get_plans_using_integration(
     db: AsyncSession, org_id: UUID4, integration_id: UUID4
 ) -> List[UUID4]:
-
     result = await db.execute(
         select(models.Plan.id)
         .where(models.Plan.org_id == str(org_id))

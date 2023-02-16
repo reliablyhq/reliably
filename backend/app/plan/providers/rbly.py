@@ -450,7 +450,6 @@ def build_env_and_volumes(
     env: environment.schemas.Environment | None,
     integrations: List[integration.schemas.IntegrationFull],
 ) -> Tuple[List, List, List, List[str], List[str]]:
-
     volumes = []
     volume_mounts = []
     envs: List[Any] = []

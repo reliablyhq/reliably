@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 import uuid
 
 import pytest
@@ -449,6 +450,26 @@ async def test_create_execution(
         json={"result": ujson.dumps(EXECUTION)},
     )
     assert response.status_code == 200
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/series/executions/per/experiment",  # noqa
+        headers=headers,
+        params={"exp_id": x["id"]},
+    )
+    assert response.status_code == 200
+    series = response.json()
+    assert series["labels"] == []
+
+    response = await client.put(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{x['id']}/executions/{exec_id}/state",  # noqa
+        headers=headers,
+        json={
+            "current": "finished",
+            "status": "completed",
+            "deviated": False
+        }
+    )
+    assert response.status_code == 200, response.json()
 
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/series/executions/per/experiment",  # noqa

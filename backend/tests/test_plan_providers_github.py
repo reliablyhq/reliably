@@ -116,6 +116,23 @@ async def test_configure_workflow(settings: Settings):
     )
 
     with respx.mock(base_url="https://api.github.com") as respx_mock:
+        respx_mock.get(
+            f"/repos/my/repo/contents/.github/workflows/reliably-plan.yaml"
+        ).mock(return_value=Response(200, json={
+            "on": None,
+            "jobs": {
+                "execute-reliably-plan": {
+                    "steps": [
+                        {
+                        },
+                        {
+                            "uses": "reliablyhq/actions/plan",
+                        }
+                    ]
+                }
+            }
+        }))
+
         m = respx_mock.put(
             f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
         ).mock(return_value=Response(201, json={}))
@@ -158,12 +175,13 @@ async def test_configure_workflow(settings: Settings):
             {
                 "type": "url",
                 "provider": "github",
+                "topic": "commit",
                 "value": f"https://github.com/my/repo/tree/main/plans/{str(plan_id)}",  # noqa: E501
             }
         ]
         assert (
-            j["steps"][1]["with"]["reliably-agent-token"]
-            == r"${{ secrets.RELIABLY_AGENT_TOKEN }}"
+            j["steps"][1]["with"]["reliably-service-token"]
+            == r"${{ secrets.RELIABLY_SERVICE_TOKEN }}"
         )
         assert (
             j["steps"][1]["with"]["github-token"]
@@ -208,6 +226,23 @@ async def test_configure_workflow_with_cron_schedule(settings: Settings):
     )
 
     with respx.mock(base_url="https://api.github.com") as respx_mock:
+        respx_mock.get(
+            f"/repos/my/repo/contents/.github/workflows/reliably-plan.yaml"
+        ).mock(return_value=Response(200, json={
+            "on": None,
+            "jobs": {
+                "execute-reliably-plan": {
+                    "steps": [
+                        {
+                        },
+                        {
+                            "uses": "reliablyhq/actions/plan",
+                        }
+                    ]
+                }
+            }
+        }))
+
         m = respx_mock.put(
             f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
         ).mock(return_value=Response(201, json={}))
@@ -245,8 +280,8 @@ async def test_configure_workflow_with_cron_schedule(settings: Settings):
         assert j["steps"][1]["with"]["experiment-url"] == context.experiment_url
         assert j["steps"][1]["with"]["plan-id"] == str(plan_id)
         assert (
-            j["steps"][1]["with"]["reliably-agent-token"]
-            == r"${{ secrets.RELIABLY_AGENT_TOKEN }}"
+            j["steps"][1]["with"]["reliably-service-token"]
+            == r"${{ secrets.RELIABLY_SERVICE_TOKEN }}"
         )
         assert (
             j["steps"][1]["with"]["github-token"]
@@ -339,6 +374,21 @@ async def test_execute_plan(stack_ready, settings: Settings):
         p = plan.schemas.Plan.from_orm(pl)
 
     with respx.mock(base_url="https://api.github.com") as respx_mock:
+        respx_mock.get(
+            f"/repos/my/repo/contents/.github/workflows/reliably-plan.yaml"
+        ).mock(return_value=Response(200, json={
+            "on": None,
+            "jobs": {
+                "plan": {
+                    "steps": [
+                        {
+                            "uses": "reliablyhq/actions/plan",
+                        }
+                    ]
+                }
+            }
+        }))
+
         respx_mock.put(
             f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
         ).mock(return_value=Response(201, json={}))

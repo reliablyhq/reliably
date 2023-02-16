@@ -205,6 +205,7 @@ async def update_executions_count(
             executions_count=select(func.count(execution.models.Execution.id))
             .where(execution.models.Execution.org_id == str(org_id))
             .where(execution.models.Execution.experiment_id == str(exp_id))
+            .scalar_subquery()
         )
     )
     await db.commit()

@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Literal
+from typing import Annotated, Any, Dict, List, Literal
 
 import orjson
 from pydantic import UUID4, Field, Json, conint, validator
@@ -64,13 +64,24 @@ class ExecutionBase(BaseSchema):  # pragma: no cover
         return v
 
 
+ExecutionUserState = Annotated[
+    ExecutionTerminateState
+    | ExecutionPauseState
+    | ExecutionPendingState
+    | ExecutionRunningState
+    | ExecutionFinishedState
+    | ExecutionResumeState,
+    Field(..., discriminator="current"),
+]
+
+
 class Execution(ExecutionBase):
     id: UUID4
     org_id: UUID4
     experiment_id: UUID4
     plan_id: UUID4 | None
     created_date: datetime
-    user_state: ExecutionTerminateState | ExecutionPauseState | ExecutionPendingState | ExecutionRunningState | ExecutionFinishedState | ExecutionResumeState | None  # noqa
+    user_state: ExecutionUserState | None
 
     class Config:
         orm_mode = True
@@ -85,3 +96,7 @@ class ExecutionCreate(ExecutionBase):
 class Executions(BaseSchema):
     count: int
     items: List[Execution]
+
+
+class ExecutionStateSetter(BaseSchema):
+    state: ExecutionUserState

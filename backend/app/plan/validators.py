@@ -17,7 +17,6 @@ async def valid_plan(
         organization.validators.valid_org
     ),
 ) -> models.Plan:
-
     if not await crud.does_plan_belong_to_org(
         db, org.id, plan_id  # type: ignore
     ):

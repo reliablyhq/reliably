@@ -137,26 +137,14 @@ async def replace(
 
 @router.get(
     "/{exec_id}/state",
-    response_model=schemas.ExecutionTerminateState
-    | schemas.ExecutionPauseState
-    | schemas.ExecutionPendingState
-    | schemas.ExecutionRunningState
-    | schemas.ExecutionFinishedState
-    | schemas.ExecutionResumeState
-    | None,
+    response_model=schemas.ExecutionUserState,
     status_code=status.HTTP_200_OK,
     description="Get execution user state",
     tags=["Execution"],
     summary="Get execution user state",
     responses={
         status.HTTP_200_OK: {
-            "model": schemas.ExecutionTerminateState
-            | schemas.ExecutionPauseState
-            | schemas.ExecutionPendingState
-            | schemas.ExecutionRunningState
-            | schemas.ExecutionFinishedState
-            | schemas.ExecutionResumeState
-            | None,
+            "model": schemas.ExecutionUserState,
             "description": "Ok",
         }
     },
@@ -190,12 +178,7 @@ async def get_user_state(
     },
 )
 async def set_user_state(
-    state: schemas.ExecutionTerminateState
-    | schemas.ExecutionPauseState
-    | schemas.ExecutionPendingState
-    | schemas.ExecutionRunningState
-    | schemas.ExecutionFinishedState
-    | schemas.ExecutionResumeState,
+    state: schemas.ExecutionUserState,
     user: account.models.User = Depends(with_user_in_org),
     exp: experiment.models.Experiment = Depends(
         experiment.validators.valid_experiment
@@ -209,21 +192,14 @@ async def set_user_state(
     ):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
-    if isinstance(
-        state,
-        (
-            schemas.ExecutionTerminateState,
-            schemas.ExecutionPauseState,
-            schemas.ExecutionResumeState,
-        ),
-    ):
-        state.user = schemas.ExecutionStateUser(
+    if state.current in ("terminate", "pause", "resume"):
+        state.user = schemas.ExecutionStateUser(  # type: ignore
             name=user.username, id=str(user.id)
         )
 
     await crud.set_user_state(db, org.id, exec.id, state.dict())  # type: ignore
 
-    if isinstance(state, schemas.ExecutionFinishedState):
+    if state.current == "finished":
         journal = cast(Dict, exec.result)
         await series.crud.experiment.consume_execution(
             org.id,  # type: ignore
