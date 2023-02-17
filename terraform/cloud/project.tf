@@ -28,11 +28,6 @@ resource "google_project_service" "service" {
   project = google_project.project.project_id
 }
 
-resource "google_service_networking_connection" "private_vpc_connection" {
-  network                 = module.vpc.network_id
-  service                 = "servicenetworking.googleapis.com"
-  reserved_peering_ranges = [google_compute_global_address.private_ip_address.name]
-}
 
 resource "google_service_account" "reliably_job_sa" {
   project      = google_project.project.project_id
