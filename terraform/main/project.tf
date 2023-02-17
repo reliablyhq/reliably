@@ -11,6 +11,30 @@ resource "google_folder" "services-folder" {
   parent       = google_folder.root-folder.id
 }
 
+resource "google_folder" "cloud-folder" {
+  depends_on = [
+    google_folder.root-folder,
+  ]
+  display_name = "cloud"
+  parent       = google_folder.root-folder.id
+}
+
+resource "google_folder" "pool-orgs-folder" {
+  depends_on = [
+    google_folder.cloud-folder,
+  ]
+  display_name = "pool-orgs"
+  parent       = google_folder.cloud-folder.id
+}
+
+resource "google_folder" "active-orgs-folder" {
+  depends_on = [
+    google_folder.cloud-folder,
+  ]
+  display_name = "active-orgs"
+  parent       = google_folder.cloud-folder.id
+}
+
 resource "google_project" "project" {
   depends_on = [
     google_folder.services-folder,

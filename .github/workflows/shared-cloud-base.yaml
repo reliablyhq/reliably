@@ -1,0 +1,70 @@
+name: Base Cloud Project Management
+
+on:
+  workflow_call:
+    inputs:
+      GOOGLE_REGION:
+        required: true
+        type: string
+      PROJECT_ENV:
+        required: true
+        type: string
+    secrets:
+      BILLING_ACCOUNT:
+        required: true
+      ORG_ID:
+        required: true
+      GCP_SA_KEY:
+        required: true
+      ORGS_POOL_FOLDER_ID:
+        required: true
+      ORGS_ACTIVE_FOLDER_ID:
+        required: true
+      RELIABLY_PROJECT_ID:
+        required: true
+
+jobs:
+  add_new_project_in_pool:
+    name: create new project and add it to pool
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.PROJECT_ENV }}
+    env:
+      TF_DIR: terraform/cloud
+    steps:
+    - uses: actions/checkout@v3
+    - name: Public IP
+      id: ip
+      uses: haythem/public-ip@v1.3
+    - name: Set up GCP Authentication
+      id: auth
+      uses: google-github-actions/auth@v1
+      with:
+        project_id: ${{ secrets.RELIABLY_PROJECT_ID }}
+        credentials_json: ${{ secrets.GCP_SA_KEY }}
+        export_environment_variables: true
+    - name: Set up Cloud SDK
+      uses: google-github-actions/setup-gcloud@v1
+    - uses: hashicorp/setup-terraform@v2
+    - name: terraform init
+      working-directory: ${{ env.TF_DIR }}
+      run: terraform init
+        -backend-config "bucket=reliably-tf-backends"
+        -backend-config "prefix=${{ secrets.INFRA_PROJECT_ID }}/${{secrets.RELIABLY_PROJECT_ID}}/cloud/orgs/$(openssl rand -hex 12)/state"
+    #- name: terraform unlock
+    #  working-directory: ${{ env.TF_DIR }}
+    #  run: terraform force-unlock -force 1676458574288675
+    - name: terraform validate
+      working-directory: ${{ env.TF_DIR }}
+      run: terraform validate
+    - name: terraform plan
+      working-directory: ${{ env.TF_DIR }}
+      run: terraform plan
+        -out .tfplan
+        -var google_region=${{ inputs.GOOGLE_REGION }}
+        -var google_billing_acount=${{ secrets.BILLING_ACCOUNT }}
+        -var google_org_id=${{ secrets.ORG_ID }}
+        -var pool_folder_id=${{ secrets.ORGS_POOL_FOLDER_ID }}
+
+    - name: terraform apply
+      working-directory: ${{ env.TF_DIR }}
+      run: terraform apply .tfplan

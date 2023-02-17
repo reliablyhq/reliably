@@ -1,0 +1,19 @@
+name: Staging Cloud Projects Management
+run-name: Creation of GCP projects for cloud jobs in staging by @${{ github.actor }}
+
+on:
+  workflow_dispatch:
+
+jobs:
+  infra-deploy:
+    uses: ./.github/workflows/shared-cloud-base.yaml
+    with:
+      # Note: because of a quirk in Github Actions, environment variables used in GH Environments, need to be declared here AND in the callable workflow
+      PROJECT_ENV: staging
+      GOOGLE_REGION: europe-west1
+    secrets:
+      RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
+      BILLING_ACCOUNT: ${{ secrets.BILLING_ACCOUNT }}
+      ORG_ID: ${{ secrets.ORG_ID }}
+      ORGS_POOL_FOLDER_ID: ${{ secrets.ORGS_POOL_FOLDER_ID }}
+      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
