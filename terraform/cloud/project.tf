@@ -1,6 +1,8 @@
 resource "random_string" "project_name" {
-  length  = 25
-  special = false
+  length           = 25
+  upper            = false
+  special          = true
+  override_special = "-"
 }
 
 resource "google_project" "project" {
