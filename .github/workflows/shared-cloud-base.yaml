@@ -18,8 +18,6 @@ on:
         required: true
       ORGS_POOL_FOLDER_ID:
         required: true
-      ORGS_ACTIVE_FOLDER_ID:
-        required: true
       RELIABLY_PROJECT_ID:
         required: true
 
