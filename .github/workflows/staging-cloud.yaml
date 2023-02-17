@@ -5,11 +5,11 @@ on:
   workflow_dispatch:
 
 jobs:
-  infra-deploy:
+  cloud-project-creator:
     uses: ./.github/workflows/shared-cloud-base.yaml
     with:
       # Note: because of a quirk in Github Actions, environment variables used in GH Environments, need to be declared here AND in the callable workflow
-      PROJECT_ENV: staging
+      PROJECT_ENV: cloud
       GOOGLE_REGION: europe-west1
     secrets:
       RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
