@@ -1,13 +1,13 @@
 resource "random_string" "project_name" {
-  length           = 25
+  length           = 20
   upper            = false
   special          = true
   override_special = "-"
 }
 
 resource "google_project" "project" {
-  name            = random_string.project_name.result
-  project_id      = random_string.project_name.result
+  name            = "cloud-${random_string.project_name.result}"
+  project_id      = "cloud-${random_string.project_name.result}"
   billing_account = var.google_billing_acount
   folder_id       = var.pool_folder_id
   skip_delete     = true
