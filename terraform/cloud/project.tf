@@ -4,8 +4,8 @@ resource "random_string" "project_name" {
 }
 
 resource "google_project" "project" {
-  name            = random_string.project_name
-  project_id      = random_string.project_name
+  name            = random_string.project_name.result
+  project_id      = random_string.project_name.result
   billing_account = var.google_billing_acount
   folder_id       = var.pool_folder_id
   skip_delete     = true
