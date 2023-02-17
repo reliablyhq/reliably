@@ -1,3 +1,5 @@
+import secrets
+
 from sqlalchemy import (
     Boolean,
     Column,
@@ -31,6 +33,9 @@ class Organization(Base):
     experiments_count = Column(Integer, nullable=False, default=0)
     executions_count = Column(Integer, nullable=False, default=0)
     plans_count = Column(Integer, nullable=False, default=0)
+    project_name = Column(
+        String, nullable=True, default=lambda: f"cloud-{secrets.token_hex(10)}"
+    )
 
 
 # we don't want strict foreignkey many-to-many relationships here.

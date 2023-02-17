@@ -3,7 +3,7 @@ from typing import Callable, Dict, Tuple
 
 import orjson
 from authlib.integrations.starlette_client import StarletteOAuth2App
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
@@ -71,6 +71,7 @@ async def login_with_provider(request: Request, provider: str) -> None:
 async def auth_with_github(
     request: Request,
     code: str,
+    background_tasks: BackgroundTasks,
     state: str | None = None,
     id_token: str | None = None,
     db: AsyncSession = Depends(get_db),
@@ -78,6 +79,9 @@ async def auth_with_github(
     org, user = await auth_with(
         request, oauth.github, map_github_user_info, code, state, id_token, db
     )
+
+    background_tasks.add_task(organization.tasks.create_cloud_resources, org)
+
     request.session["user"] = str(user.id)  # type: ignore
     return f"/authorized?context={org.id}"
 
