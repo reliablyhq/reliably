@@ -8,6 +8,8 @@ resource "google_service_account" "reliably_job_sa" {
 
 resource "google_project_iam_member" "reliably_job_sa" {
   for_each = toset([
+    "roles/secretmanager.secretAccessor",
+    "roles/cloudtrace.agent",
   ])
   role    = each.key
   member  = "serviceAccount:${google_service_account.reliably_job_sa.email}"
@@ -24,7 +26,6 @@ resource "google_service_account" "plan_sched_sa" {
 resource "google_project_iam_member" "plan_sched_sa" {
   for_each = toset([
     "roles/run.invoker",
-    "roles/secretmanager.secretAccessor",
     "roles/iam.serviceAccountUser",
   ])
   role    = each.key
