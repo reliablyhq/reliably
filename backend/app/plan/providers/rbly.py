@@ -119,7 +119,7 @@ async def create_cloud_run_job(
 
     plan_id = str(plan.id)
     labels = {"cloud.googleapis.com/location": dep.location}
-    sa_email = settings.CLOUDRUN_JOB_SA
+    # sa_email = settings.CLOUDRUN_JOB_SA
 
     base_url = (
         f"https://{dep.location}-run.googleapis.com/apis/run.googleapis.com"
@@ -136,6 +136,12 @@ async def create_cloud_run_job(
     token_secret_name = await store_agent_token_as_secret(
         project_id, org_id, user_id, plan_id, tk
     )
+
+    org_id_hash = hashlib.blake2s(
+        str(org_id).encode("utf-8"), digest_size=9
+    ).hexdigest()
+    sa_name = f"cloud-job-{org_id_hash}"
+    sa_email = f"{sa_name}@{project_id}.iam.gserviceaccount.com"
 
     logger.debug(
         f"Scheduling Reliably job in project '{project_id}' with '{sa_email}'"

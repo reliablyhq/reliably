@@ -1,5 +1,5 @@
-import asyncio
-from typing import Final, List
+import hashlib
+from typing import Any, Dict, Final, List, Optional
 
 import httpx
 from opentelemetry.trace.status import Status, StatusCode
@@ -9,7 +9,7 @@ from app.task import get_gcp_token
 
 from . import errors, models
 
-__all__ = ["create_cloud_resources", "delete_cloud_project"]
+__all__ = ["create_cloud_resources"]
 SERVICES: Final = (
     "compute.googleapis.com",
     "iam.googleapis.com",
@@ -24,82 +24,30 @@ SERVICES: Final = (
 
 async def create_cloud_resources(org: models.Organization) -> None:
     org_id = str(org.id)
+    attrs = {"org_id": org_id}
 
-    tk, project_id = await get_gcp_token()
-    if not tk or not project_id:
-        raise errors.CloudOrganizationCreationError(
-            org_id, "failed to lookup credentials or project_id"
-        )
+    with span("cloud-create-resources", attributes=attrs):
+        tk, project_id = await get_gcp_token()
+        if not tk or not project_id:
+            raise errors.CloudOrganizationCreationError(
+                org_id, "failed to lookup credentials or project_id"
+            )
 
-    await create_cloud_project(org, tk, project_id)
-
-    await asyncio.gather(
-        cloud_project_enable_services(org, tk, project_id),
-        cloud_project_set_billing_info(org, tk, project_id),
-        cloud_project_create_service_accounts(org, tk, project_id),
-    )
+        await cloud_project_create_role(org, tk, project_id)
+        await cloud_project_create_service_accounts(org, tk, project_id)
 
 
-async def create_cloud_project(
-    org: models.Organization, token: str, project_id: str
+async def cloud_project_create_role(
+    org: models.Organization,
+    token: str,
+    project_id: str,
 ) -> None:
     org_id = str(org.id)
-    project_name = str(org.project_name)
-    attrs = {"org_id": org_id, "project_name": project_name}
+    role_name = f"roles/reliably.org_{org_id.replace('-', '_')}"
 
-    with span("create-cloud-project", attributes=attrs) as s:
-        async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
-            client.base_url = httpx.URL(
-                "https://cloudresourcemanager.googleapis.com"
-            )
-            client.headers = httpx.Headers(
-                {
-                    "Accept": "application/json; charset=utf-8",
-                    "Authorization": f"Bearer {token}",
-                }
-            )
+    attrs = {"org_id": org_id, "project_id": project_id, "role": role_name}
 
-            r = await client.get(
-                "/v3/folders:search",
-                params={
-                    "pageSize": 1,
-                    "query": "displayName=orgs AND state=ACTIVE",
-                },
-            )
-            if r.status_code > 399:
-                s.set_status(Status(StatusCode.ERROR))
-                raise errors.CloudOrganizationCreationError(
-                    org_id,
-                    "Failed to retrieve folder: "
-                    f"{r.status_code} => {r.json()}",
-                )
-
-            folder_name = r.json()["folders"]["name"]
-
-            r = await client.post(
-                "/v3/projects",
-                json={
-                    "project_name": project_name,
-                    "parent": folder_name,
-                    "labels": {"org_id": org_id},
-                },
-            )
-            if r.status_code > 399:
-                s.set_status(Status(StatusCode.ERROR))
-                raise errors.CloudOrganizationCreationError(
-                    org_id,
-                    "Failed to create cloud project for org: "
-                    f"{r.status_code} => {r.json()}",
-                )
-
-
-async def delete_cloud_project(
-    org: models.Organization, token: str, project_id: str
-) -> None:
-    org_id = str(org.id)
-    attrs = {"org_id": org_id, "project_id": project_id}
-
-    with span("delete-cloud-project", attributes=attrs) as s:
+    with span("cloud-role", attributes=attrs) as s:
         async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
             client.base_url = httpx.URL("https://iam.googleapis.com")
             client.headers = httpx.Headers(
@@ -109,95 +57,23 @@ async def delete_cloud_project(
                 }
             )
 
-            r = await client.delete(f"/v3/projects/{org.project_name}")
-            if r.status_code > 399:
-                s.set_status(Status(StatusCode.ERROR))
-                raise errors.CloudOrganizationDeletionError(
-                    org_id,
-                    "Failed to delete cloud project: "
-                    f"{r.status_code} => {r.json()}",
-                )
-
-
-async def cloud_project_enable_services(
-    org: models.Organization, token: str, project_id: str
-) -> None:
-    org_id = str(org.id)
-    project_name = str(org.project_name)
-    attrs = {"org_id": org_id, "project_name": project_name}
-
-    with span("cloud-project-enable-services", attributes=attrs):
-
-        async def enable_svc(svc: str) -> None:
-            async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
-                client.base_url = httpx.URL(
-                    "https://serviceusage.googleapis.com"
-                )
-                client.headers = httpx.Headers(
-                    {
-                        "Accept": "application/json; charset=utf-8",
-                        "Authorization": f"Bearer {token}",
-                    }
-                )
-
-            attrs = {
-                "org_id": org_id,
-                "project_name": project_name,
-                "service_name": svc,
-            }
-            with span("cloud-project-enable-service", attributes=attrs) as s:
-                r = await client.get(f"/v1/{svc}:enable")
-                if r.status_code > 399:
-                    s.set_status(Status(StatusCode.ERROR))
-                    raise errors.CloudOrganizationCreationError(
-                        org_id,
-                        f"Failed to enable service {svc}: "
-                        f"{r.status_code} => {r.json()}",
-                    )
-
-        await asyncio.gather(*[enable_svc(svc) for svc in SERVICES])
-
-
-async def cloud_project_set_billing_info(
-    org: models.Organization, token: str, project_id: str
-) -> None:
-    org_id = str(org.id)
-    project_name = str(org.project_name)
-    attrs = {"org_id": org_id, "project_name": project_name}
-
-    with span("cloud-project-set-billing-info", attributes=attrs) as s:
-        async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
-            client.base_url = httpx.URL("https://cloudbilling.googleapis.com")
-            client.headers = httpx.Headers(
-                {
-                    "Accept": "application/json; charset=utf-8",
-                    "Authorization": f"Bearer {token}",
-                }
-            )
-
-            r = await client.get(
-                f"/v1/{project_id}/billingInfo",
+            r = await client.post(
+                f"/v1/projects/{project_id}/roles",
+                json={
+                    "roleId": role_name,
+                    "role": {
+                        "title": f"Scope for org {org_id}",
+                        "includedPermissions": [
+                            "roles/secretmanager.secretAccessor"
+                        ],
+                    },
+                },
             )
             if r.status_code > 399:
                 s.set_status(Status(StatusCode.ERROR))
                 raise errors.CloudOrganizationCreationError(
                     org_id,
-                    f"Failed to retrieve billing from current project: "
-                    f"{r.status_code} => {r.json()}",
-                )
-
-            billing_id = r.json()["billingAccountName"]
-
-            r = await client.put(
-                f"/v1/{project_name}/billingInfo",
-                json={"billingAccountName": billing_id},
-            )
-            if r.status_code > 399:
-                s.set_status(Status(StatusCode.ERROR))
-                raise errors.CloudOrganizationCreationError(
-                    org_id,
-                    f"Failed to attach billing to project: "
-                    f"{r.status_code} => {r.json()}",
+                    f"Failed to create role: " f"{r.status_code} => {r.json()}",
                 )
 
 
@@ -205,42 +81,56 @@ async def cloud_project_create_service_accounts(
     org: models.Organization, token: str, project_id: str
 ) -> None:
     org_id = str(org.id)
-    project_name = str(org.project_name)
-    attrs = {"org_id": org_id, "project_name": project_name}
 
-    with span("cloud-project-service-accounts", attributes=attrs):
-        await asyncio.gather(
-            cloud_project_create_service_account(
-                org,
-                token,
-                "cloud-job",
-                "Plan Runner",
-                ["roles/secretmanager.secretAccessor"],
-            ),
-            cloud_project_create_service_account(
-                org,
-                token,
-                "plan-job",
-                "Plan Scheduler",
-                ["roles/run.invoker", "roles/iam.serviceAccountUser"],
-            ),
+    org_id_hash = hashlib.blake2s(
+        org_id.encode("utf-8"), digest_size=9
+    ).hexdigest()
+
+    role_name = f"roles/reliably.org_{org_id.replace('-', '_')}"
+
+    attrs = {
+        "org_id": org_id,
+        "project_id": project_id,
+        "org_id_hash": org_id_hash,
+        "role_name": role_name,
+    }
+
+    expression = "resource.type == 'secretmanager.googleapis.com/Secret'"
+    expression = f"{expression} AND resource.name.startsWith('projects/{project_id}/secrets/ORG_{org_id_hash}_')"  # noqa: E501
+
+    with span("cloud-service-accounts", attributes=attrs):
+        await cloud_project_create_service_account(
+            org,
+            token,
+            project_id,
+            f"cloud-job-{org_id_hash}",
+            f"Plan Runner for org {org_id}",
+            f"Plan Runner for org {org_id}",
+            [role_name],
+            condition={
+                "title": "Scope",
+                "description": f"Org {org_id} secret scope",
+                "expression": expression,
+            },
         )
 
 
 async def cloud_project_create_service_account(
     org: models.Organization,
     token: str,
+    project_id: str,
     sa_name: str,
+    sa_display_name: str,
     sa_desc: str,
     roles: List[str],
+    condition: Optional[Dict[str, Any]] = None,
 ) -> None:
     org_id = str(org.id)
-    project_name = str(org.project_name)
-    sa_email = f"{sa_name}@{project_name}.iam.gserviceaccount.com"
+    sa_email = f"{sa_name}@{project_id}.iam.gserviceaccount.com"
 
-    attrs = {"org_id": org_id, "project_name": project_name, "sa": sa_email}
+    attrs = {"org_id": org_id, "project_id": project_id, "sa": sa_email}
 
-    with span("cloud-project-service-account", attributes=attrs) as s:
+    with span("cloud-service-account", attributes=attrs) as s:
         async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
             client.base_url = httpx.URL("https://iam.googleapis.com")
             client.headers = httpx.Headers(
@@ -251,12 +141,12 @@ async def cloud_project_create_service_account(
             )
 
             r = await client.post(
-                f"/v1/projects/{project_name}/serviceAccounts",
+                f"/v1/projects/{project_id}/serviceAccounts",
                 json={
                     "accountId": sa_name,
                     "serviceAccount": {
                         "description": sa_desc,
-                        "displayName": sa_desc,
+                        "displayName": sa_display_name,
                     },
                 },
             )
@@ -269,7 +159,7 @@ async def cloud_project_create_service_account(
                 )
 
             r = await client.post(
-                f"/v1/projects/{project_name}:getIamPolicy",
+                f"/v1/projects/{project_id}:getIamPolicy",
                 params={"alt": "json"},
             )
             if r.status_code > 399:
@@ -283,18 +173,15 @@ async def cloud_project_create_service_account(
             policies = r.json()
 
             for role in roles:
-                for binding in policies["bindings"]:
-                    if binding["role"] == role:
-                        binding["members"].append(f"serviceAccount:{sa_email}")
-                else:
-                    policies["bindings"].append(
-                        {"role": role, "members": [sa_email]}
-                    )
+                binding = {"role": role, "members": [sa_email]}
+                if condition:
+                    binding["condition"] = condition  # type: ignore
+                policies["bindings"].append(binding)
 
             policies["version"] = 3
 
             r = await client.post(
-                f"/v1/projects/{project_name}:setIamPolicy",
+                f"/v1/projects/{project_id}:setIamPolicy",
                 json={"policy": policies},
             )
             if r.status_code > 399:
