@@ -8,7 +8,6 @@ resource "google_service_account" "reliably_job_sa" {
 
 resource "google_project_iam_member" "reliably_job_sa" {
   for_each = toset([
-    "roles/cloudtrace.agent",
   ])
   role    = each.key
   member  = "serviceAccount:${google_service_account.reliably_job_sa.email}"
