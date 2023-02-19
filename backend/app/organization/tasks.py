@@ -4,10 +4,11 @@ from typing import Any, Dict, Final, List, Optional
 import httpx
 from opentelemetry.trace.status import Status, StatusCode
 
+from app.database import SessionLocal
 from app.observability import span
 from app.task import get_gcp_token
 
-from . import errors, models
+from . import crud, errors, models
 
 __all__ = ["create_cloud_resources"]
 SERVICES: Final = (
@@ -79,6 +80,9 @@ async def cloud_project_create_role(
                     org_id,
                     f"Failed to create role: " f"{r.status_code} => {r.json()}",
                 )
+
+        async with SessionLocal() as db:
+            await crud.set_role_name(db, org_id, role_name)
 
 
 async def cloud_project_create_service_accounts(
@@ -199,3 +203,6 @@ async def cloud_project_create_service_account(
                     f"Failed to set updated policies: "
                     f"{r.status_code} => {r.json()}",
                 )
+
+        async with SessionLocal() as db:
+            await crud.set_service_account(db, org_id, sa_email)

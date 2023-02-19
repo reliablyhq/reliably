@@ -8,7 +8,7 @@ from typing import Any, List, Tuple, cast
 import httpx
 from starlette.requests import Request
 
-from app import agent, deployment, environment, integration, token
+from app import agent, deployment, environment, integration, organization, token
 from app.config import get_settings
 from app.database import SessionLocal
 from app.observability import span
@@ -136,6 +136,10 @@ async def create_cloud_run_job(
     token_secret_name = await store_agent_token_as_secret(
         project_id, org_id, user_id, plan_id, tk
     )
+
+    async with SessionLocal() as db:
+        org = await organization.crud.get_org(db, org_id)
+        sa_email = str(org.service_account)
 
     org_id_hash = hashlib.blake2s(
         str(org_id).encode("utf-8"), digest_size=9

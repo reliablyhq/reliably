@@ -31,6 +31,8 @@ class Organization(Base):
     experiments_count = Column(Integer, nullable=False, default=0)
     executions_count = Column(Integer, nullable=False, default=0)
     plans_count = Column(Integer, nullable=False, default=0)
+    service_account = Column(String, nullable=True)
+    role = Column(String, nullable=True)
 
 
 # we don't want strict foreignkey many-to-many relationships here.

@@ -2,7 +2,7 @@ from typing import List, Tuple, cast
 
 from authlib.oidc.core import UserInfo
 from pydantic import UUID4
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -170,3 +170,25 @@ async def count_users_in_org(db: AsyncSession, org_id: UUID4) -> int:
             )
         )
     ).scalar_one()
+
+
+async def set_role_name(
+    db: AsyncSession, org_id: UUID4 | str, role: str
+) -> None:
+    await db.execute(
+        update(models.Organization)
+        .where(models.Organization.id == str(org_id))
+        .values(role=role)
+    )
+    await db.commit()
+
+
+async def set_service_account(
+    db: AsyncSession, org_id: UUID4 | str, sa: str
+) -> None:
+    await db.execute(
+        update(models.Organization)
+        .where(models.Organization.id == str(org_id))
+        .values(service_account=sa)
+    )
+    await db.commit()
