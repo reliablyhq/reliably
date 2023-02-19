@@ -138,6 +138,7 @@ async def test_reliably_execute_plan(stack_ready, application):
             [
                 integration.schemas.IntegrationFull(
                     id=str(intg.id),
+                    org_id=org_id,
                     name=i.name,
                     provider=i.provider,
                     environment=environment.schemas.Environment.from_orm(
@@ -266,6 +267,7 @@ async def test_execute_plan_with_error(stack_ready, application):
                 [
                     integration.schemas.IntegrationFull(
                         id=str(intg.id),
+                        org_id=org_id,
                         name=i.name,
                         provider=i.provider,
                         environment=environment.schemas.Environment.from_orm(

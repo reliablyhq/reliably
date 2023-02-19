@@ -33,6 +33,7 @@ class Integration(IntegrationBase):
 
 class IntegrationFull(IntegrationBase):
     id: UUID4
+    org_id: UUID4
     environment: environment.schemas.Environment
 
     class Config:

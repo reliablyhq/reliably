@@ -99,6 +99,7 @@ async def get_integrations_from_plan(
             results.append(
                 integration.schemas.IntegrationFull(
                     id=i.id,
+                    org_id=plan.org_id,
                     name=i.name,
                     provider=i.provider,
                     environment=environment.schemas.Environment.from_orm(e),

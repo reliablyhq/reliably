@@ -53,6 +53,4 @@ async def get_gcp_token() -> Tuple[str | None, str | None]:
 
 
 def get_org_id_hash_prefix(org_id: str) -> str:
-    return hashlib.blake2s(
-        org_id.encode("utf-8"), digest_size=6
-    ).hexdigest()
+    return hashlib.blake2s(org_id.encode("utf-8"), digest_size=6).hexdigest()

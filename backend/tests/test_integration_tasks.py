@@ -64,6 +64,7 @@ def mock_gcp_calls(
 async def test_store_integration_secrets_requires_an_environment(stack_ready, fake: Faker) -> None:
     i = schemas.IntegrationFull(
             id=uuid.uuid4(),
+            org_id=uuid.uuid4(),
             name=fake.name(),
             provider="slack",
             vendor=None,
@@ -84,6 +85,7 @@ async def test_store_integration_secrets_fails_on_gcp_metadata_not_found(stack_r
     with mock_gcp_calls(with_error_on_gcp_metadata=True):
         i = schemas.IntegrationFull(
             id=uuid.uuid4(),
+            org_id=uuid.uuid4(),
             name=fake.name(),
             provider="slack",
             vendor=None,
@@ -110,6 +112,7 @@ async def test_store_integration_secrets_fails_on_gcp_secret_creation_failed(sta
     with mock_gcp_calls(with_error_on_secret_version_creation=True):
         i = schemas.IntegrationFull(
             id=uuid.uuid4(),
+            org_id=uuid.uuid4(),
             name=fake.name(),
             provider="slack",
             vendor=None,
@@ -136,6 +139,7 @@ async def test_store_integration_secrets(stack_ready, fake: Faker) -> None:
     with mock_gcp_calls():
         i = schemas.IntegrationFull(
             id=uuid.uuid4(),
+            org_id=uuid.uuid4(),
             name=fake.name(),
             provider="slack",
             vendor=None,

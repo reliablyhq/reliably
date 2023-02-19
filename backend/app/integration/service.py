@@ -89,6 +89,7 @@ async def create(
 
         itg = schemas.IntegrationFull(
             id=integ.id,
+            org_id=org.id,
             name=integ.name,
             provider=integ.provider,
             environment=environment.schemas.Environment.from_orm(env),
@@ -242,6 +243,7 @@ async def delete(
                     e = environment.schemas.Environment.from_orm(env)
                     full = schemas.IntegrationFull(
                         id=intg.id,
+                        org_id=org.id,
                         name=intg.name,
                         provider=intg.provider,
                         environment=e,
