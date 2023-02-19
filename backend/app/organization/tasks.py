@@ -207,7 +207,7 @@ async def cloud_project_create_service_account(
                 s.set_status(Status(StatusCode.ERROR))
                 raise errors.CloudOrganizationCreationError(
                     org_id,
-                    f"Failed to set updated policies: "
+                    f"Failed to set updated role policies: "
                     f"{r.status_code} => {r.json()}",
                 )
 
