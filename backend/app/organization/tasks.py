@@ -173,9 +173,13 @@ async def cloud_project_create_service_account(
                     f"{r.status_code} => {r.json()}",
                 )
 
+            client.base_url = httpx.URL(
+                "https://cloudresourcemanager.googleapis.com"
+            )
             r = await client.post(
                 f"/v1/projects/{project_id}:getIamPolicy",
                 params={"alt": "json"},
+                json={"options": {"requestedPolicyVersion": 3}},
             )
             if r.status_code > 399:
                 s.set_status(Status(StatusCode.ERROR))
