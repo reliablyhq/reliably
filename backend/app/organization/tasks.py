@@ -64,7 +64,9 @@ async def cloud_project_create_role(
                     "role": {
                         "title": f"Scope for org {org_id}",
                         "includedPermissions": [
-                            "roles/secretmanager.secretAccessor"
+                            "resourcemanager.projects.get",
+                            "resourcemanager.projects.list",
+                            "secretmanager.versions.access",
                         ],
                     },
                 },
