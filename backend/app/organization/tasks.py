@@ -175,7 +175,7 @@ async def cloud_project_create_service_account(
                 raise errors.CloudOrganizationCreationError(
                     org_id,
                     f"Failed to retrieve policies: "
-                    f"{r.status_code} => {r.json()}",
+                    f"{r.status_code} => {r.text}",
                 )
 
             policies = r.json()
