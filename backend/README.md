@@ -112,3 +112,4 @@ apply the migrations against the correct environment.
 Note, if you have added a table, you will need to re-apply the infrastructure
 terraform plan so it gives grant to it from the postgresql user of the
 environment.
+
