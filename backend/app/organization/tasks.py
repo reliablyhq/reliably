@@ -48,7 +48,7 @@ async def cloud_project_create_role(
     uniq: str,
 ) -> None:
     org_id = str(org.id)
-    role_name = f"reliably.org_{org_id.replace('-', '_')}-{uniq}"
+    role_name = f"reliably.org_{org_id.replace('-', '_')}__{uniq}"
 
     attrs = {"org_id": org_id, "project_id": project_id, "role": role_name}
 
@@ -101,7 +101,7 @@ async def cloud_project_create_service_accounts(
         org_id.encode("utf-8"), digest_size=6
     ).hexdigest()
 
-    role_name = f"roles/reliably.org_{org_id.replace('-', '_')}-{uniq}"
+    role_name = f"roles/reliably.org_{org_id.replace('-', '_')}__{uniq}"
 
     attrs = {
         "org_id": org_id,
