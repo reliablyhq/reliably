@@ -73,7 +73,7 @@ async def create_org_and_user_from_registration(
     return (db_org, db_user)
 
 
-async def get_org(db: AsyncSession, org_id: UUID4) -> models.Organization:
+async def get_org(db: AsyncSession, org_id: UUID4 | str) -> models.Organization:
     return cast(
         models.Organization, await db.get(models.Organization, str(org_id))
     )
