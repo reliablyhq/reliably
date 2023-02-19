@@ -1,9 +1,10 @@
+import hashlib
 import logging
 from typing import Tuple
 
 import httpx
 
-__all__ = ["get_gcp_token"]
+__all__ = ["get_gcp_token", "get_org_id_hash_prefix"]
 
 METADATA_BASE = "http://metadata.google.internal/computeMetadata/v1"
 METADATA_TOKEN_URL = f"{METADATA_BASE}/instance/service-accounts/default/token"
@@ -49,3 +50,9 @@ async def get_gcp_token() -> Tuple[str | None, str | None]:
         project_id = r.text
 
     return (token, project_id)
+
+
+def get_org_id_hash_prefix(org_id: str) -> str:
+    return hashlib.blake2s(
+        org_id.encode("utf-8"), digest_size=6
+    ).hexdigest()

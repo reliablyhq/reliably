@@ -15,6 +15,7 @@ from app.observability import span
 from app.plan import schemas
 from app.plan.errors import PlanFailedError
 from app.plan.providers.utils import get_experiment_direct_url
+from app.task import get_org_id_hash_prefix
 
 __all__ = ["delete_plan", "execute_plan"]
 
@@ -460,6 +461,8 @@ def build_env_and_volumes(
     var_files: List[str] = []
     control_files: List[str] = []
 
+    prefix = get_org_id_hash_prefix(str(org_id))
+
     if env:
         env_id = str(env.id)
 
@@ -467,7 +470,7 @@ def build_env_and_volumes(
             k = hashlib.sha256(
                 f"{env_id}-{sec.key}".encode("utf-8")
             ).hexdigest()
-            secret_name = f"SEC-{k}"
+            secret_name = f"{prefix}_SEC-{k}"
 
             if isinstance(sec, environment.schemas.EnvironmentSecretAsFile):
                 volume_name = secrets.token_hex(8)
@@ -550,7 +553,7 @@ def build_env_and_volumes(
             k = hashlib.sha256(
                 f"{int_id}-{sec.key}".encode("utf-8")
             ).hexdigest()
-            secret_name = f"SEC-INT-{k}"
+            secret_name = f"{prefix}_SEC-INT-{k}"
 
             if isinstance(sec, environment.schemas.EnvironmentSecretAsFile):
                 volume_name = secrets.token_hex(8)

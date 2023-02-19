@@ -6,7 +6,7 @@ from typing import Any, Dict
 import httpx
 import orjson
 
-from app.task import get_gcp_token
+from app.task import get_gcp_token, get_org_id_hash_prefix
 
 from . import errors, schemas
 
@@ -32,6 +32,7 @@ async def store_integration_secrets(
 
     controls = create_controls_from_integration(integration)
     varfile = create_varfile_from_integration(integration)
+    prefix = get_org_id_hash_prefix(str(integration.org_id))
 
     async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
         client.base_url = httpx.URL(
@@ -44,7 +45,7 @@ async def store_integration_secrets(
             }
         )
 
-        secret_name = f"INT-{integration_id}-control"
+        secret_name = f"{prefix}_INT-{integration_id}-control"
         r = await client.post(
             f"/secrets",
             params={"secretId": secret_name},
@@ -71,7 +72,7 @@ async def store_integration_secrets(
             )
         logger.info(f"Secret version added: {secret_name}")
 
-        secret_name = f"INT-{integration_id}-varfile"
+        secret_name = f"{prefix}_INT-{integration_id}-varfile"
         r = await client.post(
             f"/secrets",
             params={"secretId": secret_name},
@@ -101,7 +102,7 @@ async def store_integration_secrets(
         for sec in environment.secrets.__root__:
             m = f"{integration_id}-{sec.key}"
             k = hashlib.sha256(m.encode("utf-8")).hexdigest()
-            secret_name = f"SEC-INT-{k}"
+            secret_name = f"{prefix}_SEC-INT-{k}"
             r = await client.post(
                 f"/secrets",
                 params={"secretId": secret_name},
@@ -140,6 +141,7 @@ async def delete_integration_secrets(
         return None
 
     integration_id = str(integration.id)
+    prefix = get_org_id_hash_prefix(str(integration.org_id))
 
     tk, project_id = await get_gcp_token()
     if not tk or not project_id:
@@ -159,7 +161,7 @@ async def delete_integration_secrets(
             }
         )
 
-        secret_name = f"INT-{integration_id}-control"
+        secret_name = f"{prefix}_INT-{integration_id}-control"
         r = await client.delete(f"/secrets/{secret_name}")
         if r.status_code > 399 and r.status_code != 404:
             logger.error(
@@ -169,7 +171,7 @@ async def delete_integration_secrets(
         else:
             logger.info(f"Secret deleted: {secret_name}")
 
-        secret_name = f"INT-{integration_id}-varfile"
+        secret_name = f"{prefix}_INT-{integration_id}-varfile"
         r = await client.delete(f"/secrets/{secret_name}")
         if r.status_code > 399 and r.status_code != 404:
             logger.error(
@@ -182,7 +184,7 @@ async def delete_integration_secrets(
         for sec in environment.secrets.__root__:
             m = f"{integration_id}-{sec.key}"
             k = hashlib.sha256(m.encode("utf-8")).hexdigest()
-            secret_name = f"SEC-INT-{k}"
+            secret_name = f"{prefix}_SEC-INT-{k}"
             r = await client.delete(f"/secrets/{secret_name}")
             if r.status_code > 399 and r.status_code != 404:
                 logger.error(

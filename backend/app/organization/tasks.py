@@ -7,7 +7,7 @@ from opentelemetry.trace.status import Status, StatusCode
 
 from app.database import SessionLocal
 from app.observability import span
-from app.task import get_gcp_token
+from app.task import get_gcp_token, get_org_id_hash_prefix
 
 from . import crud, errors, models
 
@@ -96,10 +96,7 @@ async def cloud_project_create_service_accounts(
     uniq: str,
 ) -> None:
     org_id = str(org.id)
-
-    org_id_hash = hashlib.blake2s(
-        org_id.encode("utf-8"), digest_size=6
-    ).hexdigest()
+    org_id_hash = get_org_id_hash_prefix(org_id)
 
     role_name = f"roles/reliably.org_{org_id.replace('-', '_')}__{uniq}"
 
@@ -118,7 +115,7 @@ async def cloud_project_create_service_accounts(
             org,
             token,
             project_id,
-            f"cloud-job-{org_id_hash}-{uniq}",
+            f"cloud-{org_id_hash}-{uniq}",
             f"Plan Runner for org {org_id}",
             f"Plan Runner for org {org_id}",
             [role_name],

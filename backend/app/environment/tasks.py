@@ -4,7 +4,7 @@ from base64 import b64encode
 
 import httpx
 
-from app.task import get_gcp_token
+from app.task import get_gcp_token, get_org_id_hash_prefix
 
 from . import errors, schemas
 
@@ -19,6 +19,7 @@ async def store_environment_secrets(
         return None
 
     env_id = str(environment.id)
+    prefix = get_org_id_hash_prefix(str(environment.org_id))
 
     tk, project_id = await get_gcp_token()
     if not tk or not project_id:
@@ -40,7 +41,7 @@ async def store_environment_secrets(
         for sec in environment.secrets.__root__:
             m = f"{env_id}-{sec.key}"
             k = hashlib.sha256(m.encode("utf-8")).hexdigest()
-            secret_name = f"SEC-{k}"
+            secret_name = f"{prefix}_SEC-{k}"
             r = await client.post(
                 "/secrets",
                 params={"secretId": secret_name},
@@ -72,6 +73,7 @@ async def delete_environment_secrets(environment: schemas.Environment) -> None:
         return None
 
     env_id = str(environment.id)
+    prefix = get_org_id_hash_prefix(str(environment.org_id))
 
     tk, project_id = await get_gcp_token()
     if not tk or not project_id:
@@ -94,7 +96,7 @@ async def delete_environment_secrets(environment: schemas.Environment) -> None:
         for sec in environment.secrets.__root__:
             m = f"{env_id}-{sec.key}"
             k = hashlib.sha256(m.encode("utf-8")).hexdigest()
-            secret_name = f"SEC-{k}"
+            secret_name = f"{prefix}_SEC-{k}"
 
             secret_url = f"https://secretmanager.googleapis.com/v1/projects/{project_id}/secrets/{secret_name}"  # noqa
             r = await client.delete(secret_url)
