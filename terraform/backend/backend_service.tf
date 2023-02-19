@@ -165,6 +165,7 @@ resource "google_project_iam_member" "backend_sa" {
     "roles/secretmanager.secretAccessor",
     "roles/cloudscheduler.admin",
     "roles/cloudtrace.agent",
+    "roles/iam.roleAdmin",
 
   ])
   role    = each.key
