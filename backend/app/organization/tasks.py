@@ -1,4 +1,5 @@
 import hashlib
+import secrets
 from typing import Any, Dict, Final, List, Optional
 
 import httpx
@@ -33,18 +34,21 @@ async def create_cloud_resources(org: models.Organization) -> None:
             raise errors.CloudOrganizationCreationError(
                 org_id, "failed to lookup credentials or project_id"
             )
+        
+        uniq = secrets.token_hex(4)
 
-        await cloud_project_create_role(org, tk, project_id)
-        await cloud_project_create_service_accounts(org, tk, project_id)
+        await cloud_project_create_role(org, tk, project_id, uniq)
+        await cloud_project_create_service_accounts(org, tk, project_id, uniq)
 
 
 async def cloud_project_create_role(
     org: models.Organization,
     token: str,
     project_id: str,
+    suffix: str,
 ) -> None:
     org_id = str(org.id)
-    role_name = f"reliably.org_{org_id.replace('-', '_')}"
+    role_name = f"reliably.org_{org_id.replace('-', '_')}-{uniq}"
 
     attrs = {"org_id": org_id, "project_id": project_id, "role": role_name}
 
@@ -86,15 +90,15 @@ async def cloud_project_create_role(
 
 
 async def cloud_project_create_service_accounts(
-    org: models.Organization, token: str, project_id: str
+    org: models.Organization, token: str, project_id: str, uniq: str,
 ) -> None:
     org_id = str(org.id)
 
     org_id_hash = hashlib.blake2s(
-        org_id.encode("utf-8"), digest_size=9
+        org_id.encode("utf-8"), digest_size=6
     ).hexdigest()
 
-    role_name = f"roles/reliably.org_{org_id.replace('-', '_')}"
+    role_name = f"roles/reliably.org_{org_id.replace('-', '_')}-{uniq}"
 
     attrs = {
         "org_id": org_id,
@@ -111,9 +115,10 @@ async def cloud_project_create_service_accounts(
             org,
             token,
             project_id,
-            f"cloud-job-{org_id_hash}",
+            f"cloud-job-{org_id_hash}-{uniq}",
             f"Plan Runner for org {org_id}",
             f"Plan Runner for org {org_id}",
+            uniq,
             [role_name],
             condition={
                 "title": "Scope",

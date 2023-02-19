@@ -141,12 +141,6 @@ async def create_cloud_run_job(
         org = await organization.crud.get_org(db, org_id)
         sa_email = str(org.service_account)
 
-    org_id_hash = hashlib.blake2s(
-        str(org_id).encode("utf-8"), digest_size=9
-    ).hexdigest()
-    sa_name = f"cloud-job-{org_id_hash}"
-    sa_email = f"{sa_name}@{project_id}.iam.gserviceaccount.com"
-
     logger.debug(
         f"Scheduling Reliably job in project '{project_id}' with '{sa_email}'"
     )
