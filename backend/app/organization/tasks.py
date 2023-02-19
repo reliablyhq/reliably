@@ -45,7 +45,7 @@ async def cloud_project_create_role(
     org: models.Organization,
     token: str,
     project_id: str,
-    suffix: str,
+    uniq: str,
 ) -> None:
     org_id = str(org.id)
     role_name = f"reliably.org_{org_id.replace('-', '_')}-{uniq}"
