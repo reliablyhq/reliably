@@ -121,7 +121,6 @@ async def cloud_project_create_service_accounts(
             f"cloud-job-{org_id_hash}-{uniq}",
             f"Plan Runner for org {org_id}",
             f"Plan Runner for org {org_id}",
-            uniq,
             [role_name],
             condition={
                 "title": "Scope",
