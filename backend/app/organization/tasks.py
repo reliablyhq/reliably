@@ -43,7 +43,7 @@ async def cloud_project_create_role(
     project_id: str,
 ) -> None:
     org_id = str(org.id)
-    role_name = f"roles/reliably.org_{org_id.replace('-', '_')}"
+    role_name = f"reliably.org_{org_id.replace('-', '_')}"
 
     attrs = {"org_id": org_id, "project_id": project_id, "role": role_name}
 
