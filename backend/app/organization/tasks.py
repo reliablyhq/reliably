@@ -34,7 +34,7 @@ async def create_cloud_resources(org: models.Organization) -> None:
             raise errors.CloudOrganizationCreationError(
                 org_id, "failed to lookup credentials or project_id"
             )
-        
+
         uniq = secrets.token_hex(4)
 
         await cloud_project_create_role(org, tk, project_id, uniq)
@@ -90,7 +90,10 @@ async def cloud_project_create_role(
 
 
 async def cloud_project_create_service_accounts(
-    org: models.Organization, token: str, project_id: str, uniq: str,
+    org: models.Organization,
+    token: str,
+    project_id: str,
+    uniq: str,
 ) -> None:
     org_id = str(org.id)
 
