@@ -64,13 +64,15 @@ async def cloud_project_create_role(
                     "role": {
                         "title": f"Scope for org {org_id}",
                         "includedPermissions": [
-                            "resourcemanager.projects.get",
-                            "resourcemanager.projects.list",
                             "secretmanager.versions.access",
                         ],
                     },
                 },
             )
+
+            if r.status_code == 409:
+                return
+
             if r.status_code > 399:
                 s.set_status(Status(StatusCode.ERROR))
                 raise errors.CloudOrganizationCreationError(
@@ -152,6 +154,10 @@ async def cloud_project_create_service_account(
                     },
                 },
             )
+
+            if r.status_code == 409:
+                return
+
             if r.status_code > 399:
                 s.set_status(Status(StatusCode.ERROR))
                 raise errors.CloudOrganizationCreationError(
