@@ -1,26 +1,16 @@
 import secrets
-from typing import Any, Dict, Final, List, Optional
+from typing import Any, Dict, List, Optional
 
 import httpx
 from opentelemetry.trace.status import Status, StatusCode
 
 from app.database import SessionLocal
 from app.observability import span
-from app.task import get_gcp_token, get_org_id_hash_prefix
+from app.task import get_gcp_token, get_org_id_hash_prefix, get_project_number
 
 from . import crud, errors, models
 
 __all__ = ["create_cloud_resources"]
-SERVICES: Final = (
-    "compute.googleapis.com",
-    "iam.googleapis.com",
-    "container.googleapis.com",
-    "servicenetworking.googleapis.com",
-    "vpcaccess.googleapis.com",
-    "run.googleapis.com",
-    "monitoring.googleapis.com",
-    "secretmanager.googleapis.com",
-)
 
 
 async def create_cloud_resources(org: models.Organization) -> None:
@@ -66,7 +56,7 @@ async def cloud_project_create_role(
                 json={
                     "roleId": role_name,
                     "role": {
-                        "title": f"Scope for org {org_id}",
+                        "title": f"Scope for org '{org.name}' [{org_id}]",
                         "includedPermissions": [
                             "secretmanager.versions.access",
                         ],
@@ -107,20 +97,27 @@ async def cloud_project_create_service_accounts(
         "role_name": role_name,
     }
 
-    expression = "(resource.type == 'secretmanager.googleapis.com/Secret')"
-    expression = f"{expression} && (resource.name.startsWith('projects/{project_id}/secrets/{org_id_hash}_'))"  # noqa: E501
+    with span("cloud-service-accounts", attributes=attrs) as s:
+        project_num = await get_project_number()
+        if not project_num:
+            s.set_status(Status(StatusCode.ERROR))
+            raise errors.CloudOrganizationCreationError(
+                org_id, "Failed to retrieve project number to create role"
+            )
 
-    with span("cloud-service-accounts", attributes=attrs):
+        expression = "(resource.type == 'secretmanager.googleapis.com/Secret')"
+        expression = f"{expression} && (resource.name.startsWith('projects/{project_num}/secrets/{org_id_hash}_'))"  # noqa: E501
+
         await cloud_project_create_service_account(
             org,
             token,
             project_id,
             f"cloud-{org_id_hash}-{uniq}",
-            f"Plan Runner for org {org_id}",
-            f"Plan Runner for org {org_id}",
+            f"Plan Runner Org {org_id}",
+            f"Plan Runner for org '{org.name}' [{org_id}]",
             [role_name],
             condition={
-                "title": "Scope",
+                "title": f"org-{org_id_hash}",
                 "description": f"Org {org_id} secret scope",
                 "expression": expression,
             },
