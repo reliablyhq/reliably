@@ -2,13 +2,6 @@ name: Services CI/CD
 run-name: Services CI/CD to staging by @${{ github.actor }}
 
 on:
-  workflow_dispatch:
-    inputs:
-      terraform_plan_lock_id:
-        required: false
-        type: string
-        description: "If a build failed before, you can try to unlock it by passing its lock id here"
-
   push:
     branches:
       - main

@@ -8,6 +8,7 @@ variable "domain" {}
 variable "backend_image_name" {}
 variable "frontend_image_name" {}
 variable "job_image_name" {}
+variable "job_project_id" {}
 
 # these will be filled from environment variables
 variable "otel_endpoint" {}

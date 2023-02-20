@@ -329,6 +329,10 @@ resource "google_cloud_run_service" "backend_service" {
           name  = "JOB_CONTAINER_IMAGE"
           value = var.job_image_name
         }
+        env {
+          name  = "JOB_PROJECT_ID"
+          value = var.job_project_id
+        }
 
         env {
           name = "STRIPE_API_KEY"

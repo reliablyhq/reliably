@@ -12,9 +12,6 @@ on:
       PROJECT_ENV:
         required: true
         type: string
-      TF_PLAN_LOCK_ID:
-        required: false
-        type: string
     secrets:
       BILLING_ACCOUNT:
         required: true
@@ -65,9 +62,8 @@ jobs:
         -backend-config "bucket=reliably-tf-backends"
         -backend-config "prefix=${{ secrets.RELIABLY_PROJECT_ID }}/backend/state"
     - name: terraform unlock
-      if: github.event.inputs.TF_PLAN_LOCK_ID != ''
       working-directory: ${{ env.TF_DIR }}
-      run: terraform force-unlock -force ${{ inputs.TF_PLAN_LOCK_ID }}
+      run: terraform force-unlock -force 1676902959802061
     - name: terraform validate
       working-directory: ${{ env.TF_DIR }}
       run: terraform validate
