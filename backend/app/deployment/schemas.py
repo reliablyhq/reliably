@@ -1,12 +1,20 @@
 from datetime import datetime
 from typing import List, Literal
 
-from pydantic import UUID4, HttpUrl, SecretStr, validator
+from pydantic import UUID4, Field, HttpUrl, SecretStr, validator
 
+from app.config import get_settings
 from app.schemas import BaseSchema
 
 __all__ = ["Deployment", "DeploymentCreate", "Deployments"]
 ALLOWED_DOMAINS = ("github.com",)
+
+
+def get_cloud_job_image() -> str:
+    settings = get_settings()
+    return settings.JOB_CONTAINER_IMAGE.format(
+        project_id=settings.GCP_PROJECT_ID
+    )
 
 
 class DeploymentNoopDefinition(BaseSchema):
@@ -41,7 +49,7 @@ class DeploymentReliablyCloudSecret(BaseSchema):
 
 class DeploymentReliablyCloudDefinition(BaseSchema):
     type: Literal["reliably_cloud"] = "reliably_cloud"
-    image: str = "europe-docker.pkg.dev/reliably-staging-project/eu-reliably/job:latest"  # noqa
+    image: str = Field(default_factory=get_cloud_job_image)
     location: str = "europe-west1"
 
 
