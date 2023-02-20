@@ -2,7 +2,7 @@ name: Services CI/CD
 run-name: Services CI/CD to staging by @${{ github.actor }}
 
 on:
-  workflow_dispatch:
+  workflow_call:
       terraform_plan_lock_id:
         required: false
         type: string
