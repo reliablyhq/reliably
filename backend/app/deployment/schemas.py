@@ -12,9 +12,7 @@ ALLOWED_DOMAINS = ("github.com",)
 
 def get_cloud_job_image() -> str:
     settings = get_settings()
-    return settings.JOB_CONTAINER_IMAGE.format(
-        project_id=settings.GCP_PROJECT_ID
-    )
+    return settings.JOB_CONTAINER_IMAGE
 
 
 class DeploymentNoopDefinition(BaseSchema):

@@ -55,9 +55,7 @@ class Settings(CommonSettings):
     PLAN_SCHEDULER_SA: str | None
     GCP_LOCATION: str = "europe-west1"
     GCP_PROJECT_ID: str | None
-    JOB_CONTAINER_IMAGE: str = (
-        "europe-docker.pkg.dev/{}/eu-reliably/job:latest"  # noqa
-    )
+    JOB_CONTAINER_IMAGE: str = "reliably/job:latest"
 
 
 @lru_cache()

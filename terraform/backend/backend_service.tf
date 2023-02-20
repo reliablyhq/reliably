@@ -325,6 +325,10 @@ resource "google_cloud_run_service" "backend_service" {
           name  = "PLAN_SCHEDULER_SA"
           value = data.google_service_account.plan_sched_sa.email
         }
+        env {
+          name  = "JOB_CONTAINER_IMAGE"
+          value = var.job_image_name
+        }
 
         env {
           name = "STRIPE_API_KEY"
