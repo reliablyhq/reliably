@@ -7,9 +7,7 @@ variable "stripe_api_key" {}
 variable "domain" {}
 variable "backend_image_name" {}
 variable "frontend_image_name" {}
-variable "job_image_name" {
-  default = "europe-docker.pkg.dev/${var.google_project}/eu-reliably/job:latest"
-}
+variable "job_image_name" {}
 
 # these will be filled from environment variables
 variable "otel_endpoint" {}
