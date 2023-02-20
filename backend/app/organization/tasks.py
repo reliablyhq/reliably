@@ -192,7 +192,10 @@ async def cloud_project_create_service_account(
             policies = r.json()
 
             for role in roles:
-                binding = {"role": role, "members": [sa_email]}
+                binding = {
+                    "role": role,
+                    "members": [f"serviceAccount:{sa_email}"],
+                }
                 if condition:
                     binding["condition"] = condition  # type: ignore
                 policies["bindings"].append(binding)
