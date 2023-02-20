@@ -98,6 +98,7 @@ async def cloud_project_create_service_accounts(
     org_id_hash = get_org_id_hash_prefix(org_id)
 
     role_name = f"roles/reliably.org_{org_id.replace('-', '_')}__{uniq}"
+    role_name = f"projects/{project_id}/{role_name}"
 
     attrs = {
         "org_id": org_id,
