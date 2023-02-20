@@ -44,7 +44,6 @@ jobs:
       PROJECT_ENV: staging
       DOMAIN: app.reliably.dev
       GOOGLE_REGION: europe-west1
-      TF_PLAN_LOCK_ID: ${{ inputs.terraform_plan_lock_id }}
     secrets:
       RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
       TEAM_PLAN_PRICE_ID: ${{ secrets.TEAM_PLAN_PRICE_ID }}
