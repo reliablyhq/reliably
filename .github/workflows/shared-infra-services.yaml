@@ -65,7 +65,7 @@ jobs:
         -backend-config "bucket=reliably-tf-backends"
         -backend-config "prefix=${{ secrets.RELIABLY_PROJECT_ID }}/backend/state"
     - name: terraform unlock
-      if: "${{ github.event.inputs.TF_PLAN_LOCK_ID != '' }}"
+      if: github.event_name == 'workflow_dispatch' && github.event.inputs.TF_PLAN_LOCK_ID != ''
       working-directory: ${{ env.TF_DIR }}
       run: terraform force-unlock -force ${{ inputs.TF_PLAN_LOCK_ID }}
     - name: terraform validate
