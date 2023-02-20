@@ -148,6 +148,26 @@ resource "google_project_iam_custom_role" "custom_secret_role" {
   ]
 }
 
+resource "random_password" "custom_iam_setter_role_suffix" {
+  length  = 6
+  special = false
+  upper   = false
+
+  // force recreating everytime
+  keepers = {
+    uuid = "${uuid()}"
+  }
+}
+
+resource "google_project_iam_custom_role" "custom_setiam_role" {
+  role_id     = "reliably.customIAMSetter_${random_password.custom_iam_setter_role_suffix.result}"
+  title       = "Reliably custom role for setting IAM policies"
+  description = "Reliably custom role for setting IAM policies"
+  permissions = [
+    "resourcemanager.projects.setIamPolicy"
+  ]
+}
+
 resource "google_service_account" "backend_sa" {
   project      = data.google_project.project.number
   account_id   = "backend-service-${random_password.backend_sa_suffix.result}"
@@ -167,7 +187,6 @@ resource "google_project_iam_member" "backend_sa" {
     "roles/cloudtrace.agent",
     "roles/iam.roleAdmin",
     "roles/iam.serviceAccountCreator",
-
   ])
   role    = each.key
   member  = "serviceAccount:${google_service_account.backend_sa.email}"
@@ -180,6 +199,18 @@ resource "google_project_iam_binding" "backend_sa_secret_role" {
     google_project_iam_member.backend_sa
   ]
   role = google_project_iam_custom_role.custom_secret_role.name
+  members = [
+    "serviceAccount:${google_service_account.backend_sa.email}"
+  ]
+  project = data.google_project.project.number
+}
+
+resource "google_project_iam_binding" "backend_sa_iam_setter_role" {
+  depends_on = [
+    google_project_iam_custom_role.custom_setiam_role,
+    google_project_iam_member.backend_sa
+  ]
+  role = google_project_iam_custom_role.custom_setiam_role.name
   members = [
     "serviceAccount:${google_service_account.backend_sa.email}"
   ]
