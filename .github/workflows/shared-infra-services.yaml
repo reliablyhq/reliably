@@ -90,7 +90,7 @@ jobs:
         -var session_key="${{ secrets.SESSION_KEY }}" \
         -var backend_image_name=europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/backend:${{ github.sha}} \
         -var frontend_image_name=europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/frontend:${{ github.sha }} \
-        -var job_image_name=europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/job:latest
+        -var job_image_name=europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/job:latest \
         -var job_project_id="${{ secrets.CLOUD_JOB_PROJECT_ID }}"
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
