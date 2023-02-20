@@ -328,7 +328,9 @@ async def create_cloud_run_job(
 async def store_agent_token_as_secret(
     project_id: str, org_id: str, user_id: str, plan_id: str, gcp_token: str
 ) -> str:
-    secret_name = f"RAT_{plan_id}"
+    prefix = get_org_id_hash_prefix(str(org_id))
+
+    secret_name = f"{prefix}_RAT_{plan_id}"
     attrs = {"project_id": project_id, "secret_name": secret_name}
 
     with span("plan-schedule-get-gcp-info", attributes=attrs):
