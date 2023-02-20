@@ -1,0 +1,25 @@
+name: Staging Job Container Build and Publish
+run-name: Staging Job Container Build and Publish by @${{ github.actor }}
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - main
+    paths: 
+      - 'job/container/**'
+      - '.github/workflows/shared-job-container.yaml'
+      - '.github/workflows/staging-job-container.yaml'
+    tags-ignore:
+      - "**"
+
+jobs:
+  infra-deploy:
+    uses: ./.github/workflows/shared-job-container.yaml
+    with:
+      # Note: because of a quirk in Github Actions, environment variables used in GH Environments, need to be declared here AND in the callable workflow
+      PROJECT_ENV: staging
+    secrets:
+      RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
+      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
