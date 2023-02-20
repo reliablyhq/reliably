@@ -108,7 +108,7 @@ async def cloud_project_create_service_accounts(
     }
 
     expression = "(resource.type == 'secretmanager.googleapis.com/Secret')"
-    expression = f"{expression} && (resource.name.startsWith('projects/{project_id}/secrets/ORG_{org_id_hash}_'))"  # noqa: E501
+    expression = f"{expression} && (resource.name.startsWith('projects/{project_id}/secrets/{org_id_hash}_'))"  # noqa: E501
 
     with span("cloud-service-accounts", attributes=attrs):
         await cloud_project_create_service_account(
