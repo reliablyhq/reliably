@@ -105,7 +105,7 @@ async def cloud_project_create_service_accounts(
                 org_id, "Failed to retrieve project number to create role"
             )
 
-        expression = "(resource.type == 'secretmanager.googleapis.com/Secret')"
+        expression = "(resource.type == 'secretmanager.googleapis.com/SecretVersion')"
         expression = f"{expression} && (resource.name.startsWith('projects/{project_num}/secrets/{org_id_hash}_'))"  # noqa: E501
 
         await cloud_project_create_service_account(
