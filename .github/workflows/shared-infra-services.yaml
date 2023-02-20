@@ -37,8 +37,6 @@ on:
         required: true
       SESSION_KEY:
         required: true
-      CLOUD_RUN_JOB_IMAGE:
-        required: true
 
 jobs:
   deploy-services:
