@@ -97,8 +97,8 @@ resource "google_secret_manager_secret_version" "oauth_github_client_secret_vers
   secret_data = var.oauth_github_client_secret
 }
 
-resource "google_secret_manager_secret" "session_key" {
-  secret_id = "session_key"
+resource "google_secret_manager_secret" "oauth_google_client_id" {
+  secret_id = "oauth_google_client_id"
   replication {
     user_managed {
       replicas {
