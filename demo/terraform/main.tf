@@ -106,25 +106,6 @@ resource "google_sql_database" "demo" {
   collation = "en_US.UTF8"
 }
 
-
-resource "google_sql_database_instance" "read_replica" {
-  name                 = "demo-read-replica"
-  master_instance_name = google_sql_database_instance.demo-db.name
-  region               = var.google_region
-  database_version     = "POSTGRES_14"
-
-  replica_configuration {
-    failover_target = false
-  }
-
-  settings {
-    tier              = "db-g1-small"
-    availability_type = "ZONAL"
-    disk_size         = "100"
-  }
-  deletion_protection = false
-}
-
 resource "random_id" "demo-db-pwd" {
   byte_length = 8
 }
