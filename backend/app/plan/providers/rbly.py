@@ -522,7 +522,7 @@ def build_env_and_volumes(
                 "name": volume_name,
                 "secret": {
                     "items": [{"key": "latest", "path": "controls.json"}],
-                    "secretName": f"INT-{int_id}-control",
+                    "secretName": f"{prefix}_INT-{int_id}-control",
                 },
             }
         )
@@ -540,7 +540,7 @@ def build_env_and_volumes(
                 "name": volume_name,
                 "secret": {
                     "items": [{"key": "latest", "path": "varfile.json"}],
-                    "secretName": f"INT-{int_id}-varfile",
+                    "secretName": f"{prefix}_INT-{int_id}-varfile",
                 },
             }
         )
