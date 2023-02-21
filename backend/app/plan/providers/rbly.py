@@ -392,15 +392,19 @@ async def delete_cloud_resources(
 ) -> None:
     plan_id = str(plan.id)
     job_name = f"plan-{plan_id}"
-    prefix = get_org_id_hash_prefix(str(env.org_id))
-    secret_name = f"{prefix}_RAT_{plan_id}"
+
+    secret_name = None
+    if env:
+        prefix = get_org_id_hash_prefix(str(env.org_id))
+        secret_name = f"{prefix}_RAT_{plan_id}"
+
     base_url = (
         f"https://{dep.location}-run.googleapis.com/apis/run.googleapis.com"
     )
 
     attrs = {
         "plan_id": plan_id,
-        "secret_name": secret_name,
+        "secret_name": secret_name or "",
         "job_name": job_name,
     }
 
@@ -440,14 +444,15 @@ async def delete_cloud_resources(
                     f"{r.status_code} => {r.text}",
                 )
 
-            secret_url = f"https://secretmanager.googleapis.com/v1/projects/{project_id}/secrets/{secret_name}"  # noqa
-            r = await client.delete(secret_url)
-            if r.status_code > 399 and r.status_code != 404:
-                raise PlanFailedError(
-                    plan_id,
-                    "Failed to delete secret for Reliably cloud job's token: "
-                    f"{r.status_code} => {r.json()}",
-                )
+            if secret_name:
+                secret_url = f"https://secretmanager.googleapis.com/v1/projects/{project_id}/secrets/{secret_name}"  # noqa
+                r = await client.delete(secret_url)
+                if r.status_code > 399 and r.status_code != 404:
+                    raise PlanFailedError(
+                        plan_id,
+                        "Failed to delete secret for Reliably job's token: "
+                        f"{r.status_code} => {r.json()}",
+                    )
 
 
 def build_env_and_volumes(
