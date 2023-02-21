@@ -1,3 +1,4 @@
+import random
 from typing import List, Tuple, cast
 
 from authlib.oidc.core import UserInfo
@@ -44,7 +45,8 @@ async def create_org_and_user_from_registration(
     name = info.preferred_username
 
     if await has_name_been_already_taken(db, name):
-        name = f"{name}{info.sub}"
+        suffix = "".join((str(s) for s in random.sample(range(0, 10), 5)))
+        name = f"{name}{suffix}"
 
     db_user = account.models.User(
         email=info.email, username=name, openid_profile=dict(info)
