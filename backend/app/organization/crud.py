@@ -42,6 +42,10 @@ async def create_org_and_user_from_registration(
     db: AsyncSession, info: UserInfo
 ) -> Tuple[models.Organization, account.models.User]:
     name = info.preferred_username
+
+    if await has_name_been_already_taken(db, name):
+        name = f"{name}{info.sub}"
+
     db_user = account.models.User(
         email=info.email, username=name, openid_profile=dict(info)
     )
@@ -192,3 +196,10 @@ async def set_service_account(
         .values(service_account=sa)
     )
     await db.commit()
+
+
+async def has_name_been_already_taken(db: AsyncSession, name: str) -> bool:
+    result = await db.execute(
+        select(models.Organization.id).where(models.Organization.name == name)
+    )
+    return result.scalar() is not None

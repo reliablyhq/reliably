@@ -18,13 +18,13 @@ class Google(OAuthBackend):  # pragma: no cover
 
 def map_userinfo(data: Dict[str, str]) -> UserInfo:
     params = {
-        "sub": str(data["id"]),
+        "sub": data["sub"],
         "name": data["name"],
         "email": data.get("email"),
-        "preferred_username": data["login"],
-        "profile": data["html_url"],
-        "picture": data["avatar_url"],
-        "website": data.get("blog"),
+        "preferred_username": data["given_name"],
+        "profile": data.get("profile"),
+        "picture": data.get("picture"),
+        "website": "",
     }
 
     return UserInfo(params)
