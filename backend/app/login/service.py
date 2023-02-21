@@ -1,4 +1,5 @@
 import logging
+import secrets
 from base64 import b64encode
 from typing import Callable, Dict, Tuple
 
@@ -63,6 +64,8 @@ async def login_with_provider(request: Request, provider: str) -> None:
         # they believe the connection was interrupted. It's a debatable point in
         # HTTP standards
         response.headers["content-length"] = "0"
+
+        request.session["nonce"] = secrets.token_hex()
 
         return response
 
@@ -166,9 +169,9 @@ async def auth_with(
         else:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
 
-        logger.warning(token)
         if "id_token" in token:
-            data = await remote.parse_id_token(request, token)
+            nonce = request.session.pop("nonce", None)
+            data = await remote.parse_id_token(token, nonce)
         else:
             remote.token = token
             data = await remote.userinfo(token=token)
