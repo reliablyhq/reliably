@@ -172,53 +172,56 @@ async def auth_with(
 
         async with SessionLocal() as d:
             if await account.crud.get_user_by_openid(d, user_info) is None:
-                try:
-                    (
-                        org,
-                        user,
-                    ) = await organization.crud.create_org_and_user_from_registration(  # noqa
-                        db, user_info
-                    )
-
-                    # we associate an internal agent to each user so they can
-                    # run verifications from our cloud.
-                    # This is never exposed to users.
-                    with span("login-create-agent") as p:
-                        agt = await agent.crud.create_user_agent(
-                            org, user.id, internal=True  # type: ignore
+                with span("register-user-and-org") as z:
+                    try:
+                        (
+                            org,
+                            user,
+                        ) = await organization.crud.create_org_and_user_from_registration(  # noqa
+                            db, user_info
                         )
-                        p.set_attribute("agent_id", str(agt.id))
 
-                    s.set_attribute("new_user", True)
-                    s.set_attribute("new_org", True)
+                        # we associate an internal agent to each user so they
+                        # can run verifications from our cloud.
+                        # This is never exposed to users.
+                        with span("login-create-agent") as p:
+                            agt = await agent.crud.create_user_agent(
+                                org, user.id, internal=True  # type: ignore
+                            )
+                            p.set_attribute("agent_id", str(agt.id))
 
-                    background_tasks.add_task(
-                        organization.tasks.create_cloud_resources, org
-                    )
+                        s.set_attribute("new_user", True)
+                        s.set_attribute("new_org", True)
 
-                    return org, user
-                except account.errors.UserAlreadyExistError:
-                    s.set_status(
-                        Status(StatusCode.ERROR), "user already exists"
-                    )
-                    logger.error(
-                        "user could not be created because it already "
-                        "exists with that name but with a different openid "
-                        "identifier"
-                    )
-                    raise HTTPException(
-                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-                    )
-                except organization.errors.OrgAlreadyExistError:
-                    s.set_status(Status(StatusCode.ERROR), "org already exists")
-                    logger.error(
-                        "org could not be created because it already "
-                        "exists with that name but with a different openid "
-                        "identifier"
-                    )
-                    raise HTTPException(
-                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-                    )
+                        background_tasks.add_task(
+                            organization.tasks.create_cloud_resources, org
+                        )
+
+                        return org, user
+                    except account.errors.UserAlreadyExistError:
+                        z.set_status(
+                            Status(StatusCode.ERROR), "user already exists"
+                        )
+                        logger.error(
+                            "user could not be created because it already "
+                            "exists with that name but with a different openid "
+                            "identifier"
+                        )
+                        raise HTTPException(
+                            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+                        )
+                    except organization.errors.OrgAlreadyExistError:
+                        z.set_status(
+                            Status(StatusCode.ERROR), "org already exists"
+                        )
+                        logger.error(
+                            "org could not be created because it already "
+                            "exists with that name but with a different openid "
+                            "identifier"
+                        )
+                        raise HTTPException(
+                            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+                        )
 
             s.set_attribute("new_user", False)
             s.set_attribute("new_org", False)
