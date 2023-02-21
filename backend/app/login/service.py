@@ -170,6 +170,8 @@ async def auth_with(
             remote.token = token
             data = await remote.userinfo(token=token)
 
+        s.set_attribute("openid", data)
+
         user_info = user_info_mapper(data)
         try:
             (
