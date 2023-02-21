@@ -1,3 +1,4 @@
+import logging
 from base64 import b64encode
 from typing import Callable, Dict, Tuple
 
@@ -5,6 +6,7 @@ import orjson
 from authlib.integrations.starlette_client import StarletteOAuth2App
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from fastapi.responses import RedirectResponse
+from opentelemetry.trace.status import Status, StatusCode
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
@@ -19,6 +21,7 @@ from .providers.google import Google, map_userinfo as map_google_user_info
 
 router = APIRouter(prefix="/login")
 OAUTH_PROVIDERS = {"github": GitHub, "google": Google}
+logger = logging.getLogger()
 
 
 @router.get(
@@ -88,6 +91,7 @@ async def auth_with_github(
             request,
             oauth.github,
             map_github_user_info,
+            background_tasks,
             code,
             state,
             id_token,
@@ -96,10 +100,6 @@ async def auth_with_github(
 
         s.set_attribute("user_id", str(user.id))
         s.set_attribute("username", str(user.username))
-
-        background_tasks.add_task(
-            organization.tasks.create_cloud_resources, org
-        )
 
         request.session["user"] = str(user.id)  # type: ignore
         return f"/authorized?context={org.id}"
@@ -128,6 +128,7 @@ async def auth_with_google(
             request,
             oauth.google,
             map_google_user_info,
+            background_tasks,
             code,
             state,
             id_token,
@@ -137,10 +138,6 @@ async def auth_with_google(
         s.set_attribute("user_id", str(user.id))
         s.set_attribute("username", str(user.username))
 
-        background_tasks.add_task(
-            organization.tasks.create_cloud_resources, org
-        )
-
         request.session["user"] = str(user.id)  # type: ignore
         return f"/authorized?context={org.id}"
 
@@ -149,6 +146,7 @@ async def auth_with(
     request: Request,
     remote: StarletteOAuth2App,
     user_info_mapper: Callable,
+    background_tasks: BackgroundTasks,
     code: str,
     state: str | None = None,
     id_token: str | None = None,
@@ -171,30 +169,57 @@ async def auth_with(
             data = await remote.userinfo(token=token)
 
         user_info = user_info_mapper(data)
-        try:
-            (
-                org,
-                user,
-            ) = await organization.crud.create_org_and_user_from_registration(
-                db, user_info
-            )
 
-            # we associate an internal agent to each user so they can
-            # run verifications from our cloud. This is never exposed to users.
-            with span("login-create-agent") as p:
-                agt = await agent.crud.create_user_agent(
-                    org, user.id, internal=True  # type: ignore
-                )
-                p.set_attribute("agent_id", str(agt.id))
+        async with SessionLocal() as d:
+            if await account.crud.get_user_by_openid(d, user_info) is None:
+                try:
+                    (
+                        org,
+                        user,
+                    ) = await organization.crud.create_org_and_user_from_registration(  # noqa
+                        db, user_info
+                    )
 
-            s.set_attribute("new_user", True)
-            s.set_attribute("new_org", True)
+                    # we associate an internal agent to each user so they can
+                    # run verifications from our cloud.
+                    # This is never exposed to users.
+                    with span("login-create-agent") as p:
+                        agt = await agent.crud.create_user_agent(
+                            org, user.id, internal=True  # type: ignore
+                        )
+                        p.set_attribute("agent_id", str(agt.id))
 
-            return org, user
-        except (
-            account.errors.UserAlreadyExistError,
-            organization.errors.OrgAlreadyExistError,
-        ):
+                    s.set_attribute("new_user", True)
+                    s.set_attribute("new_org", True)
+
+                    background_tasks.add_task(
+                        organization.tasks.create_cloud_resources, org
+                    )
+
+                    return org, user
+                except account.errors.UserAlreadyExistError:
+                    s.set_status(
+                        Status(StatusCode.ERROR), "user already exists"
+                    )
+                    logger.error(
+                        "user could not be created because it already "
+                        "exists with that name but with a different openid "
+                        "identifier"
+                    )
+                    raise HTTPException(
+                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+                    )
+                except organization.errors.OrgAlreadyExistError:
+                    s.set_status(Status(StatusCode.ERROR), "org already exists")
+                    logger.error(
+                        "org could not be created because it already "
+                        "exists with that name but with a different openid "
+                        "identifier"
+                    )
+                    raise HTTPException(
+                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+                    )
+
             s.set_attribute("new_user", False)
             s.set_attribute("new_org", False)
 
