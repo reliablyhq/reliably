@@ -45,6 +45,8 @@ class Settings(CommonSettings):
     OAUTH_GITHUB_ENABLED: bool = False
     OAUTH_GITHUB_CLIENT_ID: str | None
     OAUTH_GITHUB_CLIENT_SECRET: str | None
+    OAUTH_GOOGLE_CLIENT_ID: str | None
+    OAUTH_GOOGLE_CLIENT_SECRET: str | None
 
     # Stripe
     STRIPE_API_KEY: str
