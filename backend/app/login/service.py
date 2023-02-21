@@ -183,9 +183,11 @@ async def auth_with(
 
             # we associate an internal agent to each user so they can
             # run verifications from our cloud. This is never exposed to users.
-            await agent.crud.create_user_agent(
-                org, user.id, internal=True  # type: ignore
-            )
+            with span("login-create-agent") as p:
+                agt = await agent.crud.create_user_agent(
+                    org, user.id, internal=True  # type: ignore
+                )
+                p.set_attribute("agent_id", str(agt.id))
 
             s.set_attribute("new_user", True)
             s.set_attribute("new_org", True)
