@@ -279,7 +279,7 @@ async def users_stream(websocket: WebSocket):
         while True:
             await websocket.receive_text()
             
-            if await finished_event.is_set():
+            if finished_event.is_set():
                 await websocket.close()
                 break
     finally:
