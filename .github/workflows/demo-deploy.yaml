@@ -1,4 +1,4 @@
-name: reliably demo project infra deploy
+name: Create and Deploy Demo in Staging
 
 on:
   workflow_call:
