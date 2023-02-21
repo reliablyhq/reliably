@@ -1,4 +1,3 @@
-import logging
 from base64 import b64encode
 from typing import Callable, Dict, Tuple
 
@@ -20,7 +19,6 @@ from .providers.google import Google, map_userinfo as map_google_user_info
 
 router = APIRouter(prefix="/login")
 OAUTH_PROVIDERS = {"github": GitHub, "google": Google}
-logger = logging.getLogger()
 
 
 @router.get(
