@@ -261,7 +261,7 @@ def create_varfile_from_integration(
             token = get_value_from_secrets(integration, "slack-token")
             var_info["secrets"]["reliably-integration-slack"] = {"token": token}
         case "opentelemetry":
-            sa = get_value_from_secrets(integration, "service-account")
+            sa = get_value_from_secrets(integration, "gcp-creds")
             var_info["configuration"]["otel_gcp_service_account"] = sa
 
     return orjson.dumps(var_info, option=orjson.OPT_INDENT_2)
