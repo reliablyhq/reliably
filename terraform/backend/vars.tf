@@ -16,6 +16,8 @@ variable "otel_api_key" {}
 variable "otel_enable_gcp" {}
 variable "oauth_github_client_id" {}
 variable "oauth_github_client_secret" {}
+variable "oauth_google_client_id" {}
+variable "oauth_google_client_secret" {}
 variable "session_key" {}
 
 # taken from https://github.com/GoogleCloudPlatform/terraform-google-cloud-run/blob/main/modules/secure-cloud-run-core/variables.tf

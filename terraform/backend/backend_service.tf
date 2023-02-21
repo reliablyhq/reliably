@@ -108,6 +108,40 @@ resource "google_secret_manager_secret" "session_key" {
   }
 }
 
+resource "google_secret_manager_secret_version" "oauth_google_client_id_version" {
+  secret = google_secret_manager_secret.oauth_google_client_id.id
+
+  secret_data = var.oauth_google_client_id
+}
+
+resource "google_secret_manager_secret" "oauth_google_client_secret" {
+  secret_id = "oauth_google_client_secret"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret_version" "oauth_google_client_secret_version" {
+  secret = google_secret_manager_secret.oauth_google_client_secret.id
+
+  secret_data = var.oauth_google_client_secret
+}
+
+resource "google_secret_manager_secret" "session_key" {
+  secret_id = "session_key"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
 resource "google_secret_manager_secret_version" "session_key_version" {
   secret = google_secret_manager_secret.session_key.id
 
@@ -440,6 +474,24 @@ resource "google_cloud_run_service" "backend_service" {
           value_from {
             secret_key_ref {
               name = "oauth_github_client_secret"
+              key  = "latest"
+            }
+          }
+        }
+        env {
+          name = "OAUTH_GOOGLE_CLIENT_ID"
+          value_from {
+            secret_key_ref {
+              name = "oauth_google_client_id"
+              key  = "latest"
+            }
+          }
+        }
+        env {
+          name = "OAUTH_GOOGLE_CLIENT_SECRET"
+          value_from {
+            secret_key_ref {
+              name = "oauth_google_client_secret"
               key  = "latest"
             }
           }

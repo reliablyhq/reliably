@@ -15,9 +15,10 @@ from app.observability import span
 
 from . import oauth
 from .providers.github import GitHub, map_userinfo as map_github_user_info
+from .providers.google import Google, map_userinfo as map_google_user_info
 
 router = APIRouter(prefix="/login")
-OAUTH_PROVIDERS = {"github": GitHub}
+OAUTH_PROVIDERS = {"github": GitHub, "google": Google}
 
 
 @router.get(
@@ -87,6 +88,46 @@ async def auth_with_github(
             request,
             oauth.github,
             map_github_user_info,
+            code,
+            state,
+            id_token,
+            db,
+        )
+
+        s.set_attribute("user_id", str(user.id))
+        s.set_attribute("username", str(user.username))
+
+        background_tasks.add_task(
+            organization.tasks.create_cloud_resources, org
+        )
+
+        request.session["user"] = str(user.id)  # type: ignore
+        return f"/authorized?context={org.id}"
+
+
+@router.get(
+    "/with/google/authorized",
+    response_class=RedirectResponse,
+    status_code=status.HTTP_302_FOUND,
+    description="Redirected to the authenticated page from Google",
+    tags=["Auth"],
+    summary="Redirect to an authenticated page",
+)
+async def auth_with_google(
+    request: Request,
+    code: str,
+    background_tasks: BackgroundTasks,
+    state: str | None = None,
+    id_token: str | None = None,
+    db: AsyncSession = Depends(get_db),
+) -> str:
+    with span("login-auth-with-google") as s:
+        s.set_attribute("auth_provider", "google")
+
+        org, user = await auth_with(
+            request,
+            oauth.google,
+            map_google_user_info,
             code,
             state,
             id_token,
