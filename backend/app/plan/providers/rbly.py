@@ -392,7 +392,8 @@ async def delete_cloud_resources(
 ) -> None:
     plan_id = str(plan.id)
     job_name = f"plan-{plan_id}"
-    secret_name = f"RAT_{plan_id}"
+    prefix = get_org_id_hash_prefix(str(env.org_id))
+    secret_name = f"{prefix}_RAT_{plan_id}"
     base_url = (
         f"https://{dep.location}-run.googleapis.com/apis/run.googleapis.com"
     )
