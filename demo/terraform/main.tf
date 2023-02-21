@@ -116,7 +116,6 @@ resource "google_sql_user" "demo-db-user" {
   password = random_id.demo-db-pwd.hex
 }
 
-
 resource "google_sql_ssl_cert" "db_demo_client_cert" {
   project     = var.google_project
   common_name = "reliably_db_cert"
