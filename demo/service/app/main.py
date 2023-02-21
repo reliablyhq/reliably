@@ -276,7 +276,11 @@ async def users_stream(websocket: WebSocket):
     await websocket.accept()
     await add_connection(websocket)
     try:
-        await finished_event.wait()
-        await websocket.close()
+        while True:
+            await websocket.receive_text()
+            
+            if await finished_event.is_set():
+                await websocket.close()
+                break
     finally:
         await remove_connection(websocket)
