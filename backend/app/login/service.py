@@ -11,6 +11,7 @@ from starlette.requests import Request
 from app import account, agent, organization, series
 from app.database import SessionLocal
 from app.dependencies.database import get_db
+from app.observability import span
 
 from . import oauth
 from .providers.github import GitHub, map_userinfo as map_github_user_info
@@ -37,27 +38,30 @@ OAUTH_PROVIDERS = {"github": GitHub}
     },
 )
 async def login_with_provider(request: Request, provider: str) -> None:
-    if provider not in OAUTH_PROVIDERS:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+    with span("login-with-github") as s:
+        if provider not in OAUTH_PROVIDERS:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
-    client = oauth.create_client(provider)
-    if client is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+        client = oauth.create_client(provider)
+        if client is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
-    state: Dict[str, str] = {}
-    redirect_uri = request.url_for(f"auth_with_{provider}")
-    response = await client.authorize_redirect(
-        request,
-        redirect_uri=redirect_uri,
-        state=b64encode(orjson.dumps(state)).decode("utf-8"),
-    )
+        s.set_attribute("auth_provider", provider)
 
-    # some reverse proxies fail when content length is missing
-    # they believe the connection was interrupted. It's a debatable point in
-    # HTTP standards
-    response.headers["content-length"] = "0"
+        state: Dict[str, str] = {}
+        redirect_uri = request.url_for(f"auth_with_{provider}")
+        response = await client.authorize_redirect(
+            request,
+            redirect_uri=redirect_uri,
+            state=b64encode(orjson.dumps(state)).decode("utf-8"),
+        )
 
-    return response
+        # some reverse proxies fail when content length is missing
+        # they believe the connection was interrupted. It's a debatable point in
+        # HTTP standards
+        response.headers["content-length"] = "0"
+
+        return response
 
 
 @router.get(
@@ -76,14 +80,28 @@ async def auth_with_github(
     id_token: str | None = None,
     db: AsyncSession = Depends(get_db),
 ) -> str:
-    org, user = await auth_with(
-        request, oauth.github, map_github_user_info, code, state, id_token, db
-    )
+    with span("login-auth-with-github") as s:
+        s.set_attribute("auth_provider", "github")
 
-    background_tasks.add_task(organization.tasks.create_cloud_resources, org)
+        org, user = await auth_with(
+            request,
+            oauth.github,
+            map_github_user_info,
+            code,
+            state,
+            id_token,
+            db,
+        )
 
-    request.session["user"] = str(user.id)  # type: ignore
-    return f"/authorized?context={org.id}"
+        s.set_attribute("user_id", str(user.id))
+        s.set_attribute("username", str(user.username))
+
+        background_tasks.add_task(
+            organization.tasks.create_cloud_resources, org
+        )
+
+        request.session["user"] = str(user.id)  # type: ignore
+        return f"/authorized?context={org.id}"
 
 
 async def auth_with(
@@ -94,65 +112,73 @@ async def auth_with(
     state: str | None = None,
     id_token: str | None = None,
     db: AsyncSession = Depends(get_db),
-) -> Tuple[organization.models.Organization, account.models.User | None]:
-    if code:
-        token = await remote.authorize_access_token(request)
-        if id_token:
-            token["id_token"] = id_token
-    elif id_token:
-        token = {"id_token": id_token}
-    else:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+) -> Tuple[organization.models.Organization, account.models.User]:
+    with span("login-auth-with") as s:
+        if code:
+            token = await remote.authorize_access_token(request)
+            if id_token:
+                token["id_token"] = id_token
+        elif id_token:
+            token = {"id_token": id_token}
+        else:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
 
-    if "id_token" in token:
-        data = await remote.parse_id_token(request, token)
-    else:
-        remote.token = token
-        data = await remote.userinfo(token=token)
+        if "id_token" in token:
+            data = await remote.parse_id_token(request, token)
+        else:
+            remote.token = token
+            data = await remote.userinfo(token=token)
 
-    user_info = user_info_mapper(data)
-    try:
-        (
-            org,
-            user,
-        ) = await organization.crud.create_org_and_user_from_registration(
-            db, user_info
-        )
-
-        # we associate an internal agent to each user so they can
-        # run verifications from our cloud. This is never exposed to users.
-        await agent.crud.create_user_agent(
-            org, user.id, internal=True  # type: ignore
-        )
-
-        return org, user
-    except (
-        account.errors.UserAlreadyExistError,
-        organization.errors.OrgAlreadyExistError,
-    ):
-        async with SessionLocal() as db:
-            user = await account.crud.get_user_by_openid(
-                db, user_info  # type: ignore
-            )
-            orgs = await organization.crud.get_user_orgs(
-                db, user.id  # type: ignore
+        user_info = user_info_mapper(data)
+        try:
+            (
+                org,
+                user,
+            ) = await organization.crud.create_org_and_user_from_registration(
+                db, user_info
             )
 
-            org = orgs[0]
-            org_id = org.id
-            if not await agent.crud.get_user_internal_agent(
-                db, org.id, user.id  # type: ignore
-            ):
-                await agent.crud.create_user_agent(
-                    org, user.id, internal=True  # type: ignore
-                )
+            # we associate an internal agent to each user so they can
+            # run verifications from our cloud. This is never exposed to users.
+            await agent.crud.create_user_agent(
+                org, user.id, internal=True  # type: ignore
+            )
 
-            async with SessionLocal() as d:
-                if not await series.crud.org.has_org_series(
-                    d, org_id  # type: ignore
-                ):
-                    await series.crud.org.initialize_org_series(
-                        org.id  # type: ignore
+            s.set_attribute("new_user", True)
+            s.set_attribute("new_org", True)
+
+            return org, user
+        except (
+            account.errors.UserAlreadyExistError,
+            organization.errors.OrgAlreadyExistError,
+        ):
+            s.set_attribute("new_user", False)
+            s.set_attribute("new_org", False)
+
+            with span("login-auth-with-user"):
+                async with SessionLocal() as db:
+                    user = await account.crud.get_user_by_openid(
+                        db, user_info  # type: ignore
+                    )
+                    orgs = await organization.crud.get_user_orgs(
+                        db, user.id  # type: ignore
                     )
 
-            return orgs[0], user
+                    org = orgs[0]
+                    org_id = org.id
+                    if not await agent.crud.get_user_internal_agent(
+                        db, org.id, user.id  # type: ignore
+                    ):
+                        await agent.crud.create_user_agent(
+                            org, user.id, internal=True  # type: ignore
+                        )
+
+                    async with SessionLocal() as d:
+                        if not await series.crud.org.has_org_series(
+                            d, org_id  # type: ignore
+                        ):
+                            await series.crud.org.initialize_org_series(
+                                org.id  # type: ignore
+                            )
+
+                    return orgs[0], user

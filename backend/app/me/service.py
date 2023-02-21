@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import account, organization, token
 from app.dependencies.auth import with_user
 from app.dependencies.database import get_db
+from app.observability import span
 
 from . import schemas
 
@@ -30,19 +31,21 @@ async def info(
     user: account.models.User = Depends(with_user),
     db: AsyncSession = Depends(get_db),
 ) -> Dict:
-    info = {
-        "profile": account.schemas.UserProfile(
-            username=user.username,
-            email=user.email,
-            id=user.id,
-            openid_profile=user.openid_profile,
-        ),
-        "orgs": await organization.crud.get_user_orgs(
-            db, user.id  # type: ignore
-        ),
-    }
+    attrs = {"user_id": str(user.id)}
+    with span("api-me-info", attributes=attrs):
+        info = {
+            "profile": account.schemas.UserProfile(
+                username=user.username,
+                email=user.email,
+                id=user.id,
+                openid_profile=user.openid_profile,
+            ),
+            "orgs": await organization.crud.get_user_orgs(
+                db, user.id  # type: ignore
+            ),
+        }
 
-    return info
+        return info
 
 
 @router.get(
@@ -63,11 +66,17 @@ async def tokens(
     user: account.models.User = Depends(with_user),
     db: AsyncSession = Depends(get_db),
 ) -> List:
-    data = []
+    attrs = {"user_id": str(user.id)}
+    with span("api-me-tokens", attributes=attrs):
+        data = []
 
-    orgs = await organization.crud.get_user_orgs(db, user.id)  # type: ignore
-    for org in orgs:
-        toks = await token.crud.get_tokens(db, org.id, user.id)  # type: ignore
-        data.append({"org": org, "tokens": toks})
+        orgs = await organization.crud.get_user_orgs(
+            db, user.id  # type: ignore
+        )
+        for org in orgs:
+            toks = await token.crud.get_tokens(
+                db, org.id, user.id  # type: ignore
+            )
+            data.append({"org": org, "tokens": toks})
 
-    return data
+        return data
