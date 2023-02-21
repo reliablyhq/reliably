@@ -1,3 +1,4 @@
+import logging
 from base64 import b64encode
 from typing import Callable, Dict, Tuple
 
@@ -19,6 +20,7 @@ from .providers.google import Google, map_userinfo as map_google_user_info
 
 router = APIRouter(prefix="/login")
 OAUTH_PROVIDERS = {"github": GitHub, "google": Google}
+logger = logging.getLogger()
 
 
 @router.get(
@@ -164,13 +166,12 @@ async def auth_with(
         else:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
 
+        logger.warning(token)
         if "id_token" in token:
             data = await remote.parse_id_token(request, token)
         else:
             remote.token = token
             data = await remote.userinfo(token=token)
-
-        s.set_attribute("openid", data)
 
         user_info = user_info_mapper(data)
         try:
