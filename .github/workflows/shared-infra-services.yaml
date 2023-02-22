@@ -47,6 +47,8 @@ on:
         required: true
       ACTIVE_CAMPAIGN_KEY:
         required: true
+      ACTIVE_CAMPAIGN_NEW_USER_LIST_ID:
+        required: true
 
 jobs:
   deploy-services:
