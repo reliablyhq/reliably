@@ -11,17 +11,10 @@ on:
         required: true
       RELIABLY_PROJECT_ID:
         required: true
-      TEAM_PLAN_PRICE_ID:
-        required: true
-      STRIPE_API_KEY:
-        required: true
 
 jobs:
   build-backend:
     uses: ./.github/workflows/shared-backend-build.yaml
-    secrets:
-      TEAM_PLAN_PRICE_ID: ${{ secrets.TEAM_PLAN_PRICE_ID }}
-      STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
   publish-backend:
     uses: ./.github/workflows/shared-backend-publish.yaml
     needs:

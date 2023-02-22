@@ -2,11 +2,6 @@ name: Backend Build and Test
 
 on:
   workflow_call:
-    secrets:
-      TEAM_PLAN_PRICE_ID:
-        required: true
-      STRIPE_API_KEY:
-        required: true
 
 jobs:
   lint-and-test:
@@ -46,8 +41,5 @@ jobs:
 
     - name: run the tests
       working-directory: ./backend
-      env:
-        STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
-        TEAM_PLAN_PRICE_ID: ${{ secrets.TEAM_PLAN_PRICE_ID }}
       run: |
         echo "pass"
