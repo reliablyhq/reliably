@@ -1,5 +1,6 @@
 import logging
-from contextlib import contextmanager
+from contextlib import asynccontextmanager
+from typing import AsyncGenerator
 
 import httpx
 from opentelemetry.trace.status import Status, StatusCode
@@ -12,13 +13,15 @@ __all__ = ["register_contact", "register_account"]
 logger = logging.getLogger()
 
 
-@contextmanager
-async def active_campaign() -> httpx.AsyncClient:
+@asynccontextmanager
+async def active_campaign() -> AsyncGenerator[httpx.AsyncClient, None]:
     settings = get_settings()
 
     async with httpx.AsyncClient(http2=True, timeout=30) as c:
-        c.base_url = settings.ACTIVE_CAMPAIGN_URL
-        c.headers = {"Api-Token": settings.ACTIVE_CAMPAIGN_KEY}
+        c.base_url = httpx.URL(str(settings.ACTIVE_CAMPAIGN_URL))
+        c.headers = httpx.Headers(
+            {"Api-Token": str(settings.ACTIVE_CAMPAIGN_KEY)}
+        )
         yield c
 
 
@@ -26,7 +29,7 @@ async def register_account(org_id: str, org_name: str) -> None:
     attrs = {"org": org_name, "org_id": org_id}
     with span("ac-create-account", attributes=attrs) as s:
         async with active_campaign() as ac:
-            r = ac.post(
+            r = await ac.post(
                 "/api/3/accounts",
                 json={
                     "account": {
@@ -54,7 +57,7 @@ async def register_contact(
     attrs = {"id": user_id, "email": email}
     with span("ac-create-contact", attributes=attrs) as s:
         async with active_campaign() as ac:
-            r = ac.post(
+            r = await ac.post(
                 "/api/3/contacts",
                 json={
                     "contact": {
