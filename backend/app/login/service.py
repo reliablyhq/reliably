@@ -207,7 +207,7 @@ async def auth_with(
                             campaign.register_contact,
                             str(user.id),
                             str(user.email),
-                            data.give_name,
+                            data.given_name,
                             data.family_name,
                         )
 
