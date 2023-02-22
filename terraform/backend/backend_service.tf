@@ -165,6 +165,23 @@ resource "google_secret_manager_secret_version" "activecampaign_key_version" {
   secret_data = var.active_campaign_key
 }
 
+resource "google_secret_manager_secret" "activecampaign_url" {
+  secret_id = "active_campaign_url"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret_version" "activecampaign_url_version" {
+  secret = google_secret_manager_secret.activecampaign_url.id
+
+  secret_data = var.active_campaign_url
+}
+
 resource "random_password" "backend_sa_suffix" {
   length  = 8
   special = false
