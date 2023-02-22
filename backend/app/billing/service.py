@@ -12,7 +12,7 @@ from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 from app.observability import span
 
-from . import schemas
+from . import crud, schemas
 
 __all__ = ["router"]
 
@@ -25,7 +25,7 @@ logger = logging.getLogger(__file__)
     response_model=schemas.CheckoutSession,
     status_code=status.HTTP_200_OK,
     description="Get a Payment checkout session",
-    tags=["CheckoutSession"],
+    tags=["Billing"],
     summary="Get a Payment checkout session",
     responses={
         status.HTTP_200_OK: {
@@ -54,6 +54,7 @@ async def get_checkout_session(
                 f"[{str(org.id)}]"
             )
 
+            base_url = f"https://{settings.HOSTNAME}"
             stripe.api_key = api_key
             checkout_session = stripe.checkout.Session.create(
                 line_items=[
@@ -63,14 +64,20 @@ async def get_checkout_session(
                     },
                 ],
                 metadata={"org_id": org.id},
-                # TODO:  probably need to include the org's main user email here
                 mode="subscription",
-                success_url="https://"
-                + settings.HOSTNAME
-                + "/billing/payment/success?session_id={CHECKOUT_SESSION_ID}",
-                cancel_url="https://"
-                + settings.HOSTNAME
-                + "/billing/payment/failed",
+                success_url=f"{base_url}/billing/payment/success?session_id={{CHECKOUT_SESSION_ID}}",
+                cancel_url=f"{base_url}/billing/payment/failed",
+                consent_collection={"terms_of_service": {"required": True}},
+                invoice_creation={
+                    "enabled": True,
+                },
+                tax_id_collection={
+                    "enabled": True,
+                },
+                customer_update={
+                    "name": "auto",
+                    "address": "auto",
+                },
             )
 
             logger.info(
@@ -79,6 +86,16 @@ async def get_checkout_session(
             )
 
             s.set_attribute("link", checkout_session.url)
+
+            payment = await crud.create_payment(
+                db,
+                schemas.PaymentCreate(
+                    org_id=org.id, payload=checkout_session.to_dict_recursive()
+                ),
+            )
+
+            s.set_attribute("payment_id", str(payment.id))
+
             return {"link": checkout_session.url, "err": ""}
         except Exception:
             s.set_status(Status(StatusCode.ERROR))
@@ -89,6 +106,3 @@ async def get_checkout_session(
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
-
-
-# TODO: webhook endpoint

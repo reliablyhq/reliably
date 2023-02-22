@@ -50,6 +50,7 @@ class Settings(CommonSettings):
 
     # Stripe
     STRIPE_API_KEY: str | None
+    STRIPE_WEBHOOK_SECRET: str | None
     TEAM_PLAN_PRICE_ID: str | None
 
     # ActiveCampaign

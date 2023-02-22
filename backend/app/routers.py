@@ -14,6 +14,7 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     from app.account.service import router as user_router
     from app.agent.service import router as agent_router
     from app.billing.service import router as stripe_router
+    from app.billing.webhook import router as billing_webhook_router
     from app.catalog.service import router as catalog_router
     from app.deployment.service import router as deployment_router
     from app.environment.service import router as env_router
@@ -32,6 +33,8 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     from app.series.service import router as series_router
     from app.snapshot.service import router as snapshot_router
     from app.token.service import router as token_router
+
+    webhook_router = APIRouter(prefix="/webhooks")
 
     api_router = APIRouter(
         prefix="/api/v1", dependencies=[Depends(validate_auth)]
@@ -91,6 +94,8 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
         integration_router, include_in_schema=False
     )
 
+    webhook_router.include_router(billing_webhook_router)
+
     api_router.include_router(admin_api_router)
     api_router.include_router(needs_org_router)
     api_router.include_router(top_level_router)
@@ -100,3 +105,4 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     app.include_router(api_router)
     app.include_router(login_router)
     app.include_router(web_router)
+    app.include_router(webhook_router)

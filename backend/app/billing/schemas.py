@@ -1,12 +1,25 @@
-from pydantic import AnyUrl
+from datetime import datetime
+from typing import Any, Dict
+
+from pydantic import UUID4, AnyUrl
 
 from app.schemas import BaseSchema
 
-__all__ = [
-    "CheckoutSession",
-]
+__all__ = ["CheckoutSession", "Payment", "PaymentCreate"]
 
 
 class CheckoutSession(BaseSchema):
     link: AnyUrl
     err: str
+
+
+class PaymentCreate(BaseSchema):
+    org_id: UUID4
+    payload: Dict[str, Any]
+
+
+class Payment(BaseSchema):
+    id: UUID4
+    org_id: UUID4
+    created_date: datetime
+    payload: Dict[str, Any]
