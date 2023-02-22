@@ -53,8 +53,8 @@ class Settings(CommonSettings):
     TEAM_PLAN_PRICE_ID: str | None
 
     # ActiveCampaign
-    ACTIVE_CAMPAIGN_URL = HttpUrl | None
-    ACTIVE_CAMPAIGN_KEY = str | None
+    ACTIVE_CAMPAIGN_URL: HttpUrl | None
+    ACTIVE_CAMPAIGN_KEY: str | None
 
     # Reliably GCP jobs
     CLOUDRUN_JOB_SA: str | None
