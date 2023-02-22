@@ -10,7 +10,7 @@ from opentelemetry.trace.status import Status, StatusCode
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from app import account, agent, organization, series
+from app import account, agent, campaign, organization, series
 from app.database import SessionLocal
 from app.dependencies.database import get_db
 from app.observability import span
@@ -195,6 +195,20 @@ async def auth_with(
 
                         background_tasks.add_task(
                             organization.tasks.create_cloud_resources, org
+                        )
+
+                        background_tasks.add_task(
+                            campaign.register_account,
+                            str(org.id),
+                            str(org.name),
+                        )
+
+                        background_tasks.add_task(
+                            campaign.register_contact,
+                            str(user.id),
+                            str(user.email),
+                            data.give_name,
+                            data.family_name,
                         )
 
                         return org, user

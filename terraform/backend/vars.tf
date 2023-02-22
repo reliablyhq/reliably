@@ -19,6 +19,8 @@ variable "oauth_github_client_secret" {}
 variable "oauth_google_client_id" {}
 variable "oauth_google_client_secret" {}
 variable "session_key" {}
+variable "active_campaign_url" {}
+variable "active_campaign_key" {}
 
 # taken from https://github.com/GoogleCloudPlatform/terraform-google-cloud-run/blob/main/modules/secure-cloud-run-core/variables.tf
 variable "default_rules" {

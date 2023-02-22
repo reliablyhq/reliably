@@ -367,6 +367,14 @@ resource "google_cloud_run_service" "backend_service" {
           name  = "JOB_PROJECT_ID"
           value = var.job_project_id
         }
+        env {
+          name  = "ACTIVE_CAMPAIGN_URL"
+          value = var.active_campaign_url
+        }
+        env {
+          name  = "ACTIVE_CAMPAIGN_KEY"
+          value = var.active_campaign_key
+        }
 
         env {
           name = "STRIPE_API_KEY"

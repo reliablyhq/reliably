@@ -1,0 +1,73 @@
+import logging
+from contextlib import contextmanager
+
+import httpx
+from opentelemetry.trace.status import Status, StatusCode
+
+from app.config import get_settings
+from app.observability import span
+
+__all__ = ["register_contact", "register_account"]
+
+logger = logging.getLogger()
+
+
+@contextmanager
+async def active_campaign() -> httpx.AsyncClient:
+    settings = get_settings()
+
+    async with httpx.AsyncClient(http2=True, timeout=30) as c:
+        c.base_url = settings.ACTIVE_CAMPAIGN_URL
+        c.headers = {"Api-Token": settings.ACTIVE_CAMPAIGN_KEY}
+        yield c
+
+
+async def register_account(org_id: str, org_name: str) -> None:
+    attrs = {"org": org_name, "org_id": org_id}
+    with span("ac-create-account", attributes=attrs) as s:
+        async with active_campaign() as ac:
+            r = ac.post(
+                "/api/3/accounts",
+                json={
+                    "account": {
+                        "name": org_name,
+                        "owner": 1,
+                        "fields": {
+                            "customFieldId": 15,
+                            "fieldValue": str(org_id),
+                        },
+                    }
+                },
+            )
+
+            if r.status_code > 399:
+                s.set_status(Status(StatusCode.ERROR))
+                logger.error(
+                    f"Failed to create AC account: '{org_name}' [{org_id}]: "
+                    f"{r.status_code} => {r.json()}",
+                )
+
+
+async def register_contact(
+    user_id: str, email: str, firstname: str, lastname: str
+) -> None:
+    attrs = {"id": user_id, "email": email}
+    with span("ac-create-contact", attributes=attrs) as s:
+        async with active_campaign() as ac:
+            r = ac.post(
+                "/api/3/contacts",
+                json={
+                    "contact": {
+                        "email": email,
+                        "firstName": firstname,
+                        "lastName": lastname,
+                    }
+                },
+            )
+
+            if r.status_code > 399:
+                s.set_status(Status(StatusCode.ERROR))
+                logger.error(
+                    f"Failed to create AC contact for user '{id}': "
+                    f"{r.status_code} => {r.json()}",
+                )

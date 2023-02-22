@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import AnyUrl, BaseSettings, PostgresDsn
+from pydantic import AnyUrl, BaseSettings, HttpUrl, PostgresDsn
 
 __all__ = ["get_settings", "CommonSettings", "Settings"]
 
@@ -51,6 +51,10 @@ class Settings(CommonSettings):
     # Stripe
     STRIPE_API_KEY: str
     TEAM_PLAN_PRICE_ID: str | None
+
+    # ActiveCampaign
+    ACTIVE_CAMPAIGN_URL = HttpUrl | None
+    ACTIVE_CAMPAIGN_KEY = str | None
 
     # Reliably GCP jobs
     CLOUDRUN_JOB_SA: str | None
