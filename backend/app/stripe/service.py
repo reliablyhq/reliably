@@ -47,7 +47,7 @@ async def get_checkout_session(
             if not api_key:
                 s.set_status(Status(StatusCode.ERROR), "stripe key not set")
                 logger.warning("Stripe key is not set, disabling payment")
-                raise HTTPException(status=status.HTTP_403_FORBIDDEN)
+                raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
             logger.info(
                 f"Generating Stripe checkout session for org '{org.name}' "
@@ -86,7 +86,9 @@ async def get_checkout_session(
                 "Failed to generate a checkout session URL for stripe",
                 exc_info=True,
             )
-            raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
 
 # TODO: webhook endpoint
