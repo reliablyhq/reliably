@@ -71,6 +71,32 @@ async def register_contact(
             if r.status_code > 399:
                 s.set_status(Status(StatusCode.ERROR))
                 logger.error(
-                    f"Failed to create AC contact for user '{id}': "
+                    f"Failed to create AC contact for user '{user_id}': "
+                    f"{r.status_code} => {r.text}",
+                )
+
+    contact_id = r.json()["id"]
+
+    settings = get_settings()
+    list_id = settings.ACTIVE_CAMPAIGN_NEW_USER_LIST_ID
+
+    attrs = {"id": user_id, "email": email, "contact_id": contact_id}
+    with span("ac-subscribe-contact-to-list", attributes=attrs) as s:
+        async with active_campaign() as ac:
+            r = await ac.post(
+                "/api/3/contactLists",
+                json={
+                    "contactList": {
+                        "list": list_id,
+                        "contact": contact_id,
+                        "status": "1",
+                    }
+                },
+            )
+
+            if r.status_code > 399:
+                s.set_status(Status(StatusCode.ERROR))
+                logger.error(
+                    f"Failed to subscribe AC contact to list '{user_id}': "
                     f"{r.status_code} => {r.text}",
                 )

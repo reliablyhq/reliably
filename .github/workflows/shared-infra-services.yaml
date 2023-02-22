@@ -103,7 +103,8 @@ jobs:
         -var job_image_name=europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/job:latest \
         -var job_project_id="${{ secrets.CLOUD_JOB_PROJECT_ID }}" \
         -var active_campaign_url="${{ secrets.ACTIVE_CAMPAIGN_URL }}" \
-        -var active_campaign_key="${{ secrets.ACTIVE_CAMPAIGN_KEY }}"
+        -var active_campaign_key="${{ secrets.ACTIVE_CAMPAIGN_KEY }}" \
+        -var active_campaign_new_user_list="${{ secrets.ACTIVE_CAMPAIGN_NEW_USER_LIST_ID }}"
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
       run: terraform apply ".tfplan"

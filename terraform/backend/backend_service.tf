@@ -182,6 +182,23 @@ resource "google_secret_manager_secret_version" "activecampaign_url_version" {
   secret_data = var.active_campaign_url
 }
 
+resource "google_secret_manager_secret" "activecampaign_new_users_list" {
+  secret_id = "active_campaign_new_user_list"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret_version" "activecampaign_new_users_list_version" {
+  secret = google_secret_manager_secret.activecampaign_new_users_list.id
+
+  secret_data = var.active_campaign_new_user_list
+}
+
 resource "random_password" "backend_sa_suffix" {
   length  = 8
   special = false
@@ -417,6 +434,16 @@ resource "google_cloud_run_service" "backend_service" {
           value_from {
             secret_key_ref {
               name = "active_campaign_key"
+              key  = "latest"
+            }
+          }
+        }
+        env {
+          name = "ACTIVE_CAMPAIGN_NEW_USER_LIST_ID"
+
+          value_from {
+            secret_key_ref {
+              name = "active_campaign_new_user_list"
               key  = "latest"
             }
           }
