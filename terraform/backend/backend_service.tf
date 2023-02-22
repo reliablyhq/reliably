@@ -148,6 +148,23 @@ resource "google_secret_manager_secret_version" "session_key_version" {
   secret_data = var.session_key
 }
 
+resource "google_secret_manager_secret" "activecampaign_key" {
+  secret_id = "active_campaign_key"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret_version" "activecampaign_key_version" {
+  secret = google_secret_manager_secret.activecampaign_key.id
+
+  secret_data = var.active_campaign_key
+}
+
 resource "random_password" "backend_sa_suffix" {
   length  = 8
   special = false
@@ -368,12 +385,24 @@ resource "google_cloud_run_service" "backend_service" {
           value = var.job_project_id
         }
         env {
-          name  = "ACTIVE_CAMPAIGN_URL"
-          value = var.active_campaign_url
+          name = "ACTIVE_CAMPAIGN_URL"
+
+          value_from {
+            secret_key_ref {
+              name = "active_campaign_url"
+              key  = "latest"
+            }
+          }
         }
         env {
-          name  = "ACTIVE_CAMPAIGN_KEY"
-          value = var.active_campaign_key
+          name = "ACTIVE_CAMPAIGN_KEY"
+
+          value_from {
+            secret_key_ref {
+              name = "active_campaign_key"
+              key  = "latest"
+            }
+          }
         }
 
         env {
