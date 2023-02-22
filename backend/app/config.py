@@ -49,7 +49,7 @@ class Settings(CommonSettings):
     OAUTH_GOOGLE_CLIENT_SECRET: str | None
 
     # Stripe
-    STRIPE_API_KEY: str
+    STRIPE_API_KEY: str | None
     TEAM_PLAN_PRICE_ID: str | None
 
     # ActiveCampaign
