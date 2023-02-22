@@ -197,13 +197,13 @@ async def auth_with(
                             organization.tasks.create_cloud_resources, org
                         )
 
-                        if user.email:
+                        if user.email and data.get("family_name"):
                             background_tasks.add_task(
                                 campaign.register_contact,
                                 str(user.id),
                                 str(user.email),
-                                data.given_name,
-                                data.family_name,
+                                data["given_name"],
+                                data["family_name"],
                             )
 
                         return org, user

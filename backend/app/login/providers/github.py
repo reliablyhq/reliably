@@ -28,6 +28,8 @@ def map_userinfo(data: Dict[str, str]) -> UserInfo:
         "profile": data["html_url"],
         "picture": data["avatar_url"],
         "website": data.get("blog"),
+        "given_name": None,
+        "family_name": None,
     }
 
     return UserInfo(params)

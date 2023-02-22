@@ -16,17 +16,17 @@ from . import schemas
 
 __all__ = ["router"]
 
-router = APIRouter(prefix="/stripe")
+router = APIRouter(prefix="/payment")
 logger = logging.getLogger(__file__)
 
 
 @router.get(
-    "/checkout_session",
+    "/checkout",
     response_model=schemas.CheckoutSession,
     status_code=status.HTTP_200_OK,
-    description="Get a Stripe checkout session",
+    description="Get a Payment checkout session",
     tags=["CheckoutSession"],
-    summary="Get a Stripe checkout session",
+    summary="Get a Payment checkout session",
     responses={
         status.HTTP_200_OK: {
             "model": schemas.CheckoutSession,

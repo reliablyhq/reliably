@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from authlib.oidc.core import UserInfo
 from faker import Faker
@@ -151,7 +153,7 @@ async def test_create_org_and_user_from_registration(stack_ready, fake: Faker):
 
 
 @pytest.mark.anyio
-async def test_fail_if_org_already_exists(stack_ready, fake: Faker):
+async def test_automatically_add_suffix_when_orgname_taken(stack_ready, fake: Faker):
     name = fake.name()
     user_info = UserInfo(sub="xyz", preferred_username=name)
     oc = schemas.OrganizationCreate(name=name)
@@ -159,9 +161,9 @@ async def test_fail_if_org_already_exists(stack_ready, fake: Faker):
     async with SessionLocal() as db:
         await crud.create_org(db, oc)
 
-    with pytest.raises(errors.OrgAlreadyExistError):
-        async with SessionLocal() as db:
-            await crud.create_org_and_user_from_registration(db, user_info)
+    async with SessionLocal() as db:
+        org, _ = await crud.create_org_and_user_from_registration(db, user_info)
+        assert re.match(f"{name}[0-9]{{5,5}}", org.name) is not None
 
 
 @pytest.mark.anyio

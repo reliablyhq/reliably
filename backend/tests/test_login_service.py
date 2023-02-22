@@ -1,15 +1,54 @@
 from base64 import b64decode
+from contextlib import contextmanager
 from unittest.mock import AsyncMock
 from urllib.parse import parse_qs, urlparse
 
 import pytest
+import respx
 from faker import Faker
-from httpx import AsyncClient
+from httpx import AsyncClient, Response
 
 from app import agent
 from app.database import SessionLocal
 from app.login import oauth, service
 from app.login.providers.github import GitHub
+
+
+@contextmanager
+def mock_gcp_calls(with_delete: bool = False) -> None:
+    with respx.mock() as respx_mock:
+
+        respx_mock.get(
+            "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
+        ).mock(return_value=Response(200, json={"access_token": "abc"}))
+
+        respx_mock.get(
+            "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
+        ).mock(return_value=Response(200, text="my-project"))
+
+        respx_mock.get(
+            "http://metadata.google.internal/computeMetadata/v1/project/numeric-project-id"  # noqa
+        ).mock(return_value=Response(200, text="6789"))
+
+        respx_mock.post(
+            "https://iam.googleapis.com/v1/projects/my-project/roles",
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.post(
+            "https://iam.googleapis.com/v1/projects/my-project/serviceAccounts",  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.post(
+            "https://cloudresourcemanager.googleapis.com/v1/projects/my-project:getIamPolicy",  # noqa
+        ).mock(return_value=Response(200, json={
+            "bindings": []
+        }))
+
+        respx_mock.post(
+            "https://cloudresourcemanager.googleapis.com/v1/projects/my-project:setIamPolicy",  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        yield respx_mock
 
 
 @pytest.mark.anyio
@@ -85,11 +124,12 @@ async def test_login_with_github(
             "blog": fake.url(),
         }
         oauth.github = m
-        response = await client.get(
-            "/login/with/github/authorized",
-            params={"code": "xyz"},
-            follow_redirects=False,
-        )
+        with mock_gcp_calls():
+            response = await client.get(
+                "/login/with/github/authorized",
+                params={"code": "xyz"},
+                follow_redirects=False,
+            )
         assert response.status_code == 302
         assert "session" in response.cookies
         assert "context" in response.headers["location"]
@@ -136,13 +176,16 @@ async def test_register_with_github_creates_org_user_and_internal_agent(
             "html_url": fake.url(),
             "avatar_url": fake.url(),
             "blog": fake.url(),
+            "family_name": None,
+            "given_name": None,
         }
         oauth.github = m
-        response = await client.get(
-            "/login/with/github/authorized",
-            params={"code": "xyz"},
-            follow_redirects=False,
-        )
+        with mock_gcp_calls():
+            response = await client.get(
+                "/login/with/github/authorized",
+                params={"code": "xyz"},
+                follow_redirects=False,
+            )
         assert response.status_code == 302
         assert "session" in response.cookies
         assert "context" in response.headers["location"]

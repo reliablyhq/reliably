@@ -11,6 +11,7 @@ from app import agent, deployment, environment, experiment, integration, organiz
 from app.database import SessionLocal
 from app.plan.errors import PlanFailedError
 from app.plan.providers import rbly
+from app.task import get_org_id_hash_prefix
 
 
 @pytest.mark.anyio
@@ -29,6 +30,7 @@ async def test_reliably_execute_plan(stack_ready, application):
         org = await organization.crud.create_org(db, oc)
         assert org.id is not None
     org_id = str(org.id)
+    prefix = get_org_id_hash_prefix(org_id)
 
     dc = experiment.schemas.ExperimentCreate(
         definition=ujson.dumps({"title": "hello world"})
@@ -91,7 +93,7 @@ async def test_reliably_execute_plan(stack_ready, application):
         agt = await agent.crud.create_user_agent(org, user_id, True)
         assert agt.id is not None
 
-    secret_name = f"RAT_{str(plan_id)}"
+    secret_name = f"{prefix}_RAT_{str(plan_id)}"
 
     with respx.mock() as respx_mock:
         respx_mock.post(
@@ -178,6 +180,7 @@ async def test_execute_plan_with_error(stack_ready, application):
         org = await organization.crud.create_org(db, oc)
         assert org.id is not None
     org_id = str(org.id)
+    prefix = get_org_id_hash_prefix(org_id)
 
     async with SessionLocal() as db:
         exp = await experiment.crud.create_experiment(db, org.id, dc)
@@ -236,7 +239,7 @@ async def test_execute_plan_with_error(stack_ready, application):
         agt = await agent.crud.create_user_agent(org, user_id, True)
         assert agt.id is not None
 
-    secret_name = f"RAT_{str(plan_id)}"
+    secret_name = f"{prefix}_RAT_{str(plan_id)}"
 
     with respx.mock() as respx_mock:
         respx_mock.post(
@@ -303,6 +306,7 @@ async def test_reliably_delete_plan(stack_ready, application):
         org = await organization.crud.create_org(db, oc)
         assert org.id is not None
     org_id = str(org.id)
+    prefix = get_org_id_hash_prefix(org_id)
 
     dc = experiment.schemas.ExperimentCreate(
         definition=ujson.dumps({"title": "hello world"})
@@ -352,7 +356,7 @@ async def test_reliably_delete_plan(stack_ready, application):
         ).mock(return_value=Response(200, json={}))
 
         respx_mock.delete(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/RAT_{plan_id}"  # noqa
+            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{prefix}_RAT_{plan_id}"  # noqa
         ).mock(return_value=Response(200, json={}))
 
         respx_mock.get(

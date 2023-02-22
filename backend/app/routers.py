@@ -13,6 +13,7 @@ __all__ = ["load_routers"]
 def load_routers(app: FastAPI, settings: Settings) -> None:
     from app.account.service import router as user_router
     from app.agent.service import router as agent_router
+    from app.billing.service import router as stripe_router
     from app.catalog.service import router as catalog_router
     from app.deployment.service import router as deployment_router
     from app.environment.service import router as env_router
@@ -30,7 +31,6 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     from app.plan.service import router as plan_router, shedulable_router
     from app.series.service import router as series_router
     from app.snapshot.service import router as snapshot_router
-    from app.stripe.service import router as stripe_router
     from app.token.service import router as token_router
 
     api_router = APIRouter(

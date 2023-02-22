@@ -25,6 +25,8 @@ def map_userinfo(data: Dict[str, str]) -> UserInfo:
         "profile": data.get("profile"),
         "picture": data.get("picture"),
         "website": "",
+        "given_name": data.get("given_name"),
+        "family_name": data.get("family_name"),
     }
 
     return UserInfo(params)
