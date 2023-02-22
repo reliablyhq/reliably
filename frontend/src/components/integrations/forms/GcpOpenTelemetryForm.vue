@@ -106,7 +106,7 @@ async function create(): Promise<void> {
         secrets: [
           {
             key: "gcp-creds",
-            var_name: "GOOGLE_APPLICATION_CREDENTIALS",
+            var_name: "CHAOSTOOLKIT_OTEL_GCP_SA",
             value: `/home/svc/.chaostoolkit/integrations/${identifier}/sa.json`,
           },
           {
