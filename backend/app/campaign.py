@@ -47,7 +47,7 @@ async def register_account(org_id: str, org_name: str) -> None:
                 s.set_status(Status(StatusCode.ERROR))
                 logger.error(
                     f"Failed to create AC account: '{org_name}' [{org_id}]: "
-                    f"{r.status_code} => {r.json()}",
+                    f"{r.status_code} => {r.text}",
                 )
 
 
@@ -72,5 +72,5 @@ async def register_contact(
                 s.set_status(Status(StatusCode.ERROR))
                 logger.error(
                     f"Failed to create AC contact for user '{id}': "
-                    f"{r.status_code} => {r.json()}",
+                    f"{r.status_code} => {r.text}",
                 )
