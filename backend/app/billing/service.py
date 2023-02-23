@@ -82,10 +82,6 @@ async def get_checkout_session(
                 tax_id_collection={
                     "enabled": True,
                 },
-                customer_update={
-                    "name": "auto",
-                    "address": "auto",
-                },
             )
 
             logger.info(
