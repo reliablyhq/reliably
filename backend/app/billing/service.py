@@ -54,18 +54,26 @@ async def get_checkout_session(
                 f"[{str(org.id)}]"
             )
 
+            payment = await crud.create_payment(
+                db,
+                schemas.PaymentCreate(org_id=org.id),
+            )
+
+            client_ref = f"{payment.reference}".rjust(6, "0")
+
             base_url = f"https://{settings.HOSTNAME}"
             stripe.api_key = api_key
-            checkout_session = stripe.checkout.Session.create(
+            session = stripe.checkout.Session.create(
                 line_items=[
                     {
                         "price": settings.TEAM_PLAN_PRICE_ID,
                         "quantity": 1,
                     },
                 ],
-                metadata={"org_id": org.id},
+                client_reference_id=client_ref,
+                metadata={"org_id": org.id, "payment_id": str(payment.id)},
                 mode="subscription",
-                success_url=f"{base_url}/billing/payment/success?session_id={{CHECKOUT_SESSION_ID}}",
+                success_url=f"{base_url}/billing/payment/success?session_id={{CHECKOUT_SESSION_ID}}",  # noqa
                 cancel_url=f"{base_url}/billing/payment/failed",
                 consent_collection={"terms_of_service": {"required": True}},
                 invoice_creation={
@@ -82,21 +90,19 @@ async def get_checkout_session(
 
             logger.info(
                 f"Generated Stripe checkout session for org '{org.name}' "
-                f"{str(org.id)}: {checkout_session.url}"
+                f"{str(org.id)}: {session.url}"
             )
 
-            s.set_attribute("link", checkout_session.url)
-
-            payment = await crud.create_payment(
-                db,
-                schemas.PaymentCreate(
-                    org_id=org.id, payload=checkout_session.to_dict_recursive()
-                ),
+            await crud.update_payment_by_session_id(
+                db, session.id, session.to_dict_recursive()
             )
 
+            s.set_attribute("session_id", session.id)
+            s.set_attribute("link", session.url)
             s.set_attribute("payment_id", str(payment.id))
+            s.set_attribute("payment_reference", client_ref)
 
-            return {"link": checkout_session.url, "err": ""}
+            return {"link": session.url, "err": ""}
         except Exception:
             s.set_status(Status(StatusCode.ERROR))
             logger.error(

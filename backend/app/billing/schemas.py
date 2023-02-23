@@ -15,11 +15,11 @@ class CheckoutSession(BaseSchema):
 
 class PaymentCreate(BaseSchema):
     org_id: UUID4
-    payload: Dict[str, Any]
+    session: Dict[str, Any] | None
 
 
 class Payment(BaseSchema):
     id: UUID4
     org_id: UUID4
     created_date: datetime
-    payload: Dict[str, Any]
+    session: Dict[str, Any] | None

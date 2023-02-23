@@ -21,7 +21,7 @@ logger = logging.getLogger(__file__)
 
 
 @router.get(
-    "/event",
+    "/events",
     response_model=Dict[Literal["success"], bool],
     status_code=status.HTTP_200_OK,
     description="Receive billing events",
@@ -76,4 +76,6 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
         session = event["data"]["object"]
 
     session_id = session["id"]
-    await crud.get_payment_by_session_id(db, session_id)
+    await crud.update_payment_by_session_id(
+        db, session_id, session.to_dict_recursive()
+    )
