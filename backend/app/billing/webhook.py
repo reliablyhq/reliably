@@ -37,7 +37,7 @@ async def receive_billing_event(
     db: AsyncSession = Depends(get_db),
 ) -> Dict[Literal["success"], bool]:
     with span("payment-checkout-session-event") as s:
-        sig = request.headers.get("STRIPE_SIGNATURE")
+        sig = request.headers.get("HTTP_STRIPE_SIGNATURE")
         if not sig:
             s.set_status(StatusCode.ERROR, "missing signature header")
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
