@@ -37,7 +37,6 @@ logger = logging.getLogger(__file__)
 async def receive_billing_event(
     request: Request,
     db: AsyncSession = Depends(get_db),
-    org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[Literal["success"], bool]:
     with span("payment-checkout-session-event") as s:
         sig = request.headers.get("STRIPE_SIGNATURE")
