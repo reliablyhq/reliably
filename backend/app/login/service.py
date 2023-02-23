@@ -6,7 +6,7 @@ import orjson
 from authlib.integrations.starlette_client import StarletteOAuth2App
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from fastapi.responses import RedirectResponse
-from opentelemetry.trace.status import Status, StatusCode
+from opentelemetry.trace.status import StatusCode
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
@@ -208,9 +208,7 @@ async def auth_with(
 
                         return org, user
                     except account.errors.UserAlreadyExistError:
-                        z.set_status(
-                            Status(StatusCode.ERROR), "user already exists"
-                        )
+                        z.set_status(StatusCode.ERROR, "user already exists")
                         logger.error(
                             "user could not be created because it already "
                             "exists with that name but with a different openid "
@@ -220,9 +218,7 @@ async def auth_with(
                             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
                         )
                     except organization.errors.OrgAlreadyExistError:
-                        z.set_status(
-                            Status(StatusCode.ERROR), "org already exists"
-                        )
+                        z.set_status(StatusCode.ERROR, "org already exists")
                         logger.error(
                             "org could not be created because it already "
                             "exists with that name but with a different openid "

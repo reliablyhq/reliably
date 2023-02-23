@@ -3,7 +3,7 @@ from typing import Dict, Literal
 
 import stripe
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from opentelemetry.trace.status import Status, StatusCode
+from opentelemetry.trace.status import StatusCode
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
@@ -39,12 +39,12 @@ async def receive_billing_event(
     with span("payment-checkout-session-event") as s:
         sig = request.headers.get("STRIPE_SIGNATURE")
         if not sig:
-            s.set_status(Status(StatusCode.ERROR), "missing signature header")
+            s.set_status(StatusCode.ERROR, "missing signature header")
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
 
         payload = await request.body()
         if not payload:
-            s.set_status(Status(StatusCode.ERROR), "missing event payload")
+            s.set_status(StatusCode.ERROR, "missing event payload")
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
 
         settings = get_settings()
@@ -54,7 +54,7 @@ async def receive_billing_event(
                 payload, sig, settings.STRIPE_WEBHOOK_SECRET
             )
         except (ValueError, stripe.error.SignatureVerificationError):
-            s.set_status(Status(StatusCode.ERROR), "stripe signature failed")
+            s.set_status(StatusCode.ERROR, "stripe signature failed")
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
 
         await handle_event(db, event)

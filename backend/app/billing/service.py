@@ -46,7 +46,7 @@ async def get_checkout_session(
             api_key = settings.STRIPE_API_KEY
 
             if not api_key:
-                s.set_status(Status(StatusCode.ERROR), "stripe key not set")
+                s.set_status(StatusCode.ERROR, "stripe key not set")
                 logger.warning("Stripe key is not set, disabling payment")
                 raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
