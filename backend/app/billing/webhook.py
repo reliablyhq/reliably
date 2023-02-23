@@ -6,10 +6,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from opentelemetry.trace.status import Status, StatusCode
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import organization
 from app.config import get_settings
 from app.dependencies.database import get_db
-from app.dependencies.org import valid_org
 from app.observability import span
 
 from . import crud, schemas
