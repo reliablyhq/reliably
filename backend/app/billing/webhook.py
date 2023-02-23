@@ -20,7 +20,7 @@ router = APIRouter(prefix="/billing")
 logger = logging.getLogger(__file__)
 
 
-@router.get(
+@router.post(
     "/events",
     response_model=Dict[Literal["success"], bool],
     status_code=status.HTTP_200_OK,
