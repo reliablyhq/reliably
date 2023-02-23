@@ -88,12 +88,13 @@ async def get_checkout_session(
             )
 
             session_id = stripe.util.sanitize_id(session.id)
-            await crud.update_payment(
-                db,
-                payment.id,  # type: ignore
-                session_id,
-                session.to_dict_recursive(),
-            )
+            async with SessionLocal() as d:
+                await crud.update_payment(
+                    d,
+                    payment.id,  # type: ignore
+                    session_id,
+                    session.to_dict_recursive(),
+                )
 
             s.set_attribute("session_id", session_id)
             s.set_attribute("link", session.url)
