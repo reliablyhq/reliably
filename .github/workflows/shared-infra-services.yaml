@@ -25,6 +25,8 @@ on:
         required: true
       STRIPE_API_KEY:
         required: true
+      STRIPE_WEBHOOK_SECRET:
+        required: true
       OTEL_EXPORTER_OTLP_ENDPOINT:
         required: false
       OTEL_EXPORTER_OTLP_HEADERS:
@@ -106,7 +108,8 @@ jobs:
         -var job_project_id="${{ secrets.CLOUD_JOB_PROJECT_ID }}" \
         -var active_campaign_url="${{ secrets.ACTIVE_CAMPAIGN_URL }}" \
         -var active_campaign_key="${{ secrets.ACTIVE_CAMPAIGN_KEY }}" \
-        -var active_campaign_new_user_list="${{ secrets.ACTIVE_CAMPAIGN_NEW_USER_LIST_ID }}"
+        -var active_campaign_new_user_list="${{ secrets.ACTIVE_CAMPAIGN_NEW_USER_LIST_ID }}" \
+        -var stripe_webhook_secret="${{ secrets.STRIPE_WEBHOOK_SECRET }}"
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
       run: terraform apply ".tfplan"

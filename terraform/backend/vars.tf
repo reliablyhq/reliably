@@ -4,6 +4,7 @@ variable "google_org_id" {}
 variable "google_region" {}
 variable "team_plan_price_id" {}
 variable "stripe_api_key" {}
+variable "stripe_webhook_secret" {}
 variable "domain" {}
 variable "backend_image_name" {}
 variable "frontend_image_name" {}

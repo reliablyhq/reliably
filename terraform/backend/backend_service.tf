@@ -27,7 +27,22 @@ resource "google_secret_manager_secret_version" "stripe_api_key_version" {
   secret_data = var.stripe_api_key
 }
 
+resource "google_secret_manager_secret" "stripe_webhook_secret" {
+  secret_id = "stripe_webhook_secret"
+  replication {
+    user_managed {
+      replicas {
+        location = var.stripe_webhook_secret
+      }
+    }
+  }
+}
 
+resource "google_secret_manager_secret_version" "stripe_webhook_secret_version" {
+  secret = google_secret_manager_secret.stripe_webhook_secret.id
+
+  secret_data = var.stripe_webhook_secret
+}
 
 resource "google_secret_manager_secret" "otel_endpoint" {
   secret_id = "otel_endpoint"
@@ -455,6 +470,17 @@ resource "google_cloud_run_service" "backend_service" {
           value_from {
             secret_key_ref {
               name = "stripe_api_key"
+              key  = "latest"
+            }
+          }
+        }
+
+        env {
+          name = "STRIPE_WEBHOOK_SECRET"
+
+          value_from {
+            secret_key_ref {
+              name = "stripe_webhook_secret"
               key  = "latest"
             }
           }
