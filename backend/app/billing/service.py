@@ -75,7 +75,7 @@ async def get_checkout_session(
                 mode="subscription",
                 success_url=f"{base_url}/billing/payment/success?session_id={{CHECKOUT_SESSION_ID}}",  # noqa
                 cancel_url=f"{base_url}/billing/payment/failed",
-                consent_collection={"terms_of_service": {"required": True}},
+                consent_collection={"terms_of_service": "required"},
                 invoice_creation={
                     "enabled": True,
                 },
