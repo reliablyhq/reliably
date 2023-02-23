@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import organization
 from app.config import get_settings
+from app.database import SessionLocal
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 from app.observability import span
@@ -102,6 +103,8 @@ async def get_checkout_session(
                 "Failed to generate a checkout session URL for stripe",
                 exc_info=True,
             )
+            async with SessionLocal() as d:
+                await crud.delete_payment(d, org.id, payment.id)
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )

@@ -1,13 +1,14 @@
 from typing import Any, Dict, List
 
 from pydantic import UUID4
-from sqlalchemy import desc, func, select, update
+from sqlalchemy import delete, desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import models, schemas
 
 __all__ = [
     "create_payment",
+    "delete_payment",
     "get_payment_by_session_id",
     "update_payment_by_session_id",
 ]
@@ -22,6 +23,17 @@ async def create_payment(
     db.add(db_payment)
     await db.commit()
     return db_payment
+
+
+async def delete_payment(
+    db: AsyncSession, org_id: UUID4, payment_id: UUID4
+) -> models.Payment:
+    await db.execute(
+        delete(models.Payment)
+        .where(models.Payment.org_id == str(org_id))
+        .where(models.Payment.id == str(payment_id))
+    )
+    await db.commit()
 
 
 async def count_payments(db: AsyncSession, org_id: UUID4) -> int:
@@ -39,7 +51,7 @@ async def get_payments(
 ) -> List[models.Payment]:
     results = await db.execute(
         select(models.Payment)
-        .where(models.Payment.id == str(org_id))
+        .where(models.Payment.org_id == str(org_id))
         .order_by(desc(models.Payment.created_date))
         .offset(page)
         .limit(limit)
