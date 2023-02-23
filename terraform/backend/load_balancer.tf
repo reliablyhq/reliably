@@ -103,6 +103,11 @@ resource "google_compute_url_map" "default" {
     }
 
     path_rule {
+      paths   = ["/webhooks/*"]
+      service = module.lb-http.backend_services["backend"].self_link
+    }
+
+    path_rule {
       paths   = ["/login", "/login/"]
       service = module.lb-http.backend_services["default"].self_link
 
