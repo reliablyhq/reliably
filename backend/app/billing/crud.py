@@ -16,7 +16,9 @@ __all__ = [
 async def create_payment(
     db: AsyncSession, payment: schemas.PaymentCreate
 ) -> models.Payment:
-    db_payment = models.Payment(org_id=payment.org_id, session=payment.session)
+    db_payment = models.Payment(
+        org_id=str(payment.org_id), session=payment.session
+    )
     db.add(db_payment)
     await db.commit()
     return db_payment
