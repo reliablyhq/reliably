@@ -83,7 +83,6 @@ async def get_checkout_session(
                 automatic_tax={
                     "enabled": True,
                 },
-                expand=["latest_invoice"],
             )
 
             logger.info(
