@@ -64,7 +64,7 @@ async def get_checkout_session(
 
             base_url = f"https://{settings.HOSTNAME}"
             stripe.api_key = api_key
-            session = stripe.checkout.Session.create(
+            session: stripe.checkout.Session = stripe.checkout.Session.create(
                 line_items=[
                     {
                         "price": settings.TEAM_PLAN_PRICE_ID,
@@ -87,11 +87,15 @@ async def get_checkout_session(
                 f"{str(org.id)}: {session.url}"
             )
 
-            await crud.update_payment_by_session_id(
-                db, session.id, session.to_dict_recursive()
+            session_id = stripe.util.sanitize_id(session.id)
+            await crud.update_payment(
+                db,
+                payment.id,
+                session_id,  # type: ignore
+                session.to_dict_recursive(),
             )
 
-            s.set_attribute("session_id", session.id)
+            s.set_attribute("session_id", session_id)
             s.set_attribute("link", session.url)
             s.set_attribute("payment_id", str(payment.id))
             s.set_attribute("payment_reference", client_ref)

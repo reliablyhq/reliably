@@ -1,4 +1,13 @@
-from sqlalchemy import Column, DateTime, Identity, Index, Integer, func, text
+from sqlalchemy import (
+    Column,
+    DateTime,
+    Identity,
+    Index,
+    Integer,
+    String,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from app.database import Base
@@ -24,6 +33,7 @@ class Payment(Base):
     reference = Column(
         Integer, Identity(start=100, cycle=True), index=True, unique=True
     )
+    session_id = Column(String, nullable=True, index=True, unique=True)
     session = Column(JSONB, nullable=True)
 
 

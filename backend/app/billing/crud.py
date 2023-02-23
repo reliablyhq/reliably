@@ -9,7 +9,7 @@ from . import models, schemas
 __all__ = [
     "create_payment",
     "delete_payment",
-    "get_payment_by_session_id",
+    "update_payment",
     "update_payment_by_session_id",
 ]
 
@@ -59,16 +59,18 @@ async def get_payments(
     return results.scalars().all()
 
 
-async def get_payment_by_session_id(
-    db: AsyncSession, session_id: str
-) -> models.Payment | None:
-    results = await db.execute(
-        select(models.Payment).where(
-            models.Payment.session["id"].astext == session_id
-        )
+async def update_payment(
+    db: AsyncSession,
+    payment_id: UUID4,
+    session_id: str,
+    session: Dict[str, Any],
+) -> None:
+    await db.execute(
+        update(models.Payment)
+        .where(models.Payment.id == str(payment_id))
+        .values(session=session, session_id=session_id)
     )
-
-    return results.scalar()
+    await db.commit()
 
 
 async def update_payment_by_session_id(
@@ -78,7 +80,7 @@ async def update_payment_by_session_id(
 ) -> None:
     await db.execute(
         update(models.Payment)
-        .where(models.Payment.session["id"].astext == session_id)
+        .where(models.Payment.session_id == session_id)
         .values(session=session)
     )
     await db.commit()

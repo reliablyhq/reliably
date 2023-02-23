@@ -74,5 +74,5 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
 
     session_id = session["id"]
     await crud.update_payment_by_session_id(
-        db, session_id, session.to_dict_recursive()
+        db, stripe.util.sanitize_id(session_id), session.to_dict_recursive()
     )
