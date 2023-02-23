@@ -104,7 +104,7 @@ async def get_checkout_session(
                 exc_info=True,
             )
             async with SessionLocal() as d:
-                await crud.delete_payment(d, org.id, payment.id)
+                await crud.delete_payment(d, org.id, payment.id)  # type: ignore
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )

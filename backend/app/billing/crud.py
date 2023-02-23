@@ -27,7 +27,7 @@ async def create_payment(
 
 async def delete_payment(
     db: AsyncSession, org_id: UUID4, payment_id: UUID4
-) -> models.Payment:
+) -> None:
     await db.execute(
         delete(models.Payment)
         .where(models.Payment.org_id == str(org_id))
