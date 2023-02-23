@@ -80,6 +80,9 @@ async def get_checkout_session(
                 tax_id_collection={
                     "enabled": True,
                 },
+                automatic_tax={
+                    "enabled": True,
+                },
             )
 
             logger.info(
