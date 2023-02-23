@@ -32,7 +32,7 @@ resource "google_secret_manager_secret" "stripe_webhook_secret" {
   replication {
     user_managed {
       replicas {
-        location = var.stripe_webhook_secret
+        location = var.google_region
       }
     }
   }
