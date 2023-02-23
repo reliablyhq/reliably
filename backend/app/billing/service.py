@@ -90,8 +90,8 @@ async def get_checkout_session(
             session_id = stripe.util.sanitize_id(session.id)
             await crud.update_payment(
                 db,
-                payment.id,
-                session_id,  # type: ignore
+                payment.id,  # type: ignore
+                session_id,
                 session.to_dict_recursive(),
             )
 
