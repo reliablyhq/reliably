@@ -1,7 +1,7 @@
 from contextlib import contextmanager
 from typing import Dict, Iterator
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from opentelemetry import trace  # type: ignore
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import (
     OTLPSpanExporter,
@@ -98,4 +98,10 @@ def setup_exporter(settings: Settings) -> None:  # pragma: no cover
 def span(name: str, attributes: Dict[str, str] | None = None) -> Iterator[Span]:
     tracer = trace.get_tracer(__name__)
     with tracer.start_as_current_span(name, attributes=attributes) as span:
-        yield span
+        try:
+            yield span
+        except HTTPException:
+            # don't hide previously set values
+            span._record_exception = False
+            span._set_status_on_exception = False
+            raise
