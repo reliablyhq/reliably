@@ -94,7 +94,7 @@ async def get_checkout_session(
             async with SessionLocal() as d:
                 await crud.update_checkout_session(
                     d,
-                    org.id,
+                    org.id,  # type: ignore
                     checkout.id,  # type: ignore
                     session.to_dict_recursive(),
                 )
