@@ -38,8 +38,7 @@ async def receive_billing_event(
     db: AsyncSession = Depends(get_db),
 ) -> Dict[Literal["success"], bool]:
     with span("billing-webhook-event") as s:
-        logger.info(f"Headers {str(request.headers)}")
-        sig = request.headers.get("HTTP_STRIPE_SIGNATURE")
+        sig = request.headers.get("stripe-signature")
         if not sig:
             logger.warning("missing stripe signature header")
             s.set_status(StatusCode.ERROR, "missing signature header")
