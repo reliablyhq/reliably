@@ -65,7 +65,7 @@ async def receive_billing_event(
             await handle_event(db, event)
         except Exception as x:
             s.record_exception(x)
-            s.set_status(StatusCode.ERROR))
+            s.set_status(Status(StatusCode.ERROR))
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
