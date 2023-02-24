@@ -4,7 +4,13 @@ __all__ = ["import_models"]  # pragma: no cover
 def import_models() -> None:  # pragma: no cover
     from app.account.models import User  # noqa
     from app.agent.models import Agent  # noqa
-    from app.billing.models import BillingPlan, Payment  # noqa
+    from app.billing.models import (  # noqa
+        BillingCheckoutSession,
+        BillingInvoice,
+        BillingPlan,
+        BillingSubscription,
+        Payment,
+    )
     from app.catalog.models import Catalog  # noqa
     from app.deployment.models import Deployment  # noqa
     from app.environment.models import Environment  # noqa

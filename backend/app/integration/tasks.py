@@ -47,7 +47,7 @@ async def store_integration_secrets(
 
         secret_name = f"{prefix}_INT-{integration_id}-control"
         r = await client.post(
-            f"/secrets",
+            "/secrets",
             params={"secretId": secret_name},
             json={"replication": {"automatic": {}}},
         )
@@ -74,7 +74,7 @@ async def store_integration_secrets(
 
         secret_name = f"{prefix}_INT-{integration_id}-varfile"
         r = await client.post(
-            f"/secrets",
+            "/secrets",
             params={"secretId": secret_name},
             json={"replication": {"automatic": {}}},
         )
@@ -104,7 +104,7 @@ async def store_integration_secrets(
             k = hashlib.sha256(m.encode("utf-8")).hexdigest()
             secret_name = f"{prefix}_SEC-INT-{k}"
             r = await client.post(
-                f"/secrets",
+                "/secrets",
                 params={"secretId": secret_name},
                 json={"replication": {"automatic": {}}},
             )

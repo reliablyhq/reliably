@@ -17,7 +17,7 @@ from . import crud, schemas
 
 __all__ = ["router"]
 
-router = APIRouter(prefix="/payment")
+router = APIRouter(prefix="/subscription")
 logger = logging.getLogger(__file__)
 
 
@@ -40,7 +40,7 @@ async def get_checkout_session(
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, str]:
     attrs = {"org_id": str(org.id)}
-    with span("payment-checkout-session", attributes=attrs) as s:
+    with span("subscription-checkout-session", attributes=attrs) as s:
         try:
             settings = get_settings()
             api_key = settings.STRIPE_API_KEY
@@ -55,12 +55,10 @@ async def get_checkout_session(
                 f"[{str(org.id)}]"
             )
 
-            payment = await crud.create_payment(
+            checkout = await crud.create_checkout_session(
                 db,
-                schemas.PaymentCreate(org_id=org.id),
+                schemas.BillingCheckoutSessionCreate(org_id=org.id),
             )
-
-            client_ref = f"{payment.reference}".rjust(6, "0")
 
             base_url = f"https://{settings.HOSTNAME}"
             stripe.api_key = api_key
@@ -71,15 +69,18 @@ async def get_checkout_session(
                         "quantity": 1,
                     },
                 ],
-                client_reference_id=client_ref,
-                metadata={"org_id": org.id, "payment_id": str(payment.id)},
+                metadata={
+                    "org_id": str(org.id),
+                    "checkout_id": str(checkout.id),
+                },
                 mode="subscription",
-                success_url=f"{base_url}/billing/payment/success?session_id={{CHECKOUT_SESSION_ID}}",  # noqa
-                cancel_url=f"{base_url}/billing/payment/failed",
+                success_url=f"{base_url}/billing/subscription/success?session_id={{CHECKOUT_SESSION_ID}}",  # noqa
+                cancel_url=f"{base_url}/billing/subscription/failed",
                 consent_collection={"terms_of_service": "required"},
                 tax_id_collection={
                     "enabled": True,
                 },
+                payment_behavior="default_incomplete",
                 automatic_tax={
                     "enabled": True,
                 },
@@ -92,17 +93,26 @@ async def get_checkout_session(
 
             session_id = stripe.util.sanitize_id(session.id)
             async with SessionLocal() as d:
-                await crud.update_payment(
+                await crud.update_checkout_session(
                     d,
-                    payment.id,  # type: ignore
-                    session_id,
+                    checkout.id,  # type: ignore
                     session.to_dict_recursive(),
                 )
 
-            s.set_attribute("session_id", session_id)
+            async with SessionLocal() as d:
+                sub = await crud.create_subscription(
+                    d,
+                    schemas.BillingSubscriptionCreate(
+                        org_id=org.id,
+                        checkout_session_id=checkout.id,
+                        provider_id=session.get("subscription"),
+                    ),
+                )
+
             s.set_attribute("link", session.url)
-            s.set_attribute("payment_id", str(payment.id))
-            s.set_attribute("payment_reference", client_ref)
+            s.set_attribute("session_id", session_id)
+            s.set_attribute("checkout_id", str(checkout.id))
+            s.set_attribute("subscription_id", str(sub.id))
 
             return {"link": session.url, "err": ""}
         except Exception:
@@ -111,8 +121,6 @@ async def get_checkout_session(
                 "Failed to generate a checkout session URL for stripe",
                 exc_info=True,
             )
-            async with SessionLocal() as d:
-                await crud.delete_payment(d, org.id, payment.id)  # type: ignore
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
