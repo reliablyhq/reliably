@@ -1,5 +1,5 @@
 from contextlib import contextmanager
-from typing import Dict, Iterator
+from typing import Dict, Iterator, cast
 
 from fastapi import FastAPI, HTTPException
 from opentelemetry import trace  # type: ignore
@@ -16,7 +16,7 @@ from opentelemetry.instrumentation.psycopg2 import Psycopg2Instrumentor
 from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 from opentelemetry.propagate import set_global_textmap
 from opentelemetry.sdk.resources import Resource, get_aggregated_resources
-from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace import Span as ConcreteSpan, TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from opentelemetry.trace.span import Span
 
@@ -102,6 +102,7 @@ def span(name: str, attributes: Dict[str, str] | None = None) -> Iterator[Span]:
             yield span
         except HTTPException:
             # don't hide previously set values
-            span._record_exception = False
-            span._set_status_on_exception = False
+            s = cast(ConcreteSpan, span)
+            s._record_exception = False
+            s._set_status_on_exception = False
             raise
