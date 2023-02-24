@@ -92,7 +92,7 @@ async def create_subscription(
     db_sub = models.BillingSubscription(
         org_id=str(subscription.org_id),
         provider_id=subscription.provider_id,
-        checkout_session_id=subscription.checkout_session_id,
+        checkout_session_id=str(subscription.checkout_session_id),
         status=subscription.status,
         period_start=subscription.period_start,
         period_end=subscription.period_end,
