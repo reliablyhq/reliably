@@ -83,7 +83,7 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
             if not subscription:
                 return
 
-            subscription_id = subscription.get("id")
+            subscription_id = subscription
 
             async with SessionLocal() as db:
                 sub = await crud.get_subscription_py_provider_id(
