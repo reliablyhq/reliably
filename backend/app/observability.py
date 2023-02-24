@@ -1,7 +1,7 @@
 from contextlib import contextmanager
-from typing import Dict, Iterator, cast
+from typing import Dict, Iterator
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from opentelemetry import trace  # type: ignore
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import (
     OTLPSpanExporter,
@@ -16,7 +16,7 @@ from opentelemetry.instrumentation.psycopg2 import Psycopg2Instrumentor
 from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 from opentelemetry.propagate import set_global_textmap
 from opentelemetry.sdk.resources import Resource, get_aggregated_resources
-from opentelemetry.sdk.trace import Span as ConcreteSpan, TracerProvider
+from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from opentelemetry.trace.span import Span
 
@@ -95,14 +95,17 @@ def setup_exporter(settings: Settings) -> None:  # pragma: no cover
 
 
 @contextmanager
-def span(name: str, attributes: Dict[str, str] | None = None) -> Iterator[Span]:
+def span(
+    name: str,
+    attributes: Dict[str, str] | None = None,
+    record_exception: bool = True,
+    set_status_on_exc: bool = True,
+) -> Iterator[Span]:
     tracer = trace.get_tracer(__name__)
-    with tracer.start_as_current_span(name, attributes=attributes) as span:
-        try:
-            yield span
-        except HTTPException:
-            # don't hide previously set values
-            s = cast(ConcreteSpan, span)
-            s._record_exception = False
-            s._set_status_on_exception = False
-            raise
+    with tracer.start_as_current_span(
+        name,
+        attributes=attributes,
+        record_exception=record_exception,
+        set_status_on_exception=set_status_on_exc,
+    ) as span:
+        yield span

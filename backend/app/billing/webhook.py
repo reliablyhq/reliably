@@ -37,7 +37,7 @@ async def receive_billing_event(
     request: Request,
     db: AsyncSession = Depends(get_db),
 ) -> Dict[Literal["success"], bool]:
-    with span("billing-webhook-event") as s:
+    with span("billing-webhook-event", record_exception=False) as s:
         sig = request.headers.get("stripe-signature")
         if not sig:
             logger.warning("missing stripe signature header")
@@ -63,6 +63,7 @@ async def receive_billing_event(
         try:
             await handle_event(db, event)
         except Exception as x:
+            logger.error("failed to handle billing event", exc_info=True)
             s.record_exception(x)
             s.set_status(Status(StatusCode.ERROR))
             raise HTTPException(
