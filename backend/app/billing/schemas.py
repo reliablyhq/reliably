@@ -30,7 +30,7 @@ class BillingCheckoutSession(BaseSchema):
 
 class BillingSubscriptionCreate(BaseSchema):
     org_id: UUID4
-    provider_id: str
+    provider_id: str | None
     checkout_session_id: UUID4
     period_start: datetime | None
     period_end: datetime | None
@@ -52,7 +52,7 @@ class BillingSubscription(BillingSubscriptionCreate):
 
 class BillingInvoiceCreate(BaseSchema):
     provider_id: str
-    subscription_provider_id: str
+    subscription_id: UUID4
     status: Literal[
         "draft",
         "open",

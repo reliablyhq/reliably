@@ -15,7 +15,7 @@ __all__ = [
     "count_subscriptions",
     "get_subscriptions",
     "get_subscription_py_provider_id",
-    "update_subscription_py_provider_id",
+    "update_subscription",
     "create_invoice",
     "delete_invoice",
     "count_invoices",
@@ -49,11 +49,13 @@ async def delete_checkout_session(
 
 async def update_checkout_session(
     db: AsyncSession,
-    checkout_session_id: str,
+    org_id: UUID4 | str,
+    checkout_session_id: UUID4 | str,
     session: Dict[str, Any],
 ) -> None:
     await db.execute(
         update(models.BillingCheckoutSession)
+        .where(models.BillingCheckoutSession.org_id == str(org_id))
         .where(models.BillingCheckoutSession.id == str(checkout_session_id))
         .values(session=session)
     )
@@ -145,31 +147,18 @@ async def get_subscription_py_provider_id(
     return results.scalars().first()
 
 
-async def update_subscription_py_provider_id(
+async def update_subscription(
     db: AsyncSession,
-    provider_id: str,
+    subscription_id: UUID4,
     subscription: Dict[str, Any],
 ) -> None:
     await db.execute(
         update(models.BillingSubscription)
-        .where(models.BillingSubscription.provider_id == provider_id)
+        .where(models.BillingSubscription.id == str(subscription_id))
+        .values(provider_id=subscription["id"])
         .values(status=subscription["status"])
         .values(period_start=subscription["period_start"])
         .values(period_end=subscription["period_end"])
-    )
-    await db.commit()
-
-
-async def update_subscription(
-    db: AsyncSession,
-    subscription_id: UUID4,
-    session_id: str,
-    session: Dict[str, Any],
-) -> None:
-    await db.execute(
-        update(models.BillingSubscription)
-        .where(models.BillingSubscription.id == str(subscription_id))
-        .values(session=session, session_id=session_id)
     )
     await db.commit()
 
@@ -178,6 +167,8 @@ async def create_invoice(
     db: AsyncSession, invoice: schemas.BillingInvoiceCreate
 ) -> models.BillingInvoice:
     db_invoice = models.BillingInvoice(
+        provider_id=invoice.provider_id,
+        subscription_id=str(invoice.subscription_id),
         status=str(invoice.status),
     )
     db.add(db_invoice)

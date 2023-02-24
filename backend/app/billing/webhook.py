@@ -84,12 +84,18 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
             subscription_id = subscription.get("id")
 
             async with SessionLocal() as db:
-                subscription = await crud.get_subscription_py_provider_id(
+                sub = await crud.get_subscription_py_provider_id(
                     db, provider_id=subscription_id
                 )
-                await crud.update_subscription_py_provider_id(
+
+                if not sub:
+                    raise ValueError(
+                        f"missing subscription with id {subscription_id}"
+                    )
+
+                await crud.update_subscription(
                     db,
-                    subscription_id,
+                    sub.id,  # type: ignore
                     subscription,
                 )
 
@@ -98,11 +104,10 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
                     db,
                     schemas.BillingInvoiceCreate(
                         provider_id=invoice_id,
-                        subscription_provider_id=subscription.id,
+                        subscription_id=sub.id,
                         status=invoice["status"],
                     ),
                 )
-
         case (
             "checkout.session.async_payment_failed"
             | "checkout.session.async_payment_succeeded"
@@ -110,5 +115,9 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
             | "checkout.session.expired"
         ):
             session = event["data"]["object"]
-            session_id = session["id"]
-            await crud.update_session_by_provider_id(db, session_id, session)
+            metadata = session["metadata"]
+            sub_id = metadata["sub_id"]
+            org_id = metadata["org_id"]
+
+            async with SessionLocal() as db:
+                await crud.update_checkout_session(db, org_id, sub_id, session)
