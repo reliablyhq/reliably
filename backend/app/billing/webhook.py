@@ -1,4 +1,5 @@
 import logging
+import uuid
 from typing import Dict, Literal
 
 import stripe
@@ -79,27 +80,48 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
             invoice = event["data"]["object"]
             invoice_id = invoice["id"]
 
-            subscription = invoice.get("subscription")
-            if not subscription:
+            subscription_id = invoice.get("subscription")
+            if not subscription_id:
                 return
 
-            subscription_id = subscription
+            subscription = stripe.Subscription.retrieve(subscription_id)
+
+            meta = subscription.get("metadata", {})
+            org_id = uuid.UUID(meta.get("org_id"))
+            checkout_id = uuid.UUID(meta.get("checkout_id"))
+
+            reason = invoice["billing_reason"]
 
             async with SessionLocal() as db:
-                sub = await crud.get_subscription_py_provider_id(
-                    db, provider_id=subscription_id
-                )
-
-                if not sub:
-                    raise ValueError(
-                        f"missing subscription with id {subscription_id}"
-                    )
-
-                await crud.update_subscription(
-                    db,
-                    sub.id,  # type: ignore
-                    subscription,
-                )
+                match reason:
+                    case "subscription_create":
+                        sub = await crud.create_subscription(
+                            db,
+                            schemas.BillingSubscriptionCreate(
+                                org_id,  # type: ignore
+                                provider_id=checkout_id,
+                                status=subscription.get("status"),
+                            ),
+                        )
+                    case "subscription_cycle":
+                        sub = await crud.get_subscription_by_checkout_session_id(  # type: ignore # noqa
+                            db, org_id, checkout_id
+                        )
+                        if not sub:
+                            sub = await crud.create_subscription(
+                                db,
+                                schemas.BillingSubscriptionCreate(
+                                    org_id,  # type: ignore
+                                    provider_id=checkout_id,
+                                    status=subscription.get("status"),
+                                ),
+                            )
+                        else:
+                            await crud.update_subscription(
+                                db,
+                                sub.id,  # type: ignore
+                                subscription,
+                            )
 
             async with SessionLocal() as db:
                 await crud.create_invoice(
@@ -118,7 +140,7 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
         ):
             session = event["data"]["object"]
             metadata = session["metadata"]
-            sub_id = metadata["sub_id"]
+            sub_id = metadata["checkout_id"]
             org_id = metadata["org_id"]
 
             async with SessionLocal() as db:

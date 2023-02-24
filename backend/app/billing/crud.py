@@ -14,7 +14,7 @@ __all__ = [
     "delete_subscription",
     "count_subscriptions",
     "get_subscriptions",
-    "get_subscription_py_provider_id",
+    "get_subscription_by_checkout_session_id",
     "update_subscription",
     "create_invoice",
     "delete_invoice",
@@ -136,12 +136,14 @@ async def get_subscriptions(
     return results.scalars().all()
 
 
-async def get_subscription_py_provider_id(
-    db: AsyncSession, provider_id: str
+async def get_subscription_by_checkout_session_id(
+    db: AsyncSession, org_id: UUID4, checkout_id: UUID4
 ) -> models.BillingSubscription | None:
     results = await db.execute(
-        select(models.BillingSubscription).where(
-            models.BillingSubscription.provider_id == provider_id
+        select(models.BillingSubscription)
+        .where(models.BillingSubscription.org_id == str(org_id))
+        .where(
+            models.BillingSubscription.checkout_session_id == str(checkout_id)
         )
     )
     return results.scalars().first()

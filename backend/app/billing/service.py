@@ -83,6 +83,12 @@ async def get_checkout_session(
                 automatic_tax={
                     "enabled": True,
                 },
+                subscription_data={
+                    "metadata": {
+                        "org_id": str(org.id),
+                        "checkout_id": str(checkout.id),
+                    }
+                },
             )
 
             logger.info(
@@ -99,20 +105,9 @@ async def get_checkout_session(
                     session.to_dict_recursive(),
                 )
 
-            async with SessionLocal() as d:
-                sub = await crud.create_subscription(
-                    d,
-                    schemas.BillingSubscriptionCreate(
-                        org_id=org.id,
-                        checkout_session_id=checkout.id,
-                        provider_id=session.get("subscription"),
-                    ),
-                )
-
             s.set_attribute("link", session.url)
             s.set_attribute("session_id", session_id)
             s.set_attribute("checkout_id", str(checkout.id))
-            s.set_attribute("subscription_id", str(sub.id))
 
             return {"link": session.url, "err": ""}
         except Exception:
