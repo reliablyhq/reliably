@@ -38,8 +38,10 @@ async def receive_billing_event(
     db: AsyncSession = Depends(get_db),
 ) -> Dict[Literal["success"], bool]:
     with span("billing-webhook-event") as s:
+        logger.info(f"Headers {str(request.headers)}")
         sig = request.headers.get("HTTP_STRIPE_SIGNATURE")
         if not sig:
+            logger.warning("missing stripe signature header")
             s.set_status(StatusCode.ERROR, "missing signature header")
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
 
@@ -63,7 +65,7 @@ async def receive_billing_event(
             await handle_event(db, event)
         except Exception as x:
             s.record_exception(x)
-            s.set_status(Status(StatusCode.ERROR))
+            s.set_status(StatusCode.ERROR))
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
