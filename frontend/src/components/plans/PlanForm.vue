@@ -51,7 +51,7 @@
       </div>
     </fieldset>
     <fieldset>
-      <legend>Select at least one experiment</legend>
+      <legend>Select one experiment</legend>
       <div class="planForm__experiments">
         <div>
           <div
@@ -61,7 +61,7 @@
           >
             <div>
               <input
-                type="checkbox"
+                type="radio"
                 :value="e.id"
                 :id="`exp-${index}`"
                 :name="`exp-${index}`"
