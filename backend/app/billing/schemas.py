@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any, Dict, Literal
+from typing import Any, Dict, List, Literal
 
 from pydantic import UUID4, AnyUrl
 
@@ -54,6 +54,10 @@ class BillingSubscription(BillingSubscriptionCreate):
     created_date: datetime
 
 
+class BillingSubscriptions(BaseSchema):
+    __root__ = List[BillingSubscription]
+
+
 class BillingInvoiceCreate(BaseSchema):
     provider_id: str
     subscription_id: UUID4
@@ -69,3 +73,7 @@ class BillingInvoiceCreate(BaseSchema):
 class BillingInvoice(BillingInvoiceCreate):
     id: UUID4
     created_date: datetime
+
+
+class BillingInvoices(BaseSchema):
+    __root__ = List[BillingInvoice]

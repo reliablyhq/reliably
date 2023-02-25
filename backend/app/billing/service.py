@@ -124,14 +124,14 @@ async def get_checkout_session(
 
 @router.get(
     "/",
-    response_model=List[schemas.BillingSubscription],
+    response_model=schemas.BillingSubscriptions,
     status_code=status.HTTP_200_OK,
     description="Get the organization's subscriptions",
     tags=["Billing"],
     summary="Get the organization's subscriptions",
     responses={
         status.HTTP_200_OK: {
-            "model": List[schemas.BillingSubscription],
+            "model": schemas.BillingSubscriptions,
             "description": "OK Response",
         }
     },
@@ -171,14 +171,14 @@ async def get_subscription(
 
 @router.get(
     "/{subscription_id}/invoices",
-    response_model=List[schemas.BillingInvoice],
+    response_model=schemas.BillingInvoices,
     status_code=status.HTTP_200_OK,
     description="Get a subscription's invoices",
     tags=["Billing"],
     summary="Get a subscription's invoices",
     responses={
         status.HTTP_200_OK: {
-            "model": List[schemas.BillingInvoice],
+            "model": schemas.BillingInvoices,
             "description": "OK Response",
         }
     },
