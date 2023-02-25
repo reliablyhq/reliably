@@ -55,7 +55,7 @@ class BillingSubscription(BillingSubscriptionCreate):
 
 
 class BillingSubscriptions(BaseSchema):
-    __root__ = List[BillingSubscription]
+    __root__: List[BillingSubscription]
 
 
 class BillingInvoiceCreate(BaseSchema):
@@ -76,4 +76,4 @@ class BillingInvoice(BillingInvoiceCreate):
 
 
 class BillingInvoices(BaseSchema):
-    __root__ = List[BillingInvoice]
+    __root__: List[BillingInvoice]
