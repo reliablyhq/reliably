@@ -22,7 +22,9 @@ async def valid_subscription(
     ):
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
-    sub = await crud.get_subscription(db, subscription_id)
+    sub = await crud.get_subscription(
+        db, org.id, subscription_id  # type: ignore
+    )
     if not sub:  # pragma: no cover
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 

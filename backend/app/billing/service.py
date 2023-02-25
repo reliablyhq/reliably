@@ -142,7 +142,7 @@ async def get_subscriptions(
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> List[models.BillingSubscription]:
-    return await crud.get_subscriptions(db, org.id, page, limit)
+    return await crud.get_subscriptions(db, org.id, page, limit)  # type: ignore
 
 
 @router.get(
@@ -160,7 +160,7 @@ async def get_subscriptions(
     },
 )
 async def get_subscription(
-    sub: schemas.BillingSubscription = Depends(validators.valid_subscription),
+    sub: models.BillingSubscription = Depends(validators.valid_subscription),
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> models.BillingSubscription:
