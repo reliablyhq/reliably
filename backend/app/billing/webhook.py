@@ -102,7 +102,7 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
                         sub = await crud.create_subscription(
                             db,
                             schemas.BillingSubscriptionCreate(
-                                org_id,  # type: ignore
+                                org_id=org_id,  # type: ignore
                                 checkout_session_id=checkout_id,  # type: ignore
                                 status=subscription.get("status"),
                             ),
