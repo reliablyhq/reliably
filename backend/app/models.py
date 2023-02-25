@@ -9,7 +9,6 @@ def import_models() -> None:  # pragma: no cover
         BillingInvoice,
         BillingPlan,
         BillingSubscription,
-        Payment,
     )
     from app.catalog.models import Catalog  # noqa
     from app.deployment.models import Deployment  # noqa

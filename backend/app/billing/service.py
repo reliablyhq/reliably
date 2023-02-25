@@ -1,8 +1,9 @@
 import logging
-from typing import Dict
+import sys
+from typing import Dict, List
 
 import stripe
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from opentelemetry.trace.status import Status, StatusCode
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,7 +14,7 @@ from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 from app.observability import span
 
-from . import crud, schemas
+from . import crud, models, schemas, validators
 
 __all__ = ["router"]
 
@@ -119,3 +120,74 @@ async def get_checkout_session(
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+
+
+@router.get(
+    "/",
+    response_model=List[schemas.BillingSubscription],
+    status_code=status.HTTP_200_OK,
+    description="Get the organization's subscriptions",
+    tags=["Billing"],
+    summary="Get the organization's subscriptions",
+    responses={
+        status.HTTP_200_OK: {
+            "model": List[schemas.BillingSubscription],
+            "description": "OK Response",
+        }
+    },
+)
+async def get_subscriptions(
+    page: int | None = Query(1, ge=1, le=sys.maxsize),
+    limit: int | None = Query(10, gt=0, le=10),
+    db: AsyncSession = Depends(get_db),
+    org: organization.models.Organization = Depends(valid_org),
+) -> List[models.BillingSubscription]:
+    return await crud.get_subscriptions(db, org.id, page, limit)
+
+
+@router.get(
+    "/{subscription_id}",
+    response_model=schemas.BillingSubscription,
+    status_code=status.HTTP_200_OK,
+    description="Get a subscription",
+    tags=["Billing"],
+    summary="Get a subscription",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.BillingSubscription,
+            "description": "OK Response",
+        }
+    },
+)
+async def get_subscription(
+    sub: schemas.BillingSubscription = Depends(validators.valid_subscription),
+    db: AsyncSession = Depends(get_db),
+    org: organization.models.Organization = Depends(valid_org),
+) -> models.BillingSubscription:
+    return sub
+
+
+@router.get(
+    "/{subscription_id}/invoices",
+    response_model=List[schemas.BillingInvoice],
+    status_code=status.HTTP_200_OK,
+    description="Get a subscription's invoices",
+    tags=["Billing"],
+    summary="Get a subscription's invoices",
+    responses={
+        status.HTTP_200_OK: {
+            "model": List[schemas.BillingInvoice],
+            "description": "OK Response",
+        }
+    },
+)
+async def get_subscription_invoices(
+    page: int | None = Query(1, ge=1, le=sys.maxsize),
+    limit: int | None = Query(10, gt=0, le=10),
+    sub: schemas.BillingSubscription = Depends(validators.valid_subscription),
+    db: AsyncSession = Depends(get_db),
+    org: organization.models.Organization = Depends(valid_org),
+) -> List[models.BillingInvoice]:
+    return await crud.get_invoices(
+        db, org.id, sub.id, page, limit  # type: ignore
+    )

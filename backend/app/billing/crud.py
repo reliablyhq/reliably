@@ -13,6 +13,8 @@ __all__ = [
     "create_subscription",
     "delete_subscription",
     "count_subscriptions",
+    "get_subscription",
+    "does_subscription_belong_to_org",
     "get_subscriptions",
     "get_subscription_by_checkout_session_id",
     "update_subscription",
@@ -136,6 +138,19 @@ async def get_subscriptions(
     return results.scalars().all()
 
 
+async def get_subscription(
+    db: AsyncSession,
+    org_id: UUID4,
+    subscription_id: UUID4,
+) -> models.BillingSubscription | None:
+    results = await db.execute(
+        select(models.BillingSubscription)
+        .where(models.BillingSubscription.org_id == str(org_id))
+        .where(models.BillingSubscription.id == str(subscription_id))
+    )
+    return results.scalars().first()
+
+
 async def get_subscription_by_checkout_session_id(
     db: AsyncSession, org_id: UUID4, checkout_id: UUID4
 ) -> models.BillingSubscription | None:
@@ -163,6 +178,19 @@ async def update_subscription(
         .values(period_end=subscription["period_end"])
     )
     await db.commit()
+
+
+async def does_subscription_belong_to_org(
+    db: AsyncSession,
+    org_id: UUID4,
+    subscription_id: UUID4,
+) -> bool:
+    result = await db.execute(
+        select(models.BillingSubscription)
+        .where(models.BillingSubscription.id == str(subscription_id))
+        .where(models.BillingSubscription.org_id == str(org_id))
+    )
+    return result.scalar() is not None
 
 
 async def create_invoice(
@@ -200,11 +228,16 @@ async def count_invoices(db: AsyncSession, org_id: UUID4) -> int:
 
 
 async def get_invoices(
-    db: AsyncSession, org_id: UUID4, page: int = 0, limit: int = 10
+    db: AsyncSession,
+    org_id: UUID4,
+    subscription_id: UUID4,
+    page: int = 0,
+    limit: int = 10,
 ) -> List[models.BillingInvoice]:
     results = await db.execute(
         select(models.BillingInvoice)
         .where(models.BillingInvoice.org_id == str(org_id))
+        .where(models.BillingInvoice.subscription_id == str(subscription_id))
         .order_by(desc(models.BillingInvoice.created_date))
         .offset(page)
         .limit(limit)
