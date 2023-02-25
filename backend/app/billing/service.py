@@ -44,6 +44,7 @@ async def get_checkout_session(
         try:
             settings = get_settings()
             api_key = settings.STRIPE_API_KEY
+            stripe.api_key = api_key
 
             if not api_key:
                 s.set_status(StatusCode.ERROR, "stripe key not set")
@@ -61,7 +62,6 @@ async def get_checkout_session(
             )
 
             base_url = f"https://{settings.HOSTNAME}"
-            stripe.api_key = api_key
             session: stripe.checkout.Session = stripe.checkout.Session.create(
                 line_items=[
                     {

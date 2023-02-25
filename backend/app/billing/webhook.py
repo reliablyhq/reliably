@@ -84,6 +84,10 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
             if not subscription_id:
                 return
 
+            settings = get_settings()
+            api_key = settings.STRIPE_API_KEY
+            stripe.api_key = api_key
+
             subscription = stripe.Subscription.retrieve(subscription_id)
 
             meta = subscription.get("metadata", {})
