@@ -159,7 +159,7 @@ class BillingPlanDefinition(BaseSchema):
 class BillingPlanCreate(BaseSchema):
     org_id: UUID4
     active: bool
-    subscription_id = UUID4 | None
+    subscription_id: UUID4 | None
     definition: BillingPlanDefinition
 
 

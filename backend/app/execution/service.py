@@ -6,8 +6,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import account, billing, experiment, organization, plan, series
+from app import account, experiment, organization, plan, series
 from app.dependencies.auth import with_user_in_org
+from app.dependencies.billing import must_be_within_billing_limits
 from app.dependencies.database import SessionLocal, get_db
 from app.dependencies.org import valid_org
 
@@ -83,9 +84,7 @@ async def create(
     ),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
-    billing_plan_limits: None = Depends(
-        billing.validators.must_be_within_billing_limits
-    ),
+    billing_plan_limits: None = Depends(must_be_within_billing_limits),
 ) -> models.Execution:
     x = await crud.create_execution(db, org.id, exp.id, exec)  # type: ignore
 

@@ -206,6 +206,19 @@ async def auth_with(
                                 data["family_name"],
                             )
 
+                        async with SessionLocal() as session:
+                            await billing.crud.create_plan(
+                                session,
+                                billing.schemas.BillingPlanCreate(
+                                    org_id=org.id,  # type: ignore
+                                    active=True,
+                                    definition=billing.schemas.BillingPlanDefinition(
+                                        name="free",
+                                        limits=billing.schemas.BillingFreePlanLimits(),
+                                    ),
+                                ),
+                            )
+
                         return org, user
                     except account.errors.UserAlreadyExistError:
                         z.set_status(StatusCode.ERROR, "user already exists")

@@ -7,7 +7,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import account, billing, execution, series
+from app import account, series
 from app.database import SessionLocal
 
 from . import errors, models, schemas
@@ -82,18 +82,6 @@ async def create_org_and_user_from_registration(
         if "users" in x.statement:
             raise account.errors.UserAlreadyExistError()
         raise errors.OrgAlreadyExistError()
-
-    async with SessionLocal() as session:
-        await billing.crud.create_plan(
-            session,
-            billing.schemas.BillingPlanCreate(
-                org_id=db_org.id,  # type: ignore
-                active=True,
-                definition=billing.schemas.BillingPlanDefinition(
-                    name="free", limits=billing.schemas.BillingFreePlanLimits()
-                ),
-            ),
-        )
 
     await series.crud.org.initialize_org_series(org_id)
 
@@ -229,6 +217,8 @@ async def has_name_been_already_taken(db: AsyncSession, name: str) -> bool:
 
 
 async def update_executions_count(db: AsyncSession, org_id: UUID4) -> None:
+    from app import execution
+
     await db.execute(
         update(models.Organization)
         .where(models.Organization.id == str(org_id))
@@ -244,6 +234,8 @@ async def update_executions_count(db: AsyncSession, org_id: UUID4) -> None:
 async def update_running_executions_count(
     db: AsyncSession, org_id: UUID4
 ) -> None:
+    from app import execution
+
     await db.execute(
         update(models.Organization)
         .where(models.Organization.id == str(org_id))
