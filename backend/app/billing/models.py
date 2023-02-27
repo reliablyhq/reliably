@@ -1,4 +1,4 @@
-from sqlalchemy import Column, DateTime, Index, String, func, text
+from sqlalchemy import Boolean, Column, DateTime, Index, String, func, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from app.database import Base
@@ -79,4 +79,7 @@ class BillingPlan(Base):
     )
     org_id = Column(UUID, nullable=False, index=True)
     created_date = Column(DateTime(timezone=True), server_default=func.now())
+    ended_date = Column(DateTime(timezone=True), nullable=True, index=True)
+    subscription_id = Column(UUID, nullable=True)
+    active = Column(Boolean, index=True)
     definition = Column(JSONB, nullable=True)

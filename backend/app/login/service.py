@@ -10,7 +10,7 @@ from opentelemetry.trace.status import StatusCode
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from app import account, agent, campaign, organization, series
+from app import account, agent, billing, campaign, organization, series
 from app.database import SessionLocal
 from app.dependencies.database import get_db
 from app.observability import span
@@ -256,5 +256,18 @@ async def auth_with(
                             await series.crud.org.initialize_org_series(
                                 org.id  # type: ignore
                             )
+
+                    async with SessionLocal() as session:
+                        await billing.crud.create_plan(
+                            session,
+                            billing.schemas.BillingPlanCreate(
+                                org_id=org_id,  # type: ignore
+                                active=True,
+                                definition=billing.schemas.BillingPlanDefinition(
+                                    name="free",
+                                    limits=billing.schemas.BillingFreePlanLimits(),
+                                ),
+                            ),
+                        )
 
                     return orgs[0], user

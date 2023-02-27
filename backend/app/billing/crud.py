@@ -22,6 +22,8 @@ __all__ = [
     "delete_invoice",
     "count_invoices",
     "get_invoices",
+    "create_plan",
+    "get_active_plan",
 ]
 
 
@@ -243,3 +245,29 @@ async def get_invoices(
         .limit(limit)
     )
     return results.scalars().all()
+
+
+async def create_plan(
+    db: AsyncSession, billing_plan: schemas.BillingPlan
+) -> models.BillingPlan:
+    db_plan = models.BillingPlan(
+        org_id=str(billing_plan.org_id),
+        active=billing_plan.active,
+        subscription_id=billing_plan.subscription_id,
+        definition=billing_plan.definition,
+    )
+    db.add(db_plan)
+    await db.commit()
+    return db_plan
+
+
+async def get_active_plan(
+    db: AsyncSession,
+    org_id: UUID4,
+) -> models.BillingPlan | None:
+    result = await db.execute(
+        select(models.BillingPlan)
+        .where(models.BillingPlan.org_id == str(org_id))
+        .where(models.BillingPlan.active is True)
+    )
+    return result.scalars().first()

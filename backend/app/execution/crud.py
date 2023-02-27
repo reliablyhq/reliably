@@ -62,6 +62,18 @@ async def update_execution_result(
     await db.commit()
 
 
+async def count_running_executions_by_org(
+    db: AsyncSession, org_id: UUID4
+) -> int:
+    return (
+        await db.execute(
+            select(func.count(models.Execution.id))
+            .where(models.Execution.org_id == str(org_id))
+            .where(models.Execution.user_state["current"].astext == "running")
+        )
+    ).scalar_one()
+
+
 async def count_executions_by_org(db: AsyncSession, org_id: UUID4) -> int:
     return (
         await db.execute(

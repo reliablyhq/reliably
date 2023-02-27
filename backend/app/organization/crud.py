@@ -7,7 +7,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import account, series
+from app import account, billing, execution, series
 from app.database import SessionLocal
 
 from . import errors, models, schemas
@@ -28,7 +28,16 @@ __all__ = [
 async def create_org(
     db: AsyncSession, org: schemas.OrganizationCreate
 ) -> models.Organization:
-    db_org = models.Organization(name=org.name)
+    db_org = models.Organization(
+        name=org.name,
+        stats={
+            "resources": {
+                "experiments": {
+                    "count": 0,
+                }
+            }
+        },
+    )
 
     try:
         db.add(db_org)
@@ -73,6 +82,18 @@ async def create_org_and_user_from_registration(
         if "users" in x.statement:
             raise account.errors.UserAlreadyExistError()
         raise errors.OrgAlreadyExistError()
+
+    async with SessionLocal() as session:
+        await billing.crud.create_plan(
+            session,
+            billing.schemas.BillingPlanCreate(
+                org_id=db_org.id,  # type: ignore
+                active=True,
+                definition=billing.schemas.BillingPlanDefinition(
+                    name="free", limits=billing.schemas.BillingFreePlanLimits()
+                ),
+            ),
+        )
 
     await series.crud.org.initialize_org_series(org_id)
 
@@ -205,3 +226,37 @@ async def has_name_been_already_taken(db: AsyncSession, name: str) -> bool:
         select(models.Organization.id).where(models.Organization.name == name)
     )
     return result.scalar() is not None
+
+
+async def update_executions_count(db: AsyncSession, org_id: UUID4) -> None:
+    await db.execute(
+        update(models.Organization)
+        .where(models.Organization.id == str(org_id))
+        .values(
+            executions_count=select(func.count(execution.models.Execution.id))
+            .where(execution.models.Execution.org_id == str(org_id))
+            .scalar_subquery()
+        )
+    )
+    await db.commit()
+
+
+async def update_running_executions_count(
+    db: AsyncSession, org_id: UUID4
+) -> None:
+    await db.execute(
+        update(models.Organization)
+        .where(models.Organization.id == str(org_id))
+        .values(
+            running_executions_count=select(
+                func.count(execution.models.Execution.id)
+            )
+            .where(execution.models.Execution.org_id == str(org_id))
+            .where(
+                execution.models.Execution.user_state["current"].astext
+                == "running"
+            )
+            .scalar_subquery()
+        )
+    )
+    await db.commit()

@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import account, experiment, organization, plan, series
+from app import account, billing, experiment, organization, plan, series
 from app.dependencies.auth import with_user_in_org
 from app.dependencies.database import SessionLocal, get_db
 from app.dependencies.org import valid_org
@@ -83,8 +83,17 @@ async def create(
     ),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
+    billing_plan_limits: None = Depends(
+        billing.validators.must_be_within_billing_limits
+    ),
 ) -> models.Execution:
     x = await crud.create_execution(db, org.id, exp.id, exec)  # type: ignore
+
+    async with SessionLocal() as session:
+        await organization.crud.update_executions_count(
+            session,
+            org.id,  # type: ignore
+        )
 
     async with SessionLocal() as session:
         await experiment.crud.update_executions_count(
@@ -198,6 +207,12 @@ async def set_user_state(
         )
 
     await crud.set_user_state(db, org.id, exec.id, state.dict())  # type: ignore
+
+    async with SessionLocal() as session:
+        await organization.crud.update_running_executions_count(
+            session,
+            org.id,  # type: ignore
+        )
 
     if state.current == "finished":
         journal = cast(Dict, exec.result)
@@ -316,6 +331,18 @@ async def delete(
     async with SessionLocal() as session:
         await experiment.crud.update_executions_count(
             session, org.id, exp.id  # type: ignore
+        )
+
+    async with SessionLocal() as session:
+        await organization.crud.update_executions_count(
+            session,
+            org.id,  # type: ignore
+        )
+
+    async with SessionLocal() as session:
+        await organization.crud.update_running_executions_count(
+            session,
+            org.id,  # type: ignore
         )
 
     if exec.plan_id:

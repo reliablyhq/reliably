@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import execution, organization, plan, series
+from app import billing, execution, organization, plan, series
 from app.database import SessionLocal
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
@@ -71,6 +71,9 @@ async def create(
     exp: schemas.ExperimentCreate,
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
+    billing_plan_limits: None = Depends(
+        billing.validators.must_be_within_billing_limits
+    ),
 ) -> models.Experiment:
     x = await crud.create_experiment(db, org.id, exp)  # type: ignore
     await series.crud.experiment.initialize_experiment_series(
