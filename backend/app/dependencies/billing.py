@@ -9,7 +9,11 @@ __all__ = ["must_be_within_billing_limits"]
 
 
 async def must_be_within_billing_limits(
-    resource: Literal["experiment.custom.new", "executions.concurrent"],
+    resource: Literal[
+        "experiment.custom.new",
+        "executions.concurrent",
+        "organization.members.add",
+    ],
     org: organization.models.Organization,
 ) -> None:
     async with SessionLocal() as db:

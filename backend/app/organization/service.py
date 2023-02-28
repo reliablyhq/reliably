@@ -151,7 +151,7 @@ async def add_user(
             await crud.add_user(db, org, user)
         finally:
             async with SessionLocal() as d:
-                await crud.update_users_count(d, org.id)
+                await crud.update_users_count(d, org.id)  # type: ignore
 
 
 @router.delete(
@@ -182,4 +182,4 @@ async def remove_user(
         await crud.remove_user(db, org, user)
     finally:
         async with SessionLocal() as d:
-            await crud.update_users_count(d, org.id)
+            await crud.update_users_count(d, org.id)  # type: ignore
