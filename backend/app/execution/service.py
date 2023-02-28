@@ -1,5 +1,6 @@
 import logging
 import sys
+from functools import partial
 from typing import Any, Dict, List, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -84,7 +85,9 @@ async def create(
     ),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
-    billing_plan_limits: None = Depends(must_be_within_billing_limits),
+    billing_plan_limits: None = Depends(
+        partial(must_be_within_billing_limits, resource="executions.concurrent")
+    ),
 ) -> models.Execution:
     x = await crud.create_execution(db, org.id, exp.id, exec)  # type: ignore
 

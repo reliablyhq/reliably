@@ -1,4 +1,5 @@
 import sys
+from functools import partial
 from typing import Any, Dict, List, cast
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
@@ -72,7 +73,9 @@ async def create(
     exp: schemas.ExperimentCreate,
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
-    billing_plan_limits: None = Depends(must_be_within_billing_limits),
+    billing_plan_limits: None = Depends(
+        partial(must_be_within_billing_limits, resource="experiment.custom.new")
+    ),
 ) -> models.Experiment:
     x = await crud.create_experiment(db, org.id, exp)  # type: ignore
     await series.crud.experiment.initialize_experiment_series(
