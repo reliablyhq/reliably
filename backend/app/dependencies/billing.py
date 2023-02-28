@@ -2,7 +2,8 @@ from typing import Literal
 
 from fastapi import HTTPException, status
 
-from app import billing, database, organization
+from app import billing, organization
+from app.database import SessionLocal
 
 __all__ = ["must_be_within_billing_limits"]
 
@@ -11,7 +12,7 @@ async def must_be_within_billing_limits(
     resource: Literal["experiment.custom.new", "executions.concurrent"],
     org: organization.models.Organization,
 ) -> None:
-    with database.SessionLocal() as db:
+    async with SessionLocal() as db:
         plan = await billing.crud.get_active_plan(db, org.id)  # type: ignore
         if not plan:
             raise HTTPException(

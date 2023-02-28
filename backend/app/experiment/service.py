@@ -73,7 +73,7 @@ async def create(
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> models.Experiment:
-    must_be_within_billing_limits("experiment.custom.new", org)
+    await must_be_within_billing_limits("experiment.custom.new", org)
 
     x = await crud.create_experiment(db, org.id, exp)  # type: ignore
     await series.crud.experiment.initialize_experiment_series(
