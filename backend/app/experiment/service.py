@@ -154,8 +154,9 @@ async def import_experiment(
     experiment: schemas.ExperimentImport = Body(),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
-    billing_plan_limits: None = Depends(must_be_within_billing_limits),
 ) -> models.Experiment:
+    await must_be_within_billing_limits("experiment.custom.new", org)
+
     x = schemas.ExperimentCreate(definition=experiment.experiment)
     xp = await crud.create_experiment(db, org.id, x)  # type: ignore
 
