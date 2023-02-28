@@ -1,4 +1,3 @@
-
 // Do not remove the (empty) line above it helps with code coverage in c8
 import { atom, map, action } from "nanostores";
 
@@ -111,9 +110,9 @@ export const deleteEnvironment = async (id: string): Promise<boolean> => {
       let r = await response.json();
       const n: Notification = {
         title: "Environment couldn't be deleted",
-        message: "This environment is used by a plan. You must delete the plan before proceeding.",
+        message:
+          "This environment is used by a plan. You must delete the plan before proceeding.",
         type: "warning",
-
       };
       addNotification(n);
       success = false;
@@ -135,30 +134,39 @@ export const deleteEnvironment = async (id: string): Promise<boolean> => {
 };
 
 export const createEnvironment = async (environment: Environment) => {
-  increaseLoaderCounter();
-  const url = `${baseApiUrl}/organization/${context.value}/environments`;
-  try {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        Accept: "application/json, text/plain, */*",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(environment),
-    });
-    if (!response.ok) {
-      throw new Error(response.statusText);
-    }
-    const newEnvironment: Environment = await response.json();
-    window.location.assign(`/environments/view/?id=${newEnvironment.id}`);
-  } catch (e) {
+  if (environment.envvars.length + environment.secrets.length === 0) {
     const n: Notification = {
       title: "Environment couldn't be created",
-      message: (e as Error).message,
+      message: "You must provide at least one environment variable or secret",
       type: "error",
     };
     addNotification(n);
-  } finally {
-    decreaseLoaderCounter();
+  } else {
+    increaseLoaderCounter();
+    const url = `${baseApiUrl}/organization/${context.value}/environments`;
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          Accept: "application/json, text/plain, */*",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(environment),
+      });
+      if (!response.ok) {
+        throw new Error(response.statusText);
+      }
+      const newEnvironment: Environment = await response.json();
+      window.location.assign(`/environments/view/?id=${newEnvironment.id}`);
+    } catch (e) {
+      const n: Notification = {
+        title: "Environment couldn't be created",
+        message: (e as Error).message,
+        type: "error",
+      };
+      addNotification(n);
+    } finally {
+      decreaseLoaderCounter();
+    }
   }
 };
