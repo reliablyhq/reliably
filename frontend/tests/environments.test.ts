@@ -220,7 +220,7 @@ test("create environment", async () => {
     expected,
     { overwriteRoutes: true }
   );
-  await createEnvironment(mockUserInput as unknown as Environment);
+  await createEnvironment(JSON.parse(mockUserInput) as unknown as Environment);
   await fetchEnvironment("c4c0e3d5-445e-48de-b727-950c6b605342");
   const x = environment.get();
   assert.equal(x, expected);
@@ -238,7 +238,7 @@ test("catch error while creating environment", async () => {
     500,
     { overwriteRoutes: true }
   );
-  await createEnvironment(mockUserInput as unknown as Environment);
+  await createEnvironment(JSON.parse(mockUserInput) as unknown as Environment);
   const x: Notification[] = notifications.get();
   assert.equal(x.length, notificationsBefore.length + 1);
   assert.equal(x[x.length - 1].title, "Environment couldn't be created");
