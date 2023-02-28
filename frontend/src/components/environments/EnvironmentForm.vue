@@ -197,8 +197,6 @@ const removeSecret = (index: number) => {
 const isSubmitDisabled = computed<boolean>(() => {
   if (environmentName.value === "") {
     return true;
-  } else if (envVars.value.length === 0) {
-    return true;
   } else {
     return false;
   }
