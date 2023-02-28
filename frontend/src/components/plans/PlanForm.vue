@@ -237,7 +237,7 @@ async function getEnvironments() {
   environmentsList.value = [...fetched];
 }
 
-const planExperiments = ref<string[]>([]);
+const planExperiments = ref<string>("");
 const planSchedule = ref<string>("");
 const isCronValid = ref<boolean>(true);
 const planViaAgent = ref<boolean>(false);
@@ -293,9 +293,7 @@ const populateFromParams = () => {
   let location = window.location;
   let params = new URLSearchParams(location.search);
   if (params.has("exp")) {
-    let ids = params.get("exp")!;
-    let idsArr = ids.split(",");
-    planExperiments.value = [...idsArr];
+    planExperiments.value = params.get("exp")!;
   }
   if (params.has("s")) {
     let s = params.get("s");
@@ -378,7 +376,7 @@ const proceed = async () => {
       deployment_id: targetDeployment.value?.id!,
     },
     schedule: schedulePayload,
-    experiments: planExperiments.value,
+    experiments: [planExperiments.value],
     integrations: planIntegrations.value,
   };
   if (targetDeployment.value!.type === "github") {
