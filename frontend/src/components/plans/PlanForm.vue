@@ -71,7 +71,6 @@
             </div>
           </div>
         </div>
-        {{ planExperiments }}
       </div>
     </fieldset>
     <fieldset class="noLegend">
