@@ -254,7 +254,7 @@ async def create_plan(
         org_id=str(billing_plan.org_id),
         active=billing_plan.active,
         subscription_id=billing_plan.subscription_id,
-        definition=billing_plan.definition,
+        definition=billing_plan.definition.dict(),
     )
     db.add(db_plan)
     await db.commit()
