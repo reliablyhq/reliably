@@ -178,7 +178,10 @@ async def import_experiment(
         org.id, experiment.experiment  # type: ignore
     )
 
-    await organization.crud.update_experiments_count(db, org.id)  # type: ignore
+    async with SessionLocal() as d:
+        await organization.crud.update_experiments_count(
+            d, org.id  # type: ignore
+        )
 
     return xp
 
@@ -278,7 +281,10 @@ async def delete(
 
     await crud.delete_experiment(db, exp_id)
 
-    await organization.crud.update_experiments_count(db, org.id)  # type: ignore
+    async with SessionLocal() as d:
+        await organization.crud.update_experiments_count(
+            db, org.id  # type: ignore
+        )
 
     return None
 

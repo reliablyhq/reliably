@@ -261,7 +261,9 @@ async def update_experiments_count(db: AsyncSession, org_id: UUID4) -> None:
         update(models.Organization)
         .where(models.Organization.id == str(org_id))
         .values(
-            executions_count=select(func.count(experiment.models.Experiment.id))
+            experiments_count=select(
+                func.count(experiment.models.Experiment.id)
+            )
             .where(experiment.models.Experiment.org_id == str(org_id))
             .scalar_subquery()
         )
