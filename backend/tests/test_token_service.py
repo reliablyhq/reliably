@@ -113,7 +113,7 @@ async def test_delete_user_token(
 
 @pytest.mark.anyio
 async def test_cannot_get_token_from_someone_else_in_your_org(
-    client: AsyncClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, in_a_paid_plan: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -152,7 +152,7 @@ async def test_cannot_get_token_from_someone_else_in_your_org(
 
 @pytest.mark.anyio
 async def test_cannot_delete_token_from_someone_else_in_your_org(
-    client: AsyncClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, in_a_paid_plan: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}

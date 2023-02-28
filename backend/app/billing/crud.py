@@ -4,6 +4,8 @@ from pydantic import UUID4
 from sqlalchemy import delete, desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.database import SessionLocal
+
 from . import models, schemas
 
 __all__ = [
@@ -271,3 +273,26 @@ async def get_active_plan(
         .where(models.BillingPlan.active.is_(True))
     )
     return result.scalars().first()
+
+
+async def switch_plan(
+    billing_plan: schemas.BillingPlan
+) -> models.BillingPlan:
+    
+    async with SessionLocal() as db:
+        await db.execute(
+            update(models.BillingPlan)
+            .where(models.BillingPlan.org_id == str(billing_plan.org_id))
+            .where(models.BillingPlan.active.is_(True))
+            .values(active=False)
+        )
+
+        db_plan = models.BillingPlan(
+            org_id=str(billing_plan.org_id),
+            active=billing_plan.active,
+            subscription_id=billing_plan.subscription_id,
+            definition=billing_plan.definition.dict(),
+        )
+        db.add(db_plan)
+        await db.commit()
+        return db_plan

@@ -4,7 +4,7 @@ import pytest
 from faker import Faker
 from httpx import AsyncClient
 
-from app import account
+from app import account, billing
 from app.database import SessionLocal
 
 
@@ -115,6 +115,17 @@ async def test_can_add_and_remove_users_to_an_organization(
     assert response.status_code == 201
     org = response.json()
 
+    await billing.crud.switch_plan(
+        billing.schemas.BillingPlanCreate(
+            org_id=org["id"],
+            active=True,
+            definition=billing.schemas.BillingPlanDefinition(
+                name="startup",
+                limits=billing.schemas.BillingStartUpPlanLimits(),
+            ),
+        ),
+    )
+
     username = fake.name()
     email = fake.company_email()
 
@@ -169,6 +180,17 @@ async def test_paginate_org_users(
 
     username = fake.name()
     email = fake.company_email()
+
+    await billing.crud.switch_plan(
+        billing.schemas.BillingPlanCreate(
+            org_id=org["id"],
+            active=True,
+            definition=billing.schemas.BillingPlanDefinition(
+                name="startup",
+                limits=billing.schemas.BillingScaleUpPlanLimits(),
+            ),
+        ),
+    )
 
     async with SessionLocal() as db:
         user = await account.crud.create_user(

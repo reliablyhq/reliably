@@ -57,3 +57,18 @@ async def must_be_within_billing_limits(
                             },
                         },
                     )
+            case "organization.members.add":
+                c = org.users_count
+                if c >= limits.members:  # type: ignore
+                    raise HTTPException(
+                        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                        detail={
+                            "code": 429,
+                            "message": "Limit of organization members.",
+                            "error": {
+                                "limits_reached": True,
+                                "resource": "organization",
+                                "hint": "Upgrade your plan",
+                            },
+                        },
+                    )

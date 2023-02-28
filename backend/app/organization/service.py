@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import account, billing, series
 from app.database import SessionLocal
 from app.dependencies.auth import with_admin_user
+from app.dependencies.billing import must_be_within_billing_limits
 from app.dependencies.database import get_db
 
 from . import crud, errors, models, schemas, validators
@@ -144,7 +145,13 @@ async def add_user(
     if not await crud.does_user_belong_to_org(
         db, org.id, user.id  # type: ignore
     ):
-        await crud.add_user(db, org, user)
+        await must_be_within_billing_limits("organization.members.add", org)
+
+        try:
+            await crud.add_user(db, org, user)
+        finally:
+            async with SessionLocal() as d:
+                await crud.update_users_count(d, org.id)
 
 
 @router.delete(
@@ -171,4 +178,8 @@ async def remove_user(
     org: models.Organization = Depends(validators.valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> None:
-    await crud.remove_user(db, org, user)
+    try:
+        await crud.remove_user(db, org, user)
+    finally:
+        async with SessionLocal() as d:
+            await crud.update_users_count(d, org.id)

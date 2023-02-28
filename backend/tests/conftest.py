@@ -204,3 +204,19 @@ def session_cookie(authed) -> Dict[str, str]:
     signer = itsdangerous.TimestampSigner("secret")
     s = signer.sign(data)
     return {"session": s.decode("utf-8")}
+
+
+@pytest.fixture
+async def in_a_paid_plan(authed: None) -> None:
+    authed_org, _, _ = authed
+
+    await billing.crud.switch_plan(
+        billing.schemas.BillingPlanCreate(
+            org_id=authed_org.id,  # type: ignore
+            active=True,
+            definition=billing.schemas.BillingPlanDefinition(
+                name="startup",
+                limits=billing.schemas.BillingStartUpPlanLimits(),
+            ),
+        ),
+    )

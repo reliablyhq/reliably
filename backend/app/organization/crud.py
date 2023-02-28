@@ -260,3 +260,16 @@ async def update_experiments_count(db: AsyncSession, org_id: UUID4) -> None:
         )
     )
     await db.commit()
+
+
+async def update_users_count(db: AsyncSession, org_id: UUID4) -> None:
+    await db.execute(
+        update(models.Organization)
+        .where(models.Organization.id == str(org_id))
+        .values(
+            users_count=select(func.count(models.OrganizationUsers.user_id))
+            .where(models.OrganizationUsers.org_id == str(org_id))
+            .scalar_subquery()
+        )
+    )
+    await db.commit()

@@ -40,6 +40,9 @@ class Organization(Base):
     plans_count = Column(
         Integer, nullable=False, default=0, server_default=text("0")
     )
+    users_count = Column(
+        Integer, nullable=False, default=1, server_default=text("1")
+    )
     service_account = Column(String, nullable=True)
     role = Column(String, nullable=True)
 
