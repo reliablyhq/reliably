@@ -268,6 +268,6 @@ async def get_active_plan(
     result = await db.execute(
         select(models.BillingPlan)
         .where(models.BillingPlan.org_id == str(org_id))
-        .where(models.BillingPlan.active is True)
+        .where(models.BillingPlan.active.is_(True))
     )
     return result.scalars().first()
