@@ -278,6 +278,8 @@ async def delete(
 
     await crud.delete_experiment(db, exp_id)
 
+    await organization.crud.update_experiments_count(db, org.id)  # type: ignore
+
     return None
 
 
