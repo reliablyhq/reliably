@@ -283,7 +283,7 @@ async def delete(
 
     async with SessionLocal() as d:
         await organization.crud.update_experiments_count(
-            db, org.id  # type: ignore
+            d, org.id  # type: ignore
         )
 
     return None
