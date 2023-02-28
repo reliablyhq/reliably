@@ -79,6 +79,12 @@ async def create(
     await series.crud.experiment.initialize_experiment_series(
         org.id, x.id, exp.definition  # type: ignore
     )
+
+    async with SessionLocal() as d:
+        await organization.crud.update_experiments_count(
+            d, org.id  # type: ignore
+        )
+
     return x
 
 
@@ -171,6 +177,8 @@ async def import_experiment(
     await series.crud.org.consume_experiment(
         org.id, experiment.experiment  # type: ignore
     )
+
+    await organization.crud.update_experiments_count(db, org.id)  # type: ignore
 
     return xp
 

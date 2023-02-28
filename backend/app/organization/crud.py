@@ -252,3 +252,18 @@ async def update_running_executions_count(
         )
     )
     await db.commit()
+
+
+async def update_experiments_count(db: AsyncSession, org_id: UUID4) -> None:
+    from app import experiment
+
+    await db.execute(
+        update(models.Organization)
+        .where(models.Organization.id == str(org_id))
+        .values(
+            executions_count=select(func.count(experiment.models.Experiment.id))
+            .where(experiment.models.Experiment.org_id == str(org_id))
+            .scalar_subquery()
+        )
+    )
+    await db.commit()
