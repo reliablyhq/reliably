@@ -16,7 +16,11 @@ async def must_be_within_billing_limits(
         plan = await billing.crud.get_active_plan(db, org.id)  # type: ignore
         if not plan:
             raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail={
+                    "code": 429,
+                    "message": "Organization not linked to a plan.",
+                },
             )
 
         billing_plan = billing.schemas.BillingPlan.from_orm(plan)

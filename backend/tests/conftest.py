@@ -16,7 +16,7 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy import create_engine
 
-from app import account, create_app, organization, token
+from app import account, billing, create_app, organization, token
 from app.config import Settings
 from app.database import SessionLocal
 
@@ -177,9 +177,23 @@ async def authed(
         )
 
         async with SessionLocal() as db:
+            await billing.crud.create_plan(
+                db,
+                billing.schemas.BillingPlanCreate(
+                    org_id=org.id,  # type: ignore
+                    active=True,
+                    definition=billing.schemas.BillingPlanDefinition(
+                        name="free",
+                        limits=billing.schemas.BillingFreePlanLimits(),
+                    ),
+                ),
+            )
+
+        async with SessionLocal() as db:
             tc = token.schemas.TokenCreate(name="hello")
             t = await token.crud.create_token(db, org.id, user.id, tc)
             yield org, user, t
+
 
 
 @pytest.fixture

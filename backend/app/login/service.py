@@ -270,17 +270,4 @@ async def auth_with(
                                 org.id  # type: ignore
                             )
 
-                    async with SessionLocal() as session:
-                        await billing.crud.create_plan(
-                            session,
-                            billing.schemas.BillingPlanCreate(
-                                org_id=org_id,  # type: ignore
-                                active=True,
-                                definition=billing.schemas.BillingPlanDefinition(
-                                    name="free",
-                                    limits=billing.schemas.BillingFreePlanLimits(),
-                                ),
-                            ),
-                        )
-
                     return orgs[0], user

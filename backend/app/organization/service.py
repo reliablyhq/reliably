@@ -4,7 +4,7 @@ from typing import Dict, List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import account, series
+from app import account, billing, series
 from app.database import SessionLocal
 from app.dependencies.auth import with_admin_user
 from app.dependencies.database import get_db
@@ -49,6 +49,19 @@ async def create(
         await crud.add_user(db, db_org, user)
 
     await series.crud.org.initialize_org_series(db_org.id)  # type: ignore
+
+    async with SessionLocal() as db:
+        await billing.crud.create_plan(
+            db,
+            billing.schemas.BillingPlanCreate(
+                org_id=db_org.id,  # type: ignore
+                active=True,
+                definition=billing.schemas.BillingPlanDefinition(
+                    name="free",
+                    limits=billing.schemas.BillingFreePlanLimits(),
+                ),
+            ),
+        )
 
     return db_org
 

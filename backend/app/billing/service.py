@@ -18,7 +18,7 @@ from . import crud, models, schemas, validators
 
 __all__ = ["router"]
 
-router = APIRouter(prefix="/subscription")
+router = APIRouter(prefix="/subscriptions")
 logger = logging.getLogger(__file__)
 
 

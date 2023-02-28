@@ -28,16 +28,7 @@ __all__ = [
 async def create_org(
     db: AsyncSession, org: schemas.OrganizationCreate
 ) -> models.Organization:
-    db_org = models.Organization(
-        name=org.name,
-        stats={
-            "resources": {
-                "experiments": {
-                    "count": 0,
-                }
-            }
-        },
-    )
+    db_org = models.Organization(name=org.name)
 
     try:
         db.add(db_org)

@@ -22,7 +22,7 @@ async def test_get_checkout_session(
         }
 
         response = await client.get(
-            f"/api/v1/organization/{str(authed_org.id)}/payment/checkout",  # noqa
+            f"/api/v1/organization/{str(authed_org.id)}/subscriptions/checkout",  # noqa
             headers=headers,
         )
         assert response.status_code == 200

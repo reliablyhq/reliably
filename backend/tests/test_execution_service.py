@@ -412,7 +412,7 @@ async def test_create_execution(
         headers=headers,
         json={"definition": ujson.dumps(EXPERIMENT)},
     )
-    assert response.status_code == 201
+    assert response.status_code == 201, response.json()
     x = response.json()
 
     response = await client.post(
