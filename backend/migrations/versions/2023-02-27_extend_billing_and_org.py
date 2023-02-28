@@ -26,7 +26,7 @@ def upgrade() -> None:
         batch_op.create_index(batch_op.f('ix_billing_plans_ended_date'), ['ended_date'], unique=False)
 
     with op.batch_alter_table('organization', schema=None) as batch_op:
-        batch_op.add_column(sa.Column('running_executions_count', sa.Integer(), nullable=False))
+        batch_op.add_column(sa.Column('running_executions_count', sa.Integer(), nullable=True))
 
     # ### end Alembic commands ###
 

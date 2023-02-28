@@ -28,10 +28,18 @@ class Organization(Base):
     )
     name = Column(String, nullable=False, index=True, unique=True)
     created_date = Column(DateTime(timezone=True), server_default=func.now())
-    experiments_count = Column(Integer, nullable=False, default=0)
-    executions_count = Column(Integer, nullable=False, default=0)
-    running_executions_count = Column(Integer, nullable=False, default=0)
-    plans_count = Column(Integer, nullable=False, default=0)
+    experiments_count = Column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    executions_count = Column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    running_executions_count = Column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    plans_count = Column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
     service_account = Column(String, nullable=True)
     role = Column(String, nullable=True)
 
