@@ -1,4 +1,3 @@
-
 // Do not remove the (empty) line above it helps with code coverage in c8
 import { atom, map, action } from "nanostores";
 
@@ -20,9 +19,7 @@ const baseApiUrl: string = useMockApi
   ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
   : "/api";
 
-const apiUrlPrefix: string = useMockApi
-  ? "&limit=10"
-  : "";
+const apiUrlPrefix: string = useMockApi ? "&limit=10" : "";
 /* c8 ignore stop */
 
 const context = useStore(organizationToken);
@@ -62,8 +59,8 @@ export const fetchDeployments = async (page: number) => {
     const n: Notification = {
       title: "Deployments couldn't be fetched",
       message: (e as Error).message,
-      type: "error"
-    }
+      type: "error",
+    };
     addNotification(n);
   } finally {
     decreaseLoaderCounter();
@@ -77,8 +74,8 @@ export const createDeployment = async (deployment: Deployment) => {
     const response = await fetch(url, {
       method: "POST",
       headers: {
-        'Accept': 'application/json, text/plain, */*',
-        'Content-Type': 'application/json'
+        Accept: "application/json, text/plain, */*",
+        "Content-Type": "application/json",
       },
       body: JSON.stringify(deployment),
     });
@@ -91,8 +88,8 @@ export const createDeployment = async (deployment: Deployment) => {
     const n: Notification = {
       title: "Deployment couldn't be created",
       message: (e as Error).message,
-      type: "error"
-    }
+      type: "error",
+    };
     addNotification(n);
   } finally {
     decreaseLoaderCounter();
@@ -125,8 +122,8 @@ export const fetchDeployment = async (id: string) => {
     const n: Notification = {
       title: "Deployment couldn't be fetched",
       message: (e as Error).message,
-      type: "error"
-    }
+      type: "error",
+    };
     addNotification(n);
   }
   decreaseLoaderCounter();
@@ -142,7 +139,8 @@ export const deleteDeployment = async (id: string): Promise<boolean> => {
       let r = await response.json();
       const n: Notification = {
         title: "Deployment couldn't be deleted",
-        message: "This deployment is used by a plan. You must delete the plan before proceeding.",
+        message:
+          "This deployment is used by a plan. You must delete the plan before proceeding.",
         type: "error",
       };
       addNotification(n);
@@ -154,8 +152,8 @@ export const deleteDeployment = async (id: string): Promise<boolean> => {
     const n: Notification = {
       title: "Deployment couldn't be deleted",
       message: (e as Error).message,
-      type: "error"
-    }
+      type: "error",
+    };
     addNotification(n);
     success = false;
   } finally {
