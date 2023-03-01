@@ -11,9 +11,9 @@
     v-else
     class="experimentStatus"
     :class="statusClass"
-    title="No status available"
+    title="This experiment hasn't run yet"
   >
-    <span class="screen-reader-text">Unknown</span>
+    <span class="screen-reader-text">This experiment hasn't run yet</span>
   </span>
 </template>
 
@@ -50,7 +50,7 @@ const statusClass = computed<string>(() => {
   } else if (["aborted", "interrupted"].includes(status.value)) {
     return "experimentStatus--interrupted";
   } else {
-    return "experimentStatus--unknown";
+    return "experimentStatus--never";
   }
 });
 </script>
@@ -199,8 +199,8 @@ const statusClass = computed<string>(() => {
     background-color: var(--statusColor-ok);
   }
 
-  &--unknown {
-    background-color: var(--statusColor-unknown);
+  &--never {
+    background-color: var(--statusColor-never);
   }
 }
 </style>
