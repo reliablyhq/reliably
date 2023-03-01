@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated, List
+from typing import List
 
 from pydantic import UUID4, HttpUrl, constr
 
@@ -51,10 +51,9 @@ class OrganizationInvite(BaseSchema):
 
 
 class OrganizationNameCandidate(BaseSchema):
-    name: Annotated[
-        str,
-        constr(strip_whitespace=True, strict=True, min_length=3, max_length=64),
-    ]
+    name: constr(  # type: ignore
+        strip_whitespace=True, strict=True, min_length=3, max_length=64
+    )
 
 
 class OrganizationNameAvailable(BaseSchema):

@@ -1,6 +1,6 @@
 import sys
 from datetime import datetime
-from typing import Annotated, Any, Dict, List, Literal
+from typing import Any, Dict, List, Literal
 
 from pydantic import UUID4, AnyUrl, conint, constr
 
@@ -54,10 +54,9 @@ class BillingSubscriptionCreate(BaseSchema):
 class BillingSubscriptionCheckout(BaseSchema):
     org_id: UUID4 | None
     upgrade: bool = False
-    org_name: Annotated[
-        str,
-        constr(strip_whitespace=True, strict=True, min_length=3, max_length=64),
-    ] | None
+    org_name: constr(  # type: ignore
+        strip_whitespace=True, strict=True, min_length=3, max_length=64
+    ) | None
 
 
 class BillingSubscription(BillingSubscriptionCreate):
@@ -91,70 +90,70 @@ class BillingInvoices(BaseSchema):
 
 
 class BillingFreePlanExperimentFeatureLimits(BaseSchema):
-    custom: Annotated[int, conint(ge=0)] = 5
-    total: Annotated[int, conint(ge=0)] = sys.maxsize
+    custom: conint(ge=0) = 5  # type: ignore
+    total: conint(ge=0) = sys.maxsize  # type: ignore
 
 
 class BillingFreePlanExecutionFeatureLimits(BaseSchema):
-    concurrent: Annotated[int, conint(ge=0)] = 1
-    per_execution: Annotated[int, conint(ge=0)] = 10
-    monthly_minutes: Annotated[int, conint(ge=0)] = 180
+    concurrent: conint(ge=0) = 1  # type: ignore
+    per_execution: conint(ge=0) = 10  # type: ignore
+    monthly_minutes: conint(ge=0) = 180  # type: ignore
 
 
 class BillingFreePlanLimits(BaseSchema):
     name: Literal["free"] = "free"
-    members: Annotated[int, conint(ge=0)] = 1
+    members: conint(ge=0) = 1  # type: ignore
     experiments: BillingFreePlanExperimentFeatureLimits = (
         BillingFreePlanExperimentFeatureLimits()
     )
     executions: BillingFreePlanExecutionFeatureLimits = (
         BillingFreePlanExecutionFeatureLimits()
     )
-    retention: Annotated[int, conint(ge=0)] = 20160  # 2 weeks in minutes
+    retention: conint(ge=0) = 20160  # type: ignore
 
 
 class BillingStartUpPlanExperimentFeatureLimits(BaseSchema):
-    custom: Annotated[int, conint(ge=0)] = sys.maxsize
-    total: Annotated[int, conint(ge=0)] = sys.maxsize
+    custom: conint(ge=0) = sys.maxsize  # type: ignore
+    total: conint(ge=0) = sys.maxsize  # type: ignore
 
 
 class BillingStartUpPlanExecutionFeatureLimits(BaseSchema):
-    concurrent: Annotated[int, conint(ge=0)] = 5
-    per_execution: Annotated[int, conint(ge=0)] = 30
-    monthly_minutes: Annotated[int, conint(ge=0)] = 300
+    concurrent: conint(ge=0) = 5  # type: ignore
+    per_execution: conint(ge=0) = 30  # type: ignore
+    monthly_minutes: conint(ge=0) = 300  # type: ignore
 
 
 class BillingStartUpPlanLimits(BaseSchema):
     name: Literal["startup"] = "startup"
-    members: Annotated[int, conint(ge=0)] = 3
+    members: conint(ge=0) = 3  # type: ignore
     experiments: BillingStartUpPlanExperimentFeatureLimits = (
         BillingStartUpPlanExperimentFeatureLimits()
     )
     executions: BillingStartUpPlanExecutionFeatureLimits = (
         BillingStartUpPlanExecutionFeatureLimits()
     )
-    retention: Annotated[int, conint(ge=0)] = 120960  # 3 months in minutes
+    retention: conint(ge=0) = 120960  # type: ignore
 
 
 class BillingScaleUpPlanExperimentFeatureLimits(BaseSchema):
-    custom: Annotated[int, conint(ge=0)] = sys.maxsize
-    total: Annotated[int, conint(ge=0)] = sys.maxsize
+    custom: conint(ge=0) = sys.maxsize  # type: ignore
+    total: conint(ge=0) = sys.maxsize  # type: ignore
 
 
 class BillingScaleUpPlanExecutionFeatureLimits(BaseSchema):
-    concurrent: Annotated[int, conint(ge=0)] = sys.maxsize
-    per_execution: Annotated[int, conint(ge=0)] = 60
-    monthly_minutes: Annotated[int, conint(ge=0)] = sys.maxsize
+    concurrent: conint(ge=0) = sys.maxsize  # type: ignore
+    per_execution: conint(ge=0) = 60  # type: ignore
+    monthly_minutes: conint(ge=0) = sys.maxsize  # type: ignore
 
 
 class BillingScaleUpPlanLimits(BaseSchema):
     name: Literal["scaleup"] = "scaleup"
-    members: Annotated[int, conint(ge=0)] = 5
+    members: conint(ge=0) = 5  # type: ignore
     experiments: BillingStartUpPlanLimits = BillingStartUpPlanLimits()
     executions: BillingScaleUpPlanExperimentFeatureLimits = (
         BillingScaleUpPlanExperimentFeatureLimits()
     )
-    retention: Annotated[int, conint(ge=0)] = 525600  # 12 months in minutes
+    retention: conint(ge=0) = 525600  # type: ignore  # 12 months in minutes
 
 
 class BillingPlanDefinition(BaseSchema):
