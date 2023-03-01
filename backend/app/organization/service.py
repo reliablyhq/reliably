@@ -90,7 +90,7 @@ async def get(
     return org
 
 
-@top_level_router.post(
+@router.post(
     "/try-name-candidate",
     response_model=schemas.OrganizationNameAvailable,
     status_code=status.HTTP_200_OK,
