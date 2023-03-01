@@ -48,9 +48,20 @@ async def index(
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, int | List[models.Integration]]:
     count = await crud.count_integrations(db, org.id)  # type: ignore
+
+    if not count:
+        return {"count": 0, "items": []}
+
+    page = max((page - 1) if page is not None else 0, 0)
+    limit = max(limit if limit is not None else 10, 0)
+
+    if (limit * page) > count:
+        return {"count": count, "items": []}
+
     integrations = await crud.get_integrations(
-        db, org.id, page=page - 1, limit=limit  # type: ignore
+        db, org.id, page=limit * page, limit=limit  # type: ignore
     )
+
     return {"count": count, "items": integrations}
 
 
