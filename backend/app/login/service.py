@@ -1,5 +1,5 @@
 import logging
-from base64 import b64encode
+from base64 import b64decode, b64encode
 from typing import Callable, Dict, Tuple
 
 import orjson
@@ -53,6 +53,11 @@ async def login_with_provider(request: Request, provider: str) -> None:
         s.set_attribute("auth_provider", provider)
 
         state: Dict[str, str] = {}
+
+        join_hash = request.query_params.get("join")
+        if join_hash:
+            state["join_hash"] = join_hash
+
         redirect_uri = request.url_for(f"auth_with_{provider}")
         response = await client.authorize_redirect(
             request,
@@ -170,6 +175,24 @@ async def auth_with(
 
         user_info = user_info_mapper(data)
 
+        invite: organization.models.OrganizationInvitation | None = None
+        if state:
+            try:
+                state_data: Dict[str, str] = orjson.loads(
+                    b64decode(state.encode("utf-8"))
+                )
+            except Exception:
+                logger.warning("Failed to parse OAuth state", exc_info=True)
+            else:
+                if state_data and isinstance(state_data, dict):
+                    invite_hash = state_data.get("join")
+                    if invite_hash:
+                        invite = (
+                            await organization.crud.get_invitation_by_link_hash(
+                                db, invite_hash
+                            )
+                        )
+
         async with SessionLocal() as d:
             if await account.crud.get_user_by_openid(d, user_info) is None:
                 with span("register-user-and-org") as z:
@@ -218,6 +241,15 @@ async def auth_with(
                                     ),
                                 ),
                             )
+
+                        if invite:
+                            async with SessionLocal() as d:
+                                assoc = organization.models.OrganizationUsers(
+                                    org_id=invite.org_id,  # type: ignore
+                                    user_id=user.id,  # type: ignore
+                                )
+                                d.add(assoc)
+                                await d.commit()
 
                         return org, user
                     except account.errors.UserAlreadyExistError:

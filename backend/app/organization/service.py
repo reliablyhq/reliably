@@ -1,5 +1,5 @@
 import sys
-from typing import Dict, List
+from typing import Dict, List, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -88,6 +88,27 @@ async def get(
     org: models.Organization = Depends(validators.valid_org),
 ) -> models.Organization:
     return org
+
+
+@top_level_router.get(
+    "/try-name-candidate",
+    response_model=schemas.OrganizationNameAvailable,
+    status_code=status.HTTP_200_OK,
+    description="Checks if the name is already taken or available",
+    tags=["Organization"],
+    summary="Checks if the name is already taken or available",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.OrganizationNameAvailable,
+            "description": "Ok Response",
+        },
+    },
+)
+async def is_name_available(
+    candidate: schemas.OrganizationNameCandidate,
+    db: AsyncSession = Depends(get_db),
+) -> Dict[Literal["available"], bool]:
+    return {"available": await crud.is_name_available(db, candidate.name)}
 
 
 @router.get(
@@ -183,3 +204,57 @@ async def remove_user(
     finally:
         async with SessionLocal() as d:
             await crud.update_users_count(d, org.id)  # type: ignore
+
+
+@router.get(
+    "/invite",
+    response_model=schemas.OrganizationInvite,
+    status_code=status.HTTP_200_OK,
+    description="Create a unique invitation link to this organization",
+    tags=["Invitation", "Organization"],
+    summary="Create a unique invitation link to this organization",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.OrganizationInvite,
+            "description": "Ok Response",
+        },
+    },
+)
+async def get_invite_link(
+    org: models.Organization = Depends(validators.valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, str]:
+    invite = await crud.get_active_invitation(db, org.id)  # type: ignore
+    if not invite:
+        invite = await crud.create_invitation(db, org.id)  # type: ignore
+
+    return {"link": str(invite.link_hash)}
+
+
+@router.get(
+    "/invite/generate",
+    response_model=schemas.OrganizationInvite,
+    status_code=status.HTTP_200_OK,
+    description="Create a unique invitation link to this organization",
+    tags=["Invitation", "Organization"],
+    summary="Create a unique invitation link to this organization",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.OrganizationInvite,
+            "description": "Ok Response",
+        },
+    },
+)
+async def generate_invite_link(
+    org: models.Organization = Depends(validators.valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, str]:
+    await must_be_within_billing_limits("organization.invite.new", org)
+
+    invite = await crud.get_active_invitation(db, org.id)  # type: ignore
+    if invite:
+        await crud.disable_invitation(db, org, invite.id)  # type: ignore
+
+    async with SessionLocal() as d:
+        invite = await crud.create_invitation(d, org.id)  # type: ignore
+        return {"link": str(invite.link_hash)}

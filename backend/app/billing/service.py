@@ -22,7 +22,7 @@ router = APIRouter(prefix="/subscriptions")
 logger = logging.getLogger(__file__)
 
 
-@router.get(
+@router.post(
     "/checkout",
     response_model=schemas.CheckoutSession,
     status_code=status.HTTP_200_OK,
@@ -33,24 +33,71 @@ logger = logging.getLogger(__file__)
         status.HTTP_200_OK: {
             "model": schemas.CheckoutSession,
             "description": "OK Response",
-        }
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "model": None,
+            "description": "Organization not found (in upgrade mode only)",
+        },
+        status.HTTP_409_CONFLICT: {
+            "model": None,
+            "description": "Organization name unavailable",
+        },
     },
 )
 async def get_checkout_session(
+    subscription: schemas.BillingSubscriptionCheckout,
     db: AsyncSession = Depends(get_db),
-    org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, str]:
-    attrs = {"org_id": str(org.id)}
-    with span("subscription-checkout-session", attributes=attrs) as s:
+    with span("subscription-checkout-session") as s:
         try:
             settings = get_settings()
             api_key = settings.STRIPE_API_KEY
-            stripe.api_key = api_key
 
             if not api_key:
                 s.set_status(StatusCode.ERROR, "stripe key not set")
                 logger.warning("Stripe key is not set, disabling payment")
                 raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
+
+            stripe.api_key = api_key
+
+            if not subscription.upgrade:
+                with span("organization-creating-new"):
+                    try:
+                        async with SessionLocal() as d:
+                            org = await organization.crud.create_org(
+                                db=db,
+                                org=organization.schemas.OrganizationCreate(
+                                    name=subscription.org_name,
+                                ),
+                                pending=True,
+                            )
+                    except organization.errors.OrgAlreadyExistError:
+                        raise HTTPException(status.HTTP_409_CONFLICT)
+            elif subscription.org_id:
+                org = await organization.crud.get_org(db, subscription.org_id)
+                if not org:
+                    raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+                billing_plan = await crud.get_active_plan(
+                    db, org.id  # type: ignore
+                )
+                if (
+                    not billing_plan
+                    or billing_plan.definition.name != "startup"
+                ):
+                    raise HTTPException(
+                        status.HTTP_400_BAD_REQUEST,
+                        detail={
+                            "code": 400,
+                            "message": (
+                                "cannot upgrade from the organization's plan"
+                            ),
+                        },
+                    )
+
+            s.set_attribute("org_id", str(org.id))
+            s.set_attribute("org_name", str(org.name))
+            s.set_attribute("is_upgrade", subscription.upgrade)
 
             logger.info(
                 f"Generating Stripe checkout session for org '{org.name}' "

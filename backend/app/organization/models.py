@@ -1,3 +1,5 @@
+import secrets
+
 from sqlalchemy import (
     Boolean,
     Column,
@@ -6,14 +8,16 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    false,
     func,
     text,
+    true,
 )
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import BYTEA, UUID
 
 from app.database import Base
 
-__all__ = ["Organization", "OrganizationUsers"]
+__all__ = ["Organization", "OrganizationInvitation", "OrganizationUsers"]
 
 
 class Organization(Base):
@@ -43,6 +47,12 @@ class Organization(Base):
     users_count = Column(
         Integer, nullable=False, default=1, server_default=text("1")
     )
+    pending = Column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
+    blocked = Column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
     service_account = Column(String, nullable=True)
     role = Column(String, nullable=True)
 
@@ -57,3 +67,18 @@ class OrganizationUsers(Base):
     org_id = Column("org_id", UUID, nullable=False, index=True)
     user_id = Column("user_id", UUID, nullable=False, index=True)
     owner = Column(Boolean, nullable=False, default=False)
+
+
+class OrganizationInvitation(Base):
+    __tablename__ = "organization_invitations"
+
+    id = Column(
+        UUID,
+        primary_key=True,
+        index=True,
+        server_default=text("gen_random_uuid()"),
+    )
+    org_id = Column(UUID, nullable=False, index=True)
+    created_date = Column(DateTime(timezone=True), server_default=func.now())
+    active = Column(Boolean, server_default=true(), default=True, index=True)
+    link_hash = Column(BYTEA, default=lambda: secrets.token_hex(16))

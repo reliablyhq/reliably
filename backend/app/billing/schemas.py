@@ -2,7 +2,7 @@ import sys
 from datetime import datetime
 from typing import Annotated, Any, Dict, List, Literal
 
-from pydantic import UUID4, AnyUrl, conint
+from pydantic import UUID4, AnyUrl, conint, constr
 
 from app.schemas import BaseSchema
 
@@ -10,6 +10,7 @@ __all__ = [
     "CheckoutSession",
     "BillingCheckoutSessionCreate",
     "BillingCheckoutSession",
+    "BillingSubscriptionCheckout",
     "BillingSubscriptionCreate",
     "BillingSubscription",
     "BillingInvoiceCreate",
@@ -48,6 +49,15 @@ class BillingSubscriptionCreate(BaseSchema):
         "canceled",
         "unpaid",
     ] = "incomplete"
+
+
+class BillingSubscriptionCheckout(BaseSchema):
+    org_id: UUID4 | None
+    upgrade: bool = False
+    org_name: Annotated[
+        str,
+        constr(strip_whitespace=True, strict=True, min_length=3, max_length=64),
+    ] | None
 
 
 class BillingSubscription(BillingSubscriptionCreate):

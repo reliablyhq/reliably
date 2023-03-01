@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from opentelemetry.trace.status import Status, StatusCode
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import organization
 from app.config import get_settings
 from app.database import SessionLocal
 from app.dependencies.database import get_db
@@ -89,10 +90,10 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
             stripe.api_key = api_key
 
             subscription = stripe.Subscription.retrieve(subscription_id)
-
             meta = subscription.get("metadata", {})
-            org_id = uuid.UUID(meta.get("org_id"))
+
             checkout_id = uuid.UUID(meta.get("checkout_id"))
+            org_id = uuid.UUID(meta.get("org_id"))
 
             reason = invoice["billing_reason"]
 
@@ -137,8 +138,24 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
                     ),
                 )
         case (
-            "checkout.session.async_payment_failed"
+            "checkout.session.completed"
             | "checkout.session.async_payment_succeeded"
+        ):
+            session = event["data"]["object"]
+            metadata = session["metadata"]
+            sub_id = metadata["checkout_id"]
+            org_id = metadata["org_id"]
+
+            async with SessionLocal() as db:
+                await crud.update_checkout_session(db, org_id, sub_id, session)
+
+            attrs = {"org_id": str(org_id), "event": event["type"]}
+            with span("organization-must-be-enabled", attributes=attrs):  # type: ignore  # noqa
+                async with SessionLocal() as db:
+                    await organization.crud.enable_org(db, org_id)
+
+        case (
+            "checkout.session.async_payment_failed"
             | "checkout.session.completed"
             | "checkout.session.expired"
         ):
@@ -149,3 +166,8 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
 
             async with SessionLocal() as db:
                 await crud.update_checkout_session(db, org_id, sub_id, session)
+
+            attrs = {"org_id": str(org_id), "event": event["type"]}
+            with span("organization-must-be-blocked", attributes=attrs):  # type: ignore  # noqa
+                async with SessionLocal() as db:
+                    await organization.crud.block_org(db, org_id)

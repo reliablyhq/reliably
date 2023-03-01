@@ -14,6 +14,7 @@ from . import errors, models, schemas
 
 __all__ = [
     "create_org",
+    "is_name_available",
     "get_org",
     "delete_org",
     "add_user",
@@ -22,13 +23,17 @@ __all__ = [
     "get_user_orgs",
     "create_org_and_user_from_registration",
     "does_user_belong_to_org",
+    "create_invitation",
+    "get_invitation_by_link_hash",
 ]
 
 
 async def create_org(
-    db: AsyncSession, org: schemas.OrganizationCreate
+    db: AsyncSession,
+    org: schemas.OrganizationCreate,
+    pending: bool = False,
 ) -> models.Organization:
-    db_org = models.Organization(name=org.name)
+    db_org = models.Organization(name=org.name, pending=pending)
 
     try:
         db.add(db_org)
@@ -37,6 +42,15 @@ async def create_org(
         raise errors.OrgAlreadyExistError()
 
     return db_org
+
+
+async def is_name_available(db: AsyncSession, candidate: str) -> bool:
+    result = await db.execute(
+        select(models.Organization.id).where(
+            models.Organization.name == candidate
+        )
+    )
+    return result.scalar() is None
 
 
 async def create_org_and_user_from_registration(
@@ -85,9 +99,27 @@ async def get_org(db: AsyncSession, org_id: UUID4 | str) -> models.Organization:
     )
 
 
+async def enable_org(db: AsyncSession, org_id: UUID4) -> None:
+    await db.execute(
+        update(models.Organization)
+        .where(models.Organization.id == str(org_id))
+        .values(pending=False)
+    )
+    await db.commit()
+
+
+async def block_org(db: AsyncSession, org_id: UUID4) -> None:
+    await db.execute(
+        update(models.Organization)
+        .where(models.Organization.id == str(org_id))
+        .values(blocked=True)
+    )
+    await db.commit()
+
+
 async def delete_org(db: AsyncSession, org_id: UUID4) -> None:
     await db.execute(
-        delete(models.Organization).where(models.Organization.id == org_id)
+        delete(models.Organization).where(models.Organization.id == str(org_id))
     )
     await db.commit()
 
@@ -271,5 +303,52 @@ async def update_users_count(db: AsyncSession, org_id: UUID4) -> None:
             .where(models.OrganizationUsers.org_id == str(org_id))
             .scalar_subquery()
         )
+    )
+    await db.commit()
+
+
+async def create_invitation(
+    db: AsyncSession, org_id: UUID4
+) -> models.OrganizationInvitation:
+    db_invite = models.OrganizationInvitation(org_id=str(org_id))
+    db.add(db_invite)
+    await db.commit()
+    return db_invite
+
+
+async def get_invitation_by_link_hash(
+    db: AsyncSession,
+    link_hash: str,
+) -> models.OrganizationInvitation | None:
+    result = await db.execute(
+        select(models.OrganizationInvitation)
+        .where(models.OrganizationInvitation.link_hash == link_hash)
+        .where(models.OrganizationInvitation.active.is_(True))
+    )
+    return result.scalars().first()
+
+
+async def get_active_invitation(
+    db: AsyncSession,
+    org_id: UUID4,
+) -> models.OrganizationInvitation | None:
+    result = await db.execute(
+        select(models.OrganizationInvitation)
+        .where(models.OrganizationInvitation.org_id == str(org_id))
+        .where(models.OrganizationInvitation.active.is_(True))
+    )
+    return result.scalars().first()
+
+
+async def disable_invitation(
+    db: AsyncSession,
+    org_id: UUID4,
+    invite_id: UUID4,
+) -> None:
+    await db.execute(
+        update(models.OrganizationInvitation)
+        .where(models.OrganizationInvitation.id == str(invite_id))
+        .where(models.OrganizationInvitation.org_id == str(org_id))
+        .values(active=False)
     )
     await db.commit()
