@@ -80,11 +80,21 @@ export const createDeployment = async (deployment: Deployment) => {
       },
       body: JSON.stringify(deployment),
     });
-    if (!response.ok) {
+    if (response.status === 409) {
+      let r = await response.json();
+      const n: Notification = {
+        title: "Deployment couldn't be created",
+        message:
+          "A deployment with the same name already exists",
+        type: "error",
+      };
+      addNotification(n);
+    } else if (!response.ok) {
       throw new Error(response.statusText);
+    } else {
+      const newDeployment: Deployment = await response.json();
+      window.location.assign(`/deployments/view/?id=${newDeployment.id}`);
     }
-    const newDeployment: Deployment = await response.json();
-    window.location.assign(`/deployments/view/?id=${newDeployment.id}`);
   } catch (e) {
     const n: Notification = {
       title: "Deployment couldn't be created",
