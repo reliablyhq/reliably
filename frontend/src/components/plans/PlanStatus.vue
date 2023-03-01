@@ -65,7 +65,7 @@ const statusLabel = computed<string>(() => {
 
   &--created,
   &--unknown {
-    background-color: var(--statusColor-unknown);
+    background-color: var(--statusColor-never);
   }
 
   &--warning {
