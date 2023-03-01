@@ -341,6 +341,7 @@ const intsPage = ref<number>(1);
 const getIntegrations = async () => {
   await fetchIntegrations(intsPage.value);
   let latestInts = useStore(integrations);
+  totalInts.value = latestInts.value.total;
   latestInts.value.integrations.forEach((i) => {
     ints.value.push({
       name: i.name,
