@@ -120,8 +120,10 @@ function onTokenBlur(): void {
   }
 }
 
+const isCreating = ref<boolean>(false);
 const isSubmitDisabled = computed<boolean>(() => {
   return (
+    isCreating.value ||
     !isNameValid.value ||
     name.value === "" ||
     !isChannelValid.value ||
@@ -133,6 +135,7 @@ const isSubmitDisabled = computed<boolean>(() => {
 
 async function create(): Promise<void> {
   if (!isSubmitDisabled.value) {
+    isCreating.value = true;
     const int: Integration = {
       name: name.value,
       provider: "slack",
@@ -155,6 +158,7 @@ async function create(): Promise<void> {
       },
     };
     await createIntegration(int);
+    isCreating.value = false;
   }
 }
 </script>

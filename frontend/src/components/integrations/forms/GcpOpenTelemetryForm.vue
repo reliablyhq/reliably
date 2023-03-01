@@ -79,8 +79,10 @@ function onServiceAccountBlur(): void {
   }
 }
 
+const isCreating = ref<boolean>(false);
 const isSubmitDisabled = computed<boolean>(() => {
   return (
+    isCreating.value ||
     !isNameValid.value ||
     name.value === "" ||
     !isServiceAccountValid.value ||
@@ -90,6 +92,7 @@ const isSubmitDisabled = computed<boolean>(() => {
 
 async function create(): Promise<void> {
   if (!isSubmitDisabled.value) {
+    isCreating.value = true;
     const identifier: string = generateKey(32);
     const int: Integration = {
       name: name.value,
@@ -118,6 +121,7 @@ async function create(): Promise<void> {
       },
     };
     await createIntegration(int);
+    isCreating.value = false;
   }
 }
 </script>

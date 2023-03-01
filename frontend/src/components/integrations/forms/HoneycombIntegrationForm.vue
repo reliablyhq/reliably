@@ -119,8 +119,10 @@ function onHeadersBlur(): void {
   }
 }
 
+const isCreating = ref<boolean>(false);
 const isSubmitDisabled = computed<boolean>(() => {
   return (
+    isCreating.value ||
     !isNameValid.value ||
     name.value === "" ||
     !isEndpointValid.value ||
@@ -132,6 +134,7 @@ const isSubmitDisabled = computed<boolean>(() => {
 
 async function create(): Promise<void> {
   if (!isSubmitDisabled.value) {
+    isCreating.value = true;
     const int: Integration = {
       name: name.value,
       provider: "opentelemetry",
@@ -158,6 +161,7 @@ async function create(): Promise<void> {
       },
     };
     await createIntegration(int);
+    isCreating.value = false;
   }
 }
 </script>
