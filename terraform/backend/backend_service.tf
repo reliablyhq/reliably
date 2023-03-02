@@ -73,7 +73,7 @@ resource "google_secret_manager_secret" "stripe_scale_plan_id" {
 }
 
 resource "google_secret_manager_secret_version" "stripe_scale_plan_id_version" {
-  secret = google_secret_manager_secret.stripe_stastripe_scale_plan_idrt_plan_id.id
+  secret = google_secret_manager_secret.stripe_scale_plan_id.id
 
   secret_data = var.stripe_scale_plan_id
 }
