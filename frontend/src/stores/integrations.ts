@@ -1,3 +1,4 @@
+
 // Do not remove the (empty) line above it helps with code coverage in c8
 import { atom, map, action } from "nanostores";
 
@@ -108,7 +109,7 @@ export const deleteIntegration = async (id: string): Promise<boolean> => {
         title: "Integration couldn't be deleted",
         message:
           "This integration is used by a plan. You must delete the plan before proceeding.",
-        type: "warning",
+        type: "error",
       };
       addNotification(n);
       success = false;
