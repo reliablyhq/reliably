@@ -8,7 +8,7 @@ from opentelemetry.trace.status import Status, StatusCode
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import organization
-from app.config import get_settings
+from app.config import Settings, get_settings
 from app.database import SessionLocal
 from app.dependencies.database import get_db
 from app.observability import span
@@ -38,6 +38,7 @@ logger = logging.getLogger(__file__)
 async def receive_billing_event(
     request: Request,
     db: AsyncSession = Depends(get_db),
+    settings: Settings = Depends(get_settings),
 ) -> Dict[Literal["success"], bool]:
     with span("billing-webhook-event", record_exception=False) as s:
         sig = request.headers.get("stripe-signature")
@@ -51,19 +52,17 @@ async def receive_billing_event(
             s.set_status(StatusCode.ERROR, "missing event payload")
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
 
-        settings = get_settings()
-
         try:
             event = stripe.Webhook.construct_event(
                 payload, sig, settings.STRIPE_WEBHOOK_SECRET
             )
-        except (ValueError, stripe.error.SignatureVerificationError) as x:
+        except Exception as x:
             s.record_exception(x)
             s.set_status(StatusCode.ERROR, "stripe signature failed")
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
 
         try:
-            await handle_event(db, event)
+            await handle_event(event)
         except Exception as x:
             logger.error("failed to handle billing event", exc_info=True)
             s.record_exception(x)
@@ -75,7 +74,7 @@ async def receive_billing_event(
         return {"success": True}
 
 
-async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
+async def handle_event(event: stripe.Event) -> None:
     match event["type"]:
         case "invoice.paid":
             invoice = event["data"]["object"]
@@ -95,15 +94,22 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
             checkout_id = uuid.UUID(meta.get("checkout_id"))
             org_id = uuid.UUID(meta.get("org_id"))
 
-            reason = invoice["billing_reason"]
-
             async with SessionLocal() as db:
+                org = await organization.crud.get_org(db, org_id)
+                if not org:
+                    raise ValueError(
+                        "subscription refers to an organization which does "
+                        "not exist"
+                    )
+
+                reason = invoice["billing_reason"]
+
                 match reason:
                     case "subscription_create":
                         sub = await crud.create_subscription(
                             db,
                             schemas.BillingSubscriptionCreate(
-                                org_id=org_id,  # type: ignore
+                                org_id=org.id,  # type: ignore
                                 checkout_session_id=checkout_id,  # type: ignore
                                 status=subscription.get("status"),
                             ),
@@ -116,7 +122,7 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
                             sub = await crud.create_subscription(
                                 db,
                                 schemas.BillingSubscriptionCreate(
-                                    org_id=org_id,  # type: ignore
+                                    org_id=org.id,  # type: ignore
                                     checkout_session_id=checkout_id,  # type: ignore # noqa
                                     status=subscription.get("status"),
                                 ),
@@ -128,15 +134,16 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
                                 subscription,
                             )
 
-            async with SessionLocal() as db:
-                await crud.create_invoice(
-                    db,
-                    schemas.BillingInvoiceCreate(
-                        provider_id=invoice_id,
-                        subscription_id=sub.id,
-                        status=invoice["status"],
-                    ),
-                )
+                async with SessionLocal() as db:
+                    await crud.create_invoice(
+                        db,
+                        schemas.BillingInvoiceCreate(
+                            org_id=org.id,  # type: ignore
+                            provider_id=invoice_id,
+                            subscription_id=sub.id,
+                            status=invoice["status"],
+                        ),
+                    )
         case (
             "checkout.session.completed"
             | "checkout.session.async_payment_succeeded"
@@ -147,6 +154,13 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
             org_id = metadata["org_id"]
 
             async with SessionLocal() as db:
+                org = await organization.crud.get_org(db, org_id)
+                if not org:
+                    raise ValueError(
+                        "subscription refers to an organization which does "
+                        "not exist"
+                    )
+
                 await crud.update_checkout_session(db, org_id, sub_id, session)
 
             attrs = {"org_id": str(org_id), "event": event["type"]}
@@ -155,9 +169,7 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
                     await organization.crud.enable_org(db, org_id)
 
         case (
-            "checkout.session.async_payment_failed"
-            | "checkout.session.completed"
-            | "checkout.session.expired"
+            "checkout.session.async_payment_failed" | "checkout.session.expired"
         ):
             session = event["data"]["object"]
             metadata = session["metadata"]
@@ -165,6 +177,13 @@ async def handle_event(db: AsyncSession, event: stripe.Event) -> None:
             org_id = metadata["org_id"]
 
             async with SessionLocal() as db:
+                org = await organization.crud.get_org(db, org_id)
+                if not org:
+                    raise ValueError(
+                        "subscription refers to an organization which does "
+                        "not exist"
+                    )
+
                 await crud.update_checkout_session(db, org_id, sub_id, session)
 
             attrs = {"org_id": str(org_id), "event": event["type"]}

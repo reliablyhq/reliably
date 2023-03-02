@@ -1,0 +1,214 @@
+import secrets
+import uuid
+from unittest.mock import patch
+
+import pytest
+import stripe
+from faker import Faker
+from fastapi import FastAPI
+from httpx import AsyncClient
+
+from app import billing, organization, token
+from app.database import SessionLocal
+from app.config import Settings, get_settings
+
+
+@pytest.mark.anyio
+async def test_subscription_requires_stripe_key_to_be_set(
+    application: FastAPI,
+    client: AsyncClient, authed: None, settings: Settings,
+) -> None:
+    try:
+        settings.STRIPE_API_KEY = None
+        application.dependency_overrides[get_settings] = lambda: settings
+
+        authed_org, _, authed_token = authed
+        headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+        response = await client.post(
+            f"/api/v1/organization/{str(authed_org.id)}/subscriptions/checkout",
+            headers=headers,
+            json={
+                "org_name": "lex luthor"
+            }
+        )
+        assert response.status_code == 403
+    finally:
+        application.dependency_overrides.pop(get_settings, None)
+
+
+@pytest.mark.anyio
+async def test_subscription_fails_if_org_name_does_not_respect_expectations(
+    client: AsyncClient, authed: None,
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/subscriptions/checkout",
+        headers=headers,
+        json={
+            "org_name": "le"  # name too short is rejected
+        }
+    )
+    assert response.status_code == 422
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/subscriptions/checkout",
+        headers=headers,
+        json={
+            "org_name": "le" * 33  # name too long is rejected
+        }
+    )
+    assert response.status_code == 422
+
+
+@pytest.mark.anyio
+async def test_subscription_fails_if_org_name_already_taken(
+    client: AsyncClient, authed: None,
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/subscriptions/checkout",
+        headers=headers,
+        json={
+            "org_name": authed_org.name
+        }
+    )
+    assert response.status_code == 409, response.json()
+
+
+@pytest.mark.anyio
+async def test_subscription_fails_if_org_id_is_invalid(
+    client: AsyncClient, authed: None,
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/subscriptions/checkout",
+        headers=headers,
+        json={
+            "org_id": str(uuid.uuid4()),
+            "upgrade": True
+        }
+    )
+    assert response.status_code == 404, response.json()
+
+
+@pytest.mark.anyio
+async def test_subscription_fails_if_user_not_part_of_org(
+    client: AsyncClient, authed: None, fake: Faker,
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.company()
+    response = await client.post(
+        "/api/v1/organization", json={"name": name}, headers=headers
+    )
+    assert response.status_code == 201
+    org = response.json()
+
+    username = fake.name()
+    email = fake.company_email()
+    response = await client.post(
+        "/api/v1/user",
+        json={"username": username, "email": email, "openid": {"sub": "xyz"}},
+        headers=headers,
+    )
+    assert response.status_code == 201
+    user = response.json()
+
+    async with SessionLocal() as db:
+        t = token.schemas.TokenCreate(name="hey")
+        new_token = await token.crud.create_token(
+            db, org["id"], user["id"], t
+        )
+        new_token_value = new_token.token.decode("utf-8")
+
+    headers = {"Authorization": f"Bearer {new_token_value}"}
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/subscriptions/checkout",
+        headers=headers,
+        json={
+            "org_id": str(authed_org.id),
+            "upgrade": True
+        }
+    )
+    assert response.status_code == 403
+
+
+@pytest.mark.anyio
+async def test_subscription_fails_if_org_billing_plan_is_not_a_paid_plan(
+    client: AsyncClient, authed: None,
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/subscriptions/checkout",
+        headers=headers,
+        json={
+            "org_id": str(authed_org.id),
+            "upgrade": True
+        }
+    )
+    assert response.status_code == 400, response.json()
+
+
+@pytest.mark.anyio
+async def test_subscription_needs_to_be_an_upgrade(
+    client: AsyncClient, authed: None,
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/subscriptions/checkout",
+        headers=headers,
+        json={
+            "org_id": str(authed_org.id),
+            "upgrade": False
+        }
+    )
+    assert response.status_code == 400
+
+
+@pytest.mark.anyio
+async def test_subscription_creates_a_new_org(
+    client: AsyncClient, authed: None, fake: Faker,
+) -> None:
+    authed_org, authed_user, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.company()
+
+    with patch("app.billing.service.stripe", autospec=True) as c:
+        s = stripe.checkout.Session(id=secrets.token_hex())
+        s["url"] = "https://stripe/blah"
+
+        c.checkout.Session.create.return_value = s
+        response = await client.post(
+            f"/api/v1/organization/{str(authed_org.id)}/subscriptions/checkout",
+            headers=headers,
+            json={
+                "org_name": name
+            }
+        )
+        assert response.status_code == 200
+        r = response.json()
+        assert "link" in r
+
+    async with SessionLocal() as db:
+        orgs = await organization.crud.get_user_orgs(db, authed_user.id)
+
+        for org in orgs:
+            if org.name == name:
+                sessions = await billing.crud.get_checkout_sessions(
+                    db, org.id
+                )
+                assert len(sessions) == 1
+                break

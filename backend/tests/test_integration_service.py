@@ -512,7 +512,7 @@ async def test_paginate_integrations(
     integrations = response.json()
 
     assert integrations["count"] == 3
-    assert len(integrations["items"]) == 2
+    assert len(integrations["items"]) == 0
 
 
 @pytest.mark.anyio

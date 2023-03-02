@@ -140,6 +140,8 @@ async def create_cloud_run_job(
 
     async with SessionLocal() as db:
         org = await organization.crud.get_org(db, org_id)
+        if not org:
+            raise PlanFailedError(plan_id, f"organization {org_id} not found")
         sa_email = str(org.service_account)
 
     logger.debug(

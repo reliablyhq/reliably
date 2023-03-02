@@ -69,6 +69,7 @@ class BillingSubscriptions(BaseSchema):
 
 
 class BillingInvoiceCreate(BaseSchema):
+    org_id: UUID4
     provider_id: str
     subscription_id: UUID4
     status: Literal[

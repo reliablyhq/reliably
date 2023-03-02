@@ -7,9 +7,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from opentelemetry.trace.status import Status, StatusCode
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import organization
-from app.config import get_settings
+from app import account, organization
+from app.config import Settings, get_settings
 from app.database import SessionLocal
+from app.dependencies.auth import with_user
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 from app.observability import span
@@ -46,11 +47,13 @@ logger = logging.getLogger(__file__)
 )
 async def get_checkout_session(
     subscription: schemas.BillingSubscriptionCheckout,
+    user: account.models.User = Depends(with_user),
     db: AsyncSession = Depends(get_db),
+    settings: Settings = Depends(get_settings),
 ) -> Dict[str, str]:
     with span("subscription-checkout-session") as s:
         try:
-            settings = get_settings()
+            # settings = get_settings()
             api_key = settings.STRIPE_API_KEY
 
             if not api_key:
@@ -60,30 +63,45 @@ async def get_checkout_session(
 
             stripe.api_key = api_key
 
-            if not subscription.upgrade:
+            if not subscription.upgrade and not subscription.org_id:
                 with span("organization-creating-new"):
                     try:
                         async with SessionLocal() as d:
                             org = await organization.crud.create_org(
-                                db=db,
+                                db=d,
                                 org=organization.schemas.OrganizationCreate(
                                     name=subscription.org_name,
                                 ),
                                 pending=True,
                             )
+                            async with SessionLocal() as d:
+                                assoc = organization.models.OrganizationUsers(
+                                    org_id=org.id, user_id=user.id
+                                )
+                                d.add(assoc)
+                                await d.commit()
                     except organization.errors.OrgAlreadyExistError:
-                        raise HTTPException(status.HTTP_409_CONFLICT)
-            elif subscription.org_id:
-                org = await organization.crud.get_org(db, subscription.org_id)
+                        raise HTTPException(
+                            status_code=status.HTTP_409_CONFLICT
+                        )
+            elif subscription.upgrade and subscription.org_id:
+                org = await organization.crud.get_org(  # type: ignore
+                    db, subscription.org_id
+                )
                 if not org:
-                    raise HTTPException(status.HTTP_404_NOT_FOUND)
+                    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+                if not await organization.crud.does_user_belong_to_org(
+                    db, org.id, user.id  # type: ignore
+                ):
+                    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
 
                 billing_plan = await crud.get_active_plan(
                     db, org.id  # type: ignore
                 )
                 if (
                     not billing_plan
-                    or billing_plan.definition.name != "startup"
+                    or billing_plan.definition["name"] != "startup"
                 ):
                     raise HTTPException(
                         status.HTTP_400_BAD_REQUEST,
@@ -94,6 +112,14 @@ async def get_checkout_session(
                             ),
                         },
                     )
+            elif not subscription.upgrade and subscription.org_id:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail={
+                        "code": 400,
+                        "message": ("requires an organization to upgrade"),
+                    },
+                )
 
             s.set_attribute("org_id", str(org.id))
             s.set_attribute("org_name", str(org.name))
@@ -158,6 +184,8 @@ async def get_checkout_session(
             s.set_attribute("checkout_id", str(checkout.id))
 
             return {"link": session.url, "err": ""}
+        except HTTPException:
+            raise
         except Exception:
             s.set_status(Status(StatusCode.ERROR))
             logger.error(

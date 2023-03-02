@@ -21,6 +21,7 @@ class BillingInvoice(Base):
         index=True,
         server_default=text("gen_random_uuid()"),
     )
+    org_id = Column(UUID, nullable=False, index=True)
     created_date = Column(DateTime(timezone=True), server_default=func.now())
     subscription_id = Column(UUID, nullable=False, index=True)
     provider_id = Column(String, unique=True, index=True)

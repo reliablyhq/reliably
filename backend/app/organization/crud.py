@@ -1,5 +1,5 @@
 import random
-from typing import List, Tuple, cast
+from typing import List, Tuple
 
 from authlib.oidc.core import UserInfo
 from pydantic import UUID4
@@ -93,9 +93,19 @@ async def create_org_and_user_from_registration(
     return (db_org, db_user)
 
 
-async def get_org(db: AsyncSession, org_id: UUID4 | str) -> models.Organization:
-    return cast(
-        models.Organization, await db.get(models.Organization, str(org_id))
+async def get_org(
+    db: AsyncSession, org_id: UUID4 | str
+) -> models.Organization | None:
+    return (
+        (
+            await db.execute(
+                select(models.Organization).where(
+                    models.Organization.id == str(org_id)
+                )
+            )
+        )
+        .scalars()
+        .first()
     )
 
 

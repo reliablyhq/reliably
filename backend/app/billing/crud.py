@@ -201,6 +201,7 @@ async def create_invoice(
     db: AsyncSession, invoice: schemas.BillingInvoiceCreate
 ) -> models.BillingInvoice:
     db_invoice = models.BillingInvoice(
+        org_id=str(invoice.org_id),
         provider_id=invoice.provider_id,
         subscription_id=str(invoice.subscription_id),
         status=str(invoice.status),
