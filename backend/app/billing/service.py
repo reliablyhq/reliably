@@ -1,6 +1,7 @@
 import logging
 import sys
 from typing import Dict, List
+from urllib.parse import urlencode
 
 import stripe
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -164,7 +165,16 @@ async def get_checkout_session(
             if subscription.plan_name == "scale":
                 plan_id = settings.STRIPE_SCALE_PLAN_ID
 
-            base_url = f"https://{settings.HOSTNAME}"
+            base_url = settings.HOSTNAME
+
+            qs = urlencode(
+                {
+                    "sid": "{{CHECKOUT_SESSION_ID}}",
+                    "org": str(org.name),
+                    "orgid": str(org.id),
+                }
+            )
+
             session: stripe.checkout.Session = stripe.checkout.Session.create(
                 line_items=[
                     {
@@ -177,8 +187,8 @@ async def get_checkout_session(
                     "checkout_id": str(checkout.id),
                 },
                 mode="subscription",
-                success_url=f"{base_url}/billing/subscription/success?session_id={{CHECKOUT_SESSION_ID}}",  # noqa
-                cancel_url=f"{base_url}/billing/subscription/failed",
+                success_url=f"{base_url}/billing/subscription/success?{qs}",  # noqa
+                cancel_url=f"{base_url}/billing/subscription/failed?{qs}",
                 consent_collection={"terms_of_service": "required"},
                 tax_id_collection={
                     "enabled": True,
