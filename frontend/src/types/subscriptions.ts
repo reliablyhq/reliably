@@ -15,3 +15,7 @@ interface SubscriptionPlan {
     [key: string]: number;
   };
 }
+
+export interface RemainingForUi {
+  [key: string]: string;
+}
