@@ -1,0 +1,75 @@
+// Do not remove the (empty) line above it helps with code coverage in c8
+import { atom, map, action } from "nanostores";
+
+import type { Subscription } from "@/types/subscriptions";
+import type { Notification } from "@/types/ui-types";
+
+import { useStore } from "@nanostores/vue";
+import { organizationToken } from "../stores/user";
+import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
+import { addNotification } from "../stores/notifications";
+
+/* c8 ignore start */
+const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
+const baseApiUrl: string = useMockApi
+  ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
+  : "/api";
+
+const currentSubscriptionUrl: string = useMockApi
+  ? "subscriptions-current"
+  : "subscriptions/current";
+/* c8 ignore stop */
+
+const context = useStore(organizationToken);
+
+export const current = map<Subscription>({
+  org_id: null,
+  subscription: null,
+  plan: {
+    name: "free",
+    remaining: {
+      executions: 0,
+      experiments: 0,
+      minutes: 0,
+      members: 0,
+    },
+  },
+  state: "empty",
+});
+
+export const updateSubscription = action(
+  current,
+  "updateSubscription",
+  async (store, data: Subscription) => {
+    store.set(data);
+    return store.get();
+  }
+);
+
+export async function fetchCurrentSubscription() {
+  increaseLoaderCounter();
+  current.setKey("state", "loading");
+  const url = `${baseApiUrl}/organization/${context.value}/${currentSubscriptionUrl}`;
+  try {
+    const response = await fetch(url);
+
+    const s: Subscription = await response.json();
+    let current: Subscription = {
+      org_id: s.org_id,
+      subscription: s.subscription,
+      plan: s.plan,
+      state: "ready",
+    };
+    updateSubscription(current);
+  } catch (e) {
+    const n: Notification = {
+      title: "Your subscription couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+    current.setKey("state", "error");
+  } finally {
+    decreaseLoaderCounter();
+  }
+}

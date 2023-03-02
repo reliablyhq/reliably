@@ -1,6 +1,7 @@
 ---
 import ProfileLayout from "@/layouts/ProfileLayout.astro";
 import PageHeader from "@/components/_ui/PageHeader.astro";
+import BillingInfo from "@/components/profile/BillingInfo.vue";
 ---
 
 <ProfileLayout
@@ -9,6 +10,7 @@ import PageHeader from "@/components/_ui/PageHeader.astro";
 >
   <div class="profile">
     <PageHeader title="Billing and plans" />
+    <BillingInfo client:load />
   </div>
 </ProfileLayout>
 

@@ -20,12 +20,19 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { onClickOutside } from "@vueuse/core";
+import { useStore } from "@nanostores/vue";
 
-import { user, changeOrganization, organizationToken } from "@/stores/user";
+import {
+  user,
+  organizationName,
+  changeOrganization,
+  organizationToken,
+  updateOrganizationName,
+} from "@/stores/user";
 import ChevronDown from "@/components/svg/ChevronDown.vue";
 
 const organizations = ref<{ name: string; id: string }[]>([]);
-const currentOrganizationName = ref<string>("");
+const currentOrganizationName = useStore(organizationName);
 
 const switchOrganization = async (id: string) => {
   await changeOrganization(id);
@@ -46,7 +53,7 @@ onMounted(async () => {
       id: o.id,
     });
     if (o.id === organizationToken.get()) {
-      currentOrganizationName.value = o.name;
+      updateOrganizationName(o.name);
     }
   });
 });
