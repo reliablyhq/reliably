@@ -40,6 +40,10 @@ const isClosing = ref<boolean>(false);
 const classObject = computed(() => ({
   "notification--closing": isClosing.value,
   "notification--error": n.value.type !== undefined && n.value.type === "error",
+  "notification--warning":
+    n.value.type !== undefined && n.value.type === "warning",
+  "notification--success":
+    n.value.type !== undefined && n.value.type === "success",
 }));
 
 const close = () => {

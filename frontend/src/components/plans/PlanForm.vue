@@ -274,6 +274,7 @@ const deploysPage = ref<number>(1);
 const getDeployments = async () => {
   await fetchDeployments(deploysPage.value);
   let latestDeploys = useStore(deployments);
+  totalDeploys.value = latestDeploys.value.total;
   latestDeploys.value.deployments.forEach((d: Deployment) => {
     deploys.value.push({
       name: d.name,
@@ -341,6 +342,7 @@ const intsPage = ref<number>(1);
 const getIntegrations = async () => {
   await fetchIntegrations(intsPage.value);
   let latestInts = useStore(integrations);
+  totalInts.value = latestInts.value.total;
   latestInts.value.integrations.forEach((i) => {
     ints.value.push({
       name: i.name,
