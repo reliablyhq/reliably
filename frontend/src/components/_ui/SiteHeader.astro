@@ -1,5 +1,6 @@
 ---
 import AppNavLink from "@/components/_ui/AppNavLink.astro";
+import ProductLink from "@/components/_ui/ProductLink.astro";
 import OrganizationSwitcher from "@/components/_ui/OrganizationSwitcher.vue";
 import type { NavLink } from "@/types/ui-types";
 
@@ -8,7 +9,7 @@ import { Icon } from "astro-icon";
 const productLinks: NavLink[] = [
   { path: "/support/", label: "Support" },
   { path: "https://reliably.com/docs/", label: "Docs" },
-  { path: "/settings/profile/", label: "Settings" },
+  { path: "/settings/", label: "Settings" },
   { path: "/logout/", label: "Logout" },
 ];
 
@@ -21,6 +22,8 @@ const appLinks: NavLink[] = [
   { path: "/environments/", label: "Environments" },
   { path: "/integrations/", label: "Integrations" },
 ];
+
+const currentPath = Astro.url.pathname;
 ---
 
 <header class="siteHeader">
@@ -32,17 +35,7 @@ const appLinks: NavLink[] = [
       </a>
       <OrganizationSwitcher client:load />
       <nav class="productHeader__nav">
-        {
-          productLinks.map(({ path, label }) => (
-            <a
-              href={path}
-              target={path.startsWith("http") ? "_blank" : "_self"}
-              rel={path.startsWith("http") ? "noreferer noopener" : ""}
-            >
-              {label}
-            </a>
-          ))
-        }
+        {productLinks.map((p) => <ProductLink link={p} />)}
       </nav>
     </div>
   </div>
@@ -82,20 +75,10 @@ const appLinks: NavLink[] = [
       }
 
       &__nav {
+        align-self: flex-start;
+        display: flex;
+        gap: var(--space-small);
         margin-left: auto;
-
-        a {
-          display: inline-block;
-          margin-left: var(--space-small);
-
-          color: var(--text-color);
-          font-size: 1.4rem;
-          text-decoration: none;
-
-          &:hover {
-            text-decoration: underline;
-          }
-        }
       }
     }
 

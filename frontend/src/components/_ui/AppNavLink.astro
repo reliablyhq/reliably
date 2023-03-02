@@ -38,7 +38,7 @@ const isHeaderLinkActive = () => {
 
     border-radius: var(--border-radius-s);
 
-    color: var(--page-nav-link);
+    color: var(--text-color);
     text-decoration: none;
 
     &::before {
@@ -68,13 +68,9 @@ const isHeaderLinkActive = () => {
       background-color: transparent;
     }
 
-    &[aria-current="page"] {
-      color: var(--page-nav-link-active);
-      font-weight: 500;
-
-      &::after {
-        background-color: var(--pink-500);
-      }
+    &:hover,
+    &:visited {
+      color: var(--text-color);
     }
 
     &:hover {
@@ -83,9 +79,13 @@ const isHeaderLinkActive = () => {
       text-decoration: none;
     }
 
-    &:hover,
-    &:visited {
-      color: var(--page-nav-link);
+    &[aria-current="page"] {
+      color: var(--text-color-bright);
+      font-weight: 500;
+
+      &::after {
+        background-color: var(--pink-500);
+      }
     }
   }
 </style>
