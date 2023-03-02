@@ -51,6 +51,10 @@ on:
         required: true
       ACTIVE_CAMPAIGN_NEW_USER_LIST_ID:
         required: true
+      STRIPE_SCALE_PLAN_ID:
+        required: true
+      STRIPE_START_PLAN_ID:
+        required: true
 
 jobs:
   deploy-services:
@@ -109,7 +113,9 @@ jobs:
         -var active_campaign_url="${{ secrets.ACTIVE_CAMPAIGN_URL }}" \
         -var active_campaign_key="${{ secrets.ACTIVE_CAMPAIGN_KEY }}" \
         -var active_campaign_new_user_list="${{ secrets.ACTIVE_CAMPAIGN_NEW_USER_LIST_ID }}" \
-        -var stripe_webhook_secret="${{ secrets.STRIPE_WEBHOOK_SECRET }}"
+        -var stripe_webhook_secret="${{ secrets.STRIPE_WEBHOOK_SECRET }}" \
+        -var stripe_scale_plan_id="${{ secrets.STRIPE_SCALE_PLAN_ID }}" \
+        -var stripe_start_plan_id="${{ secrets.STRIPE_START_PLAN_ID }}"
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
       run: terraform apply ".tfplan"

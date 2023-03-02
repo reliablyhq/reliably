@@ -44,6 +44,40 @@ resource "google_secret_manager_secret_version" "stripe_webhook_secret_version" 
   secret_data = var.stripe_webhook_secret
 }
 
+resource "google_secret_manager_secret" "stripe_start_plan_id" {
+  secret_id = "stripe_start_plan_id"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret_version" "stripe_start_plan_id_version" {
+  secret = google_secret_manager_secret.stripe_start_plan_id.id
+
+  secret_data = var.stripe_start_plan_id
+}
+
+resource "google_secret_manager_secret" "stripe_scale_plan_id" {
+  secret_id = "stripe_scale_plan_id"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret_version" "stripe_scale_plan_id_version" {
+  secret = google_secret_manager_secret.stripe_stastripe_scale_plan_idrt_plan_id.id
+
+  secret_data = var.stripe_scale_plan_id
+}
+
 resource "google_secret_manager_secret" "otel_endpoint" {
   secret_id = "otel_endpoint"
   replication {
@@ -481,6 +515,28 @@ resource "google_cloud_run_service" "backend_service" {
           value_from {
             secret_key_ref {
               name = "stripe_webhook_secret"
+              key  = "latest"
+            }
+          }
+        }
+
+        env {
+          name = "STRIPE_SCALE_PLAN_ID"
+
+          value_from {
+            secret_key_ref {
+              name = "stripe_scale_plan_id"
+              key  = "latest"
+            }
+          }
+        }
+
+        env {
+          name = "STRIPE_START_PLAN_ID"
+
+          value_from {
+            secret_key_ref {
+              name = "stripe_start_plan_id"
               key  = "latest"
             }
           }

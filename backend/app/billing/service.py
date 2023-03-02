@@ -135,11 +135,15 @@ async def get_checkout_session(
                 schemas.BillingCheckoutSessionCreate(org_id=org.id),
             )
 
+            plan_id = settings.STRIPE_START_PLAN_ID
+            if subscription.plan_name == "scale":
+                plan_id = settings.STRIPE_SCALE_PLAN_ID
+
             base_url = f"https://{settings.HOSTNAME}"
             session: stripe.checkout.Session = stripe.checkout.Session.create(
                 line_items=[
                     {
-                        "price": settings.TEAM_PLAN_PRICE_ID,
+                        "price": plan_id,
                         "quantity": 1,
                     },
                 ],

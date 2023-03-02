@@ -52,6 +52,7 @@ class BillingSubscriptionCreate(BaseSchema):
 
 
 class BillingSubscriptionCheckout(BaseSchema):
+    plan_name: Literal["start", "scale"]
     org_id: UUID4 | None
     upgrade: bool = False
     org_name: constr(  # type: ignore

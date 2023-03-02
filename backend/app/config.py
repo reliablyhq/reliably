@@ -52,6 +52,8 @@ class Settings(CommonSettings):
     STRIPE_API_KEY: str | None
     STRIPE_WEBHOOK_SECRET: str | None
     TEAM_PLAN_PRICE_ID: str | None
+    STRIPE_START_PLAN_ID: str | None
+    STRIPE_SCALE_PLAN_ID: str | None
 
     # ActiveCampaign
     ACTIVE_CAMPAIGN_URL: HttpUrl | None
