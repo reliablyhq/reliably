@@ -245,4 +245,22 @@ test("catch error while creating environment", async () => {
   fetchMock.restore();
 });
 
+test("don't allow creation of emprt environment", async () => {
+  const mockUserInput: Environment = {
+    name: "TestEnv",
+    envvars: [],
+    secrets: [],
+  };
+  const notificationsBefore: Notification[] = notifications.get();
+  await createEnvironment(mockUserInput);
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Environment couldn't be created");
+  assert.equal(
+    x[x.length - 1].message,
+    "You must provide at least one environment variable or secret"
+  );
+  fetchMock.restore();
+});
+
 test.run();
