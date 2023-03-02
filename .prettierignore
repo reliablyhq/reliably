@@ -4,5 +4,6 @@
 **/frontend/src/stores/experiments.ts
 **/frontend/src/stores/environments.ts
 **/frontend/src/stores/executions.ts
+**/frontend/src/stores/integrations.ts
 **/frontend/src/stores/plans.ts
 **/frontend/src/stores/user.ts
