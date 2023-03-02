@@ -22,7 +22,7 @@
           v-if="picture.startsWith('https://avatars.githubusercontent.com')"
           class="loginProvider"
         >
-          You login to Reliably using <GithubLogo /> <strong>GitHub</strong>
+          You log in to Reliably using <GithubLogo /> <strong>GitHub</strong>
         </p>
       </div>
       <div>

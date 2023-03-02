@@ -9,9 +9,9 @@ const currentPath = Astro.url.pathname;
     <ul class="list-reset">
       <li>
         <a
-          href="/profile"
+          href="/settings/profile/"
           data-truc={currentPath}
-          aria-current={removeTrailingSlash(currentPath) === "/profile"
+          aria-current={removeTrailingSlash(currentPath) === "/settings/profile"
             ? "page"
             : false}
         >
@@ -20,9 +20,9 @@ const currentPath = Astro.url.pathname;
       </li>
       <li>
         <a
-          href="/profile/tokens"
+          href="/settings/tokens/"
           data-truc={currentPath}
-          aria-current={currentPath.startsWith("/profile/tokens")
+          aria-current={currentPath.startsWith("/settings/tokens")
             ? "page"
             : false}
         >
@@ -31,9 +31,9 @@ const currentPath = Astro.url.pathname;
       </li>
       <li>
         <a
-          href="/profile/billing"
+          href="/settings/billing/"
           data-truc={currentPath}
-          aria-current={removeTrailingSlash(currentPath) === "/profile/billing"
+          aria-current={removeTrailingSlash(currentPath) === "/settings/billing"
             ? "page"
             : false}
         >
