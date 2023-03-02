@@ -25,6 +25,7 @@ __all__ = [
     "does_user_belong_to_org",
     "create_invitation",
     "get_invitation_by_link_hash",
+    "update_consumed_minutes",
 ]
 
 
@@ -317,6 +318,25 @@ async def update_users_count(db: AsyncSession, org_id: UUID4) -> None:
     await db.commit()
 
 
+async def update_consumed_minutes(
+    db: AsyncSession, org_id: UUID4, consumed_minutes: int
+) -> None:
+    result = await db.execute(
+        select(models.Organization.consumed_minutes)
+        .where(models.Organization.id == str(org_id))
+        .with_for_update()
+    )
+    current = result.scalar_one()
+    total = current + consumed_minutes
+
+    await db.execute(
+        update(models.Organization)
+        .where(models.Organization.id == str(org_id))
+        .values(consumed_minutes=total)
+    )
+    await db.commit()
+
+
 async def create_invitation(
     db: AsyncSession, org_id: UUID4
 ) -> models.OrganizationInvitation:
@@ -360,5 +380,14 @@ async def disable_invitation(
         .where(models.OrganizationInvitation.id == str(invite_id))
         .where(models.OrganizationInvitation.org_id == str(org_id))
         .values(active=False)
+    )
+    await db.commit()
+
+
+async def reset_consumed_minutes(db: AsyncSession, org_id: UUID4) -> None:
+    await db.execute(
+        update(models.Organization)
+        .where(models.Organization.id == str(org_id))
+        .values(consumed_minutes=0)
     )
     await db.commit()

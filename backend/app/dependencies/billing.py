@@ -12,6 +12,7 @@ async def must_be_within_billing_limits(
     resource: Literal[
         "experiment.custom.new",
         "executions.concurrent",
+        "experiment.remaining_time",
         "organization.members.add",
         "organization.invite.new",
     ],
@@ -44,6 +45,21 @@ async def must_be_within_billing_limits(
                                 "limits_reached": True,
                                 "resource": "experiment",
                                 "hint": "Delete an existing custom experiment",
+                            },
+                        },
+                    )
+            case "experiment.remaining_time":
+                c = org.consumed_minutes
+                if c >= limits.executions.monthly_minutes:  # type: ignore
+                    raise HTTPException(
+                        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                        detail={
+                            "code": 429,
+                            "message": "No remaining execution time left.",
+                            "error": {
+                                "limits_reached": True,
+                                "resource": "execution",
+                                "hint": "Upgrade your plan or wait next month",
                             },
                         },
                     )

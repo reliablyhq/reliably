@@ -126,7 +126,7 @@ class BillingStartUpPlanExecutionFeatureLimits(BaseSchema):
 
 
 class BillingStartUpPlanLimits(BaseSchema):
-    name: Literal["startup"] = "startup"
+    name: Literal["start"] = "start"
     members: conint(ge=0) = 3  # type: ignore
     experiments: BillingStartUpPlanExperimentFeatureLimits = (
         BillingStartUpPlanExperimentFeatureLimits()
@@ -149,7 +149,7 @@ class BillingScaleUpPlanExecutionFeatureLimits(BaseSchema):
 
 
 class BillingScaleUpPlanLimits(BaseSchema):
-    name: Literal["scaleup"] = "scaleup"
+    name: Literal["scale"] = "scale"
     members: conint(ge=0) = 5  # type: ignore
     experiments: BillingStartUpPlanLimits = BillingStartUpPlanLimits()
     executions: BillingScaleUpPlanExperimentFeatureLimits = (
@@ -159,7 +159,7 @@ class BillingScaleUpPlanLimits(BaseSchema):
 
 
 class BillingPlanDefinition(BaseSchema):
-    name: Literal["free", "startup", "scaleup"]
+    name: Literal["free", "start", "scale"]
     limits: (
         BillingFreePlanLimits
         | BillingStartUpPlanLimits
@@ -181,3 +181,25 @@ class BillingPlan(BillingPlanCreate):
 
     class Config:
         orm_mode = True
+
+
+class BillinInfoSubscription(BaseSchema):
+    id: UUID4 | None
+
+
+class BillinInfoPlanRemaining(BaseSchema):
+    executions: int
+    experiments: int
+    minutes: int
+    members: int
+
+
+class BillinInfoPlan(BaseSchema):
+    name: Literal["free", "start", "scale"]
+    remaining: BillinInfoPlanRemaining
+
+
+class BillinInfo(BaseSchema):
+    org_id: UUID4
+    subscription: BillinInfoSubscription | None
+    plan: BillinInfoPlan

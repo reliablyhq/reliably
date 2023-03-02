@@ -47,6 +47,9 @@ class Organization(Base):
     users_count = Column(
         Integer, nullable=False, default=1, server_default=text("1")
     )
+    consumed_minutes = Column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
     pending = Column(
         Boolean, nullable=False, default=False, server_default=false()
     )

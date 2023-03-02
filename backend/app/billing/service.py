@@ -63,6 +63,8 @@ async def get_checkout_session(
 
             stripe.api_key = api_key
 
+            billing_name = subscription.plan_name
+
             if not subscription.upgrade and not subscription.org_id:
                 with span("organization-creating-new"):
                     try:
@@ -74,12 +76,34 @@ async def get_checkout_session(
                                 ),
                                 pending=True,
                             )
+
                             async with SessionLocal() as d:
                                 assoc = organization.models.OrganizationUsers(
                                     org_id=org.id, user_id=user.id
                                 )
                                 d.add(assoc)
                                 await d.commit()
+
+                            limits: schemas.BillingStartUpPlanLimits | schemas.BillingScaleUpPlanLimits | None = (  # noqa
+                                None
+                            )
+                            if billing_name == "start":
+                                limits = schemas.BillingStartUpPlanLimits()
+                            elif billing_name == "scale":
+                                limits = schemas.BillingScaleUpPlanLimits()
+
+                            async with SessionLocal() as d:
+                                billing_plan = await crud.create_plan(
+                                    d,
+                                    billing_plan=schemas.BillingPlanCreate(
+                                        org_id=org.id,
+                                        active=False,
+                                        subscription_id=None,
+                                        definition=schemas.BillingPlanDefinition(  # noqa
+                                            name=billing_name, limits=limits
+                                        ),
+                                    ),
+                                )
                     except organization.errors.OrgAlreadyExistError:
                         raise HTTPException(
                             status_code=status.HTTP_409_CONFLICT
@@ -101,7 +125,7 @@ async def get_checkout_session(
                 )
                 if (
                     not billing_plan
-                    or billing_plan.definition["name"] != "startup"
+                    or billing_plan.definition["name"] != "start"
                 ):
                     raise HTTPException(
                         status.HTTP_400_BAD_REQUEST,
@@ -123,6 +147,7 @@ async def get_checkout_session(
 
             s.set_attribute("org_id", str(org.id))
             s.set_attribute("org_name", str(org.name))
+            s.set_attribute("plan_id", str(billing_plan.id))
             s.set_attribute("is_upgrade", subscription.upgrade)
 
             logger.info(
@@ -165,6 +190,7 @@ async def get_checkout_session(
                     "metadata": {
                         "org_id": str(org.id),
                         "checkout_id": str(checkout.id),
+                        "plan_id": str(billing_plan.id),
                     }
                 },
             )
@@ -223,6 +249,71 @@ async def get_subscriptions(
 ) -> List[models.BillingSubscription]:
     return await crud.get_subscriptions(
         db, org.id, page - 1, limit  # type: ignore
+    )
+
+
+@router.get(
+    "/current",
+    response_model=schemas.BillinInfo,
+    status_code=status.HTTP_200_OK,
+    description="Get the organization's current subscription and plan",
+    tags=["Billing"],
+    summary="Get the organization's current subscription and plan",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.BillinInfo,
+            "description": "OK Response",
+        }
+    },
+)
+async def get_current_subscription(
+    db: AsyncSession = Depends(get_db),
+    org: organization.models.Organization = Depends(valid_org),
+) -> schemas.BillinInfo:
+    sub = await crud.get_current_subscription(db, org.id)  # type: ignore
+    p = schemas.BillingPlan.from_orm(
+        await crud.get_active_plan(db, org.id)  # type: ignore
+    )
+    plan_name = p.definition.name
+    limits = p.definition.limits
+
+    if plan_name == "scale":
+        plan = schemas.BillinInfoPlan(
+            name=plan_name,
+            remaining=schemas.BillinInfoPlanRemaining(
+                executions=-1,
+                experiments=-1,
+                members=limits.members - org.users_count,  # type: ignore
+                minutes=-1,
+            ),
+        )
+    elif plan_name == "start":
+        plan = schemas.BillinInfoPlan(
+            name=plan_name,
+            remaining=schemas.BillinInfoPlanRemaining(
+                executions=limits.executions.concurrent - org.executions_count,  # type: ignore  # noqa
+                experiments=-1,
+                members=limits.members - org.users_count,  # type: ignore
+                minutes=limits.executions.monthly_minutes  # type: ignore
+                - org.consumed_minutes,
+            ),
+        )
+    else:
+        plan = schemas.BillinInfoPlan(
+            name=plan_name,
+            remaining=schemas.BillinInfoPlanRemaining(
+                executions=limits.executions.concurrent - org.executions_count,  # type: ignore  # noqa
+                experiments=limits.experiments.custom - org.experiments_count,  # type: ignore  # noqa
+                members=limits.members - org.users_count,  # type: ignore
+                minutes=limits.executions.monthly_minutes  # type: ignore
+                - org.consumed_minutes,
+            ),
+        )
+
+    return schemas.BillinInfo(
+        org_id=str(org.id),
+        subscription=schemas.BillinInfoSubscription(id=sub.id) if sub else None,
+        plan=plan,
     )
 
 

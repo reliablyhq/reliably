@@ -1,4 +1,5 @@
 import logging
+import math
 import sys
 from typing import Any, Dict, List, cast
 
@@ -86,6 +87,7 @@ async def create(
     db: AsyncSession = Depends(get_db),
 ) -> models.Execution:
     await must_be_within_billing_limits("executions.concurrent", org)
+    await must_be_within_billing_limits("experiment.remaining_time", org)
 
     x = await crud.create_execution(db, org.id, exp.id, exec)  # type: ignore
 
@@ -216,6 +218,14 @@ async def set_user_state(
 
     if state.current == "finished":
         journal = cast(Dict, exec.result)
+
+        duration = math.ceil(int(journal.get("duration", 0)) / 60)
+
+        async with SessionLocal() as session:
+            await organization.crud.update_consumed_minutes(
+                db, org.id, duration  # type: ignore
+            )
+
         await series.crud.experiment.consume_execution(
             org.id,  # type: ignore
             exp.id,  # type: ignore

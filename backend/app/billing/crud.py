@@ -155,6 +155,24 @@ async def get_subscription(
     return results.scalars().first()
 
 
+async def get_current_subscription(
+    db: AsyncSession,
+    org_id: UUID4,
+) -> models.BillingSubscription | None:
+    results = await db.execute(
+        select(models.BillingSubscription)
+        .where(models.BillingSubscription.org_id == str(org_id))
+        .where(
+            models.BillingSubscription.id
+            == select(models.BillingPlan.subscription_id)
+            .where(models.BillingPlan.org_id == str(org_id))
+            .where(models.BillingPlan.active.is_(True))
+            .scalar_subquery()
+        )
+    )
+    return results.scalars().first()
+
+
 async def get_subscription_by_checkout_session_id(
     db: AsyncSession, org_id: UUID4, checkout_id: UUID4
 ) -> models.BillingSubscription | None:
@@ -180,6 +198,20 @@ async def update_subscription(
         .values(status=subscription["status"])
         .values(period_start=subscription["period_start"])
         .values(period_end=subscription["period_end"])
+    )
+    await db.commit()
+
+
+async def mark_plan_as_active(
+    db: AsyncSession,
+    plan_id: UUID4,
+    subscription_id: UUID4,
+) -> None:
+    await db.execute(
+        update(models.BillingPlan)
+        .where(models.BillingPlan.id == str(plan_id))
+        .values(active=True)
+        .values(subscription_id=str(subscription_id))
     )
     await db.commit()
 
@@ -251,7 +283,7 @@ async def get_invoices(
 
 
 async def create_plan(
-    db: AsyncSession, billing_plan: schemas.BillingPlan
+    db: AsyncSession, billing_plan: schemas.BillingPlanCreate
 ) -> models.BillingPlan:
     db_plan = models.BillingPlan(
         org_id=str(billing_plan.org_id),
@@ -274,6 +306,18 @@ async def get_active_plan(
         .where(models.BillingPlan.active.is_(True))
     )
     return result.scalars().first()
+
+
+async def get_plans(
+    db: AsyncSession,
+    org_id: UUID4,
+) -> List[models.BillingPlan]:
+    result = await db.execute(
+        select(models.BillingPlan).where(
+            models.BillingPlan.org_id == str(org_id)
+        )
+    )
+    return result.scalars().all()
 
 
 async def switch_plan(billing_plan: schemas.BillingPlan) -> models.BillingPlan:

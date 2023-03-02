@@ -93,6 +93,7 @@ async def handle_event(event: stripe.Event) -> None:
 
             checkout_id = uuid.UUID(meta.get("checkout_id"))
             org_id = uuid.UUID(meta.get("org_id"))
+            plan_id = uuid.UUID(meta.get("plan_id"))
 
             async with SessionLocal() as db:
                 org = await organization.crud.get_org(db, org_id)
@@ -133,6 +134,16 @@ async def handle_event(event: stripe.Event) -> None:
                                 sub.id,  # type: ignore
                                 subscription,
                             )
+
+                        async with SessionLocal() as db:
+                            await organization.crud.reset_consumed_minutes(
+                                db, org.id  # type: ignore
+                            )
+
+                async with SessionLocal() as db:
+                    await crud.mark_plan_as_active(
+                        db, plan_id, sub.id  # type: ignore
+                    )
 
                 async with SessionLocal() as db:
                     await crud.create_invoice(
