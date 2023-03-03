@@ -57,7 +57,7 @@
       v-if="isModalDisplayed"
       :isUnlimited="true"
       :hasCloseButton="true"
-      :hasPadding="true"
+      :hasPadding="false"
       @close="closeModal"
     >
       <template #title>{{ modalTitle }}</template>

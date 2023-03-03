@@ -1,7 +1,11 @@
 // Do not remove the (empty) line above it helps with code coverage in c8
 import { atom, map, action } from "nanostores";
 
-import type { Subscription } from "@/types/subscriptions";
+import type {
+  Subscription,
+  CheckoutPayload,
+  CheckoutResponsePayload,
+} from "@/types/subscriptions";
 import type { Notification } from "@/types/ui-types";
 
 import { useStore } from "@nanostores/vue";
@@ -69,6 +73,39 @@ export async function fetchCurrentSubscription() {
     };
     addNotification(n);
     current.setKey("state", "error");
+  } finally {
+    decreaseLoaderCounter();
+  }
+}
+
+export async function doCheckout(payload: CheckoutPayload) {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/checkout`;
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        Accept: "application/json, text/plain, */*",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    const checkoutResponse: CheckoutResponsePayload = await response.json();
+    if (checkoutResponse.err !== "") {
+      throw new Error(checkoutResponse.err);
+    } else {
+      window.location.assign(checkoutResponse.link);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "We couldn't proceed to checkout",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
   } finally {
     decreaseLoaderCounter();
   }

@@ -19,3 +19,13 @@ interface SubscriptionPlan {
 export interface RemainingForUi {
   [key: string]: string;
 }
+
+export interface CheckoutPayload {
+  org_name: string;
+  plan_name: string;
+}
+
+export interface CheckoutResponsePayload {
+  link: string;
+  err: string;
+}

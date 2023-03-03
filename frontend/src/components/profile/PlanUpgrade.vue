@@ -1,14 +1,16 @@
 <template>
   <div class="planUpgrade">
-    <form class="form">
+    <form
+      class="planUpgrade__form form"
+      :class="{ 'planUpgrade__form--step-2': arePlansDisplayed }"
+    >
       <div
         class="inputWrapper planUpgrade__organizationName"
         v-if="from === 'free'"
       >
+        <h3>Choose a name for your organization</h3>
         <div>
-          <label for="organizationName"
-            >Choose a name for your organization</label
-          >
+          <label for="organizationName">Organization name</label>
           <input
             type="text"
             name="organizationName"
@@ -21,9 +23,26 @@
           upgrading, you have to choose a different. Your company name, or your
           team are good options.
         </p>
+        <div class="text-center">
+          <button
+            @click.prevent="goToPlans"
+            class="button button--primary"
+            :disabled="isContinueDisabled"
+          >
+            Continue
+          </button>
+        </div>
       </div>
       <div class="planUpgrade__plansWrapper">
-        <label>Select a plan</label>
+        <h3>Select a plan</h3>
+        <button
+          class="button button--icon hasTooltip hasTooltip--center-right"
+          aria-label="Back"
+          label="Back"
+          @click.prevent="goToName"
+        >
+          <ArrowLeft />
+        </button>
         <ul class="planUpgrade__plans list-reset">
           <li v-if="isStartPlanDisplayed" class="planUpgradePlan">
             <input
@@ -171,6 +190,15 @@
           </a>
           for each plan.
         </p>
+        <div class="planUpgrade__proceed text-center">
+          <button
+            @click.prevent="proceed"
+            class="button button--primary"
+            :disabled="isProceedDisabled"
+          >
+            Proceed to payment
+          </button>
+        </div>
       </div>
     </form>
   </div>
@@ -179,6 +207,9 @@
 <script setup lang="ts">
 import { toRefs, ref, computed } from "vue";
 
+import { doCheckout } from "@/stores/subscriptions";
+
+import ArrowLeft from "@/components/svg/ArrowLeft.vue";
 import CheckIcon from "@/components/svg/CheckIcon.vue";
 import MinusIcon from "@/components/svg/MinusIcon.vue";
 
@@ -189,6 +220,18 @@ const props = defineProps<{
 const { from } = toRefs(props);
 
 const organizationName = ref<string>("");
+
+const isContinueDisabled = computed<boolean>(() => {
+  return organizationName.value === "";
+});
+const arePlansDisplayed = ref<boolean>(false);
+
+function goToPlans(): void {
+  arePlansDisplayed.value = true;
+}
+function goToName(): void {
+  arePlansDisplayed.value = false;
+}
 
 const isStartPlanDisplayed = computed<boolean>(() => {
   return from.value === "free";
@@ -205,44 +248,96 @@ const isEnterprisePlanDisplayed = computed<boolean>(() => {
 });
 
 const selectedPlan = ref<string>("");
+
+const isProceedDisabled = computed<boolean>(() => {
+  return organizationName.value === "" || selectedPlan.value === "";
+});
+function proceed() {
+  doCheckout({
+    org_name: organizationName.value,
+    plan_name: selectedPlan.value,
+  });
+}
 </script>
 
 <style lang="scss" scoped>
 @use "../../styles/abstracts/mixins" as *;
 
 .planUpgrade {
+  &__form {
+    position: relative;
+    height: 70rem;
+    width: 112rem;
+    overflow: hidden;
+
+    &--step-2 {
+      .planUpgrade__organizationName,
+      .planUpgrade__plansWrapper {
+        transform: translateX(-100%);
+      }
+    }
+  }
+
+  &__organizationName,
+  &__plansWrapper {
+    position: absolute;
+    top: 0;
+
+    padding: var(--space-small);
+    width: 112rem;
+
+    transition: transform 0.3s ease-in-out;
+  }
+
   &__organizationName {
+    left: 0;
+
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     gap: var(--space-medium);
+    height: 70rem;
     margin-right: auto;
     margin-left: auto;
-    width: 70rem;
     max-width: unset;
 
-    > div {
-      flex: 1 0 auto;
+    > * {
+      width: 40rem;
+    }
+
+    h3 {
+      text-align: center;
     }
   }
 
   &__plansWrapper {
-    margin-top: var(--space-medium);
+    position: relative;
+
+    left: 112rem;
+    // margin-top: var(--space-medium);
     margin-bottom: var(--space-medium);
 
-    > label {
-      display: block;
+    > h3 {
+      margin-top: 0;
 
-      color: var(--text-color-bright);
-      font-size: 1.8rem;
-      font-weight: 500;
+      // color: var(--text-color-bright);
+      // font-size: 1.8rem;
+      // font-weight: 500;
       text-align: center;
+    }
+
+    > button {
+      position: absolute;
+      top: var(--space-small);
+      left: var(--space-small);
     }
   }
 
   &__plans {
     display: flex;
     gap: var(--space-medium);
-    margin-top: var(--space-medium);
+    margin-top: var(--space-large);
   }
 
   .planUpgradePlan {
@@ -407,6 +502,10 @@ const selectedPlan = ref<string>("");
     max-width: 50rem;
 
     text-align: center;
+  }
+
+  &__proceed {
+    margin-top: var(--space-medium);
   }
 }
 </style>
