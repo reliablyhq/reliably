@@ -1,5 +1,36 @@
 <template>
   <div class="billing">
+    <div v-if="isSuccessDisplayed" class="billingEvent billingEvent--success">
+      <h2>🎉 Congratulations!</h2>
+      <p>
+        Your payment has been processed and your
+        <span class="billingEvent__plan">{{
+          currentSubscription.plan.name
+        }}</span>
+        plan has been successfully activated!
+      </p>
+      <button @click.prevent="closeSuccess" class="button button--icon">
+        <CloseIcon />
+        <span class="screen-reader-text">Close</span>
+      </button>
+    </div>
+    <div v-if="isFailDisplayed" class="billingEvent billingEvent--fail">
+      <h2>Something went wrong</h2>
+      <p>
+        We couldn't process your payment.
+        <a
+          href="https://reliably.com/contact/"
+          target="_blank"
+          rel="noreferer noopener"
+          >Get in touch</a
+        >
+        so we can fix this.
+      </p>
+      <button @click.prevent="closeFail" class="button button--icon">
+        <CloseIcon />
+        <span class="screen-reader-text">Close</span>
+      </button>
+    </div>
     <div class="billingCurrent">
       <p>
         Your organization <strong>{{ currentOrganizationName }}</strong> is
@@ -75,17 +106,33 @@
 import { ref, computed, onMounted } from "vue";
 
 import { useStore } from "@nanostores/vue";
-import { organizationName, setOrganizationName } from "@/stores/user";
+import {
+  organizationToken,
+  organizationName,
+  setOrganizationName,
+  changeOrganization,
+} from "@/stores/user";
 import { current, fetchCurrentSubscription } from "@/stores/subscriptions";
 
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import PlanUpgrade from "@/components/profile/PlanUpgrade.vue";
 import HelpCircle from "@/components/svg/HelpCircle.vue";
+import CloseIcon from "@/components/svg/CloseIcon.vue";
 
 import type { RemainingForUi } from "@/types/subscriptions";
 
+const currentOrganizationId = useStore(organizationToken);
 const currentOrganizationName = useStore(organizationName);
 const currentSubscription = useStore(current);
+
+const isSuccessDisplayed = ref<boolean>(false);
+const isFailDisplayed = ref<boolean>(false);
+function closeSuccess() {
+  isSuccessDisplayed.value = false;
+}
+function closeFail() {
+  isFailDisplayed.value = false;
+}
 
 const remaining = computed<RemainingForUi>(() => {
   const plan = currentSubscription.value.plan.name;
@@ -133,7 +180,47 @@ const modalTitle = computed<string>(() => {
   }
 });
 
+async function handleURLParams() {
+  let location = window.location;
+  let params = new URLSearchParams(location.search);
+  let subscriptionStatus: string = "";
+  let subscriptionName: string = "";
+  let subscriptionId: string = "";
+
+  if (params.has("success")) {
+    subscriptionStatus = params.get("success")!;
+  }
+
+  if (params.has("org")) {
+    subscriptionName = params.get("org")!;
+  }
+  if (params.has("orgid")) {
+    subscriptionId = params.get("orgid")!;
+  }
+
+  // Redirect if not in right organization
+  if (
+    subscriptionStatus !== "" &&
+    subscriptionName !== "" &&
+    subscriptionId !== ""
+  ) {
+    if (currentOrganizationId.value !== subscriptionId) {
+      await changeOrganization(subscriptionId);
+      location.replace(
+        `/settings/billing/?success=${subscriptionStatus}&orgid=${subscriptionId}&org=${subscriptionName}`
+      );
+    } else {
+      if (subscriptionStatus === "true") {
+        isSuccessDisplayed.value = true;
+      } else if (subscriptionStatus === "false") {
+        isFailDisplayed.value = true;
+      }
+    }
+  }
+}
+
 onMounted(async () => {
+  await handleURLParams();
   if (currentOrganizationName.value === "") {
     await setOrganizationName();
   }
@@ -143,6 +230,58 @@ onMounted(async () => {
 
 <style lang="scss">
 .billing {
+  .billingEvent {
+    position: relative;
+
+    margin-bottom: var(--space-medium);
+    padding: var(--space-small);
+    padding-right: var(--space-large);
+
+    border-radius: var(--border-radius-s);
+
+    color: white;
+
+    &__plan {
+      text-transform: capitalize;
+    }
+
+    h2 {
+      margin-bottom: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+    }
+
+    button {
+      position: absolute;
+      top: var(--space-small);
+      right: var(--space-small);
+
+      background-color: var(--billingEventButtonBackground);
+
+      color: white;
+
+      &:hover {
+        background-color: var(--billingEventButtonHoverBackground);
+      }
+    }
+
+    &--success {
+      --billingEventButtonBackground: var(--green-700);
+      --billingEventButtonHoverBackground: var(--green-800);
+
+      background-color: var(--green-600);
+    }
+
+    &--fail {
+      --billingEventButtonBackground: var(--red-700);
+      --billingEventButtonHoverBackground: var(--red-800);
+
+      background-color: var(--red-600);
+    }
+  }
   .billingCurrent {
     display: flex;
     align-items: center;
