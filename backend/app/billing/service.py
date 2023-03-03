@@ -167,13 +167,17 @@ async def get_checkout_session(
 
             base_url = settings.HOSTNAME
 
-            qs = urlencode(
-                {
-                    "sid": "{{CHECKOUT_SESSION_ID}}",
-                    "org": str(org.name),
-                    "orgid": str(org.id),
-                }
-            )
+            success_params = {
+                "sid": str(checkout.id),
+                "org": str(org.name),
+                "orgid": str(org.id),
+                "status": "success",
+            }
+            failure_params = success_params.copy()
+            failure_params["status"] = "failed"
+
+            success_qs = urlencode(success_params)
+            failure_qs = urlencode(failure_params)
 
             session: stripe.checkout.Session = stripe.checkout.Session.create(
                 line_items=[
@@ -187,8 +191,8 @@ async def get_checkout_session(
                     "checkout_id": str(checkout.id),
                 },
                 mode="subscription",
-                success_url=f"{base_url}/billing/subscription/success?{qs}",  # noqa
-                cancel_url=f"{base_url}/billing/subscription/failed?{qs}",
+                success_url=f"{base_url}/settings/billing?{success_qs}",
+                cancel_url=f"{base_url}/settings/billing?{failure_qs}",
                 consent_collection={"terms_of_service": "required"},
                 tax_id_collection={
                     "enabled": True,
