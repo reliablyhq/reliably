@@ -5,6 +5,9 @@ import type {
   Subscription,
   CheckoutPayload,
   CheckoutResponsePayload,
+  NameCandidatePayload,
+  NameCandidateResponsePayload,
+  NameCandidateInternalResponse,
 } from "@/types/subscriptions";
 import type { Notification } from "@/types/ui-types";
 
@@ -106,6 +109,38 @@ export async function doCheckout(payload: CheckoutPayload) {
       type: "error",
     };
     addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+}
+
+export async function tryNameCandidate(
+  name: string
+): Promise<NameCandidateInternalResponse> {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/try-name-candidate`;
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        Accept: "application/json, text/plain, */*",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ name: name }),
+    });
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    const jsonResponse: NameCandidateResponsePayload = await response.json();
+    return {
+      available: jsonResponse.available,
+      err: jsonResponse.available ? "" : "This name is not available.",
+    };
+  } catch (e) {
+    return {
+      available: false,
+      err: "Name availability couldn't be checked. Please try again.",
+    };
   } finally {
     decreaseLoaderCounter();
   }

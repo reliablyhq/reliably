@@ -6,6 +6,7 @@
     >
       <div
         class="inputWrapper planUpgrade__organizationName"
+        :class="{ 'inputWrapper--error': isNameAvailable.err !== '' }"
         v-if="from === 'free'"
       >
         <h3>Choose a name for your organization</h3>
@@ -16,9 +17,13 @@
             name="organizationName"
             id="organizationName"
             v-model="organizationName"
+            @blur="checkAvailability"
           />
+          <p v-if="isNameAvailable.err !== ''" class="inputWrapper__help">
+            {{ isNameAvailable.err }}
+          </p>
         </div>
-        <p class="inputWrapper__help">
+        <p class="planUpgrade__help">
           Your current free organization is named after your username. When
           upgrading, you have to choose a different. Your company name, or your
           team are good options.
@@ -40,6 +45,7 @@
           aria-label="Back"
           label="Back"
           @click.prevent="goToName"
+          :disabled="isBackButtonDisabled"
         >
           <ArrowLeft />
         </button>
@@ -207,7 +213,9 @@
 <script setup lang="ts">
 import { toRefs, ref, computed } from "vue";
 
-import { doCheckout } from "@/stores/subscriptions";
+import { doCheckout, tryNameCandidate } from "@/stores/subscriptions";
+
+import type { NameCandidateInternalResponse } from "@/types/subscriptions";
 
 import ArrowLeft from "@/components/svg/ArrowLeft.vue";
 import CheckIcon from "@/components/svg/CheckIcon.vue";
@@ -220,17 +228,27 @@ const props = defineProps<{
 const { from } = toRefs(props);
 
 const organizationName = ref<string>("");
+const isNameAvailable = ref<NameCandidateInternalResponse>({
+  available: false,
+  err: "",
+});
+async function checkAvailability() {
+  isNameAvailable.value = await tryNameCandidate(organizationName.value);
+}
 
 const isContinueDisabled = computed<boolean>(() => {
-  return organizationName.value === "";
+  return organizationName.value === "" || !isNameAvailable.value.available;
 });
+const isBackButtonDisabled = ref<boolean>(true);
 const arePlansDisplayed = ref<boolean>(false);
 
 function goToPlans(): void {
   arePlansDisplayed.value = true;
+  isBackButtonDisabled.value = false;
 }
 function goToName(): void {
   arePlansDisplayed.value = false;
+  isBackButtonDisabled.value = true;
 }
 
 const isStartPlanDisplayed = computed<boolean>(() => {
@@ -309,6 +327,11 @@ function proceed() {
     h3 {
       text-align: center;
     }
+  }
+
+  &__help {
+    color: var(--text-color-dim);
+    font-size: 1.4rem;
   }
 
   &__plansWrapper {

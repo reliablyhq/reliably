@@ -29,3 +29,19 @@ export interface CheckoutResponsePayload {
   link: string;
   err: string;
 }
+
+export interface NameCandidatePayload {
+  name: string;
+}
+
+export interface NameCandidateResponsePayload {
+  available: boolean;
+}
+
+export interface NameCandidateInternalResponse {
+  available: boolean;
+  err:
+    | "This name is not available."
+    | "Name availability couldn't be checked. Please try again."
+    | "";
+}
