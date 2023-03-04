@@ -125,8 +125,8 @@ const currentOrganizationId = useStore(organizationToken);
 const currentOrganizationName = useStore(organizationName);
 const currentSubscription = useStore(current);
 
-const isSuccessDisplayed = ref<boolean>(true);
-const isFailDisplayed = ref<boolean>(true);
+const isSuccessDisplayed = ref<boolean>(false);
+const isFailDisplayed = ref<boolean>(false);
 function closeSuccess() {
   isSuccessDisplayed.value = false;
 }
@@ -257,8 +257,6 @@ onMounted(async () => {
 
     button {
       position: absolute;
-      // top: var(--space-small);
-      // right: var(--space-small);
       top: 0.6rem;
       right: 0.6rem;
 
