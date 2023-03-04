@@ -125,8 +125,8 @@ const currentOrganizationId = useStore(organizationToken);
 const currentOrganizationName = useStore(organizationName);
 const currentSubscription = useStore(current);
 
-const isSuccessDisplayed = ref<boolean>(false);
-const isFailDisplayed = ref<boolean>(false);
+const isSuccessDisplayed = ref<boolean>(true);
+const isFailDisplayed = ref<boolean>(true);
 function closeSuccess() {
   isSuccessDisplayed.value = false;
 }
@@ -237,9 +237,10 @@ onMounted(async () => {
     padding: var(--space-small);
     padding-right: var(--space-large);
 
+    background-color: var(--billingEventBackgroundColor);
     border-radius: var(--border-radius-s);
 
-    color: white;
+    color: var(--billingEventTextColor);
 
     &__plan {
       text-transform: capitalize;
@@ -256,12 +257,14 @@ onMounted(async () => {
 
     button {
       position: absolute;
-      top: var(--space-small);
-      right: var(--space-small);
+      // top: var(--space-small);
+      // right: var(--space-small);
+      top: 0.6rem;
+      right: 0.6rem;
 
       background-color: var(--billingEventButtonBackground);
 
-      color: white;
+      color: var(--billingEventTextColor);
 
       &:hover {
         background-color: var(--billingEventButtonHoverBackground);
@@ -269,17 +272,17 @@ onMounted(async () => {
     }
 
     &--success {
-      --billingEventButtonBackground: var(--green-700);
-      --billingEventButtonHoverBackground: var(--green-800);
-
-      background-color: var(--green-600);
+      --billingEventButtonBackground: var(--green-200);
+      --billingEventButtonHoverBackground: var(--green-300);
+      --billingEventTextColor: var(--green-900);
+      --billingEventBackgroundColor: var(--green-200);
     }
 
     &--fail {
-      --billingEventButtonBackground: var(--red-700);
-      --billingEventButtonHoverBackground: var(--red-800);
-
-      background-color: var(--red-600);
+      --billingEventButtonBackground: var(--red-200);
+      --billingEventButtonHoverBackground: var(--red-300);
+      --billingEventTextColor: var(--red-900);
+      --billingEventBackgroundColor: var(--red-200);
     }
   }
   .billingCurrent {
