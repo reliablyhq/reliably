@@ -1,9 +1,8 @@
 import logging
 from base64 import b64decode, b64encode
-from typing import Callable, Dict, Tuple
+from typing import Callable, Dict, Tuple, cast
 from urllib.parse import urlencode
 
-import orjson
 from authlib.integrations.starlette_client import StarletteOAuth2App
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from fastapi.responses import RedirectResponse
@@ -16,7 +15,7 @@ from app.database import SessionLocal
 from app.dependencies.database import get_db
 from app.observability import span
 
-from . import oauth
+from . import crud, oauth
 from .providers.github import GitHub, map_userinfo as map_github_user_info
 from .providers.google import Google, map_userinfo as map_google_user_info
 
@@ -66,11 +65,15 @@ async def login_with_provider(request: Request, provider: str) -> None:
             state["redirect_to"] = redirect_to
             state["plan"] = plan
 
+        async with SessionLocal() as db:
+            flow = await crud.create_auth_flow(db, provider, state)
+            state_hash = str(flow.nonce)
+
         redirect_uri = request.url_for(f"auth_with_{provider}")
         response = await client.authorize_redirect(
             request,
             redirect_uri=redirect_uri,
-            state=b64encode(orjson.dumps(state)).decode("utf-8"),
+            state=b64encode(state_hash.encode("utf-8")).decode("utf-8"),
         )
 
         # some reverse proxies fail when content length is missing
@@ -97,44 +100,17 @@ async def auth_with_github(
     id_token: str | None = None,
     db: AsyncSession = Depends(get_db),
 ) -> str:
-    with span("login-auth-with-github") as s:
-        s.set_attribute("auth_provider", "github")
-
-        if state:
-            try:
-                state_data: Dict[str, str] = orjson.loads(
-                    b64decode(state.encode("utf-8"))
-                )
-            except Exception:
-                logger.warning("Failed to parse OAuth state", exc_info=True)
-
-        org, user = await auth_with(
-            request,
-            oauth.github,
-            map_github_user_info,
-            background_tasks,
-            code,
-            state_data,
-            id_token,
-            db,
-        )
-
-        s.set_attribute("user_id", str(user.id))
-        s.set_attribute("username", str(user.username))
-
-        qs = {"context": str(org.id)}
-        if state_data:
-            redirect_to = state_data.get("redirect_to")
-            plan = state_data.get("plan")
-            if redirect_to and plan in ("start", "scale"):
-                qs["redirect_to"] = redirect_to
-                qs["plan"] = plan
-
-        q = urlencode(qs)
-
-        request.session["user"] = str(user.id)  # type: ignore
-
-        return f"/authorized?{q}"
+    return await auth_with_provider(
+        "github",
+        oauth.github,
+        map_github_user_info,
+        request,
+        code,
+        background_tasks,
+        state,
+        id_token,
+        db,
+    )
 
 
 @router.get(
@@ -153,24 +129,60 @@ async def auth_with_google(
     id_token: str | None = None,
     db: AsyncSession = Depends(get_db),
 ) -> str:
-    with span("login-auth-with-google") as s:
-        s.set_attribute("auth_provider", "google")
+    return await auth_with_provider(
+        "google",
+        oauth.google,
+        map_google_user_info,
+        request,
+        code,
+        background_tasks,
+        state,
+        id_token,
+        db,
+    )
 
-        if state:
-            try:
-                state_data: Dict[str, str] = orjson.loads(
-                    b64decode(state.encode("utf-8"))
-                )
-            except Exception:
-                logger.warning("Failed to parse OAuth state", exc_info=True)
+
+async def auth_with_provider(
+    provider: str,
+    remote: StarletteOAuth2App,
+    user_info_mapper: Callable,
+    request: Request,
+    code: str,
+    background_tasks: BackgroundTasks,
+    state: str | None = None,
+    id_token: str | None = None,
+    db: AsyncSession = Depends(get_db),
+) -> str:
+    with span(f"login-auth-with-{provider}") as s:
+        s.set_attribute("auth_provider", provider)
+
+        if not state:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            nonce: str = b64decode(state.encode("utf-8")).decode("utf-8")
+        except Exception:
+            logger.warning("Failed to parse OAuth state", exc_info=True)
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
+
+        async with SessionLocal() as d:
+            flow = await crud.get_auth_flow(d, provider, nonce)
+
+            if not flow:
+                logger.warning("Using an invalid flow state")
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
+
+            await crud.disable_auth_flow(d, flow.id)  # type: ignore
+
+        state_data = flow.state
 
         org, user = await auth_with(
             request,
-            oauth.google,
-            map_google_user_info,
+            remote,
+            user_info_mapper,
             background_tasks,
             code,
-            state_data,
+            cast(Dict[str, str], state_data),
             id_token,
             db,
         )
@@ -179,12 +191,11 @@ async def auth_with_google(
         s.set_attribute("username", str(user.username))
 
         qs = {"context": str(org.id)}
-        if state_data:
-            redirect_to = state_data.get("redirect_to")
-            plan = state_data.get("plan")
-            if redirect_to and plan in ("start", "scale"):
-                qs["redirect_to"] = redirect_to
-                qs["plan"] = plan
+        redirect_to = state_data.get("redirect_to")
+        plan = state_data.get("plan")
+        if redirect_to and plan in ("start", "scale"):
+            qs["redirect_to"] = redirect_to
+            qs["plan"] = plan
 
         q = urlencode(qs)
 
