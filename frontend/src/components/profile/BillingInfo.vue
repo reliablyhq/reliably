@@ -95,6 +95,7 @@
       <template #content>
         <PlanUpgrade
           :from="currentSubscription.plan.name"
+          :to="preSelectedPlan"
           @close="closeModal"
         />
       </template>
@@ -165,27 +166,17 @@ const remaining = computed<RemainingForUi>(() => {
   }
 });
 
-const isModalDisplayed = ref<boolean>(false);
-function displayModal() {
-  isModalDisplayed.value = true;
-}
-function closeModal() {
-  isModalDisplayed.value = false;
-}
-const modalTitle = computed<string>(() => {
-  if (currentSubscription.value.plan.name === "free") {
-    return "Switch to a paid plan";
-  } else {
-    return "Upgrade your plan";
-  }
-});
-
 async function handleURLParams() {
   let location = window.location;
   let params = new URLSearchParams(location.search);
   let subscriptionStatus: string = "";
   let subscriptionName: string = "";
   let subscriptionId: string = "";
+
+  if (params.has("plan")) {
+    isModalDisplayed.value = true;
+    preSelectedPlan.value = params.get("plan")!;
+  }
 
   if (params.has("success")) {
     subscriptionStatus = params.get("success")!;
@@ -218,6 +209,24 @@ async function handleURLParams() {
     }
   }
 }
+
+const isModalDisplayed = ref<boolean>(false);
+const preSelectedPlan = ref<string>("");
+function displayModal() {
+  isModalDisplayed.value = true;
+}
+function closeModal() {
+  isModalDisplayed.value = false;
+}
+const modalTitle = computed<string>(() => {
+  if (preSelectedPlan.value !== "") {
+    return "Configure your new Reliably organization";
+  } else if (currentSubscription.value.plan.name === "free") {
+    return "Switch to a paid plan";
+  } else {
+    return "Upgrade your plan";
+  }
+});
 
 onMounted(async () => {
   await handleURLParams();

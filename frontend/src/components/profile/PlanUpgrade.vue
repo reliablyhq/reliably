@@ -211,7 +211,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, computed } from "vue";
+import { toRefs, ref, computed, onMounted } from "vue";
 
 import { doCheckout, tryNameCandidate } from "@/stores/subscriptions";
 
@@ -223,9 +223,10 @@ import MinusIcon from "@/components/svg/MinusIcon.vue";
 
 const props = defineProps<{
   from: string;
+  to: string;
 }>();
 
-const { from } = toRefs(props);
+const { from, to } = toRefs(props);
 
 const organizationName = ref<string>("");
 const isNameAvailable = ref<NameCandidateInternalResponse>({
@@ -276,6 +277,12 @@ function proceed() {
     plan_name: selectedPlan.value,
   });
 }
+
+onMounted(() => {
+  if (to.value === "start" || to.value === "scale") {
+    selectedPlan.value = to.value;
+  }
+});
 </script>
 
 <style lang="scss" scoped>

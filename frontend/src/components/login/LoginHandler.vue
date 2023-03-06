@@ -22,7 +22,17 @@ const loginSubmitHandler = async () => {
   if (context.value !== undefined) {
     await tryLogin(context.value);
     if (isUserLoggedIn && userToken.value) {
-      location.replace("/");
+      let location = window.location;
+      let params = new URLSearchParams(location.search);
+      if (params.has("redirect_to")) {
+        const redirect = params.get("redirect_to")!;
+        if (redirect === "subscribe") {
+          const plan = params.get("plan");
+          location.replace(`/settings/billing/?plan=${plan}`);
+        }
+      } else {
+        location.replace("/");
+      }
     } else {
       location.replace("/login?s=failed");
     }
