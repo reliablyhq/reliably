@@ -95,8 +95,8 @@ async def login_with_provider(request: Request, provider: str) -> None:
 async def auth_with_github(
     request: Request,
     code: str,
+    state: str,
     background_tasks: BackgroundTasks,
-    state: str | None = None,
     id_token: str | None = None,
     db: AsyncSession = Depends(get_db),
 ) -> str:
@@ -106,8 +106,8 @@ async def auth_with_github(
         map_github_user_info,
         request,
         code,
-        background_tasks,
         state,
+        background_tasks,
         id_token,
         db,
     )
@@ -124,8 +124,8 @@ async def auth_with_github(
 async def auth_with_google(
     request: Request,
     code: str,
+    state: str,
     background_tasks: BackgroundTasks,
-    state: str | None = None,
     id_token: str | None = None,
     db: AsyncSession = Depends(get_db),
 ) -> str:
@@ -135,8 +135,8 @@ async def auth_with_google(
         map_google_user_info,
         request,
         code,
-        background_tasks,
         state,
+        background_tasks,
         id_token,
         db,
     )
@@ -148,8 +148,8 @@ async def auth_with_provider(
     user_info_mapper: Callable,
     request: Request,
     code: str,
+    state: str,
     background_tasks: BackgroundTasks,
-    state: str | None = None,
     id_token: str | None = None,
     db: AsyncSession = Depends(get_db),
 ) -> str:

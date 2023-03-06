@@ -152,6 +152,10 @@ async def test_login_with_github(
             f"/api/organization/{org_id}/", cookies=response.cookies
         )
         assert response.status_code == 200, response.json()
+
+        async with SessionLocal() as db:
+            flow = await crud.get_auth_flow(db, "github", str(flow.nonce))
+            assert flow is None
     finally:
         oauth.github = gh
 
@@ -311,3 +315,96 @@ async def test_login_with_github_keeps_join_hash(
         assert flow.state == {
             "join_hash": "blah"
         }
+
+
+@pytest.mark.anyio
+async def test_register_requires_non_empty_state(
+    stack_ready, client: AsyncClient, fake: Faker
+) -> None:
+    gh = oauth.github
+    try:
+        m = AsyncMock()
+        m.authorize_access_token.return_value = {}
+        m.userinfo.return_value = {
+            "id": "80",
+            "name": fake.name(),
+            "email": fake.company_email(),
+            "login": fake.user_name(),
+            "html_url": fake.url(),
+            "avatar_url": fake.url(),
+            "blog": fake.url(),
+            "family_name": None,
+            "given_name": None,
+        }
+        oauth.github = m
+        response = await client.get(
+            "/login/with/github/authorized",
+            params={"code": "xyz", "state": ""},
+            follow_redirects=False,
+        )
+        assert response.status_code == 400
+
+    finally:
+        oauth.github = gh
+
+
+@pytest.mark.anyio
+async def test_register_requires_valid_state(
+    stack_ready, client: AsyncClient, fake: Faker
+) -> None:
+    gh = oauth.github
+    try:
+        m = AsyncMock()
+        m.authorize_access_token.return_value = {}
+        m.userinfo.return_value = {
+            "id": "80",
+            "name": fake.name(),
+            "email": fake.company_email(),
+            "login": fake.user_name(),
+            "html_url": fake.url(),
+            "avatar_url": fake.url(),
+            "blog": fake.url(),
+            "family_name": None,
+            "given_name": None,
+        }
+        oauth.github = m
+        response = await client.get(
+            "/login/with/github/authorized",
+            params={"code": "xyz", "state": "bloop"},
+            follow_redirects=False,
+        )
+        assert response.status_code == 400
+
+    finally:
+        oauth.github = gh
+
+
+@pytest.mark.anyio
+async def test_register_unknown_state(
+    stack_ready, client: AsyncClient, fake: Faker
+) -> None:
+    gh = oauth.github
+    try:
+        m = AsyncMock()
+        m.authorize_access_token.return_value = {}
+        m.userinfo.return_value = {
+            "id": "80",
+            "name": fake.name(),
+            "email": fake.company_email(),
+            "login": fake.user_name(),
+            "html_url": fake.url(),
+            "avatar_url": fake.url(),
+            "blog": fake.url(),
+            "family_name": None,
+            "given_name": None,
+        }
+        oauth.github = m
+        response = await client.get(
+            "/login/with/github/authorized",
+            params={"code": "xyz", "state": b64encode(b"hello").decode("utf-8")},
+            follow_redirects=False,
+        )
+        assert response.status_code == 400
+
+    finally:
+        oauth.github = gh
