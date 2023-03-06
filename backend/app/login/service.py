@@ -1,6 +1,7 @@
 import logging
 from base64 import b64decode, b64encode
 from typing import Callable, Dict, Tuple
+from urllib.parse import urlencode
 
 import orjson
 from authlib.integrations.starlette_client import StarletteOAuth2App
@@ -58,6 +59,13 @@ async def login_with_provider(request: Request, provider: str) -> None:
         if join_hash:
             state["join_hash"] = join_hash
 
+        redirect_to = request.query_params.get("redirect_to")
+        plan = request.query_params.get("plan")
+
+        if redirect_to and plan:
+            state["redirect_to"] = redirect_to
+            state["plan"] = plan
+
         redirect_uri = request.url_for(f"auth_with_{provider}")
         response = await client.authorize_redirect(
             request,
@@ -92,13 +100,21 @@ async def auth_with_github(
     with span("login-auth-with-github") as s:
         s.set_attribute("auth_provider", "github")
 
+        if state:
+            try:
+                state_data: Dict[str, str] = orjson.loads(
+                    b64decode(state.encode("utf-8"))
+                )
+            except Exception:
+                logger.warning("Failed to parse OAuth state", exc_info=True)
+
         org, user = await auth_with(
             request,
             oauth.github,
             map_github_user_info,
             background_tasks,
             code,
-            state,
+            state_data,
             id_token,
             db,
         )
@@ -106,8 +122,19 @@ async def auth_with_github(
         s.set_attribute("user_id", str(user.id))
         s.set_attribute("username", str(user.username))
 
+        qs = {"context": str(org.id)}
+        if state_data:
+            redirect_to = state_data.get("redirect_to")
+            plan = state_data.get("plan")
+            if redirect_to and plan in ("start", "scale"):
+                qs["redirect_to"] = redirect_to
+                qs["plan"] = plan
+
+        q = urlencode(qs)
+
         request.session["user"] = str(user.id)  # type: ignore
-        return f"/authorized?context={org.id}"
+
+        return f"/authorized?{q}"
 
 
 @router.get(
@@ -129,13 +156,21 @@ async def auth_with_google(
     with span("login-auth-with-google") as s:
         s.set_attribute("auth_provider", "google")
 
+        if state:
+            try:
+                state_data: Dict[str, str] = orjson.loads(
+                    b64decode(state.encode("utf-8"))
+                )
+            except Exception:
+                logger.warning("Failed to parse OAuth state", exc_info=True)
+
         org, user = await auth_with(
             request,
             oauth.google,
             map_google_user_info,
             background_tasks,
             code,
-            state,
+            state_data,
             id_token,
             db,
         )
@@ -143,8 +178,19 @@ async def auth_with_google(
         s.set_attribute("user_id", str(user.id))
         s.set_attribute("username", str(user.username))
 
+        qs = {"context": str(org.id)}
+        if state_data:
+            redirect_to = state_data.get("redirect_to")
+            plan = state_data.get("plan")
+            if redirect_to and plan in ("start", "scale"):
+                qs["redirect_to"] = redirect_to
+                qs["plan"] = plan
+
+        q = urlencode(qs)
+
         request.session["user"] = str(user.id)  # type: ignore
-        return f"/authorized?context={org.id}"
+
+        return f"/authorized?{q}"
 
 
 async def auth_with(
@@ -153,7 +199,7 @@ async def auth_with(
     user_info_mapper: Callable,
     background_tasks: BackgroundTasks,
     code: str,
-    state: str | None = None,
+    state: Dict[str, str] | None = None,
     id_token: str | None = None,
     db: AsyncSession = Depends(get_db),
 ) -> Tuple[organization.models.Organization, account.models.User]:
@@ -176,22 +222,12 @@ async def auth_with(
         user_info = user_info_mapper(data)
 
         invite: organization.models.OrganizationInvitation | None = None
-        if state:
-            try:
-                state_data: Dict[str, str] = orjson.loads(
-                    b64decode(state.encode("utf-8"))
+        if state and isinstance(state, dict):
+            invite_hash = state.get("join")
+            if invite_hash:
+                invite = await organization.crud.get_invitation_by_link_hash(
+                    db, invite_hash
                 )
-            except Exception:
-                logger.warning("Failed to parse OAuth state", exc_info=True)
-            else:
-                if state_data and isinstance(state_data, dict):
-                    invite_hash = state_data.get("join")
-                    if invite_hash:
-                        invite = (
-                            await organization.crud.get_invitation_by_link_hash(
-                                db, invite_hash
-                            )
-                        )
 
         async with SessionLocal() as d:
             if await account.crud.get_user_by_openid(d, user_info) is None:
