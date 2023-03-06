@@ -209,3 +209,105 @@ async def test_register_with_github_creates_org_user_and_internal_agent(
 
     finally:
         oauth.github = gh
+
+
+@pytest.mark.anyio
+async def test_login_with_github_keeps_plan_redirection(
+    stack_ready, client: AsyncClient, fake: Faker
+) -> None:
+    params = {
+        "redirect_to": "subscribe",
+        "plan": "start"
+    }
+    response = await client.get("/login/with/github", params=params, follow_redirects=False)
+    assert response.status_code == 302
+    assert response.headers["content-length"] == "0"
+
+    loc = urlparse(response.headers["location"])
+    assert loc.scheme == "https"
+    assert loc.netloc == "github.com"
+    assert loc.path == "/login/oauth/authorize"
+
+    qs = parse_qs(loc.query, keep_blank_values=True)
+    assert qs["response_type"] == ["code"]
+    assert "client_id" in qs
+    assert qs["client_id"] != [""]
+    assert qs["redirect_uri"] == [
+        "http://127.0.0.1:8090/login/with/github/authorized"
+    ]
+
+    nonce = b64decode(qs["state"][0]).decode("utf-8")
+    async with SessionLocal() as db:
+        flow = await crud.get_auth_flow(db, "github", nonce)
+        assert flow is not None
+
+        assert flow.state == {
+            "redirect_to": "subscribe",
+            "plan": "start"
+        }
+
+
+@pytest.mark.anyio
+async def test_login_with_github_does_not_keeps_invalid_plan(
+    stack_ready, client: AsyncClient, fake: Faker
+) -> None:
+    params = {
+        "redirect_to": "subscribe",
+        "plan": "whatever"
+    }
+    response = await client.get("/login/with/github", params=params, follow_redirects=False)
+    assert response.status_code == 302
+    assert response.headers["content-length"] == "0"
+
+    loc = urlparse(response.headers["location"])
+    assert loc.scheme == "https"
+    assert loc.netloc == "github.com"
+    assert loc.path == "/login/oauth/authorize"
+
+    qs = parse_qs(loc.query, keep_blank_values=True)
+    assert qs["response_type"] == ["code"]
+    assert "client_id" in qs
+    assert qs["client_id"] != [""]
+    assert qs["redirect_uri"] == [
+        "http://127.0.0.1:8090/login/with/github/authorized"
+    ]
+
+    nonce = b64decode(qs["state"][0]).decode("utf-8")
+    async with SessionLocal() as db:
+        flow = await crud.get_auth_flow(db, "github", nonce)
+        assert flow is not None
+
+        assert flow.state == {}
+
+@pytest.mark.anyio
+async def test_login_with_github_keeps_join_hash(
+    stack_ready, client: AsyncClient, fake: Faker
+) -> None:
+    params = {
+        "join": "blah"
+    }
+    response = await client.get("/login/with/github", params=params, follow_redirects=False)
+    assert response.status_code == 302
+    assert response.headers["content-length"] == "0"
+
+    loc = urlparse(response.headers["location"])
+    assert loc.scheme == "https"
+    assert loc.netloc == "github.com"
+    assert loc.path == "/login/oauth/authorize"
+
+    qs = parse_qs(loc.query, keep_blank_values=True)
+    assert qs["response_type"] == ["code"]
+    assert "client_id" in qs
+    assert qs["client_id"] != [""]
+    assert qs["redirect_uri"] == [
+        "http://127.0.0.1:8090/login/with/github/authorized"
+    ]
+
+    nonce = b64decode(qs["state"][0]).decode("utf-8")
+    async with SessionLocal() as db:
+        flow = await crud.get_auth_flow(db, "github", nonce)
+        assert flow is not None
+
+        assert flow.state == {
+            "join_hash": "blah"
+        }

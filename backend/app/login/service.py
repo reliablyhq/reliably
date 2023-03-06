@@ -61,7 +61,7 @@ async def login_with_provider(request: Request, provider: str) -> None:
         redirect_to = request.query_params.get("redirect_to")
         plan = request.query_params.get("plan")
 
-        if redirect_to and plan:
+        if redirect_to and plan in ("start", "scale"):
             state["redirect_to"] = redirect_to
             state["plan"] = plan
 
