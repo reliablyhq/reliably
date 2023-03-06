@@ -217,7 +217,7 @@ async def in_a_paid_plan(authed: None) -> None:
             org_id=authed_org.id,  # type: ignore
             active=True,
             definition=billing.schemas.BillingPlanDefinition(
-                name="startup",
+                name="start",
                 limits=billing.schemas.BillingStartUpPlanLimits(),
             ),
         ),

@@ -120,7 +120,7 @@ async def test_can_add_and_remove_users_to_an_organization(
             org_id=org["id"],
             active=True,
             definition=billing.schemas.BillingPlanDefinition(
-                name="startup",
+                name="start",
                 limits=billing.schemas.BillingStartUpPlanLimits(),
             ),
         ),
@@ -186,7 +186,7 @@ async def test_paginate_org_users(
             org_id=org["id"],
             active=True,
             definition=billing.schemas.BillingPlanDefinition(
-                name="startup",
+                name="start",
                 limits=billing.schemas.BillingScaleUpPlanLimits(),
             ),
         ),

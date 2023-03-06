@@ -100,6 +100,7 @@ async def test_invoice_paid(authed: None) -> None:
         s["metadata"] = {
             "org_id": str(authed_org.id),
             "checkout_id": str(uuid.uuid4()),
+            "plan_id": str(uuid.uuid4()),
             
         }
         c.Subscription.retrieve.return_value = s

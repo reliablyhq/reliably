@@ -223,7 +223,7 @@ async def set_user_state(
 
         async with SessionLocal() as session:
             await organization.crud.update_consumed_minutes(
-                db, org.id, duration  # type: ignore
+                session, org.id, duration  # type: ignore
             )
 
         await series.crud.experiment.consume_execution(

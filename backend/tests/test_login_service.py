@@ -1,4 +1,4 @@
-from base64 import b64decode
+from base64 import b64decode, b64encode
 from contextlib import contextmanager
 from unittest.mock import AsyncMock
 from urllib.parse import parse_qs, urlparse
@@ -10,7 +10,7 @@ from httpx import AsyncClient, Response
 
 from app import agent
 from app.database import SessionLocal
-from app.login import oauth, service
+from app.login import crud, oauth, service
 from app.login.providers.github import GitHub
 
 
@@ -91,16 +91,24 @@ async def test_should_redirect_to_github(
     assert qs["redirect_uri"] == [
         "http://127.0.0.1:8090/login/with/github/authorized"
     ]
-    assert b64decode(qs["state"][0]) == b"{}"
+
+    nonce = b64decode(qs["state"][0]).decode("utf-8")
+    async with SessionLocal() as db:
+        flow = await crud.get_auth_flow(db, "github", nonce)
+        assert flow is not None
 
 
 @pytest.mark.anyio
 async def test_auth_with_github_without_a_code_or_idtoken_will_fail(
     client: AsyncClient, fake: Faker
 ) -> None:
+    async with SessionLocal() as db:
+        flow = await crud.create_auth_flow(db, "github", {})
+        state_hash = str(flow.nonce)
+
     response = await client.get(
         "/login/with/github/authorized",
-        params={"code": ""},
+        params={"code": "", "state": b64encode(state_hash.encode("utf-8")).decode('utf-8')},
         follow_redirects=False,
     )
     assert response.status_code == 401
@@ -112,6 +120,10 @@ async def test_login_with_github(
 ) -> None:
     gh = oauth.github
     try:
+        async with SessionLocal() as db:
+            flow = await crud.create_auth_flow(db, "github", {})
+            state_hash = str(flow.nonce)
+
         m = AsyncMock()
         m.authorize_access_token.return_value = {}
         m.userinfo.return_value = {
@@ -127,7 +139,7 @@ async def test_login_with_github(
         with mock_gcp_calls():
             response = await client.get(
                 "/login/with/github/authorized",
-                params={"code": "xyz"},
+                params={"code": "xyz", "state": b64encode(state_hash.encode("utf-8")).decode('utf-8')},
                 follow_redirects=False,
             )
         assert response.status_code == 302
@@ -140,22 +152,6 @@ async def test_login_with_github(
             f"/api/organization/{org_id}/", cookies=response.cookies
         )
         assert response.status_code == 200, response.json()
-
-        response = await client.get(
-            "/login/with/github/authorized",
-            params={"code": "xyz"},
-            follow_redirects=False,
-        )
-        assert response.status_code == 302
-        assert "session" in response.cookies
-        assert "context" in response.headers["location"]
-        loc = response.headers["location"]
-        qs = parse_qs(urlparse(loc).query)
-        org_id = qs["context"][0]
-        response = await client.get(
-            f"/api/organization/{org_id}/", cookies=response.cookies
-        )
-        assert response.status_code == 200
     finally:
         oauth.github = gh
 
@@ -166,6 +162,10 @@ async def test_register_with_github_creates_org_user_and_internal_agent(
 ) -> None:
     gh = oauth.github
     try:
+        async with SessionLocal() as db:
+            flow = await crud.create_auth_flow(db, "github", {})
+            state_hash = str(flow.nonce)
+
         m = AsyncMock()
         m.authorize_access_token.return_value = {}
         m.userinfo.return_value = {
@@ -183,7 +183,7 @@ async def test_register_with_github_creates_org_user_and_internal_agent(
         with mock_gcp_calls():
             response = await client.get(
                 "/login/with/github/authorized",
-                params={"code": "xyz"},
+                params={"code": "xyz", "state": b64encode(state_hash.encode("utf-8")).decode('utf-8')},
                 follow_redirects=False,
             )
         assert response.status_code == 302

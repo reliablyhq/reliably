@@ -42,7 +42,7 @@ logger = logging.getLogger()
     },
 )
 async def login_with_provider(request: Request, provider: str) -> None:
-    with span("login-with-github") as s:
+    with span(f"login-with-{provider}") as s:
         if provider not in OAUTH_PROVIDERS:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
