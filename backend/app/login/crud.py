@@ -20,7 +20,10 @@ async def create_auth_flow(
     db: AsyncSession, provider: str, state: Dict[str, str]
 ) -> models.AuthFlow:
     db_auth_flow = models.AuthFlow(
-        nonce=secrets.token_hex(), provider=provider, state=state
+        nonce=secrets.token_hex(),
+        provider=provider,
+        state=state,
+        active=True,
     )
     db.add(db_auth_flow)
     await db.commit()
@@ -36,8 +39,11 @@ async def get_auth_flow(
         .where(models.AuthFlow.nonce == nonce)
         .where(models.AuthFlow.active.is_(True))
         .where(
-            models.AuthFlow.created_date
-            <= (func.now() - func.cast(concat(5, " MINUTES"), INTERVAL))
+            func.now()
+            <= (
+                models.AuthFlow.created_date
+                + func.cast(concat(5, " MINUTES"), INTERVAL)
+            )
         )
         .with_for_update()
     )
