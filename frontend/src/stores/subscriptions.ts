@@ -1,0 +1,147 @@
+// Do not remove the (empty) line above it helps with code coverage in c8
+import { atom, map, action } from "nanostores";
+
+import type {
+  Subscription,
+  CheckoutPayload,
+  CheckoutResponsePayload,
+  NameCandidatePayload,
+  NameCandidateResponsePayload,
+  NameCandidateInternalResponse,
+} from "@/types/subscriptions";
+import type { Notification } from "@/types/ui-types";
+
+import { useStore } from "@nanostores/vue";
+import { organizationToken } from "../stores/user";
+import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
+import { addNotification } from "../stores/notifications";
+
+/* c8 ignore start */
+const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
+const baseApiUrl: string = useMockApi
+  ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
+  : "/api";
+
+const currentSubscriptionUrl: string = useMockApi
+  ? "subscriptions-current"
+  : "subscriptions/current";
+/* c8 ignore stop */
+
+const context = useStore(organizationToken);
+
+export const current = map<Subscription>({
+  org_id: null,
+  subscription: null,
+  plan: {
+    name: "free",
+    remaining: {
+      executions: 0,
+      experiments: 0,
+      minutes: 0,
+      members: 0,
+    },
+  },
+  state: "empty",
+});
+
+export const updateSubscription = action(
+  current,
+  "updateSubscription",
+  async (store, data: Subscription) => {
+    store.set(data);
+    return store.get();
+  }
+);
+
+export async function fetchCurrentSubscription() {
+  increaseLoaderCounter();
+  current.setKey("state", "loading");
+  const url = `${baseApiUrl}/organization/${context.value}/${currentSubscriptionUrl}`;
+  try {
+    const response = await fetch(url);
+
+    const s: Subscription = await response.json();
+    let current: Subscription = {
+      org_id: s.org_id,
+      subscription: s.subscription,
+      plan: s.plan,
+      state: "ready",
+    };
+    updateSubscription(current);
+  } catch (e) {
+    const n: Notification = {
+      title: "Your subscription couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+    current.setKey("state", "error");
+  } finally {
+    decreaseLoaderCounter();
+  }
+}
+
+export async function doCheckout(payload: CheckoutPayload) {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/checkout`;
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        Accept: "application/json, text/plain, */*",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    const checkoutResponse: CheckoutResponsePayload = await response.json();
+    if (checkoutResponse.err !== "") {
+      throw new Error(checkoutResponse.err);
+    } else {
+      window.location.assign(checkoutResponse.link);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "We couldn't proceed to checkout",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+}
+
+export async function tryNameCandidate(
+  name: string
+): Promise<NameCandidateInternalResponse> {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/try-name-candidate`;
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        Accept: "application/json, text/plain, */*",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ name: name }),
+    });
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+    const jsonResponse: NameCandidateResponsePayload = await response.json();
+    return {
+      available: jsonResponse.available,
+      err: jsonResponse.available ? "" : "This name is not available.",
+    };
+  } catch (e) {
+    return {
+      available: false,
+      err: "Name availability couldn't be checked. Please try again.",
+    };
+  } finally {
+    decreaseLoaderCounter();
+  }
+}

@@ -25,6 +25,7 @@ const tokensEndpoint: string = useMockApi
 
 export const isLoggedIn = atom<boolean>(false);
 export const organizationToken = persistentAtom<string>("reliably:context", "");
+export const organizationName = atom<string>("");
 export const user = persistentAtom<User>(
   "reliably:user",
   {
@@ -59,6 +60,24 @@ export const mutateContext = action(
     return store.get();
   }
 )
+
+export const updateOrganizationName = action(
+  organizationName,
+  "updateOrganizationName",
+  async (store, data: string) => {
+    store.set(data);
+    return store.get();
+  }
+)
+
+export async function setOrganizationName() {
+  let u = user.get();
+  await u.orgs.forEach((o) => {
+    if (o.id === organizationToken.get()) {
+      updateOrganizationName(o.name);
+    }
+  });
+}
 
 export const updateUserEmail = action(
   user,

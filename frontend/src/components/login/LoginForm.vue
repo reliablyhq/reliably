@@ -2,14 +2,14 @@
   <section class="login" :class="{ 'login--error': hasLoginFailed }">
     <ReliablyLogo class="logo" />
     <a
-      href="/login/with/github"
+      :href="`/login/with/github${redirect}`"
       class="loginButton loginButton--github button"
     >
       <GithubLogo />
       {{ actionVerb }} with GitHub
     </a>
     <a
-      href="/login/with/google"
+      :href="`/login/with/google${redirect}`"
       class="loginButton loginButton--google button"
     >
       <GoogleG />
@@ -44,6 +44,19 @@ const getLoginStatus = () => {
   }
 };
 
+const redirect = ref<string>("");
+function getRedirectParameters() {
+  let location = window.location;
+  let params = new URLSearchParams(location.search);
+  if (
+    params.has("redirect_to") &&
+    params.get("redirect_to") === "subscribe" &&
+    params.has("plan")
+  ) {
+    redirect.value = `?redirect_to=subscribe&plan=${params.get("plan")}`;
+  }
+}
+
 const actionVerb = computed<string>(() => {
   if (register !== undefined && register.value === true) {
     return "Register";
@@ -54,6 +67,7 @@ const actionVerb = computed<string>(() => {
 
 onMounted(() => {
   getLoginStatus();
+  getRedirectParameters();
 });
 </script>
 
