@@ -17,7 +17,7 @@
             name="organizationName"
             id="organizationName"
             v-model="organizationName"
-            @blur="checkAvailability"
+            @keyup="checkAvailability"
           />
           <p v-if="isNameAvailable.err !== ''" class="inputWrapper__help">
             {{ isNameAvailable.err }}
