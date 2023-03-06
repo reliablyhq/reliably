@@ -285,10 +285,14 @@ async def get_invoices(
 async def create_plan(
     db: AsyncSession, billing_plan: schemas.BillingPlanCreate
 ) -> models.BillingPlan:
+    sub_id: str | None = None
+    if billing_plan.subscription_id:
+        sub_id = str(billing_plan.subscription_id)
+
     db_plan = models.BillingPlan(
         org_id=str(billing_plan.org_id),
         active=billing_plan.active,
-        subscription_id=billing_plan.subscription_id,
+        subscription_id=sub_id,
         definition=billing_plan.definition.dict(),
     )
     db.add(db_plan)
@@ -320,7 +324,7 @@ async def get_plans(
     return result.scalars().all()
 
 
-async def switch_plan(billing_plan: schemas.BillingPlan) -> models.BillingPlan:
+async def switch_plan(billing_plan: schemas.BillingPlanCreate) -> models.BillingPlan:
     async with SessionLocal() as db:
         await db.execute(
             update(models.BillingPlan)
@@ -329,10 +333,14 @@ async def switch_plan(billing_plan: schemas.BillingPlan) -> models.BillingPlan:
             .values(active=False)
         )
 
+        sub_id: str | None = None
+        if billing_plan.subscription_id:
+            sub_id = str(billing_plan.subscription_id)
+
         db_plan = models.BillingPlan(
             org_id=str(billing_plan.org_id),
             active=billing_plan.active,
-            subscription_id=billing_plan.subscription_id,
+            subscription_id=sub_id,
             definition=billing_plan.definition.dict(),
         )
         db.add(db_plan)

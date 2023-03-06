@@ -333,20 +333,5 @@ async def auth_with(
                     )
 
                     org = orgs[0]
-                    org_id = org.id
-                    if not await agent.crud.get_user_internal_agent(
-                        db, org.id, user.id  # type: ignore
-                    ):
-                        await agent.crud.create_user_agent(
-                            org, user.id, internal=True  # type: ignore
-                        )
-
-                    async with SessionLocal() as d:
-                        if not await series.crud.org.has_org_series(
-                            d, org_id  # type: ignore
-                        ):
-                            await series.crud.org.initialize_org_series(
-                                org.id  # type: ignore
-                            )
 
                     return orgs[0], user
