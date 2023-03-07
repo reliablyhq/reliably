@@ -33,8 +33,8 @@
         </select>
       </div>
       <div class="contributions__item">
-        <label for="qualityValue">Quality</label>
-        <select name="qualityValue" id="qualityValue" v-model="qualityValue">
+        <label for="latencyValue">Latency</label>
+        <select name="latencyValue" id="latencyValue" v-model="latencyValue">
           <option value="none">None</option>
           <option value="low">Low</option>
           <option value="medium">Medium</option>
@@ -116,7 +116,7 @@ const { modelValue, importMode, formWrap } = toRefs(props);
 const emit = defineEmits(["update:modelValue"]);
 
 const availabilityValue = ref<ContributionTypes>("none");
-const qualityValue = ref<ContributionTypes>("none");
+const latencyValue = ref<ContributionTypes>("none");
 const securityValue = ref<ContributionTypes>("none");
 const performanceValue = ref<ContributionTypes>("none");
 
@@ -139,7 +139,7 @@ const removeCustom = (index: number) => {
 const contributionsObject = computed<Contributions>(() => {
   let obj: Contributions = {
     availability: availabilityValue.value,
-    quality: qualityValue.value,
+    latency: latencyValue.value,
     security: securityValue.value,
     performance: performanceValue.value,
   };
@@ -160,7 +160,7 @@ watch(contributionsObject, async () => {
 
 onMounted(() => {
   availabilityValue.value = modelValue.value.availability;
-  qualityValue.value = modelValue.value.quality;
+  latencyValue.value = modelValue.value.latency;
   securityValue.value = modelValue.value.security;
   performanceValue.value = modelValue.value.performance;
 });
