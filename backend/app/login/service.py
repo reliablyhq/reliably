@@ -10,7 +10,7 @@ from opentelemetry.trace.status import StatusCode
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from app import account, agent, billing, campaign, organization, series
+from app import account, agent, billing, campaign, organization
 from app.database import SessionLocal
 from app.dependencies.database import get_db
 from app.observability import span

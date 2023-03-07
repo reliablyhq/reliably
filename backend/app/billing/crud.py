@@ -324,7 +324,9 @@ async def get_plans(
     return result.scalars().all()
 
 
-async def switch_plan(billing_plan: schemas.BillingPlanCreate) -> models.BillingPlan:
+async def switch_plan(
+    billing_plan: schemas.BillingPlanCreate,
+) -> models.BillingPlan:
     async with SessionLocal() as db:
         await db.execute(
             update(models.BillingPlan)
