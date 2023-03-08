@@ -31,7 +31,8 @@
         <span class="screen-reader-text">Close</span>
       </button>
     </div>
-    <div class="billingCurrent">
+
+    <section class="billingCurrent">
       <p>
         Your organization <strong>{{ currentOrganizationName }}</strong> is
         currently using a
@@ -56,7 +57,7 @@
       >
         Upgrade
       </button>
-    </div>
+    </section>
 
     <section class="billingUsage">
       <h2>Remaining Resources</h2>
@@ -84,6 +85,25 @@
         </div>
       </dl>
     </section>
+
+    <section class="billingUsers">
+      <h2>Team Members</h2>
+      <ul class="usersList tableList">
+        <li class="tableList__row tableList__row--header">
+          <div class="tableList__cell">Username</div>
+          <div class="tableList__cell">
+            <span class="screen-reader-text">Actions</span>
+          </div>
+        </li>
+        <UserPreview
+          v-for="user in usersList.users"
+          :user="user"
+          :isRemovable="usersList.users.length > 1"
+          :key="user.id"
+        />
+      </ul>
+    </section>
+
     <ModalWindow
       v-if="isModalDisplayed"
       :isUnlimited="true"
@@ -114,7 +134,9 @@ import {
   changeOrganization,
 } from "@/stores/user";
 import { current, fetchCurrentSubscription } from "@/stores/subscriptions";
+import { users, fetchUsers } from "@/stores/organization";
 
+import UserPreview from "@/components/profile/UserPreview.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import PlanUpgrade from "@/components/profile/PlanUpgrade.vue";
 import HelpCircle from "@/components/svg/HelpCircle.vue";
@@ -165,6 +187,8 @@ const remaining = computed<RemainingForUi>(() => {
     };
   }
 });
+
+const usersList = useStore(users);
 
 async function handleURLParams() {
   let location = window.location;
@@ -234,6 +258,7 @@ onMounted(async () => {
     await setOrganizationName();
   }
   await fetchCurrentSubscription();
+  await fetchUsers();
 });
 </script>
 
