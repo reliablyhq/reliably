@@ -130,6 +130,7 @@ const close = () => {
 
   &__icon {
     display: flex;
+    flex: 1 0 auto;
     align-items: center;
     width: 4rem;
 

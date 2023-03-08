@@ -3,6 +3,7 @@ import Head from "@/components/astro/Head.astro";
 import SiteHeader from "@/components/_ui/SiteHeader.astro";
 import ProfileSidebar from "@/components/profile/ProfileSidebar.astro";
 import LoadingBar from "@/components/_ui/LoadingBar.vue";
+import NotificationsList from "@/components/_ui/NotificationsList.vue";
 
 export interface Props {
   title: string;
@@ -39,6 +40,7 @@ const { title, description } = Astro.props as Props;
         <ProfileSidebar />
       </aside>
     </div>
+    <NotificationsList client:load />
     <style lang="scss" scoped>
       html {
         scroll-behavior: smooth;

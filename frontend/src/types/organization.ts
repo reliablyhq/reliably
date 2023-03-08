@@ -14,3 +14,12 @@ export interface OrganizationUsers {
   users: OrganizationUser[];
   state: string;
 }
+
+export interface InvitationLinkPayload {
+  link: string | null;
+}
+
+export interface InvitationLink {
+  link: string | null;
+  state: string;
+}

@@ -104,6 +104,42 @@
       </ul>
     </section>
 
+    <section class="invitationLink">
+      <h2>Invitation Link</h2>
+      <div class="invitationLink__wrapper">
+        <div class="invitationLink__link">
+          <input
+            type="text"
+            v-model="link"
+            readonly
+            @click.prevent="copyLink"
+          />
+          <button
+            class="button button--primary"
+            @click.prevent="copyLink"
+            :disabled="areInvitationsDisabled"
+          >
+            Copy to clipboard
+          </button>
+        </div>
+        <div class="invitationLink__new">
+          <h3>Generate a new link</h3>
+          <p>
+            Generating a new link will disable the existing link. Members who
+            joined using this link will remain in your organization, but no new
+            members will be able to join with the disabled link.
+          </p>
+          <button
+            class="button button--creative"
+            @click.prevent="generateInvitationLink()"
+            :disabled="areInvitationsDisabled"
+          >
+            Generate new link
+          </button>
+        </div>
+      </div>
+    </section>
+
     <ModalWindow
       v-if="isModalDisplayed"
       :isUnlimited="true"
@@ -125,6 +161,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
+import { useClipboard } from "@vueuse/core";
 
 import { useStore } from "@nanostores/vue";
 import {
@@ -134,7 +171,14 @@ import {
   changeOrganization,
 } from "@/stores/user";
 import { current, fetchCurrentSubscription } from "@/stores/subscriptions";
-import { users, fetchUsers } from "@/stores/organization";
+import {
+  users,
+  fetchUsers,
+  invitationLink,
+  getInvitationLink,
+  generateInvitationLink,
+} from "@/stores/organization";
+import { addNotification } from "@/stores/notifications";
 
 import UserPreview from "@/components/profile/UserPreview.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
@@ -143,6 +187,7 @@ import HelpCircle from "@/components/svg/HelpCircle.vue";
 import CloseIcon from "@/components/svg/CloseIcon.vue";
 
 import type { RemainingForUi } from "@/types/subscriptions";
+import type { Notification } from "@/types/ui-types";
 
 const currentOrganizationId = useStore(organizationToken);
 const currentOrganizationName = useStore(organizationName);
@@ -189,6 +234,25 @@ const remaining = computed<RemainingForUi>(() => {
 });
 
 const usersList = useStore(users);
+
+const areInvitationsDisabled = computed<boolean>(() => {
+  return currentSubscription.value.plan.name === "free";
+});
+const invitation = useStore(invitationLink);
+const link = ref<string>("");
+const { text, copy, copied, isSupported } = useClipboard();
+const copyLink = () => {
+  if (!areInvitationsDisabled.value) {
+    copy(link.value);
+    const n: Notification = {
+      title: "Invitation link copied to clipboard",
+      message:
+        "Your invitation link has been copied to your clipboard. Go invite some teammates!",
+      type: "success",
+    };
+    addNotification(n);
+  }
+};
 
 async function handleURLParams() {
   let location = window.location;
@@ -259,6 +323,12 @@ onMounted(async () => {
   }
   await fetchCurrentSubscription();
   await fetchUsers();
+  await getInvitationLink();
+  if (invitation.value.link === null) {
+    link.value = "";
+  } else {
+    link.value = invitation.value.link;
+  }
 });
 </script>
 
@@ -317,6 +387,7 @@ onMounted(async () => {
       --billingEventBackgroundColor: var(--red-200);
     }
   }
+
   .billingCurrent {
     display: flex;
     align-items: center;
@@ -375,6 +446,55 @@ onMounted(async () => {
           font-size: 2.4rem;
           font-weight: 700;
         }
+      }
+    }
+  }
+
+  .invitationLink {
+    &__wrapper {
+      padding: var(--space-small);
+
+      background-color: var(--grey-100);
+      border-radius: var(--border-radius-s);
+    }
+
+    &__link {
+      display: flex;
+      gap: var(--space-small);
+
+      input {
+        display: block;
+        width: 100%;
+        padding: 0.5em;
+
+        background-color: white;
+        border: 0.1rem solid var(--form-input-border);
+        border-radius: var(--border-radius-m);
+
+        color: var(--text-color);
+        font-size: 1.6rem;
+
+        &:focus {
+          outline: 2px solid var(--form-input-focus);
+        }
+
+        &[readonly] {
+          &:focus {
+            outline: none;
+          }
+        }
+      }
+    }
+
+    &__new {
+      margin-top: var(--space-medium);
+
+      h3 {
+        margin-bottom: 0;
+      }
+
+      button {
+        margin-top: var(--space-small);
       }
     }
   }
