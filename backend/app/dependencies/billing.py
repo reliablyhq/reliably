@@ -15,6 +15,7 @@ async def must_be_within_billing_limits(
         "experiment.remaining_time",
         "organization.members.add",
         "organization.invite.new",
+        "organization.invite.get",
     ],
     org: organization.models.Organization,
 ) -> None:
@@ -89,6 +90,20 @@ async def must_be_within_billing_limits(
                             "error": {
                                 "limits_reached": True,
                                 "resource": "organization",
+                                "hint": "Upgrade your plan",
+                            },
+                        },
+                    )
+            case "organization.invite.get":
+                if billing_plan.definition.name == "free":
+                    raise HTTPException(
+                        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                        detail={
+                            "code": 429,
+                            "message": "Cannot get a link in free plan.",
+                            "error": {
+                                "limits_reached": True,
+                                "resource": "invitation",
                                 "hint": "Upgrade your plan",
                             },
                         },

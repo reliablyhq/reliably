@@ -223,12 +223,11 @@ async def remove_user(
 async def get_invite_link(
     org: models.Organization = Depends(validators.valid_org),
     db: AsyncSession = Depends(get_db),
-) -> Dict[str, str]:
-    invite = await crud.get_active_invitation(db, org.id)  # type: ignore
-    if not invite:
-        invite = await crud.create_invitation(db, org.id)  # type: ignore
+) -> Dict[str, str | None]:
+    await must_be_within_billing_limits("organization.invite.get", org)
 
-    return {"link": str(invite.link_hash)}
+    invite = await crud.get_active_invitation(db, org.id)  # type: ignore
+    return {"link": str(invite.link_hash) if invite else None}
 
 
 @router.get(

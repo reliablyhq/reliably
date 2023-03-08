@@ -47,7 +47,7 @@ class Organizations(BaseSchema):
 
 
 class OrganizationInvite(BaseSchema):
-    link: HttpUrl
+    link: HttpUrl | None
 
 
 class OrganizationNameCandidate(BaseSchema):
