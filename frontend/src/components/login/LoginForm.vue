@@ -1,15 +1,18 @@
 <template>
+  <section v-if="join" class="loginMessage">
+    You've been invited to join an organization on Reliably
+  </section>
   <section class="login" :class="{ 'login--error': hasLoginFailed }">
     <ReliablyLogo class="logo" />
     <a
-      :href="`/login/with/github${redirect}`"
+      :href="`/login/with/github${params}`"
       class="loginButton loginButton--github button"
     >
       <GithubLogo />
       {{ actionVerb }} with GitHub
     </a>
     <a
-      :href="`/login/with/google${redirect}`"
+      :href="`/login/with/google${params}`"
       class="loginButton loginButton--google button"
     >
       <GoogleG />
@@ -30,8 +33,9 @@ import ReliablyLogo from "@/components/svg/ReliablyLogo.vue";
 
 const props = defineProps<{
   register?: boolean;
+  join?: boolean;
 }>();
-const { register } = toRefs(props);
+const { register, join } = toRefs(props);
 
 const hasLoginFailed = ref(false);
 const getLoginStatus = () => {
@@ -44,22 +48,36 @@ const getLoginStatus = () => {
   }
 };
 
-const redirect = ref<string>("");
+const params = ref<string>("");
 function getRedirectParameters() {
   let location = window.location;
-  let params = new URLSearchParams(location.search);
+  let p = new URLSearchParams(location.search);
   if (
-    params.has("redirect_to") &&
-    params.get("redirect_to") === "subscribe" &&
-    params.has("plan")
+    p.has("redirect_to") &&
+    p.get("redirect_to") === "subscribe" &&
+    p.has("plan")
   ) {
-    redirect.value = `?redirect_to=subscribe&plan=${params.get("plan")}`;
+    params.value = `?redirect_to=subscribe&plan=${p.get("plan")}`;
+  }
+}
+
+function getInviteParameters() {
+  if (join !== undefined && join.value === true) {
+    let location = window.location;
+    let p = new URLSearchParams(location.search);
+    if (p.has("invite")) {
+      params.value = `?join=${p.get("invite")}`;
+    } else {
+      location.replace("/login/");
+    }
   }
 }
 
 const actionVerb = computed<string>(() => {
   if (register !== undefined && register.value === true) {
     return "Register";
+  } else if (join !== undefined && join.value === true) {
+    return "Join";
   } else {
     return "Log in";
   }
@@ -68,10 +86,23 @@ const actionVerb = computed<string>(() => {
 onMounted(() => {
   getLoginStatus();
   getRedirectParameters();
+  if (join !== undefined && join.value === true) {
+    getInviteParameters();
+  }
 });
 </script>
 
 <style lang="scss" scoped>
+.loginMessage {
+  margin-bottom: var(--space-medium);
+  max-width: 80rem;
+
+  color: var(--text-color-bright);
+  font-size: 3rem;
+  font-weight: 700;
+  text-align: center;
+}
+
 .login {
   position: relative;
 
@@ -79,6 +110,7 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   gap: var(--space-medium);
+  margin-bottom: var(--space-small);
   padding: var(--space-large);
   width: 40rem;
   max-width: 100%;
