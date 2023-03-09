@@ -4,7 +4,7 @@ from typing import Dict, List, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import account, billing, series
+from app import account, agent, billing, series
 from app.database import SessionLocal
 from app.dependencies.auth import with_admin_user
 from app.dependencies.billing import must_be_within_billing_limits
@@ -204,6 +204,13 @@ async def remove_user(
     finally:
         async with SessionLocal() as d:
             await crud.update_users_count(d, org.id)  # type: ignore
+
+    async with SessionLocal() as db:
+        agt = await agent.crud.get_user_internal_agent(
+            db, org.id, user.id  # type: ignore
+        )
+        if agt:
+            await agent.crud.delete_agent(db, agt.id)  # type: ignore
 
 
 @router.get(
