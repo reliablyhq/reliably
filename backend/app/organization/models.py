@@ -84,4 +84,6 @@ class OrganizationInvitation(Base):
     org_id = Column(UUID, nullable=False, index=True)
     created_date = Column(DateTime(timezone=True), server_default=func.now())
     active = Column(Boolean, server_default=true(), default=True, index=True)
-    link_hash = Column(BYTEA, default=lambda: secrets.token_hex(16))
+    link_hash = Column(
+        BYTEA, default=lambda: secrets.token_hex(16).encode("utf-8")
+    )

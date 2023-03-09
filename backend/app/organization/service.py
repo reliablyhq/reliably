@@ -227,7 +227,7 @@ async def get_invite_link(
     await must_be_within_billing_limits("organization.invite.get", org)
 
     invite = await crud.get_active_invitation(db, org.id)  # type: ignore
-    return {"link": str(invite.link_hash) if invite else None}
+    return {"link": invite.link_hash.decode("utf-8") if invite else None}
 
 
 @router.get(
@@ -256,4 +256,4 @@ async def generate_invite_link(
 
     async with SessionLocal() as d:
         invite = await crud.create_invitation(d, org.id)  # type: ignore
-        return {"link": str(invite.link_hash)}
+        return {"link": invite.link_hash.decode("utf-8")}

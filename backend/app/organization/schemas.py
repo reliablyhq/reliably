@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import List
 
-from pydantic import UUID4, HttpUrl, constr
+from pydantic import UUID4, constr
 
 from app import account
 from app.schemas import BaseSchema
@@ -47,7 +47,7 @@ class Organizations(BaseSchema):
 
 
 class OrganizationInvite(BaseSchema):
-    link: HttpUrl | None
+    link: bytes | None
 
 
 class OrganizationNameCandidate(BaseSchema):
