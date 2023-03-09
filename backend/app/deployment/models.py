@@ -1,4 +1,4 @@
-from sqlalchemy import Column, DateTime, Index, String, func, text
+from sqlalchemy import Column, DateTime, Index, String, UniqueConstraint, func, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from app.database import Base
@@ -13,6 +13,7 @@ class Deployment(Base):
         Index(
             "ix_deployments_definition", "definition", postgresql_using="gin"
         ),
+        UniqueConstraint("name", "org_id"),
     )
 
     id = Column(
@@ -21,7 +22,7 @@ class Deployment(Base):
         index=True,
         server_default=text("gen_random_uuid()"),
     )
-    name = Column(String, unique=True, index=True)
+    name = Column(String, index=True)
     created_date = Column(DateTime(timezone=True), server_default=func.now())
     org_id = Column(UUID, nullable=False, index=True)
     definition = Column(JSONB, nullable=False)
