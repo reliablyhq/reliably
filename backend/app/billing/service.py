@@ -4,7 +4,14 @@ from typing import Dict, List
 from urllib.parse import urlencode
 
 import stripe
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Query,
+    status,
+)
 from opentelemetry.trace.status import Status, StatusCode
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -81,7 +88,10 @@ async def get_checkout_session(
 
                             async with SessionLocal() as d:
                                 assoc = organization.models.OrganizationUsers(
-                                    org_id=org.id, user_id=user.id
+                                    org_id=org.id,
+                                    user_id=user.id,
+                                    owner=True,
+                                    agent=False,
                                 )
                                 d.add(assoc)
                                 await d.commit()
