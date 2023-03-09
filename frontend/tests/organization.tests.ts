@@ -150,3 +150,84 @@ test("get invitation link", async () => {
   assert.equal(x, expected);
   fetchMock.restore();
 });
+
+test("get invitation link before it's been created", async () => {
+  const mockResponseInvite: InvitationLinkPayload = {
+    link: null,
+  };
+  const mockResponseGenerate: InvitationLinkPayload = {
+    link: "46fbb0023197282319bfc9082ded6409",
+  };
+  const expected: InvitationLink = {
+    link: "https://app.reliably.com/join/?invite=46fbb0023197282319bfc9082ded6409",
+    state: "ready",
+  };
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/invite",
+    mockResponseInvite
+  );
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/invite/generate",
+    mockResponseGenerate
+  );
+  await getInvitationLink();
+  const x = invitationLink.get();
+  assert.equal(x, expected);
+  fetchMock.restore();
+});
+
+test("get invitation link from a free plan", async () => {
+  const expected: InvitationLink = {
+    link: "Organizations on a Free plan can't invite additional team members",
+    state: "ready",
+  };
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/invite",
+    429
+  );
+  await getInvitationLink();
+  const x = invitationLink.get();
+  assert.equal(x, expected);
+  fetchMock.restore();
+});
+
+test("catch error while getting an invitation link", async () => {
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/invite",
+    500
+  );
+  await getInvitationLink();
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Invitation link couldn't be fetched");
+  fetchMock.restore();
+});
+
+test("generate invitation link from a free plan", async () => {
+  const expected: InvitationLink = {
+    link: "Organizations on a Free plan can't invite additional team members",
+    state: "ready",
+  };
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/invite/generate",
+    429
+  );
+  await generateInvitationLink();
+  const x = invitationLink.get();
+  assert.equal(x, expected);
+  fetchMock.restore();
+});
+
+test("catch error while generating an invitation link", async () => {
+  const notificationsBefore: Notification[] = notifications.get();
+  fetchMock.mock(
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/invite/generate",
+    500
+  );
+  await generateInvitationLink();
+  const x: Notification[] = notifications.get();
+  assert.equal(x.length, notificationsBefore.length + 1);
+  assert.equal(x[x.length - 1].title, "Invitation link couldn't be created");
+  fetchMock.restore();
+});
