@@ -357,7 +357,7 @@ async def create_invitation(
 
 async def get_invitation_by_link_hash(
     db: AsyncSession,
-    link_hash: str,
+    link_hash: bytes,
 ) -> models.OrganizationInvitation | None:
     result = await db.execute(
         select(models.OrganizationInvitation)

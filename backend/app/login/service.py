@@ -238,7 +238,7 @@ async def auth_with(
             invite_hash = state.get("join_hash")
             if invite_hash:
                 invite = await organization.crud.get_invitation_by_link_hash(
-                    db, invite_hash
+                    db, invite_hash.encode("utf-8")
                 )
                 if invite:
                     invite_org = await organization.crud.get_org(
