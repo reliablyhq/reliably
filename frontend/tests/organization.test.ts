@@ -231,3 +231,5 @@ test("catch error while generating an invitation link", async () => {
   assert.equal(x[x.length - 1].title, "Invitation link couldn't be created");
   fetchMock.restore();
 });
+
+test.run();
