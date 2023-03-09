@@ -1,4 +1,12 @@
-from sqlalchemy import Column, DateTime, Index, String, UniqueConstraint, func, text
+from sqlalchemy import (
+    Column,
+    DateTime,
+    Index,
+    String,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from app.database import Base
