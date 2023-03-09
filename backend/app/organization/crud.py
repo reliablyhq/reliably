@@ -147,9 +147,9 @@ async def get_org_users(
                 select(account.models.User)
                 .filter(
                     account.models.User.id.in_(
-                        select(models.OrganizationUsers.user_id).filter(
-                            models.OrganizationUsers.org_id == str(org_id)
-                        )
+                        select(models.OrganizationUsers.user_id)
+                        .where(models.OrganizationUsers.org_id == str(org_id))
+                        .where(models.OrganizationUsers.agent.is_(False))
                     )
                 )
                 .offset(page)
