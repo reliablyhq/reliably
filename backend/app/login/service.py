@@ -235,7 +235,7 @@ async def auth_with(
         invite: organization.models.OrganizationInvitation | None = None
         invite_org: organization.models.Organization | None = None
         if state and isinstance(state, dict):
-            invite_hash = state.get("join")
+            invite_hash = state.get("join_hash")
             if invite_hash:
                 invite = await organization.crud.get_invitation_by_link_hash(
                     db, invite_hash
