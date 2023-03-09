@@ -295,10 +295,18 @@ async def auth_with(
                             )
 
                         if invite and invite_org:
-                            async with SessionLocal() as d:
-                                await organization.crud.add_user(
-                                    db, invite_org, user
-                                )
+                            attrs = {
+                                "user_id": str(user.id),
+                                "invite_id": str(invite.id),
+                                "invite_org_id": str(invite_org.id),
+                            }
+                            with span(
+                                "invite-user-during-login", attributes=attrs
+                            ):
+                                async with SessionLocal() as d:
+                                    await organization.crud.add_user(
+                                        db, invite_org, user
+                                    )
 
                         return org, user
                     except account.errors.UserAlreadyExistError:
@@ -337,15 +345,21 @@ async def auth_with(
                     org = orgs[0]
 
                     if invite and invite_org:
-                        async with SessionLocal() as d:
-                            if (
-                                await organization.crud.does_user_belong_to_org(
-                                    db, invite_org.id, user.id  # type: ignore
-                                )
-                                is False
-                            ):
-                                await organization.crud.add_user(
-                                    db, invite_org, user
-                                )
+                        attrs = {
+                            "user_id": str(user.id),
+                            "invite_id": str(invite.id),
+                            "invite_org_id": str(invite_org.id),
+                        }
+                        with span("invite-user-during-login", attributes=attrs):
+                            async with SessionLocal() as d:
+                                if (
+                                    await organization.crud.does_user_belong_to_org(  # noqa
+                                        db, invite_org.id, user.id  # type: ignore  # noqa
+                                    )
+                                    is False
+                                ):
+                                    await organization.crud.add_user(
+                                        db, invite_org, user
+                                    )
 
                     return orgs[0], user
