@@ -4,9 +4,7 @@
       <h2>🎉 Congratulations!</h2>
       <p>
         Your payment has been processed and your
-        <span class="billingEvent__plan">{{
-          currentSubscription.plan.name
-        }}</span>
+        <span class="billingEvent__plan">{{ currentSub.plan.name }}</span>
         plan has been successfully activated!
       </p>
       <button @click.prevent="closeSuccess" class="button button--icon">
@@ -37,11 +35,11 @@
         Your organization <strong>{{ currentOrganizationName }}</strong> is
         currently using a
         <strong class="billingCurrent__plan"
-          >{{ currentSubscription.plan.name }} Plan</strong
+          >{{ currentSub.plan.name }} Plan</strong
         >
       </p>
       <button
-        v-if="currentSubscription.plan.name === 'free'"
+        v-if="currentSub.plan.name === 'free'"
         @click="displayModal"
         class="button button--primary"
       >
@@ -49,8 +47,7 @@
       </button>
       <button
         v-if="
-          currentSubscription.plan.name === 'start' ||
-          currentSubscription.plan.name === 'scale'
+          currentSub.plan.name === 'start' || currentSub.plan.name === 'scale'
         "
         @click="displayModal"
         class="button button--primary"
@@ -150,7 +147,7 @@
       <template #title>{{ modalTitle }}</template>
       <template #content>
         <PlanUpgrade
-          :from="currentSubscription.plan.name"
+          :from="currentSub.plan.name"
           :to="preSelectedPlan"
           @close="closeModal"
         />
@@ -170,7 +167,10 @@ import {
   setOrganizationName,
   changeOrganization,
 } from "@/stores/user";
-import { current, fetchCurrentSubscription } from "@/stores/subscriptions";
+import {
+  currentSubscription,
+  fetchCurrentSubscription,
+} from "@/stores/subscriptions";
 import {
   users,
   fetchUsers,
@@ -191,7 +191,7 @@ import type { Notification } from "@/types/ui-types";
 
 const currentOrganizationId = useStore(organizationToken);
 const currentOrganizationName = useStore(organizationName);
-const currentSubscription = useStore(current);
+const currentSub = useStore(currentSubscription);
 
 const isSuccessDisplayed = ref<boolean>(false);
 const isFailDisplayed = ref<boolean>(false);
@@ -203,32 +203,31 @@ function closeFail() {
 }
 
 const remaining = computed<RemainingForUi>(() => {
-  const plan = currentSubscription.value.plan.name;
+  const plan = currentSub.value.plan.name;
 
   if (plan === "free") {
     return {
-      experiments: `<strong>${currentSubscription.value.plan.remaining.experiments}</strong>/5`,
-      minutes: `<strong>${currentSubscription.value.plan.remaining.minutes}</strong>/180`,
-      members: `<strong>${currentSubscription.value.plan.remaining.members}</strong>/1`,
+      experiments: `<strong>${currentSub.value.plan.remaining.experiments}</strong>/5`,
+      minutes: `<strong>${currentSub.value.plan.remaining.minutes}</strong>/180`,
+      members: `<strong>${currentSub.value.plan.remaining.members}</strong>/1`,
     };
   } else if (plan === "start") {
     return {
       experiments: "<strong>Unlimited</strong>",
-      minutes: `<strong>${currentSubscription.value.plan.remaining.minutes}</strong>/300`,
-      members: `<strong>${currentSubscription.value.plan.remaining.members}</strong>/3`,
+      minutes: `<strong>${currentSub.value.plan.remaining.minutes}</strong>/300`,
+      members: `<strong>${currentSub.value.plan.remaining.members}</strong>/3`,
     };
   } else if (plan === "scale") {
     return {
       experiments: "<strong>Unlimited</strong>",
       minutes: "<strong>Unlimited</strong>",
-      members: `<strong>${currentSubscription.value.plan.remaining.members}</strong>/5`,
+      members: `<strong>${currentSub.value.plan.remaining.members}</strong>/5`,
     };
   } else {
     return {
-      experiments:
-        currentSubscription.value.plan.remaining.experiments.toString(),
-      minutes: currentSubscription.value.plan.remaining.minutes.toString(),
-      members: currentSubscription.value.plan.remaining.members.toString(),
+      experiments: currentSub.value.plan.remaining.experiments.toString(),
+      minutes: currentSub.value.plan.remaining.minutes.toString(),
+      members: currentSub.value.plan.remaining.members.toString(),
     };
   }
 });
@@ -236,7 +235,7 @@ const remaining = computed<RemainingForUi>(() => {
 const usersList = useStore(users);
 
 const areInvitationsDisabled = computed<boolean>(() => {
-  return currentSubscription.value.plan.name === "free";
+  return currentSub.value.plan.name === "free";
 });
 const invitation = useStore(invitationLink);
 const link = ref<string>("");
@@ -309,7 +308,7 @@ function closeModal() {
 const modalTitle = computed<string>(() => {
   if (preSelectedPlan.value !== "") {
     return "Configure your new Reliably organization";
-  } else if (currentSubscription.value.plan.name === "free") {
+  } else if (currentSub.value.plan.name === "free") {
     return "Switch to a paid plan";
   } else {
     return "Upgrade your plan";

@@ -254,3 +254,5 @@ test("handle error 400 while deleting integration", async () => {
     "This integration is used by a plan. You must delete the plan before proceeding."
   );
 });
+
+test.run();

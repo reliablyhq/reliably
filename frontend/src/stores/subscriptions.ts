@@ -1,3 +1,4 @@
+
 // Do not remove the (empty) line above it helps with code coverage in c8
 import { atom, map, action } from "nanostores";
 
@@ -5,7 +6,6 @@ import type {
   Subscription,
   CheckoutPayload,
   CheckoutResponsePayload,
-  NameCandidatePayload,
   NameCandidateResponsePayload,
   NameCandidateInternalResponse,
 } from "@/types/subscriptions";
@@ -29,7 +29,7 @@ const currentSubscriptionUrl: string = useMockApi
 
 const context = useStore(organizationToken);
 
-export const current = map<Subscription>({
+export const currentSubscription = map<Subscription>({
   org_id: null,
   subscription: null,
   plan: {
@@ -45,7 +45,7 @@ export const current = map<Subscription>({
 });
 
 export const updateSubscription = action(
-  current,
+  currentSubscription,
   "updateSubscription",
   async (store, data: Subscription) => {
     store.set(data);
@@ -55,7 +55,7 @@ export const updateSubscription = action(
 
 export async function fetchCurrentSubscription() {
   increaseLoaderCounter();
-  current.setKey("state", "loading");
+  currentSubscription.setKey("state", "loading");
   const url = `${baseApiUrl}/organization/${context.value}/${currentSubscriptionUrl}`;
   try {
     const response = await fetch(url);
@@ -75,7 +75,7 @@ export async function fetchCurrentSubscription() {
       type: "error",
     };
     addNotification(n);
-    current.setKey("state", "error");
+    currentSubscription.setKey("state", "error");
   } finally {
     decreaseLoaderCounter();
   }
@@ -132,16 +132,16 @@ export async function tryNameCandidate(
       throw new Error(response.statusText);
     }
     const jsonResponse: NameCandidateResponsePayload = await response.json();
+    decreaseLoaderCounter();
     return {
       available: jsonResponse.available,
       err: jsonResponse.available ? "" : "This name is not available.",
     };
   } catch (e) {
+    decreaseLoaderCounter();
     return {
       available: false,
       err: "Name availability couldn't be checked. Please try again.",
     };
-  } finally {
-    decreaseLoaderCounter();
   }
 }
