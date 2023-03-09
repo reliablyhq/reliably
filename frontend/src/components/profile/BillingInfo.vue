@@ -128,7 +128,7 @@
           </p>
           <button
             class="button button--creative"
-            @click.prevent="generateInvitationLink()"
+            @click.prevent="generateNewLink()"
             :disabled="areInvitationsDisabled"
           >
             Generate new link
@@ -253,6 +253,19 @@ const copyLink = () => {
   }
 };
 
+async function generateNewLink() {
+  await generateInvitationLink();
+  updateDisplayedLink();
+}
+
+function updateDisplayedLink() {
+  if (invitation.value.link === null) {
+    link.value = "";
+  } else {
+    link.value = invitation.value.link;
+  }
+}
+
 async function handleURLParams() {
   let location = window.location;
   let params = new URLSearchParams(location.search);
@@ -323,11 +336,7 @@ onMounted(async () => {
   await fetchCurrentSubscription();
   await fetchUsers();
   await getInvitationLink();
-  if (invitation.value.link === null) {
-    link.value = "";
-  } else {
-    link.value = invitation.value.link;
-  }
+  updateDisplayedLink();
 });
 </script>
 
