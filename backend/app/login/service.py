@@ -305,8 +305,12 @@ async def auth_with(
                             ):
                                 async with SessionLocal() as d:
                                     await organization.crud.add_user(
-                                        db, invite_org, user
+                                        d, invite_org, user
                                     )
+                                    async with SessionLocal() as p:
+                                        await organization.crud.update_users_count(  # noqa
+                                            p, invite_org.id  # type: ignore
+                                        )
 
                         return org, user
                     except account.errors.UserAlreadyExistError:
@@ -354,12 +358,16 @@ async def auth_with(
                             async with SessionLocal() as d:
                                 if (
                                     await organization.crud.does_user_belong_to_org(  # noqa
-                                        db, invite_org.id, user.id  # type: ignore  # noqa
+                                        d, invite_org.id, user.id  # type: ignore  # noqa
                                     )
                                     is False
                                 ):
                                     await organization.crud.add_user(
-                                        db, invite_org, user
+                                        d, invite_org, user
                                     )
+                                    async with SessionLocal() as p:
+                                        await organization.crud.update_users_count(  # noqa
+                                            p, invite_org.id  # type: ignore
+                                        )
 
                     return orgs[0], user
