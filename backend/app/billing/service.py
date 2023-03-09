@@ -4,11 +4,11 @@ from typing import Dict, List
 from urllib.parse import urlencode
 
 import stripe
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from opentelemetry.trace.status import Status, StatusCode
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import account, organization
+from app import account, agent, organization
 from app.config import Settings, get_settings
 from app.database import SessionLocal
 from app.dependencies.auth import with_user
@@ -48,6 +48,7 @@ logger = logging.getLogger(__file__)
 )
 async def get_checkout_session(
     subscription: schemas.BillingSubscriptionCheckout,
+    background_tasks: BackgroundTasks,
     user: account.models.User = Depends(with_user),
     db: AsyncSession = Depends(get_db),
     settings: Settings = Depends(get_settings),
@@ -84,6 +85,16 @@ async def get_checkout_session(
                                 )
                                 d.add(assoc)
                                 await d.commit()
+
+                            with span("user-create-internal-agent") as p:
+                                agt = await agent.crud.create_user_agent(
+                                    org, user.id, internal=True  # type: ignore
+                                )
+                                p.set_attribute("agent_id", str(agt.id))
+
+                            background_tasks.add_task(
+                                organization.tasks.create_cloud_resources, org
+                            )
 
                             limits: schemas.BillingStartUpPlanLimits | schemas.BillingScaleUpPlanLimits | None = (  # noqa
                                 None
