@@ -177,7 +177,7 @@ async def auth_with_provider(
 
         state_data = flow.state
 
-        invite_forbidden: bool = False
+        invite_failed: bool = True
         invite: organization.models.OrganizationInvitation | None = None
         invite_org: organization.models.Organization | None = None
         if state_data and isinstance(state_data, dict):
@@ -203,7 +203,9 @@ async def auth_with_provider(
                         f"Trying to join org {invite_org.id} but no seats left"
                     )
                     invite = invite_org = None
-                    invite_forbidden = True
+                    invite_failed = True
+        elif invite and not invite_org:
+            invite_failed = True
 
         org, user = await auth_with(
             request,
@@ -227,10 +229,12 @@ async def auth_with_provider(
             qs["redirect_to"] = redirect_to
             qs["plan"] = plan
 
+        if invite:
+            qs["join"] = "failed" if invite_failed else "success"
+
         if invite_org:
             qs["org"] = str(invite_org.name)
             qs["orgid"] = str(invite_org.id)
-            qs["join"] = "failed" if invite_forbidden else "success"
 
         q = urlencode(qs)
 
