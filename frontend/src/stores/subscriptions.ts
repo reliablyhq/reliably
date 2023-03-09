@@ -132,16 +132,16 @@ export async function tryNameCandidate(
       throw new Error(response.statusText);
     }
     const jsonResponse: NameCandidateResponsePayload = await response.json();
+    decreaseLoaderCounter();
     return {
       available: jsonResponse.available,
       err: jsonResponse.available ? "" : "This name is not available.",
     };
   } catch (e) {
+    decreaseLoaderCounter();
     return {
       available: false,
       err: "Name availability couldn't be checked. Please try again.",
     };
-  } finally {
-    decreaseLoaderCounter();
   }
 }
