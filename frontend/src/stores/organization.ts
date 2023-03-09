@@ -108,15 +108,8 @@ export const getInvitationLink = async () => {
   try {
     const response = await fetch(url);
     if (response.status === 429) {
-      const n: Notification = {
-        title: "You can't invite teammates",
-        message:
-          "You're currently using Reliably Free, and can't add more members to your organization.",
-        type: "error",
-      };
-      addNotification(n);
       let data: InvitationLink = {
-        link: "",
+        link: "Organizations on a Free plan can't invite additional team members",
         state: "ready",
       };
       updateInvitationLink(data);
