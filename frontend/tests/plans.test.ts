@@ -211,7 +211,7 @@ test("fetch plans for an deployment", async () => {
     mockResponsePlan,
     { overwriteRoutes: true }
   );
-  await fetchRelatedPlans("7", "depployments");
+  await fetchRelatedPlans("7", "deployments");
   const x = relatedPlansList.get();
   assert.equal(x, expected);
 });
