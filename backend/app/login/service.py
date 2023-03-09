@@ -291,12 +291,7 @@ async def auth_with(
 
                         if invite:
                             async with SessionLocal() as d:
-                                assoc = organization.models.OrganizationUsers(
-                                    org_id=invite.org_id,  # type: ignore
-                                    user_id=user.id,  # type: ignore
-                                )
-                                d.add(assoc)
-                                await d.commit()
+                                await organization.crud.add_user(db, org, user)
 
                         return org, user
                     except account.errors.UserAlreadyExistError:
@@ -333,5 +328,15 @@ async def auth_with(
                     )
 
                     org = orgs[0]
+
+                    if invite:
+                        async with SessionLocal() as d:
+                            if (
+                                await organization.crud.does_user_belong_to_org(
+                                    db, org.id, user.id  # type: ignore
+                                )
+                                is False
+                            ):
+                                await organization.crud.add_user(db, org, user)
 
                     return orgs[0], user
