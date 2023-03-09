@@ -1,7 +1,14 @@
 import sys
 from typing import Dict, List, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Query,
+    status,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import account, agent, billing, series
@@ -10,7 +17,7 @@ from app.dependencies.auth import with_admin_user
 from app.dependencies.billing import must_be_within_billing_limits
 from app.dependencies.database import get_db
 
-from . import crud, errors, models, schemas, validators
+from . import crud, errors, models, schemas, tasks, validators
 
 __all__ = ["router", "top_level_router"]
 
@@ -38,6 +45,7 @@ router = APIRouter(prefix="")
 )
 async def create(
     org: schemas.OrganizationCreate,
+    background_tasks: BackgroundTasks,
     user: account.models.User = Depends(with_admin_user),
     db: AsyncSession = Depends(get_db),
 ) -> models.Organization:
@@ -48,6 +56,10 @@ async def create(
 
     async with SessionLocal() as db:
         await crud.add_user(db, db_org, user)
+
+    await agent.crud.create_user_agent(
+        db_org, user.id, internal=True  # type: ignore
+    )
 
     await series.crud.org.initialize_org_series(db_org.id)  # type: ignore
 
@@ -63,6 +75,8 @@ async def create(
                 ),
             ),
         )
+
+    background_tasks.add_task(tasks.create_cloud_resources, db_org)
 
     return db_org
 
