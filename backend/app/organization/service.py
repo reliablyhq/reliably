@@ -174,6 +174,15 @@ async def add_user(
             async with SessionLocal() as d:
                 await crud.update_users_count(d, org.id)  # type: ignore
 
+        async with SessionLocal() as db:
+            agt = await agent.crud.get_user_internal_agent(
+                db, org.id, user.id  # type: ignore
+            )
+            if not agt:
+                await agent.crud.create_user_agent(
+                    org, user.id, True  # type: ignore
+                )
+
 
 @router.delete(
     "/users/{user_id}",
