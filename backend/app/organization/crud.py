@@ -80,7 +80,10 @@ async def create_org_and_user_from_registration(
         # a local session here
         async with SessionLocal() as session:
             db_org_user = models.OrganizationUsers(
-                org_id=org_id, user_id=user_id
+                org_id=org_id,
+                user_id=user_id,
+                owner=True,
+                agent=False,
             )
             session.add(db_org_user)
             await session.commit()
@@ -182,9 +185,14 @@ async def get_user_orgs(
 
 
 async def add_user(
-    db: AsyncSession, org: models.Organization, user: account.models.User
+    db: AsyncSession,
+    org: models.Organization,
+    user: account.models.User,
+    agent: bool = False,
 ) -> None:
-    db_org_user = models.OrganizationUsers(org_id=org.id, user_id=user.id)
+    db_org_user = models.OrganizationUsers(
+        org_id=org.id, user_id=user.id, owner=False, agent=agent
+    )
     db.add(db_org_user)
     await db.commit()
 
@@ -214,9 +222,9 @@ async def does_user_belong_to_org(
 async def count_users_in_org(db: AsyncSession, org_id: UUID4) -> int:
     return (
         await db.execute(
-            select(func.count(models.OrganizationUsers.user_id)).where(
-                models.OrganizationUsers.org_id == str(org_id)
-            )
+            select(func.count(models.OrganizationUsers.user_id))
+            .where(models.OrganizationUsers.org_id == str(org_id))
+            .where(models.OrganizationUsers.agent.is_(False))
         )
     ).scalar_one()
 
@@ -312,6 +320,7 @@ async def update_users_count(db: AsyncSession, org_id: UUID4) -> None:
         .values(
             users_count=select(func.count(models.OrganizationUsers.user_id))
             .where(models.OrganizationUsers.org_id == str(org_id))
+            .where(models.OrganizationUsers.agent.is_(False))
             .scalar_subquery()
         )
     )

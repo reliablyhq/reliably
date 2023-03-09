@@ -64,7 +64,7 @@ async def create_user_agent(
         user_id = str(user.id)
 
         async with SessionLocal() as s:
-            await organization.crud.add_user(s, org, user)
+            await organization.crud.add_user(s, org, user, agent=True)
 
     async with SessionLocal() as s:
         tc = token.schemas.TokenCreate(name=f"agent-{sub}")

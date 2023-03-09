@@ -69,7 +69,12 @@ class OrganizationUsers(Base):
     id = Column(Integer, Identity(cycle=True), primary_key=True)
     org_id = Column("org_id", UUID, nullable=False, index=True)
     user_id = Column("user_id", UUID, nullable=False, index=True)
-    owner = Column(Boolean, nullable=False, default=False)
+    owner = Column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
+    agent = Column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
 
 
 class OrganizationInvitation(Base):
