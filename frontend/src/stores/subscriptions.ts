@@ -83,7 +83,7 @@ export async function fetchCurrentSubscription() {
 
 export async function doCheckout(payload: CheckoutPayload) {
   increaseLoaderCounter();
-  const url = `${baseApiUrl}/organization/${context.value}/checkout`;
+  const url = `${baseApiUrl}/organization/${context.value}/subscriptions/checkout`;
   try {
     const response = await fetch(url, {
       method: "POST",
