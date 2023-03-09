@@ -119,7 +119,7 @@ export const getInvitationLink = async () => {
       const link: InvitationLinkPayload = await response.json();
       if (link.link !== null) {
         let data: InvitationLink = {
-          link: link.link,
+          link: `https://app.reliably.com/join/?invite=${link.link}`,
           state: "ready",
         };
         updateInvitationLink(data);
@@ -156,7 +156,7 @@ export const generateInvitationLink = async () => {
     } else {
       const link: InvitationLinkPayload = await response.json();
       let data: InvitationLink = {
-        link: link.link,
+        link: `https://app.reliably.com/join/?invite=${link.link}`,
         state: "ready",
       };
       updateInvitationLink(data);
