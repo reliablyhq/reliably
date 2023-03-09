@@ -47,7 +47,7 @@ class Organizations(BaseSchema):
 
 
 class OrganizationInvite(BaseSchema):
-    link: bytes | None
+    link: str | None
 
 
 class OrganizationNameCandidate(BaseSchema):

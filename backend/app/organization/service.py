@@ -252,7 +252,7 @@ async def generate_invite_link(
 
     invite = await crud.get_active_invitation(db, org.id)  # type: ignore
     if invite:
-        await crud.disable_invitation(db, org, invite.id)  # type: ignore
+        await crud.disable_invitation(db, org.id, invite.id)  # type: ignore
 
     async with SessionLocal() as d:
         invite = await crud.create_invitation(d, org.id)  # type: ignore
