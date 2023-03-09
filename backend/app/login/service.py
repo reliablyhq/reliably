@@ -1,6 +1,6 @@
 import logging
 from base64 import b64decode, b64encode
-from typing import Callable, Dict, Tuple, cast
+from typing import Callable, Dict, Tuple
 from urllib.parse import urlencode
 
 from authlib.integrations.starlette_client import StarletteOAuth2App
@@ -12,6 +12,7 @@ from starlette.requests import Request
 
 from app import account, agent, billing, campaign, organization
 from app.database import SessionLocal
+from app.dependencies.billing import must_be_within_billing_limits
 from app.dependencies.database import get_db
 from app.observability import span
 
@@ -176,13 +177,42 @@ async def auth_with_provider(
 
         state_data = flow.state
 
+        invite_forbidden: bool = False
+        invite: organization.models.OrganizationInvitation | None = None
+        invite_org: organization.models.Organization | None = None
+        if state_data and isinstance(state_data, dict):
+            invite_hash = state_data.get("join_hash")
+            if invite_hash:
+                invite = await organization.crud.get_invitation_by_link_hash(
+                    db, invite_hash.encode("utf-8")
+                )
+                if invite:
+                    invite_org = await organization.crud.get_org(
+                        db, invite.org_id  # type: ignore
+                    )
+
+        # only accept to add user to org (from invitation) when limits allow
+        if invite and invite_org:
+            try:
+                await must_be_within_billing_limits(
+                    "organization.members.add", invite_org
+                )
+            except HTTPException as x:
+                if x.status_code == status.HTTP_429_TOO_MANY_REQUESTS:
+                    logger.info(
+                        f"Trying to join org {invite_org.id} but no seats left"
+                    )
+                    invite = invite_org = None
+                    invite_forbidden = True
+
         org, user = await auth_with(
             request,
             remote,
             user_info_mapper,
             background_tasks,
             code,
-            cast(Dict[str, str], state_data),
+            invite,
+            invite_org,
             id_token,
             db,
         )
@@ -197,6 +227,11 @@ async def auth_with_provider(
             qs["redirect_to"] = redirect_to
             qs["plan"] = plan
 
+        if invite_org:
+            qs["org"] = str(invite_org.name)
+            qs["orgid"] = str(invite_org.id)
+            qs["join"] = "failed" if invite_forbidden else "success"
+
         q = urlencode(qs)
 
         request.session["user"] = str(user.id)  # type: ignore
@@ -210,7 +245,8 @@ async def auth_with(
     user_info_mapper: Callable,
     background_tasks: BackgroundTasks,
     code: str,
-    state: Dict[str, str] | None = None,
+    invite: organization.models.OrganizationInvitation | None = None,
+    invite_org: organization.models.Organization | None = None,
     id_token: str | None = None,
     db: AsyncSession = Depends(get_db),
 ) -> Tuple[organization.models.Organization, account.models.User]:
@@ -231,19 +267,6 @@ async def auth_with(
             data = await remote.userinfo(token=token)
 
         user_info = user_info_mapper(data)
-
-        invite: organization.models.OrganizationInvitation | None = None
-        invite_org: organization.models.Organization | None = None
-        if state and isinstance(state, dict):
-            invite_hash = state.get("join_hash")
-            if invite_hash:
-                invite = await organization.crud.get_invitation_by_link_hash(
-                    db, invite_hash.encode("utf-8")
-                )
-                if invite:
-                    invite_org = await organization.crud.get_org(
-                        db, invite.org_id  # type: ignore
-                    )
 
         async with SessionLocal() as d:
             if await account.crud.get_user_by_openid(d, user_info) is None:
