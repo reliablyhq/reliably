@@ -339,6 +339,16 @@ async def auth_with(
                                             p, invite_org.id  # type: ignore
                                         )
 
+                                    with span("invite-create-agent") as p:
+                                        agt = (
+                                            await agent.crud.create_user_agent(
+                                                invite_org,
+                                                user.id,  # type: ignore
+                                                internal=True,
+                                            )
+                                        )
+                                        p.set_attribute("agent_id", str(agt.id))
+
                         return org, user
                     except account.errors.UserAlreadyExistError:
                         z.set_status(StatusCode.ERROR, "user already exists")
@@ -396,5 +406,14 @@ async def auth_with(
                                         await organization.crud.update_users_count(  # noqa
                                             p, invite_org.id  # type: ignore
                                         )
+                                    with span("invite-create-agent") as p:
+                                        agt = (
+                                            await agent.crud.create_user_agent(
+                                                invite_org,
+                                                user.id,  # type: ignore
+                                                internal=True,
+                                            )
+                                        )
+                                        p.set_attribute("agent_id", str(agt.id))
 
                     return orgs[0], user
