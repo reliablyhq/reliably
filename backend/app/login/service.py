@@ -233,12 +233,17 @@ async def auth_with(
         user_info = user_info_mapper(data)
 
         invite: organization.models.OrganizationInvitation | None = None
+        invite_org: organization.models.Organization | None = None
         if state and isinstance(state, dict):
             invite_hash = state.get("join")
             if invite_hash:
                 invite = await organization.crud.get_invitation_by_link_hash(
                     db, invite_hash
                 )
+                if invite:
+                    invite_org = await organization.crud.get_org(
+                        db, invite.org_id  # type: ignore
+                    )
 
         async with SessionLocal() as d:
             if await account.crud.get_user_by_openid(d, user_info) is None:
@@ -289,9 +294,11 @@ async def auth_with(
                                 ),
                             )
 
-                        if invite:
+                        if invite and invite_org:
                             async with SessionLocal() as d:
-                                await organization.crud.add_user(db, org, user)
+                                await organization.crud.add_user(
+                                    db, invite_org, user
+                                )
 
                         return org, user
                     except account.errors.UserAlreadyExistError:
@@ -329,14 +336,16 @@ async def auth_with(
 
                     org = orgs[0]
 
-                    if invite:
+                    if invite and invite_org:
                         async with SessionLocal() as d:
                             if (
                                 await organization.crud.does_user_belong_to_org(
-                                    db, org.id, user.id  # type: ignore
+                                    db, invite_org.id, user.id  # type: ignore
                                 )
                                 is False
                             ):
-                                await organization.crud.add_user(db, org, user)
+                                await organization.crud.add_user(
+                                    db, invite_org, user
+                                )
 
                     return orgs[0], user
