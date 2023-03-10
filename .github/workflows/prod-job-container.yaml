@@ -6,7 +6,7 @@ on:
 
   push:
     branches:
-      - main
+      - prod-services
     paths: 
       - 'job/container/**'
       - '.github/workflows/shared-job-container.yaml'
