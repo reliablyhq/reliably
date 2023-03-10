@@ -74,7 +74,7 @@ async def does_deployment_belong_to_org(
     dep_id: UUID4,
 ) -> bool:
     result = await db.execute(
-        select(models.Deployment)
+        select(models.Deployment.id)
         .where(models.Deployment.id == str(dep_id))
         .where(models.Deployment.org_id == str(org_id))
     )

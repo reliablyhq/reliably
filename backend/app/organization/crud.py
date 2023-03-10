@@ -183,7 +183,7 @@ async def does_user_belong_to_org(
     db: AsyncSession, org_id: UUID4, user_id: UUID4
 ) -> bool:
     result = await db.execute(
-        select(models.OrganizationUsers)
+        select(models.OrganizationUsers.id)
         .where(models.OrganizationUsers.org_id == str(org_id))
         .where(models.OrganizationUsers.user_id == str(user_id))
     )

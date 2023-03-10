@@ -94,7 +94,7 @@ async def does_integration_belong_to_org(
     env_id: UUID4,
 ) -> bool:
     result = await db.execute(
-        select(models.Integration)
+        select(models.Integration.id)
         .where(models.Integration.id == str(env_id))
         .where(models.Integration.org_id == str(org_id))
     )

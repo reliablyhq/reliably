@@ -110,7 +110,7 @@ async def does_plan_belong_to_org(
     plan_id: UUID4,
 ) -> bool:
     result = await db.execute(
-        select(models.Plan)
+        select(models.Plan.id)
         .where(models.Plan.id == str(plan_id))
         .where(models.Plan.org_id == str(org_id))
     )

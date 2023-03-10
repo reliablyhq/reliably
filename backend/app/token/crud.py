@@ -89,7 +89,7 @@ async def does_token_belong_to_user(
     user_id: UUID4,
 ) -> bool:
     result = await db.execute(
-        select(models.Token)
+        select(models.Token.id)
         .where(models.Token.id == str(token_id))
         .where(models.Token.user_id == str(user_id))
     )

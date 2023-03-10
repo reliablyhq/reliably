@@ -173,7 +173,7 @@ async def does_execution_belong_to_org(
     exec_id: UUID4,
 ) -> bool:
     result = await db.execute(
-        select(models.Execution)
+        select(models.Execution.id)
         .where(models.Execution.id == str(exec_id))
         .where(models.Execution.org_id == str(org_id))
     )
