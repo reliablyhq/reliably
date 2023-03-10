@@ -8,6 +8,7 @@ import type {
   InvitationLink,
 } from "@/types/organization";
 import type { Notification } from "@/types/ui-types";
+import { handleError403 } from "@/utils/user";
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "./user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "./loader";
@@ -41,13 +42,18 @@ export const fetchUsers = async () => {
   const url = `${baseApiUrl}/organization/${context.value}/users`;
   try {
     const response = await fetch(url);
-
-    const e: OrganizationUsersPayload = await response.json();
-    let data: OrganizationUsers = {
-      users: e.items,
-      state: "ready",
-    };
-    updateUsers(data);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const e: OrganizationUsersPayload = await response.json();
+      let data: OrganizationUsers = {
+        users: e.items,
+        state: "ready",
+      };
+      updateUsers(data);
+    }
   } catch (e) {
     const n: Notification = {
       title: "Users couldn't be fetched",
@@ -66,7 +72,9 @@ export const removeUser = async (id: string, username: string) => {
   const url = `${baseApiUrl}/organization/${context.value}/users/${id}`;
   try {
     const response = await fetch(url, { method: "DELETE" });
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
       const n: Notification = {
@@ -107,7 +115,9 @@ export const getInvitationLink = async () => {
   const url = `${baseApiUrl}/organization/${context.value}/invite`;
   try {
     const response = await fetch(url);
-    if (response.status === 429) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (response.status === 429) {
       let data: InvitationLink = {
         link: "Organizations on a Free plan can't invite additional team members",
         state: "ready",
@@ -145,7 +155,9 @@ export const generateInvitationLink = async () => {
   const url = `${baseApiUrl}/organization/${context.value}/invite/generate`;
   try {
     const response = await fetch(url);
-    if (response.status === 429) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (response.status === 429) {
       let data: InvitationLink = {
         link: "Organizations on a Free plan can't invite additional team members",
         state: "ready",
