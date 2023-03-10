@@ -386,10 +386,7 @@ async def index_by_org(
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, int | List[models.Execution]]:
-    count = await experiment.crud.total_executions_per_org(
-        db,
-        org.id,  # type: ignore
-    )
+    count = int(org.executions_count)
 
     if not count:
         return {"count": 0, "items": []}
