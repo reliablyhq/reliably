@@ -5,6 +5,7 @@ import ExperimentsContributionsRadar from "@/components/charts/ExperimentsContri
 import ExecutionsContributionsRadar from "@/components/charts/ExecutionsContributionsRadar.vue";
 import AsyncExecutionsMatrix from "@/components/charts/AsyncExecutionsMatrix.vue";
 import ContributionsScatterChart from "@/components/charts/ContributionsScatterChart.vue";
+import URLParametersHandler from "@/components/_ui/URLParametersHandler.vue";
 ---
 
 <BaseLayout
@@ -57,6 +58,7 @@ for your recent executions"
         <ContributionsScatterChart client:load />
       </section>
     </div>
+    <URLParametersHandler client:load />
   </div>
 </BaseLayout>
 
