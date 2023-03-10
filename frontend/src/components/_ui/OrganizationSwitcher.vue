@@ -46,6 +46,7 @@ onClickOutside(switcherRef, (event) => {
 });
 
 onMounted(async () => {
+  console.log("orgswitcher mounted");
   let u = user.get();
   await u.orgs.forEach((o) => {
     organizations.value.push({
