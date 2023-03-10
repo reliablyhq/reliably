@@ -76,14 +76,23 @@ async def create(
     await must_be_within_billing_limits("experiment.custom.new", org)
 
     x = await crud.create_experiment(db, org.id, exp)  # type: ignore
-    await series.crud.experiment.initialize_experiment_series(
-        org.id, x.id, exp.definition  # type: ignore
-    )
 
     async with SessionLocal() as d:
         await organization.crud.update_experiments_count(
             d, org.id  # type: ignore
         )
+
+    await series.crud.experiment.initialize_experiment_series(
+        org.id, x.id, exp.definition  # type: ignore
+    )
+
+    await series.crud.experiment.consume_experiment(
+        org.id, exp.definition  # type: ignore
+    )
+
+    await series.crud.org.consume_experiment(
+        org.id, exp.definition  # type: ignore
+    )
 
     return x
 
