@@ -11,6 +11,8 @@ import type {
 } from "@/types/subscriptions";
 import type { Notification } from "@/types/ui-types";
 
+import { handleError403 } from "@/utils/user";
+
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
@@ -59,15 +61,20 @@ export async function fetchCurrentSubscription() {
   const url = `${baseApiUrl}/organization/${context.value}/${currentSubscriptionUrl}`;
   try {
     const response = await fetch(url);
-
-    const s: Subscription = await response.json();
-    let current: Subscription = {
-      org_id: s.org_id,
-      subscription: s.subscription,
-      plan: s.plan,
-      state: "ready",
-    };
-    updateSubscription(current);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const s: Subscription = await response.json();
+      let current: Subscription = {
+        org_id: s.org_id,
+        subscription: s.subscription,
+        plan: s.plan,
+        state: "ready",
+      };
+      updateSubscription(current);
+    }
   } catch (e) {
     const n: Notification = {
       title: "Your subscription couldn't be fetched",
@@ -93,14 +100,17 @@ export async function doCheckout(payload: CheckoutPayload) {
       },
       body: JSON.stringify(payload),
     });
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
       throw new Error(response.statusText);
-    }
-    const checkoutResponse: CheckoutResponsePayload = await response.json();
-    if (checkoutResponse.err !== "") {
-      throw new Error(checkoutResponse.err);
     } else {
-      window.location.assign(checkoutResponse.link);
+      const checkoutResponse: CheckoutResponsePayload = await response.json();
+      if (checkoutResponse.err !== "") {
+        throw new Error(checkoutResponse.err);
+      } else {
+        window.location.assign(checkoutResponse.link);
+      }
     }
   } catch (e) {
     const n: Notification = {
@@ -128,15 +138,22 @@ export async function tryNameCandidate(
       },
       body: JSON.stringify({ name: name }),
     });
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value);
+      return {
+        available: false,
+        err: "Name availability couldn't be checked. Please try again.",
+      };
+    } else if (!response.ok) {
       throw new Error(response.statusText);
+    } else {
+      const jsonResponse: NameCandidateResponsePayload = await response.json();
+      decreaseLoaderCounter();
+      return {
+        available: jsonResponse.available,
+        err: jsonResponse.available ? "" : "This name is not available.",
+      };
     }
-    const jsonResponse: NameCandidateResponsePayload = await response.json();
-    decreaseLoaderCounter();
-    return {
-      available: jsonResponse.available,
-      err: jsonResponse.available ? "" : "This name is not available.",
-    };
   } catch (e) {
     decreaseLoaderCounter();
     return {

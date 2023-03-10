@@ -10,6 +10,8 @@ import type {
 } from "@/types/plans";
 import type { Notification } from "@/types/ui-types";
 
+import { handleError403 } from "@/utils/user";
+
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
@@ -47,16 +49,32 @@ export const fetchPlans = async (page: number) => {
   increaseLoaderCounter();
   // TODO try / catch
   const url = `${baseApiUrl}/organization/${context.value}/plans?page=${page}${apiUrlPrefix}`;
-  const response = await fetch(url);
-  const p: PlansApiJsonResponse = await response.json();
-  let data: PlansPage = {
-    page: page,
-    plans: p.items,
-    total: p.count,
-    isReady: true,
-  };
-  updatePlans(data);
-  decreaseLoaderCounter();
+  try {
+    const response = await fetch(url);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const p: PlansApiJsonResponse = await response.json();
+      let data: PlansPage = {
+        page: page,
+        plans: p.items,
+        total: p.count,
+        isReady: true,
+      };
+      updatePlans(data);
+    }
+  } catch(e) {
+    const n: Notification = {
+      title: "Plans couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
 };
 
 // When getting the list of plans using an experiment 
@@ -82,18 +100,21 @@ export const fetchRelatedPlans = async (id: string, type: string) => {
   const url = `${baseApiUrl}/organization/${context.value}/${type}/${id}/plans`;
   try {
     const response = await fetch(url);
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
       throw new Error(response.statusText);
+    } else {
+      const data: string[] = await response.json();
+      for (const id of data) {
+        await fetchPlan(id);
+        const p = useStore(plan);
+        if (p.value !== null) {
+          plansArr.push(p.value as any);
+        }
+      };
+      updateRelatedPlansList(plansArr);
     }
-    const data: string[] = await response.json();
-    for (const id of data) {
-      await fetchPlan(id);
-      const p = useStore(plan);
-      if (p.value !== null) {
-        plansArr.push(p.value as any);
-      }
-    };
-    updateRelatedPlansList(plansArr);
   } catch (e) {
     const n: Notification = {
       title: "Plans couldn't be fetched",
@@ -118,11 +139,14 @@ export const createPlan = async (plan: PlanCreate) => {
       },
       body: JSON.stringify(plan),
     });
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
       throw new Error(response.statusText);
+    } else {
+      const newPlan: Plan = await response.json();
+      window.location.assign(`/plans/view/?id=${newPlan.id}`);
     }
-    const newPlan: Plan = await response.json();
-    window.location.assign(`/plans/view/?id=${newPlan.id}`);
   } catch (e) {
     const n: Notification = {
       title: "Plan couldn't be created",
@@ -140,7 +164,9 @@ export const deletePlan = async (id: string) => {
   const url = `${baseApiUrl}/organization/${context.value}/plans/${id}`;
   try {
     const response = await fetch(url, { method: "DELETE" });
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
       throw new Error(response.statusText);
     }
   } catch (e) {
@@ -164,11 +190,26 @@ export const updatePlan = action(plan, "updatePlan", async (store, p: Plan) => {
 });
 
 export const fetchPlan = async (id: string) => {
-  // TODO try / catch
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/plans/${id}`;
-  const response = await fetch(url);
-  const newPlan: Plan = await response.json();
-  updatePlan(newPlan);
-  decreaseLoaderCounter();
+  try {
+    const response = await fetch(url);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const newPlan: Plan = await response.json();
+      updatePlan(newPlan);
+    }
+  } catch(e) {
+    const n: Notification = {
+      title: "Plan couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
 };

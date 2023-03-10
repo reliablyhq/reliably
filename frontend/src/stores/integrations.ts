@@ -9,6 +9,8 @@ import type {
 } from "@/types/integrations";
 import type { Notification } from "@/types/ui-types";
 
+import { handleError403 } from "@/utils/user";
+
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
@@ -46,15 +48,20 @@ export const fetchIntegrations = async (page: number) => {
   const url = `${baseApiUrl}/organization/${context.value}/integrations?page=${page}${apiUrlPrefix}`;
   try {
     const response = await fetch(url);
-
-    const e: IntegrationsApiJsonResponse = await response.json();
-    let data: IntegrationsPage = {
-      page: page,
-      integrations: e.items,
-      total: e.count,
-      isReady: true,
-    };
-    updateIntegrations(data);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const e: IntegrationsApiJsonResponse = await response.json();
+      let data: IntegrationsPage = {
+        page: page,
+        integrations: e.items,
+        total: e.count,
+        isReady: true,
+      };
+      updateIntegrations(data);
+    }
   } catch (e) {
     const n: Notification = {
       title: "Integrations couldn't be fetched",
@@ -79,12 +86,15 @@ export const createIntegration = async (integration: Integration) => {
       },
       body: JSON.stringify(integration),
     });
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
       throw new Error(response.statusText);
+    } else {
+      const newIntegration: Integration = await response.json();
+      // window.location.assign(`/environments/view/?id=${newEnvironment.id}`);
+      window.location.assign("/integrations/");
     }
-    const newIntegration: Integration = await response.json();
-    // window.location.assign(`/environments/view/?id=${newEnvironment.id}`);
-    window.location.assign("/integrations/");
   } catch (e) {
     const n: Notification = {
       title: "Integration couldn't be created",
@@ -103,7 +113,9 @@ export const deleteIntegration = async (id: string): Promise<boolean> => {
   const url = `${baseApiUrl}/organization/${context.value}/integrations/${id}`;
   try {
     const response = await fetch(url, { method: "DELETE" });
-    if (response.status === 400) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (response.status === 400) {
       let r = await response.json();
       const n: Notification = {
         title: "Integration couldn't be deleted",
@@ -146,11 +158,14 @@ export const fetchIntegration = async (id: string) => {
   const url = `${baseApiUrl}/organization/${context.value}/integrations/${id}`;
   try {
     const response = await fetch(url);
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
       throw new Error(response.statusText);
+    } else {
+      const i: Integration = await response.json();
+      updateIntegration(i);
     }
-    const i: Integration = await response.json();
-    updateIntegration(i);
   } catch (e) {
     const n: Notification = {
       title: "Integration couldn't be fetched",

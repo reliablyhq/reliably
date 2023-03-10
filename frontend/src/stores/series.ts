@@ -6,6 +6,7 @@ import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 import { addNotification } from "../stores/notifications";
 import { contributionToNumber } from "@/utils/contributions";
 import { hasProp } from "@/utils/objects";
+import { handleError403 } from "@/utils/user";
 
 import type {
   SeriesContributionsForRadar,
@@ -104,16 +105,19 @@ const fetchCfExp = async () => {
   const url = `${baseApiUrl}/organization/${context.value}/${cfExpUrl}`;
   try {
     const response = await fetch(url);
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
       throw new Error(response.statusText);
+    } else {
+      const json: SeriesContributionsForRadar = await response.json();
+      let data: SeriesContributionsForRadar = {
+        labels: json.labels,
+        datasets: json.datasets,
+        state: "ready",
+      };
+      updateCfExp(data);
     }
-    const json: SeriesContributionsForRadar = await response.json();
-    let data: SeriesContributionsForRadar = {
-      labels: json.labels,
-      datasets: json.datasets,
-      state: "ready",
-    };
-    updateCfExp(data);
   } catch (e) {
     const n: Notification = {
       title: "Contributions couldn't be fetched",
@@ -266,12 +270,16 @@ const fetchCfExe = async () => {
   const url = `${baseApiUrl}/organization/${context.value}/${cfExeUrl}`;
   try {
     const response = await fetch(url);
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
       throw new Error(response.statusText);
+    } else {
+      const json: SeriesContributionsForExecutionsPayload =
+        await response.json();
+      setContributionsForRadar(json);
+      setContributionsForTimeline(json);
     }
-    const json: SeriesContributionsForExecutionsPayload = await response.json();
-    setContributionsForRadar(json);
-    setContributionsForTimeline(json);
   } catch (e) {
     const n: Notification = {
       title: "Contributions couldn't be fetched",
@@ -380,11 +388,14 @@ async function fetchExecutionsMatrix() {
   const url = `${baseApiUrl}/organization/${context.value}/${matrixUrl}`;
   try {
     const response = await fetch(url);
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
       throw new Error(response.statusText);
+    } else {
+      const json: SeriesExecutionsForMatrixPayload = await response.json();
+      setExecutionsForMatrix(json);
     }
-    const json: SeriesExecutionsForMatrixPayload = await response.json();
-    setExecutionsForMatrix(json);
   } catch (e) {
     const n: Notification = {
       title: "Executions couldn't be fetched",
@@ -438,16 +449,19 @@ const fetchExePExp = async (id: string) => {
   const url = `${baseApiUrl}/organization/${context.value}/${ExePExpUrl}?exp_id=${id}`;
   try {
     const response = await fetch(url);
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
       throw new Error(response.statusText);
+    } else {
+      const json: SeriesExecutionsPerExperiment = await response.json();
+      let data: SeriesExecutionsPerExperiment = {
+        labels: json.labels,
+        datasets: json.datasets,
+        state: "ready",
+      };
+      updateExePExp(data);
     }
-    const json: SeriesExecutionsPerExperiment = await response.json();
-    let data: SeriesExecutionsPerExperiment = {
-      labels: json.labels,
-      datasets: json.datasets,
-      state: "ready",
-    };
-    updateExePExp(data);
   } catch (e) {
     const n: Notification = {
       title: "Executions data couldn't be fetched",

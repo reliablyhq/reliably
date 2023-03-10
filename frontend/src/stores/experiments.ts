@@ -12,6 +12,8 @@ import type {
 } from "@/types/experiments";
 import type { Notification } from "@/types/ui-types";
 
+import { handleError403 } from "@/utils/user";
+
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
@@ -60,17 +62,20 @@ export const fetchExperiments = async (page: number) => {
   const url = `${baseApiUrl}/organization/${context.value}/${simpleExperimentsEndpoint}?page=${page}${apiUrlPrefix}`;
   try {
     const response = await fetch(url);
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
       throw new Error(response.statusText);
+    } else {
+      const e: SimpleExperimentsApiJsonResponse = await response.json();
+      let data: ExperimentsPage = {
+        page: page,
+        experiments: e.items,
+        total: e.count,
+        isReady: true,
+      };
+      updateExperiments(data);
     }
-    const e: SimpleExperimentsApiJsonResponse = await response.json();
-    let data: ExperimentsPage = {
-      page: page,
-      experiments: e.items,
-      total: e.count,
-      isReady: true,
-    };
-    updateExperiments(data);
   } catch (e) {
     const n: Notification = {
       title: "Experiments couldn't be fetched",
@@ -100,11 +105,14 @@ export const fetchExperiment = async (id: string) => {
   const url = `${baseApiUrl}/organization/${context.value}/experiments/${id}`;
   try {
     const response = await fetch(url);
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
       throw new Error(response.statusText);
+    } else {
+      const e: Experiment = await response.json();
+      updateExperiment(e);
     }
-    const e: Experiment = await response.json();
-    updateExperiment(e);
   } catch (e) {
     const n: Notification = {
       title: "Experiment couldn't be fetched",
@@ -123,7 +131,9 @@ export const deleteExperiment = async (id: string) => {
   const url = `${baseApiUrl}/organization/${context.value}/experiments/${id}`;
   try {
     const response = await fetch(url, { method: "DELETE" });
-    if (response.status === 400) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (response.status === 400) {
       let r = await response.json();
       const n: Notification = {
         title: "Experiment couldn't be deleted",
@@ -153,24 +163,26 @@ export const importExperiment = async (experiment: ExperimentImportPayload, run?
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/experiments/import`;
   try {
-      const response = await fetch(url,
-        { method: "POST",
-        headers: {
-          Accept: "application/json, text/plain, */*",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(experiment),
-      });
-      if (!response.ok) {
-        throw new Error(response.statusText);
+    const response = await fetch(url,
+      { method: "POST",
+      headers: {
+        Accept: "application/json, text/plain, */*",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(experiment),
+    });
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const newExperiment: Experiment = await response.json();
+      if (run === true) {
+        window.location.assign(`/plans/new/?exp=${newExperiment.id}`);
       } else {
-        const newExperiment: Experiment = await response.json();
-        if (run === true) {
-          window.location.assign(`/plans/new/?exp=${newExperiment.id}`);
-        } else {
-          window.location.assign(`/experiments/view/?id=${newExperiment.id}`);
-        }
+        window.location.assign(`/experiments/view/?id=${newExperiment.id}`);
       }
+    }
   } catch (e) {
     const n: Notification = {
       title: "Experiment couldn't be imported",
@@ -201,11 +213,14 @@ export const fetchAllExperiments = async () => {
   const url = `${baseApiUrl}/organization/${context.value}/${allExperimentsEndpoint}`;
   try {
     const response = await fetch(url);
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
       throw new Error(response.statusText);
+    } else {
+      const e: AllExperimentsApiResponse = await response.json();
+      updateAllExperiments(e);
     }
-    const e: AllExperimentsApiResponse = await response.json();
-    updateAllExperiments(e);
   } catch (e) {
     const n: Notification = {
       title: "Experiments couldn't be fetched",

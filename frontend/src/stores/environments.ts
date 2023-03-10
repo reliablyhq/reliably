@@ -9,6 +9,8 @@ import type {
 } from "@/types/environments";
 import type { Notification } from "@/types/ui-types";
 
+import { handleError403 } from "@/utils/user";
+
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
@@ -47,15 +49,20 @@ export const fetchEnvironments = async (page: number) => {
   const url = `${baseApiUrl}/organization/${context.value}/environments?page=${page}${apiUrlPrefix}`;
   try {
     const response = await fetch(url);
-
-    const e: EnvironmentsApiJsonResponse = await response.json();
-    let data: EnvironmentsPage = {
-      page: page,
-      environments: e.items,
-      total: e.count,
-      isReady: true,
-    };
-    updateEnvironments(data);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const e: EnvironmentsApiJsonResponse = await response.json();
+      let data: EnvironmentsPage = {
+        page: page,
+        environments: e.items,
+        total: e.count,
+        isReady: true,
+      };
+      updateEnvironments(data);
+    }
   } catch (e) {
     const n: Notification = {
       title: "Environments couldn't be fetched",
@@ -85,11 +92,14 @@ export const fetchEnvironment = async (id: string) => {
   const url = `${baseApiUrl}/organization/${context.value}/environments/${id}`;
   try {
     const response = await fetch(url);
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
       throw new Error(response.statusText);
+    } else {
+      const newEnv: Environment = await response.json();
+      updateEnvironment(newEnv);
     }
-    const newEnv: Environment = await response.json();
-    updateEnvironment(newEnv);
   } catch (e) {
     const n: Notification = {
       title: "Environment couldn't be fetched",
@@ -107,7 +117,9 @@ export const deleteEnvironment = async (id: string): Promise<boolean> => {
   const url = `${baseApiUrl}/organization/${context.value}/environments/${id}`;
   try {
     const response = await fetch(url, { method: "DELETE" });
-    if (response.status === 400) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (response.status === 400) {
       let r = await response.json();
       const n: Notification = {
         title: "Environment couldn't be deleted",
@@ -154,11 +166,14 @@ export const createEnvironment = async (environment: Environment) => {
         },
         body: JSON.stringify(environment),
       });
-      if (!response.ok) {
+      if (response.status === 403) {
+        handleError403(context.value);
+      } else if (!response.ok) {
         throw new Error(response.statusText);
+      } else {
+        const newEnvironment: Environment = await response.json();
+        window.location.assign(`/environments/view/?id=${newEnvironment.id}`);
       }
-      const newEnvironment: Environment = await response.json();
-      window.location.assign(`/environments/view/?id=${newEnvironment.id}`);
     } catch (e) {
       const n: Notification = {
         title: "Environment couldn't be created",

@@ -9,6 +9,8 @@ import type {
 } from "@/types/deployments";
 import type { Notification } from "@/types/ui-types";
 
+import { handleError403 } from "@/utils/user";
+
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
@@ -47,15 +49,18 @@ export const fetchDeployments = async (page: number) => {
   const url = `${baseApiUrl}/organization/${context.value}/deployments?page=${page}${apiUrlPrefix}`;
   try {
     const response = await fetch(url);
-
-    const e: DeploymentsApiJsonResponse = await response.json();
-    let data: DeploymentsPage = {
-      page: page,
-      deployments: e.items,
-      total: e.count,
-      isReady: true,
-    };
-    updateDeployments(data);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else {
+      const e: DeploymentsApiJsonResponse = await response.json();
+      let data: DeploymentsPage = {
+        page: page,
+        deployments: e.items,
+        total: e.count,
+        isReady: true,
+      };
+      updateDeployments(data);
+    }
   } catch (e) {
     const n: Notification = {
       title: "Deployments couldn't be fetched",
@@ -80,7 +85,9 @@ export const createDeployment = async (deployment: Deployment) => {
       },
       body: JSON.stringify(deployment),
     });
-    if (response.status === 409) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (response.status === 409) {
       let r = await response.json();
       const n: Notification = {
         title: "Deployment couldn't be created",
@@ -124,11 +131,14 @@ export const fetchDeployment = async (id: string) => {
   const url = `${baseApiUrl}/organization/${context.value}/deployments/${id}`;
   try {
     const response = await fetch(url);
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
       throw new Error(response.statusText);
+    } else {
+      const newDeploy: Deployment = await response.json();
+      updateDeployment(newDeploy);
     }
-    const newDeploy: Deployment = await response.json();
-    updateDeployment(newDeploy);
   } catch (e) {
     const n: Notification = {
       title: "Deployment couldn't be fetched",
@@ -146,7 +156,9 @@ export const deleteDeployment = async (id: string): Promise<boolean> => {
   const url = `${baseApiUrl}/organization/${context.value}/deployments/${id}`;
   try {
     const response = await fetch(url, { method: "DELETE" });
-    if (response.status === 400) {
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (response.status === 400) {
       let r = await response.json();
       const n: Notification = {
         title: "Deployment couldn't be deleted",
