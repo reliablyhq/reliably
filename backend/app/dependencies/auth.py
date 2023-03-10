@@ -124,22 +124,18 @@ async def with_user_in_org(
     with span("with-user-in-org") as s:
         _, user_id, _ = creds
         s.set_attribute("user_id", str(user_id))
-
-        user = await account.crud.get_user(db, user_id)
-        if not user:
-            s.set_status(StatusCode.ERROR, "user not found")
-            raise HTTPException(status.HTTP_401_UNAUTHORIZED)
-
         s.set_attribute("org_id", str(org.id))
+
         if not await organization.crud.does_user_belong_to_org(
             db, org.id, user_id  # type: ignore
         ):
             s.set_status(StatusCode.ERROR, "user not authorized in org")
             raise HTTPException(status.HTTP_403_FORBIDDEN)
 
-        if await organization.crud.is_deleted(db, org.id):  # type: ignore
-            s.set_status(StatusCode.ERROR, "org was deleted")
-            raise HTTPException(status.HTTP_410_GONE)
+        user = await account.crud.get_user(db, user_id)
+        if not user:
+            s.set_status(StatusCode.ERROR, "user not found")
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED)
 
         return user
 
