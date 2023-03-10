@@ -181,7 +181,7 @@ async def auth_with_provider(
         state_data = flow.state
 
         invite_failed: bool = True
-        invite_hash: str | None
+        invite_hash: str | None = None
         invite: organization.models.OrganizationInvitation | None = None
         invite_org: organization.models.Organization | None = None
         if state_data and isinstance(state_data, dict):
