@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import account, agent, login
 from app.database import SessionLocal
-from app.dependencies.auth import with_admin_user
+from app.dependencies.auth import with_admin_user, with_user_in_org
 from app.dependencies.billing import must_be_within_billing_limits
 from app.dependencies.database import get_db
 
@@ -93,6 +93,9 @@ async def get(
             "model": None,
             "description": "Ok Response",
         },
+        status.HTTP_403_FORBIDDEN: {
+            "description": "Not allowed to deleted this organization",
+        },
         status.HTTP_404_NOT_FOUND: {
             "description": "Organization was not found",
         },
@@ -100,8 +103,12 @@ async def get(
 )
 async def delete(
     org: models.Organization = Depends(validators.valid_org),
+    user: account.models.User = Depends(with_user_in_org),
     db: AsyncSession = Depends(get_db),
 ) -> None:
+    if not crud.is_owner(db, org.id, user.id):  # type: ignore
+        raise HTTPException(status.HTTP_403_FORBIDDEN)
+
     await crud.mark_deleted(db, org.id)  # type: ignore
 
 

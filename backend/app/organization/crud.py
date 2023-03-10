@@ -84,6 +84,16 @@ async def is_deleted(db: AsyncSession, org_id: UUID4) -> bool:
     return result.scalar() is not None
 
 
+async def is_owner(db: AsyncSession, org_id: UUID4, user_id: UUID4) -> bool:
+    result = await db.execute(
+        select(models.OrganizationUsers.org_id)
+        .where(models.OrganizationUsers.org_id == str(org_id))
+        .where(models.OrganizationUsers.user_id == str(user_id))
+        .where(models.OrganizationUsers.owner.is_(True))
+    )
+    return result.scalar() is not None
+
+
 async def enable_org(db: AsyncSession, org_id: UUID4) -> None:
     await db.execute(
         update(models.Organization)
