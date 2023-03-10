@@ -196,7 +196,7 @@ export const fetchPlan = async (id: string) => {
     const response = await fetch(url);
     if (response.status === 403) {
       handleError403(context.value)
-    } else if(!response.ok) {
+    } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
       const newPlan: Plan = await response.json();
