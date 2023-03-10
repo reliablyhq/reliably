@@ -6,7 +6,7 @@ import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 import { addNotification } from "../stores/notifications";
 import { contributionToNumber } from "@/utils/contributions";
 import { hasProp } from "@/utils/objects";
-import { handleError403 } from "@/utils/user";
+import { handleError403 } from "../utils/user";
 
 import type {
   SeriesContributionsForRadar,

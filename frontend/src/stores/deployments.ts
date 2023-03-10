@@ -9,7 +9,7 @@ import type {
 } from "@/types/deployments";
 import type { Notification } from "@/types/ui-types";
 
-import { handleError403 } from "@/utils/user";
+import { handleError403 } from "../utils/user";
 
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";

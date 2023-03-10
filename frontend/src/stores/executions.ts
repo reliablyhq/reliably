@@ -10,7 +10,7 @@ import type {
 import type { ExperimentStatus } from "@/types/experiments";
 import type { Notification } from "@/types/ui-types";
 
-import { handleError403 } from "@/utils/user";
+import { handleError403 } from "../utils/user";
 
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
