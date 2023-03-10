@@ -52,7 +52,7 @@ export const fetchPlans = async (page: number) => {
   try {
     const response = await fetch(url);
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
@@ -101,7 +101,7 @@ export const fetchRelatedPlans = async (id: string, type: string) => {
   try {
     const response = await fetch(url);
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
@@ -140,7 +140,7 @@ export const createPlan = async (plan: PlanCreate) => {
       body: JSON.stringify(plan),
     });
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
@@ -165,7 +165,7 @@ export const deletePlan = async (id: string) => {
   try {
     const response = await fetch(url, { method: "DELETE" });
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     }
@@ -195,7 +195,7 @@ export const fetchPlan = async (id: string) => {
   try {
     const response = await fetch(url);
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {

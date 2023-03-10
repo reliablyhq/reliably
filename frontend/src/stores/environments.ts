@@ -50,7 +50,7 @@ export const fetchEnvironments = async (page: number) => {
   try {
     const response = await fetch(url);
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
@@ -93,7 +93,7 @@ export const fetchEnvironment = async (id: string) => {
   try {
     const response = await fetch(url);
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
@@ -118,7 +118,7 @@ export const deleteEnvironment = async (id: string): Promise<boolean> => {
   try {
     const response = await fetch(url, { method: "DELETE" });
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (response.status === 400) {
       let r = await response.json();
       const n: Notification = {
@@ -167,7 +167,7 @@ export const createEnvironment = async (environment: Environment) => {
         body: JSON.stringify(environment),
       });
       if (response.status === 403) {
-        handleError403(context.value)
+        handleError403(context.value);
       } else if (!response.ok) {
         throw new Error(response.statusText);
       } else {

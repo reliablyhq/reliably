@@ -63,7 +63,7 @@ export const fetchExperiments = async (page: number) => {
   try {
     const response = await fetch(url);
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
@@ -106,7 +106,7 @@ export const fetchExperiment = async (id: string) => {
   try {
     const response = await fetch(url);
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
@@ -132,7 +132,7 @@ export const deleteExperiment = async (id: string) => {
   try {
     const response = await fetch(url, { method: "DELETE" });
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (response.status === 400) {
       let r = await response.json();
       const n: Notification = {
@@ -172,7 +172,7 @@ export const importExperiment = async (experiment: ExperimentImportPayload, run?
       body: JSON.stringify(experiment),
     });
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
@@ -214,7 +214,7 @@ export const fetchAllExperiments = async () => {
   try {
     const response = await fetch(url);
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {

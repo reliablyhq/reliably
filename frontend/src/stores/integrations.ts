@@ -49,7 +49,7 @@ export const fetchIntegrations = async (page: number) => {
   try {
     const response = await fetch(url);
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
@@ -87,7 +87,7 @@ export const createIntegration = async (integration: Integration) => {
       body: JSON.stringify(integration),
     });
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
@@ -114,7 +114,7 @@ export const deleteIntegration = async (id: string): Promise<boolean> => {
   try {
     const response = await fetch(url, { method: "DELETE" });
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (response.status === 400) {
       let r = await response.json();
       const n: Notification = {
@@ -159,7 +159,7 @@ export const fetchIntegration = async (id: string) => {
   try {
     const response = await fetch(url);
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {

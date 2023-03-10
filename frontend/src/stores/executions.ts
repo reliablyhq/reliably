@@ -57,7 +57,7 @@ export const fetchExecutions = async (page: number, experimentId?: string) => {
   try {
     const response = await fetch(url);
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText)
     } else {
@@ -100,7 +100,7 @@ export const fetchExecution = async (id: string, exp: string) => {
   try {
     const response = await fetch(url);
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText)
     } else {
@@ -125,7 +125,7 @@ export const deleteExecution = async (id: string, exp: string) => {
   try {
     const response = await fetch(url, { method: "DELETE" });
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     }
@@ -162,7 +162,7 @@ export const stopExecution = async (id: string, exp: string, skip_rollbacks: boo
       }
     );
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
@@ -209,7 +209,7 @@ export const pauseExecution = async (id: string, exp: string) => {
       }
     );
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
@@ -255,7 +255,7 @@ export const resumeExecution = async (id: string, exp: string) => {
       }
     );
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
@@ -303,7 +303,7 @@ export const fetchExperimentStatus = async (id: string) => {
     const url = `${baseApiUrl}/organization/${context.value}/experiments/${id}/executions?limit=5`;
     const response = await fetch(url);
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {

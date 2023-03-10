@@ -50,7 +50,7 @@ export const fetchDeployments = async (page: number) => {
   try {
     const response = await fetch(url);
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else {
       const e: DeploymentsApiJsonResponse = await response.json();
       let data: DeploymentsPage = {
@@ -86,7 +86,7 @@ export const createDeployment = async (deployment: Deployment) => {
       body: JSON.stringify(deployment),
     });
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (response.status === 409) {
       let r = await response.json();
       const n: Notification = {
@@ -132,7 +132,7 @@ export const fetchDeployment = async (id: string) => {
   try {
     const response = await fetch(url);
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
@@ -157,7 +157,7 @@ export const deleteDeployment = async (id: string): Promise<boolean> => {
   try {
     const response = await fetch(url, { method: "DELETE" });
     if (response.status === 403) {
-      handleError403(context.value)
+      handleError403(context.value);
     } else if (response.status === 400) {
       let r = await response.json();
       const n: Notification = {
