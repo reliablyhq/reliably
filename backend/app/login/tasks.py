@@ -13,7 +13,7 @@ __all__ = ["new_org", "user_joins_org"]
 
 async def new_org(
     name: str,
-    background_tasks: BackgroundTasks,
+    background_tasks: BackgroundTasks | None = None,
     info: UserInfo | None = None,
     owner: account.models.User | None = None,
     pending: bool = False,
@@ -90,10 +90,11 @@ async def new_org(
     with span("new-org-initialize-series", attributes=attrs):
         await series.crud.org.initialize_org_series(org_id)
 
-    with span("new-org-create-cloud-resources", attributes=attrs):
-        background_tasks.add_task(
-            organization.tasks.create_cloud_resources, org
-        )
+    if background_tasks:
+        with span("new-org-create-cloud-resources", attributes=attrs):
+            background_tasks.add_task(
+                organization.tasks.create_cloud_resources, org
+            )
 
     return (org, owner, plan)
 
