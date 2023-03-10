@@ -18,7 +18,6 @@ import {
 
 import type { Repository } from "@/types/ui-types";
 import type { Probe } from "@/types/experiments";
-import { createPlan } from "@/stores/plans";
 
 test("remove one leading slash", () => {
   const expected: string = "path";
