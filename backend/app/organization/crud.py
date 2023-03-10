@@ -116,7 +116,7 @@ async def get_org_users(
         (
             await db.execute(
                 select(account.models.User)
-                .filter(
+                .where(
                     account.models.User.id.in_(
                         select(models.OrganizationUsers.user_id)
                         .where(models.OrganizationUsers.org_id == str(org_id))
@@ -139,13 +139,14 @@ async def get_user_orgs(
         (
             await db.execute(
                 select(models.Organization)
-                .filter(
+                .where(
                     models.Organization.id.in_(
                         select(models.OrganizationUsers.org_id).filter(
                             models.OrganizationUsers.user_id == str(user_id)
                         )
                     )
                 )
+                .where(models.Organization.deleted.is_(False))
                 .offset(page)
                 .limit(limit)
             )
