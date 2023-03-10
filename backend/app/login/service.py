@@ -4,19 +4,19 @@ from typing import Callable, Dict, Tuple
 from urllib.parse import urlencode
 
 from authlib.integrations.starlette_client import StarletteOAuth2App
+from authlib.oidc.core import UserInfo
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from fastapi.responses import RedirectResponse
-from opentelemetry.trace.status import StatusCode
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from app import account, agent, billing, campaign, organization
+from app import account, organization
 from app.database import SessionLocal
 from app.dependencies.billing import must_be_within_billing_limits
 from app.dependencies.database import get_db
 from app.observability import span
 
-from . import crud, oauth
+from . import crud, oauth, tasks
 from .providers.github import GitHub, map_userinfo as map_github_user_info
 from .providers.google import Google, map_userinfo as map_google_user_info
 
@@ -143,6 +143,9 @@ async def auth_with_google(
     )
 
 
+###############################################################################
+# Private functions
+###############################################################################
 async def auth_with_provider(
     provider: str,
     remote: StarletteOAuth2App,
@@ -254,7 +257,7 @@ async def auth_with(
     id_token: str | None = None,
     db: AsyncSession = Depends(get_db),
 ) -> Tuple[organization.models.Organization, account.models.User]:
-    with span("login-auth-with") as s:
+    with span("auth"):
         if code:
             token = await remote.authorize_access_token(request)
             if id_token:
@@ -270,150 +273,22 @@ async def auth_with(
             remote.token = token
             data = await remote.userinfo(token=token)
 
-        user_info = user_info_mapper(data)
+        user_info: UserInfo = user_info_mapper(data)
 
-        async with SessionLocal() as d:
-            if await account.crud.get_user_by_openid(d, user_info) is None:
-                with span("register-user-and-org") as z:
-                    try:
-                        (
-                            org,
-                            user,
-                        ) = await organization.crud.create_org_and_user_from_registration(  # noqa
-                            db, user_info
-                        )
+        if await account.crud.get_user_by_openid(db, user_info) is None:
+            org, user, _ = await tasks.new_org(
+                user_info.preferred_username, background_tasks, user_info
+            )
+        else:
+            user = await account.crud.get_user_by_openid(
+                db, user_info  # type: ignore
+            )
+            orgs = await organization.crud.get_user_orgs(
+                db, user.id  # type: ignore
+            )
 
-                        # we associate an internal agent to each user so they
-                        # can run verifications from our cloud.
-                        # This is never exposed to users.
-                        with span("login-create-agent") as p:
-                            agt = await agent.crud.create_user_agent(
-                                org, user.id, internal=True  # type: ignore
-                            )
-                            p.set_attribute("agent_id", str(agt.id))
+            org = orgs[0]
 
-                        s.set_attribute("new_user", True)
-                        s.set_attribute("new_org", True)
+        await tasks.user_joins_org(user, invite, invite_org)
 
-                        background_tasks.add_task(
-                            organization.tasks.create_cloud_resources, org
-                        )
-
-                        if user.email and data.get("family_name"):
-                            background_tasks.add_task(
-                                campaign.register_contact,
-                                str(user.id),
-                                str(user.email),
-                                data["given_name"],
-                                data["family_name"],
-                            )
-
-                        async with SessionLocal() as session:
-                            await billing.crud.create_plan(
-                                session,
-                                billing.schemas.BillingPlanCreate(
-                                    org_id=org.id,  # type: ignore
-                                    active=True,
-                                    definition=billing.schemas.BillingPlanDefinition(
-                                        name="free",
-                                        limits=billing.schemas.BillingFreePlanLimits(),
-                                    ),
-                                ),
-                            )
-
-                        if invite and invite_org:
-                            attrs = {
-                                "user_id": str(user.id),
-                                "invite_id": str(invite.id),
-                                "invite_org_id": str(invite_org.id),
-                            }
-                            with span(
-                                "invite-user-during-login", attributes=attrs
-                            ):
-                                async with SessionLocal() as d:
-                                    await organization.crud.add_user(
-                                        d, invite_org, user
-                                    )
-                                    async with SessionLocal() as p:
-                                        await organization.crud.update_users_count(  # noqa
-                                            p, invite_org.id  # type: ignore
-                                        )
-
-                                    with span("invite-create-agent") as p:
-                                        agt = (
-                                            await agent.crud.create_user_agent(
-                                                invite_org,
-                                                user.id,  # type: ignore
-                                                internal=True,
-                                            )
-                                        )
-                                        p.set_attribute("agent_id", str(agt.id))
-
-                        return org, user
-                    except account.errors.UserAlreadyExistError:
-                        z.set_status(StatusCode.ERROR, "user already exists")
-                        logger.error(
-                            "user could not be created because it already "
-                            "exists with that name but with a different openid "
-                            "identifier"
-                        )
-                        raise HTTPException(
-                            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-                        )
-                    except organization.errors.OrgAlreadyExistError:
-                        z.set_status(StatusCode.ERROR, "org already exists")
-                        logger.error(
-                            "org could not be created because it already "
-                            "exists with that name but with a different openid "
-                            "identifier"
-                        )
-                        raise HTTPException(
-                            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-                        )
-
-            s.set_attribute("new_user", False)
-            s.set_attribute("new_org", False)
-
-            with span("login-auth-with-user"):
-                async with SessionLocal() as db:
-                    user = await account.crud.get_user_by_openid(
-                        db, user_info  # type: ignore
-                    )
-                    orgs = await organization.crud.get_user_orgs(
-                        db, user.id  # type: ignore
-                    )
-
-                    org = orgs[0]
-
-                    if invite and invite_org:
-                        attrs = {
-                            "user_id": str(user.id),
-                            "invite_id": str(invite.id),
-                            "invite_org_id": str(invite_org.id),
-                        }
-                        with span("invite-user-during-login", attributes=attrs):
-                            async with SessionLocal() as d:
-                                if (
-                                    await organization.crud.does_user_belong_to_org(  # noqa
-                                        d, invite_org.id, user.id  # type: ignore  # noqa
-                                    )
-                                    is False
-                                ):
-                                    await organization.crud.add_user(
-                                        d, invite_org, user
-                                    )
-                                    async with SessionLocal() as p:
-                                        await organization.crud.update_users_count(  # noqa
-                                            p, invite_org.id  # type: ignore
-                                        )
-                                    with span("invite-create-agent") as p:
-                                        agt = (
-                                            await agent.crud.create_user_agent(
-                                                invite_org,
-                                                user.id,  # type: ignore
-                                                internal=True,
-                                            )
-                                        )
-                                        p.set_attribute("agent_id", str(agt.id))
-
-                    return orgs[0], user
+        return (org, user)

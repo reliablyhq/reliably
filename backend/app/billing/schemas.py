@@ -168,16 +168,20 @@ class BillingPlanDefinition(BaseSchema):
 
 
 class BillingPlanCreate(BaseSchema):
-    org_id: UUID4
+    org_id: UUID4 | None
     active: bool
     subscription_id: UUID4 | None
     definition: BillingPlanDefinition
 
 
-class BillingPlan(BillingPlanCreate):
+class BillingPlan(BaseSchema):
     id: UUID4
+    org_id: UUID4
+    active: bool
     created_date: datetime
     ended_date: datetime | None
+    subscription_id: UUID4 | None
+    definition: BillingPlanDefinition
 
     class Config:
         orm_mode = True

@@ -2,6 +2,7 @@ from authlib.integrations.starlette_client import OAuth
 
 from app.config import Settings
 
+from . import tasks  # noqa
 from .providers.github import GitHub
 from .providers.google import Google
 

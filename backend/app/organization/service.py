@@ -11,13 +11,13 @@ from fastapi import (
 )
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import account, agent, billing, series
+from app import account, agent, login
 from app.database import SessionLocal
 from app.dependencies.auth import with_admin_user
 from app.dependencies.billing import must_be_within_billing_limits
 from app.dependencies.database import get_db
 
-from . import crud, errors, models, schemas, tasks, validators
+from . import crud, errors, models, schemas, validators
 
 __all__ = ["router", "top_level_router"]
 
@@ -47,38 +47,15 @@ async def create(
     org: schemas.OrganizationCreate,
     background_tasks: BackgroundTasks,
     user: account.models.User = Depends(with_admin_user),
-    db: AsyncSession = Depends(get_db),
 ) -> models.Organization:
     try:
-        db_org = await crud.create_org(db=db, org=org)
-    except errors.OrgAlreadyExistError:
-        raise HTTPException(status.HTTP_409_CONFLICT)
-
-    async with SessionLocal() as db:
-        await crud.add_user(db, db_org, user)
-
-    await agent.crud.create_user_agent(
-        db_org, user.id, internal=True  # type: ignore
-    )
-
-    await series.crud.org.initialize_org_series(db_org.id)  # type: ignore
-
-    async with SessionLocal() as db:
-        await billing.crud.create_plan(
-            db,
-            billing.schemas.BillingPlanCreate(
-                org_id=db_org.id,  # type: ignore
-                active=True,
-                definition=billing.schemas.BillingPlanDefinition(
-                    name="free",
-                    limits=billing.schemas.BillingFreePlanLimits(),
-                ),
-            ),
+        new_org, _, _ = await login.tasks.new_org(
+            org.name, background_tasks, owner=user
         )
+    except errors.OrgAlreadyExistError:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT)
 
-    background_tasks.add_task(tasks.create_cloud_resources, db_org)
-
-    return db_org
+    return new_org
 
 
 @router.get(

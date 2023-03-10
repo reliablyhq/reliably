@@ -1,14 +1,11 @@
-import random
-from typing import List, Tuple
+from typing import List
 
-from authlib.oidc.core import UserInfo
 from pydantic import UUID4
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import account, series
-from app.database import SessionLocal
+from app import account
 
 from . import errors, models, schemas
 
@@ -21,7 +18,6 @@ __all__ = [
     "get_org_users",
     "remove_user",
     "get_user_orgs",
-    "create_org_and_user_from_registration",
     "does_user_belong_to_org",
     "create_invitation",
     "get_invitation_by_link_hash",
@@ -52,49 +48,6 @@ async def is_name_available(db: AsyncSession, candidate: str) -> bool:
         )
     )
     return result.scalar() is None
-
-
-async def create_org_and_user_from_registration(
-    db: AsyncSession, info: UserInfo
-) -> Tuple[models.Organization, account.models.User]:
-    name = info.preferred_username
-
-    if await has_name_been_already_taken(db, name):
-        suffix = "".join((str(s) for s in random.sample(range(0, 10), 5)))
-        name = f"{name}{suffix}"
-
-    db_user = account.models.User(
-        email=info.email, username=name, openid_profile=dict(info)
-    )
-    db_org = models.Organization(name=name)
-
-    try:
-        db.add(db_org)
-        db.add(db_user)
-        await db.commit()
-
-        org_id = db_org.id
-        user_id = db_user.id
-
-        # db session is invalid now that we have committed so we create
-        # a local session here
-        async with SessionLocal() as session:
-            db_org_user = models.OrganizationUsers(
-                org_id=org_id,
-                user_id=user_id,
-                owner=True,
-                agent=False,
-            )
-            session.add(db_org_user)
-            await session.commit()
-    except IntegrityError as x:
-        if "users" in x.statement:
-            raise account.errors.UserAlreadyExistError()
-        raise errors.OrgAlreadyExistError()
-
-    await series.crud.org.initialize_org_series(org_id)
-
-    return (db_org, db_user)
 
 
 async def get_org(

@@ -15,7 +15,7 @@ from fastapi import (
 from opentelemetry.trace.status import Status, StatusCode
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import account, agent, organization
+from app import account, login, organization
 from app.config import Settings, get_settings
 from app.database import SessionLocal
 from app.dependencies.auth import with_user
@@ -75,61 +75,33 @@ async def get_checkout_session(
             billing_name = subscription.plan_name
 
             if not subscription.upgrade and not subscription.org_id:
-                with span("organization-creating-new"):
-                    try:
-                        async with SessionLocal() as d:
-                            org = await organization.crud.create_org(
-                                db=d,
-                                org=organization.schemas.OrganizationCreate(
-                                    name=subscription.org_name,
-                                ),
-                                pending=True,
-                            )
+                limits: schemas.BillingStartUpPlanLimits | schemas.BillingScaleUpPlanLimits | None = (  # noqa
+                    None
+                )
+                if billing_name == "start":
+                    limits = schemas.BillingStartUpPlanLimits()
+                elif billing_name == "scale":
+                    limits = schemas.BillingScaleUpPlanLimits()
 
-                            async with SessionLocal() as d:
-                                assoc = organization.models.OrganizationUsers(
-                                    org_id=org.id,
-                                    user_id=user.id,
-                                    owner=True,
-                                    agent=False,
-                                )
-                                d.add(assoc)
-                                await d.commit()
-
-                            with span("user-create-internal-agent") as p:
-                                agt = await agent.crud.create_user_agent(
-                                    org, user.id, internal=True  # type: ignore
-                                )
-                                p.set_attribute("agent_id", str(agt.id))
-
-                            background_tasks.add_task(
-                                organization.tasks.create_cloud_resources, org
-                            )
-
-                            limits: schemas.BillingStartUpPlanLimits | schemas.BillingScaleUpPlanLimits | None = (  # noqa
-                                None
-                            )
-                            if billing_name == "start":
-                                limits = schemas.BillingStartUpPlanLimits()
-                            elif billing_name == "scale":
-                                limits = schemas.BillingScaleUpPlanLimits()
-
-                            async with SessionLocal() as d:
-                                billing_plan = await crud.create_plan(
-                                    d,
-                                    billing_plan=schemas.BillingPlanCreate(
-                                        org_id=org.id,
-                                        active=False,
-                                        subscription_id=None,
-                                        definition=schemas.BillingPlanDefinition(  # noqa
-                                            name=billing_name, limits=limits
-                                        ),
-                                    ),
-                                )
-                    except organization.errors.OrgAlreadyExistError:
-                        raise HTTPException(
-                            status_code=status.HTTP_409_CONFLICT
-                        )
+                try:
+                    org, _, billing_plan = await login.tasks.new_org(
+                        str(subscription.org_name),
+                        background_tasks,
+                        owner=user,
+                        pending=True,
+                        billing_plan=schemas.BillingPlanCreate(
+                            org_id=None,
+                            active=False,
+                            subscription_id=None,
+                            definition=schemas.BillingPlanDefinition(
+                                name=billing_name, limits=limits
+                            ),
+                        ),
+                    )
+                except organization.errors.OrgAlreadyExistError:
+                    raise HTTPException(
+                        status_code=status.HTTP_409_CONFLICT
+                    )
             elif subscription.upgrade and subscription.org_id:
                 org = await organization.crud.get_org(  # type: ignore
                     db, subscription.org_id
