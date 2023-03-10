@@ -136,13 +136,11 @@ async def get_experiments_summary(
         )
         return results.scalars().all()
 
-    experiment_task = asyncio.create_task(fetch_experiments_summary())
-    execution_task = asyncio.create_task(fetch_executions_summary())
-
-    experiments = experiment_task.result()
+    experiments, executions = await asyncio.gather(
+        fetch_experiments_summary(),
+        fetch_executions_summary(),
+    )
     x_ids = [x["id"] for x in experiments]
-
-    executions = execution_task.result()
 
     x_mapping = {
         x["id"]: {
