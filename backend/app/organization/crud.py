@@ -66,6 +66,24 @@ async def get_org(
     )
 
 
+async def mark_deleted(db: AsyncSession, org_id: UUID4) -> None:
+    await db.execute(
+        update(models.Organization)
+        .where(models.Organization.id == str(org_id))
+        .values(deleted=True)
+    )
+    await db.commit()
+
+
+async def is_deleted(db: AsyncSession, org_id: UUID4) -> bool:
+    result = await db.execute(
+        select(models.Organization.id)
+        .where(models.Organization.id == str(org_id))
+        .where(models.Organization.deleted.is_(True))
+    )
+    return result.scalar() is not None
+
+
 async def enable_org(db: AsyncSession, org_id: UUID4) -> None:
     await db.execute(
         update(models.Organization)

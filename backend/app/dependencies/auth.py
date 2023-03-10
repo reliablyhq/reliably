@@ -137,6 +137,10 @@ async def with_user_in_org(
             s.set_status(StatusCode.ERROR, "user not authorized in org")
             raise HTTPException(status.HTTP_403_FORBIDDEN)
 
+        if await organization.crud.is_deleted(db, org.id):  # type: ignore
+            s.set_status(StatusCode.ERROR, "org was deleted")
+            raise HTTPException(status.HTTP_410_GONE)
+
         return user
 
 

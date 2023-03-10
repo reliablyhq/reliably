@@ -15,4 +15,8 @@ async def valid_org(
     org = await crud.get_org(db, org_id)
     if not org:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    if org.deleted:
+        raise HTTPException(status.HTTP_410_GONE)
+
     return org

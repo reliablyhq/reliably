@@ -81,6 +81,30 @@ async def get(
     return org
 
 
+@router.delete(
+    "/",
+    response_model=None,
+    status_code=status.HTTP_200_OK,
+    description="Mark an organization as deleted",
+    tags=["Organization"],
+    summary="Mark an organization as deleted",
+    responses={
+        status.HTTP_200_OK: {
+            "model": None,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Organization was not found",
+        },
+    },
+)
+async def delete(
+    org: models.Organization = Depends(validators.valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    await crud.mark_deleted(db, org.id)  # type: ignore
+
+
 @router.post(
     "/try-name-candidate",
     response_model=schemas.OrganizationNameAvailable,

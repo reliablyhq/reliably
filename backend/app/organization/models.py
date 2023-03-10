@@ -56,6 +56,9 @@ class Organization(Base):
     blocked = Column(
         Boolean, nullable=False, default=False, server_default=false()
     )
+    deleted = Column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
     service_account = Column(String, nullable=True)
     role = Column(String, nullable=True)
 

@@ -99,9 +99,7 @@ async def get_checkout_session(
                         ),
                     )
                 except organization.errors.OrgAlreadyExistError:
-                    raise HTTPException(
-                        status_code=status.HTTP_409_CONFLICT
-                    )
+                    raise HTTPException(status_code=status.HTTP_409_CONFLICT)
             elif subscription.upgrade and subscription.org_id:
                 org = await organization.crud.get_org(  # type: ignore
                     db, subscription.org_id
