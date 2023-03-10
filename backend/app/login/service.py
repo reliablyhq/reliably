@@ -10,7 +10,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from app import account, organization
+from app import account, organization, series
 from app.database import SessionLocal
 from app.dependencies.billing import must_be_within_billing_limits
 from app.dependencies.database import get_db
@@ -288,6 +288,14 @@ async def auth_with(
             )
 
             org = orgs[0]
+
+            for o in orgs:
+                if not await series.crud.org.has_org_series(
+                    db, o.id  # type: ignore
+                ):
+                    await series.crud.org.initialize_org_series(
+                        o.id  # type: ignore
+                    )
 
         await tasks.user_joins_org(user, invite, invite_org)
 
