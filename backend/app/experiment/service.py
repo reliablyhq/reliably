@@ -140,7 +140,7 @@ async def summary_experiments(
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, int | List[Dict[str, str]]]:
-    count = await crud.total_experiments_per_org(db, org.id)  # type: ignore
+    count = int(org.experiments_count)
 
     if not count:
         return {"count": 0, "items": []}
