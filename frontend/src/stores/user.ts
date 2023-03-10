@@ -138,6 +138,45 @@ export const tryLogin = async (context: string) => {
   });
 };
 
+export const updateUserInfo = async () => {
+  await task(async () => {
+    try {
+      const response = await fetch(`${baseApiUrl}/me/${profileEndpoint}`);
+      if (!response.ok) {
+        /* c8 ignore start */
+        if (response.status === 401) {
+          window.location.replace("/login/");
+        } else {
+          /* c8 ignore stop */
+          throw new Error(response.statusText);
+        }
+      }
+
+      const userJson: UserApiJson = await response.json();
+      organizationToken.set(userJson.orgs[0].id);
+      let p: UserProfile = {
+        id: userJson.profile.id,
+        username: userJson.profile.username,
+        email: userJson.profile.email,
+        picture: userJson.profile.openid_profile.picture,
+      };
+      let u: User = {
+        profile: p,
+        orgs: userJson.orgs
+      };
+      user.set(u);
+      mutateIsLoggedIn(true);
+    } catch (e) {
+      const n: Notification = {
+        title: "We couldn't log you in",
+        message: (e as Error).message,
+        type: "error",
+      }
+      addNotification(n);
+    }
+  });
+}
+
 export const tryLogout = async () => {
   await task(async () => {
     // clear the organizationToken and user
