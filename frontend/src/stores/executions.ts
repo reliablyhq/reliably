@@ -10,6 +10,8 @@ import type {
 import type { ExperimentStatus } from "@/types/experiments";
 import type { Notification } from "@/types/ui-types";
 
+import { handleError403 } from "@/utils/user";
+
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
@@ -52,16 +54,32 @@ export const fetchExecutions = async (page: number, experimentId?: string) => {
   if (experimentId) {
     url = `${baseApiUrl}/organization/${context.value}/experiments/${experimentId}/executions?page=${page}${apiUrlPrefix}`;
   }
-  const response = await fetch(url);
-  const e: ExecutionsApiJsonResponse = await response.json();
-  let data: ExecutionsPage = {
-    page: page,
-    executions: e.items,
-    total: e.count,
-    isReady: true,
-  };
-  updateExecutions(data);
-  decreaseLoaderCounter();
+  try {
+    const response = await fetch(url);
+    if (response.status === 403) {
+      handleError403(context.value)
+    } else if (!response.ok) {
+      throw new Error(response.statusText)
+    } else {
+      const e: ExecutionsApiJsonResponse = await response.json();
+      let data: ExecutionsPage = {
+        page: page,
+        executions: e.items,
+        total: e.count,
+        isReady: true,
+      };
+      updateExecutions(data);
+    }
+  } catch(e) {
+    const n: Notification = {
+      title: "Executions couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
 };
 
 // Single Execution
@@ -79,10 +97,26 @@ export const updateExecution = action(
 export const fetchExecution = async (id: string, exp: string) => {
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/experiments/${exp}/executions/${id}`;
-  const response = await fetch(url);
-  const e: Execution = await response.json();
-  updateExecution(e);
-  decreaseLoaderCounter();
+  try {
+    const response = await fetch(url);
+    if (response.status === 403) {
+      handleError403(context.value)
+    } else if (!response.ok) {
+      throw new Error(response.statusText)
+    } else {
+      const e: Execution = await response.json();
+      updateExecution(e);
+    }
+  } catch(e) {
+    const n: Notification = {
+      title: "Execution couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
 };
 
 export const deleteExecution = async (id: string, exp: string) => {
@@ -90,7 +124,9 @@ export const deleteExecution = async (id: string, exp: string) => {
   const url = `${baseApiUrl}/organization/${context.value}/experiments/${exp}/executions/${id}`;
   try {
     const response = await fetch(url, { method: "DELETE" });
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value)
+    } else if (!response.ok) {
       throw new Error(response.statusText);
     }
   } catch (e) {
@@ -125,18 +161,21 @@ export const stopExecution = async (id: string, exp: string, skip_rollbacks: boo
         )
       }
     );
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value)
+    } else if (!response.ok) {
       throw new Error(response.statusText);
+    } else {
+      let exec = execution.get();
+      exec!.user_state.current = "terminated";
+      updateExecution(exec!);
+      const n: Notification = {
+        title: "Execution successfully stopped",
+        message: `Termination can take a few seconds to proceed.${ skip_rollbacks ? " Rollbacks will not be played." : ""}`,
+        type: "success",
+      }
+      addNotification(n);
     }
-    let exec = execution.get();
-    exec!.user_state.current = "terminated";
-    updateExecution(exec!);
-    const n: Notification = {
-      title: "Execution successfully stopped",
-      message: `Termination can take a few seconds to proceed.${ skip_rollbacks ? " Rollbacks will not be played." : ""}`,
-      type: "success",
-    }
-    addNotification(n);
   } catch (e) {
     const n: Notification = {
       title: "Execution couldn't be stopped",
@@ -169,18 +208,21 @@ export const pauseExecution = async (id: string, exp: string) => {
         )
       }
     );
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value)
+    } else if (!response.ok) {
       throw new Error(response.statusText);
+    } else {
+      let exec = execution.get();
+      exec!.user_state.current = "pause";
+      updateExecution(exec!);
+      const n: Notification = {
+        title: "Execution successfully paused",
+        message: "It will be paused after the current activity is over.",
+        type: "success",
+      }
+      addNotification(n);
     }
-    let exec = execution.get();
-    exec!.user_state.current = "pause";
-    updateExecution(exec!);
-    const n: Notification = {
-      title: "Execution successfully paused",
-      message: "It will be paused after the current activity is over.",
-      type: "success",
-    }
-    addNotification(n);
   } catch (e) {
     const n: Notification = {
       title: "Execution couldn't be paused",
@@ -212,18 +254,21 @@ export const resumeExecution = async (id: string, exp: string) => {
         )
       }
     );
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value)
+    } else if (!response.ok) {
       throw new Error(response.statusText);
+    } else {
+      let exec = execution.get();
+      exec!.user_state.current = "running";
+      updateExecution(exec!);
+      const n: Notification = {
+        title: "Execution successfully resumed",
+        message: "The next queued activity will start in a few seconds.",
+        type: "success",
+      }
+      addNotification(n);
     }
-    let exec = execution.get();
-    exec!.user_state.current = "running";
-    updateExecution(exec!);
-    const n: Notification = {
-      title: "Execution successfully resumed",
-      message: "The next queued activity will start in a few seconds.",
-      type: "success",
-    }
-    addNotification(n);
   } catch (e) {
     const n: Notification = {
       title: "Execution couldn't be resumed",
@@ -257,30 +302,33 @@ export const fetchExperimentStatus = async (id: string) => {
   try {
     const url = `${baseApiUrl}/organization/${context.value}/experiments/${id}/executions?limit=5`;
     const response = await fetch(url);
-    if (!response.ok) {
+    if (response.status === 403) {
+      handleError403(context.value)
+    } else if (!response.ok) {
       throw new Error(response.statusText);
-    }
-    const lastExecs: ExecutionsApiJsonResponse = await response.json();
-    var statuses: ("deviated" | "completed" | "interrupted" | "aborted" | "")[] = [];
-    var limit = Math.min(5, lastExecs.items.length);
-    for (var i: number = 0; i < limit; i++) {
-      let r: ExecutionResult = lastExecs.items[i].result;
-      let d: boolean = r.deviated;
-      let s: string = r.status;
-      if (d) {
-        statuses.push("deviated");
-      } else if (["completed","interrupted","aborted"].includes(s)) {
-        statuses.push(s as ("completed" | "interrupted" | "aborted"));
-      } else {
-        statuses.push("");
+    } else {
+      const lastExecs: ExecutionsApiJsonResponse = await response.json();
+      var statuses: ("deviated" | "completed" | "interrupted" | "aborted" | "")[] = [];
+      var limit = Math.min(5, lastExecs.items.length);
+      for (var i: number = 0; i < limit; i++) {
+        let r: ExecutionResult = lastExecs.items[i].result;
+        let d: boolean = r.deviated;
+        let s: string = r.status;
+        if (d) {
+          statuses.push("deviated");
+        } else if (["completed","interrupted","aborted"].includes(s)) {
+          statuses.push(s as ("completed" | "interrupted" | "aborted"));
+        } else {
+          statuses.push("");
+        }
       }
+      let status: ExperimentStatus = {
+        experimentId: id,
+        lastExecution: lastExecs.items[0].created_date,
+        lastStatuses: statuses,
+      };
+      updateExperimentStatus(status);
     }
-    let status: ExperimentStatus = {
-      experimentId: id,
-      lastExecution: lastExecs.items[0].created_date,
-      lastStatuses: statuses,
-    };
-    updateExperimentStatus(status);
   } catch (e) {
     const n: Notification = {
       title: "Experiment Status couldn't be retrieved",
