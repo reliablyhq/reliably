@@ -6,9 +6,10 @@ import { onMounted } from "vue";
 import { addNotification } from "@/stores/notifications";
 import type { Notification } from "@/types/ui-types";
 
+let location = window.location;
+let params = new URLSearchParams(location.search);
+
 function handle403Redirect() {
-  let location = window.location;
-  let params = new URLSearchParams(location.search);
   if (params.has("origin") && params.get("origin") === "403") {
     let orgName = params.get("org_name");
     const n: Notification = {
@@ -18,6 +19,36 @@ function handle403Redirect() {
       type: "warning",
     };
     addNotification(n);
+  }
+}
+
+function handleJoinStatus() {
+  if (params.has("join")) {
+    const joinStatus: string = params.get("join")!;
+    if (joinStatus === "success") {
+      let orgName = params.get("org_name");
+      const n: Notification = {
+        title: "You joined a new organization",
+        message: `You are now a member of ${orgName}`,
+        type: "success",
+      };
+      addNotification(n);
+    } else if (joinStatus === "failed") {
+      let orgName = params.get("org_name");
+      const n: Notification = {
+        title: `We couldn't add you to organization ${orgName}`,
+        message: "Please check with them they have available seats.",
+        type: "error",
+      };
+      addNotification(n);
+    } else if (joinStatus === "expired") {
+      const n: Notification = {
+        title: "You used an expired invitation link",
+        message: "Please ask the sender to send you a new link.",
+        type: "error",
+      };
+      addNotification(n);
+    }
   }
 }
 
