@@ -30,6 +30,13 @@ const loginSubmitHandler = async () => {
           const plan = params.get("plan");
           location.replace(`/settings/billing/?plan=${plan}`);
         }
+      } else if (params.has("join")) {
+        const join = params.get("join");
+        const org_name = params.get("org");
+        const org_id = params.get("orgid");
+        location.replace(
+          `/?org_name=${org_name}&org_id=${org_id}&join=${join}`
+        );
       } else {
         location.replace("/");
       }
