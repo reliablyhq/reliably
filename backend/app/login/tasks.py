@@ -18,6 +18,7 @@ async def new_org(
     owner: account.models.User | None = None,
     pending: bool = False,
     billing_plan: billing.schemas.BillingPlanCreate | None = None,
+    fail_on_duplicate_name: bool = False,
 ) -> tuple[
     organization.models.Organization,
     account.models.User,
@@ -25,6 +26,9 @@ async def new_org(
 ]:
     async with SessionLocal() as db:
         if await organization.crud.has_name_been_already_taken(db, name):
+            if fail_on_duplicate_name:
+                raise organization.errors.OrgAlreadyExistError()
+
             suffix = "".join((str(s) for s in random.sample(range(0, 10), 5)))
             name = f"{name}{suffix}"
 

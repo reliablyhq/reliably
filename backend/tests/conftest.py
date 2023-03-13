@@ -1,6 +1,7 @@
 import json
 import os
 from base64 import b64encode
+from contextlib import contextmanager
 from tempfile import NamedTemporaryFile
 from typing import Dict, Tuple
 from weakref import WeakKeyDictionary
@@ -164,32 +165,35 @@ async def client(stack_ready: None, application: FastAPI) -> AsyncClient:
 
 @pytest.fixture
 def mock_cloud_resources_creation() -> None:
-    with respx.mock(assert_all_called=False) as respx_mock:
-        respx_mock.get(
-            url__regex="http://metadata.google.internal/computeMetadata/v1/instance*"  # noqa
-        ).mock(return_value=Response(200, json={"access_token": "abc"}))
+    @contextmanager
+    def inner():
+        with respx.mock(assert_all_called=False) as respx_mock:
+            respx_mock.get(
+                url__regex="http://metadata.google.internal/computeMetadata/v1/instance*"  # noqa
+            ).mock(return_value=Response(200, json={"access_token": "abc"}))
 
-        respx_mock.get(
-            "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
-        ).mock(return_value=Response(200, text="myproject"))
+            respx_mock.get(
+                "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
+            ).mock(return_value=Response(200, text="myproject"))
 
-        respx_mock.get(
-            "http://metadata.google.internal/computeMetadata/v1/project/numeric-project-id"  # noqa
-        ).mock(return_value=Response(200, text="123456"))
+            respx_mock.get(
+                "http://metadata.google.internal/computeMetadata/v1/project/numeric-project-id"  # noqa
+            ).mock(return_value=Response(200, text="123456"))
 
-        respx_mock.post(
-            url__regex=r"https://cloudresourcemanager.googleapis.com/v1/projects/.*:getIamPolicy"  # noqa
-        ).mock(return_value=Response(200, json={"bindings": []}))
+            respx_mock.post(
+                url__regex=r"https://cloudresourcemanager.googleapis.com/v1/projects/.*:getIamPolicy"  # noqa
+            ).mock(return_value=Response(200, json={"bindings": []}))
 
-        respx_mock.post(
-            url__regex=r"https://.*.googleapis.com/.*"  # noqa
-        ).mock(return_value=Response(200, json={}))
+            respx_mock.post(
+                url__regex=r"https://.*.googleapis.com/.*"  # noqa
+            ).mock(return_value=Response(200, json={}))
 
-        respx_mock.get(
-            url__regex=r"https://.*.googleapis.com/.*"  # noqa
-        ).mock(return_value=Response(200, json={}))
+            respx_mock.get(
+                url__regex=r"https://.*.googleapis.com/.*"  # noqa
+            ).mock(return_value=Response(200, json={}))
 
-        yield respx_mock
+            yield respx_mock
+    return inner
 
 
 @pytest.fixture

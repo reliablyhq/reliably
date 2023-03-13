@@ -295,6 +295,16 @@ async def delete(
             d, org.id  # type: ignore
         )
 
+    async with SessionLocal() as d:
+        await organization.crud.update_executions_count(
+            d, org.id  # type: ignore
+        )
+
+    async with SessionLocal() as d:
+        await organization.crud.update_running_executions_count(
+            d, org.id  # type: ignore
+        )
+
     return None
 
 

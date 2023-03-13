@@ -97,6 +97,7 @@ async def get_checkout_session(
                                 name=billing_name, limits=limits
                             ),
                         ),
+                        fail_on_duplicate_name=True,
                     )
                 except organization.errors.OrgAlreadyExistError:
                     raise HTTPException(status_code=status.HTTP_409_CONFLICT)

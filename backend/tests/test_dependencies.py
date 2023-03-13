@@ -331,7 +331,7 @@ async def test_get_authed_user_fails_when_user_invalid(
     with pytest.raises(HTTPException) as x:
         async with SessionLocal() as db:
             await with_user_in_org((None, uuid4(), None), authed_org, db)
-    assert x.value.status_code == 401
+    assert x.value.status_code == 403
 
 
 @pytest.mark.anyio

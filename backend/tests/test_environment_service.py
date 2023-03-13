@@ -7,8 +7,6 @@ import respx
 from faker import Faker
 from httpx import AsyncClient, Response
 
-from .conftest import mock_cloud_resources_creation
-
 
 @contextmanager
 def mock_gcp_calls(with_delete: bool = False, assert_all_called: bool = True) -> None:
@@ -144,11 +142,12 @@ async def test_cannot_get_environment_from_another_org(
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
     name = fake.company()
-    response = await client.post(
-        "/api/v1/organization", json={"name": name}, headers=headers
-    )
-    assert response.status_code == 201
-    org = response.json()
+    with mock_cloud_resources_creation():
+        response = await client.post(
+            "/api/v1/organization", json={"name": name}, headers=headers
+        )
+        assert response.status_code == 201
+        org = response.json()
 
     name = fake.name()
 
@@ -181,18 +180,18 @@ async def test_cannot_get_environment_from_another_org(
 
 @pytest.mark.anyio
 async def test_cannot_delete_environment_from_another_org(
-    client: AsyncClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, mock_cloud_resources_creation: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
-    name = fake.company()
     with mock_cloud_resources_creation():
+        name = fake.company()
         response = await client.post(
             "/api/v1/organization", json={"name": name}, headers=headers
         )
-    assert response.status_code == 201
-    org = response.json()
+        assert response.status_code == 201
+        org = response.json()
 
     name = fake.name()
 

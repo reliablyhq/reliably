@@ -133,17 +133,18 @@ async def test_delete_experiment(
 
 @pytest.mark.anyio
 async def test_cannot_get_experiment_from_another_org(
-    client: AsyncClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, mock_cloud_resources_creation: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
     name = fake.company()
-    response = await client.post(
-        "/api/v1/organization", json={"name": name}, headers=headers
-    )
-    assert response.status_code == 201
-    org = response.json()
+    with mock_cloud_resources_creation():
+        response = await client.post(
+            "/api/v1/organization", json={"name": name}, headers=headers
+        )
+        assert response.status_code == 201
+        org = response.json()
 
     response = await client.post(
         f"/api/v1/organization/{org['id']}/experiments",
@@ -222,17 +223,18 @@ async def test_cannot_delete_experiment_if_plan_still_exists(
 
 @pytest.mark.anyio
 async def test_cannot_delete_experiment_from_another_org(
-    client: AsyncClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, mock_cloud_resources_creation: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
     name = fake.company()
-    response = await client.post(
-        "/api/v1/organization", json={"name": name}, headers=headers
-    )
-    assert response.status_code == 201
-    org = response.json()
+    with mock_cloud_resources_creation():
+        response = await client.post(
+            "/api/v1/organization", json={"name": name}, headers=headers
+        )
+        assert response.status_code == 201
+        org = response.json()
 
     response = await client.post(
         f"/api/v1/organization/{org['id']}/experiments",
