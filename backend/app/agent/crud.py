@@ -87,9 +87,8 @@ async def create_user_agent(
 async def count_agents(db: AsyncSession, org_id: UUID4) -> int:
     return (
         await db.execute(
-            select(func.count(models.Agent.id)).where(
-                models.Agent.org_id == str(org_id)
-            )
+            select(func.count(models.Agent.id))
+            .where(models.Agent.org_id == str(org_id))
             .where(models.Agent.internal.is_(False))
         )
     ).scalar_one()
