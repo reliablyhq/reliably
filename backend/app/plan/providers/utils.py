@@ -35,8 +35,8 @@ def get_experiment_direct_url(
     plan: schemas.Plan, org_id: str, request: Request
 ) -> str:
     exp_id = plan.definition.experiments[0]
-    return request.url_for(
-        "get_raw_experiment", exp_id=str(exp_id), org_id=org_id
+    return str(
+        request.url_for("get_raw_experiment", exp_id=str(exp_id), org_id=org_id)
     )
 
 
