@@ -19,11 +19,21 @@ const getContext = () => {
 };
 
 const loginSubmitHandler = async () => {
+  let location = window.location;
+  let params = new URLSearchParams(location.search);
+
+  if (
+    params.has("join") &&
+    params.get("join") === "success" &&
+    params.has("orgid") &&
+    params.get("orgid") !== undefined
+  ) {
+    context.value === params.get("orgid");
+  }
+
   if (context.value !== undefined) {
     await tryLogin(context.value);
     if (isUserLoggedIn && userToken.value) {
-      let location = window.location;
-      let params = new URLSearchParams(location.search);
       if (params.has("redirect_to")) {
         const redirect = params.get("redirect_to")!;
         if (redirect === "subscribe") {
