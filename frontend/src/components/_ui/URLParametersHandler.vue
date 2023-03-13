@@ -6,10 +6,9 @@ import { onMounted } from "vue";
 import { addNotification } from "@/stores/notifications";
 import type { Notification } from "@/types/ui-types";
 
-let location = window.location;
-let params = new URLSearchParams(location.search);
-
 function handle403Redirect() {
+  let location = window.location;
+  let params = new URLSearchParams(location.search);
   if (params.has("origin") && params.get("origin") === "403") {
     let orgName = params.get("org_name");
     const n: Notification = {
@@ -23,6 +22,8 @@ function handle403Redirect() {
 }
 
 function handleJoinStatus() {
+  let location = window.location;
+  let params = new URLSearchParams(location.search);
   if (params.has("join")) {
     const joinStatus: string = params.get("join")!;
     if (joinStatus === "success") {
