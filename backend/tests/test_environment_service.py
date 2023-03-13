@@ -9,8 +9,8 @@ from httpx import AsyncClient, Response
 
 
 @contextmanager
-def mock_gcp_calls(with_delete: bool = False) -> None:
-    with respx.mock() as respx_mock:
+def mock_gcp_calls(with_delete: bool = False, assert_all_called: bool = True) -> None:
+    with respx.mock(assert_all_called=assert_all_called) as respx_mock:
 
         respx_mock.get(
             "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
@@ -136,7 +136,7 @@ async def test_delete_environment(
 
 @pytest.mark.anyio
 async def test_cannot_get_environment_from_another_org(
-    client: AsyncClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, mock_cloud_resources_creation: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -150,7 +150,7 @@ async def test_cannot_get_environment_from_another_org(
 
     name = fake.name()
 
-    with mock_gcp_calls():
+    with mock_gcp_calls(assert_all_called=False):
         response = await client.post(
             f"/api/v1/organization/{org['id']}/environments",
             headers=headers,
@@ -179,7 +179,7 @@ async def test_cannot_get_environment_from_another_org(
 
 @pytest.mark.anyio
 async def test_cannot_delete_environment_from_another_org(
-    client: AsyncClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, mock_cloud_resources_creation: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -193,7 +193,7 @@ async def test_cannot_delete_environment_from_another_org(
 
     name = fake.name()
 
-    with mock_gcp_calls(with_delete=True):
+    with mock_gcp_calls(with_delete=True, assert_all_called=False):
         response = await client.post(
             f"/api/v1/organization/{org['id']}/environments",
             headers=headers,

@@ -9,14 +9,15 @@ import alembic
 import itsdangerous
 import psycopg2
 import pytest
+import respx
 from _pytest.monkeypatch import MonkeyPatch
 from authlib.oidc.core import UserInfo
 from faker import Faker
 from fastapi import FastAPI
-from httpx import AsyncClient
+from httpx import AsyncClient, Response
 from sqlalchemy import create_engine
 
-from app import account, billing, create_app, organization, token
+from app import account, billing, create_app, login, organization, token
 from app.config import Settings
 from app.database import SessionLocal
 
@@ -162,40 +163,53 @@ async def client(stack_ready: None, application: FastAPI) -> AsyncClient:
 
 
 @pytest.fixture
+def mock_cloud_resources_creation() -> None:
+    with respx.mock(assert_all_called=False) as respx_mock:
+        respx_mock.get(
+            url__regex="http://metadata.google.internal/computeMetadata/v1/instance*"  # noqa
+        ).mock(return_value=Response(200, json={"access_token": "abc"}))
+
+        respx_mock.get(
+            "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
+        ).mock(return_value=Response(200, text="myproject"))
+
+        respx_mock.get(
+            "http://metadata.google.internal/computeMetadata/v1/project/numeric-project-id"  # noqa
+        ).mock(return_value=Response(200, text="123456"))
+
+        respx_mock.post(
+            url__regex=r"https://cloudresourcemanager.googleapis.com/v1/projects/.*:getIamPolicy"  # noqa
+        ).mock(return_value=Response(200, json={"bindings": []}))
+
+        respx_mock.post(
+            url__regex=r"https://.*.googleapis.com/.*"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.get(
+            url__regex=r"https://.*.googleapis.com/.*"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        yield respx_mock
+
+
+@pytest.fixture
 async def authed(
     stack_ready: None, fake: Faker
 ) -> Tuple[
     organization.models.Organization, account.models.User, token.models.Token
 ]:
+    name = fake.name()
+    org, user, _ = await login.tasks.new_org(
+        name=name,
+        info=UserInfo(
+            preferred_username=name, email=fake.company_email()
+        ),
+    )
+
     async with SessionLocal() as db:
-        (
-            org,
-            user,
-        ) = await organization.crud.create_org_and_user_from_registration(
-            db,
-            UserInfo(
-                preferred_username=fake.name(), email=fake.company_email()
-            ),
-        )
-
-        async with SessionLocal() as db:
-            await billing.crud.create_plan(
-                db,
-                billing.schemas.BillingPlanCreate(
-                    org_id=org.id,  # type: ignore
-                    active=True,
-                    definition=billing.schemas.BillingPlanDefinition(
-                        name="free",
-                        limits=billing.schemas.BillingFreePlanLimits(),
-                    ),
-                ),
-            )
-
-        async with SessionLocal() as db:
-            tc = token.schemas.TokenCreate(name="hello")
-            t = await token.crud.create_token(db, org.id, user.id, tc)
-            yield org, user, t
-
+        tc = token.schemas.TokenCreate(name="hello")
+        t = await token.crud.create_token(db, org.id, user.id, tc)
+        yield org, user, t
 
 
 @pytest.fixture

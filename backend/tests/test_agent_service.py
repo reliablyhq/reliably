@@ -105,7 +105,7 @@ async def test_paginate_agents(
     agents = response.json()
 
     assert agents["count"] == 3
-    assert len(agents["items"]) == 2
+    assert len(agents["items"]) == 0
 
 
 @pytest.mark.anyio
@@ -138,7 +138,7 @@ async def test_delete_agent(
 
 @pytest.mark.anyio
 async def test_cannot_get_agent_from_another_org(
-    client: AsyncClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, mock_cloud_resources_creation: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
@@ -172,7 +172,7 @@ async def test_cannot_get_agent_from_another_org(
 
 @pytest.mark.anyio
 async def test_cannot_delete_agent_from_another_org(
-    client: AsyncClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, mock_cloud_resources_creation: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}

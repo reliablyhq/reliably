@@ -90,6 +90,7 @@ async def count_agents(db: AsyncSession, org_id: UUID4) -> int:
             select(func.count(models.Agent.id)).where(
                 models.Agent.org_id == str(org_id)
             )
+            .where(models.Agent.internal.is_(False))
         )
     ).scalar_one()
 
@@ -105,7 +106,7 @@ async def get_user_internal_agent(
         select(models.Agent)
         .where(models.Agent.org_id == str(org_id))
         .where(models.Agent.from_user_id == str(from_user_id))
-        .where(models.Agent.internal == True)  # noqa
+        .where(models.Agent.internal.is_(True))
         .limit(1)
     )
     return results.scalars().first()
@@ -117,7 +118,7 @@ async def get_agents(
     results = await db.execute(
         select(models.Agent)
         .where(models.Agent.org_id == str(org_id))
-        .where(models.Agent.internal != True)  # noqa
+        .where(models.Agent.internal.is_(False))
         .order_by(models.Agent.name)
         .offset(page)
         .limit(limit)
