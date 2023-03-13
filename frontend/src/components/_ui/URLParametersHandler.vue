@@ -55,5 +55,6 @@ function handleJoinStatus() {
 
 onMounted(() => {
   handle403Redirect();
+  handleJoinStatus();
 });
 </script>
