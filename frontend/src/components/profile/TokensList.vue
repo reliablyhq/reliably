@@ -19,6 +19,20 @@
           :org="org.org.id"
         />
       </ul>
+      <ul v-else class="tokensList tableList">
+        <li class="tableList__row tableList__row--header">
+          <div class="tableList__cell">Name</div>
+          <div class="tableList__cell">Value</div>
+          <div class="tableList__cell">Creation Date</div>
+          <div class="tableList__cell">
+            <span class="screen-reader-text">Actions</span>
+          </div>
+        </li>
+        <li class="tableList__cell">
+          You don't have any token for organization
+          <strong>{{ org.org.name }}</strong>
+        </li>
+      </ul>
     </div>
   </div>
 </template>
