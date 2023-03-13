@@ -414,7 +414,7 @@ resource "google_cloud_run_service" "backend_service" {
         "run.googleapis.com/cloudsql-instances"   = data.google_secret_manager_secret_version.db_connection_name.secret_data
         "run.googleapis.com/cpu-throttling"       = true
         "autoscaling.knative.dev/maxScale"        = 10
-        "autoscaling.knative.dev/minScale"        = 0
+        "autoscaling.knative.dev/minScale"        = 1
       }
     }
     spec {
