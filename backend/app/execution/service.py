@@ -216,6 +216,12 @@ async def set_user_state(
             org.id,  # type: ignore
         )
 
+    if state.current in ("pending", "running", "finished") and state.plan_id:
+        async with SessionLocal() as session:
+            await plan.crud.update_executions_count(
+                session, org.id, state.plan_id  # type: ignore
+            )
+
     if state.current == "finished":
         journal = cast(Dict, exec.result)
 

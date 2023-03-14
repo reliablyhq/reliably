@@ -11,6 +11,7 @@ __all__ = ["Execution", "ExecutionCreate", "Executions"]
 
 class ExecutionPendingState(BaseSchema):
     current: Literal["pending"] = "pending"
+    plan_id: UUID4 | None
     created_on: datetime = Field(
         default_factory=lambda: datetime.utcnow().replace(tzinfo=timezone.utc)
     )
@@ -18,6 +19,7 @@ class ExecutionPendingState(BaseSchema):
 
 class ExecutionRunningState(BaseSchema):
     current: Literal["running"] = "running"
+    plan_id: UUID4 | None
     started_on: datetime = Field(
         default_factory=lambda: datetime.utcnow().replace(tzinfo=timezone.utc)
     )
@@ -25,6 +27,7 @@ class ExecutionRunningState(BaseSchema):
 
 class ExecutionFinishedState(BaseSchema):
     current: Literal["finished"] = "finished"
+    plan_id: UUID4 | None
     finished_on: datetime = Field(
         default_factory=lambda: datetime.utcnow().replace(tzinfo=timezone.utc)
     )
