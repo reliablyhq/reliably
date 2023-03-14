@@ -92,8 +92,11 @@
           Waiting, before scaling nack up, must be a positive number or zero.
         </p>
       </div>
-      <ExperimentContributions v-model="contributions" />
-      <ExperimentTags v-model="tags" />
+      <details class="inputWrapper inputWrapper--details">
+        <summary>Contributions and tags</summary>
+        <ExperimentContributions v-model="contributions" />
+        <ExperimentTags v-model="tags" />
+      </details>
       <div class="inputWrapper">
         <button
           @click.prevent="create(false)"
@@ -163,25 +166,19 @@ const onWaitFordBlur = (): void => {
 };
 
 const contributions = ref<Contributions>({
-  availability: "none",
-  latency: "none",
+  availability: "high",
+  latency: "medium",
   security: "none",
-  performance: "none",
+  errors: "high",
 });
 
-const tags = ref<string[]>([]);
+const tags = ref<string[]>(["kubernetes", "deployment"]);
 
 let verification: ExperimentDefinition = {
   version: "1.0.0",
   title: "Scaling deployment down has minimum impact over our availability",
   description:
     "How far down can we scale our deployment and still meet our criteria",
-  tags: ["kubernetes", "deployment"],
-  contributions: {
-    availability: "high",
-    security: "none",
-    performance: "none",
-  },
   method: [
     {
       type: "action",

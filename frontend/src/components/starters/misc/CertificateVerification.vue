@@ -105,8 +105,11 @@
           v-model="certIssuer"
         />
       </div>
-      <ExperimentContributions v-model="contributions" />
-      <ExperimentTags v-model="tags" />
+      <details class="inputWrapper inputWrapper--details">
+        <summary>Contributions and tags</summary>
+        <ExperimentContributions v-model="contributions" />
+        <ExperimentTags v-model="tags" />
+      </details>
       <div class="inputWrapper">
         <button
           @click.prevent="create(false)"
@@ -207,13 +210,13 @@ const checkIfFinferprintIsValid = (): void => {
 const certIssuer = ref<string>("");
 
 const contributions = ref<Contributions>({
-  availability: "none",
+  availability: "high",
   latency: "none",
-  security: "none",
-  performance: "none",
+  security: "high",
+  errors: "none",
 });
 
-const tags = ref<string[]>([]);
+const tags = ref<string[]>(["tls", "certificate", "security"]);
 
 let verification: ExperimentDefinition = {
   version: "1.0.0",

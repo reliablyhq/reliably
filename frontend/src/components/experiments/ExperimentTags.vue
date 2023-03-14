@@ -21,14 +21,14 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, computed, watch } from "vue";
+import { toRefs, ref, computed, watch, onMounted } from "vue";
 
 const props = defineProps<{
   modelValue: string[];
   importMode?: boolean;
   formWrap?: boolean;
 }>();
-const { importMode, formWrap } = toRefs(props);
+const { modelValue, importMode, formWrap } = toRefs(props);
 
 const emit = defineEmits(["update:modelValue"]);
 
@@ -42,9 +42,22 @@ const tagsArr = computed<string[]>(() => {
   return arr;
 });
 
+function handlePresetTags() {
+  let str = "";
+  modelValue.value.forEach((t: string) => {
+    str += `${t}, `;
+  });
+  str = str.slice(0, -2);
+  tags.value = str;
+}
+
 // Emit to parent when there's a change
 watch(tagsArr, async () => {
   emit("update:modelValue", tagsArr.value);
+});
+
+onMounted(() => {
+  handlePresetTags();
 });
 </script>
 

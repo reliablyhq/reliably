@@ -89,8 +89,11 @@
           Target must be a number between 0 and 100.
         </p>
       </div>
-      <ExperimentContributions v-model="contributions" />
-      <ExperimentTags v-model="tags" />
+      <details class="inputWrapper inputWrapper--details">
+        <summary>Contributions and tags</summary>
+        <ExperimentContributions v-model="contributions" />
+        <ExperimentTags v-model="tags" />
+      </details>
       <div class="inputWrapper">
         <button
           @click.prevent="create(false)"
@@ -194,25 +197,19 @@ const isTargetOutOfBounds = computed<boolean>(() => {
 });
 
 const contributions = ref<Contributions>({
-  security: "low",
-  performance: "none",
   availability: "low",
-  quality: "high",
+  latency: "none",
+  security: "low",
+  errors: "none",
 });
 
-const tags = ref<string[]>([]);
+const tags = ref<string[]>(["github", "dev", "team"]);
 
 let verification: ExperimentDefinition = {
   version: "1.0.0",
   title: "Teams can sustain a healthy capacity towards closing PRs",
   description:
     "Keep an eye on a team's health by reviewing how regularly PRs are closed in a repository. The goal is to understand if teams are over-committed and cannot respond to the influx of new work.",
-  contributions: {
-    security: "low",
-    performance: "none",
-    availability: "low",
-    quality: "high",
-  },
   secrets: {
     kubernetes: {
       token: {

@@ -23,8 +23,11 @@
           Label doesn't seem to be a valid selector.
         </p>
       </div>
-      <ExperimentContributions v-model="contributions" />
-      <ExperimentTags v-model="tags" />
+      <details class="inputWrapper inputWrapper--details">
+        <summary>Contributions and tags</summary>
+        <ExperimentContributions v-model="contributions" />
+        <ExperimentTags v-model="tags" />
+      </details>
       <div class="inputWrapper">
         <button
           @click.prevent="create(false)"
@@ -64,25 +67,19 @@ const onLabelselectorBlur = (): void => {
 };
 
 const contributions = ref<Contributions>({
-  availability: "none",
-  latency: "none",
+  availability: "high",
+  latency: "medium",
   security: "none",
-  performance: "none",
+  errors: "medium",
 });
 
-const tags = ref<string[]>([]);
+const tags = ref<string[]>(["kubernetes", "pods"]);
 
 let verification: ExperimentDefinition = {
   version: "1.0.0",
   title: "Temporarily losing capacity does not impact our availability",
   description:
     "Evaluate the impact of randomly losing a bit of capacity in the a service. This may inform us if we need to increase or decrease it.",
-  tags: ["kubernetes", "pod"],
-  contributions: {
-    availability: "high",
-    security: "none",
-    performance: "none",
-  },
   method: [
     {
       type: "action",
