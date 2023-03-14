@@ -197,25 +197,19 @@ const isTargetOutOfBounds = computed<boolean>(() => {
 });
 
 const contributions = ref<Contributions>({
-  security: "low",
-  performance: "none",
   availability: "low",
-  quality: "high",
+  latency: "none",
+  security: "low",
+  errors: "none",
 });
 
-const tags = ref<string[]>([]);
+const tags = ref<string[]>(["github", "dev", "team"]);
 
 let verification: ExperimentDefinition = {
   version: "1.0.0",
   title: "Teams can sustain a healthy capacity towards closing PRs",
   description:
     "Keep an eye on a team's health by reviewing how regularly PRs are closed in a repository. The goal is to understand if teams are over-committed and cannot respond to the influx of new work.",
-  contributions: {
-    security: "low",
-    performance: "none",
-    availability: "low",
-    quality: "high",
-  },
   secrets: {
     kubernetes: {
       token: {

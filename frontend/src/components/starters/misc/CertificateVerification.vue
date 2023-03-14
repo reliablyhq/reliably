@@ -210,13 +210,13 @@ const checkIfFinferprintIsValid = (): void => {
 const certIssuer = ref<string>("");
 
 const contributions = ref<Contributions>({
-  availability: "none",
+  availability: "high",
   latency: "none",
-  security: "none",
-  performance: "none",
+  security: "high",
+  errors: "none",
 });
 
-const tags = ref<string[]>([]);
+const tags = ref<string[]>(["tls", "certificate", "security"]);
 
 let verification: ExperimentDefinition = {
   version: "1.0.0",

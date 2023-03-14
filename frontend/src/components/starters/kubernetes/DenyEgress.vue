@@ -102,25 +102,19 @@ const onWaitFordBlur = (): void => {
 };
 
 const contributions = ref<Contributions>({
-  availability: "none",
-  latency: "none",
-  security: "none",
-  performance: "none",
+  availability: "high",
+  latency: "high",
+  security: "low",
+  errors: "medium",
 });
 
-const tags = ref<string[]>([]);
+const tags = ref<string[]>(["kubernetes", "pods", "networking"]);
 
 let verification: ExperimentDefinition = {
   version: "1.0.0",
   title: "Losing egress from pods should be alerted in some capacity",
   description:
     "Egress loss from pods is a pretty bad condition that we need to monitor for",
-  tags: ["kubernetes", "pod", "egress"],
-  contributions: {
-    availability: "high",
-    security: "none",
-    performance: "none",
-  },
   method: [
     {
       type: "action",
