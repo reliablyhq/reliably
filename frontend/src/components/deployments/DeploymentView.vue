@@ -149,7 +149,7 @@ onMounted(async () => {
   isLoading.value = true;
   getCurrentId();
   await getDeployment();
-  if (deploy.value?.definition.type === "gituhb") {
+  if (deploy.value?.definition.type === "github") {
     repository.value = urlToRepository(
       (deploy.value?.definition as GitHubDeploymentDefinition).repo!
     );
