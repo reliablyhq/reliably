@@ -15,6 +15,12 @@
       >
         <ReliablyLogo />
       </span>
+      <span
+        v-else-if="deployment.definition.type === 'reliably_cli'"
+        title="Reliably CLI Deployment"
+      >
+        <ReliablyLogo />
+      </span>
     </div>
     <div class="tableList__cell deploymentPreview__name">
       <a :href="`/deployments/view?id=${deployment.id}`">

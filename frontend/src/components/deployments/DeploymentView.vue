@@ -34,6 +34,13 @@
       >
         <ReliablyLogo />
       </span>
+      <span
+        class="deploymentInfo__icon"
+        title="Reliably CLI Deployment"
+        v-else-if="deploy.definition.type === 'reliably_cli'"
+      >
+        <ReliablyLogo />
+      </span>
       Created <TimeAgo :timestamp="deploy.created_date" />
       <span v-if="deploy.definition.type === 'github'">
         for repository {{ repository?.organization }}/<strong>{{
