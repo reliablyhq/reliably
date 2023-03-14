@@ -183,8 +183,8 @@ async def get_checkout_session(
                     "checkout_id": str(checkout.id),
                 },
                 mode="subscription",
-                success_url=f"{base_url}/settings/billing?{success_qs}",
-                cancel_url=f"{base_url}/settings/billing?{failure_qs}",
+                success_url=f"{base_url}/settings/organization?{success_qs}",
+                cancel_url=f"{base_url}/settings/organization?{failure_qs}",
                 consent_collection={"terms_of_service": "required"},
                 tax_id_collection={
                     "enabled": True,
