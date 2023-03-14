@@ -31,9 +31,10 @@ const currentPath = Astro.url.pathname;
       </li>
       <li>
         <a
-          href="/settings/billing/"
+          href="/settings/organization/"
           data-truc={currentPath}
-          aria-current={removeTrailingSlash(currentPath) === "/settings/billing"
+          aria-current={removeTrailingSlash(currentPath) ===
+          "/settings/organization"
             ? "page"
             : false}
         >

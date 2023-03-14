@@ -298,7 +298,7 @@ async function handleURLParams() {
     if (currentOrganizationId.value !== subscriptionId) {
       await changeOrganization(subscriptionId);
       location.replace(
-        `/settings/billing/?success=${subscriptionStatus}&orgid=${subscriptionId}&org=${subscriptionName}`
+        `/settings/organization/?success=${subscriptionStatus}&orgid=${subscriptionId}&org=${subscriptionName}`
       );
     } else {
       if (subscriptionStatus === "true") {
