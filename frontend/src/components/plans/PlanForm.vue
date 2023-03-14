@@ -117,7 +117,7 @@
           >.
         </p>
       </div>
-      <div class="inputWrapper inputWrapper--tick">
+      <div v-if="false" class="inputWrapper inputWrapper--tick">
         <div>
           <input
             type="checkbox"
