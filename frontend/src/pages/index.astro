@@ -4,6 +4,7 @@ import { Icon } from "astro-icon";
 import ExperimentsContributionsRadar from "@/components/charts/ExperimentsContributionsRadar.vue";
 import ExecutionsContributionsRadar from "@/components/charts/ExecutionsContributionsRadar.vue";
 import AsyncExecutionsMatrix from "@/components/charts/AsyncExecutionsMatrix.vue";
+import DashboardActions from "@/components/_ui/DashboardActions.vue";
 import ContributionsScatterChart from "@/components/charts/ContributionsScatterChart.vue";
 import URLParametersHandler from "@/components/_ui/URLParametersHandler.vue";
 ---
@@ -44,6 +45,7 @@ each time they are actually run"
         <h2>Executions</h2>
         <AsyncExecutionsMatrix client:load />
       </section>
+      <DashboardActions client:load />
       <section class="dashboardItem dashboardItem--wide">
         <h2>
           Executions Contributions Timeline
@@ -69,6 +71,7 @@ for your recent executions"
     gap: var(--space-medium);
 
     .dashboardItem {
+      min-width: 0;
       padding: var(--space-small);
 
       background-color: var(--section-background);
@@ -87,6 +90,8 @@ for your recent executions"
         margin-top: 0;
         margin-bottom: 0;
         padding-right: 2.4rem;
+
+        font-size: 1.8rem;
 
         span {
           position: absolute;
