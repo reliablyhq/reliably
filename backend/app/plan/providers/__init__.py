@@ -7,7 +7,7 @@ from app.database import SessionLocal
 from app.observability import span
 
 from .. import crud, errors, schemas
-from . import github, noop, rbly
+from . import cli, github, noop, rbly
 from .utils import (
     get_deployment_from_plan,
     get_environment_from_plan,
@@ -62,6 +62,8 @@ async def schedule_plan(
                     await rbly.execute_plan(
                         plan, dep, env, integrations, org_id, user_id, request
                     )
+                case "cli":
+                    await cli.execute_plan(plan, dep)
                 case "noop":  # noqa
                     await noop.execute_plan(plan, dep)
         except errors.PlanFailedError as x:
@@ -121,6 +123,8 @@ async def delete_plan(plan: schemas.Plan, org_id: str) -> None:
                             f"failed to fetch environment: {str(x)}",
                         ) from x
                     await rbly.delete_plan(plan, dep, env)
+                case "cli":
+                    await cli.delete_plan(plan, dep)
                 case "noop":  # noqa
                     await noop.delete_plan(plan, dep)
         except errors.PlanFailedError as e:

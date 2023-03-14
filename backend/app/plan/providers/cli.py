@@ -1,0 +1,17 @@
+from app import deployment
+
+from .. import schemas
+
+__all__ = ["delete_plan", "execute_plan"]
+
+
+async def execute_plan(
+    plan: schemas.Plan, dep: deployment.schemas.Deployment
+) -> None:  # noqa
+    pass
+
+
+async def delete_plan(
+    plan: schemas.Plan, dep: deployment.schemas.Deployment
+) -> None:
+    pass

@@ -51,9 +51,13 @@ class DeploymentReliablyCloudDefinition(BaseSchema):
     location: str = "europe-west1"
 
 
+class DeploymentCLIDefinition(BaseSchema):
+    type: Literal["cli"] = "cli"
+
+
 class DeploymentBase(BaseSchema):  # pragma: no cover
     name: str
-    definition: DeploymentGitHubDefinition | DeploymentReliablyCloudDefinition | DeploymentNoopDefinition  # noqa
+    definition: DeploymentGitHubDefinition | DeploymentReliablyCloudDefinition | DeploymentCLIDefinition | DeploymentNoopDefinition  # noqa
 
     class Config:
         smart_union = True
