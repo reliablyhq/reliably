@@ -107,13 +107,13 @@ const onThresholdBlur = (): void => {
 };
 
 const contributions = ref<Contributions>({
-  availability: "none",
-  latency: "none",
+  availability: "low",
+  latency: "high",
   security: "none",
-  performance: "none",
+  errors: "high",
 });
 
-const tags = ref<string[]>([]);
+const tags = ref<string[]>(["latency"]);
 
 let verification: ExperimentDefinition = {
   version: "1.0.0",

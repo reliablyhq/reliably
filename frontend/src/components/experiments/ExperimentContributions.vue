@@ -51,12 +51,8 @@
         </select>
       </div>
       <div class="contributions__item">
-        <label for="performanceValue">Performance</label>
-        <select
-          name="performanceValue"
-          id="performanceValue"
-          v-model="performanceValue"
-        >
+        <label for="errorsValue">Errors</label>
+        <select name="errorsValue" id="errorsValue" v-model="errorsValue">
           <option value="none">None</option>
           <option value="low">Low</option>
           <option value="medium">Medium</option>
@@ -70,8 +66,8 @@
       >
         <input type="text" v-model="customContributions[index]" />
         <select
-          name="performanceValue"
-          id="performanceValue"
+          name="errorsValue"
+          id="errorsValue"
           v-model="customContributionsValues[index]"
         >
           <option value="none">None</option>
@@ -118,7 +114,7 @@ const emit = defineEmits(["update:modelValue"]);
 const availabilityValue = ref<ContributionTypes>("none");
 const latencyValue = ref<ContributionTypes>("none");
 const securityValue = ref<ContributionTypes>("none");
-const performanceValue = ref<ContributionTypes>("none");
+const errorsValue = ref<ContributionTypes>("none");
 
 const customContributions = ref<string[]>([""]);
 const customContributionsValues = ref<ContributionTypes[]>(["none"]);
@@ -141,7 +137,7 @@ const contributionsObject = computed<Contributions>(() => {
     availability: availabilityValue.value,
     latency: latencyValue.value,
     security: securityValue.value,
-    performance: performanceValue.value,
+    errors: errorsValue.value,
   };
 
   for (const [index, value] of customContributions.value.entries()) {
@@ -162,7 +158,7 @@ onMounted(() => {
   availabilityValue.value = modelValue.value.availability;
   latencyValue.value = modelValue.value.latency;
   securityValue.value = modelValue.value.security;
-  performanceValue.value = modelValue.value.performance;
+  errorsValue.value = modelValue.value.errors;
 });
 </script>
 
