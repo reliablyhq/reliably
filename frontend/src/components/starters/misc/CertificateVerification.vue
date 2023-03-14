@@ -106,7 +106,7 @@
         />
       </div>
       <details class="inputWrapper inputWrapper--details">
-        <summary>Advanced</summary>
+        <summary>Contributions and tags</summary>
         <ExperimentContributions v-model="contributions" />
         <ExperimentTags v-model="tags" />
       </details>

@@ -42,8 +42,11 @@
           should respond you consider
         </p>
       </div>
-      <ExperimentContributions v-model="contributions" />
-      <ExperimentTags v-model="tags" />
+      <details class="inputWrapper inputWrapper--details">
+        <summary>Contributions and tags</summary>
+        <ExperimentContributions v-model="contributions" />
+        <ExperimentTags v-model="tags" />
+      </details>
       <div class="inputWrapper">
         <button
           @click.prevent="create(false)"
@@ -120,7 +123,7 @@ let verification: ExperimentDefinition = {
   runtime: {
     hypothesis: {
       strategy: "after-method-only",
-    }
+    },
   },
   configuration: {
     reliably_latency: 0.2,

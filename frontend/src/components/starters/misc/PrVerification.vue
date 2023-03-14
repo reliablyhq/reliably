@@ -89,8 +89,11 @@
           Target must be a number between 0 and 100.
         </p>
       </div>
-      <ExperimentContributions v-model="contributions" />
-      <ExperimentTags v-model="tags" />
+      <details class="inputWrapper inputWrapper--details">
+        <summary>Contributions and tags</summary>
+        <ExperimentContributions v-model="contributions" />
+        <ExperimentTags v-model="tags" />
+      </details>
       <div class="inputWrapper">
         <button
           @click.prevent="create(false)"
