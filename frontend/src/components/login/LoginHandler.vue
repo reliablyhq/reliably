@@ -38,7 +38,7 @@ const loginSubmitHandler = async () => {
         const redirect = params.get("redirect_to")!;
         if (redirect === "subscribe") {
           const plan = params.get("plan");
-          location.replace(`/settings/billing/?plan=${plan}`);
+          location.replace(`/settings/organization/?plan=${plan}`);
         }
       } else if (params.has("join")) {
         const join = params.get("join");

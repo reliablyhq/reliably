@@ -2,7 +2,7 @@
   <section class="dashboardActions">
     <h2 class="screen-reader-text">Suggestions</h2>
     <a
-      href="/settings/billing/"
+      href="/settings/organization/"
       class="dashboardAction dashboardAction--invite"
     >
       <div class="dashboardAction__content">
