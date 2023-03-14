@@ -52,7 +52,7 @@ class DeploymentReliablyCloudDefinition(BaseSchema):
 
 
 class DeploymentCLIDefinition(BaseSchema):
-    type: Literal["cli"] = "cli"
+    type: Literal["reliably_cli"] = "reliably_cli"
 
 
 class DeploymentBase(BaseSchema):  # pragma: no cover
