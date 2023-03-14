@@ -2,16 +2,6 @@
   <section class="dashboardActions">
     <h2 class="screen-reader-text">Suggestions</h2>
     <a
-      href="/settings/organization/"
-      class="dashboardAction dashboardAction--invite"
-    >
-      <div class="dashboardAction__content">
-        <h3>Invite teammates</h3>
-        <p>Share experiments and findings to learn faster</p>
-      </div>
-      <div class="dashboardAction__icon"><UserPlus /></div>
-    </a>
-    <a
       href="/experiments/starters/"
       class="dashboardAction dashboardAction--starter"
     >
@@ -37,6 +27,16 @@
         <p>Integrate Reliably with your current tooling</p>
       </div>
       <div class="dashboardAction__icon"><SettingsIcon /></div>
+    </a>
+    <a
+      href="/settings/organization/"
+      class="dashboardAction dashboardAction--invite"
+    >
+      <div class="dashboardAction__content">
+        <h3>Invite teammates</h3>
+        <p>Share experiments and findings to learn faster</p>
+      </div>
+      <div class="dashboardAction__icon"><UserPlus /></div>
     </a>
   </section>
 </template>
