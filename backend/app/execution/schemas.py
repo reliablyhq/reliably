@@ -42,18 +42,21 @@ class ExecutionStateUser(BaseSchema):
 
 class ExecutionTerminateState(BaseSchema):
     current: Literal["terminate"] = "terminate"
+    plan_id: UUID4 | None
     skip_rollbacks: bool = False
     user: ExecutionStateUser | None
 
 
 class ExecutionPauseState(BaseSchema):
     current: Literal["pause"] = "pause"
+    plan_id: UUID4 | None
     duration: conint(ge=0, le=3300, strict=True)  # type: ignore
     user: ExecutionStateUser | None
 
 
 class ExecutionResumeState(BaseSchema):
     current: Literal["resume"] = "resume"
+    plan_id: UUID4 | None
     user: ExecutionStateUser | None
 
 
