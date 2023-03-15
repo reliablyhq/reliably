@@ -70,7 +70,7 @@ async def login_with_provider(request: Request, provider: str) -> None:
             flow = await crud.create_auth_flow(db, provider, state)
             state_hash = str(flow.nonce)
 
-        redirect_uri = request.url_for(f"auth_with_{provider}")
+        redirect_uri = str(request.url_for(f"auth_with_{provider}"))
         response = await client.authorize_redirect(
             request,
             redirect_uri=redirect_uri,
