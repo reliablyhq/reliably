@@ -75,6 +75,21 @@
           </dd>
         </div>
       </dl>
+      <div class="planDetails__cli">
+        <div class="planDetails__cliLink">
+          <label for="cliCommand"> Run with the Reliably CLI</label>
+          <pre
+            id="cliCommand"
+            @click.prevent="copyCliCommand"
+          ><code><span>reliably</span> service plan execute <span>{{ id }}</span></code></pre>
+          <button
+            class="button button--primary"
+            @click.prevent="copyCliCommand"
+          >
+            Copy to clipboard
+          </button>
+        </div>
+      </div>
     </section>
     <section v-if="hasIntegrations" class="planIntegrations">
       <h2>Integrations</h2>
@@ -125,15 +140,18 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
+import { useClipboard } from "@vueuse/core";
 import { shortenUuid } from "@/utils/strings";
 import type { Deployment } from "@/types/deployments";
 import type { Plan } from "@/types/plans";
 import type { Integration } from "@/types/integrations";
+import type { Notification } from "@/types/ui-types";
 
 import { plan, fetchPlan } from "@/stores/plans";
 import { experiment, fetchExperiment } from "@/stores/experiments";
 import { integration, fetchIntegration } from "@/stores/integrations";
 import { deployment, fetchDeployment } from "@/stores/deployments";
+import { addNotification } from "@/stores/notifications";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
@@ -199,6 +217,21 @@ const getDeployment = async () => {
   await fetchDeployment(p.value?.definition.deployment.deployment_id!);
   let deploy = deployment.get() as Deployment;
   deploymentName.value = deploy.name;
+};
+
+const cliCommand = computed<string>(() => {
+  return `reliably service plan execute ${id.value}`;
+});
+const { text, copy, copied, isSupported } = useClipboard();
+const copyCliCommand = () => {
+  copy(cliCommand.value);
+  const n: Notification = {
+    title: "Invitation link copied to clipboard",
+    message:
+      "Your invitation link has been copied to your clipboard. Go invite some teammates!",
+    type: "success",
+  };
+  addNotification(n);
 };
 
 const planExperiments = ref<{ title: string; id: string }[]>([]);
@@ -309,6 +342,74 @@ onMounted(async () => {
             height: 2rem;
             margin-right: 0.4rem;
             vertical-align: -0.3rem;
+          }
+        }
+      }
+    }
+
+    &__cli {
+      margin-bottom: var(--space-small);
+
+      background-color: var(--section-background);
+      border-radius: var(--border-radius-s);
+    }
+
+    &__cliLink {
+      display: flex;
+      align-items: center;
+      gap: var(--space-small);
+
+      label {
+        flex: 1 0 auto;
+
+        font-weight: 500;
+      }
+
+      pre {
+        position: relative;
+
+        display: block;
+        width: 100%;
+        margin: 0;
+        padding: 0.5em 0.5rem 0.5rem 2rem;
+
+        background-color: white;
+        border: 0.1rem solid var(--form-input-border);
+        border-radius: var(--border-radius-m);
+
+        color: var(--text-color);
+        font-size: 1.6rem;
+
+        &:focus {
+          outline: 2px solid var(--form-input-focus);
+        }
+
+        &[readonly] {
+          &:focus {
+            outline: none;
+          }
+        }
+
+        &::before {
+          content: "$";
+
+          display: block;
+
+          position: absolute;
+          top: 0.8rem;
+          left: 0.5rem;
+        }
+
+        code {
+          > span {
+            &:first-child {
+              color: var(--green-500);
+              font-weight: 700;
+            }
+
+            &:last-child {
+              color: var(--pink-500);
+            }
           }
         }
       }
