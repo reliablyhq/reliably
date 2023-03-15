@@ -4,23 +4,47 @@
   </section>
   <section class="login" :class="{ 'login--error': hasLoginFailed }">
     <ReliablyLogo class="logo" />
-    <a
-      :href="`/login/with/github${params}`"
-      class="loginButton loginButton--github button"
-    >
-      <GithubLogo />
-      {{ actionVerb }} with GitHub
-    </a>
-    <a
-      :href="`/login/with/google${params}`"
-      class="loginButton loginButton--google button"
-    >
-      <GoogleG />
-      {{ actionVerb }} with Google
-    </a>
+    <div class="login__links" :class="{ 'login__links--disabled': !acceptTOS }">
+      <a
+        :href="loginWithGitHubUrl"
+        class="loginButton loginButton--github button"
+      >
+        <GithubLogo />
+        {{ actionVerb }} with GitHub
+      </a>
+      <a
+        :href="loginWithGoogleUrl"
+        class="loginButton loginButton--google button"
+      >
+        <GoogleG />
+        {{ actionVerb }} with Google
+      </a>
+    </div>
     <p v-if="hasLoginFailed" class="login__error">
       We couldn't log you in. Please try again.
     </p>
+    <form class="form">
+      <div class="inputWrapper inputWrapper--tick">
+        <div>
+          <input
+            type="checkbox"
+            v-model="acceptTOS"
+            id="acceptTOS"
+            name="acceptTOS"
+          />
+          <label for="acceptTOS">
+            I accept Reliably's
+            <a
+              href="https://reliably.com/legal/"
+              target="_blank"
+              rel="noopener noreferer"
+            >
+              Terms of Service
+            </a>
+          </label>
+        </div>
+      </div>
+    </form>
   </section>
 </template>
 
@@ -36,6 +60,16 @@ const props = defineProps<{
   join?: boolean;
 }>();
 const { register, join } = toRefs(props);
+
+const acceptTOS = ref<boolean>(false);
+
+const loginWithGitHubUrl = computed<string>(() => {
+  return acceptTOS.value ? `/login/with/github${params.value}` : "";
+});
+
+const loginWithGoogleUrl = computed<string>(() => {
+  return acceptTOS.value ? `/login/with/google${params.value}` : "";
+});
 
 const hasLoginFailed = ref(false);
 const getLoginStatus = () => {
@@ -129,6 +163,17 @@ onMounted(() => {
     width: 20rem;
   }
 
+  &__links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-medium);
+
+    &--disabled {
+      cursor: not-allowed;
+    }
+  }
+
   .loginButton {
     display: flex;
     align-items: center;
@@ -148,6 +193,11 @@ onMounted(() => {
       background-color: var(--google-background);
 
       color: var(--text-color);
+    }
+
+    &[href=""] {
+      opacity: 0.5;
+      pointer-events: none;
     }
   }
 
