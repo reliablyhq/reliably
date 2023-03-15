@@ -4,7 +4,7 @@ from authlib.oidc.core import UserInfo
 from fastapi import BackgroundTasks
 from sqlalchemy.exc import IntegrityError
 
-from app import account, agent, billing, organization, series
+from app import account, agent, billing, deployment, organization, series
 from app.database import SessionLocal
 from app.observability import span
 
@@ -93,6 +93,17 @@ async def new_org(
 
     with span("new-org-initialize-series", attributes=attrs):
         await series.crud.org.initialize_org_series(org_id)
+
+    with span("new-org-default-cloud-deployment", attributes=attrs):
+        async with SessionLocal() as db:
+            definition = deployment.schemas.DeploymentReliablyCloudDefinition()
+            await deployment.crud.create_deployment(
+                db,
+                org.id,  # type: ignore
+                deployment.schemas.DeploymentCreate(
+                    name="cloud", definition=definition
+                ),
+            )
 
     if background_tasks:
         with span("new-org-create-cloud-resources", attributes=attrs):
