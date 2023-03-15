@@ -58,6 +58,44 @@ async def create(
     return new_org
 
 
+@top_level_router.get(
+    "",
+    response_model=schemas.Organizations,
+    status_code=status.HTTP_200_OK,
+    description="List the user's organizations",
+    tags=["Organization"],
+    summary="List the user's organizations",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.Organizations,
+            "description": "OK",
+        },
+    },
+)
+async def list_(
+    page: int | None = Query(1, ge=1, le=sys.maxsize),
+    limit: int | None = Query(10, gt=0, le=10),
+    user: account.models.User = Depends(with_admin_user),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, int | List[models.Organization]]:
+    count = await crud.count_user_organizations(db, user.id)  # type: ignore
+
+    if not count:
+        return {"count": 0, "items": []}
+
+    page = max((page - 1) if page is not None else 0, 0)
+    limit = max(limit if limit is not None else 10, 0)
+
+    if (limit * page) > count:
+        return {"count": count, "items": []}
+
+    orgs = await crud.get_user_orgs(
+        db, user.id, page=limit * page, limit=limit  # type: ignore
+    )
+
+    return {"count": count, "items": orgs}
+
+
 @router.get(
     "/",
     response_model=schemas.Organization,

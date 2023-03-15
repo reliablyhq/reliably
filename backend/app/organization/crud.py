@@ -142,6 +142,16 @@ async def get_org_users(
     )
 
 
+async def count_user_organizations(db: AsyncSession, user_id: UUID4) -> int:
+    return (
+        await db.execute(
+            select(func.count(models.OrganizationUsers.org_id))
+            .where(models.OrganizationUsers.user_id == str(user_id))
+            .where(models.OrganizationUsers.agent.is_(False))
+        )
+    ).scalar_one()
+
+
 async def get_user_orgs(
     db: AsyncSession, user_id: UUID4, page: int = 0, limit: int = 10
 ) -> List[models.Organization]:
