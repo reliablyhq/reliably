@@ -385,6 +385,14 @@ const buildTimeline = () => {
       execution_status: status,
     };
     timeline.value.push(end);
+  } else {
+    let running: ExecutionTimelineEvent = {
+      title: "Running",
+      date: "Now",
+      type: "experiment",
+      execution_status: "running",
+    };
+    timeline.value.push(running);
   }
 };
 
