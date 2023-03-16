@@ -1,6 +1,7 @@
 <template>
-  <LoadingPlaceholder v-if="isLoading" />
-  <ul v-else-if="ints.total > 0" class="environmentsList tableList">
+  <LoadingPlaceholder size="large" v-if="isLoading" />
+  <NoData message="You don't have any activation yet" v-if="ints.total === 0" />
+  <ul v-else class="environmentsList tableList">
     <li class="tableList__row tableList__row--header">
       <div class="tableList__cell"></div>
       <div class="tableList__cell">Name</div>
@@ -27,6 +28,7 @@ import type { PagerData } from "@/types/pager";
 import { integrations, fetchIntegrations } from "@/stores/integrations";
 import { useStore } from "@nanostores/vue";
 
+import NoData from "@/components/_ui/NoData.vue";
 import IntegrationPreview from "@/components/integrations/IntegrationPreview.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import Pager from "@/components/_ui/Pager.vue";

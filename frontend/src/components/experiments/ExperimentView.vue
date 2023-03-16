@@ -1,5 +1,5 @@
 <template>
-  <LoadingPlaceholder v-if="isLoading" />
+  <LoadingPlaceholder size="large" v-if="isLoading" />
   <article
     class="experimentView"
     v-else-if="exp !== undefined && exp !== null && exp.id !== undefined"
@@ -21,10 +21,7 @@
         >
           Delete experiment
         </button>
-        <a
-          :href="`/plans/new/?exp=${exp.id}`"
-          class="button button--creative"
-        >
+        <a :href="`/plans/new/?exp=${exp.id}`" class="button button--creative">
           Run experiment
         </a>
       </div>
@@ -167,7 +164,6 @@ import ExperimentMethod from "@/components/experiments/ExperimentMethod.vue";
 import ExperimentExecutions from "@/components/executions/ExperimentExecutions.vue";
 import ExperimentPlans from "@/components/plans/ExperimentPlans.vue";
 
-
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
 const exp = ref<Experiment | undefined>(undefined);
@@ -277,10 +273,10 @@ const hasRollbacks = computed<boolean>(() => {
 const isDefinitionDisplayed = ref<boolean>(false);
 const displayExperimentDefinition = () => {
   isDefinitionDisplayed.value = true;
-}
+};
 const closeExperimentDefinition = () => {
   isDefinitionDisplayed.value = false;
-}
+};
 
 const isDeleteDisplayed = ref<boolean>(false);
 
@@ -336,7 +332,7 @@ onMounted(async () => {
     &__section {
       > div + div {
         margin-top: var(--space-medium);
-      } 
+      }
     }
 
     &__src {

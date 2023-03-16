@@ -1,6 +1,7 @@
 <template>
-  <LoadingPlaceholder v-if="isLoading" />
-  <ul v-else-if="deploys.total > 0" class="experimentsList tableList">
+  <LoadingPlaceholder size="large" v-if="isLoading" />
+  <NoData message="No deployments found" v-if="deploys.total === 0"></NoData>
+  <ul v-else class="experimentsList tableList">
     <li class="tableList__row tableList__row--header">
       <div
         class="tableList__cell tableList__cell--center tableList__cell--status"
@@ -33,6 +34,7 @@ import { useStore } from "@nanostores/vue";
 import DeploymentPreview from "@/components/deployments/DeploymentPreview.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import Pager from "@/components/_ui/Pager.vue";
+import NoData from "@/components/_ui/NoData.vue";
 
 const isLoading = ref(true);
 const page = ref<number | undefined>(undefined);
