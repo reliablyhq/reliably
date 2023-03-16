@@ -1,5 +1,5 @@
 <template>
-  <LoadingPlaceholder v-if="isLoading" />
+  <LoadingPlaceholder size="large" v-if="isLoading" />
   <article class="deploymentView" v-else-if="deploy !== undefined && deploy.id">
     <header class="pageHeader">
       <div>

@@ -1,5 +1,5 @@
 <template>
-  <LoadingPlaceholder v-if="isLoading" />
+  <LoadingPlaceholder size="large" v-if="isLoading" />
   <NoData message="No experiments found" v-else-if="exps.total === 0"></NoData>
   <ul v-else class="experimentsList tableList">
     <li class="tableList__row tableList__row--header">

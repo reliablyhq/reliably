@@ -1,5 +1,5 @@
 <template>
-  <LoadingPlaceholder v-if="isLoading" />
+  <LoadingPlaceholder size="large" v-if="isLoading" />
   <article class="executionView" v-else-if="exec !== undefined && exec.id">
     <header class="pageHeader">
       <div>
