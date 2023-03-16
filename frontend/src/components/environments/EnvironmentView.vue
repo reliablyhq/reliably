@@ -1,5 +1,5 @@
 <template>
-  <LoadingPlaceholder v-if="isLoading" />
+  <LoadingPlaceholder size="large" v-if="isLoading" />
   <article class="environmentView" v-else-if="env !== undefined && env.id">
     <header class="pageHeader">
       <div>

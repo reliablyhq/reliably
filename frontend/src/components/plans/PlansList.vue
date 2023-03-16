@@ -1,6 +1,7 @@
 <template>
-  <LoadingPlaceholder v-if="isLoading" />
-  <ul v-else-if="data.total > 0" class="plansList tableList">
+  <LoadingPlaceholder size="large" v-if="isLoading" />
+  <NoData message="No plans found" v-if="data.total === 0" />
+  <ul v-else class="plansList tableList">
     <li class="tableList__row tableList__row--header">
       <div
         class="tableList__cell tableList__cell--center tableList__cell--status"
@@ -33,6 +34,7 @@ import type { PagerData } from "@/types/pager";
 import { useStore } from "@nanostores/vue";
 import { plans, fetchPlans } from "@/stores/plans";
 
+import NoData from "@/components/_ui/NoData.vue";
 import PlanPreview from "@/components/plans/PlanPreview.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import Pager from "@/components/_ui/Pager.vue";

@@ -27,7 +27,7 @@ const classObject = computed(() => ({
 .loadingPlaceholder {
   display: grid;
   place-content: center;
-  height: 7.2rem;
+  height: 12rem;
 
   background-color: var(--grey-100);
   border-radius: var(--border-radius-s);
