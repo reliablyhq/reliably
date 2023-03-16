@@ -120,10 +120,10 @@ onMounted(() => {
 
   h2 + p {
     margin-top: calc(-1 * var(--space-small));
+    margin-bottom: var(--space-small);
 
     color: var(--text-color-dim);
     font-size: 1.8rem;
-    font-weight: 500;
   }
 }
 </style>
