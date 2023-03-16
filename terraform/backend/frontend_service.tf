@@ -1,3 +1,29 @@
+resource "random_password" "frontend_sa_suffix" {
+  length  = 8
+  special = false
+  upper   = false
+
+  // force recreating everytime
+  keepers = {
+    uuid = "${uuid()}"
+  }
+}
+
+resource "google_service_account" "frontend_sa" {
+  project      = data.google_project.project.number
+  account_id   = "frontend-service-${random_password.frontend_sa_suffix.result}"
+  display_name = "Frontend service Cloud Run"
+}
+
+resource "google_project_iam_member" "frontend_sa" {
+  for_each = toset([
+    "roles/storage.objectViewer",
+  ])
+  role    = each.key
+  member  = "serviceAccount:${google_service_account.frontend_sa.email}"
+  project = data.google_project.project.number
+}
+
 resource "google_cloud_run_service" "frontend_service" {
   provider                   = google-beta
   name                       = "reliably-frontend"
@@ -39,6 +65,8 @@ resource "google_cloud_run_service" "frontend_service" {
     }
     spec {
       timeout_seconds = 60
+
+      service_account_name = google_service_account.frontend_sa.email
 
       containers {
         image = var.frontend_image_name
