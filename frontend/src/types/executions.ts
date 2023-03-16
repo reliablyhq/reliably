@@ -44,7 +44,13 @@ export interface ExecutionTimelineEvent {
   tolerance_met?: boolean;
   status?: string;
   steady_state_met?: boolean;
-  execution_status?: "deviated" | "completed" | "interrupted" | "aborted" | "";
+  execution_status?:
+    | "running"
+    | "deviated"
+    | "completed"
+    | "interrupted"
+    | "aborted"
+    | "";
   details?: any;
   details_type?: string;
 }
