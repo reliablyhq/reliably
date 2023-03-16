@@ -31,7 +31,7 @@ resource "google_sql_database_instance" "db" {
 
     ip_configuration {
       require_ssl     = true
-      ipv4_enabled    = true
+      ipv4_enabled    = false
       private_network = module.vpc.network_id
     }
 
