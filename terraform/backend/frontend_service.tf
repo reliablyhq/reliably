@@ -32,7 +32,7 @@ resource "null_resource" "delay-frontend-sa" {
     command = "sleep 10"
   }
   triggers = {
-    "before" = "${null_resource.before-frontend-s.id}"
+    "before" = "${null_resource.before-frontend-sa.id}"
   }
 }
 
