@@ -1,13 +1,13 @@
 <template>
   <div class="noData">
-    <AlertCircle />
+    <InfoIcon />
     <p>{{ message }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
 import { toRefs } from "vue";
-import AlertCircle from "@/components/svg/AlertCircle.vue";
+import InfoIcon from "@/components/svg/InfoIcon.vue";
 
 const props = defineProps<{
   message: string;
@@ -21,7 +21,7 @@ const { message } = toRefs(props);
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: calc(100vh - 15rem);
+  height: calc(100vh - 30rem);
 
   background-color: var(--grey-100);
   border-radius: var(--border-radius-s);

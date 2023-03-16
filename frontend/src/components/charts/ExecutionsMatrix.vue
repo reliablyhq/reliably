@@ -1,6 +1,6 @@
 <template>
   <div class="executionsMatrixWrapper">
-    <ReliablyLoader v-if="isLoading" />
+    <LoadingPlaceholder size="fill" v-if="isLoading" />
     <div v-else class="executionsMatrix">
       <svg width="480" height="120">
         <g transform="translate(40, 18)">
@@ -194,7 +194,7 @@ import dayjs from "dayjs";
 import { executionsForMatrix, loadExecutionsMatrix } from "@/stores/series";
 import type { SeriesExecutionsForMatrixDay } from "@/types/series";
 
-import ReliablyLoader from "@/components/_ui/ReliablyLoader.vue";
+import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 
 const isMounting = ref<boolean>(true);
 const isLoading = computed<boolean>(() => {
@@ -286,6 +286,7 @@ onMounted(async () => {
 
 <style lang="scss">
 .executionsMatrixWrapper {
+  flex: 1 1 auto;
   height: 30rem;
   padding-top: var(--space-large);
 }

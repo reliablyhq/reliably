@@ -1,6 +1,6 @@
 <template>
   <div class="contributionsRadar">
-    <ReliablyLoader v-if="isLoading" />
+    <LoadingPlaceholder size="fill" v-if="isLoading" />
     <Radar
       v-else-if="hasData"
       :chart-data="chartData"
@@ -30,7 +30,7 @@ import { useStore } from "@nanostores/vue";
 import { contributionsForExperiments, loadCfExp } from "@/stores/series";
 
 import PieChart from "@/components/svg/PieChart.vue";
-import ReliablyLoader from "@/components/_ui/ReliablyLoader.vue";
+import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 
 import { Radar } from "vue-chartjs";
 import * as ChartImport from "chart.js";
@@ -125,3 +125,9 @@ onMounted(async () => {
   isMounting.value = false;
 });
 </script>
+
+<style lang="scss">
+.contributionsRadar {
+  flex: 1 1 auto;
+}
+</style>

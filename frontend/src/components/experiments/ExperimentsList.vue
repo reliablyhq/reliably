@@ -1,6 +1,7 @@
 <template>
   <LoadingPlaceholder v-if="isLoading" />
-  <ul v-else-if="exps.total > 0" class="experimentsList tableList">
+  <NoData message="No experiments found" v-else-if="exps.total === 0"></NoData>
+  <ul v-else class="experimentsList tableList">
     <li class="tableList__row tableList__row--header">
       <div
         class="tableList__cell tableList__cell--center tableList__cell--status"
@@ -30,6 +31,7 @@ import type { PagerData } from "@/types/pager";
 import { experiments, fetchExperiments } from "@/stores/experiments";
 import { useStore } from "@nanostores/vue";
 
+import NoData from "@/components/_ui/NoData.vue";
 import ExperimentPreview from "@/components/experiments/ExperimentPreview.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import Pager from "@/components/_ui/Pager.vue";

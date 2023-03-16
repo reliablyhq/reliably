@@ -1,5 +1,9 @@
 <template>
-  <LoadingPlaceholder v-if="isLoading" />
+  <LoadingPlaceholder size="large" v-if="isLoading" />
+  <NoData
+    message="No executions found"
+    v-if="execs.executions.length === 0"
+  ></NoData>
   <ul v-else class="executionsList tableList">
     <li class="tableList__row tableList__row--header">
       <div class="tableList__cell tableList__cell tableList__cell--status">
@@ -30,6 +34,7 @@ import type { PagerData } from "@/types/pager";
 import { executions, fetchExecutions } from "@/stores/executions";
 import { useStore } from "@nanostores/vue";
 
+import NoData from "@/components/_ui/NoData.vue";
 import ExecutionPreview from "@/components/executions/ExecutionPreview.vue";
 import Pager from "@/components/_ui/Pager.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
