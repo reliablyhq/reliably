@@ -25,14 +25,14 @@ resource "google_project_iam_member" "frontend_sa" {
 }
 
 # sad https://github.com/hashicorp/terraform/issues/17726#issuecomment-377357866
-resource "null_resource" "before" {}
+resource "null_resource" "before-frontend-sa" {}
 
-resource "null_resource" "delay" {
+resource "null_resource" "delay-frontend-sa" {
   provisioner "local-exec" {
     command = "sleep 10"
   }
   triggers = {
-    "before" = "${null_resource.before.id}"
+    "before" = "${null_resource.before-frontend-s.id}"
   }
 }
 
@@ -43,7 +43,7 @@ resource "google_cloud_run_service" "frontend_service" {
   autogenerate_revision_name = true
 
   depends_on = [
-    null_resource.delay,
+    null_resource.delay-frontend-sa,
     google_project_iam_member.frontend_sa
   ]
 
