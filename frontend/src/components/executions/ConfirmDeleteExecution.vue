@@ -56,9 +56,9 @@ const proceed = async () => {
     await fetchExecutions(p);
     emit("close");
   } else if (toExp?.value === true) {
-    window.location.replace(`/deployments?view=${exp}`);
+    window.location.replace(`/experiments/?view=${exp}`);
   } else {
-    window.location.replace("/deployments");
+    window.location.replace("/executions/");
   }
 };
 </script>
