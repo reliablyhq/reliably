@@ -32,10 +32,11 @@ const props = defineProps<{
   id: string; // ID of execution to delete
   exp: string; // ID of experiment
   inPlace?: boolean; // Should user stay on the same page after delete
+  onExp?: boolean; // Deleting from an experiment. Stay on page. Refecth data
   page?: number; // Page number, to re-fetch data after delete
   toExp?: boolean; // Should user be redirected to the experiment after delete
 }>();
-const { id, exp, inPlace, toExp, page } = toRefs(props);
+const { id, exp, inPlace, onExp, toExp, page } = toRefs(props);
 
 const confirmation = ref<string>("");
 
@@ -55,10 +56,17 @@ const proceed = async () => {
     }
     await fetchExecutions(p);
     emit("close");
+  } else if (onExp !== undefined && onExp.value === true) {
+    let p: number = 1;
+    if (page !== undefined && page.value) {
+      p = page.value;
+    }
+    await fetchExecutions(p, exp.value);
+    emit("close");
   } else if (toExp?.value === true) {
-    window.location.replace(`/deployments?view=${exp}`);
+    window.location.replace(`/experiments/?view=${exp}`);
   } else {
-    window.location.replace("/deployments");
+    window.location.replace("/executions/");
   }
 };
 </script>
