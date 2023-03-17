@@ -60,7 +60,7 @@ const { execution } = toRefs(props);
 
 const computedStatus = computed<string>(() => {
   if (execution.value.result.deviated) {
-    return "Deviated";
+    return "deviated";
   } else {
     return execution.value.result.status;
   }
