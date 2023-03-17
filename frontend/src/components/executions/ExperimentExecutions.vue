@@ -27,6 +27,7 @@
       <ExperimentExecutionPreview
         v-for="exe in execs"
         :execution="exe"
+        :page="page || 1"
         :key="exe.id"
         class="tableList__row"
       />
