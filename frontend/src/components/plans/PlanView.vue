@@ -358,6 +358,7 @@ onMounted(async () => {
       display: flex;
       align-items: center;
       gap: var(--space-small);
+      padding: var(--space-small);
 
       label {
         flex: 1 0 auto;
