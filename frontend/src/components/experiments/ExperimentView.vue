@@ -140,7 +140,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, watch, onMounted } from "vue";
 import { shortenUuid } from "@/utils/strings";
 import type { Experiment } from "@/types/experiments";
 import { useStore } from "@nanostores/vue";
@@ -294,6 +294,9 @@ function scrollToExecutions() {
     }
   }
 }
+watch(experimentExecutions, () => {
+  scrollToExecutions();
+});
 
 const isDeleteDisplayed = ref<boolean>(false);
 
@@ -311,7 +314,6 @@ onMounted(async () => {
   setMetaData();
   await getStatus();
   isLoading.value = false;
-  scrollToExecutions();
 });
 </script>
 
