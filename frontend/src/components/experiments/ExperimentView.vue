@@ -110,7 +110,7 @@
     <section class="experimentPlans">
       <ExperimentPlans :experimentId="exp.id" />
     </section>
-    <section class="experimentExecutions">
+    <section ref="experimentExecutions" class="experimentExecutions">
       <ExperimentExecutions :experimentId="exp.id" />
     </section>
     <ModalWindow
@@ -140,7 +140,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, watch, onMounted } from "vue";
 import { shortenUuid } from "@/utils/strings";
 import type { Experiment } from "@/types/experiments";
 import { useStore } from "@nanostores/vue";
@@ -277,6 +277,26 @@ const displayExperimentDefinition = () => {
 const closeExperimentDefinition = () => {
   isDefinitionDisplayed.value = false;
 };
+
+// Scroll to executions list of an executions page number is present in the URL
+// as it means the user probably just used the pager to display another page of
+// executions
+const experimentExecutions = ref(null);
+function scrollToExecutions() {
+  if (experimentExecutions.value) {
+    let location = window.location;
+    let params = new URLSearchParams(location.search);
+    if (params.has("executions")) {
+      (experimentExecutions.value as HTMLElement).scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }
+  }
+}
+watch(experimentExecutions, () => {
+  scrollToExecutions();
+});
 
 const isDeleteDisplayed = ref<boolean>(false);
 
