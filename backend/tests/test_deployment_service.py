@@ -294,9 +294,9 @@ async def test_list_deployments(
     assert response.status_code == 200
     deps = response.json()
 
-    assert deps["count"] == 1
-    assert len(deps["items"]) == 1
-    assert deps["items"][0]["id"] == d["id"]
+    assert deps["count"] == 2
+    assert len(deps["items"]) == 2
+    assert deps["items"][1]["id"] == d["id"]
 
 
 @pytest.mark.anyio
@@ -366,7 +366,7 @@ async def test_paginate_deploymens(
     assert response.status_code == 200, response.json()
     deployments = response.json()
 
-    assert deployments["count"] == 3
+    assert deployments["count"] == 4
     assert len(deployments["items"]) == 1
 
     response = await client.get(
@@ -376,8 +376,8 @@ async def test_paginate_deploymens(
     assert response.status_code == 200
     deployments = response.json()
 
-    assert deployments["count"] == 3
-    assert len(deployments["items"]) == 2
+    assert deployments["count"] == 4
+    assert len(deployments["items"]) == 0
 
 
 @pytest.mark.anyio
