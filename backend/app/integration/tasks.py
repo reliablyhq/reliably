@@ -204,6 +204,8 @@ async def delete_integration_secrets(
 def get_control_from_integration(
     integration: schemas.Integration,
 ) -> Dict[str, Any] | None:
+    suffix = hashlib.md5(integration.name.encode("utf-8")).hexdigest()
+
     match integration.provider:  # noqa
         case "slack":
             return {
@@ -222,6 +224,105 @@ def get_control_from_integration(
                     "module": "chaostracing.oltp",
                 },
             }
+        case "prechecks":
+            return {
+                "name": f"reliably-integration-prechecks-{suffix}",
+                "provider": {
+                    "type": "python",
+                    "module": "chaosaddons.controls.prechecks",
+                    "arguments": {
+                        "url": {
+                            "type": "env",
+                            "key": "RELIABLY_PRECHECKS_ENDPOINT",
+                        },
+                        "auth": {
+                            "type": "env",
+                            "key": "RELIABLY_PRECHECKS_ENDPOINT_AUTH",
+                        },
+                    },
+                },
+            }
+        case "safeguards":
+            return {
+                "name": f"reliably-integration-safeguards-{suffix}",
+                "provider": {
+                    "type": "python",
+                    "module": "chaosaddons.controls.safeguards",
+                    "arguments": {
+                        "url": {
+                            "type": "env",
+                            "key": "RELIABLY_SAFEGUARDS_ENDPOINT",
+                        },
+                        "frequency": {
+                            "type": "env",
+                            "key": "RELIABLY_SAFEGUARDS_FREQUENCY",
+                            "env_var_type": "float",
+                        },
+                        "auth": {
+                            "type": "env",
+                            "key": "RELIABLY_SAFEGUARDS_ENDPOINT_AUTH",
+                        },
+                    },
+                },
+            }
+        case "autopause":
+            return {
+                "name": f"reliably-integration-autopause-{suffix}",
+                "provider": {
+                    "type": "python",
+                    "module": "chaosaddons.controls.autopause",
+                    "arguments": {
+                        "autopause": {
+                            "method": {
+                                "actions": {
+                                    "enabled": {
+                                        "type": "env",
+                                        "key": "RELIABLY_AUTOPAUSE_METHOD_ACTION_ENABLED",  # noqa: E501
+                                    },
+                                    "pause_duration": {
+                                        "type": "env",
+                                        "key": "RELIABLY_AUTOPAUSE_METHOD_ACTION_DURATION",  # noqa: E501
+                                        "env_var_type": "float",
+                                    },
+                                },
+                                "probes": {
+                                    "enabled": {
+                                        "type": "env",
+                                        "key": "RELIABLY_AUTOPAUSE_METHOD_PROBE_ENABLED",  # noqa: E501
+                                    },
+                                    "pause_duration": {
+                                        "type": "env",
+                                        "key": "RELIABLY_AUTOPAUSE_METHOD_PROBE_DURATION",  # noqa: E501
+                                        "env_var_type": "float",
+                                    },
+                                },
+                            },
+                            "steady-state-hypothesis": {
+                                "enabled": {
+                                    "type": "env",
+                                    "key": "RELIABLY_AUTOPAUSE_SSH_ENABLED",
+                                },
+                                "pause_duration": {
+                                    "type": "env",
+                                    "key": "RELIABLY_AUTOPAUSE_SSH_DURATION",
+                                    "env_var_type": "float",
+                                },
+                            },
+                            "rollbacks": {
+                                "enabled": {
+                                    "type": "env",
+                                    "key": "RELIABLY_AUTOPAUSE_ROLLBACKS_ENABLED",  # noqa: E501
+                                },
+                                "pause_duration": {
+                                    "type": "env",
+                                    "key": "RELIABLY_AUTOPAUSE_ROLLBACKS_DURATION",  # noqa: E501
+                                    "env_var_type": "float",
+                                },
+                            },
+                        }
+                    },
+                },
+            }
 
     return None
 
@@ -229,7 +330,8 @@ def get_control_from_integration(
 def create_controls_from_integration(
     integration: schemas.Integration | schemas.IntegrationFull,
 ) -> bytes:
-    controls = {}
+    controls: Dict[str, Any] = {}
+    suffix = hashlib.md5(integration.name.encode("utf-8")).hexdigest()
 
     match integration.provider:  # noqa
         case "slack":
@@ -245,6 +347,103 @@ def create_controls_from_integration(
                 "provider": {
                     "type": "python",
                     "module": "chaostracing.oltp",
+                },
+            }
+        case "prechecks":
+            controls[f"reliably-integration-prechecks-{suffix}"] = {
+                "provider": {
+                    "type": "python",
+                    "module": "chaosaddons.controls.prechecks",
+                    "arguments": {
+                        "url": {
+                            "type": "env",
+                            "key": "RELIABLY_PRECHECKS_ENDPOINT",
+                        },
+                        "auth": {
+                            "type": "env",
+                            "key": "RELIABLY_PRECHECKS_ENDPOINT_AUTH",
+                        },
+                    },
+                },
+            }
+        case "safeguards":
+            controls[f"reliably-integration-safeguards-{suffix}"] = {
+                "provider": {
+                    "type": "python",
+                    "module": "chaosaddons.controls.safeguards",
+                    "arguments": {
+                        "url": {
+                            "type": "env",
+                            "key": "RELIABLY_SAFEGUARDS_ENDPOINT",
+                        },
+                        "frequency": {
+                            "type": "env",
+                            "key": "RELIABLY_SAFEGUARDS_FREQUENCY",
+                            "env_var_type": "float",
+                        },
+                        "auth": {
+                            "type": "env",
+                            "key": "RELIABLY_SAFEGUARDS_ENDPOINT_AUTH",
+                        },
+                    },
+                },
+            }
+        case "autopause":
+            controls[f"reliably-integration-autopause-{suffix}"] = {
+                "provider": {
+                    "type": "python",
+                    "module": "chaosaddons.controls.autopause",
+                    "arguments": {
+                        "autopause": {
+                            "method": {
+                                "actions": {
+                                    "enabled": {
+                                        "type": "env",
+                                        "key": "RELIABLY_AUTOPAUSE_METHOD_ACTION_ENABLED",  # noqa: E501
+                                        "env_var_type": "float",
+                                    },
+                                    "pause_duration": {
+                                        "type": "env",
+                                        "key": "RELIABLY_AUTOPAUSE_METHOD_ACTION_DURATION",  # noqa: E501
+                                        "env_var_type": "float",
+                                    },
+                                },
+                                "probes": {
+                                    "enabled": {
+                                        "type": "env",
+                                        "key": "RELIABLY_AUTOPAUSE_METHOD_PROBE_ENABLED",  # noqa: E501
+                                    },
+                                    "pause_duration": {
+                                        "type": "env",
+                                        "key": "RELIABLY_AUTOPAUSE_METHOD_PROBE_DURATION",  # noqa: E501
+                                        "env_var_type": "float",
+                                    },
+                                },
+                            },
+                            "steady-state-hypothesis": {
+                                "enabled": {
+                                    "type": "env",
+                                    "key": "RELIABLY_AUTOPAUSE_SSH_ENABLED",
+                                },
+                                "pause_duration": {
+                                    "type": "env",
+                                    "key": "RELIABLY_AUTOPAUSE_SSH_DURATION",
+                                    "env_var_type": "float",
+                                },
+                            },
+                            "rollbacks": {
+                                "enabled": {
+                                    "type": "env",
+                                    "key": "RELIABLY_AUTOPAUSE_ROLLBACKS_ENABLED",  # noqa: E501
+                                },
+                                "pause_duration": {
+                                    "type": "env",
+                                    "key": "RELIABLY_AUTOPAUSE_ROLLBACKS_DURATION",  # noqa: E501
+                                    "env_var_type": "float",
+                                },
+                            },
+                        }
+                    },
                 },
             }
 

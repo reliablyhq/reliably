@@ -17,8 +17,10 @@ __all__ = [
 
 class IntegrationBase(BaseSchema):
     name: str
-    provider: Literal["opentelemetry", "slack"]
-    vendor: Literal["dynatrace", "honeycomb", "gcp", "slack"] | None
+    provider: Literal[
+        "opentelemetry", "slack", "prechecks", "safeguards", "autopause"
+    ]
+    vendor: Literal["dynatrace", "honeycomb", "gcp", "slack", "reliably"] | None
 
 
 class Integration(IntegrationBase):
