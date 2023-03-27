@@ -1,6 +1,9 @@
 <template>
   <LoadingPlaceholder size="large" v-if="isLoading" />
-  <NoData message="You don't have any activation yet" v-if="ints.total === 0" />
+  <NoData
+    message="You don't have any active integration yet"
+    v-if="ints.total === 0"
+  />
   <ul v-else class="environmentsList tableList">
     <li class="tableList__row tableList__row--header">
       <div class="tableList__cell"></div>
