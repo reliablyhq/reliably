@@ -158,8 +158,8 @@
       isCreating.value = true;
       const int: Integration = {
         name: name.value,
-        provider: "reliably",
-        vendor: "safeguards",
+        provider: "safeguards",
+        vendor: "reliably",
         environment: {
           name: name.value,
           envvars: [
@@ -169,7 +169,7 @@
             },
             {
               var_name: "RELIABLY_SAFEGUARDS_FREQUENCY",
-              value: frequency.value,
+              value: frequency.value.toString(),
             },
           ],
           secrets: [

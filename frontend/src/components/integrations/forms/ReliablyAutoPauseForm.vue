@@ -251,8 +251,8 @@
       isCreating.value = true;
       const int: Integration = {
         name: name.value,
-        provider: "reliably",
-        vendor: "autopause",
+        provider: "autopause",
+        vendor: "reliably",
         environment: {
           name: name.value,
           envvars: [
