@@ -204,7 +204,7 @@ async def delete_integration_secrets(
 def get_control_from_integration(
     integration: schemas.Integration,
 ) -> Dict[str, Any] | None:
-    suffix = hashlib.md5(integration.name.encode("utf-8")).hexdigest()
+    suffix = hashlib.md5(integration.name.encode("utf-8")).hexdigest()  # nosec
 
     match integration.provider:  # noqa
         case "slack":
@@ -282,7 +282,6 @@ def get_control_from_integration(
                                     "pause_duration": {
                                         "type": "env",
                                         "key": "RELIABLY_AUTOPAUSE_METHOD_ACTION_DURATION",  # noqa: E501
-                                        "env_var_type": "float",
                                     },
                                 },
                                 "probes": {
@@ -293,7 +292,6 @@ def get_control_from_integration(
                                     "pause_duration": {
                                         "type": "env",
                                         "key": "RELIABLY_AUTOPAUSE_METHOD_PROBE_DURATION",  # noqa: E501
-                                        "env_var_type": "float",
                                     },
                                 },
                             },
@@ -305,7 +303,6 @@ def get_control_from_integration(
                                 "pause_duration": {
                                     "type": "env",
                                     "key": "RELIABLY_AUTOPAUSE_SSH_DURATION",
-                                    "env_var_type": "float",
                                 },
                             },
                             "rollbacks": {
@@ -316,7 +313,6 @@ def get_control_from_integration(
                                 "pause_duration": {
                                     "type": "env",
                                     "key": "RELIABLY_AUTOPAUSE_ROLLBACKS_DURATION",  # noqa: E501
-                                    "env_var_type": "float",
                                 },
                             },
                         }
@@ -331,7 +327,7 @@ def create_controls_from_integration(
     integration: schemas.Integration | schemas.IntegrationFull,
 ) -> bytes:
     controls: Dict[str, Any] = {}
-    suffix = hashlib.md5(integration.name.encode("utf-8")).hexdigest()
+    suffix = hashlib.md5(integration.name.encode("utf-8")).hexdigest()  # nosec
 
     match integration.provider:  # noqa
         case "slack":
@@ -405,7 +401,6 @@ def create_controls_from_integration(
                                     "pause_duration": {
                                         "type": "env",
                                         "key": "RELIABLY_AUTOPAUSE_METHOD_ACTION_DURATION",  # noqa: E501
-                                        "env_var_type": "float",
                                     },
                                 },
                                 "probes": {
@@ -416,7 +411,6 @@ def create_controls_from_integration(
                                     "pause_duration": {
                                         "type": "env",
                                         "key": "RELIABLY_AUTOPAUSE_METHOD_PROBE_DURATION",  # noqa: E501
-                                        "env_var_type": "float",
                                     },
                                 },
                             },
@@ -428,7 +422,6 @@ def create_controls_from_integration(
                                 "pause_duration": {
                                     "type": "env",
                                     "key": "RELIABLY_AUTOPAUSE_SSH_DURATION",
-                                    "env_var_type": "float",
                                 },
                             },
                             "rollbacks": {
@@ -439,7 +432,6 @@ def create_controls_from_integration(
                                 "pause_duration": {
                                     "type": "env",
                                     "key": "RELIABLY_AUTOPAUSE_ROLLBACKS_DURATION",  # noqa: E501
-                                    "env_var_type": "float",
                                 },
                             },
                         }
