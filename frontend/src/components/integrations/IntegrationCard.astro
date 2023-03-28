@@ -74,7 +74,8 @@ let icon: string = integration.icon !== undefined ? integration.icon : "box";
 
     &__icon {
       height: 6rem;
-      margin-bottom: var(--space-medium);
+      max-width: 14rem;
+      margin: 0 auto var(--space-medium);
 
       transition: transform 0.3s ease-in-out;
     }
@@ -94,6 +95,10 @@ let icon: string = integration.icon !== undefined ? integration.icon : "box";
 
       &--OpenTelemetry {
         background-color: #4f62ad;
+      }
+
+      &--Reliably {
+        background-color: var(--pink-500);
       }
     }
 

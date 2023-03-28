@@ -95,6 +95,11 @@
     label {
       display: block;
       margin-bottom: 0.6rem;
+
+      .required {
+        color: var(--text-color-dim);
+        font-size: 1.4rem;
+      }
     }
 
     input,
