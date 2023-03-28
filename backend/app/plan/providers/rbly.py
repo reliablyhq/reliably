@@ -522,32 +522,34 @@ def build_env_and_volumes(
 
     for intg in integrations:
         int_id = str(intg.id)
+        intg_env = intg.environment
 
-        for envvar in intg.environment.envvars.__root__:
+        if not intg_env:
+            continue
+
+        for envvar in intg_env.envvars.__root__:
             envs.append({"name": envvar.var_name, "value": envvar.value})
 
-        volume_name = f"ctrl_file_{int_id}"
-        control_files.append(
-            f"/home/svc/.chaostoolkit/controls/{int_id}/controls.json"
-        )
-        volumes.append(
-            {
-                "name": volume_name,
-                "secret": {
-                    "items": [{"key": "latest", "path": "controls.json"}],
-                    "secretName": f"{prefix}_INT-{int_id}-control",
-                },
-            }
-        )
-        volume_mounts.append(
-            {
-                "mountPath": f"/home/svc/.chaostoolkit/controls/{int_id}",
-                "name": volume_name,
-            }
-        )
-
-        intg_env = intg.environment
-        if intg_env and intg_env.secrets.__root__:
+        if intg_env.secrets.__root__:
+            volume_name = f"ctrl_file_{int_id}"
+            control_files.append(
+                f"/home/svc/.chaostoolkit/controls/{int_id}/controls.json"
+            )
+            volumes.append(
+                {
+                    "name": volume_name,
+                    "secret": {
+                        "items": [{"key": "latest", "path": "controls.json"}],
+                        "secretName": f"{prefix}_INT-{int_id}-control",
+                    },
+                }
+            )
+            volume_mounts.append(
+                {
+                    "mountPath": f"/home/svc/.chaostoolkit/controls/{int_id}",
+                    "name": volume_name,
+                }
+            )
             volume_name = f"var_file_{int_id}"
             var_files.append(
                 f"/home/svc/.chaostoolkit/vars/{int_id}/varfile.json"
