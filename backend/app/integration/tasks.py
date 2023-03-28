@@ -18,7 +18,7 @@ async def store_integration_secrets(
     integration: schemas.IntegrationFull,
 ) -> None:
     environment = integration.environment
-    if not environment or not environment.secrets.__root__:
+    if not environment:
         return None
 
     integration_id = str(integration.id)

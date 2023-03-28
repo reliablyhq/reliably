@@ -530,81 +530,78 @@ def build_env_and_volumes(
         for envvar in intg_env.envvars.__root__:
             envs.append({"name": envvar.var_name, "value": envvar.value})
 
-        if intg_env.secrets.__root__:
-            volume_name = f"ctrl_file_{int_id}"
-            control_files.append(
-                f"/home/svc/.chaostoolkit/controls/{int_id}/controls.json"
-            )
-            volumes.append(
-                {
-                    "name": volume_name,
-                    "secret": {
-                        "items": [{"key": "latest", "path": "controls.json"}],
-                        "secretName": f"{prefix}_INT-{int_id}-control",
-                    },
-                }
-            )
-            volume_mounts.append(
-                {
-                    "mountPath": f"/home/svc/.chaostoolkit/controls/{int_id}",
-                    "name": volume_name,
-                }
-            )
-            volume_name = f"var_file_{int_id}"
-            var_files.append(
-                f"/home/svc/.chaostoolkit/vars/{int_id}/varfile.json"
-            )
-            volumes.append(
-                {
-                    "name": volume_name,
-                    "secret": {
-                        "items": [{"key": "latest", "path": "varfile.json"}],
-                        "secretName": f"{prefix}_INT-{int_id}-varfile",
-                    },
-                }
-            )
-            volume_mounts.append(
-                {
-                    "mountPath": f"/home/svc/.chaostoolkit/vars/{int_id}",
-                    "name": volume_name,
-                }
-            )
+        volume_name = f"ctrl_file_{int_id}"
+        control_files.append(
+            f"/home/svc/.chaostoolkit/controls/{int_id}/controls.json"
+        )
+        volumes.append(
+            {
+                "name": volume_name,
+                "secret": {
+                    "items": [{"key": "latest", "path": "controls.json"}],
+                    "secretName": f"{prefix}_INT-{int_id}-control",
+                },
+            }
+        )
+        volume_mounts.append(
+            {
+                "mountPath": f"/home/svc/.chaostoolkit/controls/{int_id}",
+                "name": volume_name,
+            }
+        )
+        volume_name = f"var_file_{int_id}"
+        var_files.append(f"/home/svc/.chaostoolkit/vars/{int_id}/varfile.json")
+        volumes.append(
+            {
+                "name": volume_name,
+                "secret": {
+                    "items": [{"key": "latest", "path": "varfile.json"}],
+                    "secretName": f"{prefix}_INT-{int_id}-varfile",
+                },
+            }
+        )
+        volume_mounts.append(
+            {
+                "mountPath": f"/home/svc/.chaostoolkit/vars/{int_id}",
+                "name": volume_name,
+            }
+        )
 
-            for sec in intg_env.secrets.__root__:
-                k = hashlib.sha256(
-                    f"{int_id}-{sec.key}".encode("utf-8")
-                ).hexdigest()
-                secret_name = f"{prefix}_SEC-INT-{k}"
+        for sec in intg_env.secrets.__root__:
+            k = hashlib.sha256(
+                f"{int_id}-{sec.key}".encode("utf-8")
+            ).hexdigest()
+            secret_name = f"{prefix}_SEC-INT-{k}"
 
-                if isinstance(sec, environment.schemas.EnvironmentSecretAsFile):
-                    volume_name = secrets.token_hex(8)
-                    volumes.append(
-                        {
-                            "name": volume_name,
-                            "secret": {
-                                "items": [{"key": "latest", "path": sec.file}],
-                                "secretName": secret_name,
-                            },
-                        }
-                    )
-                    volume_mounts.append(
-                        {
-                            "mountPath": sec.mount,
-                            "name": volume_name,
-                        }
-                    )
-                elif isinstance(sec, environment.schemas.EnvironmentSecret):
-                    envs.append(
-                        {
-                            "name": sec.var_name,
-                            "valueFrom": {  # type: ignore
-                                "secretKeyRef": {
-                                    "key": "latest",
-                                    "name": secret_name,
-                                }
-                            },
-                        }
-                    )
+            if isinstance(sec, environment.schemas.EnvironmentSecretAsFile):
+                volume_name = secrets.token_hex(8)
+                volumes.append(
+                    {
+                        "name": volume_name,
+                        "secret": {
+                            "items": [{"key": "latest", "path": sec.file}],
+                            "secretName": secret_name,
+                        },
+                    }
+                )
+                volume_mounts.append(
+                    {
+                        "mountPath": sec.mount,
+                        "name": volume_name,
+                    }
+                )
+            elif isinstance(sec, environment.schemas.EnvironmentSecret):
+                envs.append(
+                    {
+                        "name": sec.var_name,
+                        "valueFrom": {  # type: ignore
+                            "secretKeyRef": {
+                                "key": "latest",
+                                "name": secret_name,
+                            }
+                        },
+                    }
+                )
 
     envs.append({"name": "RELIABLY_PLAN_ID", "value": plan_id})
     envs.append({"name": "RELIABLY_HOST", "value": host})
