@@ -91,9 +91,16 @@ async def handle_event(event: stripe.Event) -> None:
             subscription = stripe.Subscription.retrieve(subscription_id)
             meta = subscription.get("metadata", {})
 
-            checkout_id = uuid.UUID(meta.get("checkout_id"))
-            org_id = uuid.UUID(meta.get("org_id"))
-            plan_id = uuid.UUID(meta.get("plan_id"))
+            try:
+                checkout_id = uuid.UUID(meta.get("checkout_id"))
+                org_id = uuid.UUID(meta.get("org_id"))
+                plan_id = uuid.UUID(meta.get("plan_id"))
+            except TypeError:
+                logger.error(
+                    f"Failed to parse UUIDs from webhook event: {event}",
+                    exc_info=True,
+                )
+                raise ValueError("event identifiers are missing or invalid")
 
             async with SessionLocal() as db:
                 org = await organization.crud.get_org(db, org_id)
