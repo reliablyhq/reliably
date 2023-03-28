@@ -2,7 +2,9 @@
   <form class="planForm form">
     <fieldset>
       <div class="inputWrapper">
-        <label v-if="deploys.length" for="type">Deployment</label>
+        <label v-if="deploys.length" for="type">
+          Deployment <span class="required">Required</span>
+        </label>
         <select
           v-if="deploys.length"
           name="deployment"
@@ -26,7 +28,9 @@
         v-if="targetDeployment?.type === 'reliably_cloud'"
         class="inputWrapper"
       >
-        <label for="type">Environment</label>
+        <label for="type">
+          Environment <span class="required">Required</span>
+        </label>
         <select name="type" id="type" v-model="planEnvId" required>
           <option value="">None</option>
           <option
@@ -43,7 +47,9 @@
         </p>
       </div>
       <div v-if="targetDeployment?.type === 'github'" class="inputWrapper">
-        <label for="deploymentRepo">Environment name (required)</label>
+        <label for="deploymentRepo">
+          Environment name <span class="required">Required</span>
+        </label>
         <input type="text" name="env" id="env" v-model="planEnvName" required />
         <p class="inputWrapper__help">
           Name of the GitHub Environment where your secrets are stored
@@ -78,7 +84,9 @@
         class="inputWrapper"
         :class="{ 'inputWrapper--error': !isCronValid }"
       >
-        <label for="schedule">Schedule</label>
+        <label for="schedule">
+          Schedule <span class="required">Required</span>
+        </label>
         <input
           type="text"
           name="schedule"

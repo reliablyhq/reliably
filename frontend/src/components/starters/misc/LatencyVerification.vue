@@ -2,7 +2,9 @@
   <form class="latencyVerificationForm starterForm form">
     <fieldset>
       <div class="inputWrapper" :class="{ 'inputWrapper--error': !isUrlValid }">
-        <label for="host">Target endpoint (required)</label>
+        <label for="host">
+          Target endpoint <span class="required">Required</span>
+        </label>
         <input
           type="string"
           name="url"
@@ -23,7 +25,9 @@
         class="inputWrapper"
         :class="{ 'inputWrapper--error': !isThresholdValid }"
       >
-        <label for="host">Latency threshold in ms (required)</label>
+        <label for="host">
+          Latency threshold in ms <span class="required">Required</span>
+        </label>
         <input
           type="number"
           name="threshold"

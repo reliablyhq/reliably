@@ -5,7 +5,9 @@
         class="inputWrapper"
         :class="{ 'inputWrapper--error': !isLabelSelectorValid }"
       >
-        <label for="label_selector">Label Selector (required)</label>
+        <label for="label_selector">
+          Label Selector <span class="required">Required</span>
+        </label>
         <input
           type="text"
           name="label_selector"
@@ -27,9 +29,10 @@
         class="inputWrapper"
         :class="{ 'inputWrapper--error': !isWaitForValid }"
       >
-        <label for="scaleUpNumber"
-          >Wait in seconds before allowing Egress again (required)</label
-        >
+        <label for="scaleUpNumber">
+          Wait in seconds before allowing Egress again
+          <span class="required">Required</span>
+        </label>
         <input
           type="number"
           name="waitFor"

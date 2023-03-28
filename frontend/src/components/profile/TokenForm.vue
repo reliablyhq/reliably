@@ -25,7 +25,9 @@
   </Transition>
   <form class="tokenForm form">
     <div class="inputWrapper">
-      <label for="deploymentName">Token name (required)</label>
+      <label for="deploymentName">
+        Token name <span class="required">Required</span>
+      </label>
       <input
         type="text"
         name="tokenName"

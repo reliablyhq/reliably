@@ -5,7 +5,7 @@
         class="inputWrapper"
         :class="{ 'inputWrapper--error': !isHostValid }"
       >
-        <label for="host">Host (required)</label>
+        <label for="host">Host <span class="required">Required</span></label>
         <input
           type="text"
           name="host"
@@ -30,7 +30,9 @@
         </p>
       </div>
       <div class="inputWrapper certificateVerificationForm__delay">
-        <label for="delay">Expiration delay</label>
+        <label for="delay">
+          Expiration delay <span class="required">Required</span>
+        </label>
         <div>
           <input
             type="number"
