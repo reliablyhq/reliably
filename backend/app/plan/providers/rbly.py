@@ -276,12 +276,6 @@ async def create_cloud_run_job(
                     if "conditions" in j["status"]:
                         condition = j["status"]["conditions"][-1]
 
-                        logger.info(
-                            f"[Iteration {i}] Condition of plan {plan_id}: "
-                            f"{condition['type']} / {condition['status']} - "
-                            f"{condition.get('message', 'n/a')}"
-                        )
-
                         if (
                             condition["type"] == "Ready"
                             and condition["status"] == "True"
