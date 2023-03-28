@@ -43,6 +43,7 @@ const statuses = [
   "aborted",
   "running",
   "pause",
+  "failed",
 ];
 const isStatusKnown = computed<boolean>(() => {
   return statuses.includes(status.value);
@@ -53,7 +54,7 @@ const statusClass = computed<string>(() => {
     return "experimentStatus--running";
   } else if (status.value === "pause") {
     return "experimentStatus--paused";
-  } else if (status.value === "deviated") {
+  } else if (status.value === "deviated" || status.value === "failed") {
     return "experimentStatus--deviated";
   } else if (status.value === "completed") {
     return "experimentStatus--completed";
