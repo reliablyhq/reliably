@@ -2,7 +2,9 @@
   <form class="environmentForm form">
     <fieldset>
       <div class="inputWrapper">
-        <label for="environmentName">Environment name (required)</label>
+        <label for="environmentName">
+          Environment name <span class="required">Required</span>
+        </label>
         <input
           type="text"
           name="environmentName"
