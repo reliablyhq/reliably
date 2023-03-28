@@ -1,7 +1,7 @@
 <template>
   <form class="integrationForm form">
     <div class="inputWrapper" :class="{ 'inputWrapper--error': !isNameValid }">
-      <label for="name">Name (required)</label>
+      <label for="name">Name <span class="required">Required</span></label>
       <input
         type="text"
         name="name"
@@ -22,7 +22,9 @@
       class="inputWrapper"
       :class="{ 'inputWrapper--error': !isEndpointValid }"
     >
-      <label for="endpoint">Traces Endpoint (required)</label>
+      <label for="endpoint">
+        Traces Endpoint <span class="required">Required</span>
+      </label>
       <input
         type="text"
         name="endpoint"
@@ -45,7 +47,9 @@
       class="inputWrapper"
       :class="{ 'inputWrapper--error': !isHeadersValid }"
     >
-      <label for="headers">API Key (as OTLP Headers) (required)</label>
+      <label for="headers">
+        API Key <span class="required">(as OTLP Headers) Required</span>
+      </label>
       <input
         type="text"
         name="headers"

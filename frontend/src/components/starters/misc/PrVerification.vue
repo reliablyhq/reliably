@@ -5,7 +5,9 @@
         class="inputWrapper"
         :class="{ 'inputWrapper--error': !isRepoValid }"
       >
-        <label for="repo">GitHub repository URL (required)</label>
+        <label for="repo">
+          GitHub repository URL <span class="required">Required</span>
+        </label>
         <input
           type="text"
           name="repo"
@@ -23,7 +25,9 @@
         </p>
       </div>
       <div class="inputWrapper">
-        <label for="branch">Branch (required)</label>
+        <label for="branch">
+          Branch <span class="required">Required</span>
+        </label>
         <input
           type="text"
           name="branch"
@@ -33,7 +37,9 @@
         />
       </div>
       <div class="inputWrapper prVerificationForm__window">
-        <label for="window">Time Window (required)</label>
+        <label for="window">
+          Time Window <span class="required">Required</span>
+        </label>
         <p class="inputWrapper__help">
           The maximum allowed time before a PR is closed.
         </p>
@@ -65,7 +71,9 @@
         class="inputWrapper"
         :class="{ 'inputWrapper--error': isTargetOutOfBounds }"
       >
-        <label for="target">PR closing target (required)</label>
+        <label for="target">
+          PR closing target <span class="required">Required</span>
+        </label>
         <input
           type="number"
           name="target"

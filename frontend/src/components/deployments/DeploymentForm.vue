@@ -3,7 +3,9 @@
     <fieldset>
       <legend>Deployment</legend>
       <div class="inputWrapper">
-        <label for="deploymentName">Deployment name (required)</label>
+        <label for="deploymentName">
+          Deployment name <span class="required">Required</span>
+        </label>
         <input
           type="text"
           name="deploymentName"
@@ -16,7 +18,7 @@
     <fieldset>
       <legend>Definition</legend>
       <div class="inputWrapper">
-        <label for="type"> Type (required) </label>
+        <label for="type">Type <span class="required">Required</span></label>
         <select name="type" id="type" v-model="definitionType" required>
           <option value="">Select deployment type</option>
           <option value="github">GitHub</option>
@@ -26,7 +28,9 @@
       </div>
       <template v-if="definitionType === 'github'">
         <div class="inputWrapper">
-          <label for="deploymentRepo">Repository (required)</label>
+          <label for="deploymentRepo">
+            Repository <span class="required">Required</span>
+          </label>
           <input
             type="url"
             name="repo"
@@ -37,7 +41,9 @@
           <p class="inputWrapper__help">A repository URL</p>
         </div>
         <div class="inputWrapper">
-          <label for="deploymentBranch">Branch (required)</label>
+          <label for="deploymentBranch">
+            Branch <span class="required">Required</span>
+          </label>
           <input
             type="text"
             name="branch"
@@ -50,7 +56,9 @@
           </p>
         </div>
         <div class="inputWrapper">
-          <label for="deploymentToken">Username (required)</label>
+          <label for="deploymentUsername">
+            Username <span class="required">Required</span>
+          </label>
           <input
             type="text"
             name="deploymentUsername"
@@ -63,7 +71,9 @@
           </p>
         </div>
         <div class="inputWrapper">
-          <label for="deploymentToken">Token (required)</label>
+          <label for="deploymentToken">
+            Token <span class="required">Required</span>
+          </label>
           <input
             type="text"
             name="deploymentToken"

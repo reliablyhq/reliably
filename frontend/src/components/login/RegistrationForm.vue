@@ -18,7 +18,7 @@
     </div>
     <div class="inputWrapper">
       <label for="email">
-        Email (required)
+        Email <span class="required">Required</span>
         <InfoBox v-if="hasEmail">
           <p>
             Your email will only be used by Reliably to send you alerts and

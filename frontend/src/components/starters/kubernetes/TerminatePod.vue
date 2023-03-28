@@ -5,7 +5,9 @@
         class="inputWrapper"
         :class="{ 'inputWrapper--error': !isLabelSelectorValid }"
       >
-        <label for="label_selector">Label Selector (required)</label>
+        <label for="label_selector">
+          Label Selector <span class="required">Required</span>
+        </label>
         <input
           type="text"
           name="label_selector"

@@ -5,7 +5,9 @@
         class="inputWrapper"
         :class="{ 'inputWrapper--error': !isNameValid }"
       >
-        <label for="name">Deployment Name (required)</label>
+        <label for="name">
+          Deployment Name <span class="required">Required</span>
+        </label>
         <input
           type="text"
           name="name"
@@ -27,7 +29,8 @@
         :class="{ 'inputWrapper--error': !isScaleDownValid }"
       >
         <label for="scaleDownNumber"
-          >Number of replicas to scale down to (required)</label
+          >Number of replicas to scale down to
+          <span class="required">Required</span></label
         >
         <input
           type="number"
@@ -50,7 +53,8 @@
         :class="{ 'inputWrapper--error': !isScaleUpValid }"
       >
         <label for="scaleUpNumber"
-          >Number of replicas to scale back up to (required)</label
+          >Number of replicas to scale back up to
+          <span class="required">Required</span></label
         >
         <input
           type="number"
@@ -73,7 +77,8 @@
         :class="{ 'inputWrapper--error': !isWaitForValid }"
       >
         <label for="scaleUpNumber"
-          >Wait in seconds before scaling back up (required)</label
+          >Wait in seconds before scaling back up
+          <span class="required">Required</span></label
         >
         <input
           type="number"

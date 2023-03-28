@@ -1,7 +1,7 @@
 <template>
   <form class="integrationForm form">
     <div class="inputWrapper" :class="{ 'inputWrapper--error': !isNameValid }">
-      <label for="name">Name (required)</label>
+      <label for="name">Name <span class="required">Required</span></label>
       <input
         type="text"
         name="name"
@@ -21,7 +21,9 @@
       class="inputWrapper"
       :class="{ 'inputWrapper--error': !isChannelValid }"
     >
-      <label for="channel">Channel (required)</label>
+      <label for="channel"
+        >Channel <span class="required">Required</span></label
+      >
       <input
         type="text"
         name="channel"
@@ -39,7 +41,9 @@
       </p>
     </div>
     <div class="inputWrapper" :class="{ 'inputWrapper--error': !isTokenValid }">
-      <label for="token">Slack token (required)</label>
+      <label for="token"
+        >Slack token <span class="required">Required</span></label
+      >
       <input
         type="text"
         name="token"
