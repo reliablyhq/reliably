@@ -270,11 +270,11 @@ async def create_cloud_run_job(
                         )
 
                     j = r.json()
-                    logger.debug(f"Status of plan {plan_id}: {j}")
+                    logger.info(f"Status of plan {plan_id}: {j}")
                     if "conditions" in j["status"]:
                         condition = j["status"]["conditions"][-1]
 
-                        logger.debug(
+                        logger.info(
                             f"Condition of plan {plan_id}: "
                             f"{condition['type']} / {condition['status']} - "
                             f"{condition.get('message', 'n/a')}"
