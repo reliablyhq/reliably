@@ -270,12 +270,18 @@ async def create_cloud_run_job(
                 j = r.json()
                 if "conditions" in j["status"]:
                     condition = j["status"]["conditions"][-1]
+
+                    logger.debug(
+                        f"Status of plan {plan_id}: "
+                        f"{condition['type']} / {condition['status']} - "
+                        f"{condition.get('message', 'n/a')}"
+                    )
+
                     if (
                         condition["type"] == "Ready"
                         and condition["status"] == "True"
                     ):
                         break
-
                 await asyncio.sleep(0.5)
             else:
                 raise PlanFailedError(
