@@ -349,7 +349,7 @@ def create_controls_from_integration(
             controls[f"reliably-integration-prechecks-{suffix}"] = {
                 "provider": {
                     "type": "python",
-                    "module": "chaosaddons.controls.prechecks",
+                    "module": "chaosreliably.controls.prechecks",
                     "arguments": {
                         "url": {
                             "type": "env",
@@ -366,7 +366,7 @@ def create_controls_from_integration(
             controls[f"reliably-integration-safeguards-{suffix}"] = {
                 "provider": {
                     "type": "python",
-                    "module": "chaosaddons.controls.safeguards",
+                    "module": "chaosreliably.controls.safeguards",
                     "arguments": {
                         "url": {
                             "type": "env",
@@ -388,7 +388,7 @@ def create_controls_from_integration(
             controls[f"reliably-integration-autopause-{suffix}"] = {
                 "provider": {
                     "type": "python",
-                    "module": "chaosaddons.controls.autopause",
+                    "module": "chaosreliably.controls.autopause",
                     "arguments": {
                         "autopause": {
                             "method": {
