@@ -229,7 +229,7 @@ def get_control_from_integration(
                 "name": f"reliably-integration-prechecks-{suffix}",
                 "provider": {
                     "type": "python",
-                    "module": "chaosaddons.controls.prechecks",
+                    "module": "chaosreliably.controls.prechecks",
                     "arguments": {
                         "url": {
                             "type": "env",
@@ -247,7 +247,7 @@ def get_control_from_integration(
                 "name": f"reliably-integration-safeguards-{suffix}",
                 "provider": {
                     "type": "python",
-                    "module": "chaosaddons.controls.safeguards",
+                    "module": "chaosreliably.controls.safeguards",
                     "arguments": {
                         "url": {
                             "type": "env",
@@ -270,7 +270,7 @@ def get_control_from_integration(
                 "name": f"reliably-integration-autopause-{suffix}",
                 "provider": {
                     "type": "python",
-                    "module": "chaosaddons.controls.autopause",
+                    "module": "chaosreliably.controls.autopause",
                     "arguments": {
                         "autopause": {
                             "method": {
