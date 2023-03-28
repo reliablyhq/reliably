@@ -1,7 +1,7 @@
 <template>
   <form class="integrationForm form">
     <div class="inputWrapper" :class="{ 'inputWrapper--error': !isNameValid }">
-      <label for="name">Name (required)</label>
+      <label for="name">Name <span class="required">Required</span></label>
       <input
         type="text"
         name="name"
@@ -22,7 +22,9 @@
       class="inputWrapper"
       :class="{ 'inputWrapper--error': !isServiceAccountValid }"
     >
-      <label for="serviceaccount">Service Account Credentials (required)</label>
+      <label for="serviceaccount">
+        Service Account Credentials <span class="required">Required</span>
+      </label>
       <textarea
         rows="5"
         name="serviceaccount"
