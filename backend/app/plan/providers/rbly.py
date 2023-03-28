@@ -255,39 +255,42 @@ async def create_cloud_run_job(
         if plan.definition.schedule.type != "cron":
             await asyncio.sleep(0.5)
 
-            for _ in range(10):
-                r = await client.get(
-                    f"/v1/namespaces/{project_id}/jobs/{job_name}?alt=json"
-                )
+            attributes = {"plan_id": plan_id, "org_id": str(org.id)}
+            with span("plan-wait-to-be-ready", attributes=attributes):
+                for _ in range(10):
+                    r = await client.get(
+                        f"/v1/namespaces/{project_id}/jobs/{job_name}?alt=json"
+                    )
 
-                if r.status_code > 399:
+                    if r.status_code > 399:
+                        raise PlanFailedError(
+                            str(plan.id),
+                            "Failed to retrieve Reliably cloud job status: "
+                            f"{r.status_code} => {r.json()}",
+                        )
+
+                    j = r.json()
+                    logger.debug(f"Status of plan {plan_id}: {j}")
+                    if "conditions" in j["status"]:
+                        condition = j["status"]["conditions"][-1]
+
+                        logger.debug(
+                            f"Condition of plan {plan_id}: "
+                            f"{condition['type']} / {condition['status']} - "
+                            f"{condition.get('message', 'n/a')}"
+                        )
+
+                        if (
+                            condition["type"] == "Ready"
+                            and condition["status"] == "True"
+                        ):
+                            break
+                    await asyncio.sleep(0.5)
+                else:
                     raise PlanFailedError(
                         str(plan.id),
-                        "Failed to retrieve Reliably cloud job status: "
-                        f"{r.status_code} => {r.json()}",
+                        f"Job for plan {plan_id} failed to get ready",
                     )
-
-                j = r.json()
-                if "conditions" in j["status"]:
-                    condition = j["status"]["conditions"][-1]
-
-                    logger.debug(
-                        f"Status of plan {plan_id}: "
-                        f"{condition['type']} / {condition['status']} - "
-                        f"{condition.get('message', 'n/a')}"
-                    )
-
-                    if (
-                        condition["type"] == "Ready"
-                        and condition["status"] == "True"
-                    ):
-                        break
-                await asyncio.sleep(0.5)
-            else:
-                raise PlanFailedError(
-                    str(plan.id),
-                    f"Job for plan {plan_id} failed to get ready",
-                )
 
             logger.info(f"Starting plan {plan_id}")
 
