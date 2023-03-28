@@ -257,7 +257,7 @@ async def create_cloud_run_job(
 
             attributes = {"plan_id": plan_id, "org_id": str(org.id)}
             with span("plan-wait-to-be-ready", attributes=attributes):
-                for _ in range(10):
+                for i in range(10):
                     r = await client.get(
                         f"/v1/namespaces/{project_id}/jobs/{job_name}?alt=json"
                     )
@@ -270,12 +270,14 @@ async def create_cloud_run_job(
                         )
 
                     j = r.json()
-                    logger.info(f"Status of plan {plan_id}: {j}")
+                    logger.info(
+                        f"[Iteration {i}] Status of plan {plan_id}: {j}"
+                    )
                     if "conditions" in j["status"]:
                         condition = j["status"]["conditions"][-1]
 
                         logger.info(
-                            f"Condition of plan {plan_id}: "
+                            f"[Iteration {i}] Condition of plan {plan_id}: "
                             f"{condition['type']} / {condition['status']} - "
                             f"{condition.get('message', 'n/a')}"
                         )
