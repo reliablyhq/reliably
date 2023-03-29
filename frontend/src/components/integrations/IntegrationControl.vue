@@ -3,13 +3,15 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, onMounted } from "vue";
+import { toRefs, onMounted } from "vue";
 import {
   fetchIntegrationControl,
   integrationControl,
 } from "@/stores/integrations";
 
 import { useStore } from "@nanostores/vue";
+
+import JsonViewer from "@/components/_ui/JsonViewer.vue";
 
 const props = defineProps<{
   id: string;
