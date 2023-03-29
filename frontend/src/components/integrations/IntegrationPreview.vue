@@ -148,6 +148,13 @@ function displayControl() {
 
   .controlButton {
     background-color: transparent;
+
+    color: var(--text-color-bright);
+    font-weight: 700;
+
+    &:hover {
+      background-color: var(--grey-300);
+    }
   }
 
   &:hover {
