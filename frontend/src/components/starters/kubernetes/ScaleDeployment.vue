@@ -6,7 +6,7 @@
         :class="{ 'inputWrapper--error': !isNameValid }"
       >
         <label for="name">
-          Deployment Name <span class="required">Required</span>
+          Kubernetes Deployment Name <span class="required">Required</span>
         </label>
         <input
           type="text"
@@ -16,12 +16,11 @@
           @blur="onNameBlur"
           required
         />
-        <p class="inputWrapper__help">Any deployment name.</p>
         <p
           v-if="!isNameValid"
           class="inputWrapper__help inputWrapper__help--error"
         >
-          Deployment name must be set.
+          Kubernetes deployment name must be set.
         </p>
       </div>
       <div
