@@ -42,7 +42,6 @@
 <script setup lang="ts">
 import { toRefs, computed, ref } from "vue";
 import type { Integration } from "@/types/integrations";
-import { hasProp } from "@/utils/objects";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
@@ -70,6 +69,8 @@ const readableProvider = computed<string>(() => {
     } else {
       return "";
     }
+  } else if (integration.value.vendor === "reliably") {
+    return "Reliably";
   } else {
     return "";
   }
