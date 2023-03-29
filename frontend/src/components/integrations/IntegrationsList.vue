@@ -18,8 +18,24 @@
       :integration="(i as Integration)"
       :page="page"
       :key="i.id"
+      @display-control="displayControl"
     />
   </ul>
+  <ModalWindow
+    v-if="isControlDisplayed"
+    :hasCloseButton="true"
+    :hasPadding="true"
+    @close="closeControl"
+  >
+    <template #title>Control for Integration {{ controlName }}</template>
+    <template #content>
+      <IntegrationControl
+        :id="controlId"
+        :name="controlName"
+        @close="closeControl"
+      />
+    </template>
+  </ModalWindow>
   <Pager v-if="ints.total > 10" :page="pagerData" />
 </template>
 
@@ -33,6 +49,7 @@ import { useStore } from "@nanostores/vue";
 
 import NoData from "@/components/_ui/NoData.vue";
 import IntegrationPreview from "@/components/integrations/IntegrationPreview.vue";
+import IntegrationControl from "@/components/integrations/IntegrationControl.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import Pager from "@/components/_ui/Pager.vue";
 
@@ -63,6 +80,20 @@ const getpagerData = () => {
   };
   pagerData.value = pager;
 };
+
+const isControlDisplayed = ref<boolean>(false);
+const controlId = ref<string>("");
+const controlName = ref<string>("");
+function displayControl(integration: { id: string; name: string }): void {
+  controlId.value = integration.id;
+  controlName.value = integration.name;
+  isControlDisplayed.value = true;
+}
+function closeControl(): void {
+  controlId.value = "";
+  controlName.value = "";
+  isControlDisplayed.value = false;
+}
 
 onMounted(async () => {
   isLoading.value = true;

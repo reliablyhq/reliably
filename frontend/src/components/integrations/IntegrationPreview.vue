@@ -18,6 +18,14 @@
       {{ readableProvider }}
     </div>
     <div v-if="!hideActions" class="tableList__cell tableList__cell--small">
+      <button
+        class="button button--icon hasTooltip hasTooltip--bottom-center"
+        aria-label="Display control"
+        label="Display control"
+        @click.prevent="displayControl"
+      >
+        {&nbsp;}
+      </button>
       <DeleteButton @click.prevent="displayDelete" />
     </div>
     <ModalWindow
@@ -56,6 +64,10 @@ const props = defineProps<{
 }>();
 const { integration, page, hideActions } = toRefs(props);
 
+const emit = defineEmits<{
+  (e: "display-control", integration: { id: string; name: string }): void;
+}>();
+
 const readableProvider = computed<string>(() => {
   if (integration.value.vendor === "slack") {
     return "Slack";
@@ -84,6 +96,13 @@ const displayDelete = () => {
 const closeDelete = () => {
   isDeleteDisplayed.value = false;
 };
+
+function displayControl() {
+  emit("display-control", {
+    id: integration.value.id!,
+    name: integration.value.name,
+  });
+}
 </script>
 
 <style lang="scss" scoped>
