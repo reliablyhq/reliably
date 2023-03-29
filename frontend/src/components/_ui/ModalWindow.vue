@@ -5,7 +5,10 @@
   >
     <section class="modal__wrapper" ref="modalWindow">
       <header v-if="hasTitle" class="modal__header">
-        <h2 class="modal__title">
+        <h2
+          class="modal__title"
+          :class="{ 'modal__title--close': displayCloseButton }"
+        >
           <slot name="title"></slot>
         </h2>
         <button
@@ -143,6 +146,10 @@ onUnmounted(() => {
     margin: 0;
 
     color: var(--modal-title-color);
+
+    &--close {
+      padding-right: var(--space-large);
+    }
   }
 
   &__cta {
