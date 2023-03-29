@@ -48,6 +48,7 @@ import { integrations, fetchIntegrations } from "@/stores/integrations";
 import { useStore } from "@nanostores/vue";
 
 import NoData from "@/components/_ui/NoData.vue";
+import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import IntegrationPreview from "@/components/integrations/IntegrationPreview.vue";
 import IntegrationControl from "@/components/integrations/IntegrationControl.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";

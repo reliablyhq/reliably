@@ -18,15 +18,17 @@
       {{ readableProvider }}
     </div>
     <div v-if="!hideActions" class="tableList__cell tableList__cell--small">
-      <button
-        class="button button--icon hasTooltip hasTooltip--bottom-center"
-        aria-label="Display control"
-        label="Display control"
-        @click.prevent="displayControl"
-      >
-        {&nbsp;}
-      </button>
-      <DeleteButton @click.prevent="displayDelete" />
+      <div class="integrationPreview__actions">
+        <button
+          class="controlButton button button--icon hasTooltip hasTooltip--bottom-center"
+          aria-label="Display control"
+          label="Display control"
+          @click.prevent="displayControl"
+        >
+          {&nbsp;}
+        </button>
+        <DeleteButton @click.prevent="displayDelete" />
+      </div>
     </div>
     <ModalWindow
       v-if="isDeleteDisplayed"
@@ -134,12 +136,23 @@ function displayControl() {
     font-size: 1.2rem;
   }
 
-  .deleteButton {
+  &__actions {
+    display: flex;
+    gap: var(--space-small);
+  }
+
+  .deleteButton,
+  .controlButton {
     visibility: hidden;
   }
 
+  .controlButton {
+    background-color: transparent;
+  }
+
   &:hover {
-    .deleteButton {
+    .deleteButton,
+    .controlButton {
       visibility: visible;
     }
   }
