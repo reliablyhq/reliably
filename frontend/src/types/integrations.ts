@@ -29,3 +29,14 @@ export interface IntegrationsPage {
   total: number;
   isReady: boolean;
 }
+
+export interface IntegrationControl {
+  name: string;
+  provider: IntegrationControlProvider;
+}
+
+interface IntegrationControlProvider {
+  type: string;
+  module: string;
+  secrets: string[];
+}

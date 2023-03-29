@@ -6,6 +6,7 @@ import type {
   Integration,
   IntegrationsPage,
   IntegrationsApiJsonResponse,
+  IntegrationControl,
 } from "@/types/integrations";
 import type { Notification } from "@/types/ui-types";
 
@@ -169,6 +170,42 @@ export const fetchIntegration = async (id: string) => {
   } catch (e) {
     const n: Notification = {
       title: "Integration couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+export const integrationControl = atom<IntegrationControl | null>(null);
+
+export const updateIntegrationControl = action(
+  integrationControl,
+  "updateIntegrationControl",
+  async (store, c: IntegrationControl) => {
+    store.set(c);
+    return store.get();
+  }
+);
+
+export const fetchIntegrationControl = async (id: string) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/integrations/${id}/control`;
+  try {
+    const response = await fetch(url);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const c: IntegrationControl = await response.json();
+      updateIntegrationControl(c);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Control couldn't be fetched",
       message: (e as Error).message,
       type: "error",
     };
