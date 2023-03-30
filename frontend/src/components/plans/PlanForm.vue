@@ -147,7 +147,7 @@
     <fieldset>
       <legend>Integrations</legend>
       <div class="planForm__integrations inputWrapper">
-        <div>
+        <div v-if="ints.length > 0">
           <div
             v-for="(i, index) in ints"
             :index="index"
@@ -168,6 +168,7 @@
             </div>
           </div>
         </div>
+        <p v-else>You don't have any active integrations</p>
       </div>
       <div class="inputWrapper">
         <button
