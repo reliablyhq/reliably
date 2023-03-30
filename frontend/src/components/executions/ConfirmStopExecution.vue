@@ -41,15 +41,15 @@ const { id, exp, inPlace, toExp, page } = toRefs(props);
 const areRollbacksSkipped = ref<boolean>(false);
 
 const emit = defineEmits<{
-  (e: "close"): void;
+  (e: "close", isStopping: boolean): void;
 }>();
 const cancel = () => {
-  emit("close");
+  emit("close", false);
 };
 
 const proceed = async () => {
   await stopExecution(id.value, exp.value, areRollbacksSkipped.value);
-  emit("close");
+  emit("close", true);
 };
 </script>
 
