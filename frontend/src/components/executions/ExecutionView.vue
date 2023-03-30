@@ -250,7 +250,13 @@ function getStatus(): void {
     exec.value!.user_state !== undefined &&
     exec.value!.user_state.current !== "finished"
   ) {
-    status.value = exec.value!.user_state.current;
+    if (exec.value!.user_state.current === "pause") {
+      setStatus("pausing...");
+    } else if (exec.value!.user_state.current === "terminate") {
+      setStatus("stopping...");
+    } else {
+      setStatus(exec.value!.user_state.current);
+    }
   } else if (exec.value!.result.deviated) {
     status.value = "deviated";
   } else {
@@ -330,6 +336,18 @@ function resumeExec(): void {
   resumeExecution(exec.value!.id, exec.value!.experiment_id!);
 }
 
+var refreshInterval: ReturnType<typeof setInterval>;
+async function refreshExecution(): Promise<void> {
+  isLoading.value = true;
+  await getExecution();
+  getStatus();
+  handleExtras();
+  isLoading.value = false;
+  if (exec.value!.user_state.current === "finished") {
+    clearInterval(refreshInterval);
+  }
+}
+
 onMounted(async () => {
   isLoading.value = true;
   getCurrentParams();
@@ -338,6 +356,8 @@ onMounted(async () => {
   setTitleTag();
   handleExtras();
   isLoading.value = false;
+
+  refreshInterval = setInterval(refreshExecution, 60000);
 });
 </script>
 

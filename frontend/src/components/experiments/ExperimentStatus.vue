@@ -43,8 +43,9 @@ const statuses = [
   "aborted",
   "running",
   "pause",
-  "failed",
+  "paused",
   "pausing...",
+  "failed",
   "stopping...",
 ];
 const isStatusKnown = computed<boolean>(() => {
@@ -54,13 +55,13 @@ const isStatusKnown = computed<boolean>(() => {
 const statusClass = computed<string>(() => {
   if (status.value === "running") {
     return "experimentStatus--running";
-  } else if (status.value === "pause") {
+  } else if (status.value === "pause" || status.value === "paused") {
     return "experimentStatus--paused";
-  } else if (status.value === "deviated" || status.value === "failed") {
+  } else if (status.value === "deviated") {
     return "experimentStatus--deviated";
   } else if (status.value === "completed") {
     return "experimentStatus--completed";
-  } else if (["aborted", "interrupted"].includes(status.value)) {
+  } else if (["aborted", "interrupted", "failed"].includes(status.value)) {
     return "experimentStatus--interrupted";
   } else {
     return "experimentStatus--never";
@@ -68,9 +69,9 @@ const statusClass = computed<string>(() => {
 });
 
 const longStatus = computed<string>(() => {
-  if (status.value === "pausing") {
+  if (status.value === "pausing...") {
     return "Execution will be paused after current action";
-  } else if (status.value === "stopping") {
+  } else if (status.value === "stopping...") {
     return "Execution will be stopped after current action";
   } else {
     return status.value;
