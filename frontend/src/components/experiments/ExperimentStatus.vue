@@ -44,6 +44,8 @@ const statuses = [
   "running",
   "pause",
   "failed",
+  "pausing...",
+  "stopping...",
 ];
 const isStatusKnown = computed<boolean>(() => {
   return statuses.includes(status.value);
@@ -62,6 +64,16 @@ const statusClass = computed<string>(() => {
     return "experimentStatus--interrupted";
   } else {
     return "experimentStatus--never";
+  }
+});
+
+const longStatus = computed<string>(() => {
+  if (status.value === "pausing") {
+    return "Execution will be paused after current action";
+  } else if (status.value === "stopping") {
+    return "Execution will be stopped after current action";
+  } else {
+    return status.value;
   }
 });
 

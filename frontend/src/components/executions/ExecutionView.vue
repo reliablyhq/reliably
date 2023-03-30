@@ -171,7 +171,7 @@
         <ConfirmStopExecution
           :id="exec.id"
           :exp="exec.experiment_id!"
-          @close="closeStop"
+          @close="closeAndStop"
         />
       </template>
     </ModalWindow>
@@ -241,18 +241,22 @@ const setTitleTag = () => {
   document.title = title;
 };
 
-const status = computed<string>(() => {
+const status = ref<string>("");
+function setStatus(s: string): void {
+  status.value = s;
+}
+function getStatus(): void {
   if (
     exec.value!.user_state !== undefined &&
     exec.value!.user_state.current !== "finished"
   ) {
-    return exec.value!.user_state.current;
+    status.value = exec.value!.user_state.current;
   } else if (exec.value!.result.deviated) {
-    return "deviated";
+    status.value = "deviated";
   } else {
-    return exec.value!.result.status;
+    status.value = exec.value!.result.status;
   }
-});
+}
 
 const githubLinks = ref<
   {
@@ -310,8 +314,15 @@ function displayStopExecution(): void {
 function closeStop(): void {
   isStopDisplayed.value = false;
 }
+function closeAndStop(isStopping: boolean): void {
+  isStopDisplayed.value = false;
+  if (isStopping) {
+    setStatus("stopping...");
+  }
+}
 
 function pauseExec(): void {
+  setStatus("pausing...");
   pauseExecution(exec.value!.id, exec.value!.experiment_id!);
 }
 
@@ -323,6 +334,7 @@ onMounted(async () => {
   isLoading.value = true;
   getCurrentParams();
   await getExecution();
+  getStatus();
   setTitleTag();
   handleExtras();
   isLoading.value = false;
