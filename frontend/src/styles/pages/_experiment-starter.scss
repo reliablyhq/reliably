@@ -56,6 +56,11 @@
       text-transform: uppercase;
     }
 
+    a {
+      color: var(--starterTextColor);
+      text-decoration: underline;
+    }
+
     &--pink {
       --starterBackgroundColor: var(--pink-500);
       --tagBackgroundColor: var(--pink-600);
