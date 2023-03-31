@@ -180,7 +180,6 @@ async def create_cloud_run_job(
             "plan",
             "execute",
             "--log-stdout",
-            plan_id,
         ]
 
         for varfile_path in var_files:
@@ -189,7 +188,7 @@ async def create_cloud_run_job(
         for control_path in control_files:
             args.extend(["--control-file", control_path])
 
-        args.append(experiment_url)
+        args.append(plan_id)
 
         job_name = f"plan-{plan_id}"
         r = await client.post(
