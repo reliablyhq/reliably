@@ -176,11 +176,11 @@ async def create_cloud_run_job(
         )
 
         args = [
-            "--no-version-check",
-            "--verbose",
-            "--settings",
-            "/home/svc/.chaostoolkit/settings.yaml",
-            "run",
+            "service",
+            "plan",
+            "execute",
+            "--log-stdout",
+            plan_id,
         ]
 
         for varfile_path in var_files:

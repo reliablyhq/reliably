@@ -43,5 +43,5 @@ RUN mkdir -p /home/svc/bin && \
 
 ENV PATH="$PATH:/home/svc/bin:/home/svc/.venv/bin"
 
-ENTRYPOINT ["/home/svc/.venv/bin/chaos"]
+ENTRYPOINT ["/home/svc/.venv/bin/reliably"]
 CMD ["--help"]

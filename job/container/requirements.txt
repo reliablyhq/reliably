@@ -24,3 +24,5 @@ opentelemetry-exporter-gcp-trace
 opentelemetry-resourcedetector-gcp
 opentelemetry-propagator-gcp
 httpx[http2]
+jsonpath2
+reliably-cli
