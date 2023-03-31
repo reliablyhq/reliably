@@ -115,8 +115,8 @@ async def create_cloud_run_job(
     settings = get_settings()
 
     host = settings.HOSTNAME
-    if host.startswith("https://"):
-        host = host.replace("https://", "")
+    if not host.startswith("https://"):
+        host = f"https://{host}"
 
     plan_id = str(plan.id)
     labels = {"cloud.googleapis.com/location": dep.location}
@@ -172,7 +172,7 @@ async def create_cloud_run_job(
             control_files,
             var_files,
         ) = build_env_and_volumes(
-            org_id, plan_id, host, token_secret_name, env, integrations
+            org_id, host, token_secret_name, env, integrations
         )
 
         args = [
@@ -463,7 +463,6 @@ async def delete_cloud_resources(
 
 def build_env_and_volumes(
     org_id: str,
-    plan_id: str,
     host: str,
     token_secret_name: str,
     env: environment.schemas.Environment | None,
@@ -602,22 +601,12 @@ def build_env_and_volumes(
                     }
                 )
 
-    envs.append({"name": "RELIABLY_PLAN_ID", "value": plan_id})
-    envs.append({"name": "RELIABLY_HOST", "value": host})
-    envs.append({"name": "RELIABLY_ORG", "value": org_id})
+    envs.append({"name": "RELIABLY_SERVICE_HOST", "value": host})
+    envs.append({"name": "RELIABLY_ORGANIZATION_ID", "value": org_id})
 
     envs.append(
         {
-            "name": "CHAOSTOOLKIT_LOADER_AUTH_BEARER_TOKEN",
-            "valueFrom": {  # type: ignore
-                "secretKeyRef": {"key": "latest", "name": token_secret_name}
-            },
-        }
-    )
-
-    envs.append(
-        {
-            "name": "RELIABLY_TOKEN",
+            "name": "RELIABLY_SERVICE_TOKEN",
             "valueFrom": {  # type: ignore
                 "secretKeyRef": {"key": "latest", "name": token_secret_name}
             },
