@@ -126,7 +126,7 @@ async def create_cloud_run_job(
         f"https://{dep.location}-run.googleapis.com/apis/run.googleapis.com"
     )
 
-    experiment_url = get_experiment_direct_url(plan, org_id, request)
+    get_experiment_direct_url(plan, org_id, request)
 
     tk, project_id = await get_gcp_token(audience=base_url)
     if not tk or not project_id:
