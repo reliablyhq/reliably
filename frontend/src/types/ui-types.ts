@@ -98,4 +98,5 @@ export interface IntegrationDescription {
   type: string;
   url: string;
   icon?: string;
+  alpha?: boolean;
 }
