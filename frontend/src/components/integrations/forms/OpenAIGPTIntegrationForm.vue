@@ -179,7 +179,7 @@ async function create(): Promise<void> {
         secrets: [
           {
             key: "openai-key",
-            var_name: "OPENAI_KEY",
+            var_name: "OPENAI_API_KEY",
             value: key.value,
           },
           {
