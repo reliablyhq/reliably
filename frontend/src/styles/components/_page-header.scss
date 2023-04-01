@@ -4,7 +4,11 @@
   margin-bottom: var(--space-medium);
 
   &__title {
+    display: flex;
+    align-items: center;
     margin-bottom: 0;
+
+    color: var(--text-color-bright);
 
     small {
       color: var(--text-color-dim);
@@ -13,7 +17,20 @@
 
     svg {
       height: 3rem;
+      margin-right: var(--space-small);
     }
+  }
+
+  &__alpha {
+    margin-left: var(--space-small);
+    padding: 0.2rem 0.4rem;
+    background-color: var(--red-100);
+    border-radius: var(--border-radius-s);
+
+    color: var(--red-700);
+    font-size: 1.4rem;
+    font-weight: 500;
+    text-transform: uppercase;
   }
 
   &__description {

@@ -9,6 +9,8 @@ interface Props {
 const { integration } = Astro.props;
 
 let icon: string = integration.icon !== undefined ? integration.icon : "box";
+let displayAlpha: boolean =
+  integration.alpha !== undefined && integration.alpha === true;
 ---
 
 <article class="integrationCard">
@@ -16,6 +18,7 @@ let icon: string = integration.icon !== undefined ? integration.icon : "box";
     <Icon class="integrationCard__icon" name={icon} />
     <a href={integration.url}>
       {integration.title}
+      {displayAlpha && <span class="integrationCard__alpha">alpha</span>}
     </a>
   </h3>
   <div
@@ -61,7 +64,7 @@ let icon: string = integration.icon !== undefined ? integration.icon : "box";
         font-weight: 400;
         text-align: center;
         text-decoration: none;
-        text-transform: uppercase;
+        // text-transform: uppercase;
 
         transition: font-size 0.3s ease-in-out;
 
@@ -70,6 +73,17 @@ let icon: string = integration.icon !== undefined ? integration.icon : "box";
           color: inherit;
         }
       }
+    }
+
+    &__alpha {
+      padding: 0.2rem 0.4rem;
+      background-color: var(--red-100);
+      border-radius: var(--border-radius-s);
+
+      color: var(--red-700);
+      font-size: 1.2rem;
+      font-weight: 500;
+      text-transform: uppercase;
     }
 
     &__icon {
@@ -99,6 +113,10 @@ let icon: string = integration.icon !== undefined ? integration.icon : "box";
 
       &--Reliably {
         background-color: var(--pink-500);
+      }
+
+      &--Assistant {
+        background-color: rgb(0, 84, 84);
       }
     }
 

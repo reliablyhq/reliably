@@ -98,4 +98,36 @@ export interface IntegrationDescription {
   type: string;
   url: string;
   icon?: string;
+  alpha?: boolean;
+}
+
+export interface ChatGptExtension {
+  name: "chatgpt";
+  messages: ChatGptMessage[];
+  results: ChatGptResult[];
+}
+
+interface ChatGptMessage {
+  role: string;
+  content: string;
+}
+
+interface ChatGptResult {
+  id: string;
+  object: string;
+  created: number;
+  choices: ChatGptResultChoice[];
+  usage: ChatGptUsage;
+}
+
+interface ChatGptResultChoice {
+  index: string;
+  message: ChatGptMessage;
+  finish_reason: string;
+}
+
+interface ChatGptUsage {
+  prompt_tokens: number;
+  completion_tokens: number;
+  total_tokens: number;
 }

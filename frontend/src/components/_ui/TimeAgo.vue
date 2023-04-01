@@ -10,14 +10,17 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 
 const props = defineProps<{
-  timestamp: string | Date | undefined;
+  timestamp: string | Date | number | undefined;
+  epoch?: boolean;
 }>();
-const { timestamp } = toRefs(props);
+const { timestamp, epoch } = toRefs(props);
 
 const timeString = computed<string>(() => {
   if (timestamp.value !== undefined) {
     if (typeof timestamp.value === "string") {
       return timestamp.value;
+    } else if (typeof timestamp.value === "number") {
+      return dayjs.unix(timestamp.value).toString();
     } else {
       return timestamp.value.toDateString();
     }
@@ -28,10 +31,18 @@ const timeString = computed<string>(() => {
 
 const timeAgo = computed<string>(() => {
   dayjs.extend(relativeTime);
-  return dayjs(timestamp.value).fromNow();
+  if (epoch && typeof timestamp.value === "number") {
+    return dayjs.unix(timestamp.value).fromNow();
+  } else {
+    return dayjs(timestamp.value).fromNow();
+  }
 });
 
 const humanReadable = computed<string>(() => {
-  return dayjs(timestamp.value).format("D MMMM YYYY, H:mm:ss");
+  if (epoch && typeof timestamp.value === "number") {
+    return dayjs.unix(timestamp.value).format("D MMMM YYYY, H:mm:ss");
+  } else {
+    return dayjs(timestamp.value).format("D MMMM YYYY, H:mm:ss");
+  }
 });
 </script>
