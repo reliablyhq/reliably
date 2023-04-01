@@ -180,6 +180,7 @@ async def create_cloud_run_job(
             "plan",
             "execute",
             "--set-status",
+            "--skip-context",
             "--log-stdout",
         ]
 
