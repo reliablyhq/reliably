@@ -141,6 +141,10 @@
         </div>
       </dl>
     </section>
+    <section v-if="gptContent" class="executionSection executionSection--gpt">
+      <h2>Assistant</h2>
+      <ChatGptChat :content="gptContent" />
+    </section>
     <section class="executionSection executionSection--timeline">
       <h2>Timeline</h2>
       <ExecutionTimeline :execution="exec" />
@@ -183,6 +187,7 @@
 import { ref, computed, onMounted } from "vue";
 
 import type { Execution } from "@/types/executions";
+import type { ChatGptExtension } from "@/types/ui-types"; 
 
 import { useStore } from "@nanostores/vue";
 import {
@@ -193,6 +198,7 @@ import {
 } from "@/stores/executions";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
+import ChatGptChat from "@/components/_ui/ChatGptChat.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
@@ -209,6 +215,7 @@ import {
   humanReadableTime,
   humanReadableDuration,
 } from "@/utils/strings";
+import { hasProp } from "@/utils/objects";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
@@ -304,6 +311,19 @@ const platform = computed<string>(() => {
   return arr[0];
 });
 
+
+const gptContent = ref<ChatGptExtension | undefined>(undefined)
+function getGpt() {
+  if (exec.value) {
+    const exp = exec.value.result.experiment;
+    if (hasProp(exp, "extensions")) {
+      gptContent.value = exp.extensions?.find(
+        e => e.name === "chatgpt"
+      ) as ChatGptExtension | undefined;
+    }
+  }
+}
+
 const isDeleteDisplayed = ref<boolean>(false);
 
 const displayDelete = () => {
@@ -338,11 +358,10 @@ function resumeExec(): void {
 
 var refreshInterval: ReturnType<typeof setInterval>;
 async function refreshExecution(): Promise<void> {
-  isLoading.value = true;
   await getExecution();
   getStatus();
   handleExtras();
-  isLoading.value = false;
+  getGpt();
   if (exec.value!.user_state.current === "finished") {
     clearInterval(refreshInterval);
   }
@@ -355,6 +374,7 @@ onMounted(async () => {
   getStatus();
   setTitleTag();
   handleExtras();
+  getGpt();
   isLoading.value = false;
 
   refreshInterval = setInterval(refreshExecution, 60000);
@@ -379,6 +399,7 @@ onMounted(async () => {
 
     > div,
     > dl {
+      margin: 0; 
       padding: var(--space-small);
 
       background-color: var(--section-background);
@@ -419,6 +440,10 @@ onMounted(async () => {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
+  }
+
+  .executionSection + .executionSection {
+    margin-top: var(--space-medium);
   }
 }
 </style>
