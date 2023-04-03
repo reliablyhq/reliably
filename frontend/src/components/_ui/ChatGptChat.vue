@@ -20,7 +20,9 @@
                 <OpenAi />
               </div>
             </div>
-            <p>{{ content.results.choices[0].message.content }}</p>
+            <MarkdownRenderer
+              :src="content.results.choices[0].message.content"
+            />
           </div>
           <div class="chatGpt__disclaimer">
             <p>
@@ -48,6 +50,7 @@ import type { ChatGptExtension } from "@/types/ui-types";
 import { useStore } from "@nanostores/vue";
 import { organizationName } from "@/stores/user";
 
+import MarkdownRenderer from "@/components/_ui/MarkdownRenderer.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import OpenAi from "@/components/svg/OpenAi.vue";
 import ChevronDown from "@/components/svg/ChevronDown.vue";

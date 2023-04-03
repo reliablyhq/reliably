@@ -1,0 +1,17 @@
+<template>
+  <div class="markdown" v-html="parsed"></div>
+</template>
+
+<script setup lang="ts">
+import { toRefs, computed } from "vue";
+import { marked } from "marked";
+
+const props = defineProps<{
+  src: string;
+}>();
+const { src } = toRefs(props);
+
+const parsed = computed<string>(() => {
+  return marked(src.value);
+});
+</script>
