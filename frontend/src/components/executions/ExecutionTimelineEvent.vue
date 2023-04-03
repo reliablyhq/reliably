@@ -5,7 +5,7 @@
       <time
         class="timelineEvent__time"
         :class="{ 'timelineEvent__time--odd': isOdd }"
-        :datetime="event.date"
+        :datetime="dateWithTimeZone"
         :title="fullTime"
         >{{ preciseTime }}</time
       >
@@ -127,12 +127,16 @@ const props = defineProps<{
 }>();
 const { event } = toRefs(props);
 
+const dateWithTimeZone = computed<string>(() => {
+  return `${event.value.date}+00:00`;
+});
+
 const fullTime = computed<string>(() => {
-  return dayjs(event.value.date).format("D MMMM YYYY, H:mm:ss");
+  return dayjs(dateWithTimeZone.value).format("D MMMM YYYY, H:mm:ss");
 });
 
 const preciseTime = computed<string>(() => {
-  return dayjs(event.value.date).format("H:mm:ss.SSS");
+  return dayjs(dateWithTimeZone.value).format("H:mm:ss.SSS");
 });
 </script>
 
