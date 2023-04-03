@@ -41,7 +41,7 @@
         The endpoint is required.<br />
       </p>
     </div>
-    <div class="inputWrapper" :class="{ 'inputWrapper--error': !isAuthValid }">
+    <div class="inputWrapper">
       <label for="auth">
         Endpoint authentication
         <span class="required">Prefixed by its scheme</span>
@@ -51,7 +51,6 @@
         name="auth"
         id="auth"
         v-model="auth"
-        @blur="onAuthBlur"
         placeholder="Bearer token"
       />
     </div>
@@ -94,14 +93,6 @@ function onEndpointBlur(): void {
 }
 
 const auth = ref<string>("");
-const isAuthValid = ref<boolean>(true);
-function onAuthBlur(): void {
-  if (auth.value === "") {
-    isAuthValid.value = false;
-  } else {
-    isAuthValid.value = true;
-  }
-}
 
 const isCreating = ref<boolean>(false);
 const isSubmitDisabled = computed<boolean>(() => {
@@ -110,18 +101,9 @@ const isSubmitDisabled = computed<boolean>(() => {
     !isNameValid.value ||
     name.value === "" ||
     !isEndpointValid.value ||
-    endpoint.value === "" ||
-    !isAuthValid.value ||
-    auth.value === ""
+    endpoint.value === ""
   );
 });
-
-function booleanToString(value: boolean): string {
-  if (value) {
-    return "1";
-  }
-  return "0";
-}
 
 async function create(): Promise<void> {
   if (!isSubmitDisabled.value) {
