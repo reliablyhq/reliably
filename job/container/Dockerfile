@@ -11,10 +11,11 @@ RUN apt-get update && \
     curl -sSL https://raw.githubusercontent.com/pdm-project/pdm/main/install-pdm.py | python3.11 - && \
     export PATH="$PATH:/root/.local/bin" && \
     pdm self update && \
-    pdm config python.use_venv false && \
     cd /home/svc/ && \
+    pdm venv create  && \
+    pdm use .venv && \
     pdm install -v --no-editable --no-self && \
-    chown --recursive svc:svc /home/svc/__pypackages__ && \
+    chown --recursive svc:svc /home/svc/.venv  && \
     apt-get remove -y build-essential gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
@@ -35,7 +36,7 @@ RUN apt-get update && apt-get install -y curl python3.11 python3-distutils && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-COPY --from=build-venv --chown=svc:svc /home/svc/__pypackages__/3.11 /home/svc/__pypackages__/3.11
+COPY --from=build-venv --chown=svc:svc /home/svc/.venv /home/svc/.venv
 WORKDIR /home/svc
 COPY --chown=svc:svc settings.yaml /home/svc/.chaostoolkit/settings.yaml
 USER 1001
@@ -43,7 +44,7 @@ USER 1001
 RUN mkdir -p /home/svc/bin && \
     mv ./aws-iam-authenticator /home/svc/bin/aws-iam-authenticator
 
-ENV PATH="$PATH:/home/svc/bin:/home/svc/__pypackages__/3.11/bin"
+ENV PATH="$PATH:/home/svc/bin:/home/svc/.venv/bin"
 
-ENTRYPOINT ["/home/svc/__pypackages__/3.11/bin/reliably"]
+ENTRYPOINT ["/home/svc/.venv/bin/reliably"]
 CMD ["--help"]
