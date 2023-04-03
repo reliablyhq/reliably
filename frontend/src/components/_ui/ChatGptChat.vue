@@ -1,44 +1,43 @@
 <template>
   <ul class="chatGpt list-reset">
-    <li v-for="(entry, index) in content.messages" :key="index">
-      <details v-if="content.results.length > index" class="chatGpt__entry">
-        <summary class="chatGpt__question">
-          <div class="chatGpt__iconWrapper">
-            <div class="chatGpt__icon chatGpt__icon--user">
-              {{ initial }}
+    <template v-for="(entry, index) in content.messages" :key="index">
+      <li v-if="content.results.choices.length > index">
+        <details class="chatGpt__entry">
+          <summary class="chatGpt__question">
+            <div class="chatGpt__iconWrapper">
+              <div class="chatGpt__icon chatGpt__icon--user">
+                {{ initial }}
+              </div>
             </div>
-          </div>
-          <p>{{ entry.content }}</p>
-          <div class="chatGpt__chevron">
-            <ChevronDown />
-          </div>
-        </summary>
-        <div class="chatGpt__answer">
-          <div class="chatGpt__iconWrapper">
-            <div class="chatGpt__icon chatGpt__icon--assistant">
-              <OpenAi />
+            <p>{{ entry.content }}</p>
+            <div class="chatGpt__chevron">
+              <ChevronDown />
             </div>
+          </summary>
+          <div class="chatGpt__answer">
+            <div class="chatGpt__iconWrapper">
+              <div class="chatGpt__icon chatGpt__icon--assistant">
+                <OpenAi />
+              </div>
+            </div>
+            <p>{{ content.results.choices[0].message.content }}</p>
           </div>
-          <p>{{ content.results[index].choices[0].message.content }}</p>
-        </div>
-        <div class="chatGpt__disclaimer">
-          <p>
-            Generated
-            <TimeAgo
-              :timestamp="content.results[index].created"
-              :epoch="true"
-            />
-            by
-            <a
-              href="https://reliably.com/docs/features/reliably-gpt"
-              target="_blank"
-              rel="noopener noreferer"
-              >Reliably GPT <span class="alpha">Alpha</span></a
-            >.
-          </p>
-        </div>
-      </details>
-    </li>
+          <div class="chatGpt__disclaimer">
+            <p>
+              Generated
+              <TimeAgo :timestamp="content.results.created" :epoch="true" />
+              by
+              <a
+                href="https://reliably.com/docs/features/reliably-gpt"
+                target="_blank"
+                rel="noopener noreferer"
+                >Reliably GPT <span class="alpha">Alpha</span></a
+              >.
+            </p>
+          </div>
+        </details>
+      </li>
+    </template>
   </ul>
 </template>
 
@@ -98,8 +97,6 @@ const initial = computed<string>(() => {
   }
 
   &__question {
-    margin-bottom: var(--space-medium);
-
     cursor: pointer;
 
     font-weight: 700;
@@ -120,6 +117,8 @@ const initial = computed<string>(() => {
   }
 
   &__answer {
+    margin-top: var(--space-medium);
+
     white-space: pre-wrap;
   }
 
