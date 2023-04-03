@@ -4,15 +4,16 @@ ARG DEBIAN_FRONTEND=noninteractive
 
 RUN groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc
 
-ADD requirements.txt requirements.txt
+COPY pyproject.toml pdm.lock /
 RUN apt-get update && \
-    apt-get install -y python3.11 python3-pip python3.11-venv && \
+    apt-get install -y python3.11 python3-pip python3.11-venv curl && \
     apt-get install -y --no-install-recommends build-essential gcc && \
-    python3.11 -m venv /home/svc/.venv && \
-    /home/svc/.venv/bin/pip install --no-cache-dir -q -U --disable-pip-version-check --prefer-binary pip && \
-    /home/svc/.venv/bin/pip install --no-cache-dir -q --prefer-binary setuptools wheel && \
-    /home/svc/.venv/bin/pip install --no-cache-dir -U --prefer-binary -r requirements.txt && \
-    chown --recursive svc:svc /home/svc && \
+    curl -sSL https://raw.githubusercontent.com/pdm-project/pdm/main/install-pdm.py | python3.11 - && \
+    export PATH="$PATH:/root/.local/bin" && \
+    pdm self update && \
+    pdm config python.use_venv false && \
+    pdm install -v --no-editable --no-self && \
+    chown --recursive svc:svc /__pypackages__ && \
     apt-get remove -y build-essential gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
@@ -33,7 +34,7 @@ RUN apt-get update && apt-get install -y curl python3.11 python3-distutils && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-COPY --from=build-venv --chown=svc:svc /home/svc/.venv/ /home/svc/.venv
+COPY --from=build-venv --chown=svc:svc /__pypackages__/3.11 /home/svc/pkgs
 WORKDIR /home/svc
 COPY --chown=svc:svc settings.yaml /home/svc/.chaostoolkit/settings.yaml
 USER 1001
@@ -41,7 +42,7 @@ USER 1001
 RUN mkdir -p /home/svc/bin && \
     mv ./aws-iam-authenticator /home/svc/bin/aws-iam-authenticator
 
-ENV PATH="$PATH:/home/svc/bin:/home/svc/.venv/bin"
+ENV PATH="$PATH:/home/svc/bin:/home/svc/pkgs/bin"
 
 ENTRYPOINT ["/home/svc/.venv/bin/reliably"]
 CMD ["--help"]
