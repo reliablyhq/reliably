@@ -118,11 +118,11 @@
         </div>
         <div>
           <dt>Start</dt>
-          <dd>{{ humanReadableTime(exec.result.start, "short") }}</dd>
+          <dd>{{ humanReadableTime(`${exec.result.start}+00:00`, "short") }}</dd>
         </div>
         <div>
           <dt>End</dt>
-          <dd>{{ humanReadableTime(exec.result.end, "short") }}</dd>
+          <dd>{{ humanReadableTime(`${exec.result.end}+00:00`, "short") }}</dd>
         </div>
         <div>
           <dt>Duration</dt>
