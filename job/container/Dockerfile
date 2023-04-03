@@ -35,7 +35,7 @@ RUN apt-get update && apt-get install -y curl python3.11 python3-distutils && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-COPY --from=build-venv --chown=svc:svc /home/svc/__pypackages__/3.11 /home/svc/__pypackages__
+COPY --from=build-venv --chown=svc:svc /home/svc/__pypackages__/3.11 /home/svc/__pypackages__/3.11
 WORKDIR /home/svc
 COPY --chown=svc:svc settings.yaml /home/svc/.chaostoolkit/settings.yaml
 USER 1001
@@ -43,7 +43,7 @@ USER 1001
 RUN mkdir -p /home/svc/bin && \
     mv ./aws-iam-authenticator /home/svc/bin/aws-iam-authenticator
 
-ENV PATH="$PATH:/home/svc/bin:/home/svc/__pypackages__/bin"
+ENV PATH="$PATH:/home/svc/bin:/home/svc/__pypackages__/3.11/bin"
 
-ENTRYPOINT ["/home/svc/__pypackages__/bin/reliably"]
+ENTRYPOINT ["/home/svc/__pypackages__/3.11/bin/reliably"]
 CMD ["--help"]
