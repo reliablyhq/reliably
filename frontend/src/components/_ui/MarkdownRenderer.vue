@@ -15,3 +15,18 @@ const parsed = computed<string>(() => {
   return marked(src.value);
 });
 </script>
+
+<style lang="scss">
+.markdown {
+  > * + * {
+    margin-top: var(--space-small);
+  }
+
+  ol,
+  ul {
+    > li + li {
+      margin-top: var(--space-small);
+    }
+  }
+}
+</style>

@@ -114,6 +114,7 @@ interface ChatGptMessage {
 
 interface ChatGptResult {
   id: string;
+  model: string;
   object: string;
   created: number;
   choices: ChatGptResultChoice[];

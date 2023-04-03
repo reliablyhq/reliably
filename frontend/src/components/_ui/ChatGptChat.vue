@@ -34,7 +34,8 @@
                 target="_blank"
                 rel="noopener noreferer"
                 >Reliably GPT <span class="alpha">Alpha</span></a
-              >.
+              >
+              using {{ gptModel }}.
             </p>
           </div>
         </details>
@@ -64,6 +65,19 @@ const { content } = toRefs(props);
 const currentOrganizationName = useStore(organizationName);
 const initial = computed<string>(() => {
   return currentOrganizationName.value.charAt(0);
+});
+
+const gptModel = computed<string>(() => {
+  const model: string = content.value.results.model;
+  if (model.startsWith("gpt-3.5-turbo")) {
+    return "GPT-3.5 Turbo";
+  } else if (model.startsWith("gpt-3.5")) {
+    return "GPT-3.5";
+  } else if (model.startsWith("gpt-4")) {
+    return "GPT-4";
+  } else {
+    return model;
+  }
 });
 </script>
 
@@ -121,8 +135,6 @@ const initial = computed<string>(() => {
 
   &__answer {
     margin-top: var(--space-medium);
-
-    white-space: pre-wrap;
   }
 
   &__icon {

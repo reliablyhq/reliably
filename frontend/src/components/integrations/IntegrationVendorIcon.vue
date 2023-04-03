@@ -4,6 +4,7 @@
   <DynatraceLogo v-else-if="vendor === 'dynatrace'" />
   <GoogleCloudLogo v-else-if="vendor === 'gcp'" />
   <ReliablyRLogo v-else-if="vendor === 'reliably'" />
+  <OpenAiLogo v-else-if="vendor === 'openai'" />
 </template>
 
 <script setup lang="ts">
@@ -14,6 +15,7 @@ import HoneycombMark from "@/components/svg/HoneycombMark.vue";
 import DynatraceLogo from "@/components/svg/DynatraceLogo.vue";
 import GoogleCloudLogo from "@/components/svg/GoogleCloudLogo.vue";
 import ReliablyRLogo from "@/components/svg/ReliablyRLogo.vue";
+import OpenAiLogo from "@/components/svg/OpenAi.vue";
 
 const props = defineProps<{
   vendor: string;
