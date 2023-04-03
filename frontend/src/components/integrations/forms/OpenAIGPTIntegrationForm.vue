@@ -166,7 +166,7 @@ async function create(): Promise<void> {
     isCreating.value = true;
     const int: Integration = {
       name: name.value,
-      provider: "openai",
+      provider: "chatgpt",
       vendor: "openai",
       environment: {
         name: "openai",
