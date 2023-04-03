@@ -4,7 +4,7 @@ ARG DEBIAN_FRONTEND=noninteractive
 
 RUN groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc
 
-COPY pyproject.toml pdm.lock /
+COPY pyproject.toml pdm.lock /home/svc/
 RUN apt-get update && \
     apt-get install -y python3.11 python3-pip python3.11-venv curl && \
     apt-get install -y --no-install-recommends build-essential gcc && \
@@ -12,8 +12,9 @@ RUN apt-get update && \
     export PATH="$PATH:/root/.local/bin" && \
     pdm self update && \
     pdm config python.use_venv false && \
+    cd /home/svc/ && \
     pdm install -v --no-editable --no-self && \
-    chown --recursive svc:svc /__pypackages__ && \
+    chown --recursive svc:svc /home/svc/__pypackages__ && \
     apt-get remove -y build-essential gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
@@ -34,7 +35,7 @@ RUN apt-get update && apt-get install -y curl python3.11 python3-distutils && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-COPY --from=build-venv --chown=svc:svc /__pypackages__/3.11 /home/svc/pkgs
+COPY --from=build-venv --chown=svc:svc /home/svc/__pypackages__/3.11 /home/svc/__pypackages__
 WORKDIR /home/svc
 COPY --chown=svc:svc settings.yaml /home/svc/.chaostoolkit/settings.yaml
 USER 1001
@@ -42,7 +43,7 @@ USER 1001
 RUN mkdir -p /home/svc/bin && \
     mv ./aws-iam-authenticator /home/svc/bin/aws-iam-authenticator
 
-ENV PATH="$PATH:/home/svc/bin:/home/svc/pkgs/bin"
+ENV PATH="$PATH:/home/svc/bin:/home/svc/__pypackages__/bin"
 
-ENTRYPOINT ["/home/svc/pkgs/bin/reliably"]
+ENTRYPOINT ["/home/svc/__pypackages__/bin/reliably"]
 CMD ["--help"]
