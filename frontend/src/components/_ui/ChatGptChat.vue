@@ -135,8 +135,6 @@ const gptModel = computed<string>(() => {
 
   &__answer {
     margin-top: var(--space-medium);
-
-    white-space: pre-wrap;
   }
 
   &__icon {
