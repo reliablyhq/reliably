@@ -20,7 +20,9 @@
                 <OpenAi />
               </div>
             </div>
-            <p>{{ content.results.choices[0].message.content }}</p>
+            <div
+              v-html="marked(content.results.choices[0].message.content)"
+            ></div>
           </div>
           <div class="chatGpt__disclaimer">
             <p>
@@ -43,6 +45,7 @@
 
 <script setup lang="ts">
 import { toRefs, computed } from "vue";
+import { marked } from "marked";
 import type { ChatGptExtension } from "@/types/ui-types";
 
 import { useStore } from "@nanostores/vue";
