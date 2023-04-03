@@ -8,7 +8,10 @@
         </h1>
       </div>
       <div
-        v-if="status === 'running' || status === 'pause'"
+        v-if="status === 'running' ||
+          status === 'pause' ||
+          status === 'pausing...' ||
+          status === 'paused'"
         class="pageHeader__actions"
       >
         <button
@@ -25,7 +28,10 @@
           Pause execution</a
         >
         <a
-          v-if="status === 'pause'"
+          v-if="status === 'pause' ||
+            status === 'pausing...' || 
+            status === 'paused'
+          "
           class="button button--creative"
           @click.prevent="resumeExec"
         >
@@ -353,6 +359,7 @@ function pauseExec(): void {
 }
 
 function resumeExec(): void {
+  setStatus("running");
   resumeExecution(exec.value!.id, exec.value!.experiment_id!);
 }
 
