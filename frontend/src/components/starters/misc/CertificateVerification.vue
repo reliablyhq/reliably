@@ -259,6 +259,25 @@ let verification: ExperimentDefinition = {
     ],
   },
   method: [],
+  extensions: [
+    {
+        name: "chatgpt",
+        messages: [
+            {
+                role: "user",
+                content: "What are the impacts of an expired TLS certificate?",
+            },
+            {
+                role: "user",
+                content: "How can I monitor my certificates?",
+            },
+            {
+                role: "user",
+                content: "What are the properties of a TLS certificate that I should be reviewing periodically?",
+            }
+        ]
+    }
+  ]
 };
 
 const isSubmitDisabled = computed<boolean>(() => {
