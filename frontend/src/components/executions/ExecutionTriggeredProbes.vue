@@ -1,7 +1,6 @@
 <template>
   <section class="executionSection triggeredProbes">
-    <p class="triggeredProbes__message">Execution was interrupted by the <span class="triggeredProbes__type">{{ probes.type }}</span> integration <TimeAgo :timestamp="`${(probes.probes[0] as any).end}+00:00`" /></p>
-    <p>View probes result in the timeline below.</p>
+    <p>Execution was interrupted by the <span class="triggeredProbes__type">{{ probes.type }}</span> integration <TimeAgo :timestamp="`${(probes.probes[0] as any).end}+00:00`" />. View probes result in the timeline below.</p>
   </section>
 </template>
 
@@ -23,12 +22,9 @@ const { probes } = toRefs(props);
   border-radius: var(--border-radius-s);
 
   color: var(--red-800);
-  
-  &__message {
-    color: var(--red-900);
-  }
 
   &__type {
+    font-weight: 500;
     text-transform: capitalize;
   }
 }
