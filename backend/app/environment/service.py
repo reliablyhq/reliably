@@ -76,7 +76,9 @@ async def create(
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> models.Environment:
-    e = await crud.create_environment(db, org.id, env)  # type: ignore
+    e = await crud.create_environment(
+        db, org.id, env, used_for="integration"  # type: ignore
+    )
 
     try:
         await tasks.store_environment_secrets(schemas.Environment.from_orm(e))
