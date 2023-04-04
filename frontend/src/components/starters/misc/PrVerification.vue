@@ -218,23 +218,6 @@ let verification: ExperimentDefinition = {
   title: "Teams can sustain a healthy capacity towards closing PRs",
   description:
     "Keep an eye on a team's health by reviewing how regularly PRs are closed in a repository. The goal is to understand if teams are over-committed and cannot respond to the influx of new work.",
-  secrets: {
-    kubernetes: {
-      token: {
-        type: "env",
-        key: "KUBERNETES_TOKEN",
-      },
-    },
-    myapp: {
-      token: {
-        type: "vault",
-        path: "secrets/something",
-      },
-    },
-    github: {
-      token: "${reliably_gh_token}",
-    },
-  },
   "steady-state-hypothesis": {
     title: "Compute a ratio of closed PRs over a specific period of time",
     probes: [
