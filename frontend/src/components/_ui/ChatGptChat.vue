@@ -1,7 +1,7 @@
 <template>
   <ul class="chatGpt list-reset">
     <template v-for="(entry, index) in content.messages" :key="index">
-      <li v-if="content.results.choices.length > index">
+      <li v-if="content.results.length > index">
         <details class="chatGpt__entry">
           <summary class="chatGpt__question">
             <div class="chatGpt__iconWrapper">
@@ -21,13 +21,16 @@
               </div>
             </div>
             <MarkdownRenderer
-              :src="content.results.choices[0].message.content"
+              :src="content.results[index].choices[0].message.content"
             />
           </div>
           <div class="chatGpt__disclaimer">
             <p>
               Generated
-              <TimeAgo :timestamp="content.results.created" :epoch="true" />
+              <TimeAgo
+                :timestamp="content.results[index].created"
+                :epoch="true"
+              />
               by
               <a
                 href="https://reliably.com/docs/features/reliably-gpt"
@@ -35,7 +38,7 @@
                 rel="noopener noreferer"
                 >Reliably GPT <span class="alpha">Alpha</span></a
               >
-              using {{ gptModel }}.
+              using {{ gptModel(content.results[index].model) }}.
             </p>
           </div>
         </details>
@@ -67,8 +70,7 @@ const initial = computed<string>(() => {
   return currentOrganizationName.value.charAt(0);
 });
 
-const gptModel = computed<string>(() => {
-  const model: string = content.value.results.model;
+function gptModel(model: string): string {
   if (model.startsWith("gpt-3.5-turbo")) {
     return "GPT-3.5 Turbo";
   } else if (model.startsWith("gpt-3.5")) {
@@ -78,7 +80,7 @@ const gptModel = computed<string>(() => {
   } else {
     return model;
   }
-});
+}
 </script>
 
 <style lang="scss">

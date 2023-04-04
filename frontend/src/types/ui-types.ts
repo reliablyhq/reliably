@@ -104,7 +104,7 @@ export interface IntegrationDescription {
 export interface ChatGptExtension {
   name: "chatgpt";
   messages: ChatGptMessage[];
-  results: ChatGptResult;
+  results: ChatGptResult[];
 }
 
 interface ChatGptMessage {
