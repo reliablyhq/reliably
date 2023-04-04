@@ -6,6 +6,7 @@
     <PauseCircle v-else-if="event.type === 'pause'" />
     <AlertCircle v-else-if="event.type === 'info'" />
     <RefreshCcw v-else-if="event.type === 'rollback'" />
+    <AlertTriangle v-else-if="event.type === 'safeguard-precheck'" />
   </div>
 </template>
 
@@ -18,6 +19,7 @@ import PauseCircle from "@/components/svg/PauseCircle.vue";
 import ThermometerIcon from "@/components/svg/ThermometerIcon.vue";
 import ToolIcon from "@/components/svg/ToolIcon.vue";
 import RefreshCcw from "@/components/svg/RefreshCcw.vue";
+import AlertTriangle from "@/components/svg/AlertTriangle.vue";
 import type { ExecutionTimelineEvent } from "@/types/executions";
 
 const props = defineProps<{
@@ -34,6 +36,7 @@ const classObject = computed(() => ({
   "eventIcon--info": event.value.type === "info",
   "eventIcon--rollback": event.value.type === "rollback",
   "eventIcon--pause": event.value.type === "pause",
+  "eventIcon--safeguard": event.value.type === "safeguard-precheck",
 }));
 </script>
 
@@ -83,6 +86,12 @@ const classObject = computed(() => ({
     background-color: var(--purple-100);
 
     color: var(--purple-500);
+  }
+
+  &--safeguard {
+    background-color: var(--red-100);
+
+    color: var(--red-500);
   }
 
   &--odd {

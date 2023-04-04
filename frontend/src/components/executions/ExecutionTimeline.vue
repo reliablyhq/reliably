@@ -16,11 +16,13 @@ import { toRefs, ref, onMounted } from "vue";
 
 import TimelineEvent from "@/components/executions/ExecutionTimelineEvent.vue";
 import type { Execution, ExecutionTimelineEvent } from "@/types/executions";
+import type { ReliablySafeguard } from "@/types/experiments";
 
 const props = defineProps<{
   execution: Execution;
+  probes: { type: string; probes: ReliablySafeguard[] } | undefined;
 }>();
-const { execution } = toRefs(props);
+const { execution, probes } = toRefs(props);
 
 const timeline = ref<ExecutionTimelineEvent[]>([]);
 
@@ -57,6 +59,17 @@ const buildTimeline = () => {
     type: "experiment",
   };
   timeline.value.push(start);
+  if (probes.value !== undefined && probes.value.type === "prechecks") {
+    const p: ReliablySafeguard = probes.value.probes[0];
+    const event: ExecutionTimelineEvent = {
+      title: "Execution Interrupted",
+      subtitle: "Precheck integration",
+      type: "safeguard-precheck",
+      date: `${p.end}`,
+      details: p,
+    };
+    timeline.value.push(event);
+  }
   if (execution.value.result.steady_states.before !== null) {
     let ssBefore = execution.value.result.steady_states.before.probes;
     if (ssBefore !== undefined && ssBefore.length) {
@@ -303,6 +316,17 @@ const buildTimeline = () => {
       });
       timeline.value.push(...ssAfterEvents);
     }
+  }
+  if (probes.value !== undefined && probes.value.type === "safeguards") {
+    const p: ReliablySafeguard = probes.value.probes[0];
+    const event: ExecutionTimelineEvent = {
+      title: "Execution Interrupted",
+      subtitle: "Safeguards integration",
+      type: "safeguard-precheck",
+      date: `${p.end}`,
+      details: p,
+    };
+    timeline.value.push(event);
   }
   let rollbacks = execution.value.result.rollbacks;
   if (rollbacks !== undefined && rollbacks.length) {

@@ -214,3 +214,18 @@ interface Pauses {
   before?: number;
   after?: number;
 }
+
+// Payload of the Reliably Prechecks and Reliably Safzguards integrations
+export interface ReliablySafeguard {
+  start: string;
+  end: string;
+  output: boolean;
+  status: string;
+  duration: number;
+  activity: {
+    name: string;
+    type: string;
+    provider: Provider;
+    tolerance: boolean;
+  };
+}

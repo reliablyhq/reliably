@@ -69,6 +69,10 @@
         </a>
       </span>
     </section>
+    <ExecutionTriggeredProbes
+      v-if="triggeredProbes !== undefined"
+      :probes="triggeredProbes"
+    />
     <section class="executionSection executionSection--result">
       <header class="executionSection__header">
         <h2>Result</h2>
@@ -153,7 +157,7 @@
     </section>
     <section class="executionSection executionSection--timeline">
       <h2>Timeline</h2>
-      <ExecutionTimeline :execution="exec" />
+      <ExecutionTimeline :execution="exec" :probes="triggeredProbes" />
     </section>
     <ModalWindow
       v-if="isDeleteDisplayed"
@@ -193,6 +197,7 @@
 import { ref, computed, onMounted } from "vue";
 
 import type { Execution } from "@/types/executions";
+import type { ReliablySafeguard } from "@/types/experiments";
 import type { ChatGptExtension } from "@/types/ui-types"; 
 
 import { useStore } from "@nanostores/vue";
@@ -212,6 +217,7 @@ import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import ConfirmDeleteExecution from "@/components/executions/ConfirmDeleteExecution.vue";
 import ConfirmStopExecution from "@/components/executions/ConfirmStopExecution.vue";
 import ExecutionTimeline from "@/components/executions/ExecutionTimeline.vue";
+import ExecutionTriggeredProbes from "@/components/executions/ExecutionTriggeredProbes.vue";
 import FileText from "@/components/svg/FileText.vue";
 import BookOpen from "@/components/svg/BookOpen.vue";
 import GithubLogo from "@/components/svg/GithubLogo.vue";
@@ -277,6 +283,44 @@ function getStatus(): void {
   }
 }
 
+const triggeredProbes =
+  ref<{ type: string; probes: ReliablySafeguard[]; } | undefined>(undefined);
+function checkTriggeredProbes() {
+  if (exec.value?.result.experiment === undefined) {
+    return;
+  } else {
+    if (hasProp(exec.value?.result.experiment, "extensions")) {
+      const extensions = exec.value?.result.experiment.extensions;
+      if (extensions === undefined) {
+        return;
+      } else {
+        const reliablyExt = extensions.find(ext => ext.name === "reliably");
+        if (reliablyExt !== undefined) {
+          if (hasProp(reliablyExt, "integrations")) {
+            const integrations = reliablyExt.integrations;
+            if (hasProp(integrations, "prechecks")) {
+              if (hasProp(integrations.prechecks, "triggered_probes")) {
+                triggeredProbes.value = {
+                  type: "prechecks",
+                  probes: integrations.prechecks.triggered_probes,
+                }
+              }
+            } else if (hasProp(integrations, "safeguards")) {
+              if (hasProp(integrations.safeguards, "triggered_probes")) {
+                triggeredProbes.value = {
+                  type: "safeguards",
+                  probes: integrations.safeguards.triggered_probes,
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  } 
+}
+
+
 const githubLinks = ref<
   {
     type: string;
@@ -293,13 +337,15 @@ function handleExtras() {
       }
     );
     if (reliably !== undefined) {
-      reliably.extra.forEach((e: any) => {
-        if (e.type === "url") {
-          if (e.provider === "github") {
-            githubLinks.value.push(e);
+      if (hasProp(reliably, "extra") && reliably.extra !== undefined) {
+        reliably.extra.forEach((e: any) => {
+          if (e.type === "url") {
+            if (e.provider === "github") {
+              githubLinks.value.push(e);
+            }
           }
-        }
-      });
+        });
+      }
     }
   }
 }
@@ -382,6 +428,7 @@ onMounted(async () => {
   setTitleTag();
   handleExtras();
   getGpt();
+  checkTriggeredProbes();
   isLoading.value = false;
 
   refreshInterval = setInterval(refreshExecution, 60000);
