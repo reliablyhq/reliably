@@ -146,6 +146,33 @@ let verification: ExperimentDefinition = {
       },
     },
   ],
+  extensions: [
+    {
+        name: "chatgpt",
+        messages: [
+            {
+                role: "user",
+                content: "What could be impacts of losing egress from a Kubernetes pod?"
+            },
+            {
+                role: "user",
+                content: "How could I monitor the loss of egress from a Kubernetes pod?"
+            },
+            {
+                role: "user",
+                content: "How can I test for loss of egress from a Kubernetes pod?"
+            },
+            {
+                role: "user",
+                content: "Can I use ebpf to drop packets from the network?"
+            },
+            {
+                role: "user",
+                content: "Can you write an ebpf program that drops packet?"
+            }
+        ]
+    }
+  ]
 };
 
 const isSubmitDisabled = computed<boolean>(() => {
