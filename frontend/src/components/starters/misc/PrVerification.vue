@@ -250,6 +250,17 @@ let verification: ExperimentDefinition = {
     ],
   },
   method: [],
+  extensions: [
+    {
+        name: "chatgpt",
+        messages: [
+            {
+                role: "user",
+                content: "What could be the impacts on an organization if our team backlog was growing beyond our capacity to manage it?",
+            }
+        ]
+    }
+  ]
 };
 
 const isSubmitDisabled = computed<boolean>(() => {
