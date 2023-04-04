@@ -163,6 +163,25 @@ let verification: ExperimentDefinition = {
     ],
   },
   method: [],
+  extensions: [
+    {
+        name: "chatgpt",
+        messages: [
+            {
+                role: "user",
+                content: "Can you describe the impacts of increasing latency in a complex system?",
+            },
+            {
+                role: "user",
+                content: "How about in a microservices architecture?",
+            },
+            {
+                role: "user",
+                content: "Can you suggest good SLO to monitor and alert me?",
+            }
+        ]
+    }
+  ]
 };
 
 const isSubmitDisabled = computed<boolean>(() => {
