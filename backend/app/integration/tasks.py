@@ -227,138 +227,146 @@ def get_control_from_integration(
                 },
             }
         case "prechecks":
-            return {
-                "name": f"reliably-integration-prechecks-{suffix}",
-                "provider": {
-                    "type": "python",
-                    "module": "chaosreliably.controls.prechecks",
-                    "arguments": {
-                        "url": {
-                            "type": "env",
-                            "key": "RELIABLY_PRECHECKS_ENDPOINT",
-                            "default": get_value_from_environment(
-                                "RELIABLY_PRECHECKS_ENDPOINT", env
-                            ),
-                        },
-                        "auth": {
-                            "type": "env",
-                            "key": "RELIABLY_PRECHECKS_ENDPOINT_AUTH",
+            return remove_default_nones(
+                {
+                    "name": f"reliably-integration-prechecks-{suffix}",
+                    "provider": {
+                        "type": "python",
+                        "module": "chaosreliably.controls.prechecks",
+                        "arguments": {
+                            "url": {
+                                "type": "env",
+                                "key": "RELIABLY_PRECHECKS_ENDPOINT",
+                                "default": get_value_from_environment(
+                                    "RELIABLY_PRECHECKS_ENDPOINT", env
+                                ),
+                            },
+                            "auth": {
+                                "type": "env",
+                                "key": "RELIABLY_PRECHECKS_ENDPOINT_AUTH",
+                            },
                         },
                     },
-                },
-            }
+                }
+            )
         case "safeguards":
-            return {
-                "name": f"reliably-integration-safeguards-{suffix}",
-                "provider": {
-                    "type": "python",
-                    "module": "chaosreliably.controls.safeguards",
-                    "arguments": {
-                        "url": {
-                            "type": "env",
-                            "key": "RELIABLY_SAFEGUARDS_ENDPOINT",
-                            "default": get_value_from_environment(
-                                "RELIABLY_PRECHECKS_ENDPOINT", env
-                            ),
-                        },
-                        "frequency": {
-                            "type": "env",
-                            "key": "RELIABLY_SAFEGUARDS_FREQUENCY",
-                            "default": get_value_from_environment(
-                                "RELIABLY_SAFEGUARDS_FREQUENCY", env
-                            ),
-                        },
-                        "auth": {
-                            "type": "env",
-                            "key": "RELIABLY_SAFEGUARDS_ENDPOINT_AUTH",
+            return remove_default_nones(
+                {
+                    "name": f"reliably-integration-safeguards-{suffix}",
+                    "provider": {
+                        "type": "python",
+                        "module": "chaosreliably.controls.safeguards",
+                        "arguments": {
+                            "url": {
+                                "type": "env",
+                                "key": "RELIABLY_SAFEGUARDS_ENDPOINT",
+                                "default": get_value_from_environment(
+                                    "RELIABLY_PRECHECKS_ENDPOINT", env
+                                ),
+                            },
+                            "frequency": {
+                                "type": "env",
+                                "key": "RELIABLY_SAFEGUARDS_FREQUENCY",
+                                "default": get_value_from_environment(
+                                    "RELIABLY_SAFEGUARDS_FREQUENCY", env
+                                ),
+                            },
+                            "auth": {
+                                "type": "env",
+                                "key": "RELIABLY_SAFEGUARDS_ENDPOINT_AUTH",
+                            },
                         },
                     },
-                },
-            }
+                }
+            )
         case "autopause":
-            return {
-                "name": f"reliably-integration-autopause-{suffix}",
-                "provider": {
-                    "type": "python",
-                    "module": "chaosreliably.controls.autopause",
-                    "arguments": {
-                        "autopause": {
-                            "method": {
-                                "actions": {
+            return remove_default_nones(
+                {
+                    "name": f"reliably-integration-autopause-{suffix}",
+                    "provider": {
+                        "type": "python",
+                        "module": "chaosreliably.controls.autopause",
+                        "arguments": {
+                            "autopause": {
+                                "method": {
+                                    "actions": {
+                                        "enabled": {
+                                            "type": "env",
+                                            "key": "RELIABLY_AUTOPAUSE_METHOD_ACTION_ENABLED",  # noqa: E501
+                                            "default": get_value_from_environment(  # noqa: E501
+                                                "RELIABLY_AUTOPAUSE_METHOD_ACTION_ENABLED",  # noqa: E501
+                                                env,
+                                            ),
+                                        },
+                                        "pause_duration": {
+                                            "type": "env",
+                                            "key": "RELIABLY_AUTOPAUSE_METHOD_ACTION_DURATION",  # noqa: E501
+                                            "default": get_value_from_environment(  # noqa: E501
+                                                "RELIABLY_AUTOPAUSE_METHOD_ACTION_DURATION",  # noqa: E501
+                                                env,
+                                            ),
+                                        },
+                                    },
+                                    "probes": {
+                                        "enabled": {
+                                            "type": "env",
+                                            "key": "RELIABLY_AUTOPAUSE_METHOD_PROBE_ENABLED",  # noqa: E501
+                                            "default": get_value_from_environment(  # noqa: E501
+                                                "RELIABLY_AUTOPAUSE_METHOD_PROBE_ENABLED",  # noqa: E501
+                                                env,
+                                            ),
+                                        },
+                                        "pause_duration": {
+                                            "type": "env",
+                                            "key": "RELIABLY_AUTOPAUSE_METHOD_PROBE_DURATION",  # noqa: E501
+                                            "default": get_value_from_environment(  # noqa: E501
+                                                "RELIABLY_AUTOPAUSE_METHOD_PROBE_DURATION",  # noqa: E501
+                                                env,
+                                            ),
+                                        },
+                                    },
+                                },
+                                "steady-state-hypothesis": {
                                     "enabled": {
                                         "type": "env",
-                                        "key": "RELIABLY_AUTOPAUSE_METHOD_ACTION_ENABLED",  # noqa: E501
+                                        "key": "RELIABLY_AUTOPAUSE_SSH_ENABLED",
                                         "default": get_value_from_environment(
-                                            "RELIABLY_AUTOPAUSE_METHOD_ACTION_ENABLED",  # noqa: E501
+                                            "RELIABLY_AUTOPAUSE_SSH_ENABLED",
                                             env,
                                         ),
                                     },
                                     "pause_duration": {
                                         "type": "env",
-                                        "key": "RELIABLY_AUTOPAUSE_METHOD_ACTION_DURATION",  # noqa: E501
+                                        "key": "RELIABLY_AUTOPAUSE_SSH_DURATION",  # noqa: E501
                                         "default": get_value_from_environment(
-                                            "RELIABLY_AUTOPAUSE_METHOD_ACTION_DURATION",  # noqa: E501
+                                            "RELIABLY_AUTOPAUSE_SSH_DURATION",
                                             env,
                                         ),
                                     },
                                 },
-                                "probes": {
+                                "rollbacks": {
                                     "enabled": {
                                         "type": "env",
-                                        "key": "RELIABLY_AUTOPAUSE_METHOD_PROBE_ENABLED",  # noqa: E501
+                                        "key": "RELIABLY_AUTOPAUSE_ROLLBACKS_ENABLED",  # noqa: E501
                                         "default": get_value_from_environment(
-                                            "RELIABLY_AUTOPAUSE_METHOD_PROBE_ENABLED",  # noqa: E501
+                                            "RELIABLY_AUTOPAUSE_ROLLBACKS_ENABLED",  # noqa: E501
                                             env,
                                         ),
                                     },
                                     "pause_duration": {
                                         "type": "env",
-                                        "key": "RELIABLY_AUTOPAUSE_METHOD_PROBE_DURATION",  # noqa: E501
+                                        "key": "RELIABLY_AUTOPAUSE_ROLLBACKS_DURATION",  # noqa: E501
                                         "default": get_value_from_environment(
-                                            "RELIABLY_AUTOPAUSE_METHOD_PROBE_DURATION",  # noqa: E501
+                                            "RELIABLY_AUTOPAUSE_ROLLBACKS_DURATION",  # noqa: E501
                                             env,
                                         ),
                                     },
                                 },
-                            },
-                            "steady-state-hypothesis": {
-                                "enabled": {
-                                    "type": "env",
-                                    "key": "RELIABLY_AUTOPAUSE_SSH_ENABLED",
-                                    "default": get_value_from_environment(
-                                        "RELIABLY_AUTOPAUSE_SSH_ENABLED", env
-                                    ),
-                                },
-                                "pause_duration": {
-                                    "type": "env",
-                                    "key": "RELIABLY_AUTOPAUSE_SSH_DURATION",
-                                    "default": get_value_from_environment(
-                                        "RELIABLY_AUTOPAUSE_SSH_DURATION", env
-                                    ),
-                                },
-                            },
-                            "rollbacks": {
-                                "enabled": {
-                                    "type": "env",
-                                    "key": "RELIABLY_AUTOPAUSE_ROLLBACKS_ENABLED",  # noqa: E501
-                                    "default": get_value_from_environment(
-                                        "RELIABLY_AUTOPAUSE_ROLLBACKS_ENABLED",
-                                        env,
-                                    ),
-                                },
-                                "pause_duration": {
-                                    "type": "env",
-                                    "key": "RELIABLY_AUTOPAUSE_ROLLBACKS_DURATION",  # noqa: E501
-                                    "default": get_value_from_environment(
-                                        "RELIABLY_AUTOPAUSE_ROLLBACKS_DURATION",
-                                        env,
-                                    ),
-                                },
-                            },
-                        }
+                            }
+                        },
                     },
-                },
-            }
+                }
+            )
 
     return None
 
@@ -515,3 +523,20 @@ def get_value_from_environment(
             return v.value
 
     return None
+
+
+def remove_default_nones(control: Dict[str, Any]) -> Dict[str, Any]:
+    for arg in control["provider"].get("arguments", {}).values():
+        clean_nones(arg)
+
+    return control
+
+
+def clean_nones(d: Dict[str, Any]) -> None:
+    for arg in d.values():
+        if isinstance(arg, dict):
+            if "default" in arg:
+                if arg["default"] is None:
+                    arg.pop("default", None)
+            else:
+                clean_nones(arg)
