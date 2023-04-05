@@ -9,7 +9,12 @@
       />
     </div>
     <div class="tableList__cell integrationPreview__meta">
-      <div class="integrationPreview__name">{{ integration.name }}</div>
+      <a
+        :href="`/integrations/view/?id=${integration.id}`"
+        class="integrationPreview__name"
+      >
+        {{ integration.name }}
+      </a>
       <div class="integrationPreview__info">
         Created <TimeAgo :timestamp="integration.created_date" />
       </div>
@@ -131,6 +136,10 @@ function displayControl() {
   &__name {
     font-size: 1.8rem;
     font-weight: 700;
+
+    &:hover {
+      color: var(--pink-500);
+    }
   }
 
   &__info {
