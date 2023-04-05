@@ -450,7 +450,6 @@ onMounted(async () => {
 
       h2 {
         margin-right: auto;
-        margin-bottom: 0;
       }
     }
 
