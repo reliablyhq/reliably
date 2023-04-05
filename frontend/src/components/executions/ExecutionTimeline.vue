@@ -20,7 +20,7 @@ import type { ReliablySafeguard } from "@/types/experiments";
 
 const props = defineProps<{
   execution: Execution;
-  probes: { type: string; probes: ReliablySafeguard[] } | undefined;
+  probes: { type: string; probes: ReliablySafeguard[] } | null;
 }>();
 const { execution, probes } = toRefs(props);
 
@@ -59,7 +59,7 @@ const buildTimeline = () => {
     type: "experiment",
   };
   timeline.value.push(start);
-  if (probes.value !== undefined && probes.value.type === "prechecks") {
+  if (probes.value !== null && probes.value.type === "prechecks") {
     const p: ReliablySafeguard = probes.value.probes[0];
     const event: ExecutionTimelineEvent = {
       title: "Execution Interrupted",
@@ -317,7 +317,7 @@ const buildTimeline = () => {
       timeline.value.push(...ssAfterEvents);
     }
   }
-  if (probes.value !== undefined && probes.value.type === "safeguards") {
+  if (probes.value !== null && probes.value.type === "safeguards") {
     const p: ReliablySafeguard = probes.value.probes[0];
     const event: ExecutionTimelineEvent = {
       title: "Execution Interrupted",
