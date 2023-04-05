@@ -85,8 +85,10 @@ const readableProvider = computed<string>(() => {
     }
   } else if (integration.value.vendor === "reliably") {
     return "Reliably";
+  } else if (integration.value.vendor === "chatgpt") {
+    return "OpenAI GPT";
   } else {
-    return "";
+    return integration.value.vendor || "";
   }
 });
 
