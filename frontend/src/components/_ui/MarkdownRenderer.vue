@@ -5,6 +5,7 @@
 <script setup lang="ts">
 import { toRefs, computed } from "vue";
 import { marked } from "marked";
+import * as DOMPurify from "dompurify";
 
 const props = defineProps<{
   src: string;
@@ -12,7 +13,7 @@ const props = defineProps<{
 const { src } = toRefs(props);
 
 const parsed = computed<string>(() => {
-  return marked(src.value);
+  return DOMPurify.sanitize(marked(src.value));
 });
 </script>
 
