@@ -8,13 +8,12 @@
       <div>
         <h1 class="pageHeader__title">
           {{ int.name }}
-          <small>{{ shortenUuid(exp.definition.uuid!) }}</small>
         </h1>
-        <p v-if="exp.definition.description" class="pageHeader__description">
+        <!-- <p v-if="exp.definition.description" class="pageHeader__description">
           {{ exp.definition.description }}
-        </p>
+        </p> -->
       </div>
-      <div class="pageHeader__actions">
+      <!-- <div class="pageHeader__actions">
         <button
           class="button button--destructiveLight"
           @click.prevent="displayDelete"
@@ -24,9 +23,9 @@
         <a :href="`/plans/new/?exp=${exp.id}`" class="button button--creative">
           Run experiment
         </a>
-      </div>
+      </div> -->
     </header>
-    <section class="experimentInfo">
+    <!-- <section class="experimentInfo">
       <ExperimentStatus :status="lastStatus" :timestamp="lastExecution" />
       <span class="experimentInfo__creation">
         <span v-if="exp.created_by" class="experimentInfo__creator">
@@ -112,8 +111,8 @@
     </section>
     <section ref="experimentExecutions" class="experimentExecutions">
       <ExperimentExecutions :experimentId="exp.id" />
-    </section>
-    <ModalWindow
+    </section> -->
+    <!-- <ModalWindow
       v-if="isDeleteDisplayed"
       :hasCloseButton="true"
       :hasPadding="true"
@@ -134,7 +133,7 @@
       <template #content>
         <JsonViewer :json="JSON.stringify(exp.definition, null, 2)" />
       </template>
-    </ModalWindow>
+    </ModalWindow> -->
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
 </template>
@@ -153,7 +152,7 @@ import TimeAgo from "@/components/_ui/TimeAgo.vue";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
-const int: Integration = useStore(integration)
+const int = useStore(integration);
 
 const getCurrentId = () => {
   let location = window.location;
