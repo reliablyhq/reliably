@@ -226,6 +226,22 @@ def get_control_from_integration(
                     "module": "chaostracing.oltp",
                 },
             }
+        case "chatgpt":
+            return remove_default_nones(
+                {
+                    "name": f"reliably-integration-chatgpt-{suffix}",
+                    "provider": {
+                        "type": "python",
+                        "module": "chaosreliably.controls.chatgpt",
+                        "arguments": {
+                            "openai_model": {
+                                "type": "env",
+                                "key": "OPENAI_MODEL",
+                            },
+                        },
+                    },
+                }
+            )
         case "prechecks":
             return remove_default_nones(
                 {
@@ -391,6 +407,19 @@ def create_controls_from_integration(
                 "provider": {
                     "type": "python",
                     "module": "chaostracing.oltp",
+                },
+            }
+        case "chatgpt":
+            controls[f"reliably-integration-chatgpt-{suffix}"] = {
+                "provider": {
+                    "type": "python",
+                    "module": "chaosreliably.controls.chatgpt",
+                    "arguments": {
+                        "openai_model": {
+                            "type": "env",
+                            "key": "OPENAI_MODEL",
+                        },
+                    },
                 },
             }
         case "prechecks":
