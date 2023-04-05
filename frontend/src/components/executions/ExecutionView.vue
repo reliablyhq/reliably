@@ -338,6 +338,7 @@ function handleExtras() {
     );
     if (reliably !== undefined) {
       if (hasProp(reliably, "extra") && reliably.extra !== undefined) {
+        githubLinks.value = []; // Reset to prevent duplication
         reliably.extra.forEach((e: any) => {
           if (e.type === "url") {
             if (e.provider === "github") {
