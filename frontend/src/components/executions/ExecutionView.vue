@@ -152,7 +152,7 @@
       </dl>
     </section>
     <section v-if="ctkExtensions.length" class="executionSection">
-      <h2>Chaos Toolkit extensions</h2>
+      <h2>Runtime dependencies</h2>
       <ExecutionCtkExtensions :extensions="ctkExtensions" />
     </section>
     <section v-if="displayAssistant && gptContent !== undefined" class="executionSection executionSection--gpt">
