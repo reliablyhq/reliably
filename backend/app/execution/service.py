@@ -148,14 +148,24 @@ async def replace(
 
 @router.get(
     "/{exec_id}/state",
-    response_model=schemas.ExecutionUserState,
+    response_model=schemas.ExecutionTerminateState
+    | schemas.ExecutionPauseState
+    | schemas.ExecutionPendingState
+    | schemas.ExecutionRunningState
+    | schemas.ExecutionFinishedState
+    | schemas.ExecutionResumeState,
     status_code=status.HTTP_200_OK,
     description="Get execution user state",
     tags=["Execution"],
     summary="Get execution user state",
     responses={
         status.HTTP_200_OK: {
-            "model": schemas.ExecutionUserState,
+            "model": schemas.ExecutionTerminateState
+            | schemas.ExecutionPauseState
+            | schemas.ExecutionPendingState
+            | schemas.ExecutionRunningState
+            | schemas.ExecutionFinishedState
+            | schemas.ExecutionResumeState,
             "description": "Ok",
         }
     },
@@ -189,7 +199,15 @@ async def get_user_state(
     },
 )
 async def set_user_state(
-    state: Annotated[schemas.ExecutionUserState, Body(embed=False)],
+    state: Annotated[
+        schemas.ExecutionTerminateState
+        | schemas.ExecutionPauseState
+        | schemas.ExecutionPendingState
+        | schemas.ExecutionRunningState
+        | schemas.ExecutionFinishedState
+        | schemas.ExecutionResumeState,
+        Body(embed=False),
+    ],
     user: account.models.User = Depends(with_user_in_org),
     exp: experiment.models.Experiment = Depends(
         experiment.validators.valid_experiment
