@@ -1,9 +1,9 @@
 import logging
 import math
 import sys
-from typing import Any, Dict, List, cast
+from typing import Annotated, Any, Dict, List, cast
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -189,7 +189,7 @@ async def get_user_state(
     },
 )
 async def set_user_state(
-    state: schemas.ExecutionUserState,
+    state: Annotated[schemas.ExecutionUserState, Body(embed=False)],
     user: account.models.User = Depends(with_user_in_org),
     exp: experiment.models.Experiment = Depends(
         experiment.validators.valid_experiment
