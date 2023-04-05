@@ -401,7 +401,11 @@ function getGpt() {
   }
 }
 const displayAssistant = computed<boolean>(() => {
-  return gptContent.value !== undefined && gptContent.value?.results.length > 0;
+  if (gptContent.value !== undefined && gptContent.value?.results !== undefined) {
+    return gptContent.value?.results.length > 0;
+  } else {
+    return false;
+  }
 })
 
 const isDeleteDisplayed = ref<boolean>(false);
