@@ -27,7 +27,7 @@
     :hasPadding="true"
     @close="closeControl"
   >
-    <template #title>Control for Integration {{ controlName }}</template>
+    <template #title>Control for integration {{ controlName }}</template>
     <template #content>
       <IntegrationControl
         :id="controlId"
