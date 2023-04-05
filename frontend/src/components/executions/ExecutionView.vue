@@ -70,7 +70,7 @@
       </span>
     </section>
     <ExecutionTriggeredProbes
-      v-if="triggeredProbes !== undefined"
+      v-if="triggeredProbes !== null"
       :probes="triggeredProbes"
     />
     <section class="executionSection executionSection--result">
@@ -284,7 +284,7 @@ function getStatus(): void {
 }
 
 const triggeredProbes =
-  ref<{ type: string; probes: ReliablySafeguard[]; } | undefined>(undefined);
+  ref<{ type: string; probes: ReliablySafeguard[]; } | null>(null);
 function checkTriggeredProbes() {
   if (exec.value?.result.experiment === undefined) {
     return;
@@ -317,7 +317,7 @@ function checkTriggeredProbes() {
         }
       }
     }
-  } 
+  }
 }
 
 
