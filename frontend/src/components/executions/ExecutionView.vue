@@ -151,7 +151,7 @@
         </div>
       </dl>
     </section>
-    <section v-if="gptContent" class="executionSection executionSection--gpt">
+    <section v-if="displayAssistant && gptContent !== undefined" class="executionSection executionSection--gpt">
       <h2>Assistant</h2>
       <ChatGptChat :content="gptContent" />
     </section>
@@ -375,6 +375,9 @@ function getGpt() {
     }
   }
 }
+const displayAssistant = computed<boolean>(() => {
+  return gptContent.value !== undefined && gptContent.value?.results.length > 0;
+})
 
 const isDeleteDisplayed = ref<boolean>(false);
 
