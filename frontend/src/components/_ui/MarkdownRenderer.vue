@@ -3,9 +3,9 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, computed } from "vue";
+import { toRefs, ref, computed, onMounted } from "vue";
 import { marked } from "marked";
-import * as DOMPurify from "dompurify";
+import DOMPurify from "dompurify";
 
 const props = defineProps<{
   src: string;
