@@ -1,0 +1,10 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import IntegrationView from "@/components/integrations/IntegrationView.vue";
+---
+
+<BaseLayout title="Integration · Reliably" description="A Reliably integration">
+  <div class="container">
+    <IntegrationView client:load />
+  </div>
+</BaseLayout>
