@@ -286,6 +286,9 @@ async def delete(
 )
 async def get_control(
     integration: models.Integration = Depends(validators.valid_integration),
+    db: AsyncSession = Depends(get_db),
 ) -> Dict[str, Any] | None:
     intg = schemas.Integration.from_orm(integration)
-    return tasks.get_control_from_integration(intg)
+    env = environment.crud.get_environment(db, intg.environment_id)
+    e = environment.schemas.Environment.from_orm(env)
+    return tasks.get_control_from_integration(intg, e)

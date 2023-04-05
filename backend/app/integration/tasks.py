@@ -6,6 +6,7 @@ from typing import Any, Dict
 import httpx
 import orjson
 
+from app import environment
 from app.task import get_gcp_token, get_org_id_hash_prefix
 
 from . import errors, schemas
@@ -17,8 +18,8 @@ logger = logging.getLogger()
 async def store_integration_secrets(
     integration: schemas.IntegrationFull,
 ) -> None:
-    environment = integration.environment
-    if not environment:
+    e = integration.environment
+    if not e:
         return None
 
     integration_id = str(integration.id)
@@ -99,7 +100,7 @@ async def store_integration_secrets(
             )
         logger.info(f"Secret version added: {secret_name}")
 
-        for sec in environment.secrets.__root__:
+        for sec in e.secrets.__root__:
             m = f"{integration_id}-{sec.key}"
             k = hashlib.sha256(m.encode("utf-8")).hexdigest()
             secret_name = f"{prefix}_SEC-INT-{k}"
@@ -136,8 +137,8 @@ async def store_integration_secrets(
 async def delete_integration_secrets(
     integration: schemas.IntegrationFull,
 ) -> None:
-    environment = integration.environment
-    if not environment or not environment.secrets.__root__:
+    e = integration.environment
+    if not e or not e.secrets.__root__:
         return None
 
     integration_id = str(integration.id)
@@ -181,7 +182,7 @@ async def delete_integration_secrets(
         else:
             logger.info(f"Secret deleted: {secret_name}")
 
-        for sec in environment.secrets.__root__:
+        for sec in e.secrets.__root__:
             m = f"{integration_id}-{sec.key}"
             k = hashlib.sha256(m.encode("utf-8")).hexdigest()
             secret_name = f"{prefix}_SEC-INT-{k}"
@@ -203,6 +204,7 @@ async def delete_integration_secrets(
 ###############################################################################
 def get_control_from_integration(
     integration: schemas.Integration,
+    env: environment.schemas.Environment,
 ) -> Dict[str, Any] | None:
     suffix = hashlib.md5(integration.name.encode("utf-8")).hexdigest()  # nosec
 
@@ -224,20 +226,6 @@ def get_control_from_integration(
                     "module": "chaostracing.oltp",
                 },
             }
-        case "chatgpt":
-            return {
-                "name": f"reliably-integration-chatgpt-{suffix}",
-                "provider": {
-                    "type": "python",
-                    "module": "chaosreliably.controls.chatgpt",
-                    "arguments": {
-                        "openai_model": {
-                            "type": "env",
-                            "key": "OPENAI_MODEL",
-                        },
-                    },
-                },
-            }
         case "prechecks":
             return {
                 "name": f"reliably-integration-prechecks-{suffix}",
@@ -248,6 +236,9 @@ def get_control_from_integration(
                         "url": {
                             "type": "env",
                             "key": "RELIABLY_PRECHECKS_ENDPOINT",
+                            "default": get_value_from_environment(
+                                "RELIABLY_PRECHECKS_ENDPOINT", env
+                            ),
                         },
                         "auth": {
                             "type": "env",
@@ -266,11 +257,16 @@ def get_control_from_integration(
                         "url": {
                             "type": "env",
                             "key": "RELIABLY_SAFEGUARDS_ENDPOINT",
+                            "default": get_value_from_environment(
+                                "RELIABLY_PRECHECKS_ENDPOINT", env
+                            ),
                         },
                         "frequency": {
                             "type": "env",
                             "key": "RELIABLY_SAFEGUARDS_FREQUENCY",
-                            "env_var_type": "float",
+                            "default": get_value_from_environment(
+                                "RELIABLY_SAFEGUARDS_FREQUENCY", env
+                            ),
                         },
                         "auth": {
                             "type": "env",
@@ -292,20 +288,36 @@ def get_control_from_integration(
                                     "enabled": {
                                         "type": "env",
                                         "key": "RELIABLY_AUTOPAUSE_METHOD_ACTION_ENABLED",  # noqa: E501
+                                        "default": get_value_from_environment(
+                                            "RELIABLY_AUTOPAUSE_METHOD_ACTION_ENABLED",  # noqa: E501
+                                            env,
+                                        ),
                                     },
                                     "pause_duration": {
                                         "type": "env",
                                         "key": "RELIABLY_AUTOPAUSE_METHOD_ACTION_DURATION",  # noqa: E501
+                                        "default": get_value_from_environment(
+                                            "RELIABLY_AUTOPAUSE_METHOD_ACTION_DURATION",  # noqa: E501
+                                            env,
+                                        ),
                                     },
                                 },
                                 "probes": {
                                     "enabled": {
                                         "type": "env",
                                         "key": "RELIABLY_AUTOPAUSE_METHOD_PROBE_ENABLED",  # noqa: E501
+                                        "default": get_value_from_environment(
+                                            "RELIABLY_AUTOPAUSE_METHOD_PROBE_ENABLED",  # noqa: E501
+                                            env,
+                                        ),
                                     },
                                     "pause_duration": {
                                         "type": "env",
                                         "key": "RELIABLY_AUTOPAUSE_METHOD_PROBE_DURATION",  # noqa: E501
+                                        "default": get_value_from_environment(
+                                            "RELIABLY_AUTOPAUSE_METHOD_PROBE_DURATION",  # noqa: E501
+                                            env,
+                                        ),
                                     },
                                 },
                             },
@@ -313,20 +325,34 @@ def get_control_from_integration(
                                 "enabled": {
                                     "type": "env",
                                     "key": "RELIABLY_AUTOPAUSE_SSH_ENABLED",
+                                    "default": get_value_from_environment(
+                                        "RELIABLY_AUTOPAUSE_SSH_ENABLED", env
+                                    ),
                                 },
                                 "pause_duration": {
                                     "type": "env",
                                     "key": "RELIABLY_AUTOPAUSE_SSH_DURATION",
+                                    "default": get_value_from_environment(
+                                        "RELIABLY_AUTOPAUSE_SSH_DURATION", env
+                                    ),
                                 },
                             },
                             "rollbacks": {
                                 "enabled": {
                                     "type": "env",
                                     "key": "RELIABLY_AUTOPAUSE_ROLLBACKS_ENABLED",  # noqa: E501
+                                    "default": get_value_from_environment(
+                                        "RELIABLY_AUTOPAUSE_ROLLBACKS_ENABLED",
+                                        env,
+                                    ),
                                 },
                                 "pause_duration": {
                                     "type": "env",
                                     "key": "RELIABLY_AUTOPAUSE_ROLLBACKS_DURATION",  # noqa: E501
+                                    "default": get_value_from_environment(
+                                        "RELIABLY_AUTOPAUSE_ROLLBACKS_DURATION",
+                                        env,
+                                    ),
                                 },
                             },
                         }
@@ -357,19 +383,6 @@ def create_controls_from_integration(
                 "provider": {
                     "type": "python",
                     "module": "chaostracing.oltp",
-                },
-            }
-        case "chatgpt":
-            controls[f"reliably-integration-chatgpt-{suffix}"] = {
-                "provider": {
-                    "type": "python",
-                    "module": "chaosreliably.controls.chatgpt",
-                    "arguments": {
-                        "openai_model": {
-                            "type": "env",
-                            "key": "OPENAI_MODEL",
-                        },
-                    },
                 },
             }
         case "prechecks":
@@ -492,3 +505,13 @@ def get_value_from_secrets(
             return s.value.get_secret_value()
 
     return default
+
+
+def get_value_from_environment(
+    key: str, env: environment.schemas.Environment
+) -> str | None:
+    for v in env.envvars.__root__:
+        if v.var_name == key:
+            return v.value
+
+    return None
