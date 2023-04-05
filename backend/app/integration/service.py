@@ -289,6 +289,6 @@ async def get_control(
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, Any] | None:
     intg = schemas.Integration.from_orm(integration)
-    env = environment.crud.get_environment(db, intg.environment_id)
+    env = await environment.crud.get_environment(db, intg.environment_id)
     e = environment.schemas.Environment.from_orm(env)
     return tasks.get_control_from_integration(intg, e)
