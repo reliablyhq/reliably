@@ -54,3 +54,8 @@ export interface ExecutionTimelineEvent {
   details?: any;
   details_type?: string;
 }
+
+export interface ExecutionExtension {
+  name: string;
+  version: string;
+}

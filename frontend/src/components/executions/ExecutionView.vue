@@ -151,6 +151,10 @@
         </div>
       </dl>
     </section>
+    <section v-if="ctkExtensions.length" class="executionSection">
+      <h2>Chaos Toolkit extensions</h2>
+      <ExecutionCtkExtensions :extensions="ctkExtensions" />
+    </section>
     <section v-if="displayAssistant && gptContent !== undefined" class="executionSection executionSection--gpt">
       <h2>Assistant</h2>
       <ChatGptChat :content="gptContent" />
@@ -196,7 +200,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 
-import type { Execution } from "@/types/executions";
+import type { Execution, ExecutionExtension } from "@/types/executions";
 import type { ReliablySafeguard } from "@/types/experiments";
 import type { ChatGptExtension } from "@/types/ui-types"; 
 
@@ -216,6 +220,7 @@ import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import ConfirmDeleteExecution from "@/components/executions/ConfirmDeleteExecution.vue";
 import ConfirmStopExecution from "@/components/executions/ConfirmStopExecution.vue";
+import ExecutionCtkExtensions from "@/components/executions/ExecutionCtkExtensions.vue"
 import ExecutionTimeline from "@/components/executions/ExecutionTimeline.vue";
 import ExecutionTriggeredProbes from "@/components/executions/ExecutionTriggeredProbes.vue";
 import FileText from "@/components/svg/FileText.vue";
@@ -320,7 +325,6 @@ function checkTriggeredProbes() {
   }
 }
 
-
 const githubLinks = ref<
   {
     type: string;
@@ -364,6 +368,26 @@ const platform = computed<string>(() => {
   return arr[0];
 });
 
+const ctkExtensions = ref<ExecutionExtension[]>([]);
+function getCtkExtensions() {
+  if (exec.value?.result.experiment === undefined) {
+    return;
+  } else {
+    if (hasProp(exec.value?.result.experiment, "extensions")) {
+      const extensions = exec.value?.result.experiment.extensions;
+      if (extensions === undefined) {
+        return;
+      } else {
+        const reliablyExt = extensions.find(ext => ext.name === "reliably");
+        if (reliablyExt !== undefined) {
+          if (hasProp(reliablyExt, "chaostoolkit_extensions")) {
+            ctkExtensions.value = reliablyExt["chaostoolkit_extensions"];
+          }
+        }
+      }
+    }
+  }
+}
 
 const gptContent = ref<ChatGptExtension | undefined>(undefined)
 function getGpt() {
@@ -431,6 +455,7 @@ onMounted(async () => {
   getStatus();
   setTitleTag();
   handleExtras();
+  getCtkExtensions();
   getGpt();
   checkTriggeredProbes();
   isLoading.value = false;
