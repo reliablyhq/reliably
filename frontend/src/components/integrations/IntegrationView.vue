@@ -25,20 +25,31 @@
         </a>
       </div> -->
     </header>
-    <!-- <section class="experimentInfo">
-      <ExperimentStatus :status="lastStatus" :timestamp="lastExecution" />
-      <span class="experimentInfo__creation">
-        <span v-if="exp.created_by" class="experimentInfo__creator">
-          <span>{{ exp.created_by }}</span> created this experiment
-        </span>
-        <span v-else>Experiment created </span>
-        <span><TimeAgo :timestamp="exp.created_date.toString()" /></span>.
-        <span v-if="lastExecution">
-          It was last run <TimeAgo :timestamp="lastExecution" />
-        </span>
-      </span>
+    <section class="integrationSection">
+      <h2>Integration</h2>
+      <dl>
+        <div>
+          <dt>Created</dt>
+          <dd><TimeAgo :timestamp="int.created_date" /></dd>
+        </div>
+        <div>
+          <dt>Vendor</dt>
+          <dd>{{ int.vendor }}</dd>
+        </div>
+        <div>
+          <dt>Provider</dt>
+          <dd>{{ int.provider }}</dd>
+        </div>
+        <div>
+          <dt>ID</dt>
+          <dd>
+            <span :title="int.id">{{ shortenUuid(int.id) }}</span>
+          </dd>
+        </div>
+      </dl>
     </section>
-    <section class="experimentMeta">
+    <div>{{ integrationInfo }}</div>
+    <!-- <section class="experimentMeta">
       <button
         @click="displayExperimentDefinition"
         class="button button--icon experimentMeta__src hasTooltip hasTooltip--center-left"
@@ -141,14 +152,18 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from "vue";
 import type { Integration } from "@/types/integrations";
+import type { Environment } from "@/types/environments";
 import { useStore } from "@nanostores/vue";
 
 import { integration, fetchIntegration } from "@/stores/integrations";
+import { environment, fetchEnvironment } from "@/stores/environments";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
+
+import { shortenUuid } from "@/utils/strings";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
@@ -166,6 +181,11 @@ const getIntegration = async () => {
   await fetchIntegration(id.value!);
 };
 
+const integrationInfo = useStore(environment);
+async function getIntegrationInfo() {
+  await fetchEnvironment(int.value?.environment_id!);
+}
+
 const isDeleteDisplayed = ref<boolean>(false);
 
 const displayDelete = () => {
@@ -179,72 +199,42 @@ onMounted(async () => {
   isLoading.value = true;
   getCurrentId();
   await getIntegration();
+  await getIntegrationInfo();
   isLoading.value = false;
 });
 </script>
 
 <style lang="scss" scoped>
-.experimentView {
-  .experimentInfo {
-    &__creation {
-      margin-left: var(--space-small);
-
-      color: var(--text-color-dim);
-    }
-
-    &__creator {
-      span {
-        font-weight: 500;
-      }
-    }
-  }
-
+.integrationView {
   > section + section {
-    margin-top: var(--space-large);
+    margin-top: var(--space-medium);
   }
 
-  .experimentMeta {
-    position: relative;
+  .integrationSection {
+    > div,
+    > dl {
+      margin: 0;
+      padding: var(--space-small);
 
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: var(--space-medium);
-
-    padding: var(--space-small);
-
-    background-color: var(--section-background);
-    border-radius: var(--border-radius-s);
-
-    &__section {
-      > div + div {
-        margin-top: var(--space-medium);
-      }
+      background-color: var(--section-background);
+      border-radius: var(--border-radius-s);
     }
 
-    &__src {
-      position: absolute;
-      top: var(--space-small);
-      right: var(--space-small);
-
+    dl {
       display: flex;
-      align-items: center;
-      justify-content: center;
+      gap: var(--space-medium);
 
-      font-size: 1.8rem;
-      font-weight: 500;
-    }
-
-    .experimentSsh {
-      h2 {
-        margin-top: 0;
+      > div {
+        flex: 1;
       }
 
-      &__title {
-        font-size: 1.8rem;
-        font-weight: 500;
+      > div + div {
+        padding-left: var(--space-small);
+
+        border-left: 1px solid var(--section-separator-color);
       }
 
-      &__label {
+      dt {
         color: var(--text-color-dim);
         font-size: 1.4rem;
         text-transform: uppercase;
