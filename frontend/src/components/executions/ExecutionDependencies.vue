@@ -1,7 +1,7 @@
 <template>
-  <ul class="extensionsList">
-    <li v-for="e in extensions" :key="e.name">
-      {{ e.name }} <span>{{ e.version }}</span>
+  <ul class="dependenciesList">
+    <li v-for="d in dependencies" :key="d.name">
+      {{ d.name }} <span>{{ d.version }}</span>
     </li>
   </ul>
 </template>
@@ -9,17 +9,17 @@
 <script setup lang="ts">
 import { toRefs } from "vue";
 
-import type { ExecutionExtension } from "@/types/executions";
+import type { ExecutionDependency } from "@/types/executions";
 
 const props = defineProps<{
-  extensions: ExecutionExtension[];
+  dependencies: ExecutionDependency[];
 }>();
 
-const { extensions } = toRefs(props);
+const { dependencies } = toRefs(props);
 </script>
 
 <style lang="scss">
-.extensionsList {
+.dependenciesList {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--space-small);
