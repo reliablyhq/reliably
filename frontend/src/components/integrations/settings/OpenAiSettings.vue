@@ -7,7 +7,7 @@
     </li>
     <li v-if="model !== undefined" class="tableList__row">
       <div class="tableList__cell">Model</div>
-      <div class="tableList__cell .jsonString .jsonString--envvar">
+      <div class="tableList__cell jsonString jsonString--envvar">
         {{ model.var_name }}
       </div>
       <div class="tableList__cell">{{ model.value }}</div>
@@ -19,7 +19,7 @@
     </li>
     <li v-if="apiKey !== undefined" class="tableList__row">
       <div class="tableList__cell">API Key</div>
-      <div class="tableList__cell .jsonString .jsonString--envvar">
+      <div class="tableList__cell jsonString jsonString--envvar">
         {{ apiKey.var_name }}
       </div>
       <div class="tableList__cell">{{ apiKey.value }}</div>
@@ -31,7 +31,7 @@
     </li>
     <li v-if="org !== undefined" class="tableList__row">
       <div class="tableList__cell">OpenAI Organization</div>
-      <div class="tableList__cell .jsonString .jsonString--envvar">
+      <div class="tableList__cell jsonString jsonString--envvar">
         {{ org.var_name }}
       </div>
       <div class="tableList__cell">{{ org.value }}</div>
