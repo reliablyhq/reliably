@@ -1289,7 +1289,7 @@ summary = "Alternative regular expression module, to replace re."
 
 [[package]]
 name = "reliably-cli"
-version = "0.5.43"
+version = "0.5.44"
 requires_python = ">=3.10"
 summary = "Reliably CLI"
 dependencies = [
@@ -3270,9 +3270,9 @@ content_hash = "sha256:e11a9cea899a8e7cca808427c39332a0190068010a7f17b9683c49279
     {url = "https://files.pythonhosted.org/packages/fe/68/63349d423d856993cbe1939f9189c826e757a4bb08fda931e6e7bfeb70cd/regex-2023.3.23-cp39-cp39-win32.whl", hash = "sha256:7304863f3a652dab5e68e6fb1725d05ebab36ec0390676d1736e0571ebb713ef"},
     {url = "https://files.pythonhosted.org/packages/fe/b3/afcb0c6fde8c5ee24c7cb5d29d0caafb9b57dd4b1400ca66cfc12d67e2b4/regex-2023.3.23-cp39-cp39-win_amd64.whl", hash = "sha256:54c3fa855a3f7438149de3211738dd9b5f0c733f48b54ae05aa7fce83d48d858"},
 ]
-"reliably-cli 0.5.43" = [
-    {url = "https://files.pythonhosted.org/packages/9c/6b/ec950a586201f1977234d035d2a9b0ddf8760b3052bfc3507003a00f4fd1/reliably_cli-0.5.43-py3-none-any.whl", hash = "sha256:d54879bfceeea76e08ec17df87d9f6f4440c4dc017a4d958ff2526d93341bb09"},
-    {url = "https://files.pythonhosted.org/packages/d0/cb/390e67076cab0c287879051af66f2434308a2c1f91cdb04005cdd3948d33/reliably-cli-0.5.43.tar.gz", hash = "sha256:d7d3419b41d7caf239113db0ad1c72cc6892794adff4214ae596f7fb0961dcb4"},
+"reliably-cli 0.5.44" = [
+    {url = "https://files.pythonhosted.org/packages/0b/2a/a2163918ffa5ed16dadc37b071f0ec3a8372b214ff9fc52c91e07d5a36ed/reliably-cli-0.5.44.tar.gz", hash = "sha256:e50ea0978cb732f40a1512a2d487a40e1d07bc3bddb3f605a5ff1bc99a49b5ed"},
+    {url = "https://files.pythonhosted.org/packages/f1/99/766ad45dccb276067ba044d00e03e4c67a63db02d00129b298c788dbd2b5/reliably_cli-0.5.44-py3-none-any.whl", hash = "sha256:9f5779815792b185d442714864e1e862de041663e8bfe278ea928fc7a775f3c9"},
 ]
 "requests 2.28.2" = [
     {url = "https://files.pythonhosted.org/packages/9d/ee/391076f5937f0a8cdf5e53b701ffc91753e87b07d66bae4a09aa671897bf/requests-2.28.2.tar.gz", hash = "sha256:98b1b2782e3c6c4904938b84c0eb932721069dfdb9134313beff7c83c2df24bf"},
