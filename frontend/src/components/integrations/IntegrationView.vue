@@ -7,8 +7,13 @@
     <header class="pageHeader">
       <div>
         <h1 class="pageHeader__title">
+          <IntegrationVendorIcon
+            v-if="int.vendor && int.vendor !== null"
+            :vendor="int.vendor"
+          />
           {{ int.name }}
         </h1>
+        <div class="pageHeader__description">{{ int.id }}</div>
         <!-- <p v-if="exp.definition.description" class="pageHeader__description">
           {{ exp.definition.description }}
         </p> -->
@@ -26,7 +31,7 @@
       </div> -->
     </header>
     <section class="integrationSection">
-      <h2>Integration</h2>
+      <h2>Details</h2>
       <dl>
         <div>
           <dt>Created</dt>
@@ -40,15 +45,44 @@
           <dt>Provider</dt>
           <dd>{{ int.provider }}</dd>
         </div>
-        <div>
-          <dt>ID</dt>
-          <dd>
-            <span :title="int.id">{{ shortenUuid(int.id) }}</span>
-          </dd>
-        </div>
       </dl>
     </section>
-    <div>{{ integrationInfo }}</div>
+    <section v-if="integrationSettings !== null" class="integrationSection">
+      <h2>Settings</h2>
+      <GcpOTSettings
+        v-if="displayGcpOpenTelemetry"
+        :settings="(integrationSettings as Environment)"
+      />
+      <DynatraceOTSettings
+        v-if="displayDynatraceOpenTelemetry"
+        :settings="(integrationSettings as Environment)"
+      />
+      <HoneycombOTSettings
+        v-if="displayHoneycombOpenTelemetry"
+        :settings="(integrationSettings as Environment)"
+      />
+      <SlackSettings
+        v-if="displaySlack"
+        :settings="(integrationSettings as Environment)"
+      />
+      <OpenAiSettings
+        v-if="displayOpenAi"
+        :settings="(integrationSettings as Environment)"
+      />
+      <AutoPauseSettings
+        v-if="displayAutoPause"
+        :settings="(integrationSettings as Environment)"
+      />
+      <PrechecksSettings
+        v-if="displayPrechecks"
+        :settings="(integrationSettings as Environment)"
+      />
+      <SafeguardsSettings
+        v-if="displaySafeguards"
+        :settings="(integrationSettings as Environment)"
+      />
+    </section>
+    <div>{{ integrationSettings }}</div>
     <!-- <section class="experimentMeta">
       <button
         @click="displayExperimentDefinition"
@@ -158,6 +192,15 @@ import { useStore } from "@nanostores/vue";
 import { integration, fetchIntegration } from "@/stores/integrations";
 import { environment, fetchEnvironment } from "@/stores/environments";
 
+import GcpOTSettings from "@/components/integrations/settings/GcpOTSettings.vue";
+import DynatraceOTSettings from "@/components/integrations/settings/DynatraceOTSettings.vue";
+import HoneycombOTSettings from "@/components/integrations/settings/HoneycombOTSettings.vue";
+import SlackSettings from "@/components/integrations/settings/SlackSettings.vue";
+import OpenAiSettings from "@/components/integrations/settings/OpenAiSettings.vue";
+import AutoPauseSettings from "@/components/integrations/settings/AutoPauseSettings.vue";
+import PrechecksSettings from "@/components/integrations/settings/PrechecksSettings.vue";
+import SafeguardsSettings from "@/components/integrations/settings/SafeguardsSettings.vue";
+import IntegrationVendorIcon from "@/components/integrations/IntegrationVendorIcon.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
@@ -181,8 +224,36 @@ const getIntegration = async () => {
   await fetchIntegration(id.value!);
 };
 
-const integrationInfo = useStore(environment);
-async function getIntegrationInfo() {
+const displayGcpOpenTelemetry = computed<boolean>(() => {
+  return int.value?.provider === "opentelemetry" && int.value.vendor === "gcp";
+});
+const displayDynatraceOpenTelemetry = computed<boolean>(() => {
+  return int.value?.provider === "opentelemetry" &&
+    int.value.vendor === "dynatrace";
+});
+const displayHoneycombOpenTelemetry = computed<boolean>(() => {
+  return int.value?.provider === "opentelemetry" &&
+    int.value.vendor === "honeycomb";
+});
+const displayOpenAi = computed<boolean>(() => {
+  return int.value?.provider === "chatgpt" && int.value.vendor === "openai";
+});
+const displaySlack = computed<boolean>(() => {
+  return int.value?.provider === "slack" && int.value.vendor === "slack";
+});
+const displayAutoPause = computed<boolean>(() => {
+  return int.value?.provider === "autopause" && int.value.vendor === "reliably";
+});
+const displayPrechecks = computed<boolean>(() => {
+  return int.value?.provider === "prechecks" && int.value.vendor === "reliably";
+});
+const displaySafeguards = computed<boolean>(() => {
+  return int.value?.provider === "safeguards" &&
+    int.value.vendor === "reliably";
+});
+
+const integrationSettings = useStore(environment);
+async function getIntegrationSettings() {
   await fetchEnvironment(int.value?.environment_id!);
 }
 
@@ -199,7 +270,7 @@ onMounted(async () => {
   isLoading.value = true;
   getCurrentId();
   await getIntegration();
-  await getIntegrationInfo();
+  await getIntegrationSettings();
   isLoading.value = false;
 });
 </script>

@@ -8,7 +8,7 @@
       </div>
     </li>
     <li v-for="(v, index) in vars" :key="index" class="tableList__row">
-      <div class="tableList__cell environmentVars__name">{{ v.var_name }}</div>
+      <div class="tableList__cell string-envvar">{{ v.var_name }}</div>
       <div class="tableList__cell">{{ v.value }}</div>
       <div class="tableList__cell"></div>
     </li>
@@ -29,12 +29,6 @@ const { vars } = toRefs(props);
 .environmentVars {
   li > div:first-child {
     width: 40rem;
-  }
-
-  &__name {
-    color: var(--green-500);
-    font-family: var(--monospace-font);
-    font-size: 1.4rem;
   }
 }
 </style>
