@@ -78,3 +78,21 @@ a {
     color: var(--link-color-visited);
   }
 }
+
+.string-envvar {
+  color: var(--green-500);
+  font-family: var(--monospace-font);
+  font-size: 1.4rem;
+}
+
+.string-boolean {
+  color: var(--red-500);
+  font-family: var(--monospace-font);
+  font-size: 1.4rem;
+}
+
+.string-number {
+  color: var(--blue-500);
+  font-family: var(--monospace-font);
+  font-size: 1.4rem;
+}

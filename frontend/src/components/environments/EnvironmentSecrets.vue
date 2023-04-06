@@ -7,7 +7,7 @@
       </div>
     </li>
     <li v-for="(s, index) in secrets" :key="index" class="tableList__row">
-      <div class="tableList__cell environmentSecrets__name">
+      <div class="tableList__cell string-envvar">
         {{ pathOrEnv(s) }}
       </div>
       <div class="tableList__cell"></div>
@@ -41,12 +41,6 @@ function pathOrEnv(s: Secret): string {
 .environmentSecrets {
   li > div:first-child {
     width: 40rem;
-  }
-
-  &__name {
-    color: var(--green-500);
-    font-family: var(--monospace-font);
-    font-size: 1.4rem;
   }
 }
 </style>
