@@ -91,7 +91,7 @@ async def create(
     try:
         async with SessionLocal() as s:
             env = await environment.crud.create_environment(
-                s, org.id, intg.environment  # type: ignore
+                s, org.id, intg.environment, "integration",  # type: ignore
             )
 
         integ = await crud.create_integration(
