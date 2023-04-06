@@ -136,6 +136,15 @@ const getIntegration = async () => {
   await fetchIntegration(id.value!);
 };
 
+const setMetaData = () => {
+  let title = "Integration · Reliably";
+  let description = "View your Reliably integration details";
+  if (int.value !== undefined && int.value !== null) {
+    title = `${int.value.name} · Reliably`;
+  }
+  document.title = title;
+};
+
 const displayGcpOpenTelemetry = computed<boolean>(() => {
   return int.value?.provider === "opentelemetry" && int.value.vendor === "gcp";
 });
