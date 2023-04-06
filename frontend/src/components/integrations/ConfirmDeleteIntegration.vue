@@ -31,8 +31,9 @@ import { deleteIntegration, fetchIntegrations } from "@/stores/integrations";
 const props = defineProps<{
   id: string;
   page?: number;
+  toList?: boolean;
 }>();
-const { id, page } = toRefs(props);
+const { id, page, toList } = toRefs(props);
 
 const confirmation = ref<string>("");
 
@@ -46,12 +47,16 @@ const cancel = () => {
 const proceed = async () => {
   let s: boolean = await deleteIntegration(id.value);
   if (s) {
-    let p: number = 1;
-    if (page !== undefined && page.value) {
-      p = page.value;
+    if (toList !== undefined && toList.value === true) {
+      window.location.replace("/integrations/");
+    } else {
+      let p: number = 1;
+      if (page !== undefined && page.value) {
+        p = page.value;
+      }
+      await fetchIntegrations(p);
+      emit("close");
     }
-    await fetchIntegrations(p);
-    emit("close");
   } else {
     emit("close");
   }
