@@ -77,7 +77,7 @@ async def create(
     db: AsyncSession = Depends(get_db),
 ) -> models.Environment:
     e = await crud.create_environment(
-        db, org.id, env, used_for="integration"  # type: ignore
+        db, org.id, env, used_for="plan"  # type: ignore
     )
 
     try:
