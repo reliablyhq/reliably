@@ -8,7 +8,9 @@
       </div>
     </li>
     <li v-for="(v, index) in vars" :key="index" class="tableList__row">
-      <div class="tableList__cell string-envvar">{{ v.var_name }}</div>
+      <div class="tableList__cell .jsonString .jsonString--envvar">
+        {{ v.var_name }}
+      </div>
       <div class="tableList__cell">{{ v.value }}</div>
       <div class="tableList__cell"></div>
     </li>

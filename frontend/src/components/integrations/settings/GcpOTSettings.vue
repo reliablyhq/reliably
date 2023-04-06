@@ -7,7 +7,9 @@
     </li>
     <li v-if="serviceAccount !== undefined" class="tableList__row">
       <div class="tableList__cell">Service Account</div>
-      <div class="tableList__cell">{{ serviceAccount.path }}</div>
+      <div class="tableList__cell jsonString jsonString--path">
+        {{ serviceAccount.path }}
+      </div>
       <div class="tableList__cell">{{ serviceAccount.value }}</div>
     </li>
     <li v-else class="tableList__row">

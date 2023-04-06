@@ -7,7 +7,9 @@
     </li>
     <li v-if="endpoint !== undefined" class="tableList__row">
       <div class="tableList__cell">Endpoint</div>
-      <div class="tableList__cell string-envvar">{{ endpoint.var_name }}</div>
+      <div class="tableList__cell .jsonString .jsonString--envvar">
+        {{ endpoint.var_name }}
+      </div>
       <div class="tableList__cell">{{ endpoint.value }}</div>
     </li>
     <li v-else class="tableList__row">
@@ -17,7 +19,9 @@
     </li>
     <li v-if="headers !== undefined" class="tableList__row">
       <div class="tableList__cell">Headers</div>
-      <div class="tableList__cell string-envvar">{{ headers.var_name }}</div>
+      <div class="tableList__cell .jsonString .jsonString--envvar">
+        {{ headers.var_name }}
+      </div>
       <div class="tableList__cell">{{ headers.value }}</div>
     </li>
     <li v-else class="tableList__row">

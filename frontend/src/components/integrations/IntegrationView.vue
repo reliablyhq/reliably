@@ -76,7 +76,6 @@
         :settings="(integrationSettings as Environment)"
       />
     </section>
-    <div>{{ integrationSettings }}</div>
     
     <ModalWindow
       v-if="isDeleteDisplayed"
