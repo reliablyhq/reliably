@@ -138,7 +138,6 @@ const getIntegration = async () => {
 
 const setMetaData = () => {
   let title = "Integration · Reliably";
-  let description = "View your Reliably integration details";
   if (int.value !== undefined && int.value !== null) {
     title = `${int.value.name} · Reliably`;
   }
@@ -192,6 +191,7 @@ onMounted(async () => {
   getCurrentId();
   await getIntegration();
   await getIntegrationSettings();
+  setMetaData();
   isLoading.value = false;
 });
 </script>
