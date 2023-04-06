@@ -7,68 +7,76 @@
     </li>
     <li v-if="areSshPausesEnabled && sshPausesDuration" class="tableList__row">
       <div class="tableList__cell">Steady-State Hypothesis Pauses Duration</div>
-      <div class="tableList__cell string-envvar">
+      <div class="tableList__cell .jsonString .jsonString--envvar">
         {{ sshPausesDuration.var_name }}
       </div>
-      <div class="tableList__cell string-duration">
+      <div class="tableList__cell .jsonString .jsonString--number">
         {{ sshPausesDuration.value }}
       </div>
     </li>
     <li v-else-if="!areSshPausesEnabled" class="tableList__row">
       <div class="tableList__cell">Steady-State Hypothesis Pauses Duration</div>
       <div class="tableList__cell"></div>
-      <div class="tableList__cell string-boolean">disabled</div>
+      <div class="tableList__cell .jsonString .jsonString--boolean">
+        disabled
+      </div>
     </li>
     <li
       v-if="areMethodActionPausesEnabled && methodActionPausesDuration"
       class="tableList__row"
     >
       <div class="tableList__cell">Method Action Pauses Duration</div>
-      <div class="tableList__cell string-envvar">
+      <div class="tableList__cell .jsonString .jsonString--envvar">
         {{ methodActionPausesDuration.var_name }}
       </div>
-      <div class="tableList__cell string-duration">
+      <div class="tableList__cell .jsonString .jsonString--number">
         {{ methodActionPausesDuration.value }}
       </div>
     </li>
     <li v-else-if="!areMethodActionPausesEnabled" class="tableList__row">
       <div class="tableList__cell">Method Action Pauses Duration</div>
       <div class="tableList__cell"></div>
-      <div class="tableList__cell string-boolean">disabled</div>
+      <div class="tableList__cell .jsonString .jsonString--boolean">
+        disabled
+      </div>
     </li>
     <li
       v-if="areMethodProbePausesEnabled && methodProbePausesDuration"
       class="tableList__row"
     >
       <div class="tableList__cell">Method Probe Pauses Duration</div>
-      <div class="tableList__cell string-envvar">
+      <div class="tableList__cell .jsonString .jsonString--envvar">
         {{ methodProbePausesDuration.var_name }}
       </div>
-      <div class="tableList__cell string-duration">
+      <div class="tableList__cell .jsonString .jsonString--number">
         {{ methodProbePausesDuration.value }}
       </div>
     </li>
     <li v-else-if="!areMethodProbePausesEnabled" class="tableList__row">
       <div class="tableList__cell">Method Probe Pauses Duration</div>
       <div class="tableList__cell"></div>
-      <div class="tableList__cell string-boolean">disabled</div>
+      <div class="tableList__cell .jsonString .jsonString--boolean">
+        disabled
+      </div>
     </li>
     <li
       v-if="areRollbacksPausesEnabled && rollbacksPausesDuration"
       class="tableList__row"
     >
       <div class="tableList__cell">Rollbacks Pauses Duration</div>
-      <div class="tableList__cell string-envvar">
+      <div class="tableList__cell .jsonString .jsonString--envvar">
         {{ rollbacksPausesDuration.var_name }}
       </div>
-      <div class="tableList__cell string-duration">
+      <div class="tableList__cell .jsonString .jsonString--number">
         {{ rollbacksPausesDuration.value }}
       </div>
     </li>
     <li v-else-if="!areRollbacksPausesEnabled" class="tableList__row">
       <div class="tableList__cell">Rollbacks Pauses Duration</div>
       <div class="tableList__cell"></div>
-      <div class="tableList__cell string-boolean">disabled</div>
+      <div class="tableList__cell .jsonString .jsonString--boolean">
+        disabled
+      </div>
     </li>
   </ul>
 </template>

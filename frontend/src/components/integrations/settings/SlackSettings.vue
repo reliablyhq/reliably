@@ -7,7 +7,9 @@
     </li>
     <li v-if="channel !== undefined" class="tableList__row">
       <div class="tableList__cell">Channel</div>
-      <div class="tableList__cell string-envvar">{{ channel.var_name }}</div>
+      <div class="tableList__cell .jsonString .jsonString--envvar">
+        {{ channel.var_name }}
+      </div>
       <div class="tableList__cell">{{ channel.value }}</div>
     </li>
     <li v-else class="tableList__row">
@@ -17,7 +19,9 @@
     </li>
     <li v-if="token !== undefined" class="tableList__row">
       <div class="tableList__cell">Token</div>
-      <div class="tableList__cell string-envvar">{{ token.var_name }}</div>
+      <div class="tableList__cell .jsonString .jsonString--envvar">
+        {{ token.var_name }}
+      </div>
       <div class="tableList__cell">{{ token.value }}</div>
     </li>
     <li v-else class="tableList__row">

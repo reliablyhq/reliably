@@ -79,20 +79,23 @@ a {
   }
 }
 
-.string-envvar {
-  color: var(--green-500);
+.jsonString {
   font-family: var(--monospace-font);
   font-size: 1.4rem;
-}
 
-.string-boolean {
-  color: var(--red-500);
-  font-family: var(--monospace-font);
-  font-size: 1.4rem;
-}
+  &--envvar {
+    color: var(--green-500);
+  }
 
-.string-number {
-  color: var(--blue-500);
-  font-family: var(--monospace-font);
-  font-size: 1.4rem;
+  &--boolean {
+    color: var(--red-500);
+  }
+
+  &--number {
+    color: var(--blue-500);
+  }
+
+  &--path {
+    color: var(--text-color);
+  }
 }
