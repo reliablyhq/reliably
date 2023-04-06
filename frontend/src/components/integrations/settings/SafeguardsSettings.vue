@@ -7,7 +7,7 @@
     </li>
     <li v-if="endpoint !== undefined" class="tableList__row">
       <div class="tableList__cell">Endpoint</div>
-      <div class="tableList__cell .jsonString .jsonString--envvar">
+      <div class="tableList__cell jsonString jsonString--envvar">
         {{ endpoint.var_name }}
       </div>
       <div class="tableList__cell">{{ endpoint.value }}</div>
@@ -19,10 +19,10 @@
     </li>
     <li v-if="frequency !== undefined" class="tableList__row">
       <div class="tableList__cell">Endpoint call frequency (in seconds)</div>
-      <div class="tableList__cell .jsonString .jsonString--envvar">
+      <div class="tableList__cell jsonString jsonString--envvar">
         {{ frequency.var_name }}
       </div>
-      <div class="tableList__cell .jsonString .jsonString--number">
+      <div class="tableList__cell jsonString jsonString--number">
         {{ frequency.value }}
       </div>
     </li>
@@ -33,7 +33,7 @@
     </li>
     <li v-if="auth !== undefined" class="tableList__row">
       <div class="tableList__cell">Endpoint authentication</div>
-      <div class="tableList__cell .jsonString .jsonString--envvar">
+      <div class="tableList__cell jsonString jsonString--envvar">
         {{ auth.var_name }}
       </div>
       <div class="tableList__cell">{{ auth.value }}</div>

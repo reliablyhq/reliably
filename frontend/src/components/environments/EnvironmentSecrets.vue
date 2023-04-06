@@ -7,7 +7,7 @@
       </div>
     </li>
     <li v-for="(s, index) in secrets" :key="index" class="tableList__row">
-      <div class="tableList__cell .jsonString .jsonString--envvar">
+      <div class="tableList__cell jsonString jsonString--envvar">
         {{ pathOrEnv(s) }}
       </div>
       <div class="tableList__cell"></div>
