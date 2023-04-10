@@ -192,6 +192,7 @@ async def get_checkout_session(
                 automatic_tax={
                     "enabled": True,
                 },
+                allow_promotion_codes=True,
                 subscription_data={
                     "metadata": {
                         "org_id": str(org.id),
