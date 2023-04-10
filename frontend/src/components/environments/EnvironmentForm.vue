@@ -90,10 +90,17 @@
             aria-labelledby="secretName"
           />
           <input
+            v-if="envSecretsTypes[index] === 'var'"
             type="text"
             v-model="envSecrets[index].value"
             aria-labelledby="secretValue"
           />
+          <textarea
+            v-else-if="envSecretsTypes[index] === 'path'"
+            v-model="envSecrets[index].value"
+            aria-labelledby="secretValue"
+            placeholder="Paste file content"
+          ></textarea>
 
           <button
             class="envVarButton"
@@ -274,10 +281,15 @@ const proceed = async () => {
       }
 
       label,
-      input[type="text"] {
+      input[type="text"],
+      textarea {
         flex: 0 1 auto;
         margin-bottom: 0;
         width: 12rem;
+      }
+
+      textarea {
+        align-self: flex-start;
       }
 
       select {
