@@ -56,68 +56,89 @@
         </div>
       </div>
     </fieldset>
-    <fieldset class="environmentVars">
+    <fieldset class="environmentSecrets">
       <legend>Environment Secrets</legend>
       <div class="inputWrapper">
-        <div class="environmentVars__labels">
-          <span id="secretType">Type</span>
-          <span id="secretName">Name or Path</span>
-          <span id="secretValue">Value</span>
-        </div>
         <div
           v-for="(s, index) in envSecrets"
-          class="environmentVars__item"
+          class="environmentSecrets__item"
           :key="index"
         >
-          <select
-            v-model="envSecretsTypes[index]"
-            aria-labelledby="secretType"
-            @change="onSecretTypeChange(index)"
-          >
-            <option value="var">Variable</option>
-            <option value="path">Path</option>
-          </select>
-          <input
+          <div class="environmentSecrets__type">
+            <label :for="`secretType-${index}`">Type</label>
+            <select
+              v-model="envSecretsTypes[index]"
+              :id="`secretType-${index}`"
+              :name="`secretType-${index}`"
+              @change="onSecretTypeChange(index)"
+            >
+              <option value="var">Variable</option>
+              <option value="path">Path</option>
+            </select>
+          </div>
+          <div
             v-if="envSecretsTypes[index] === 'path'"
-            type="text"
-            v-model="envSecrets[index].path"
-            aria-labelledby="secretName"
-          />
-          <input
-            v-else
-            type="text"
-            v-model="envSecrets[index].var_name"
-            aria-labelledby="secretName"
-          />
-          <input
+            class="environmentSecrets__path"
+          >
+            <label :for="`secretPath-${index}`">Path</label>
+            <input
+              :id="`secretPath-${index}`"
+              :name="`secretPath-${index}`"
+              type="text"
+              v-model="envSecrets[index].path"
+            />
+          </div>
+          <div v-else class="environmentSecrets__name">
+            <label :for="`secretName-${index}`">Name</label>
+            <input
+              :id="`secretName-${index}`"
+              :name="`secretName-${index}`"
+              type="text"
+              v-model="envSecrets[index].var_name"
+            />
+          </div>
+          <div
             v-if="envSecretsTypes[index] === 'var'"
-            type="text"
-            v-model="envSecrets[index].value"
-            aria-labelledby="secretValue"
-          />
-          <textarea
+            class="environmentSecrets__value environmentSecrets__value--var"
+          >
+            <label :for="`secretValue-${index}`">Value</label>
+            <input
+              :id="`secretValue-${index}`"
+              :name="`secretValue-${index}`"
+              type="text"
+              v-model="envSecrets[index].value"
+            />
+          </div>
+          <div
             v-else-if="envSecretsTypes[index] === 'path'"
-            v-model="envSecrets[index].value"
-            aria-labelledby="secretValue"
-            placeholder="Paste file content"
-          ></textarea>
-
-          <button
-            class="envVarButton"
-            :class="{ 'envVarButton--hidden': hideRemoveSecret }"
-            @click.prevent="removeSecret(index)"
+            class="environmentSecrets__value environmentSecrets__value--path"
           >
-            <span class="screen-reader-text">Remove this secret</span>
-            <MinusIcon />
-          </button>
-          <button
-            class="envVarButton"
-            v-if="index === envSecrets.length - 1"
-            @click.prevent="addSecret"
-          >
-            <span class="screen-reader-text">Add a secret</span>
-            <PlusIcon />
-          </button>
+            <label :for="`secretValue-${index}`">Value</label>
+            <textarea
+              :id="`secretValue-${index}`"
+              :name="`secretValue-${index}`"
+              v-model="envSecrets[index].value"
+              placeholder="Paste file content"
+            ></textarea>
+          </div>
+          <div class="environmentSecrets__buttons">
+            <button
+              class="envVarButton"
+              :class="{ 'envVarButton--hidden': hideRemoveSecret }"
+              @click.prevent="removeSecret(index)"
+            >
+              <span class="screen-reader-text">Remove this secret</span>
+              <MinusIcon />
+            </button>
+            <button
+              class="envVarButton"
+              v-if="index === envSecrets.length - 1"
+              @click.prevent="addSecret"
+            >
+              <span class="screen-reader-text">Add a secret</span>
+              <PlusIcon />
+            </button>
+          </div>
         </div>
       </div>
     </fieldset>
@@ -296,34 +317,82 @@ const proceed = async () => {
         flex-shrink: 0;
         width: 12rem;
       }
+    }
+  }
 
-      .envVarButton {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        height: 2.6rem;
-        width: 2.6rem;
-        margin-left: 0.6rem;
-        // padding: 0;
+  .environmentSecrets {
+    .inputWrapper {
+      max-width: 100%;
+    }
 
-        background-color: var(--grey-300);
-        border: none;
-        border-radius: 50%;
-        cursor: pointer;
+    &__item {
+      display: grid;
+      grid-template-columns: repeat(3, 11rem) 1fr;
+      gap: 0.6rem;
 
-        svg {
-          height: 1.8rem;
-        }
-
-        &:hover {
-          background-color: var(--grey-400);
-        }
-
-        &--hidden {
-          pointer-events: none;
-          visibility: hidden;
-        }
+      &:not(:first-child) {
+        margin-top: var(--space-medium);
       }
+    }
+
+    &__type {
+      grid-column: 1 / span 1;
+    }
+
+    &__name {
+      grid-column: 2 / span 1;
+    }
+
+    &__path {
+      grid-column: 2 / span 2;
+    }
+
+    &__value {
+      &--var {
+        grid-column: 3 / span 1;
+      }
+
+      &--path {
+        grid-column: 1 / span 3;
+      }
+    }
+
+    &__buttons {
+      grid-column: 4 / span 1;
+      grid-row: 1 / span 1;
+      align-self: stretch;
+
+      display: flex;
+      gap: 0.6rem;
+      padding-top: 3.6rem;
+    }
+  }
+
+  .envVarButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.6rem;
+    width: 2.6rem;
+    margin-left: 0.6rem;
+    // padding: 0;
+
+    background-color: var(--grey-300);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+
+    svg {
+      height: 1.8rem;
+    }
+
+    &:hover {
+      background-color: var(--grey-400);
+    }
+
+    &--hidden {
+      pointer-events: none;
+      visibility: hidden;
     }
   }
 }
