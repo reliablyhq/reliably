@@ -12,6 +12,9 @@
     font-size: 3.2rem;
 
     small {
+      margin-top: 0.3rem;
+      margin-left: var(--space-small);
+
       color: var(--text-color-dim);
       font-weight: 400;
     }
