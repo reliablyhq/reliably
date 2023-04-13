@@ -151,9 +151,11 @@ class BillingScaleUpPlanExecutionFeatureLimits(BaseSchema):
 class BillingScaleUpPlanLimits(BaseSchema):
     name: Literal["scale"] = "scale"
     members: conint(ge=0) = 5  # type: ignore
-    experiments: BillingStartUpPlanLimits = BillingStartUpPlanLimits()
-    executions: BillingScaleUpPlanExperimentFeatureLimits = (
+    experiments: BillingScaleUpPlanExperimentFeatureLimits = (
         BillingScaleUpPlanExperimentFeatureLimits()
+    )
+    executions: BillingScaleUpPlanExecutionFeatureLimits = (
+        BillingScaleUpPlanExecutionFeatureLimits()
     )
     retention: conint(ge=0) = 525600  # type: ignore  # 12 months in minutes
 
