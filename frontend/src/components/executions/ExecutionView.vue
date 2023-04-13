@@ -8,10 +8,12 @@
         </h1>
       </div>
       <div
-        v-if="status === 'running' ||
+        v-if="
+          status === 'running' ||
           status === 'pause' ||
           status === 'pausing...' ||
-          status === 'paused'"
+          status === 'paused'
+        "
         class="pageHeader__actions"
       >
         <button
@@ -28,9 +30,8 @@
           Pause execution</a
         >
         <a
-          v-if="status === 'pause' ||
-            status === 'pausing...' || 
-            status === 'paused'
+          v-if="
+            status === 'pause' || status === 'pausing...' || status === 'paused'
           "
           class="button button--creative"
           @click.prevent="resumeExec"
@@ -122,7 +123,9 @@
         </div>
         <div>
           <dt>Start</dt>
-          <dd>{{ humanReadableTime(`${exec.result.start}+00:00`, "short") }}</dd>
+          <dd>
+            {{ humanReadableTime(`${exec.result.start}+00:00`, "short") }}
+          </dd>
         </div>
         <div>
           <dt>End</dt>
@@ -155,7 +158,10 @@
       <h2>Runtime dependencies</h2>
       <ExecutionDependencies :dependencies="dependencies" />
     </section>
-    <section v-if="displayAssistant && gptContent !== undefined" class="executionSection executionSection--gpt">
+    <section
+      v-if="displayAssistant && gptContent !== undefined"
+      class="executionSection executionSection--gpt"
+    >
       <h2>Assistant</h2>
       <ChatGptChat :content="gptContent" />
     </section>
@@ -202,7 +208,7 @@ import { ref, computed, onMounted } from "vue";
 
 import type { Execution, ExecutionDependency } from "@/types/executions";
 import type { ReliablySafeguard } from "@/types/experiments";
-import type { ChatGptExtension } from "@/types/ui-types"; 
+import type { ChatGptExtension } from "@/types/ui-types";
 
 import { useStore } from "@nanostores/vue";
 import {
@@ -220,7 +226,7 @@ import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import ConfirmDeleteExecution from "@/components/executions/ConfirmDeleteExecution.vue";
 import ConfirmStopExecution from "@/components/executions/ConfirmStopExecution.vue";
-import ExecutionDependencies from "@/components/executions/ExecutionDependencies.vue"
+import ExecutionDependencies from "@/components/executions/ExecutionDependencies.vue";
 import ExecutionTimeline from "@/components/executions/ExecutionTimeline.vue";
 import ExecutionTriggeredProbes from "@/components/executions/ExecutionTriggeredProbes.vue";
 import FileText from "@/components/svg/FileText.vue";
@@ -288,8 +294,10 @@ function getStatus(): void {
   }
 }
 
-const triggeredProbes =
-  ref<{ type: string; probes: ReliablySafeguard[]; } | null>(null);
+const triggeredProbes = ref<{
+  type: string;
+  probes: ReliablySafeguard[];
+} | null>(null);
 function checkTriggeredProbes() {
   if (exec.value?.result.experiment === undefined) {
     return;
@@ -299,7 +307,7 @@ function checkTriggeredProbes() {
       if (extensions === undefined) {
         return;
       } else {
-        const reliablyExt = extensions.find(ext => ext.name === "reliably");
+        const reliablyExt = extensions.find((ext) => ext.name === "reliably");
         if (reliablyExt !== undefined) {
           if (hasProp(reliablyExt, "integrations")) {
             const integrations = reliablyExt.integrations;
@@ -308,14 +316,14 @@ function checkTriggeredProbes() {
                 triggeredProbes.value = {
                   type: "prechecks",
                   probes: integrations.prechecks.triggered_probes,
-                }
+                };
               }
             } else if (hasProp(integrations, "safeguards")) {
               if (hasProp(integrations.safeguards, "triggered_probes")) {
                 triggeredProbes.value = {
                   type: "safeguards",
                   probes: integrations.safeguards.triggered_probes,
-                }
+                };
               }
             }
           }
@@ -378,7 +386,7 @@ function getDependencies() {
       if (extensions === undefined) {
         return;
       } else {
-        const reliablyExt = extensions.find(ext => ext.name === "reliably");
+        const reliablyExt = extensions.find((ext) => ext.name === "reliably");
         if (reliablyExt !== undefined) {
           if (hasProp(reliablyExt, "chaostoolkit_extensions")) {
             dependencies.value.push(...reliablyExt["chaostoolkit_extensions"]);
@@ -389,24 +397,27 @@ function getDependencies() {
   }
 }
 
-const gptContent = ref<ChatGptExtension | undefined>(undefined)
+const gptContent = ref<ChatGptExtension | undefined>(undefined);
 function getGpt() {
   if (exec.value) {
     const exp = exec.value.result.experiment;
     if (hasProp(exp, "extensions")) {
-      gptContent.value = exp.extensions?.find(
-        e => e.name === "chatgpt"
-      ) as ChatGptExtension | undefined;
+      gptContent.value = exp.extensions?.find((e) => e.name === "chatgpt") as
+        | ChatGptExtension
+        | undefined;
     }
   }
 }
 const displayAssistant = computed<boolean>(() => {
-  if (gptContent.value !== undefined && gptContent.value?.results !== undefined) {
+  if (
+    gptContent.value !== undefined &&
+    gptContent.value?.results !== undefined
+  ) {
     return gptContent.value?.results.length > 0;
   } else {
     return false;
   }
-})
+});
 
 const isDeleteDisplayed = ref<boolean>(false);
 
@@ -464,7 +475,7 @@ onMounted(async () => {
   checkTriggeredProbes();
   isLoading.value = false;
 
-  refreshInterval = setInterval(refreshExecution, 60000);
+  refreshInterval = setInterval(refreshExecution, 10000);
 });
 </script>
 
@@ -485,7 +496,7 @@ onMounted(async () => {
 
     > div,
     > dl {
-      margin: 0; 
+      margin: 0;
       padding: var(--space-small);
 
       background-color: var(--section-background);
