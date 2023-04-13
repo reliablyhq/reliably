@@ -22,7 +22,7 @@ class User(Base):
         server_default=text("gen_random_uuid()"),
     )
     username = Column(String, unique=True, index=True)
-    email = Column(String, unique=True, index=True)
+    email = Column(String, unique=False, index=True)
     created_date = Column(DateTime(timezone=True), server_default=func.now())
     as_agent = Column(Boolean, nullable=True, default=False)
     openid_profile = Column(JSONB, nullable=False)
