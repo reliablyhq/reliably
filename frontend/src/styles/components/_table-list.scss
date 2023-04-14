@@ -49,7 +49,7 @@
     display: table-cell;
     padding: 0.6rem 1.6rem;
 
-    vertical-align: middle;
+    vertical-align: top;
 
     &:not(:last-child) {
       padding-right: 0;
@@ -75,6 +75,8 @@
 
     &--status {
       width: 8rem;
+
+      vertical-align: middle;
     }
 
     a {
