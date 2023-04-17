@@ -169,7 +169,7 @@ summary = "Addons for your Chaos Toolkit experiments"
 
 [[package]]
 name = "chaostoolkit-aws"
-version = "0.21.3"
+version = "0.22.0"
 requires_python = ">=3.7"
 summary = "Chaos Toolkit Extension for AWS"
 dependencies = [
@@ -1918,9 +1918,9 @@ content_hash = "sha256:e11a9cea899a8e7cca808427c39332a0190068010a7f17b9683c49279
     {url = "https://files.pythonhosted.org/packages/ee/41/5836bdeb4a881afa0d2d166707f39b6e83a3d2f838c369f8822b6b7b9112/chaostoolkit_addons-0.8.6-py2.py3-none-any.whl", hash = "sha256:6f3411119ca4a249ebd180ef449c7ca273e271dff5875d37bb5e717e2e976fca"},
     {url = "https://files.pythonhosted.org/packages/fb/97/1065c494604377068cf849ac186007e9f40dfadd91fca993ca23b3adfe78/chaostoolkit-addons-0.8.6.tar.gz", hash = "sha256:09e9f2d726d7249302bdcb1b11cfd1de9c29170ba52bce33b9d89492685168da"},
 ]
-"chaostoolkit-aws 0.21.3" = [
-    {url = "https://files.pythonhosted.org/packages/78/08/0a8c1fe622140c68a8267fdb4c7b1b0018e6081ad89e0d4847759047a2bc/chaostoolkit-aws-0.21.3.tar.gz", hash = "sha256:8cc3c4bb95c8b9341b9c26f2250bc56739980455813b41321f425f0a495bcf97"},
-    {url = "https://files.pythonhosted.org/packages/bc/b3/fbe080e0638805e83703a4f117f27cbd30a7f9ae7293e8c194111a767b15/chaostoolkit_aws-0.21.3-py3-none-any.whl", hash = "sha256:d83d9c5fa4803ca645b23fb6b64d5689fa89cf3d6294c552b89595967ddeb26e"},
+"chaostoolkit-aws 0.22.0" = [
+    {url = "https://files.pythonhosted.org/packages/e5/df/3fe8b968d0de4bc9115b35c720a93c7eead6750662e80e4c28ab65472763/chaostoolkit_aws-0.22.0-py3-none-any.whl", hash = "sha256:7e77e85f8dd5479df63783f4987277cca84812ac56fae9e0e4d250233c4c3ebe"},
+    {url = "https://files.pythonhosted.org/packages/fc/da/cfe51a7011afdefbf18caa57c3550e4b17734b3aa56ac80d792be509f90a/chaostoolkit-aws-0.22.0.tar.gz", hash = "sha256:c9fd7197f996316b378dab453ce4b96cbfeffca8e2e6a60637bd922229985e97"},
 ]
 "chaostoolkit-dynatrace 0.2.0" = [
     {url = "https://files.pythonhosted.org/packages/4a/b4/72945851faa96f8df3f9f8fa336448b060e021f66c5264b6974495572cab/chaostoolkit_dynatrace-0.2.0-py2.py3-none-any.whl", hash = "sha256:5f8462c3e798b1fa8079bb502779d2bb27e0ed6086c80d9e12bc2331cdb73bf2"},
