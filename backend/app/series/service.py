@@ -164,7 +164,10 @@ async def experiment_score(
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, float]:
     result = await crud.get_series_by_kind(
-        db, org.id, "exp-scores", exp.id,  # type: ignore
+        db,
+        org.id,
+        "exp-scores",
+        exp.id,  # type: ignore
     )
     if not result:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
