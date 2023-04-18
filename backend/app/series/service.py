@@ -140,7 +140,7 @@ async def org_executions_calendar(
 
 
 @router.get(
-    "/scores/experiment/{experiment_id}",
+    "/scores/experiment/{exp_id}",
     response_model=schemas.ExperimentScoreTrend,
     status_code=status.HTTP_200_OK,
     description="Get an experiment score trend for its last executions status",
