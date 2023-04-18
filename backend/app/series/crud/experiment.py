@@ -1,5 +1,7 @@
 import logging
+from collections import deque
 from datetime import date, datetime, timezone
+from statistics import fmean
 from typing import Any, Dict, List
 
 from pydantic import UUID4
@@ -46,6 +48,17 @@ async def initialize_experiment_series(
                 execution_id=None,
                 plan_id=None,
                 data=[],
+            )
+        )
+
+        db.add(
+            models.Series(
+                kind="exp-scores",
+                org_id=org_id,
+                experiment_id=exp_id,
+                execution_id=None,
+                plan_id=None,
+                data={},
             )
         )
 
@@ -133,6 +146,31 @@ async def consume_execution(
             else:
                 await db.rollback()
 
+    async with SessionLocal() as db:
+        r = (
+            (
+                await db.execute(
+                    select(models.Series)
+                    .where(models.Series.org_id == str(org_id))
+                    .where(models.Series.experiment_id == str(exp_id))
+                    .where(models.Series.kind == "exp-scores")
+                    .order_by(desc(models.Series.created_date))
+                    .limit(1)
+                    .with_for_update()
+                )
+            )
+            .scalars()
+            .first()
+        )
+
+        if r:
+            if update_experiment_scores(r.data, journal) is True:
+                # tell SA that we changed something
+                flag_modified(r, "data")
+                await db.commit()
+            else:
+                await db.rollback()
+
 
 async def consume_experiment(org_id: UUID4, experiment: Dict[str, Any]) -> None:
     return None
@@ -191,6 +229,31 @@ async def drop_execution(
 
         if r:
             if remove_results_from_distribution(r.data, journal) is True:
+                # tell SA that we changed something
+                flag_modified(r, "data")
+                await db.commit()
+            else:
+                await db.rollback()
+
+    async with SessionLocal() as db:
+        r = (
+            (
+                await db.execute(
+                    select(models.Series)
+                    .where(models.Series.org_id == str(org_id))
+                    .where(models.Series.experiment_id == str(exp_id))
+                    .where(models.Series.kind == "exp-scores")
+                    .order_by(desc(models.Series.created_date))
+                    .limit(1)
+                    .with_for_update()
+                )
+            )
+            .scalars()
+            .first()
+        )
+
+        if r:
+            if remove_experiment_scores(r.data, journal) is True:
                 # tell SA that we changed something
                 flag_modified(r, "data")
                 await db.commit()
@@ -349,5 +412,60 @@ def remove_results_from_distribution(
     # back to zeros... let's not waste space
     if any(list(r.values())) is False:
         dist.pop(r, None)  # type: ignore
+
+    return True
+
+
+def update_experiment_scores(
+    dist: Dict[str, Any],
+    journal: Dict[str, Any],
+) -> bool:
+    start = journal.get("start")
+    if not start:
+        return False
+
+    dt = str(to_date(start))
+
+    last_results = deque(dist.get("lasts", []), 10)
+
+    execution_score = 0.0
+    if journal.get("deviated"):
+        execution_score = 0.0
+    elif journal.get("status") == "failed":
+        execution_score = 0.5
+    elif journal.get("status") == "completed":
+        execution_score = 1.0
+    elif journal.get("status") == "aborted":
+        execution_score = 0.0
+
+    last_results.append((dt, execution_score))
+    dist["lasts"] = list(last_results)
+    dist["score"] = fmean((s[1] for s in last_results))
+
+    return True
+
+
+def remove_experiment_scores(
+    dist: Dict[str, Any],
+    journal: Dict[str, Any],
+) -> bool:
+    start = journal.get("start")
+    if not start:
+        return False
+
+    dt = str(to_date(start))
+
+    last_results = dist.get("lasts", [])
+    for pair in last_results:
+        if pair[0] == dt:
+            last_results.remove(pair)
+            break
+
+    dist["lasts"] = last_results
+
+    if not last_results:
+        dist["score"] is None
+    else:
+        dist["score"] = fmean((s[1] for s in last_results))
 
     return True

@@ -64,6 +64,10 @@ class OrgExecutionCalendar(BaseSchema):
     __root__: Dict[str, OrgExecutionCalendarDay]
 
 
+class ExperimentScoreTrend(BaseSchema):
+    score: float
+
+
 # select experiment_id, jsonb_build_object('id', id, 'ts', dt),
 # probe -> 'activity' ->> 'name', probe ->> 'duration'
 # from (select experiment_id, id, result ->> 'start' as dt,

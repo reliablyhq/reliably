@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import organization
+from app import experiment, organization
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
 
@@ -137,3 +137,36 @@ async def org_executions_calendar(
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
     return cast(Dict, result.data)
+
+
+@router.get(
+    "/scores/experiment/{experiment_id}",
+    response_model=schemas.ExperimentScoreTrend,
+    status_code=status.HTTP_200_OK,
+    description="Get an experiment score trend for its last executions status",
+    tags=["Series", "Experiment", "Score"],
+    summary="Get an experiment score trend for its last executions status",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.ExperimentScoreTrend,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Experiment was not found",
+        },
+    },
+)
+async def experiment_score(
+    db: AsyncSession = Depends(get_db),
+    exp: experiment.schemas.Experiment = Depends(
+        experiment.validators.valid_experiment
+    ),
+    org: organization.models.Organization = Depends(valid_org),
+) -> Dict[str, float]:
+    result = await crud.get_series_by_kind(
+        db, org.id, "org-scores"  # type: ignore
+    )
+    if not result:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    return {"score": cast(float, result.data["score"])}
