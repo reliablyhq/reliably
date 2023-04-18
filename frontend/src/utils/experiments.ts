@@ -239,12 +239,6 @@ function checkExtensions(object: Object): boolean {
           areExtensionsValid = false;
           return false;
         }
-        for (const [key, value] of Object.entries(extension)) {
-          if (typeof value !== "string") {
-            areExtensionsValid = false;
-            return false;
-          }
-        }
         return true;
       });
       if (!areExtensionsValid) {
