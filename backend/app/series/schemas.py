@@ -65,7 +65,7 @@ class OrgExecutionCalendar(BaseSchema):
 
 
 class ExperimentScoreTrend(BaseSchema):
-    score: float
+    score: float | None
 
 
 # select experiment_id, jsonb_build_object('id', id, 'ts', dt),

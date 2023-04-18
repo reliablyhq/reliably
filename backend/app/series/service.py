@@ -162,14 +162,15 @@ async def experiment_score(
         experiment.validators.valid_experiment
     ),
     org: organization.models.Organization = Depends(valid_org),
-) -> Dict[str, float]:
+) -> Dict[str, float | None]:
     result = await crud.get_series_by_kind(
         db,
-        org.id,
+        org.id,  # type: ignore
         "exp-scores",
         exp.id,  # type: ignore
     )
     if not result:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
-    return {"score": cast(float, result.data["score"])}
+    data = cast(Dict, result.data) or {}
+    return {"score": data.get("score")}
