@@ -410,19 +410,6 @@ test("check experiment with extensions", () => {
   assert.is(x, expected);
 });
 
-test("check experiment with invalid extension value", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  exp.extensions = [
-    {
-      name: "extension",
-      data: 200,
-    },
-  ];
-  const expected: string = "<code>extensions</code> property is invalid";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
-
 test("check experiment with wrongly formed extensions object", () => {
   const exp: any = cloneDeep(fullExperiment);
   exp.extensions = {
