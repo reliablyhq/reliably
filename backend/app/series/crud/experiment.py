@@ -464,6 +464,6 @@ def remove_experiment_scores(
     if not last_results:
         dist["score"] = None
     else:
-        dist["score"] = fmean((s[1] for s in last_results))
+        dist["score"] = fmean((s[2] for s in last_results))
 
     return True
