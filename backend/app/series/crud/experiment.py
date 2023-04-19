@@ -439,7 +439,7 @@ def update_experiment_scores(
 
     last_results.append((str(exec_id), dt, execution_score))
     dist["lasts"] = list(last_results)
-    dist["score"] = fmean((s[1] for s in last_results))
+    dist["score"] = fmean((s[2] for s in last_results))
 
     return True
 
