@@ -164,7 +164,7 @@ async def consume_execution(
         )
 
         if r:
-            if update_experiment_scores(r.data, journal) is True:
+            if update_experiment_scores(r.data, journal, exec_id) is True:
                 # tell SA that we changed something
                 flag_modified(r, "data")
                 await db.commit()
@@ -253,7 +253,7 @@ async def drop_execution(
         )
 
         if r:
-            if remove_experiment_scores(r.data, journal) is True:
+            if remove_experiment_scores(r.data, journal, exec_id) is True:
                 # tell SA that we changed something
                 flag_modified(r, "data")
                 await db.commit()
@@ -417,8 +417,7 @@ def remove_results_from_distribution(
 
 
 def update_experiment_scores(
-    dist: Dict[str, Any],
-    journal: Dict[str, Any],
+    dist: Dict[str, Any], journal: Dict[str, Any], exec_id: UUID4
 ) -> bool:
     start = journal.get("start")
     if not start:
@@ -438,7 +437,7 @@ def update_experiment_scores(
     elif journal.get("status") == "aborted":
         execution_score = 0.0
 
-    last_results.append((dt, execution_score))
+    last_results.append((str(exec_id), dt, execution_score))
     dist["lasts"] = list(last_results)
     dist["score"] = fmean((s[1] for s in last_results))
 
@@ -446,18 +445,17 @@ def update_experiment_scores(
 
 
 def remove_experiment_scores(
-    dist: Dict[str, Any],
-    journal: Dict[str, Any],
+    dist: Dict[str, Any], journal: Dict[str, Any], exec_id: UUID4
 ) -> bool:
     start = journal.get("start")
     if not start:
         return False
 
-    dt = str(to_date(start))
+    execution_id = str(exec_id)
 
     last_results = dist.get("lasts", [])
     for pair in last_results:
-        if pair[0] == dt:
+        if pair[0] == execution_id:
             last_results.remove(pair)
             break
 
