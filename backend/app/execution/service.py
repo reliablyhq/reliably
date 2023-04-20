@@ -486,7 +486,7 @@ def parse_ts(ts: str | None) -> datetime | None:
         return datetime.strptime(ts, "%Y-%m-%dT%H:%M:%S.%f").replace(
             tzinfo=timezone.utc
         )
-    except Exception:
+    except Exception:  # nosec
         pass
 
     return None
