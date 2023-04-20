@@ -517,6 +517,7 @@ def fix_date(
 
     if reset_it_with:
         journal[target] = reset_it_with.replace(tzinfo=None).isoformat()
+        logger.warning(f"Resetting journal date to {journal[target]}")
 
 
 def fix_start_date(
