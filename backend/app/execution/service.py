@@ -1,6 +1,7 @@
 import logging
 import math
 import sys
+from datetime import datetime, timedelta, timezone
 from typing import Annotated, Any, Dict, List, cast
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
@@ -89,6 +90,7 @@ async def create(
     await must_be_within_billing_limits("executions.concurrent", org)
     await must_be_within_billing_limits("experiment.remaining_time", org)
 
+    fix_start_date(cast(Dict[str, Any], exec.result))
     x = await crud.create_execution(db, org.id, exp.id, exec)  # type: ignore
 
     async with SessionLocal() as session:
@@ -141,6 +143,9 @@ async def replace(
     ):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
+    fix_start_date(
+        cast(Dict[str, Any], result.result), cast(datetime, exec.created_date)
+    )
     await crud.update_execution_result(
         db, org.id, exp.id, exec.id, result  # type: ignore
     )
@@ -242,8 +247,14 @@ async def set_user_state(
 
     if state.current == "finished":
         journal = cast(Dict, exec.result)
+        fix_end_date(journal)
 
-        duration = math.ceil(int(journal.get("duration", 0)) / 60)
+        # we don't use the journal duration because it doesn't take any
+        # postprocessing into account. So any control that was running after
+        # the experiment finishes is ignor
+        start = cast(datetime, exec.created_date).replace(tzinfo=timezone.utc)
+        end = datetime.utcnow().replace(tzinfo=timezone.utc)
+        duration = math.ceil((end - start).total_seconds() / 60.0)
 
         async with SessionLocal() as session:
             await organization.crud.update_consumed_minutes(
@@ -462,3 +473,57 @@ async def index_by_plan(
         db, plan.id, page=limit * page, limit=limit  # type: ignore
     )
     return {"count": count, "items": executions}
+
+
+################################################################################
+# Private functions
+################################################################################
+def parse_ts(ts: str | None) -> datetime | None:
+    if not ts:
+        return None
+
+    try:
+        return datetime.strptime(ts, "%Y-%m-%dT%H:%M:%S.%f").replace(
+            tzinfo=timezone.utc
+        )
+    except Exception:
+        pass
+
+    return None
+
+
+def fix_date(
+    target: str, journal: Dict[str, Any], created_date: datetime | None = None
+) -> None:
+    reset_it_with: datetime | None = None
+    d = parse_ts(journal.get(target))
+    now = datetime.utcnow().replace(tzinfo=timezone.utc)
+
+    if not d:
+        if not created_date:
+            reset_it_with = now
+        else:
+            reset_it_with = created_date.replace(tzinfo=timezone.utc)
+
+    # maybe someone is trying to be sneaky and fake the start date
+    elif (target == "start" and created_date) and (d > created_date):
+        reset_it_with = created_date.replace(tzinfo=timezone.utc)
+
+    elif not created_date:
+        if target == "start" and d > now:
+            reset_it_with = now
+        elif target == "end" and not ((d - timedelta(seconds=10)) < d < now):
+            reset_it_with = now
+
+    if reset_it_with:
+        journal[target] = reset_it_with.replace(tzinfo=None).isoformat()
+
+
+def fix_start_date(
+    journal: Dict[str, Any], created_date: datetime | None = None
+) -> None:
+    return fix_date("start", journal, created_date)
+
+
+def fix_end_date(journal: Dict[str, Any]) -> None:
+    return fix_date("end", journal)
