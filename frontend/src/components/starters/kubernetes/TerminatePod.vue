@@ -82,6 +82,25 @@ let verification: ExperimentDefinition = {
   title: "Temporarily losing capacity does not impact our availability",
   description:
     "Evaluate the impact of randomly losing a bit of capacity in the a service. This may inform us if we need to increase or decrease it.",
+    extensions: [
+    {
+        name: "chatgpt",
+        messages: [
+            {
+                role: "user",
+                content: "What do Kubernetes pods have to play in the resilience of a system?",
+            },
+            {
+                role: "user",
+                content: "What are the essential facets of the Kubernetes pod manifest I should be implementing properly when it comes to resilience?",
+            },
+            {
+                role: "user",
+                content: "Can you suggest good chaos engineering experiments to run for each of these points?",
+            }
+        ]
+    }
+  ],
   method: [
     {
       type: "action",
