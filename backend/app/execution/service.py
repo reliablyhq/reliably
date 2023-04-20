@@ -7,6 +7,7 @@ from typing import Annotated, Any, Dict, List, cast
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm.attributes import flag_modified
 
 from app import account, experiment, organization, plan, series
 from app.dependencies.auth import with_user_in_org
@@ -251,6 +252,7 @@ async def set_user_state(
         start = cast(datetime, exec.created_date).replace(tzinfo=timezone.utc)
         end = datetime.utcnow().replace(tzinfo=timezone.utc)
         fix_end_date(journal, end)
+        flag_modified(exec, "result")
         duration = math.ceil((end - start).total_seconds() / 60.0)
 
         async with SessionLocal() as session:
