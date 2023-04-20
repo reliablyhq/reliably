@@ -183,6 +183,37 @@ let verification: ExperimentDefinition = {
   title: "Scaling deployment down has minimum impact over our availability",
   description:
     "How far down can we scale our deployment and still meet our criteria",
+  extensions: [
+    {
+        name: "chatgpt",
+        messages: [
+            {
+                role: "user",
+                content: "How does scaling Kubernetes deployments impact the resilience of a system?",
+            },
+            {
+                role: "user",
+                content: "So, I should assume that scaling down to a single replica puts my system at risk of resilience failures? Can you list some of these failures?",
+            },
+            {
+                role: "user",
+                content: "Conversely, is there a risk of scaling too much?",
+            },
+            {
+                role: "user",
+                content: "Is there a typically good number of replicas to use? Should this be an odd or even number?",
+            },
+            {
+                role: "user",
+                content: "Should I spread my replicas across nodes? What's the right approach with Kubernetes and can you show me an example?",
+            },
+            {
+                role: "user",
+                content: "Can you show me an example using topologySpreadConstraints?",
+            }
+        ]
+    }
+  ],
   method: [
     {
       type: "action",
