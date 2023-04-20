@@ -1,7 +1,7 @@
 import logging
 import math
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Annotated, Any, Dict, List, cast
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
@@ -247,13 +247,10 @@ async def set_user_state(
 
     if state.current == "finished":
         journal = cast(Dict, exec.result)
-        fix_end_date(journal)
 
-        # we don't use the journal duration because it doesn't take any
-        # postprocessing into account. So any control that was running after
-        # the experiment finishes is ignor
         start = cast(datetime, exec.created_date).replace(tzinfo=timezone.utc)
         end = datetime.utcnow().replace(tzinfo=timezone.utc)
+        fix_end_date(journal, end)
         duration = math.ceil((end - start).total_seconds() / 60.0)
 
         async with SessionLocal() as session:
@@ -478,46 +475,17 @@ async def index_by_plan(
 ################################################################################
 # Private functions
 ################################################################################
-def parse_ts(ts: str | None) -> datetime | None:
-    if not ts:
-        return None
-
-    try:
-        return datetime.strptime(ts, "%Y-%m-%dT%H:%M:%S.%f").replace(
-            tzinfo=timezone.utc
-        )
-    except Exception:  # nosec
-        pass
-
-    return None
-
-
 def fix_date(
-    target: str, journal: Dict[str, Any], created_date: datetime | None = None
+    target: str, journal: Dict[str, Any], with_date: datetime | None = None
 ) -> None:
     reset_it_with: datetime | None = None
-    d = parse_ts(journal.get(target))
-    now = datetime.utcnow().replace(tzinfo=timezone.utc)
 
-    if not d:
-        if not created_date:
-            reset_it_with = now
-        else:
-            reset_it_with = created_date.replace(tzinfo=timezone.utc)
+    if not with_date:
+        reset_it_with = datetime.utcnow().replace(tzinfo=timezone.utc)
+    else:
+        reset_it_with = with_date.replace(tzinfo=timezone.utc)
 
-    # maybe someone is trying to be sneaky and fake the start date
-    elif (target == "start" and created_date) and (d > created_date):
-        reset_it_with = created_date.replace(tzinfo=timezone.utc)
-
-    elif not created_date:
-        if target == "start" and d > now:
-            reset_it_with = now
-        elif target == "end" and not ((d - timedelta(seconds=10)) < d < now):
-            reset_it_with = now
-
-    if reset_it_with:
-        journal[target] = reset_it_with.replace(tzinfo=None).isoformat()
-        logger.warning(f"Resetting journal date to {journal[target]}")
+    journal[target] = reset_it_with.replace(tzinfo=None).isoformat()
 
 
 def fix_start_date(
@@ -526,5 +494,5 @@ def fix_start_date(
     return fix_date("start", journal, created_date)
 
 
-def fix_end_date(journal: Dict[str, Any]) -> None:
-    return fix_date("end", journal)
+def fix_end_date(journal: Dict[str, Any], end_date: datetime) -> None:
+    return fix_date("end", journal, end_date)

@@ -1,12 +1,9 @@
-from datetime import datetime, timedelta, timezone
 import uuid
 
 import pytest
 import ujson
 from faker import Faker
 from httpx import AsyncClient
-
-from app.execution.service import parse_ts, fix_end_date, fix_start_date
 
 
 EXPERIMENT = {
@@ -1393,71 +1390,3 @@ async def test_execution_set_user_state(
     state = response.json()
     assert state["current"] == "terminate"
     assert state["skip_rollbacks"] is True
-
-
-def test_parse_date_when_not_provided_should_return_None():
-    assert parse_ts(None) is None
-
-
-def test_parse_naive_date_should_return_utc_aware_datetime() -> None:
-    utcnow = "2023-04-20T12:50:51.715305"
-    d = parse_ts(utcnow)
-    assert d is not None
-    assert d.year == 2023
-    assert d.month == 4
-    assert d.day == 20
-    assert d.hour == 12
-    assert d.minute == 50
-    assert d.second == 51
-    assert d.microsecond == 715305
-    assert d.tzinfo == timezone.utc
-
-
-def test_parse_naive_date_should_return_None_when_invalid_format() -> None:
-    utcnow = "2023-04-20T12:50:1a.715305"
-    assert parse_ts(utcnow) is None
-
-
-def test_keep_journal_start_date_when_valid() -> None:
-    journal = {"start": "2023-04-20T12:50:51.715305"}
-    fix_start_date(journal)
-    assert journal == {"start": "2023-04-20T12:50:51.715305"}
-
-
-def test_replace_journal_start_date_when_missing() -> None:
-    journal = {}
-    fix_start_date(journal)
-    assert "start" in journal
-
-
-def test_replace_journal_start_date_when_later_than_now() -> None:
-    now = datetime.utcnow()
-    start = (now + timedelta(days=5)).isoformat()
-    journal = {"start": start}
-    fix_start_date(journal)
-    assert journal["start"] != {"start": start}
-
-    d = parse_ts(journal["start"])
-    assert d.date() == now.date()
-
-
-def test_replace_journal_start_date_when_later_than_create_date() -> None:
-    now = datetime.utcnow().replace(tzinfo=timezone.utc)
-    start = (now + timedelta(days=5)).isoformat()
-    journal = {"start": start}
-    fix_start_date(journal, now)
-    assert journal["start"] != {"start": start}
-
-    d = parse_ts(journal["start"])
-    assert d.date() == now.date()
-
-
-def test_replace_journal_end_date_if_too_far_in_the_past() -> None:
-    now = datetime.utcnow().replace(tzinfo=timezone.utc)
-    someday = (now - timedelta(days=5))
-    end = someday.isoformat()
-    journal = {"end": end}
-    fix_end_date(journal)
-    d = parse_ts(journal["end"])
-    assert d.date() != someday.date()
-    assert d.date() == now.date()
