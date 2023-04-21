@@ -17,6 +17,11 @@ export interface Experiment {
   score?: number | null;
 }
 
+export interface ExperimentScore {
+  exp_id: string | null;
+  score: number | null;
+}
+
 export interface SimpleExperiment {
   created_date: Date | string;
   created_by?: string;

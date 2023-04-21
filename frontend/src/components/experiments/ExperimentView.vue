@@ -5,7 +5,7 @@
     v-else-if="exp !== undefined && exp !== null && exp.id !== undefined"
   >
     <header class="pageHeader">
-      <div v-if="exp.score !== undefined">
+      <div v-if="exp.score !== undefined && exp.score !== null">
         <ExperimentScore :score="exp.score" />
       </div>
       <div>

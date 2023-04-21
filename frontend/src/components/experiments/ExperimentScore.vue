@@ -1,15 +1,17 @@
 <template>
   <div
     class="experimentScore hasTooltip hasTooltip--bottom-center"
-    :class="scoreClass"
-    aria-label="Experiment Score, based on the last 10 executions"
-    label="Experiment Score, based on the last 10 executions"
+    :class="classObject"
+    aria-label="Experiment Score, based 
+on the last 10 executions"
+    label="Experiment Score, based 
+on the last 10 executions"
   >
     <div class="experimentScore__grade text-center">
       <span class="screen-reader-text">Experiment Grade</span>
       {{ scoreGrade }}
     </div>
-    <div class="experimentScore__score text-center">
+    <div v-if="!mini" class="experimentScore__score text-center">
       <span class="screen-reader-text">Experiment Score</span>
       {{ scorePercent }}
     </div>
@@ -21,9 +23,10 @@ import { toRefs, computed } from "vue";
 
 const props = defineProps<{
   score: number | null;
+  mini?: boolean;
 }>();
 
-const { score } = toRefs(props);
+const { score, mini } = toRefs(props);
 
 const scoreGrade = computed<string>(() => {
   if (score.value === null) {
@@ -47,13 +50,16 @@ const scorePercent = computed<string>(() => {
   }
 });
 
-const scoreClass = computed<string>(() => {
-  if (score.value === null) {
-    return "experimentScore--null";
-  } else {
-    return `experimentScore--${scoreGrade.value}`;
-  }
-});
+const classObject = computed(() => ({
+  "experimentScore--mini": mini !== undefined && mini.value === true,
+  "experimentScore--null": score.value === null,
+  "experimentScore--A": score.value !== null && score.value >= 0.9,
+  "experimentScore--B":
+    score.value !== null && score.value >= 0.7 && score.value < 0.9,
+  "experimentScore--C":
+    score.value !== null && score.value >= 0.5 && score.value < 0.7,
+  "experimentScore--D": score.value !== null && score.value < 0.5,
+}));
 </script>
 
 <style lang="scss">
@@ -73,6 +79,10 @@ const scoreClass = computed<string>(() => {
   }
 
   &--null {
+    pointer-events: none;
+
+    opacity: 0;
+
     --scoreBackground: var(--grey-300);
     --scoreText: var(--text-color);
   }
@@ -95,6 +105,18 @@ const scoreClass = computed<string>(() => {
   &--D {
     --scoreBackground: rgb(255, 60, 88);
     --scoreText: var(--red-900);
+  }
+
+  &--mini {
+    float: left;
+    margin-top: 0.7rem;
+    margin-right: var(--space-small);
+    padding: 0.6rem;
+    width: 3rem;
+
+    .experimentScore__grade {
+      font-size: 2.4rem;
+    }
   }
 }
 </style>

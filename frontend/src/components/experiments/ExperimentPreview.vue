@@ -6,6 +6,7 @@
       <ExperimentMiniStatus :status="lastStatus" :timestamp="lastExecution" />
     </div>
     <div class="experimentPreview__meta tableList__cell">
+      <ExperimentScoreBox :score="score.score" :mini="true" />
       <div class="experimentPreview__name">
         <a :href="`/experiments/view/?id=${experiment.id}`">
           {{ experiment.title }}
@@ -43,11 +44,15 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, computed } from "vue";
-import type { SimpleExperiment } from "@/types/experiments";
+import { toRefs, ref, computed, onMounted } from "vue";
+import type { SimpleExperiment, ExperimentScore } from "@/types/experiments";
+
+import { useStore } from "@nanostores/vue";
+import { experimentScore, fetchExperimentScore } from "@/stores/experiments";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
+import ExperimentScoreBox from "@/components/experiments/ExperimentScore.vue";
 import ConfirmDeleteExperiment from "@/components/experiments/ConfirmDeleteExperiment.vue";
 import ExperimentMiniStatus from "@/components/experiments/ExperimentMiniStatus.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
@@ -69,6 +74,11 @@ const lastStatus = computed<string>(() => {
   }
 });
 
+const score = ref<ExperimentScore>({
+  exp_id: null,
+  score: null,
+});
+
 const lastExecution = computed<string | null>(() => {
   if (experiment.value.last_execution) {
     return experiment.value.last_execution.toString();
@@ -85,6 +95,16 @@ const displayDelete = () => {
 const closeDelete = () => {
   isDeleteDisplayed.value = false;
 };
+
+onMounted(async () => {
+  const storedScore = useStore(experimentScore);
+  if (storedScore.value.exp_id === experiment.value.id) {
+    score.value = storedScore.value;
+  } else {
+    await fetchExperimentScore(experiment.value.id);
+    score.value = storedScore.value;
+  }
+});
 </script>
 
 <style lang="scss" scoped>

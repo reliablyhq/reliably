@@ -4,6 +4,7 @@ import { atom, map, action } from "nanostores";
 
 import type {
   Experiment,
+  ExperimentScore,
   ExperimentsPage,
   SimpleExperimentsApiJsonResponse,
   ExperimentShortForm,
@@ -217,12 +218,15 @@ export const importExperiment = async (experiment: ExperimentImportPayload, run?
   }
 }
 
-export const experimentScore = atom<{score: number} | null>(null);
+export const experimentScore = atom<ExperimentScore>({
+  exp_id: null,
+  score: null
+});
 
 export const updateExperimentScore = action(
   experimentScore,
   "updateExperimentScore",
-  async (store, s: { score: number }) => {
+  async (store, s: ExperimentScore) => {
     store.set(s);
     return store.get();
   }
@@ -237,7 +241,10 @@ export const fetchExperimentScore = async (id: string) => {
       throw new Error(response.statusText);
     } else {
       const score: { score: number } = await response.json();
-      updateExperimentScore(score);
+      updateExperimentScore({
+        exp_id: id,
+        score: score.score
+      });
     }
   } catch(e) {
     const n: Notification = {
@@ -246,6 +253,10 @@ export const fetchExperimentScore = async (id: string) => {
       type: "error",
     }
     addNotification(n);
+    updateExperimentScore({
+      exp_id: null,
+      score: null
+    });
   } finally {
     decreaseLoaderCounter();
   }
