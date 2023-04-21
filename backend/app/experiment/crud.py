@@ -140,6 +140,7 @@ async def get_experiments_summary(
                 "x",
                 series.models.Series.experiment_id.label("exp_id"),
                 series.models.Series.data["score"].label("score"),
+                series.models.Series.data["lasts"].label("trend"),
             )
         )
         .where(series.models.Series.org_id == str(org_id))
@@ -157,6 +158,7 @@ async def get_experiments_summary(
             "last_statuses": [],
             "last_execution": None,
             "score": None,
+            "trend": [],
             "executions_count": int(x["executions_count"]),
         }
         for x in experiments
@@ -169,6 +171,7 @@ async def get_experiments_summary(
 
     for sc in scores:
         x_mapping[sc["exp_id"]]["score"] = sc["score"]
+        x_mapping[sc["exp_id"]]["trend"] = sc["trend"]
 
     return list(x_mapping.values())
 

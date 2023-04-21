@@ -66,7 +66,7 @@ class OrgExecutionCalendar(BaseSchema):
 
 class ExperimentScoreTrend(BaseSchema):
     score: float | None
-    trend: List[tuple[UUID4, datetime, float]]
+    trend: List[tuple[UUID4, str, float]]
 
 
 # select experiment_id, jsonb_build_object('id', id, 'ts', dt),

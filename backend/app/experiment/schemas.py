@@ -51,6 +51,7 @@ class ExperimentSummary(BaseSchema):
     last_statuses: List[str | None]
     last_execution: datetime | None
     score: float | None
+    trend: List[tuple[UUID4, str, float]] | None
     executions_count: int | None
 
 
