@@ -36,6 +36,10 @@ const simpleExperimentsEndpoint: string = useMockApi
 const allExperimentsEndpoint: string = useMockApi
   ? "experiments_all"
   : "experiments/all";
+
+const experimentScoreEndpoint: string = useMockApi
+  ? "series-score-experiment"
+  : "series/score/experiment";
 /* c8 ignore stop */
 
 const context = useStore(organizationToken);
@@ -111,6 +115,24 @@ export const fetchExperiment = async (id: string) => {
       throw new Error(response.statusText);
     } else {
       const e: Experiment = await response.json();
+      const scoreUrl = `${baseApiUrl}/organization/${context.value}/${experimentScoreEndpoint}/${id}`
+      try {
+        const scoreResponse = await fetch(scoreUrl);
+        if (!scoreResponse.ok) {
+          throw new Error(scoreResponse.statusText);
+        } else {
+          const score: { score: number } = await scoreResponse.json();
+          console.log(score);
+          e.score = score.score;
+        }
+      } catch(e) {
+        const n: Notification = {
+          title: "Experiment score couldn't be fetched",
+          message: (e as Error).message,
+          type: "error",
+        }
+        addNotification(n);
+      }
       updateExperiment(e);
     }
   } catch (e) {
@@ -194,6 +216,40 @@ export const importExperiment = async (experiment: ExperimentImportPayload, run?
     decreaseLoaderCounter();
   }
 }
+
+export const experimentScore = atom<{score: number} | null>(null);
+
+export const updateExperimentScore = action(
+  experimentScore,
+  "updateExperimentScore",
+  async (store, s: { score: number }) => {
+    store.set(s);
+    return store.get();
+  }
+);
+
+export const fetchExperimentScore = async (id: string) => {
+  increaseLoaderCounter();
+  const scoreUrl = `${baseApiUrl}/organization/${context.value}/${experimentScoreEndpoint}/${id}`
+  try {
+    const response = await fetch(scoreUrl);
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const score: { score: number } = await response.json();
+      updateExperimentScore(score);
+    }
+  } catch(e) {
+    const n: Notification = {
+      title: "Experiment score couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    }
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
 
 // All Experiments (in short form)
 // Experiments List

@@ -5,6 +5,9 @@
     v-else-if="exp !== undefined && exp !== null && exp.id !== undefined"
   >
     <header class="pageHeader">
+      <div v-if="exp.score !== undefined">
+        <ExperimentScore :score="exp.score" />
+      </div>
       <div>
         <h1 class="pageHeader__title">
           {{ exp.definition.title }}
@@ -156,6 +159,7 @@ import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import ExecutionsPerExperimentStack from "@/components/charts/ExecutionsPerExperimentStack.vue";
 import ConfirmDeleteExperiment from "@/components/experiments/ConfirmDeleteExperiment.vue";
+import ExperimentScore from "@/components/experiments/ExperimentScore.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import ContributionsRadar from "@/components/charts/ContributionsRadar.vue";
 import SshProbesList from "@/components/experiments/SshProbesList.vue";

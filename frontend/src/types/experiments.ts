@@ -14,6 +14,7 @@ export interface Experiment {
   id: string;
   org_id: string;
   definition: ExperimentDefinition;
+  score?: number | null;
 }
 
 export interface SimpleExperiment {
