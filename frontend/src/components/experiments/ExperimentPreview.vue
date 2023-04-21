@@ -5,8 +5,12 @@
     >
       <ExperimentMiniStatus :status="lastStatus" :timestamp="lastExecution" />
     </div>
-    <div class="experimentPreview__meta tableList__cell">
+    <div
+      class="experimentPreview__score tableList__cell tableList__cell--center"
+    >
       <ExperimentScoreBox :score="score.score" :mini="true" />
+    </div>
+    <div class="experimentPreview__meta tableList__cell">
       <div class="experimentPreview__name">
         <a :href="`/experiments/view/?id=${experiment.id}`">
           {{ experiment.title }}
@@ -109,6 +113,10 @@ onMounted(async () => {
 
 <style lang="scss" scoped>
 .experimentPreview {
+  &__score {
+    width: 4.6rem;
+  }
+
   &__name {
     a {
       font-size: 1.8rem;
