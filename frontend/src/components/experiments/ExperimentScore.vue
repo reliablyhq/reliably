@@ -108,9 +108,8 @@ const classObject = computed(() => ({
   }
 
   &--mini {
-    float: left;
     margin-top: 0.7rem;
-    margin-right: var(--space-small);
+    margin-right: 0;
     padding: 0.6rem;
     width: 3rem;
 
