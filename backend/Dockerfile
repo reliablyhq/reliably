@@ -14,9 +14,7 @@ RUN apt-get update && \
     curl -sSL https://raw.githubusercontent.com/pdm-project/pdm/main/install-pdm.py | python3 - && \
     export PATH=/root/.local/bin:$PATH && \
     pdm config python.use_venv true && \
-    pdm venv create -w venv -n backend python3.11 && \
     pdm install -v --prod -G prod --no-lock --no-editable && \
-    cp -r $(pdm venv --path backend) /home/svc/.venv && \
     chown --recursive svc:svc /home/svc && \
     apt-get remove -y build-essential gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
@@ -33,13 +31,13 @@ RUN apt-get update && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc
-COPY --from=build-venv --chown=svc:svc /home/svc/.venv /home/svc/pkgs
+COPY --from=build-venv --chown=svc:svc /home/svc/.venv /home/svc/.venv
 
 WORKDIR /home/svc
 COPY --chown=svc:svc ./entrypoint.sh entrypoint.sh
 USER 1001
-ENV PATH="/home/svc/pkgs/bin:${PATH}"
-ENV PYTHONPATH="/home/svc/pkgs/lib"
+ENV PATH="/home/svc/.venv/bin:${PATH}"
+ENV PYTHONPATH="/home/svc/.venv/lib"
 ENV PORT 8090
 
 ENTRYPOINT ["./entrypoint.sh"]
