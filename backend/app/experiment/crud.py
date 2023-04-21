@@ -114,21 +114,25 @@ async def get_experiments_summary(
     experiments = results.scalars().all()
     x_ids = [x["id"] for x in experiments]
 
-    results = await db.execute(
-        select(
-            DictBundle(
-                "x",
-                execution.models.Execution.experiment_id.label("exp_id"),
-                execution.models.Execution.created_date.label("created_date"),
-                execution.models.Execution.result["status"].label("status"),
+    executions = []
+    for x_id in x_ids:
+        results = await db.execute(
+            select(
+                DictBundle(
+                    "x",
+                    execution.models.Execution.experiment_id.label("exp_id"),
+                    execution.models.Execution.created_date.label(
+                        "created_date"
+                    ),
+                    execution.models.Execution.result["status"].label("status"),
+                )
             )
+            .where(execution.models.Execution.org_id == str(org_id))
+            .where(execution.models.Execution.experiment_id == x_id)
+            .order_by(desc(execution.models.Execution.created_date))
+            .limit(5)
         )
-        .where(execution.models.Execution.org_id == str(org_id))
-        .where(execution.models.Execution.experiment_id.in_(x_ids))
-        .order_by(desc(execution.models.Execution.created_date))
-        .limit(5)
-    )
-    executions = results.scalars().all()
+        executions.extend(results.scalars().all())
 
     results = await db.execute(
         select(
