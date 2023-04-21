@@ -40,7 +40,7 @@ const allExperimentsEndpoint: string = useMockApi
 
 const experimentScoreEndpoint: string = useMockApi
   ? "series-score-experiment"
-  : "series/score/experiment";
+  : "series/scores/experiment";
 /* c8 ignore stop */
 
 const context = useStore(organizationToken);
