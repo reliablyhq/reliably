@@ -86,6 +86,7 @@
               :name="`secretPath-${index}`"
               type="text"
               v-model="envSecrets[index].path"
+              autocomplete="off"
             />
           </div>
           <div v-else class="environmentSecrets__name">
@@ -95,6 +96,7 @@
               :name="`secretName-${index}`"
               type="text"
               v-model="envSecrets[index].var_name"
+              autocomplete="off"
             />
           </div>
           <div
@@ -107,6 +109,7 @@
               :name="`secretValue-${index}`"
               type="text"
               v-model="envSecrets[index].value"
+              autocomplete="off"
             />
           </div>
           <div
@@ -119,6 +122,7 @@
               :name="`secretValue-${index}`"
               v-model="envSecrets[index].value"
               placeholder="Paste file content"
+              autocomplete="off"
             ></textarea>
           </div>
           <div class="environmentSecrets__buttons">
