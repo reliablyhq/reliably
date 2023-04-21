@@ -227,6 +227,8 @@ async def set_user_state(
     ):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
+    logger.info(f"Storing execution {str(exec.id)} state: {state.current}")
+
     if state.current in ("terminate", "pause", "resume"):
         state.user = schemas.ExecutionStateUser(  # type: ignore
             name=user.username, id=str(user.id)
