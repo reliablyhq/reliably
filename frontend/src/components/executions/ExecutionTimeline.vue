@@ -26,6 +26,8 @@ const { execution, probes } = toRefs(props);
 
 const timeline = ref<ExecutionTimelineEvent[]>([]);
 
+const hasMethodEnded = ref<boolean>(false);
+
 const sortEventsByDate = (
   a: ExecutionTimelineEvent,
   b: ExecutionTimelineEvent
@@ -239,22 +241,24 @@ const buildTimeline = () => {
       return sortEventsByDate(a, b);
     });
     let start = execEvents[0].date;
-    let end = execEvents[execEvents.length - 1].date;
     execEvents.unshift({
       title: "Starting Method",
       subtitle: "Info",
       date: start,
       type: "info",
     });
-    execEvents.push({
-      title: "Method Ended",
-      subtitle: "Info",
-      date: end,
-      type: "info",
-    });
     timeline.value.push(...execEvents);
   }
   if (execution.value.result.steady_states.after !== null) {
+    // Now we're certain the method has ended
+    let methodEnd = execEvents[execEvents.length - 1].date;
+    timeline.value.push({
+      title: "Method Ended",
+      subtitle: "Info",
+      date: methodEnd,
+      type: "info",
+    });
+
     let ssAfter = execution.value.result.steady_states.after.probes;
     if (ssAfter !== undefined && ssAfter.length) {
       let ssAfterEvents: ExecutionTimelineEvent[] = [];
@@ -330,6 +334,17 @@ const buildTimeline = () => {
   }
   let rollbacks = execution.value.result.rollbacks;
   if (rollbacks !== undefined && rollbacks.length) {
+    // If there was no SSH after, now we're certain the method has ended
+    if (hasMethodEnded.value === false) {
+      let methodEnd = execEvents[execEvents.length - 1].date;
+      timeline.value.push({
+        title: "Method Ended",
+        subtitle: "Info",
+        date: methodEnd,
+        type: "info",
+      });
+    }
+
     let rollbacksEvents: ExecutionTimelineEvent[] = [];
     rollbacks.forEach((rollback: any) => {
       if (isPause(rollback)) {
@@ -386,6 +401,19 @@ const buildTimeline = () => {
     });
     timeline.value.push(...rollbacksEvents);
   }
+
+  // If there was no SSH after nor rollbacks,
+  //now we're certain the method has ended
+  if (hasMethodEnded.value === false) {
+    let methodEnd = execEvents[execEvents.length - 1].date;
+    timeline.value.push({
+      title: "Method Ended",
+      subtitle: "Info",
+      date: methodEnd,
+      type: "info",
+    });
+  }
+
   // Experiment Ends
   if (execution.value.user_state.current === "finished") {
     let status: "deviated" | "completed" | "interrupted" | "aborted" | "" = "";
@@ -412,7 +440,7 @@ const buildTimeline = () => {
   } else {
     let running: ExecutionTimelineEvent = {
       title: "Running",
-      date: "Now",
+      date: "",
       type: "experiment",
       execution_status: "running",
     };

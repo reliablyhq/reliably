@@ -128,7 +128,11 @@ const props = defineProps<{
 const { event } = toRefs(props);
 
 const dateWithTimeZone = computed<string>(() => {
-  return `${event.value.date}+00:00`;
+  if (event.value.date !== "") {
+    return `${event.value.date}+00:00`;
+  } else {
+    return "";
+  }
 });
 
 const fullTime = computed<string>(() => {
@@ -136,7 +140,11 @@ const fullTime = computed<string>(() => {
 });
 
 const preciseTime = computed<string>(() => {
-  return dayjs(dateWithTimeZone.value).format("H:mm:ss.SSS");
+  if (dateWithTimeZone.value !== "") {
+    return dayjs(dateWithTimeZone.value).format("H:mm:ss.SSS");
+  } else {
+    return "";
+  }
 });
 </script>
 
