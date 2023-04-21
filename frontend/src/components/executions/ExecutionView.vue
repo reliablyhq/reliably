@@ -129,7 +129,7 @@
         </div>
         <div>
           <dt>End</dt>
-          <dd>{{ humanReadableTime(`${exec.result.end}+00:00`, "short") }}</dd>
+          <dd>{{ executionEndDate }}</dd>
         </div>
         <div>
           <dt>Duration</dt>
@@ -363,8 +363,20 @@ function handleExtras() {
   }
 }
 
-const executionDuration = computed<string>(() => {
+const executionEndDate = computed<string>(() => {
   if (exec.value) {
+    if (exec.value.result.end) {
+      return humanReadableTime(`${exec.value.result.end}+00:00`, "short");
+    } else {
+      return "-";
+    }
+  } else {
+    return "-";
+  }
+});
+
+const executionDuration = computed<string>(() => {
+  if (exec.value && exec.value.result.duration) {
     return humanReadableDuration(exec.value.result.duration);
   } else {
     return "-";
