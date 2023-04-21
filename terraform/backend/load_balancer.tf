@@ -222,4 +222,12 @@ resource "google_compute_security_policy" "cloud-armor-security-policy" {
       }
     }
   }
+  rule {
+    action     = "deny(403)"
+    preview    = false
+    priority   = "899"
+    expression = <<-EOT
+        expression = "request.headers['Host'] != 'app.reliably.com' || request.headers['Host'] != 'app.reliably.dev' || request.headers[':authority'] != 'app.reliably.com' || request.headers[':authority'] != 'app.reliably.dev'"
+    EOT
+  }
 }
