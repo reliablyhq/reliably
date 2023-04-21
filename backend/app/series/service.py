@@ -173,4 +173,7 @@ async def experiment_score(
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
     data = cast(Dict, result.data) or {}
-    return {"score": data.get("score")}
+    return {
+        "score": data.get("score"),
+        "trend": data.get("lasts", []),
+    }
