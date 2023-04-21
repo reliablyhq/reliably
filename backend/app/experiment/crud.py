@@ -164,7 +164,7 @@ async def get_experiments_summary(
             x_mapping[xc["exp_id"]]["last_execution"] = xc["created_date"]
 
     for sc in scores:
-        x_mapping[xc["exp_id"]]["score"] = sc
+        x_mapping[sc["exp_id"]]["score"] = sc["score"]
 
     return list(x_mapping.values())
 
