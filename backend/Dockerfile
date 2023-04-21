@@ -9,12 +9,14 @@ WORKDIR /home/svc
 COPY pyproject.toml pdm.lock README.md /home/svc/
 COPY app/ /home/svc/app
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends build-essential libpq-dev gcc && \
+    apt-get install -y --no-install-recommends build-essential curl libpq-dev gcc && \
     apt-get install -y python3.11 python3.11-dev python3-pip python3.11-venv && \
-    pip install --no-cache-dir -q -U --disable-pip-version-check --prefer-binary pip && \
-    pip install --no-cache-dir -q --prefer-binary setuptools wheel pdm && \
-    pdm config python.use_venv false && \
+    curl -sSL https://raw.githubusercontent.com/pdm-project/pdm/main/install-pdm.py | python3 - && \
+    export PATH=/root/.local/bin:$PATH && \
+    pdm config python.use_venv true && \
+    pdm venv create -w venv -n backend python3.11 && \
     pdm install -v --prod -G prod --no-lock --no-editable && \
+    cp -r $(pdm venv --path backend) /home/svc/.venv && \
     chown --recursive svc:svc /home/svc && \
     apt-get remove -y build-essential gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
@@ -31,7 +33,7 @@ RUN apt-get update && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc
-COPY --from=build-venv --chown=svc:svc /home/svc/__pypackages__/3.11 /home/svc/pkgs
+COPY --from=build-venv --chown=svc:svc /home/svc/.venv /home/svc/pkgs
 
 WORKDIR /home/svc
 COPY --chown=svc:svc ./entrypoint.sh entrypoint.sh
