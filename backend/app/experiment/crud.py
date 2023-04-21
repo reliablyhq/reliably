@@ -94,7 +94,7 @@ async def get_all_experiments(
 async def get_experiments_summary(
     db: AsyncSession, org_id: UUID4, page: int = 0, limit: int = 10
 ) -> List[Dict[str, Any]]:
-    from app import execution
+    from app import execution, series
 
     results = await db.execute(
         select(
@@ -130,6 +130,19 @@ async def get_experiments_summary(
     )
     executions = results.scalars().all()
 
+    results = await db.execute(
+        select(
+            DictBundle(
+                "x",
+                series.models.Series.experiment_id.label("exp_id"),
+                series.models.Series.data["score"].label("score"),
+            )
+        )
+        .where(series.models.Series.org_id == str(org_id))
+        .where(series.models.Series.experiment_id.in_(x_ids))
+    )
+    scores = results.scalars().all()
+
     x_mapping = {
         x["id"]: {
             "id": x["id"],
@@ -139,6 +152,7 @@ async def get_experiments_summary(
             "org_id": str(org_id),
             "last_statuses": [],
             "last_execution": None,
+            "score": None,
             "executions_count": int(x["executions_count"]),
         }
         for x in experiments
@@ -148,6 +162,9 @@ async def get_experiments_summary(
         x_mapping[xc["exp_id"]]["last_statuses"].append(xc["status"])
         if x_mapping[xc["exp_id"]]["last_execution"] is None:
             x_mapping[xc["exp_id"]]["last_execution"] = xc["created_date"]
+
+    for sc in scores:
+        x_mapping[xc["exp_id"]]["score"] = sc
 
     return list(x_mapping.values())
 

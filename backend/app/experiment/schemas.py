@@ -50,6 +50,7 @@ class ExperimentSummary(BaseSchema):
     org_id: UUID4
     last_statuses: List[str | None]
     last_execution: datetime | None
+    score: float | None
     executions_count: int | None
 
 
