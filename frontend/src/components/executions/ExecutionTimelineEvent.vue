@@ -1,6 +1,13 @@
 <template>
-  <li class="timelineEvent" :class="{ 'timelineEvent--odd': isOdd }">
-    <ExecutionTimelineEventIcon :event="event" :isOdd="isOdd" />
+  <li
+    class="timelineEvent"
+    :class="{ 'timelineEvent--odd': isOdd, 'timelineEvent--left': isLeftMode }"
+  >
+    <ExecutionTimelineEventIcon
+      :event="event"
+      :isOdd="isOdd"
+      :isLeftMode="isLeftMode"
+    />
     <div class="timelineEvent__content">
       <time
         class="timelineEvent__time"
@@ -124,8 +131,9 @@ import type { ExecutionTimelineEvent } from "@/types/executions";
 const props = defineProps<{
   event: ExecutionTimelineEvent;
   isOdd?: boolean;
+  isLeftMode: boolean;
 }>();
-const { event } = toRefs(props);
+const { event, isOdd, isLeftMode } = toRefs(props);
 
 const dateWithTimeZone = computed<string>(() => {
   if (event.value.date !== "") {
@@ -399,6 +407,31 @@ const preciseTime = computed<string>(() => {
           border-left: 1.2rem solid white;
         }
       }
+    }
+  }
+
+  &--left {
+    flex-direction: row-reverse;
+    padding-top: var(--space-medium);
+
+    .timelineEvent__content {
+      width: calc(100% - 7.2rem);
+
+      &::after {
+        right: auto;
+        left: -0.8rem;
+
+        border-right: 1.2rem solid white;
+        border-left: 0;
+      }
+    }
+
+    .timelineEvent__time {
+      right: auto;
+      left: 0;
+
+      text-align: left;
+      transform: translate(0, -5.4rem);
     }
   }
 }
