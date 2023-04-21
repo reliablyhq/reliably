@@ -30,6 +30,7 @@ export interface SimpleExperiment {
   title: string;
   last_statuses?: ("deviated" | "completed" | "interrupted" | "aborted" | "")[];
   last_execution?: Date | string;
+  score?: number | null;
 }
 
 export interface HypothesisRuntime {

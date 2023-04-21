@@ -8,7 +8,11 @@
     <div
       class="experimentPreview__score tableList__cell tableList__cell--center"
     >
-      <ExperimentScoreBox :score="score.score" :mini="true" />
+      <ExperimentScoreBox
+        v-if="experiment.score !== undefined"
+        :score="experiment.score"
+        :mini="true"
+      />
     </div>
     <div class="experimentPreview__meta tableList__cell">
       <div class="experimentPreview__name">
@@ -48,11 +52,8 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, computed, onMounted } from "vue";
-import type { SimpleExperiment, ExperimentScore } from "@/types/experiments";
-
-import { useStore } from "@nanostores/vue";
-import { experimentScore, fetchExperimentScore } from "@/stores/experiments";
+import { toRefs, ref, computed } from "vue";
+import type { SimpleExperiment } from "@/types/experiments";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
@@ -78,11 +79,6 @@ const lastStatus = computed<string>(() => {
   }
 });
 
-const score = ref<ExperimentScore>({
-  exp_id: null,
-  score: null,
-});
-
 const lastExecution = computed<string | null>(() => {
   if (experiment.value.last_execution) {
     return experiment.value.last_execution.toString();
@@ -99,16 +95,6 @@ const displayDelete = () => {
 const closeDelete = () => {
   isDeleteDisplayed.value = false;
 };
-
-onMounted(async () => {
-  const storedScore = useStore(experimentScore);
-  if (storedScore.value.exp_id === experiment.value.id) {
-    score.value = storedScore.value;
-  } else {
-    await fetchExperimentScore(experiment.value.id);
-    score.value = storedScore.value;
-  }
-});
 </script>
 
 <style lang="scss" scoped>

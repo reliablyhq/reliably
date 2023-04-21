@@ -218,50 +218,6 @@ export const importExperiment = async (experiment: ExperimentImportPayload, run?
   }
 }
 
-export const experimentScore = atom<ExperimentScore>({
-  exp_id: null,
-  score: null
-});
-
-export const updateExperimentScore = action(
-  experimentScore,
-  "updateExperimentScore",
-  async (store, s: ExperimentScore) => {
-    store.set(s);
-    return store.get();
-  }
-);
-
-export const fetchExperimentScore = async (id: string) => {
-  increaseLoaderCounter();
-  const scoreUrl = `${baseApiUrl}/organization/${context.value}/${experimentScoreEndpoint}/${id}`
-  try {
-    const response = await fetch(scoreUrl);
-    if (!response.ok) {
-      throw new Error(response.statusText);
-    } else {
-      const score: { score: number } = await response.json();
-      updateExperimentScore({
-        exp_id: id,
-        score: score.score
-      });
-    }
-  } catch(e) {
-    const n: Notification = {
-      title: "Experiment score couldn't be fetched",
-      message: (e as Error).message,
-      type: "error",
-    }
-    addNotification(n);
-    updateExperimentScore({
-      exp_id: null,
-      score: null
-    });
-  } finally {
-    decreaseLoaderCounter();
-  }
-};
-
 // All Experiments (in short form)
 // Experiments List
 export const allExperiments = atom<ExperimentShortForm[]>([]);
