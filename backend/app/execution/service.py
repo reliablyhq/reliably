@@ -232,7 +232,10 @@ async def set_user_state(
             name=user.username, id=str(user.id)
         )
 
-    await crud.set_user_state(db, org.id, exec.id, state.dict())  # type: ignore
+    async with SessionLocal() as session:
+        await crud.set_user_state(
+            session, org.id, exec.id, state.dict()  # type: ignore
+        )
 
     async with SessionLocal() as session:
         await organization.crud.update_running_executions_count(
