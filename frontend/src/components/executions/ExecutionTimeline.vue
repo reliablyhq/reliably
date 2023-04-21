@@ -241,13 +241,13 @@ const buildTimeline = () => {
     let start = execEvents[0].date;
     let end = execEvents[execEvents.length - 1].date;
     execEvents.unshift({
-      title: "Starting Experiment",
+      title: "Starting Method",
       subtitle: "Info",
       date: start,
       type: "info",
     });
     execEvents.push({
-      title: "Experiment Ended",
+      title: "Method Ended",
       subtitle: "Info",
       date: end,
       type: "info",
