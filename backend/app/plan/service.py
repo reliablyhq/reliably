@@ -187,9 +187,12 @@ async def delete(
 )
 async def set_status(
     status: schemas.PlanNewStatus,
+    request: Request,
     plan: models.Plan = Depends(validators.valid_plan),
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, bool]:
+    logger.info(_get_route_details(request.scope))
+    logger.info(get_current_span())
     attrs = {
         "plan_id": str(plan.id),
         "status": status.status.value,
