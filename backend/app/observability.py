@@ -18,7 +18,10 @@ from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 from opentelemetry.propagate import set_global_textmap
 from opentelemetry.sdk.resources import Resource, get_aggregated_resources
 from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry.sdk.trace.export import (
+    BatchSpanProcessor,
+    ConsoleSpanExporter,
+)
 from opentelemetry.trace.span import Span
 
 try:
@@ -76,7 +79,7 @@ def setup_exporter(settings: Settings) -> None:  # pragma: no cover
             initial_resource=resource,
         )
         provider = TracerProvider(resource=resources)
-        exporter = CloudTraceSpanExporter()
+        CloudTraceSpanExporter()
         set_global_textmap(CloudTraceFormatPropagator())
     else:
         collector_endpoint = settings.OTEL_EXPORTER_OTLP_ENDPOINT
@@ -90,11 +93,11 @@ def setup_exporter(settings: Settings) -> None:  # pragma: no cover
                 headers[k] = v
 
         provider = TracerProvider(resource=resource)
-        exporter = OTLPSpanExporter(  # type: ignore
+        OTLPSpanExporter(  # type: ignore
             endpoint=collector_endpoint, headers=headers
         )
 
-    processor = BatchSpanProcessor(exporter)
+    processor = BatchSpanProcessor(ConsoleSpanExporter())
     provider.add_span_processor(processor)
     trace.set_tracer_provider(provider)
     trace.get_tracer(__name__)
