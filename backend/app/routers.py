@@ -18,12 +18,12 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     from app.catalog.service import router as catalog_router
     from app.deployment.service import router as deployment_router
     from app.environment.service import router as env_router
+    from app.experiment.service import router as exp_router
     from app.execution.service import (
         org_exec_router,
         plan_exec_router,
         router as exec_router,
     )
-    from app.experiment.service import router as exp_router
     from app.health.service import router as health_router
     from app.integration.service import router as integration_router
     from app.login.service import router as login_router
@@ -53,11 +53,11 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     needs_org_router.include_router(org_router)
     needs_org_router.include_router(token_router)
     needs_org_router.include_router(deployment_router)
-    needs_org_router.include_router(plan_exec_router)
     needs_org_router.include_router(plan_router)
-    needs_org_router.include_router(exec_router)
-    needs_org_router.include_router(stripe_router)
     needs_org_router.include_router(exp_router)
+    needs_org_router.include_router(exec_router)
+    needs_org_router.include_router(plan_exec_router)
+    needs_org_router.include_router(stripe_router)
     needs_org_router.include_router(agent_router)
     needs_org_router.include_router(shedulable_router)
     needs_org_router.include_router(snapshot_router)
