@@ -36,6 +36,7 @@ export interface ExecutionsPage {
 }
 
 export interface ExecutionTimelineEvent {
+  id?: string;
   title: string;
   subtitle?: string;
   type: string;
