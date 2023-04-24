@@ -94,6 +94,8 @@ def _generate_logger_config(settings: Settings) -> Dict[str, Any]:
     if settings.OTEL_ENABLED:
         struct_fmt = DEFAULT_LOGGING_FORMAT
 
+    disable_loggers()
+
     return {
         "version": 1,
         "disable_existing_loggers": False,
@@ -132,3 +134,14 @@ def _generate_logger_config(settings: Settings) -> Dict[str, Any]:
             },
         },
     }
+
+
+def disable_loggers() -> None:
+    """
+    Disable a list of loggers that may leak data or are generally not
+    useful.
+    """
+    # leaks data at DEBUG level
+    # https://github.com/python-hyper/hpack/blob/master/src/hpack/hpack.py#L126
+    l = logging.getLogger("hpack.*")
+    l.disabled = True
