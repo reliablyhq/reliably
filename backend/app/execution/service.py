@@ -187,6 +187,7 @@ async def replace(
     },
 )
 async def get_user_state(
+    request: Request,
     exp: experiment.models.Experiment = Depends(
         experiment.validators.valid_experiment
     ),
@@ -194,6 +195,8 @@ async def get_user_state(
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, Any] | None:
+    logger.info(_get_route_details(request.scope))
+    logger.info(get_current_span())
     if not await crud.is_execution_linked_to_experiment(
         db, exp.id, exec.id  # type: ignore
     ):
