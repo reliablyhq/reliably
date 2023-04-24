@@ -170,14 +170,14 @@ async def delete(
 
 @router.put(
     "/{plan_id}/status",
-    response_model=None,
+    response_model=Dict[str, bool],
     status_code=status.HTTP_200_OK,
     description="Set the status of the plan",
     tags=["Plan"],
     summary="Set the status of the plan",
     responses={
         status.HTTP_200_OK: {
-            "model": None,
+            "model": Dict[str, bool],
             "description": "Ok Response",
         },
         status.HTTP_404_NOT_FOUND: {
@@ -189,7 +189,7 @@ async def set_status(
     status: schemas.PlanNewStatus,
     plan: models.Plan = Depends(validators.valid_plan),
     db: AsyncSession = Depends(get_db),
-) -> None:
+) -> Dict[str, bool]:
     attrs = {
         "plan_id": str(plan.id),
         "status": status.status.value,
@@ -199,6 +199,7 @@ async def set_status(
         await crud.set_status(
             db, plan.id, status.status, status.error  # type: ignore
         )
+    return {"ok": True}
 
 
 @shedulable_router.get(
