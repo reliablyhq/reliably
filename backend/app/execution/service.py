@@ -14,6 +14,7 @@ from app.dependencies.auth import with_user_in_org
 from app.dependencies.billing import must_be_within_billing_limits
 from app.dependencies.database import SessionLocal, get_db
 from app.dependencies.org import valid_org
+from app.observability import span
 
 from . import crud, models, schemas, validators
 
@@ -222,63 +223,76 @@ async def set_user_state(
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> None:
-    if not await crud.is_execution_linked_to_experiment(
-        db, exp.id, exec.id  # type: ignore
-    ):
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+    attrs = {
+        "org_id": str(org.id),
+        "exp_id": str(exp.id),
+        "exec_id": str(exec.id),
+        "user_id": str(user.id),
+        "state": state.current,
+    }
+    with span("set-execution-state", attributes=attrs):
+        if not await crud.is_execution_linked_to_experiment(
+            db, exp.id, exec.id  # type: ignore
+        ):
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
-    logger.info(f"Storing execution {str(exec.id)} state: {state.current}")
+        logger.info(f"Storing execution {str(exec.id)} state: {state.current}")
 
-    if state.current in ("terminate", "pause", "resume"):
-        state.user = schemas.ExecutionStateUser(  # type: ignore
-            name=user.username, id=str(user.id)
-        )
-
-    async with SessionLocal() as session:
-        await crud.set_user_state(
-            session, org.id, exec.id, state.dict()  # type: ignore
-        )
-
-    async with SessionLocal() as session:
-        await organization.crud.update_running_executions_count(
-            session,
-            org.id,  # type: ignore
-        )
-
-    if state.current in ("pending", "running", "finished") and state.plan_id:
-        async with SessionLocal() as session:
-            await plan.crud.update_executions_count(
-                session, org.id, state.plan_id  # type: ignore
+        if state.current in ("terminate", "pause", "resume"):
+            state.user = schemas.ExecutionStateUser(  # type: ignore
+                name=user.username, id=str(user.id)
             )
 
-    if state.current == "finished":
-        journal = cast(Dict, exec.result)
-
-        start = cast(datetime, exec.created_date).replace(tzinfo=timezone.utc)
-        end = datetime.utcnow().replace(tzinfo=timezone.utc)
-        fix_end_date(journal, end)
-        flag_modified(exec, "result")
-        duration = math.ceil((end - start).total_seconds() / 60.0)
-
         async with SessionLocal() as session:
-            await organization.crud.update_consumed_minutes(
-                session, org.id, duration  # type: ignore
+            await crud.set_user_state(
+                session, org.id, exec.id, state.dict()  # type: ignore
             )
 
-        await series.crud.experiment.consume_execution(
-            org.id,  # type: ignore
-            exp.id,  # type: ignore
-            exec.id,  # type: ignore
-            exec.plan_id,  # type: ignore
-            journal,
-        )
+        async with SessionLocal() as session:
+            await organization.crud.update_running_executions_count(
+                session,
+                org.id,  # type: ignore
+            )
 
-        await series.crud.org.consume_execution(
-            org.id,  # type: ignore
-            exp.id,  # type: ignore
-            exec.id,  # type: ignore
-            journal,
-        )
+        if (
+            state.current in ("pending", "running", "finished")
+            and state.plan_id
+        ):
+            async with SessionLocal() as session:
+                await plan.crud.update_executions_count(
+                    session, org.id, state.plan_id  # type: ignore
+                )
+
+        if state.current == "finished":
+            journal = cast(Dict, exec.result)
+
+            start = cast(datetime, exec.created_date).replace(
+                tzinfo=timezone.utc
+            )
+            end = datetime.utcnow().replace(tzinfo=timezone.utc)
+            fix_end_date(journal, end)
+            flag_modified(exec, "result")
+            duration = math.ceil((end - start).total_seconds() / 60.0)
+
+            async with SessionLocal() as session:
+                await organization.crud.update_consumed_minutes(
+                    session, org.id, duration  # type: ignore
+                )
+
+            await series.crud.experiment.consume_execution(
+                org.id,  # type: ignore
+                exp.id,  # type: ignore
+                exec.id,  # type: ignore
+                exec.plan_id,  # type: ignore
+                journal,
+            )
+
+            await series.crud.org.consume_execution(
+                org.id,  # type: ignore
+                exp.id,  # type: ignore
+                exec.id,  # type: ignore
+                journal,
+            )
 
 
 @router.get(
