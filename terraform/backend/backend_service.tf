@@ -440,6 +440,10 @@ resource "google_cloud_run_service" "backend_service" {
           value = "json"
         }
         env {
+          name  = "LOG_LEVEL"
+          value = "DEBUG"
+        }
+        env {
           name  = "HOSTNAME"
           value = "https://${var.domain}"
         }
