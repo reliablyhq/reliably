@@ -193,6 +193,7 @@ async def set_status(
 ) -> Dict[str, bool]:
     logger.info(_get_route_details(request.scope))
     logger.info(get_current_span())
+    logger.info(request.headers)
     attrs = {
         "plan_id": str(plan.id),
         "status": status.status.value,
