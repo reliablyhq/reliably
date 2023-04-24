@@ -23,7 +23,7 @@ from app.dependencies.auth import with_user_in_org
 from app.dependencies.billing import must_be_within_billing_limits
 from app.dependencies.database import SessionLocal, get_db
 from app.dependencies.org import valid_org
-from app.observability import span
+from app.observability import get_current_span, span
 
 from . import crud, models, schemas, validators
 
@@ -234,6 +234,7 @@ async def set_user_state(
     db: AsyncSession = Depends(get_db),
 ) -> None:
     logger.info(_get_route_details(request.scope))
+    logger.info(get_current_span())
     attrs = {
         "org_id": str(org.id),
         "exp_id": str(exp.id),

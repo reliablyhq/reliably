@@ -109,3 +109,7 @@ def span(
         set_status_on_exception=set_status_on_exc,
     ) as span:
         yield span
+
+
+def get_current_span() -> Span:
+    return trace.get_current_span()
