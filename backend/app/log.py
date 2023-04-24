@@ -143,5 +143,5 @@ def disable_loggers() -> None:
     """
     # leaks data at DEBUG level
     # https://github.com/python-hyper/hpack/blob/master/src/hpack/hpack.py#L126
-    l = logging.getLogger("hpack.*")
-    l.disabled = True
+    lgr = logging.getLogger("hpack.*")
+    lgr.disabled = True
