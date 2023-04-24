@@ -13,6 +13,7 @@
 
 <script setup lang="ts">
 import { toRefs, ref, onMounted } from "vue";
+import { uuid } from "vue-uuid";
 
 import TimelineEvent from "@/components/executions/ExecutionTimelineEvent.vue";
 import type { Execution, ExecutionTimelineEvent } from "@/types/executions";
@@ -26,8 +27,10 @@ const { execution, probes } = toRefs(props);
 
 const timeline = ref<ExecutionTimelineEvent[]>([]);
 
-const hasMethod = ref<boolean>(false);
+const hasSSHBeforeEnded = ref<boolean>(false);
+const hasSSHDuringEnded = ref<boolean>(false);
 const hasMethodEnded = ref<boolean>(false);
+const hasSSHAfterEnded = ref<boolean>(false);
 
 const sortEventsByDate = (
   a: ExecutionTimelineEvent,
@@ -37,6 +40,80 @@ const sortEventsByDate = (
   let dateB = new Date(b.date);
   return dateA.valueOf() - dateB.valueOf();
 };
+
+let prechecks: ExecutionTimelineEvent[] = [];
+
+let ssBeforeEvents: ExecutionTimelineEvent[] = [];
+const isSSHBeforeComplete = ref<boolean>(false);
+function addSSHBeforeEndedEvent() {
+  let end = ssBeforeEvents[ssBeforeEvents.length - 1].date;
+  ssBeforeEvents.push({
+    title: "Steady States (Before Experiment) Probes Ended",
+    subtitle: "Info",
+    date: end,
+    type: "info",
+    steady_state_met:
+      execution.value.result.steady_states.before.steady_state_met,
+  });
+  isSSHBeforeComplete.value = true;
+}
+
+let ssDuringEvents: ExecutionTimelineEvent[] = [];
+const isSSHDuringComplete = ref<boolean>(false);
+function addSSHDuringEndedEvent() {
+  let end = ssDuringEvents[ssDuringEvents.length - 1].date;
+  ssDuringEvents.push({
+    title: "Steady States (During Experiment) Probes Ended",
+    subtitle: "Info",
+    date: end,
+    type: "info",
+    steady_state_met:
+      execution.value.result.steady_states.during.steady_state_met,
+  });
+  isSSHDuringComplete.value = true;
+}
+
+let execEvents: ExecutionTimelineEvent[] = [];
+const isMethodComplete = ref<boolean>(false);
+function addMethodEndedEvent() {
+  let methodEnd = execEvents[execEvents.length - 1].date;
+  execEvents.push({
+    title: "Method Ended",
+    subtitle: "Info",
+    date: methodEnd,
+    type: "info",
+  });
+  isMethodComplete.value = true;
+}
+
+let ssAfterEvents: ExecutionTimelineEvent[] = [];
+const isSSHAfterComplete = ref<boolean>(false);
+function addSSHAfterEndedEvent() {
+  let end = ssAfterEvents[ssAfterEvents.length - 1].date;
+  ssAfterEvents.push({
+    title: "Steady States (After Execution) Probes Ended",
+    subtitle: "Info",
+    date: end,
+    type: "info",
+    steady_state_met:
+      execution.value.result.steady_states.after.steady_state_met,
+  });
+  isSSHAfterComplete.value = true;
+}
+
+let beforeRollbacksSafeguards: ExecutionTimelineEvent[] = [];
+
+let rollbacksEvents: ExecutionTimelineEvent[] = [];
+const isRollbacksComplete = ref<boolean>(false);
+function addRollbacksEndedEvent() {
+  let end = rollbacksEvents[rollbacksEvents.length - 1].date;
+  rollbacksEvents.push({
+    title: "Rollbacks Ended",
+    subtitle: "Info",
+    date: end,
+    type: "info",
+  });
+}
 
 function isPause(event: any): boolean {
   return event.activity.provider.module === "chaosreliably.activities.pauses";
@@ -71,173 +148,444 @@ const buildTimeline = () => {
       date: `${p.end}`,
       details: p,
     };
-    timeline.value.push(event);
+    prechecks.push(event);
   }
   if (execution.value.result.steady_states.before !== null) {
     let ssBefore = execution.value.result.steady_states.before.probes;
     if (ssBefore !== undefined && ssBefore.length) {
-      let ssBeforeEvents: ExecutionTimelineEvent[] = [];
       ssBefore.forEach((probe: any) => {
         if (isPause(probe)) {
-          ssBeforeEvents.push({
-            title: probe.activity.name,
-            subtitle: `Experiment paused ${pauseTriggeredBy(probe)}`,
-            type: "pause",
-            date: probe.start,
-          });
-          ssBeforeEvents.push({
-            title: probe.activity.name,
-            subtitle: `Experiment resumed after ${Math.floor(
-              probe.duration
-            )} seconds`,
-            type: "pause",
-            date: probe.end,
-            details: probe,
-            details_type: "pause",
-          });
+          if (probe.end === undefined) {
+            ssBeforeEvents.push({
+              title: probe.activity.name,
+              subtitle: `Experiment paused ${pauseTriggeredBy(probe)}`,
+              type: "pause",
+              date: probe.start,
+            });
+          } else {
+            ssBeforeEvents.push({
+              title: probe.activity.name,
+              subtitle: `Experiment paused ${pauseTriggeredBy(
+                probe
+              )} and resumed after ${Math.floor(probe.duration)} seconds`,
+              type: "pause",
+              date: probe.start,
+              details: probe,
+              details_type: "pause",
+            });
+          }
         } else {
-          ssBeforeEvents.push({
-            title: probe.activity.name,
-            subtitle: "Probe starts",
-            type: "probe",
-            date: probe.start,
-          });
-          ssBeforeEvents.push({
-            title: probe.activity.name,
-            subtitle: "Probe ends",
-            type: "probe",
-            date: probe.end,
-            tolerance_met: probe.tolerance_met,
-            status: probe.status,
-            details: probe,
-            details_type: "probe",
-          });
+          if (probe.end === undefined) {
+            ssBeforeEvents.push({
+              title: probe.activity.name,
+              subtitle: "Probe starts",
+              type: "probe",
+              date: probe.start,
+            });
+          } else {
+            if (probe.background !== undefined && probe.background === true) {
+              ssBeforeEvents.push({
+                title: probe.activity.name,
+                subtitle: "Probe starts",
+                type: "probe",
+                date: probe.start,
+              });
+              ssBeforeEvents.push({
+                title: probe.activity.name,
+                subtitle: "Probe ends",
+                type: "probe",
+                date: probe.end,
+                tolerance_met: probe.tolerance_met,
+                status: probe.status,
+                details: probe,
+                details_type: "probe",
+              });
+            } else {
+              ssBeforeEvents.push({
+                title: probe.activity.name,
+                subtitle: "Probe",
+                type: "probe",
+                date: probe.end,
+                tolerance_met: probe.tolerance_met,
+                status: probe.status,
+                details: probe,
+                details_type: "probe",
+              });
+            }
+          }
         }
       });
       ssBeforeEvents.sort((a, b) => {
         return sortEventsByDate(a, b);
       });
       let start = ssBeforeEvents[0].date;
-      let end = ssBeforeEvents[ssBeforeEvents.length - 1].date;
       ssBeforeEvents.unshift({
         title: "Starting Steady States (Before Experiment) Probes",
         subtitle: "Info",
         date: start,
         type: "info",
       });
-      ssBeforeEvents.push({
-        title: "Steady States (Before Experiment) Probes Ended",
-        subtitle: "Info",
-        date: end,
-        type: "info",
-        steady_state_met:
-          execution.value.result.steady_states.before.steady_state_met,
-      });
-      timeline.value.push(...ssBeforeEvents);
     }
+  } else {
+    isSSHBeforeComplete.value = true;
   }
   let run = execution.value.result.run;
   let runEvents: ExecutionTimelineEvent[] = [];
   if (run.length) {
-    hasMethod.value = true;
+    if (!isSSHBeforeComplete) {
+      addSSHBeforeEndedEvent();
+    }
     run.forEach((r: any) => {
       if (isPause(r)) {
-        runEvents.push({
-          title: r.activity.name,
-          subtitle: `Experiment paused ${pauseTriggeredBy(r)}`,
-          type: "pause",
-          date: r.start,
-        });
-        runEvents.push({
-          title: r.activity.name,
-          subtitle: `Experiment resumed after ${Math.floor(
-            r.duration
-          )} seconds`,
-          type: "pause",
-          date: r.end,
-          details: r,
-          details_type: "pause",
-        });
+        if (r.end === undefined) {
+          runEvents.push({
+            title: r.activity.name,
+            subtitle: `Experiment paused ${pauseTriggeredBy(r)}`,
+            type: "pause",
+            date: r.start,
+          });
+        } else {
+          runEvents.push({
+            title: r.activity.name,
+            subtitle: `Experiment paused ${pauseTriggeredBy(
+              r
+            )} and resumed after ${Math.floor(r.duration)} seconds`,
+            type: "pause",
+            date: r.end,
+            details: r,
+            details_type: "pause",
+          });
+        }
       } else {
         let type: string = r.activity.type;
-        runEvents.push({
-          title: r.activity.name,
-          subtitle: `${type} starts`,
-          type: type,
-          date: r.start,
-        });
-        runEvents.push({
-          title: r.activity.name,
-          subtitle: `${type} ends`,
-          type: type,
-          date: r.end,
-          details: r,
-          details_type: "run",
-        });
+        if (r.end === undefined) {
+          runEvents.push({
+            title: r.activity.name,
+            subtitle: `${type} starts`,
+            type: type,
+            date: r.start,
+          });
+        } else {
+          if (r.background !== undefined && r.background === true) {
+            runEvents.push({
+              title: r.activity.name,
+              subtitle: `${type} starts`,
+              type: type,
+              date: r.start,
+            });
+            runEvents.push({
+              title: r.activity.name,
+              subtitle: `${type} ends`,
+              type: type,
+              date: r.end,
+              details: r,
+              details_type: "run",
+            });
+          } else {
+            runEvents.push({
+              title: r.activity.name,
+              subtitle: `${type}`,
+              type: type,
+              date: r.end,
+              details: r,
+              details_type: "run",
+            });
+          }
+        }
       }
     });
   }
   let ssDuring = execution.value.result.steady_states.during.probes;
-  let ssDuringEvents: ExecutionTimelineEvent[] = [];
   if (ssDuring !== undefined && ssDuring.length) {
+    if (!isSSHBeforeComplete) {
+      addSSHBeforeEndedEvent();
+    }
     ssDuring.forEach((probe: any) => {
       if (isPause(probe)) {
-        ssDuringEvents.push({
-          title: probe.activity.name,
-          subtitle: `Experiment paused ${pauseTriggeredBy(probe)}`,
-          type: "pause",
-          date: probe.start,
-        });
-        ssDuringEvents.push({
-          title: probe.activity.name,
-          subtitle: `Experiment resumed after ${Math.floor(
-            probe.duration
-          )} seconds`,
-          type: "pause",
-          date: probe.end,
-          details: probe,
-          details_type: "pause",
-        });
+        if (probe.end === undefined) {
+          ssDuringEvents.push({
+            title: probe.activity.name,
+            subtitle: `Experiment paused ${pauseTriggeredBy(probe)}`,
+            type: "pause",
+            date: probe.start,
+          });
+        } else {
+          ssDuringEvents.push({
+            title: probe.activity.name,
+            subtitle: `Experiment paused ${pauseTriggeredBy(
+              probe
+            )} and resumed after ${Math.floor(probe.duration)} seconds`,
+            type: "pause",
+            date: probe.end,
+            details: probe,
+            details_type: "pause",
+          });
+        }
       } else {
-        ssDuringEvents.push({
-          title: probe.activity.name,
-          subtitle: "Probe starts",
-          type: "probe",
-          date: probe.start,
-        });
-        ssDuringEvents.push({
-          title: probe.activity.name,
-          subtitle: "Probe ends",
-          type: "probe",
-          date: probe.end,
-          tolerance_met: probe.tolerance_met,
-          status: probe.status,
-          details: probe,
-          details_type: "probe",
-        });
+        if (probe.end === undefined) {
+          ssDuringEvents.push({
+            title: probe.activity.name,
+            subtitle: "Probe starts",
+            type: "probe",
+            date: probe.start,
+          });
+        } else {
+          if (probe.background !== undefined && probe.background === true) {
+            ssDuringEvents.push({
+              title: probe.activity.name,
+              subtitle: "Probe starts",
+              type: "probe",
+              date: probe.start,
+            });
+            ssDuringEvents.push({
+              title: probe.activity.name,
+              subtitle: "Probe ends",
+              type: "probe",
+              date: probe.end,
+              tolerance_met: probe.tolerance_met,
+              status: probe.status,
+              details: probe,
+              details_type: "probe",
+            });
+          } else {
+            ssDuringEvents.push({
+              title: probe.activity.name,
+              subtitle: "Probe",
+              type: "probe",
+              date: probe.end,
+              tolerance_met: probe.tolerance_met,
+              status: probe.status,
+              details: probe,
+              details_type: "probe",
+            });
+          }
+        }
       }
     });
     ssDuringEvents.sort((a, b) => {
       return sortEventsByDate(a, b);
     });
     let start = ssDuringEvents[0].date;
-    let end = ssDuringEvents[ssDuringEvents.length - 1].date;
     ssDuringEvents.unshift({
       title: "Starting Steady States (During Experiment) Probes",
       subtitle: "Info",
       date: start,
       type: "info",
     });
-    ssDuringEvents.push({
-      title: "Steady States (During Experiment) Probes Ended",
-      subtitle: "Info",
-      date: end,
-      type: "info",
-      steady_state_met:
-        execution.value.result.steady_states.during.steady_state_met,
-    });
+  } else {
+    isSSHDuringComplete.value = true;
   }
-  let execEvents: ExecutionTimelineEvent[] = runEvents.concat(ssDuringEvents);
+  if (execution.value.result.steady_states.after !== null) {
+    if (!isSSHBeforeComplete) {
+      addSSHBeforeEndedEvent();
+    }
+    if (!isSSHDuringComplete) {
+      addSSHDuringEndedEvent();
+    }
+    if (!isMethodComplete) {
+      addMethodEndedEvent();
+    }
+
+    let ssAfter = execution.value.result.steady_states.after.probes;
+    if (ssAfter !== undefined && ssAfter.length) {
+      ssAfter.forEach((probe: any) => {
+        if (isPause(probe)) {
+          if (probe.end === undefined) {
+            ssAfterEvents.push({
+              title: probe.activity.name,
+              subtitle: `Experiment paused ${pauseTriggeredBy(probe)}`,
+              type: "pause",
+              date: probe.start,
+            });
+          } else {
+            ssAfterEvents.push({
+              title: probe.activity.name,
+              subtitle: `Experiment paused ${pauseTriggeredBy(
+                probe
+              )} and resumed after ${Math.floor(probe.duration)} seconds`,
+              type: "pause",
+              date: probe.end,
+              details: probe,
+              details_type: "pause",
+            });
+          }
+        } else {
+          if (probe.end === undefined) {
+            ssAfterEvents.push({
+              title: probe.activity.name,
+              subtitle: "Probe starts",
+              type: "probe",
+              date: probe.start,
+            });
+          } else {
+            if (probe.background !== undefined && probe.background === true) {
+              ssAfterEvents.push({
+                title: probe.activity.name,
+                subtitle: "Probe starts",
+                type: "probe",
+                date: probe.start,
+              });
+              ssAfterEvents.push({
+                title: probe.activity.name,
+                subtitle: "Probe ends",
+                type: "probe",
+                date: probe.end,
+                tolerance_met: probe.tolerance_met,
+                status: probe.status,
+                details: probe,
+                details_type: "probe",
+              });
+            } else {
+              ssAfterEvents.push({
+                title: probe.activity.name,
+                subtitle: "Probe",
+                type: "probe",
+                date: probe.end,
+                tolerance_met: probe.tolerance_met,
+                status: probe.status,
+                details: probe,
+                details_type: "probe",
+              });
+            }
+          }
+        }
+      });
+      ssAfterEvents.sort((a, b) => {
+        return sortEventsByDate(a, b);
+      });
+      let start = ssAfterEvents[0].date;
+      ssAfterEvents.unshift({
+        title: "Starting Steady States (After Execution) Probes",
+        subtitle: "Info",
+        date: start,
+        type: "info",
+      });
+    }
+  } else {
+    isSSHAfterComplete.value = true;
+  }
+  if (probes.value !== null && probes.value.type === "safeguards") {
+    const p: ReliablySafeguard = probes.value.probes[0];
+    const event: ExecutionTimelineEvent = {
+      title: "Execution Interrupted",
+      subtitle: "Safeguards integration",
+      type: "safeguard-precheck",
+      date: `${p.end}`,
+      details: p,
+    };
+    beforeRollbacksSafeguards.push(event);
+  }
+  let rollbacks = execution.value.result.rollbacks;
+  if (rollbacks !== undefined && rollbacks.length) {
+    if (!isSSHBeforeComplete) {
+      addSSHBeforeEndedEvent();
+    }
+    if (!isSSHBeforeComplete) {
+      addSSHBeforeEndedEvent();
+    }
+    if (!isMethodComplete) {
+      addMethodEndedEvent();
+    }
+    if (!isSSHAfterComplete) {
+      addSSHAfterEndedEvent();
+    }
+
+    rollbacks.forEach((rollback: any) => {
+      if (isPause(rollback)) {
+        if (rollback.end === undefined) {
+          rollbacksEvents.push({
+            title: rollback.activity.name,
+            subtitle: `Experiment paused ${pauseTriggeredBy(rollback)}`,
+            type: "pause",
+            date: rollback.start,
+          });
+        } else {
+          rollbacksEvents.push({
+            title: rollback.activity.name,
+            subtitle: `Experiment paused ${pauseTriggeredBy(
+              rollback
+            )} and resumed after ${Math.floor(rollback.duration)}s`,
+            type: "pause",
+            date: rollback.end,
+            details: rollback,
+            details_type: "pause",
+          });
+        }
+      } else {
+        if (rollback.end === undefined) {
+          rollbacksEvents.push({
+            title: rollback.activity.name,
+            subtitle: "Rollback starts",
+            type: "rollback",
+            date: rollback.start,
+          });
+        } else {
+          if (
+            rollback.background !== undefined &&
+            rollback.background === true
+          ) {
+            rollbacksEvents.push({
+              title: rollback.activity.name,
+              subtitle: "Rollback starts",
+              type: "rollback",
+              date: rollback.start,
+            });
+            rollbacksEvents.push({
+              title: rollback.activity.name,
+              subtitle: "Rollback ends",
+              type: "rollback",
+              date: rollback.end,
+              status: rollback.status,
+              details: rollback,
+              details_type: "rollback",
+            });
+          } else {
+            rollbacksEvents.push({
+              title: rollback.activity.name,
+              subtitle: "Rollback",
+              type: "rollback",
+              date: rollback.end,
+              status: rollback.status,
+              details: rollback,
+              details_type: "rollback",
+            });
+          }
+        }
+      }
+    });
+    rollbacksEvents.sort((a, b) => {
+      return sortEventsByDate(a, b);
+    });
+    let start = rollbacksEvents[0].date;
+    rollbacksEvents.unshift({
+      title: "Starting Rollbacks",
+      subtitle: "Info",
+      date: start,
+      type: "info",
+    });
+  } else {
+    isRollbacksComplete.value = true;
+  }
+
+  if (!isSSHBeforeComplete) {
+    addSSHBeforeEndedEvent();
+  }
+  if (!isSSHBeforeComplete) {
+    addSSHBeforeEndedEvent();
+  }
+  if (!isMethodComplete) {
+    addMethodEndedEvent();
+  }
+  if (!isSSHAfterComplete) {
+    addSSHAfterEndedEvent();
+  }
+  if (!isRollbacksComplete) {
+    addRollbacksEndedEvent();
+  }
+
+  timeline.value.push(...prechecks);
+  timeline.value.push(...ssBeforeEvents);
+  execEvents = runEvents.concat(ssDuringEvents);
   if (execEvents.length) {
     execEvents.sort((a, b) => {
       return sortEventsByDate(a, b);
@@ -251,174 +599,9 @@ const buildTimeline = () => {
     });
     timeline.value.push(...execEvents);
   }
-  if (execution.value.result.steady_states.after !== null) {
-    // Now we're certain the method has ended
-    if (hasMethod.value) {
-      let methodEnd = execEvents[execEvents.length - 1].date;
-      timeline.value.push({
-        title: "Method Ended",
-        subtitle: "Info",
-        date: methodEnd,
-        type: "info",
-      });
-      hasMethodEnded.value = true;
-    }
-
-    let ssAfter = execution.value.result.steady_states.after.probes;
-    if (ssAfter !== undefined && ssAfter.length) {
-      let ssAfterEvents: ExecutionTimelineEvent[] = [];
-      ssAfter.forEach((probe: any) => {
-        if (isPause(probe)) {
-          ssAfterEvents.push({
-            title: probe.activity.name,
-            subtitle: `Experiment paused ${pauseTriggeredBy(probe)}`,
-            type: "pause",
-            date: probe.start,
-          });
-          ssAfterEvents.push({
-            title: probe.activity.name,
-            subtitle: `Experiment resumed after ${Math.floor(
-              probe.duration
-            )} seconds`,
-            type: "pause",
-            date: probe.end,
-            details: probe,
-            details_type: "pause",
-          });
-        } else {
-          ssAfterEvents.push({
-            title: probe.activity.name,
-            subtitle: "Probe starts",
-            type: "probe",
-            date: probe.start,
-          });
-          ssAfterEvents.push({
-            title: probe.activity.name,
-            subtitle: "Probe ends",
-            type: "probe",
-            date: probe.end,
-            tolerance_met: probe.tolerance_met,
-            status: probe.status,
-            details: probe,
-            details_type: "probe",
-          });
-        }
-      });
-      ssAfterEvents.sort((a, b) => {
-        return sortEventsByDate(a, b);
-      });
-      let start = ssAfterEvents[0].date;
-      let end = ssAfterEvents[ssAfterEvents.length - 1].date;
-      ssAfterEvents.unshift({
-        title: "Starting Steady States (After Execution) Probes",
-        subtitle: "Info",
-        date: start,
-        type: "info",
-      });
-      ssAfterEvents.push({
-        title: "Steady States (After Execution) Probes Ended",
-        subtitle: "Info",
-        date: end,
-        type: "info",
-        steady_state_met:
-          execution.value.result.steady_states.after.steady_state_met,
-      });
-      timeline.value.push(...ssAfterEvents);
-    }
-  }
-  if (probes.value !== null && probes.value.type === "safeguards") {
-    const p: ReliablySafeguard = probes.value.probes[0];
-    const event: ExecutionTimelineEvent = {
-      title: "Execution Interrupted",
-      subtitle: "Safeguards integration",
-      type: "safeguard-precheck",
-      date: `${p.end}`,
-      details: p,
-    };
-    timeline.value.push(event);
-  }
-  let rollbacks = execution.value.result.rollbacks;
-  if (rollbacks !== undefined && rollbacks.length) {
-    // If there was no SSH after, now we're certain the method has ended
-    if (hasMethod.value && hasMethodEnded.value === false) {
-      let methodEnd = execEvents[execEvents.length - 1].date;
-      timeline.value.push({
-        title: "Method Ended",
-        subtitle: "Info",
-        date: methodEnd,
-        type: "info",
-      });
-      hasMethodEnded.value = true;
-    }
-
-    let rollbacksEvents: ExecutionTimelineEvent[] = [];
-    rollbacks.forEach((rollback: any) => {
-      if (isPause(rollback)) {
-        rollbacksEvents.push({
-          title: rollback.activity.name,
-          subtitle: `Experiment paused ${pauseTriggeredBy(rollback)}`,
-          type: "pause",
-          date: rollback.start,
-        });
-        rollbacksEvents.push({
-          title: rollback.activity.name,
-          subtitle: `Experiment resumed after ${Math.floor(
-            rollback.duration
-          )}s`,
-          type: "pause",
-          date: rollback.end,
-          details: rollback,
-          details_type: "pause",
-        });
-      } else {
-        rollbacksEvents.push({
-          title: rollback.activity.name,
-          subtitle: "Rollback starts",
-          type: "rollback",
-          date: rollback.start,
-        });
-        rollbacksEvents.push({
-          title: rollback.activity.name,
-          subtitle: "Rollback ends",
-          type: "rollback",
-          date: rollback.end,
-          status: rollback.status,
-          details: rollback,
-          details_type: "rollback",
-        });
-      }
-    });
-    rollbacksEvents.sort((a, b) => {
-      return sortEventsByDate(a, b);
-    });
-    let start = rollbacksEvents[0].date;
-    let end = rollbacksEvents[rollbacksEvents.length - 1].date;
-    rollbacksEvents.unshift({
-      title: "Starting Rollbacks",
-      subtitle: "Info",
-      date: start,
-      type: "info",
-    });
-    rollbacksEvents.push({
-      title: "Rollbacks Ended",
-      subtitle: "Info",
-      date: end,
-      type: "info",
-    });
-    timeline.value.push(...rollbacksEvents);
-  }
-
-  // If there was no SSH after nor rollbacks,
-  //now we're certain the method has ended
-  if (hasMethodEnded.value === false) {
-    let methodEnd = execEvents[execEvents.length - 1].date;
-    timeline.value.push({
-      title: "Method Ended",
-      subtitle: "Info",
-      date: methodEnd,
-      type: "info",
-    });
-  }
+  timeline.value.push(...ssAfterEvents);
+  timeline.value.push(...beforeRollbacksSafeguards);
+  timeline.value.push(...rollbacksEvents);
 
   // Experiment Ends
   if (execution.value.user_state.current === "finished") {
