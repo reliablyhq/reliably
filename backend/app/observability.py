@@ -1,3 +1,4 @@
+import logging
 from contextlib import contextmanager
 from typing import Dict, Iterator
 
@@ -37,6 +38,8 @@ from .config import Settings
 
 __all__ = ["setup_exporter", "instrument_app", "span"]
 
+logger = logging.getLogger()
+
 
 def instrument_app(app: FastAPI) -> None:  # pragma: no cover
     """
@@ -47,7 +50,13 @@ def instrument_app(app: FastAPI) -> None:  # pragma: no cover
     LoggingInstrumentor().instrument(
         tracer_provider=provider, set_logging_format=False
     )
-    FastAPIInstrumentor.instrument_app(app, tracer_provider=provider)
+    FastAPIInstrumentor.instrument_app(
+        app,
+        tracer_provider=provider,
+        server_request_hook=server_request_hook,
+        client_request_hook=client_request_hook,
+        client_response_hook=client_response_hook,
+    )
     AsyncPGInstrumentor().instrument(tracer_provider=provider)
     Psycopg2Instrumentor().instrument(
         tracer_provider=provider, enable_commenter=True, commenter_options={}
@@ -113,3 +122,15 @@ def span(
 
 def get_current_span() -> Span:
     return trace.get_current_span()
+
+
+def server_request_hook(span: Span, scope: Dict) -> None:
+    logger.info("SERVER HOOK: ", span, scope)
+
+
+def client_request_hook(span: Span, scope: Dict) -> None:
+    logger.info("CLIENT REQUEST HOOK: ", span, scope)
+
+
+def client_response_hook(span: Span, message: Dict) -> None:
+    logger.info("CLIENT RESPONSE HOOK: ", span, message)
