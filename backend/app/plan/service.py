@@ -1,3 +1,4 @@
+import logging
 import sys
 from typing import Dict, List, Literal
 
@@ -9,6 +10,7 @@ from fastapi import (
     Query,
     status,
 )
+from opentelemetry.instrumentation.fastapi import _get_route_details
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
@@ -16,12 +18,14 @@ from app import account, agent, organization
 from app.dependencies.auth import with_user_in_org
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
+from app.observability import get_current_span, span
 
 from . import crud, models, schemas, validators
 from .providers import delete_plan, schedule_plan
 
 __all__ = ["router"]
 
+logger = logging.getLogger()
 router = APIRouter(prefix="/plans")
 shedulable_router = APIRouter(
     prefix="/plans/schedulables",
@@ -92,15 +96,22 @@ async def create(
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> models.Plan:
-    p = await crud.create_plan(db, org.id, plan)  # type: ignore
-    background_tasks.add_task(
-        schedule_plan,
-        schemas.Plan.from_orm(p),
-        org_id=str(org.id),
-        user_id=str(user.id),
-        request=request,
-    )
-    return p
+    logger.info(_get_route_details(request.scope))
+    logger.info(get_current_span())
+    attrs = {
+        "org_id": str(org.id),
+        "user_id": str(user.id),
+    }
+    with span("create-plan", attributes=attrs):
+        p = await crud.create_plan(db, org.id, plan)  # type: ignore
+        background_tasks.add_task(
+            schedule_plan,
+            schemas.Plan.from_orm(p),
+            org_id=str(org.id),
+            user_id=str(user.id),
+            request=request,
+        )
+        return p
 
 
 @router.get(
