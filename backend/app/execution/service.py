@@ -4,8 +4,17 @@ import sys
 from datetime import datetime, timezone
 from typing import Annotated, Any, Dict, List, cast
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
+from fastapi import (
+    APIRouter,
+    Body,
+    Depends,
+    HTTPException,
+    Query,
+    Request,
+    status,
+)
 from fastapi.responses import PlainTextResponse
+from opentelemetry.instrumentation.fastapi import _get_route_details
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import flag_modified
 
@@ -215,6 +224,7 @@ async def set_user_state(
         | schemas.ExecutionResumeState,
         Body(embed=False),
     ],
+    request: Request,
     user: account.models.User = Depends(with_user_in_org),
     exp: experiment.models.Experiment = Depends(
         experiment.validators.valid_experiment
@@ -223,6 +233,7 @@ async def set_user_state(
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> None:
+    logger.info(_get_route_details(request.scope))
     attrs = {
         "org_id": str(org.id),
         "exp_id": str(exp.id),
@@ -230,7 +241,8 @@ async def set_user_state(
         "user_id": str(user.id),
         "state": state.current,
     }
-    with span("set-execution-state", attributes=attrs):
+    with span("set-execution-state", attributes=attrs) as s:
+        logger.info(s.get_span_context())
         if not await crud.is_execution_linked_to_experiment(
             db, exp.id, exec.id  # type: ignore
         ):
