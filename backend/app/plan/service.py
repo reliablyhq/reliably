@@ -157,14 +157,15 @@ async def delete(
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> None:
-    await crud.set_status(
-        db, plan.id, schemas.PlanStatus.deleting  # type: ignore
-    )
-    background_tasks.add_task(
-        delete_plan,
-        schemas.Plan.from_orm(plan),
-        org_id=str(org.id),
-    )
+    with span("delete-plan", attributes={"plan_id": str(plan.id)}):
+        await crud.set_status(
+            db, plan.id, schemas.PlanStatus.deleting  # type: ignore
+        )
+        background_tasks.add_task(
+            delete_plan,
+            schemas.Plan.from_orm(plan),
+            org_id=str(org.id),
+        )
 
 
 @router.put(
@@ -189,9 +190,15 @@ async def set_status(
     plan: models.Plan = Depends(validators.valid_plan),
     db: AsyncSession = Depends(get_db),
 ) -> None:
-    await crud.set_status(
-        db, plan.id, status.status, status.error  # type: ignore
-    )
+    attrs = {
+        "plan_id": str(plan.id),
+        "status": status.status.value,
+        "error": status.error or "",
+    }
+    with span("set-plan-status", attributes=attrs):
+        await crud.set_status(
+            db, plan.id, status.status, status.error  # type: ignore
+        )
 
 
 @shedulable_router.get(
