@@ -26,6 +26,7 @@ const { execution, probes } = toRefs(props);
 
 const timeline = ref<ExecutionTimelineEvent[]>([]);
 
+const hasMethod = ref<boolean>(false);
 const hasMethodEnded = ref<boolean>(false);
 
 const sortEventsByDate = (
@@ -138,6 +139,7 @@ const buildTimeline = () => {
   let run = execution.value.result.run;
   let runEvents: ExecutionTimelineEvent[] = [];
   if (run.length) {
+    hasMethod.value = true;
     run.forEach((r: any) => {
       if (isPause(r)) {
         runEvents.push({
@@ -251,13 +253,16 @@ const buildTimeline = () => {
   }
   if (execution.value.result.steady_states.after !== null) {
     // Now we're certain the method has ended
-    let methodEnd = execEvents[execEvents.length - 1].date;
-    timeline.value.push({
-      title: "Method Ended",
-      subtitle: "Info",
-      date: methodEnd,
-      type: "info",
-    });
+    if (hasMethod.value) {
+      let methodEnd = execEvents[execEvents.length - 1].date;
+      timeline.value.push({
+        title: "Method Ended",
+        subtitle: "Info",
+        date: methodEnd,
+        type: "info",
+      });
+      hasMethodEnded.value = true;
+    }
 
     let ssAfter = execution.value.result.steady_states.after.probes;
     if (ssAfter !== undefined && ssAfter.length) {
@@ -335,7 +340,7 @@ const buildTimeline = () => {
   let rollbacks = execution.value.result.rollbacks;
   if (rollbacks !== undefined && rollbacks.length) {
     // If there was no SSH after, now we're certain the method has ended
-    if (hasMethodEnded.value === false) {
+    if (hasMethod.value && hasMethodEnded.value === false) {
       let methodEnd = execEvents[execEvents.length - 1].date;
       timeline.value.push({
         title: "Method Ended",
@@ -343,6 +348,7 @@ const buildTimeline = () => {
         date: methodEnd,
         type: "info",
       });
+      hasMethodEnded.value = true;
     }
 
     let rollbacksEvents: ExecutionTimelineEvent[] = [];
