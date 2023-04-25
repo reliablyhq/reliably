@@ -110,7 +110,6 @@ async def get_experiments_summary(
         )
         .where(models.Experiment.org_id == str(org_id))
         .order_by(asc(models.Experiment.definition["title"]))
-        .distinct(models.Experiment.id)
         .offset(page)
         .limit(limit)
     )
