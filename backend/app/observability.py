@@ -76,6 +76,9 @@ def setup_exporter(settings: Settings) -> None:  # pragma: no cover
             [GoogleCloudResourceDetector(raise_on_error=True)],
             initial_resource=resource,
         )
+        # we always sample because GCP rate of recording is slow
+        # and we miss a lot of traces. Indeed, when these sampler is not
+        # always on we end up with lots of NonRecordingSpan
         provider = TracerProvider(resource=resources, sampler=ALWAYS_ON)
         exporter = CloudTraceSpanExporter()
         set_global_textmap(CloudTraceFormatPropagator())
@@ -116,7 +119,3 @@ def span(
         set_status_on_exception=set_status_on_exc,
     ) as span:
         yield span
-
-
-def get_current_span() -> Span:
-    return trace.get_current_span()
