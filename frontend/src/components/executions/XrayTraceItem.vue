@@ -1,6 +1,6 @@
 <template>
   <li class="xrayTraceItem" :data-level="level">
-    <div>{{ item.name }} {{ end }}</div>
+    <div>{{ item.name }}</div>
     <div :class="statusClass">
       <CloseIcon v-if="status.startsWith('F') || status.startsWith('E')" />
       <CheckIcon v-if="status.startsWith('O')" />
