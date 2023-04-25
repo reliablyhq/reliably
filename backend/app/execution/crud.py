@@ -2,6 +2,7 @@ from typing import Any, Dict, List, cast
 
 from pydantic import UUID4
 from sqlalchemy import asc, delete, desc, func, select, update
+from sqlalchemy.engine import Row
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import DictBundle
@@ -112,6 +113,39 @@ async def get_execution(
     return cast(models.Execution, await db.get(models.Execution, str(exec_id)))
 
 
+async def get_execution_without_log(
+    db: AsyncSession, exec_id: UUID4
+) -> Row | None:
+    results = await db.execute(
+        select(
+            models.Execution.id,
+            models.Execution.created_date,
+            models.Execution.org_id,
+            models.Execution.experiment_id,
+            models.Execution.plan_id,
+            models.Execution.user_state,
+            models.Execution.result,
+        ).where(models.Execution.id == str(exec_id))
+    )
+    return results.first()
+
+
+async def get_execution_without_log_nor_journal(
+    db: AsyncSession, exec_id: UUID4
+) -> Row | None:
+    results = await db.execute(
+        select(
+            models.Execution.id,
+            models.Execution.created_date,
+            models.Execution.org_id,
+            models.Execution.experiment_id,
+            models.Execution.plan_id,
+            models.Execution.user_state,
+        ).where(models.Execution.id == str(exec_id))
+    )
+    return results.first()
+
+
 async def get_executions_by_org(
     db: AsyncSession, org_id: UUID4, page: int = 0, limit: int = 10
 ) -> List[models.Execution]:
@@ -186,7 +220,7 @@ async def is_execution_linked_to_experiment(
     exec_id: UUID4,
 ) -> bool:
     result = await db.execute(
-        select(models.Execution)
+        select(models.Execution.id)
         .where(models.Execution.id == str(exec_id))
         .where(models.Execution.experiment_id == str(exp_id))
     )

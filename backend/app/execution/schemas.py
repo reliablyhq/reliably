@@ -110,3 +110,23 @@ class ExecutionStateSetter(BaseSchema):
         | ExecutionFinishedState
         | ExecutionResumeState
     )
+
+
+class ExecutionWithoutLogNorJournal(BaseSchema):
+    id: UUID4
+    org_id: UUID4
+    experiment_id: UUID4
+    plan_id: UUID4 | None
+    created_date: datetime
+    user_state: (
+        ExecutionTerminateState
+        | ExecutionPauseState
+        | ExecutionPendingState
+        | ExecutionRunningState
+        | ExecutionFinishedState
+        | ExecutionResumeState
+        | None
+    )
+
+    class Config:
+        orm_mode = True

@@ -340,3 +340,47 @@ async def test_get_user_state(stack_ready, fake: Faker):
     async with SessionLocal() as db:
         state = await crud.get_user_state(db, org_id, xc.id)
         assert state == s
+
+
+@pytest.mark.anyio
+async def test_get_execution_without_log(stack_ready, fake: Faker):
+    org_id = str(uuid.uuid4())
+    exp_id = str(uuid.uuid4())
+    dc = schemas.ExecutionCreate(result=ujson.dumps({"title": "hello world"}))
+
+    async with SessionLocal() as db:
+        exp = await crud.create_execution(db, org_id, exp_id, dc)
+        assert exp.id is not None
+
+    async with SessionLocal() as db:
+        db_exp = await crud.get_execution_without_log(db, exp.id)
+
+    assert db_exp.id == exp.id
+    assert db_exp.org_id == org_id
+    assert db_exp.result == exp.result
+
+    with pytest.raises(AttributeError):
+        db_exp.log
+
+
+@pytest.mark.anyio
+async def test_get_execution_without_log_nor_journal(stack_ready, fake: Faker):
+    org_id = str(uuid.uuid4())
+    exp_id = str(uuid.uuid4())
+    dc = schemas.ExecutionCreate(result=ujson.dumps({"title": "hello world"}))
+
+    async with SessionLocal() as db:
+        exp = await crud.create_execution(db, org_id, exp_id, dc)
+        assert exp.id is not None
+
+    async with SessionLocal() as db:
+        db_exp = await crud.get_execution_without_log_nor_journal(db, exp.id)
+
+    assert db_exp.id == exp.id
+    assert db_exp.org_id == org_id
+
+    with pytest.raises(AttributeError):
+        db_exp.log
+
+    with pytest.raises(AttributeError):
+        db_exp.result

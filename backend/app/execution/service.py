@@ -144,7 +144,7 @@ async def replace(
     exp: experiment.models.Experiment = Depends(
         experiment.validators.valid_experiment
     ),
-    exec: models.Execution = Depends(validators.valid_execution),
+    exec: models.Execution = Depends(validators.valid_execution_without_log),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> None:
@@ -190,7 +190,9 @@ async def get_user_state(
     exp: experiment.models.Experiment = Depends(
         experiment.validators.valid_experiment
     ),
-    exec: models.Execution = Depends(validators.valid_execution),
+    exec: models.Execution = Depends(
+        validators.valid_execution_without_log_nor_journal
+    ),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, Any] | None:
@@ -229,7 +231,9 @@ async def set_user_state(
     exp: experiment.models.Experiment = Depends(
         experiment.validators.valid_experiment
     ),
-    exec: models.Execution = Depends(validators.valid_execution),
+    exec: models.Execution = Depends(
+        validators.valid_execution_without_log_nor_journal
+    ),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> None:
@@ -274,15 +278,18 @@ async def set_user_state(
                 )
 
         if state.current == "finished":
-            journal = cast(Dict, exec.result)
+            async with SessionLocal() as session:
+                x = await crud.get_execution(session, exec.id)  # type: ignore
+                if x:
+                    journal = cast(Dict, x.result)
 
-            start = cast(datetime, exec.created_date).replace(
-                tzinfo=timezone.utc
-            )
-            end = datetime.utcnow().replace(tzinfo=timezone.utc)
-            fix_end_date(journal, end)
-            flag_modified(exec, "result")
-            duration = math.ceil((end - start).total_seconds() / 60.0)
+                    start = cast(datetime, x.created_date).replace(
+                        tzinfo=timezone.utc
+                    )
+                    end = datetime.utcnow().replace(tzinfo=timezone.utc)
+                    fix_end_date(journal, end)
+                    flag_modified(x, "result")
+                    duration = math.ceil((end - start).total_seconds() / 60.0)
 
             async with SessionLocal() as session:
                 await organization.crud.update_consumed_minutes(
@@ -323,7 +330,7 @@ async def set_user_state(
     },
 )
 async def get(
-    exec: models.Execution = Depends(validators.valid_execution),
+    exec: models.Execution = Depends(validators.valid_execution_without_log),
 ) -> models.Execution:
     return exec
 
