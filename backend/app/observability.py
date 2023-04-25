@@ -19,7 +19,6 @@ from opentelemetry.propagate import set_global_textmap
 from opentelemetry.sdk.resources import Resource, get_aggregated_resources
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
-from opentelemetry.sdk.trace.sampling import ALWAYS_ON
 from opentelemetry.trace.span import Span
 
 try:
@@ -76,10 +75,7 @@ def setup_exporter(settings: Settings) -> None:  # pragma: no cover
             [GoogleCloudResourceDetector(raise_on_error=True)],
             initial_resource=resource,
         )
-        # we always sample because GCP rate of recording is slow
-        # and we miss a lot of traces. Indeed, when these sampler is not
-        # always on we end up with lots of NonRecordingSpan
-        provider = TracerProvider(resource=resources, sampler=ALWAYS_ON)
+        provider = TracerProvider(resource=resources)
         exporter = CloudTraceSpanExporter()
         set_global_textmap(CloudTraceFormatPropagator())
     else:

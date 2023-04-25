@@ -448,6 +448,10 @@ resource "google_cloud_run_service" "backend_service" {
           value = "https://${var.domain}"
         }
         env {
+          name  = "OTEL_TRACES_SAMPLER"
+          value = "always_on"
+        }
+        env {
           name  = "PROJECT_NAME"
           value = data.google_project.project.name
         }
