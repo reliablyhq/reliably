@@ -1,0 +1,178 @@
+<template>
+  <div class="xrayTrace">
+    <ol class="xrayTrace__list list-reset">
+      <li class="xrayTrace__header">
+        <div>Name</div>
+        <div>Status</div>
+        <div>Duration</div>
+        <div>
+          <span class="screen-reader-text">Timeline</span>
+          <span class="timeline">
+            <span
+              v-for="(m, index) in marks"
+              class="timeline__mark"
+              :class="{ 'timeline__mark--hidden': !m.display }"
+              :style="`left: ${(100 * index) / (marks.length - 1)}%`"
+            >
+              <span :class="{ 'screen-reader-text': !m.displayLegend }">
+                {{ m.legend }}
+              </span>
+            </span>
+          </span>
+        </div>
+      </li>
+      <XrayTraceItem
+        v-for="trace in source"
+        :key="trace.id"
+        :item="trace"
+        :level="1"
+        :start="start"
+        :end="end"
+        @update-end="updateEnd"
+      />
+    </ol>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { toRefs, computed, ref } from "vue";
+import XrayTraceItem from "@/components/executions/XrayTraceItem.vue";
+
+import type { AwsXrayItem } from "@/types/executions";
+
+const props = defineProps<{
+  source: AwsXrayItem[];
+}>();
+
+const { source } = toRefs(props);
+
+const start = computed<number>(() => {
+  return source.value[0].start_time;
+});
+
+const end = ref<number>(0);
+
+function updateEnd(incomingEnd: number) {
+  if (incomingEnd > end.value) {
+    end.value = Math.ceil(incomingEnd);
+  }
+  generateTimeline();
+}
+
+interface mark {
+  legend: string;
+  display: boolean;
+  displayLegend: boolean;
+}
+const marks = ref<mark[]>([]);
+function generateTimeline() {
+  marks.value = [];
+  for (let i: number = 0; i <= end.value; i++) {
+    marks.value.push({
+      legend: `${i}ms`,
+      display: isThingDisplayed(i, end.value, 20),
+      displayLegend: isThingDisplayed(i, end.value, 10),
+    });
+  }
+}
+function isThingDisplayed(index: number, total: number, max: number): boolean {
+  // we display 20 marks and 10 marks legends at most
+  if (total < max + 1) {
+    return true;
+  } else {
+    const p = Math.ceil(total / max);
+    console.log(index, p, index % p);
+    return index % p === 0 ? true : false;
+  }
+}
+</script>
+
+<style lang="scss" scoped>
+.xrayTrace {
+  overflow-x: auto;
+
+  &__list {
+    display: table;
+    width: 100%;
+  }
+
+  &__header {
+    display: table-row;
+
+    color: var(--text-color-bright);
+    font-weight: 500;
+
+    > div {
+      display: table-cell;
+
+      &:not(:last-child) {
+        padding-right: 1.2rem;
+      }
+
+      &:first-child {
+        width: 20rem;
+      }
+
+      &:nth-child(2),
+      &:nth-child(3) {
+        width: 12rem;
+      }
+
+      &:nth-child(3) {
+        padding-right: 3rem;
+      }
+
+      &:nth-child(4) {
+        position: relative;
+
+        min-width: 50rem;
+      }
+    }
+  }
+
+  .timeline {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+
+    height: 0.2rem;
+    min-width: 30rem;
+    width: 100%;
+
+    background-color: var(--grey-800);
+
+    &__mark {
+      position: absolute;
+
+      bottom: 0.6rem;
+
+      font-size: 1.4rem;
+      text-align: center;
+
+      transform: translateX(-50%);
+
+      &--hidden {
+        opacity: 0;
+
+        pointer-events: none;
+      }
+
+      &::after {
+        content: "";
+
+        position: absolute;
+        top: 100%;
+        left: 50%;
+
+        display: block;
+        height: 0.6rem;
+        width: 0.2rem;
+
+        background-color: var(--grey-800);
+
+        transform: translateX(-0.1rem);
+      }
+    }
+  }
+}
+</style>

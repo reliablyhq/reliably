@@ -89,6 +89,18 @@
               </dd>
             </div>
           </dl>
+          <dl
+            v-if="
+              event.details.activity.provider.module === 'chaosaws.xray.probes'
+            "
+          >
+            <div>
+              <dt>Trace</dt>
+              <dd>
+                <XrayTrace :source="event.details.output" />
+              </dd>
+            </div>
+          </dl>
           <dl>
             <div>
               <dt>Output</dt>
@@ -123,9 +135,11 @@ import dayjs from "dayjs";
 
 import ExecutionTimelineEventIcon from "@/components/executions/ExecutionTimelineEventIcon.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
+import XrayTrace from "@/components/executions/XrayTrace.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import MaximizeIcon from "@/components/svg/MaximizeIcon.vue";
 import MinimizeIcon from "@/components/svg/MinimizeIcon.vue";
+
 import type { ExecutionTimelineEvent } from "@/types/executions";
 
 const props = defineProps<{

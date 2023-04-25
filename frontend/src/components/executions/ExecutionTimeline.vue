@@ -18,6 +18,7 @@
         :event="event"
         :isOdd="(index + 1) % 2 === 1"
         :isLeftMode="isLeftMode"
+        :index="index"
       />
     </ol>
   </div>
