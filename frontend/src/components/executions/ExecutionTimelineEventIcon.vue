@@ -25,11 +25,13 @@ import type { ExecutionTimelineEvent } from "@/types/executions";
 const props = defineProps<{
   event: ExecutionTimelineEvent;
   isOdd?: boolean;
+  isLeftMode: boolean;
 }>();
-const { event, isOdd } = toRefs(props);
+const { event, isOdd, isLeftMode } = toRefs(props);
 
 const classObject = computed(() => ({
   "eventIcon--odd": isOdd !== undefined && isOdd.value,
+  "eventIcon--left": isLeftMode.value,
   "eventIcon--experiment": event.value.type === "experiment",
   "eventIcon--probe": event.value.type === "probe",
   "eventIcon--action": event.value.type === "action",
@@ -97,6 +99,12 @@ const classObject = computed(() => ({
   &--odd {
     @media (min-width: 44rem) {
       margin-left: 2.4rem;
+    }
+  }
+
+  &--left {
+    @media (min-width: 44rem) {
+      margin-left: 0;
     }
   }
 }

@@ -1,11 +1,24 @@
 <template>
-  <div class="executionTimeline">
+  <div
+    class="executionTimeline"
+    :class="{ 'executionTimeline--left': isLeftMode }"
+  >
+    <div class="executionTimelineToggle">
+      <input
+        type="checkbox"
+        id="executionTimelineSwitch"
+        v-model="isLeftMode"
+      />
+      <label for="executionTimelineSwitch">Toggle display</label>
+    </div>
     <ol class="executionTimeline__events list-reset">
       <TimelineEvent
         v-for="(event, index) in timeline"
         :key="index"
         :event="event"
         :isOdd="(index + 1) % 2 === 1"
+        :isLeftMode="isLeftMode"
+        :index="index"
       />
     </ol>
   </div>
@@ -27,10 +40,7 @@ const { execution, probes } = toRefs(props);
 
 const timeline = ref<ExecutionTimelineEvent[]>([]);
 
-const hasSSHBeforeEnded = ref<boolean>(false);
-const hasSSHDuringEnded = ref<boolean>(false);
-const hasMethodEnded = ref<boolean>(false);
-const hasSSHAfterEnded = ref<boolean>(false);
+const isLeftMode = ref<boolean>(false);
 
 const sortEventsByDate = (
   a: ExecutionTimelineEvent,
@@ -644,6 +654,8 @@ onMounted(async () => {
 
 <style lang="scss" scoped>
 .executionTimeline {
+  position: relative;
+
   &__events {
     position: relative;
 
@@ -663,6 +675,77 @@ onMounted(async () => {
       @media (min-width: 44rem) {
         left: calc(50% - 0.1rem);
       }
+    }
+  }
+
+  &--left {
+    .executionTimeline__events {
+      &::before {
+        left: 2.2rem;
+      }
+    }
+  }
+
+  .executionTimelineToggle {
+    position: absolute;
+    top: calc(-5rem - var(--space-small));
+    right: 0;
+
+    display: none;
+
+    @media (min-width: 44rem) {
+      display: block;
+    }
+
+    input {
+      height: 0;
+      width: 0;
+      visibility: hidden;
+    }
+
+    label {
+      position: relative;
+
+      display: block;
+      height: 2.5rem;
+      width: 5rem;
+      padding-top: 0.2rem;
+
+      background-color: var(--grey-400);
+      border-radius: 2.5rem;
+      cursor: pointer;
+
+      color: var(--text-color-dim);
+      font-size: 1.4rem;
+      text-indent: -10rem;
+
+      &::after {
+        content: "";
+
+        position: absolute;
+        top: 0.25rem;
+        left: 0.25rem;
+
+        width: 2rem;
+        height: 2rem;
+
+        background-color: white;
+        border-radius: 50%;
+        transition: 0.3s;
+      }
+    }
+
+    input:checked + label {
+      background: var(--pink-500);
+
+      &::after {
+        left: calc(100% - 0.25rem);
+        transform: translateX(-100%);
+      }
+    }
+
+    label:active:after {
+      width: 3rem;
     }
   }
 }

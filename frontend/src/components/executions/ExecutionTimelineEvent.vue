@@ -1,6 +1,13 @@
 <template>
-  <li class="timelineEvent" :class="{ 'timelineEvent--odd': isOdd }">
-    <ExecutionTimelineEventIcon :event="event" :isOdd="isOdd" />
+  <li
+    class="timelineEvent"
+    :class="{ 'timelineEvent--odd': isOdd, 'timelineEvent--left': isLeftMode }"
+  >
+    <ExecutionTimelineEventIcon
+      :event="event"
+      :isOdd="isOdd"
+      :isLeftMode="isLeftMode"
+    />
     <div class="timelineEvent__content">
       <time
         class="timelineEvent__time"
@@ -12,6 +19,16 @@
       <h3 class="timelineEvent__title">{{ event.title }}</h3>
       <div v-if="event.subtitle" class="timelineEvent__subtitle">
         {{ event.subtitle }}
+      </div>
+      <div class="timelineEvent__icons">
+        <span
+          v-if="event.details && hasTracing"
+          class="hasTooltip hasTooltip--bottom-center"
+          aria-label="Includes Traces"
+          label="Includes Traces"
+        >
+          <TracingIcon />
+        </span>
       </div>
       <div class="timelineEvent__pills pills">
         <template v-if="event.steady_state_met !== undefined">
@@ -82,6 +99,14 @@
               </dd>
             </div>
           </dl>
+          <dl v-if="hasTracing">
+            <div>
+              <dt>Trace</dt>
+              <dd>
+                <XrayTrace :source="event.details.output" />
+              </dd>
+            </div>
+          </dl>
           <dl>
             <div>
               <dt>Output</dt>
@@ -116,16 +141,26 @@ import dayjs from "dayjs";
 
 import ExecutionTimelineEventIcon from "@/components/executions/ExecutionTimelineEventIcon.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
+import XrayTrace from "@/components/executions/XrayTrace.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import MaximizeIcon from "@/components/svg/MaximizeIcon.vue";
 import MinimizeIcon from "@/components/svg/MinimizeIcon.vue";
+import TracingIcon from "@/components/svg/TracingIcon.vue";
+
 import type { ExecutionTimelineEvent } from "@/types/executions";
 
 const props = defineProps<{
   event: ExecutionTimelineEvent;
   isOdd?: boolean;
+  isLeftMode: boolean;
 }>();
-const { event } = toRefs(props);
+const { event, isOdd, isLeftMode } = toRefs(props);
+
+const hasTracing = computed<boolean>(() => {
+  return (
+    event.value.details.activity.provider.module === "chaosaws.xray.probes"
+  );
+});
 
 const dateWithTimeZone = computed<string>(() => {
   if (event.value.date !== "") {
@@ -230,6 +265,18 @@ const preciseTime = computed<string>(() => {
     color: var(--text-color-dim);
     font-size: 1.2rem;
     text-transform: uppercase;
+  }
+
+  &__icons {
+    position: absolute;
+    top: var(--space-small);
+    right: var(--space-small);
+
+    color: var(--text-color-dim);
+
+    svg {
+      height: 2.4rem;
+    }
   }
 
   &__pills {
@@ -399,6 +446,31 @@ const preciseTime = computed<string>(() => {
           border-left: 1.2rem solid white;
         }
       }
+    }
+  }
+
+  &--left {
+    flex-direction: row-reverse;
+    padding-top: var(--space-medium);
+
+    .timelineEvent__content {
+      width: calc(100% - 7.2rem);
+
+      &::after {
+        right: auto;
+        left: -0.8rem;
+
+        border-right: 1.2rem solid white;
+        border-left: 0;
+      }
+    }
+
+    .timelineEvent__time {
+      right: auto;
+      left: 0;
+
+      text-align: left;
+      transform: translate(0, -5.4rem);
     }
   }
 }
