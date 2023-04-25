@@ -114,7 +114,7 @@ async def get_experiments_summary(
         .limit(limit)
     )
     experiments = results.scalars().all()
-    x_ids = [x["id"] for x in experiments]
+    x_ids = list(set([x["id"] for x in experiments]))
 
     executions = []
     for x_id in x_ids:
