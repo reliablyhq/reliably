@@ -81,7 +81,6 @@ function isThingDisplayed(index: number, total: number, max: number): boolean {
     return true;
   } else {
     const p = Math.ceil(total / max);
-    console.log(index, p, index % p);
     return index % p === 0 ? true : false;
   }
 }
