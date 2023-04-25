@@ -146,6 +146,7 @@ async def get_experiments_summary(
             )
         )
         .where(series.models.Series.org_id == str(org_id))
+        .where(series.models.Series.kind == "exp-scores")
         .where(series.models.Series.experiment_id.in_(x_ids))
     )
     scores = results.scalars().all()
@@ -171,7 +172,6 @@ async def get_experiments_summary(
         if x_mapping[xc["exp_id"]]["last_execution"] is None:
             x_mapping[xc["exp_id"]]["last_execution"] = xc["created_date"]
 
-    logger.info(scores)
     for sc in scores:
         x_mapping[sc["exp_id"]]["score"] = sc["score"]
         x_mapping[sc["exp_id"]]["trend"] = sc["trend"]
