@@ -124,6 +124,7 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import type {
+  EnvConfiguration,
   ExperimentDefinition,
   ExperimentImportPayload,
   Contributions,
@@ -183,6 +184,22 @@ let verification: ExperimentDefinition = {
   title: "Scaling deployment down has minimum impact over our availability",
   description:
     "How far down can we scale our deployment and still meet our criteria",
+  configuration: {
+    reliably_deployment_name: {
+        type: "env",
+        key: "RELIABLY_PARAM_DEPLOYMENT_NAME",
+    },
+    reliably_deployment_down: {
+        type: "env",
+        key: "RELIABLY_PARAM_DEPLOYMENT_SCALE_DOWN_TO",
+        default: 1,
+    },
+    reliably_deployment_up: {
+        type: "env",
+        key: "RELIABLY_PARAM_DEPLOYMENT_SCALE_UP_TO",
+        default: 1,
+    },
+  },
   extensions: [
     {
         name: "chatgpt",
@@ -258,11 +275,9 @@ const create = async (run: boolean) => {
     verification.title = `Scale down Kubernetes deployment '${deploymentName.value}' to ${scaleDownNumber.value} replicas during ${waitFor.value}s`;
     verification.contributions = contributions.value;
     verification.tags = tags.value;
-    verification.configuration = {
-      reliably_deployment_name: deploymentName.value,
-      reliably_deployment_down: scaleDownNumber.value,
-      reliably_deployment_up: scaleUpNumber.value,
-    };
+    (verification.configuration!.reliably_deployment_name as EnvConfiguration).default = deploymentName.value;
+    (verification.configuration!.reliably_deployment_down as EnvConfiguration).default = scaleDownNumber.value;
+    (verification.configuration!.reliably_deployment_up as EnvConfiguration).default = scaleUpNumber.value;
     let action = verification.method?.at(0) as Action;
     action.pauses = {
       after: waitFor.value,

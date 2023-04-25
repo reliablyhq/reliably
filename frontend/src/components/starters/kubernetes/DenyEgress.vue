@@ -78,6 +78,7 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import type {
+  EnvConfiguration,
   ExperimentDefinition,
   ExperimentImportPayload,
   Contributions,
@@ -118,6 +119,12 @@ let verification: ExperimentDefinition = {
   title: "Losing egress from pods should be alerted in some capacity",
   description:
     "Egress loss from pods is a pretty bad condition that we need to monitor for",
+  configuration: {
+    reliably_pod_label_selectors: {
+        type: "env",
+        key: "RELIABLY_PARAM_POD_LABEL_SELECTORS",
+    },
+  },
   method: [
     {
       type: "action",
@@ -184,9 +191,7 @@ const create = async (run: boolean) => {
     verification.title = `Drop egress from pods '${labelSelector.value}' during ${waitFor.value}s`;
     verification.contributions = contributions.value;
     verification.tags = tags.value;
-    verification.configuration = {
-      reliably_pod_label_selectors: labelSelector.value,
-    };
+    (verification.configuration!.reliably_pod_label_selectors as EnvConfiguration).default = labelSelector.value;
     let action = verification.method?.at(0) as Action;
     action.pauses = {
       after: waitFor.value,

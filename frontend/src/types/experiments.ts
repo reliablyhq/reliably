@@ -123,8 +123,14 @@ export interface Contributions {
   [key: string]: ContributionTypes;
 }
 
+export interface EnvConfiguration {
+    type: "env";
+    key: string;
+    default?: any;
+}
+
 export interface Configuration {
-  [key: string]: string | number | string[] | Configuration;
+  [key: string]: string | number | string[] | EnvConfiguration | Configuration;
 }
 
 export interface Secret {
