@@ -1,5 +1,8 @@
 <template>
   <div class="xrayTrace">
+    <p class="xrayTrace__timestamp">
+      Trace starts {{ humanReadableTime(start, "short", true) }}
+    </p>
     <ol class="xrayTrace__list list-reset">
       <li class="xrayTrace__header">
         <div>Name</div>
@@ -37,6 +40,7 @@
 <script setup lang="ts">
 import { toRefs, computed, ref } from "vue";
 import XrayTraceItem from "@/components/executions/XrayTraceItem.vue";
+import { humanReadableTime } from "@/utils/strings";
 
 import type { AwsXrayItem } from "@/types/executions";
 
@@ -88,10 +92,17 @@ function isThingDisplayed(index: number, total: number, max: number): boolean {
 
 <style lang="scss" scoped>
 .xrayTrace {
+  margin-top: var(--space-small);
   overflow-x: auto;
+
+  &__timestamp {
+    color: var(--text-color-dim);
+    font-size: 1.4rem;
+  }
 
   &__list {
     display: table;
+    margin-top: var(--space-small);
     width: 100%;
   }
 

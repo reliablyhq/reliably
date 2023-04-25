@@ -56,13 +56,22 @@ export function urlToRepository(url: string): Repository {
 }
 
 export function humanReadableTime(
-  timestamp: string | Date,
-  format?: string
+  timestamp: string | Date | number,
+  format?: string,
+  unix?: boolean
 ): string {
   if (format === "short") {
-    return dayjs(timestamp).format("D MMM YYYY, H:mm:ss");
+    if (unix && typeof timestamp === "number") {
+      return dayjs.unix(timestamp).format("D MMM YYYY, H:mm:ss");
+    } else {
+      return dayjs(timestamp).format("D MMM YYYY, H:mm:ss");
+    }
   } else {
-    return dayjs(timestamp).format("D MMMM YYYY, H:mm:ss");
+    if (unix && typeof timestamp === "number") {
+      return dayjs.unix(timestamp).format("D MMM YYYY, H:mm:ss");
+    } else {
+      return dayjs(timestamp).format("D MMMM YYYY, H:mm:ss");
+    }
   }
 }
 

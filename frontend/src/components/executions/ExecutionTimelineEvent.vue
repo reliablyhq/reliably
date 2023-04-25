@@ -20,6 +20,16 @@
       <div v-if="event.subtitle" class="timelineEvent__subtitle">
         {{ event.subtitle }}
       </div>
+      <div class="timelineEvent__icons">
+        <span
+          v-if="event.details && hasTracing"
+          class="hasTooltip hasTooltip--bottom-center"
+          aria-label="Includes Traces"
+          label="Includes Traces"
+        >
+          <TracingIcon />
+        </span>
+      </div>
       <div class="timelineEvent__pills pills">
         <template v-if="event.steady_state_met !== undefined">
           <div
@@ -89,11 +99,7 @@
               </dd>
             </div>
           </dl>
-          <dl
-            v-if="
-              event.details.activity.provider.module === 'chaosaws.xray.probes'
-            "
-          >
+          <dl v-if="hasTracing">
             <div>
               <dt>Trace</dt>
               <dd>
@@ -139,6 +145,7 @@ import XrayTrace from "@/components/executions/XrayTrace.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import MaximizeIcon from "@/components/svg/MaximizeIcon.vue";
 import MinimizeIcon from "@/components/svg/MinimizeIcon.vue";
+import TracingIcon from "@/components/svg/TracingIcon.vue";
 
 import type { ExecutionTimelineEvent } from "@/types/executions";
 
@@ -148,6 +155,12 @@ const props = defineProps<{
   isLeftMode: boolean;
 }>();
 const { event, isOdd, isLeftMode } = toRefs(props);
+
+const hasTracing = computed<boolean>(() => {
+  return (
+    event.value.details.activity.provider.module === "chaosaws.xray.probes"
+  );
+});
 
 const dateWithTimeZone = computed<string>(() => {
   if (event.value.date !== "") {
@@ -252,6 +265,18 @@ const preciseTime = computed<string>(() => {
     color: var(--text-color-dim);
     font-size: 1.2rem;
     text-transform: uppercase;
+  }
+
+  &__icons {
+    position: absolute;
+    top: var(--space-small);
+    right: var(--space-small);
+
+    color: var(--text-color-dim);
+
+    svg {
+      height: 2.4rem;
+    }
   }
 
   &__pills {
