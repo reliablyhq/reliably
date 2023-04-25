@@ -49,7 +49,7 @@ async def test_get_user_returns_a_single_user(
 
 
 @pytest.mark.anyio
-async def test_cannot_create_two_users_with_same_email(
+async def test_can_create_two_users_with_same_email(
     client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     _, _, authed_token = authed
@@ -67,10 +67,10 @@ async def test_cannot_create_two_users_with_same_email(
     username = fake.name()
     response = await client.post(
         "/api/v1/user",
-        json={"username": username, "email": email, "openid": {"sub": "xyz"}},
+        json={"username": username, "email": email, "openid": {"sub": "abc"}},
         headers=headers,
     )
-    assert response.status_code == 409
+    assert response.status_code == 201
 
 
 @pytest.mark.anyio

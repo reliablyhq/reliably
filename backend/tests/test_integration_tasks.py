@@ -62,22 +62,23 @@ def mock_gcp_calls(
 
 @pytest.mark.anyio
 async def test_store_integration_secrets_requires_an_environment(stack_ready, fake: Faker) -> None:
-    i = schemas.IntegrationFull(
-            id=uuid.uuid4(),
-            org_id=uuid.uuid4(),
-            name=fake.name(),
-            provider="slack",
-            vendor=None,
-            environment=environment.schemas.Environment(
+    with mock_gcp_calls():
+        i = schemas.IntegrationFull(
                 id=uuid.uuid4(),
                 org_id=uuid.uuid4(),
                 name=fake.name(),
-                created_date=datetime.utcnow(),
-                envvars=environment.schemas.EnvironmentVars(__root__=[]),
-                secrets=environment.schemas.EnvironmentSecrets(__root__=[])
+                provider="slack",
+                vendor=None,
+                environment=environment.schemas.Environment(
+                    id=uuid.uuid4(),
+                    org_id=uuid.uuid4(),
+                    name=fake.name(),
+                    created_date=datetime.utcnow(),
+                    envvars=environment.schemas.EnvironmentVars(__root__=[]),
+                    secrets=environment.schemas.EnvironmentSecrets(__root__=[])
+                )
             )
-        )
-    assert await tasks.store_integration_secrets(i) is None
+        assert await tasks.store_integration_secrets(i) is None
 
 
 @pytest.mark.anyio

@@ -691,7 +691,9 @@ async def test_execution_get_journal(
         headers=headers,
     )
     assert response.status_code == 200
-    assert response.json() == {"title": "hello world"}
+    r = response.json()
+    assert r["title"] == "hello world"
+    assert "start" in r
 
 
 @pytest.mark.anyio
@@ -825,8 +827,9 @@ async def test_cannot_update_execution_result_from_another_org(
         headers=headers,
     )
     assert response.status_code == 200
-    assert response.json() == {"title": "hello world"}
-
+    r = response.json()
+    assert r["title"] == "hello world"
+    assert "start" in r
 
 
 @pytest.mark.anyio

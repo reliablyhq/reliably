@@ -118,9 +118,11 @@ async def test_cannot_create_user_with_same_email(stack_ready, fake: Faker):
         username=username, email=email, openid={"sub": "xyz"}
     )
 
-    with pytest.raises(errors.UserAlreadyExistError):
+    try:
         async with SessionLocal() as db:
             await crud.create_user(db, u)
+    except errors.UserAlreadyExistError:
+        pytest.fail("create two users with the same email is tolerated")
 
 
 @pytest.mark.anyio

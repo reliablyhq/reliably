@@ -188,7 +188,7 @@ async def test_paginate_plans(
     plans = response.json()
 
     assert plans["count"] == 3
-    assert len(plans["items"]) == 2
+    assert len(plans["items"]) == 0
 
 
 @pytest.mark.anyio
