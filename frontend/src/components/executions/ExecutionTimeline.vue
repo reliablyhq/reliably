@@ -704,30 +704,39 @@ onMounted(async () => {
     }
 
     label {
-      cursor: pointer;
-      text-indent: -9999px;
-      width: 5rem;
-      height: 2.5rem;
-      background: grey;
-      display: block;
-      border-radius: 2.5rem;
       position: relative;
+
+      display: block;
+      height: 2.5rem;
+      width: 5rem;
+      padding-top: 0.2rem;
+
+      background-color: var(--grey-400);
+      border-radius: 2.5rem;
+      cursor: pointer;
+
+      color: var(--text-color-dim);
+      font-size: 1.4rem;
+      text-indent: -10rem;
 
       &::after {
         content: "";
+
         position: absolute;
         top: 0.25rem;
         left: 0.25rem;
+
         width: 2rem;
         height: 2rem;
-        background: #fff;
+
+        background-color: white;
         border-radius: 50%;
         transition: 0.3s;
       }
     }
 
     input:checked + label {
-      background: #bada55;
+      background: var(--pink-500);
 
       &::after {
         left: calc(100% - 0.25rem);
