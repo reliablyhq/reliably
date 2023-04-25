@@ -14,7 +14,6 @@ from fastapi import (
     status,
 )
 from fastapi.responses import PlainTextResponse
-from opentelemetry.instrumentation.fastapi import _get_route_details
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import flag_modified
 
@@ -23,7 +22,7 @@ from app.dependencies.auth import with_user_in_org
 from app.dependencies.billing import must_be_within_billing_limits
 from app.dependencies.database import SessionLocal, get_db
 from app.dependencies.org import valid_org
-from app.observability import get_current_span, span
+from app.observability import span
 
 from . import crud, models, schemas, validators
 
@@ -195,8 +194,6 @@ async def get_user_state(
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, Any] | None:
-    logger.info(_get_route_details(request.scope))
-    logger.info(get_current_span())
     if not await crud.is_execution_linked_to_experiment(
         db, exp.id, exec.id  # type: ignore
     ):
@@ -236,8 +233,6 @@ async def set_user_state(
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> None:
-    logger.info(_get_route_details(request.scope))
-    logger.info(get_current_span())
     attrs = {
         "org_id": str(org.id),
         "exp_id": str(exp.id),
@@ -245,8 +240,7 @@ async def set_user_state(
         "user_id": str(user.id),
         "state": state.current,
     }
-    with span("set-execution-state", attributes=attrs) as s:
-        logger.info(s.get_span_context())
+    with span("set-execution-state", attributes=attrs):
         if not await crud.is_execution_linked_to_experiment(
             db, exp.id, exec.id  # type: ignore
         ):

@@ -10,7 +10,6 @@ from fastapi import (
     Query,
     status,
 )
-from opentelemetry.instrumentation.fastapi import _get_route_details
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
@@ -18,7 +17,7 @@ from app import account, agent, organization
 from app.dependencies.auth import with_user_in_org
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
-from app.observability import get_current_span, span
+from app.observability import span
 
 from . import crud, models, schemas, validators
 from .providers import delete_plan, schedule_plan
@@ -96,8 +95,6 @@ async def create(
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> models.Plan:
-    logger.info(_get_route_details(request.scope))
-    logger.info(get_current_span())
     attrs = {
         "org_id": str(org.id),
         "user_id": str(user.id),
@@ -191,9 +188,6 @@ async def set_status(
     plan: models.Plan = Depends(validators.valid_plan),
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, bool]:
-    logger.info(_get_route_details(request.scope))
-    logger.info(get_current_span())
-    logger.info(request.headers)
     attrs = {
         "plan_id": str(plan.id),
         "status": status.status.value,
