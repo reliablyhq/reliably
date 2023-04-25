@@ -1,3 +1,4 @@
+import logging
 from typing import Any, Dict, List, cast
 
 from pydantic import UUID4
@@ -19,6 +20,7 @@ __all__ = [
     "get_all_experiments",
     "get_experiments_summary",
 ]
+logger = logging.getLogger()
 
 
 async def create_experiment(
@@ -108,6 +110,7 @@ async def get_experiments_summary(
         )
         .where(models.Experiment.org_id == str(org_id))
         .order_by(asc(models.Experiment.definition["title"]))
+        .distinct(models.Experiment.id)
         .offset(page)
         .limit(limit)
     )
@@ -169,6 +172,7 @@ async def get_experiments_summary(
         if x_mapping[xc["exp_id"]]["last_execution"] is None:
             x_mapping[xc["exp_id"]]["last_execution"] = xc["created_date"]
 
+    logger.info(scores)
     for sc in scores:
         x_mapping[sc["exp_id"]]["score"] = sc["score"]
         x_mapping[sc["exp_id"]]["trend"] = sc["trend"]
