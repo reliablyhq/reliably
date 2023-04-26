@@ -207,27 +207,48 @@ const remaining = computed<RemainingForUi>(() => {
 
   if (plan === "free") {
     return {
-      experiments: `<strong>${currentSub.value.plan.remaining.experiments}</strong>/5`,
-      minutes: `<strong>${currentSub.value.plan.remaining.minutes}</strong>/180`,
-      members: `<strong>${currentSub.value.plan.remaining.members}</strong>/1`,
+      experiments: `<strong>${Math.max(
+        0,
+        currentSub.value.plan.remaining.experiments
+      )}</strong>/5`,
+      minutes: `<strong>${Math.max(
+        0,
+        currentSub.value.plan.remaining.minutes
+      )}</strong>/180`,
+      members: `<strong>${Math.max(
+        0,
+        currentSub.value.plan.remaining.members
+      )}</strong>/1`,
     };
   } else if (plan === "start") {
     return {
       experiments: "<strong>Unlimited</strong>",
-      minutes: `<strong>${currentSub.value.plan.remaining.minutes}</strong>/300`,
-      members: `<strong>${currentSub.value.plan.remaining.members}</strong>/3`,
+      minutes: `<strong>${Math.max(
+        0,
+        currentSub.value.plan.remaining.minutes
+      )}</strong>/300`,
+      members: `<strong>${Math.max(
+        0,
+        currentSub.value.plan.remaining.members
+      )}</strong>/3`,
     };
   } else if (plan === "scale") {
     return {
       experiments: "<strong>Unlimited</strong>",
       minutes: "<strong>Unlimited</strong>",
-      members: `<strong>${currentSub.value.plan.remaining.members}</strong>/5`,
+      members: `<strong>${Math.max(
+        0,
+        currentSub.value.plan.remaining.members
+      )}</strong>/5`,
     };
   } else {
     return {
-      experiments: currentSub.value.plan.remaining.experiments.toString(),
-      minutes: currentSub.value.plan.remaining.minutes.toString(),
-      members: currentSub.value.plan.remaining.members.toString(),
+      experiments: Math.max(
+        0,
+        currentSub.value.plan.remaining.experiments
+      ).toString(),
+      minutes: Math.max(0, currentSub.value.plan.remaining.minutes).toString(),
+      members: Math.max(0, currentSub.value.plan.remaining.members).toString(),
     };
   }
 });
