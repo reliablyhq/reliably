@@ -132,6 +132,8 @@ function generateTimeline() {
         position: relative;
 
         min-width: 50rem;
+
+        font-weight: 400;
       }
     }
   }
