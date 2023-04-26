@@ -111,6 +111,14 @@
         >
           <FileText />
         </a>
+        <button
+          @click.prevent="openPrint"
+          class="button button--icon hasTooltip hasTooltip--bottom-center"
+          aria-label="Print this page"
+          label="Print this page"
+        >
+          <PrinterIcon />
+        </button>
       </header>
       <dl>
         <div>
@@ -231,6 +239,7 @@ import ExecutionTimeline from "@/components/executions/ExecutionTimeline.vue";
 import ExecutionTriggeredProbes from "@/components/executions/ExecutionTriggeredProbes.vue";
 import FileText from "@/components/svg/FileText.vue";
 import BookOpen from "@/components/svg/BookOpen.vue";
+import PrinterIcon from "@/components/svg/PrinterIcon.vue";
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 
 import {
@@ -473,6 +482,10 @@ async function refreshExecution(): Promise<void> {
   if (exec.value!.user_state.current === "finished") {
     clearInterval(refreshInterval);
   }
+}
+
+function openPrint() {
+  window.print();
 }
 
 onMounted(async () => {
