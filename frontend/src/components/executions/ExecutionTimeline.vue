@@ -84,10 +84,23 @@ function addSSHDuringEndedEvent() {
   isSSHDuringComplete.value = true;
 }
 
+let runEvents: ExecutionTimelineEvent[] = [];
 let execEvents: ExecutionTimelineEvent[] = [];
 const isMethodComplete = ref<boolean>(false);
 function addMethodEndedEvent() {
-  console.log("adding method complete event");
+  execEvents = runEvents.concat(ssDuringEvents);
+  if (execEvents.length) {
+    execEvents.sort((a, b) => {
+      return sortEventsByDate(a, b);
+    });
+    let start = execEvents[0].date;
+    execEvents.unshift({
+      title: "Starting Method",
+      subtitle: "Info",
+      date: start,
+      type: "info",
+    });
+  }
   let methodEnd = execEvents[execEvents.length - 1].date;
   execEvents.push({
     title: "Method Ended",
@@ -242,7 +255,6 @@ const buildTimeline = () => {
     isSSHBeforeComplete.value = true;
   }
   let run = execution.value.result.run;
-  let runEvents: ExecutionTimelineEvent[] = [];
   if (run.length) {
     if (!isSSHBeforeComplete.value) {
       addSSHBeforeEndedEvent();
@@ -597,20 +609,7 @@ const buildTimeline = () => {
 
   timeline.value.push(...prechecks);
   timeline.value.push(...ssBeforeEvents);
-  execEvents = runEvents.concat(ssDuringEvents);
-  if (execEvents.length) {
-    execEvents.sort((a, b) => {
-      return sortEventsByDate(a, b);
-    });
-    let start = execEvents[0].date;
-    execEvents.unshift({
-      title: "Starting Method",
-      subtitle: "Info",
-      date: start,
-      type: "info",
-    });
-    timeline.value.push(...execEvents);
-  }
+  timeline.value.push(...execEvents);
   timeline.value.push(...ssAfterEvents);
   timeline.value.push(...beforeRollbacksSafeguards);
   timeline.value.push(...rollbacksEvents);
