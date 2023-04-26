@@ -120,6 +120,10 @@ onMounted(async () => {
     display: flex;
     gap: 0.6rem;
 
+    @media print {
+      display: none;
+    }
+
     .jsonViewerSwitch {
       padding: 0.4rem;
 

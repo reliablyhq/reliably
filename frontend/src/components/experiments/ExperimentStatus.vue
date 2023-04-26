@@ -96,6 +96,16 @@ const humanReadableTime = computed<string>(() => {
   text-align: center;
   text-transform: capitalize;
 
+  @media print {
+    display: block;
+    padding: 0;
+
+    font-size: 2.4rem;
+    text-align: left;
+
+    animation: none !important;
+  }
+
   &--running,
   &--paused {
     animation: 2.25s infinite linear runningPulse;
