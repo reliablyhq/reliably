@@ -14,7 +14,6 @@
             <span
               v-for="(m, index) in marks"
               class="timeline__mark"
-              :class="{ 'timeline__mark--hidden': !m.display }"
               :style="`left: ${(100 * index) / (marks.length - 1)}%`"
             >
               <span :class="{ 'screen-reader-text': !m.displayLegend }">
@@ -63,29 +62,26 @@ function updateEnd(incomingEnd: number) {
   generateTimeline();
 }
 
-interface mark {
-  legend: string;
-  display: boolean;
-  displayLegend: boolean;
-}
-const marks = ref<mark[]>([]);
+const marks = ref<
+  {
+    legend: string;
+    displayLegend: boolean;
+  }[]
+>([]);
 function generateTimeline() {
   marks.value = [];
-  for (let i: number = 0; i <= end.value; i++) {
+
+  // 20 marks at most
+  // Find step between each mark
+  const step: number = Math.ceil(end.value / 20);
+
+  const totalSteps: number = end.value / step + 1;
+
+  for (let i: number = 0; i <= totalSteps; i++) {
     marks.value.push({
-      legend: `${i}ms`,
-      display: isThingDisplayed(i, end.value, 20),
-      displayLegend: isThingDisplayed(i, end.value, 10),
+      legend: `${step * i}ms`,
+      displayLegend: totalSteps < 11 || i % 2 === 0,
     });
-  }
-}
-function isThingDisplayed(index: number, total: number, max: number): boolean {
-  // we display 20 marks and 10 marks legends at most
-  if (total < max + 1) {
-    return true;
-  } else {
-    const p = Math.ceil(total / max);
-    return index % p === 0 ? true : false;
   }
 }
 </script>
@@ -136,6 +132,8 @@ function isThingDisplayed(index: number, total: number, max: number): boolean {
         position: relative;
 
         min-width: 50rem;
+
+        font-weight: 400;
       }
     }
   }
