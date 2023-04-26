@@ -3,6 +3,7 @@
     class="executionTimeline"
     :class="{ 'executionTimeline--left': isLeftMode }"
   >
+    {{ isMethodComplete }}
     <div class="executionTimelineToggle">
       <input
         type="checkbox"
@@ -58,7 +59,7 @@ const isSSHBeforeComplete = ref<boolean>(false);
 function addSSHBeforeEndedEvent() {
   let end = ssBeforeEvents[ssBeforeEvents.length - 1].date;
   ssBeforeEvents.push({
-    title: "Steady States (Before Experiment) Probes Ended",
+    title: "Steady States (Before Method) Probes Ended",
     subtitle: "Info",
     date: end,
     type: "info",
@@ -73,7 +74,7 @@ const isSSHDuringComplete = ref<boolean>(false);
 function addSSHDuringEndedEvent() {
   let end = ssDuringEvents[ssDuringEvents.length - 1].date;
   ssDuringEvents.push({
-    title: "Steady States (During Experiment) Probes Ended",
+    title: "Steady States (During Method) Probes Ended",
     subtitle: "Info",
     date: end,
     type: "info",
@@ -83,9 +84,23 @@ function addSSHDuringEndedEvent() {
   isSSHDuringComplete.value = true;
 }
 
+let runEvents: ExecutionTimelineEvent[] = [];
 let execEvents: ExecutionTimelineEvent[] = [];
 const isMethodComplete = ref<boolean>(false);
 function addMethodEndedEvent() {
+  execEvents = runEvents.concat(ssDuringEvents);
+  if (execEvents.length) {
+    execEvents.sort((a, b) => {
+      return sortEventsByDate(a, b);
+    });
+    let start = execEvents[0].date;
+    execEvents.unshift({
+      title: "Starting Method",
+      subtitle: "Info",
+      date: start,
+      type: "info",
+    });
+  }
   let methodEnd = execEvents[execEvents.length - 1].date;
   execEvents.push({
     title: "Method Ended",
@@ -101,7 +116,7 @@ const isSSHAfterComplete = ref<boolean>(false);
 function addSSHAfterEndedEvent() {
   let end = ssAfterEvents[ssAfterEvents.length - 1].date;
   ssAfterEvents.push({
-    title: "Steady States (After Execution) Probes Ended",
+    title: "Steady States (After Method) Probes Ended",
     subtitle: "Info",
     date: end,
     type: "info",
@@ -230,7 +245,7 @@ const buildTimeline = () => {
       });
       let start = ssBeforeEvents[0].date;
       ssBeforeEvents.unshift({
-        title: "Starting Steady States (Before Experiment) Probes",
+        title: "Starting Steady States (Before Method) Probes",
         subtitle: "Info",
         date: start,
         type: "info",
@@ -240,9 +255,8 @@ const buildTimeline = () => {
     isSSHBeforeComplete.value = true;
   }
   let run = execution.value.result.run;
-  let runEvents: ExecutionTimelineEvent[] = [];
   if (run.length) {
-    if (!isSSHBeforeComplete) {
+    if (!isSSHBeforeComplete.value) {
       addSSHBeforeEndedEvent();
     }
     run.forEach((r: any) => {
@@ -307,7 +321,7 @@ const buildTimeline = () => {
   }
   let ssDuring = execution.value.result.steady_states.during.probes;
   if (ssDuring !== undefined && ssDuring.length) {
-    if (!isSSHBeforeComplete) {
+    if (!isSSHBeforeComplete.value) {
       addSSHBeforeEndedEvent();
     }
     ssDuring.forEach((probe: any) => {
@@ -377,7 +391,7 @@ const buildTimeline = () => {
     });
     let start = ssDuringEvents[0].date;
     ssDuringEvents.unshift({
-      title: "Starting Steady States (During Experiment) Probes",
+      title: "Starting Steady States (During Method) Probes",
       subtitle: "Info",
       date: start,
       type: "info",
@@ -386,13 +400,13 @@ const buildTimeline = () => {
     isSSHDuringComplete.value = true;
   }
   if (execution.value.result.steady_states.after !== null) {
-    if (!isSSHBeforeComplete) {
+    if (!isSSHBeforeComplete.value) {
       addSSHBeforeEndedEvent();
     }
-    if (!isSSHDuringComplete) {
+    if (!isSSHDuringComplete.value) {
       addSSHDuringEndedEvent();
     }
-    if (!isMethodComplete) {
+    if (!isMethodComplete.value) {
       addMethodEndedEvent();
     }
 
@@ -465,7 +479,7 @@ const buildTimeline = () => {
       });
       let start = ssAfterEvents[0].date;
       ssAfterEvents.unshift({
-        title: "Starting Steady States (After Execution) Probes",
+        title: "Starting Steady States (After Method) Probes",
         subtitle: "Info",
         date: start,
         type: "info",
@@ -487,16 +501,16 @@ const buildTimeline = () => {
   }
   let rollbacks = execution.value.result.rollbacks;
   if (rollbacks !== undefined && rollbacks.length) {
-    if (!isSSHBeforeComplete) {
+    if (!isSSHBeforeComplete.value) {
       addSSHBeforeEndedEvent();
     }
-    if (!isSSHBeforeComplete) {
+    if (!isSSHBeforeComplete.value) {
       addSSHBeforeEndedEvent();
     }
-    if (!isMethodComplete) {
+    if (!isMethodComplete.value) {
       addMethodEndedEvent();
     }
-    if (!isSSHAfterComplete) {
+    if (!isSSHAfterComplete.value) {
       addSSHAfterEndedEvent();
     }
 
@@ -577,38 +591,25 @@ const buildTimeline = () => {
     isRollbacksComplete.value = true;
   }
 
-  if (!isSSHBeforeComplete) {
+  if (!isSSHBeforeComplete.value) {
     addSSHBeforeEndedEvent();
   }
-  if (!isSSHBeforeComplete) {
+  if (!isSSHBeforeComplete.value) {
     addSSHBeforeEndedEvent();
   }
-  if (!isMethodComplete) {
+  if (!isMethodComplete.value) {
     addMethodEndedEvent();
   }
-  if (!isSSHAfterComplete) {
+  if (!isSSHAfterComplete.value) {
     addSSHAfterEndedEvent();
   }
-  if (!isRollbacksComplete) {
+  if (!isRollbacksComplete.value) {
     addRollbacksEndedEvent();
   }
 
   timeline.value.push(...prechecks);
   timeline.value.push(...ssBeforeEvents);
-  execEvents = runEvents.concat(ssDuringEvents);
-  if (execEvents.length) {
-    execEvents.sort((a, b) => {
-      return sortEventsByDate(a, b);
-    });
-    let start = execEvents[0].date;
-    execEvents.unshift({
-      title: "Starting Method",
-      subtitle: "Info",
-      date: start,
-      type: "info",
-    });
-    timeline.value.push(...execEvents);
-  }
+  timeline.value.push(...execEvents);
   timeline.value.push(...ssAfterEvents);
   timeline.value.push(...beforeRollbacksSafeguards);
   timeline.value.push(...rollbacksEvents);
