@@ -3,7 +3,6 @@
     class="executionTimeline"
     :class="{ 'executionTimeline--left': isLeftMode }"
   >
-    {{ isMethodComplete }}
     <div class="executionTimelineToggle">
       <input
         type="checkbox"
@@ -88,26 +87,15 @@ let runEvents: ExecutionTimelineEvent[] = [];
 let execEvents: ExecutionTimelineEvent[] = [];
 const isMethodComplete = ref<boolean>(false);
 function addMethodEndedEvent() {
-  execEvents = runEvents.concat(ssDuringEvents);
   if (execEvents.length) {
-    execEvents.sort((a, b) => {
-      return sortEventsByDate(a, b);
-    });
-    let start = execEvents[0].date;
-    execEvents.unshift({
-      title: "Starting Method",
+    let methodEnd = execEvents[execEvents.length - 1].date;
+    execEvents.push({
+      title: "Method Ended",
       subtitle: "Info",
-      date: start,
+      date: methodEnd,
       type: "info",
     });
   }
-  let methodEnd = execEvents[execEvents.length - 1].date;
-  execEvents.push({
-    title: "Method Ended",
-    subtitle: "Info",
-    date: methodEnd,
-    type: "info",
-  });
   isMethodComplete.value = true;
 }
 
@@ -398,6 +386,20 @@ const buildTimeline = () => {
     });
   } else {
     isSSHDuringComplete.value = true;
+  }
+  let tmpExecEvents = runEvents.concat(ssDuringEvents);
+  if (tmpExecEvents.length) {
+    tmpExecEvents.sort((a, b) => {
+      return sortEventsByDate(a, b);
+    });
+    let start = tmpExecEvents[0].date;
+    execEvents.push({
+      title: "Starting Method",
+      subtitle: "Info",
+      date: start,
+      type: "info",
+    });
+    execEvents.push(...tmpExecEvents);
   }
   if (execution.value.result.steady_states.after !== null) {
     if (!isSSHBeforeComplete.value) {
