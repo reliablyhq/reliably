@@ -76,15 +76,11 @@ function generateTimeline() {
   const step: number = Math.ceil(end.value / 20);
 
   const totalSteps: number = end.value / step + 1;
-  let areAllLegendsDisplayed: boolean = true;
-  if (totalSteps > 10) {
-    areAllLegendsDisplayed = false;
-  }
 
   for (let i: number = 0; i <= totalSteps; i++) {
     marks.value.push({
       legend: `${step * i}ms`,
-      displayLegend: areAllLegendsDisplayed ? true : i % 2 === 0,
+      displayLegend: totalSteps < 11 || i % 2 === 0,
     });
   }
 }
