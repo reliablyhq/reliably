@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from diagrams import Cluster, Diagram, Edge
 from diagrams.gcp.network import Armor
 from diagrams.gcp.network import LoadBalancing
@@ -10,6 +12,8 @@ from diagrams.onprem.compute import Server
 from diagrams.onprem.database import PostgreSQL
 from diagrams.onprem.client import Users
 from diagrams.generic.storage import Storage
+
+CWD = Path.cwd()
 
 with Diagram("Mixed", show=False, filename="output/mixed"):
     users = Users("Your Teams")
@@ -47,8 +51,8 @@ with Diagram("Mixed", show=False, filename="output/mixed"):
         env = Storage("environment")
 
         with Cluster("Reliably CLI (containers, K8S, CI, ...)"):
-            cli = Custom("Plan Command", "./content/extra/reliably_generic.png")
-            ctk = Custom("Chaos Toolkit", "./content/extra/chaostoolkit_generic.png")
+            cli = Custom("Plan Command", f"{CWD}/content/extra/reliably_generic.png")
+            ctk = Custom("Chaos Toolkit", f"{CWD}/content/extra/chaostoolkit_generic.png")
             cli - Edge(style="dashed") - ctk
             cli - Edge(style="dashed") - env
             ctk - Edge(color="darkgreen") - target

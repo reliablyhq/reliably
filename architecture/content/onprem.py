@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from diagrams import Cluster, Diagram, Edge
 from diagrams.custom import Custom
 from diagrams.onprem.compute import Server
@@ -7,6 +9,8 @@ from diagrams.generic.storage import Storage
 from diagrams.programming.framework import FastAPI 
 from diagrams.onprem.network import Nginx
 from diagrams.onprem.network import Traefik
+
+CWD = Path.cwd()
 
 with Diagram("On Premise", show=False, filename="output/onprem"):
     users = Users("Your Teams")
@@ -35,8 +39,8 @@ with Diagram("On Premise", show=False, filename="output/onprem"):
         env = Storage("environment")
 
         with Cluster("Reliably CLI"):
-            cli = Custom("Plan Command", "./content/extra/reliably_generic.png")
-            ctk = Custom("Chaos Toolkit", "./content/extra/chaostoolkit_generic.png")
+            cli = Custom("Plan Command", f"{CWD}/content/extra/reliably_generic.png")
+            ctk = Custom("Chaos Toolkit", f"{CWD}/content/extra/chaostoolkit_generic.png")
             cli - Edge(style="dashed") - ctk
             cli - Edge(style="dashed") - env
             ctk - Edge(color="darkgreen") - target

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from diagrams import Cluster, Diagram, Edge
 from diagrams.gcp.network import Armor
 from diagrams.gcp.network import LoadBalancing
@@ -10,6 +12,8 @@ from diagrams.onprem.compute import Server
 from diagrams.onprem.database import PostgreSQL
 from diagrams.onprem.client import Users
 
+CWD = Path.cwd()
+
 with Diagram("Cloud", show=False, filename="output/cloud"):
     users = Users("Your Teams")
 
@@ -20,7 +24,7 @@ with Diagram("Cloud", show=False, filename="output/cloud"):
 
         kms = KMS("KMS")
         cdn = CDN("CDN")
-        sm = Custom("Secret Manager", "./content/extra/gcp_secretmanager.png")
+        sm = Custom("Secret Manager", f"{CWD}/content/extra/gcp_secretmanager.png")
 
         with Cluster("Endpoints"):
             with Cluster("API"):
@@ -41,8 +45,8 @@ with Diagram("Cloud", show=False, filename="output/cloud"):
 
         with Cluster("Scheduled Jobs"):
             with Cluster("Job"):
-                job = Custom("Plan Command", "./content/extra/reliably_generic.png")
-                ctk = Custom("Chaos Toolkit", "./content/extra/chaostoolkit_generic.png")
+                job = Custom("Plan Command", f"{CWD}/content/extra/reliably_generic.png")
+                ctk = Custom("Chaos Toolkit", f"{CWD}/content/extra/chaostoolkit_generic.png")
                 job - Edge(style="dashed") - ctk
                 iam = Iam("Allowed Roles")
 
