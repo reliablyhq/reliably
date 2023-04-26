@@ -50,6 +50,10 @@
     margin-left: auto;
     padding-left: var(--space-medium);
 
+    @media print {
+      display: none;
+    }
+
     > * + * {
       margin-left: var(--space-small);
     }

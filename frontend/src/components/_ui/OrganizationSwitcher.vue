@@ -62,6 +62,10 @@ onMounted(async () => {
 <style lang="scss" scoped>
 @use "../../styles/abstracts/mixins" as *;
 .organizationSwitcher {
+  @media print {
+    display: none;
+  }
+
   position: relative;
 
   margin-left: var(--space-medium);

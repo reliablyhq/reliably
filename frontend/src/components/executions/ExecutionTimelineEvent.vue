@@ -72,7 +72,7 @@
       >
         <ExperimentStatus :status="event.execution_status" />
       </div>
-      <details v-if="event.details" class="timelineEventDetail">
+      <details v-if="event.details" ref="details" class="timelineEventDetail">
         <summary>
           <MaximizeIcon />
           <MinimizeIcon />
@@ -136,7 +136,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, computed } from "vue";
+import { toRefs, computed, ref, onMounted, onBeforeUnmount } from "vue";
 import dayjs from "dayjs";
 
 import ExecutionTimelineEventIcon from "@/components/executions/ExecutionTimelineEventIcon.vue";
@@ -181,6 +181,30 @@ const preciseTime = computed<string>(() => {
     return "";
   }
 });
+
+const details = ref<HTMLInputElement | null>(null);
+const wereDetailsClosed = ref<boolean>(true);
+function handleBeforePrint() {
+  if (details.value && !details.value.hasAttribute("open")) {
+    details.value.setAttribute("open", "");
+    wereDetailsClosed.value = false;
+  }
+}
+function handleAfterPrint() {
+  if (wereDetailsClosed) {
+    details.value?.removeAttribute("open");
+  }
+}
+
+onMounted(() => {
+  window.addEventListener("beforeprint", handleBeforePrint);
+  window.addEventListener("afterprint", handleAfterPrint);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("beforeprint", handleBeforePrint);
+  window.removeEventListener("afterprint", handleAfterPrint);
+});
 </script>
 
 <style lang="scss" scoped>
@@ -196,8 +220,18 @@ const preciseTime = computed<string>(() => {
     padding-top: 0;
   }
 
+  @media print {
+    flex-direction: column;
+  }
+
   & + & {
     margin-top: var(--space-large);
+
+    @media print {
+      margin-top: var(--space-small);
+
+      border-top: 0.1rem solid var(--grey-500);
+    }
   }
 
   &__content {
@@ -213,6 +247,12 @@ const preciseTime = computed<string>(() => {
 
     @media (min-width: 44rem) {
       width: calc(50% - 4.8rem);
+    }
+
+    @media print {
+      order: 2;
+
+      padding-left: 0;
     }
 
     &::after {
@@ -250,6 +290,11 @@ const preciseTime = computed<string>(() => {
       font-size: 1.4rem;
 
       transform: translate(-100%, -50%);
+    }
+
+    @media print {
+      top: 0;
+      left: 0;
     }
   }
 
@@ -328,6 +373,10 @@ const preciseTime = computed<string>(() => {
 
       &:hover {
         background-color: var(--grey-200);
+      }
+
+      @media print {
+        display: none;
       }
     }
 
@@ -419,15 +468,21 @@ const preciseTime = computed<string>(() => {
         scrollbar-width: thin;
       }
     }
+
+    // @media print {
+    //   &::details-content {
+    //     display: contents;
+    //   }
+    // }
   }
 
   &--odd {
-    @media (min-width: 44rem) {
+    @media screen and (min-width: 44rem) {
       flex-direction: row;
     }
 
     .timelineEvent__time {
-      @media (min-width: 44rem) {
+      @media screen and (min-width: 44rem) {
         right: auto;
         left: calc(100% + 9.6rem);
 
@@ -437,7 +492,7 @@ const preciseTime = computed<string>(() => {
     }
 
     .timelineEvent__content {
-      @media (min-width: 44rem) {
+      @media screen and (min-width: 44rem) {
         &::after {
           right: -0.8rem;
           left: auto;

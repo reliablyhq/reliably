@@ -29,6 +29,11 @@ const { dependencies } = toRefs(props);
   border-radius: var(--border-radius-s);
   list-style: none;
 
+  @media print {
+    display: block;
+    list-style: disc;
+  }
+
   li {
     padding-right: var(--space-medium);
 

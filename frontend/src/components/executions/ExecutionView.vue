@@ -504,6 +504,12 @@ onMounted(async () => {
       h2 {
         margin-right: auto;
       }
+
+      a {
+        @media print {
+          display: none;
+        }
+      }
     }
 
     > div,
@@ -521,6 +527,10 @@ onMounted(async () => {
 
       > div {
         flex: 1;
+
+        @media print {
+          flex: auto;
+        }
       }
 
       > div + div {
@@ -533,20 +543,6 @@ onMounted(async () => {
         color: var(--text-color-dim);
         font-size: 1.4rem;
         text-transform: uppercase;
-      }
-    }
-
-    &--ssh {
-      dl {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-    }
-
-    &--run {
-      dl:last-child {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
   }
