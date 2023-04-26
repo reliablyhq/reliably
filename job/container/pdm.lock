@@ -175,7 +175,7 @@ summary = "Addons for your Chaos Toolkit experiments"
 
 [[package]]
 name = "chaostoolkit-aws"
-version = "0.23.1"
+version = "0.23.2"
 requires_python = ">=3.7"
 summary = "Chaos Toolkit Extension for AWS"
 dependencies = [
@@ -1318,7 +1318,7 @@ summary = "Alternative regular expression module, to replace re."
 
 [[package]]
 name = "reliably-cli"
-version = "0.5.50"
+version = "0.5.51"
 requires_python = ">=3.10"
 summary = "Reliably CLI"
 dependencies = [
@@ -1931,9 +1931,9 @@ content_hash = "sha256:e11a9cea899a8e7cca808427c39332a0190068010a7f17b9683c49279
     {url = "https://files.pythonhosted.org/packages/ee/41/5836bdeb4a881afa0d2d166707f39b6e83a3d2f838c369f8822b6b7b9112/chaostoolkit_addons-0.8.6-py2.py3-none-any.whl", hash = "sha256:6f3411119ca4a249ebd180ef449c7ca273e271dff5875d37bb5e717e2e976fca"},
     {url = "https://files.pythonhosted.org/packages/fb/97/1065c494604377068cf849ac186007e9f40dfadd91fca993ca23b3adfe78/chaostoolkit-addons-0.8.6.tar.gz", hash = "sha256:09e9f2d726d7249302bdcb1b11cfd1de9c29170ba52bce33b9d89492685168da"},
 ]
-"chaostoolkit-aws 0.23.1" = [
-    {url = "https://files.pythonhosted.org/packages/80/a4/35acc2c3de1eb345dc00c5c2888923e83e157eebe3c9a21306b9d3cc4769/chaostoolkit-aws-0.23.1.tar.gz", hash = "sha256:54cb7828a76277933e72737e4788f7c3efbd8245fb4c003d9651c746945a0d9d"},
-    {url = "https://files.pythonhosted.org/packages/b2/ec/141ffe7c56c55bfe102d88cf81ef2a74804c58add5b57a8343072bfa248b/chaostoolkit_aws-0.23.1-py3-none-any.whl", hash = "sha256:09a1a8850749e6a14aa51e1eeae4fb17eb3380df151eb82c9b732b03072ac318"},
+"chaostoolkit-aws 0.23.2" = [
+    {url = "https://files.pythonhosted.org/packages/2e/68/723262eb7d1878aebe2f123c125b6ee9b61ea5ece16f558d346005281b64/chaostoolkit-aws-0.23.2.tar.gz", hash = "sha256:8f2e2de5a072f0f7ff04310db131fcafc02c8b3862d2c79597c53cb1b51e87b8"},
+    {url = "https://files.pythonhosted.org/packages/45/1f/8b138ece7b95844d723d8358ea73e7ccd21f74969a74933d9b6b5b392e19/chaostoolkit_aws-0.23.2-py3-none-any.whl", hash = "sha256:715c92e680b5b78ca45d9a8256814548cdad45f768176c75219587fbfe78685c"},
 ]
 "chaostoolkit-dynatrace 0.2.0" = [
     {url = "https://files.pythonhosted.org/packages/4a/b4/72945851faa96f8df3f9f8fa336448b060e021f66c5264b6974495572cab/chaostoolkit_dynatrace-0.2.0-py2.py3-none-any.whl", hash = "sha256:5f8462c3e798b1fa8079bb502779d2bb27e0ed6086c80d9e12bc2331cdb73bf2"},
@@ -3296,9 +3296,9 @@ content_hash = "sha256:e11a9cea899a8e7cca808427c39332a0190068010a7f17b9683c49279
     {url = "https://files.pythonhosted.org/packages/fe/68/63349d423d856993cbe1939f9189c826e757a4bb08fda931e6e7bfeb70cd/regex-2023.3.23-cp39-cp39-win32.whl", hash = "sha256:7304863f3a652dab5e68e6fb1725d05ebab36ec0390676d1736e0571ebb713ef"},
     {url = "https://files.pythonhosted.org/packages/fe/b3/afcb0c6fde8c5ee24c7cb5d29d0caafb9b57dd4b1400ca66cfc12d67e2b4/regex-2023.3.23-cp39-cp39-win_amd64.whl", hash = "sha256:54c3fa855a3f7438149de3211738dd9b5f0c733f48b54ae05aa7fce83d48d858"},
 ]
-"reliably-cli 0.5.50" = [
-    {url = "https://files.pythonhosted.org/packages/a1/09/6401dd25259a40057c41e35ec9a774e936a3af121a1eb834aa21c5792061/reliably_cli-0.5.50-py3-none-any.whl", hash = "sha256:a26d5a9c30cc2d10794339b974e2ad89f014f425b6dddf936dff78e4e6092806"},
-    {url = "https://files.pythonhosted.org/packages/f4/6a/a985d24400691635fe151895b758ce70f122a84637eb67334feb921b5bbb/reliably-cli-0.5.50.tar.gz", hash = "sha256:385a0e1c901fffb1c679ecae0a071abf0cb882424c4a80fec642b1d42cdb1ecb"},
+"reliably-cli 0.5.51" = [
+    {url = "https://files.pythonhosted.org/packages/7f/c8/b05aadbc0deafec9fb79c9eb42a8e3bd1e52cadb13e4699cca726c62d5a9/reliably-cli-0.5.51.tar.gz", hash = "sha256:0c68e82076c3497a280b98b2c7b109924b5bdbebd193d602d993e3b482b8db73"},
+    {url = "https://files.pythonhosted.org/packages/cb/20/b2195674f9fb885ddd009dd81eb1df364bbb04e2d1cc0da63f0d68eadbbf/reliably_cli-0.5.51-py3-none-any.whl", hash = "sha256:9e08ce9f08190bd987371994a18d7490f10a42bf520c30ce4b8c781d3fd1b68d"},
 ]
 "requests 2.28.2" = [
     {url = "https://files.pythonhosted.org/packages/9d/ee/391076f5937f0a8cdf5e53b701ffc91753e87b07d66bae4a09aa671897bf/requests-2.28.2.tar.gz", hash = "sha256:98b1b2782e3c6c4904938b84c0eb932721069dfdb9134313beff7c83c2df24bf"},
