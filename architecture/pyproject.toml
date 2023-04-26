@@ -1,0 +1,19 @@
+[tool.pdm]
+
+[project]
+name = "architecture"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Sylvain Hellegouarch", email = "sylvain@reliably.com"},
+]
+dependencies = [
+    "diagrams>=0.23.3",
+]
+requires-python = ">=3.11"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+
+[build-system]
+requires = ["pdm-backend"]
+build-backend = "pdm.backend"
