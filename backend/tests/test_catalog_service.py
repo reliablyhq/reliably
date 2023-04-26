@@ -7,7 +7,7 @@ from httpx import AsyncClient
 ITEM = {
     "metadata": {
         "name": "Terminate a pod at random",
-        "labels": {"reliably.com/target": "gcp", "reliably.com/service": "gke"},
+        "labels": ["gcp", "gke"],
     },
     "spec": {
         "provider": "chaostoolkit",
@@ -72,7 +72,7 @@ ITEM = {
 
 
 @pytest.mark.anyio
-async def test_create_catalog(
+async def test_create_catalog_item(
     client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
@@ -89,7 +89,7 @@ async def test_create_catalog(
 
 
 @pytest.mark.anyio
-async def test_cannot_get_invalid_catalog(
+async def test_cannot_get_invalid_catalog_item(
     client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
@@ -103,7 +103,7 @@ async def test_cannot_get_invalid_catalog(
 
 
 @pytest.mark.anyio
-async def test_list_catalogs(
+async def test_list_catalog_items(
     client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
@@ -130,7 +130,7 @@ async def test_list_catalogs(
 
 
 @pytest.mark.anyio
-async def test_paginate_catalogs(
+async def test_paginate_catalog_items(
     client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
@@ -180,7 +180,7 @@ async def test_paginate_catalogs(
 
 
 @pytest.mark.anyio
-async def test_delete_catalog(
+async def test_delete_catalog_item(
     client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
@@ -209,7 +209,7 @@ async def test_delete_catalog(
 
 
 @pytest.mark.anyio
-async def test_cannot_get_catalog_from_another_org(
+async def test_cannot_get_catalog_item_from_another_org(
     client: AsyncClient, authed: None, mock_cloud_resources_creation: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
@@ -245,7 +245,7 @@ async def test_cannot_get_catalog_from_another_org(
 
 
 @pytest.mark.anyio
-async def test_cannot_delete_catalog_from_another_org(
+async def test_cannot_delete_catalog_item_from_another_org(
     client: AsyncClient, authed: None, mock_cloud_resources_creation: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
@@ -264,7 +264,7 @@ async def test_cannot_delete_catalog_from_another_org(
         headers=headers,
         json=ITEM,
     )
-    assert response.status_code == 201
+    assert response.status_code == 201, response.json()
     catalog = response.json()
 
     response = await client.delete(
@@ -281,7 +281,7 @@ async def test_cannot_delete_catalog_from_another_org(
 
 
 @pytest.mark.anyio
-async def test_catalog_page_must_be_positive_or_zero(
+async def test_catalog_items_page_must_be_positive_or_zero(
     client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
@@ -295,7 +295,7 @@ async def test_catalog_page_must_be_positive_or_zero(
 
 
 @pytest.mark.anyio
-async def test_catalog_limit_must_be_positive_or_zero(
+async def test_catalog_items_limit_must_be_positive_or_zero(
     client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
@@ -309,7 +309,7 @@ async def test_catalog_limit_must_be_positive_or_zero(
 
 
 @pytest.mark.anyio
-async def test_catalog_limit_cannot_be_greater_than_10(
+async def test_catalog_items_limit_cannot_be_greater_than_10(
     client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
@@ -323,7 +323,7 @@ async def test_catalog_limit_cannot_be_greater_than_10(
 
 
 @pytest.mark.anyio
-async def test_get_catalog_items_by_target(
+async def test_get_catalog_items_by_tags(
     client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
@@ -337,86 +337,11 @@ async def test_get_catalog_items_by_target(
     assert response.status_code == 201
 
     response = await client.get(
-        f"/api/v1/organization/{str(authed_org.id)}/catalogs/by",
-        params={"target": "gcp"},
-        headers=headers,
-    )
-    assert response.status_code == 200
-    items = response.json()
-
-    assert len(items) == 1
-
-
-@pytest.mark.anyio
-async def test_get_catalog_items_by_target_service(
-    client: AsyncClient, authed: None, fake: Faker
-) -> None:
-    authed_org, _, authed_token = authed
-    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
-
-    response = await client.post(
-        f"/api/v1/organization/{str(authed_org.id)}/catalogs",
-        headers=headers,
-        json=ITEM,
-    )
-    assert response.status_code == 201
-
-    response = await client.get(
-        f"/api/v1/organization/{str(authed_org.id)}/catalogs/by",
-        params={"target": "gcp", "service": "gke"},
+        f"/api/v1/organization/{str(authed_org.id)}/catalogs/by/tags",
+        params={"tags": ["gcp", "gke"]},
         headers=headers,
     )
     assert response.status_code == 200, response.json()
     items = response.json()
 
     assert len(items) == 1
-
-
-@pytest.mark.anyio
-async def test_get_catalog_items_by_target_service_and_type(
-    client: AsyncClient, authed: None, fake: Faker
-) -> None:
-    authed_org, _, authed_token = authed
-    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
-
-    response = await client.post(
-        f"/api/v1/organization/{str(authed_org.id)}/catalogs",
-        headers=headers,
-        json=ITEM,
-    )
-    assert response.status_code == 201
-
-    response = await client.get(
-        f"/api/v1/organization/{str(authed_org.id)}/catalogs/by",
-        params={"target": "gcp", "service": "gke", "type": "action"},
-        headers=headers,
-    )
-    assert response.status_code == 200
-    items = response.json()
-
-    assert len(items) == 1
-
-
-@pytest.mark.anyio
-async def test_get_catalog_items_by_unknown_target(
-    client: AsyncClient, authed: None, fake: Faker
-) -> None:
-    authed_org, _, authed_token = authed
-    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
-
-    response = await client.post(
-        f"/api/v1/organization/{str(authed_org.id)}/catalogs",
-        headers=headers,
-        json=ITEM,
-    )
-    assert response.status_code == 201
-
-    response = await client.get(
-        f"/api/v1/organization/{str(authed_org.id)}/catalogs/by",
-        params={"target": ""},
-        headers=headers,
-    )
-    assert response.status_code == 200
-    items = response.json()
-
-    assert len(items) == 0

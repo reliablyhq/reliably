@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, Dict, List, Literal
 
-from pydantic import UUID4, Field, validator
+from pydantic import UUID4, Field
 
 from app.schemas import BaseSchema
 
@@ -10,28 +10,14 @@ __all__ = [
     "CatalogItemSpec",
     "CatalogItemManifest",
     "Catalog",
-    "CatalogCreate",
+    "CatalogItemCreate",
 ]
 
 
 class CatalogItemMetadata(BaseSchema):
     name: str
-    labels: Dict[str, str]
+    labels: List[str]
     annotations: Dict[str, str] | None
-
-    @validator("labels")
-    def ensure_required_keys(  # type: ignore
-        cls, v, **kwargs
-    ) -> Dict[str, str]:
-        target = v.get("reliably.com/target")
-        if target is None or target.strip() == "":
-            raise ValueError("missing 'reliably.com/target' label")
-
-        svc = v.get("reliably.com/service")
-        if svc is None or svc.strip() == "":
-            raise ValueError("missing 'reliably.com/service' label")
-
-        return v
 
 
 class CatalogItemSpecSchemaArgument(BaseSchema):
@@ -58,7 +44,7 @@ class CatalogItemManifest(BaseSchema):
     spec: CatalogItemSpec
 
 
-class CatalogCreate(CatalogItemManifest):
+class CatalogItemCreate(CatalogItemManifest):
     pass
 
 

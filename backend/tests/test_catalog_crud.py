@@ -6,10 +6,10 @@ from faker import Faker
 from app.catalog import crud, schemas
 from app.database import SessionLocal
 
-CREATE = schemas.CatalogCreate(
+CREATE = schemas.CatalogItemCreate(
     metadata=schemas.CatalogItemMetadata(
         name="Terminate a pod at random",
-        labels={"reliably.com/target": "gcp", "reliably.com/service": "gke"},
+        labels=["gcp", "gke"],
     ),
     spec=schemas.CatalogItemSpec(
         provider="chaostoolkit",
@@ -187,7 +187,7 @@ async def test_does_catalog_belong_to_org(stack_ready, fake: Faker):
 
 
 @pytest.mark.anyio
-async def test_get_catalog_items_by_target(stack_ready, fake: Faker):
+async def test_get_catalog_items_by_tags(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
 
     async with SessionLocal() as db:
@@ -195,65 +195,20 @@ async def test_get_catalog_items_by_target(stack_ready, fake: Faker):
         assert catalog.id is not None
 
     async with SessionLocal() as db:
-        items = await crud.get_catalog_items_by_target(db, org_id, "gcp")
+        items = await crud.get_catalog_items_by_tags(db, org_id, ["gcp"])
 
     assert len(items) == 1
     assert items[0].id == catalog.id
     assert str(items[0].org_id) == org_id
 
     async with SessionLocal() as db:
-        items = await crud.get_catalog_items_by_target(db, org_id, "aws")
-
-    assert len(items) == 0
-
-
-@pytest.mark.anyio
-async def test_get_catalog_items_by_target_service(stack_ready, fake: Faker):
-    org_id = str(uuid.uuid4())
-
-    async with SessionLocal() as db:
-        catalog = await crud.create_catalog(db, org_id, CREATE)
-        assert catalog.id is not None
-
-    async with SessionLocal() as db:
-        items = await crud.get_catalog_items_by_target_service(
-            db, org_id, "gcp", "gke"
-        )
+        items = await crud.get_catalog_items_by_tags(db, org_id, ["gke", "gcp"])
 
     assert len(items) == 1
     assert items[0].id == catalog.id
     assert str(items[0].org_id) == org_id
 
     async with SessionLocal() as db:
-        items = await crud.get_catalog_items_by_target_service(
-            db, org_id, "gcp", "cloudrun"
-        )
-
-    assert len(items) == 0
-
-
-@pytest.mark.anyio
-async def test_get_catalog_items_by_target_service_and_type(
-    stack_ready, fake: Faker
-):
-    org_id = str(uuid.uuid4())
-
-    async with SessionLocal() as db:
-        catalog = await crud.create_catalog(db, org_id, CREATE)
-        assert catalog.id is not None
-
-    async with SessionLocal() as db:
-        items = await crud.get_catalog_items_by_target_service_and_type(
-            db, org_id, "gcp", "gke", "action"
-        )
-
-    assert len(items) == 1
-    assert items[0].id == catalog.id
-    assert str(items[0].org_id) == org_id
-
-    async with SessionLocal() as db:
-        items = await crud.get_catalog_items_by_target_service_and_type(
-            db, org_id, "gcp", "gke", "probe"
-        )
+        items = await crud.get_catalog_items_by_tags(db, org_id, ["aws"])
 
     assert len(items) == 0

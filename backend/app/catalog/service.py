@@ -45,12 +45,12 @@ async def index(
 
 
 @router.get(
-    "/by",
+    "/by/tags",
     response_model=List[schemas.CatalogItem],
     status_code=status.HTTP_200_OK,
-    description="Retrieve organization's items by target/service and type",
+    description="Retrieve organization's items by tags",
     tags=["Catalog"],
-    summary="Retrieve organization's catalog items by target/service and type",
+    summary="Retrieve organization's catalog items by tags",
     responses={
         status.HTTP_200_OK: {
             "model": List[schemas.CatalogItem],
@@ -59,35 +59,22 @@ async def index(
     },
 )
 async def get_by(
-    target: str = Query(),
-    service: str | None = Query(None),
-    type: str | None = Query(None),
+    tags: List[str] = Query(),
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> List[models.Catalog]:
-    if target and not service and not type:
-        return await crud.get_catalog_items_by_target(
-            db, org.id, target  # type: ignore
-        )
-    elif target and service and not type:
-        return await crud.get_catalog_items_by_target_service(
-            db, org.id, target, service  # type: ignore
-        )
-    elif target and service and type:
-        return await crud.get_catalog_items_by_target_service_and_type(
-            db, org.id, target, service, type  # type: ignore
-        )
-
-    return []
+    return await crud.get_catalog_items_by_tags(
+        db, org.id, tags  # type: ignore
+    )
 
 
 @router.post(
     "",
     response_model=schemas.CatalogItem,
     status_code=status.HTTP_201_CREATED,
-    description="Add a new catalog",
+    description="Add a new catalog item",
     tags=["Catalog"],
-    summary="Add a new catalog",
+    summary="Add a new catalog item",
     responses={
         status.HTTP_201_CREATED: {
             "model": schemas.CatalogItem,
@@ -96,7 +83,7 @@ async def get_by(
     },
 )
 async def create(
-    catalog: schemas.CatalogCreate,
+    catalog: schemas.CatalogItemCreate,
     user: account.models.User = Depends(with_user_in_org),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
@@ -111,7 +98,7 @@ async def create(
     name="get_catalog",
     response_model=schemas.CatalogItem,
     status_code=status.HTTP_200_OK,
-    description="Retrieve an catalog in an organinzation",
+    description="Retrieve a catalog",
     tags=["Catalog"],
     summary="Retrieve an catalog",
     responses={

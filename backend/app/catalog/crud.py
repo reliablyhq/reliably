@@ -2,7 +2,7 @@ from typing import List, cast
 
 import orjson
 from pydantic import UUID4
-from sqlalchemy import asc, delete, func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import models, schemas
@@ -14,16 +14,14 @@ __all__ = [
     "get_catalogs",
     "delete_catalog",
     "count_catalogs",
-    "get_catalog_items_by_target",
-    "get_catalog_items_by_target_service",
-    "get_catalog_items_by_target_service_and_type",
+    "get_catalog_items_by_tags",
 ]
 
 
 async def create_catalog(
     db: AsyncSession,
     org_id: UUID4,
-    manifest: schemas.CatalogCreate,
+    manifest: schemas.CatalogItemCreate,
     user_id: UUID4 | None = None,
 ) -> models.Catalog:
     db_catalog = models.Catalog(
@@ -59,13 +57,6 @@ async def get_catalogs(
     results = await db.execute(
         select(models.Catalog)
         .where(models.Catalog.org_id == str(org_id))
-        .order_by(
-            asc(
-                models.Catalog.manifest["metadata"]["labels"][
-                    "reliably.com/target"
-                ].astext
-            )
-        )
         .offset(page)
         .limit(limit)
     )
@@ -92,62 +83,12 @@ async def does_catalog_belong_to_org(
     return result.scalar() is not None
 
 
-async def get_catalog_items_by_target(
-    db: AsyncSession, org_id: UUID4, target: str
+async def get_catalog_items_by_tags(
+    db: AsyncSession, org_id: UUID4, tags: List[str]
 ) -> List[models.Catalog]:
     results = await db.execute(
         select(models.Catalog)
         .where(models.Catalog.org_id == str(org_id))
-        .where(
-            models.Catalog.manifest["metadata"]["labels"][
-                "reliably.com/target"
-            ].astext
-            == target
-        )
-    )
-    return results.scalars().all()
-
-
-async def get_catalog_items_by_target_service(
-    db: AsyncSession, org_id: UUID4, target: str, service: str
-) -> List[models.Catalog]:
-    results = await db.execute(
-        select(models.Catalog)
-        .where(models.Catalog.org_id == str(org_id))
-        .where(
-            models.Catalog.manifest["metadata"]["labels"][
-                "reliably.com/target"
-            ].astext
-            == target
-        )
-        .where(
-            models.Catalog.manifest["metadata"]["labels"][
-                "reliably.com/service"
-            ].astext
-            == service
-        )
-    )
-    return results.scalars().all()
-
-
-async def get_catalog_items_by_target_service_and_type(
-    db: AsyncSession, org_id: UUID4, target: str, service: str, type: str
-) -> List[models.Catalog]:
-    results = await db.execute(
-        select(models.Catalog)
-        .where(models.Catalog.org_id == str(org_id))
-        .where(
-            models.Catalog.manifest["metadata"]["labels"][
-                "reliably.com/target"
-            ].astext
-            == target
-        )
-        .where(
-            models.Catalog.manifest["metadata"]["labels"][
-                "reliably.com/service"
-            ].astext
-            == service
-        )
-        .where(models.Catalog.manifest["spec"]["type"].astext == type)
+        .where(models.Catalog.manifest.contains({"metadata": {"labels": tags}}))
     )
     return results.scalars().all()
