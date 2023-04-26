@@ -77,6 +77,7 @@ import type {
   ExperimentDefinition,
   ExperimentImportPayload,
   Contributions,
+  EnvConfiguration,
 } from "@/types/experiments";
 import { importExperiment } from "@/stores/experiments";
 import ExperimentContributions from "@/components/experiments/ExperimentContributions.vue";
@@ -130,8 +131,16 @@ let verification: ExperimentDefinition = {
     },
   },
   configuration: {
-    reliably_latency: 0.2,
-    reliably_url: "https://reliably.com",
+    reliably_latency: {
+        type: "env",
+        key: "RELIABLY_PARAM_LATENCY",
+        default: 0.2,
+    },
+    reliably_url: {
+        type: "env",
+        key: "RELIABLY_PARAM_URL",
+        default: "https://reliably.com",
+    },
   },
   "steady-state-hypothesis": {
     title: "capture-response-time-and-verify-it",
@@ -190,10 +199,8 @@ const isSubmitDisabled = computed<boolean>(() => {
 
 const create = async (run: boolean) => {
   if (!isSubmitDisabled.value) {
-    verification.configuration = {
-      reliably_latency: computedLatThreshold.value,
-      reliably_url: latUrl.value,
-    };
+    (verification.configuration!.reliably_latency as EnvConfiguration).default = computedLatThreshold.value;
+    (verification.configuration!.reliably_url as EnvConfiguration).default = latUrl.value;
     verification.contributions = contributions.value;
     verification.tags = tags.value;
     verification.title = `Latency remains under ${latThreshold.value}ms`;

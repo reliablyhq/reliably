@@ -125,6 +125,7 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import type {
+  EnvConfiguration,
   ExperimentDefinition,
   ExperimentImportPayload,
   Contributions,
@@ -218,6 +219,24 @@ let verification: ExperimentDefinition = {
   title: "Teams can sustain a healthy capacity towards closing PRs",
   description:
     "Keep an eye on a team's health by reviewing how regularly PRs are closed in a repository. The goal is to understand if teams are over-committed and cannot respond to the influx of new work.",
+  configuration: {
+    reliably_gh_target: {
+        type: "env",
+        key: "RELIABLY_PARAM_GH_TARGET",
+    },
+    reliably_gh_repo: {
+        type: "env",
+        key: "RELIABLY_PARAM_GH_REPO",
+    },
+    reliably_gh_base: {
+        type: "env",
+        key: "RELIABLY_PARAM_GH_BASE",
+    },
+    reliably_gh_window: {
+        type: "env",
+        key: "RELIABLY_PARAM_GH_WINDOW",
+    },
+  },
   "steady-state-hypothesis": {
     title: "Compute a ratio of closed PRs over a specific period of time",
     probes: [
@@ -276,12 +295,11 @@ const create = async (run: boolean) => {
   if (!isSubmitDisabled.value) {
     verification.contributions = contributions.value;
     verification.tags = tags.value;
-    verification.configuration = {
-      reliably_gh_repo: prRepo.value,
-      reliably_gh_base: prBranch.value,
-      reliably_gh_window: prWindowNumber.value.toString() + prWindowUnit.value,
-      reliably_gh_target: prTarget.value!.toString(),
-    };
+    (verification.configuration!.reliably_gh_repo as EnvConfiguration).default = prRepo.value,
+    (verification.configuration!.reliably_gh_base as EnvConfiguration).default = prBranch.value,
+    (verification.configuration!.reliably_gh_window as EnvConfiguration).default = prWindowNumber.value.toString() + prWindowUnit.value,
+    (verification.configuration!.reliably_gh_target as EnvConfiguration).default = prTarget.value!.toString(),
+
     verification.title = `Over ${prTarget.value!.toString()}% of PRs are closed in less than ${prWindowNumber.value.toString()} ${unitToWord(
       prWindowUnit.value
     )}`;

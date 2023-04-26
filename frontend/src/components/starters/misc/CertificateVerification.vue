@@ -135,6 +135,7 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import type {
+  EnvConfiguration,
   ExperimentDefinition,
   ExperimentImportPayload,
   Contributions,
@@ -223,6 +224,33 @@ const tags = ref<string[]>(["tls", "certificate", "security"]);
 let verification: ExperimentDefinition = {
   version: "1.0.0",
   title: "Certificate is always valid and has not expired",
+  configuration: {
+    reliably_host: {
+        type: "env",
+        key: "RELIABLY_PARAM_HOST",
+    },
+    reliably_port: {
+        type: "env",
+        key: "RELIABLY_PARAM_PORT",
+        default: 443,
+    },
+    reliably_issuer: {
+        type: "env",
+        key: "RELIABLY_PARAM_ISSUER",
+    },
+    reliably_expire_after: {
+        type: "env",
+        key: "RELIABLY_PARAM_EXPIRES_AFTER",
+    },
+    reliably_alt_names: {
+        type: "env",
+        key: "RELIABLY_PARAM_ALT_NAMES",
+    },
+    reliably_fingerprint: {
+        type: "env",
+        key: "RELIABLY_PARAM_FINGERPRINT",
+    },
+  },
   description:
     "Verify the certificate of a remote endpoint for particular aspects: expiration date, alternative subject names, issuer and fingerprint",
   "steady-state-hypothesis": {
@@ -290,15 +318,12 @@ const create = async (run: boolean) => {
   if (!isSubmitDisabled.value) {
     verification.contributions = contributions.value;
     verification.tags = tags.value;
-    verification.configuration = {
-      reliably_host: certHost.value,
-      reliably_port: computedCertPort.value,
-      reliably_expire_after:
-        certDelayNumber.value.toString() + certDelayUnit.value,
-      reliably_alt_names: computedCertAltNames.value,
-      reliably_fingerprint: certFingerprint.value,
-      reliably_issuer: certIssuer.value,
-    };
+    (verification.configuration!.reliably_host as EnvConfiguration).default = certHost.value;
+    (verification.configuration!.reliably_port as EnvConfiguration).default = computedCertPort.value;
+    (verification.configuration!.reliably_expire_after as EnvConfiguration).default = certDelayNumber.value.toString() + certDelayUnit.value;
+    (verification.configuration!.reliably_alt_names as EnvConfiguration).default = computedCertAltNames.value;
+    (verification.configuration!.reliably_fingerprint as EnvConfiguration).default = certFingerprint.value;
+    (verification.configuration!.reliably_issuer as EnvConfiguration).default = certIssuer.value;
     let e: ExperimentImportPayload = {
       experiment: JSON.stringify(verification),
     };

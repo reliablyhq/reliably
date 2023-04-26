@@ -53,6 +53,7 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import type {
+  EnvConfiguration,
   ExperimentDefinition,
   ExperimentImportPayload,
   Contributions,
@@ -80,6 +81,12 @@ const tags = ref<string[]>(["kubernetes", "pods"]);
 let verification: ExperimentDefinition = {
   version: "1.0.0",
   title: "Temporarily losing capacity does not impact our availability",
+  configuration: {
+    reliably_pod_label_selector: {
+        type: "env",
+        key: "RELIABLY_PARAM_POD_LABEL_SELECTORS",
+    },
+  },
   description:
     "Evaluate the impact of randomly losing a bit of capacity in the a service. This may inform us if we need to increase or decrease it.",
     extensions: [
@@ -125,10 +132,7 @@ const create = async (run: boolean) => {
   if (!isSubmitDisabled.value) {
     verification.title = `Restarting pods labelled '${podLabelSelector.value}'`;
     verification.contributions = contributions.value;
-    verification.tags = tags.value;
-    verification.configuration = {
-      reliably_pod_label_selector: podLabelSelector.value,
-    };
+    (verification.configuration!.reliably_pod_label_selector as EnvConfiguration).default = podLabelSelector.value;
     let e: ExperimentImportPayload = {
       experiment: JSON.stringify(verification),
     };
