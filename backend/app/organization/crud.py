@@ -250,6 +250,49 @@ async def has_name_been_already_taken(db: AsyncSession, name: str) -> bool:
     return result.scalar() is not None
 
 
+async def update_counts(db: AsyncSession, org_id: UUID4) -> None:
+    from app import execution, experiment
+
+    await db.execute(
+        update(models.Organization)
+        .where(models.Organization.id == str(org_id))
+        .values(
+            executions_count=select(func.count(execution.models.Execution.id))
+            .where(execution.models.Execution.org_id == str(org_id))
+            .scalar_subquery()
+        )
+    )
+
+    await db.execute(
+        update(models.Organization)
+        .where(models.Organization.id == str(org_id))
+        .values(
+            running_executions_count=select(
+                func.count(execution.models.Execution.id)
+            )
+            .where(execution.models.Execution.org_id == str(org_id))
+            .where(
+                execution.models.Execution.user_state["current"].astext
+                == "running"
+            )
+            .scalar_subquery()
+        )
+    )
+
+    await db.execute(
+        update(models.Organization)
+        .where(models.Organization.id == str(org_id))
+        .values(
+            experiments_count=select(
+                func.count(experiment.models.Experiment.id)
+            )
+            .where(experiment.models.Experiment.org_id == str(org_id))
+            .scalar_subquery()
+        )
+    )
+    await db.commit()
+
+
 async def update_executions_count(db: AsyncSession, org_id: UUID4) -> None:
     from app import execution
 

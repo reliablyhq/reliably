@@ -11,6 +11,7 @@ from app.database import SessionLocal
 from app.dependencies.billing import must_be_within_billing_limits
 from app.dependencies.database import get_db
 from app.dependencies.org import valid_org
+from app.observability import span
 
 from . import crud, models, schemas, validators
 
@@ -263,50 +264,42 @@ async def delete(
             },
         )
 
+    attrs = {"org_id": str(org.id), "exp_id": str(experiment.id)}
+
     execs = await execution.crud.get_executions_summary(
         db, org.id, experiment.id  # type: ignore
     )
-    for x in execs:
-        await series.crud.org.drop_execution(
-            org.id, experiment.id, None, x  # type: ignore
-        )
-        await series.crud.experiment.drop_execution(
-            org.id, experiment.id, None, x  # type: ignore
-        )
 
-    async with SessionLocal() as session:
-        await execution.crud.delete_experiment_executions(session, exp_id)
+    # delete executions
+    with span("delete-experiment-executions", attributes=attrs):
+        async with SessionLocal() as session:
+            await execution.crud.delete_experiment_executions(session, exp_id)
 
-    async with SessionLocal() as session:
-        await series.crud.experiment.drop_scores(org.id, exp_id)  # type: ignore
+    # delete experiment itself
+    with span("delete-experiment", attributes=attrs):
+        await crud.delete_experiment(db, exp_id)
 
-    await series.crud.org.drop_experiment(
-        org.id,  # type: ignore
-        exp_id,  # type: ignore
-        experiment.definition,
-    )
+    # delete series
+    with span("delete-experiment-series", attributes=attrs):
+        for x in execs:
+            await series.crud.org.drop_execution(
+                org.id, experiment.id, None, x  # type: ignore
+            )
 
-    async with SessionLocal() as session:
         await series.crud.experiment.delete_experiment_series(
-            session, org.id, exp_id  # type: ignore
+            org.id, exp_id  # type: ignore
         )
 
-    await crud.delete_experiment(db, exp_id)
-
-    async with SessionLocal() as d:
-        await organization.crud.update_experiments_count(
-            d, org.id  # type: ignore
+        await series.crud.org.drop_experiment(
+            org.id,  # type: ignore
+            exp_id,  # type: ignore
+            experiment.definition,
         )
 
-    async with SessionLocal() as d:
-        await organization.crud.update_executions_count(
-            d, org.id  # type: ignore
-        )
-
-    async with SessionLocal() as d:
-        await organization.crud.update_running_executions_count(
-            d, org.id  # type: ignore
-        )
+    # update org stats
+    with span("delete-org-stats", attributes=attrs):
+        async with SessionLocal() as d:
+            await organization.crud.update_counts(d, org.id)  # type: ignore
 
     return None
 

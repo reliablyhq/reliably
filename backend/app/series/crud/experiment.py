@@ -76,15 +76,14 @@ async def has_experiment_series(
     return (await db.execute(q)).scalars().first() is not None
 
 
-async def delete_experiment_series(
-    db: AsyncSession, org_id: UUID4, exp_id: UUID4
-) -> None:
-    q = delete(models.Series)
-    q = q.where(models.Series.org_id == str(org_id))
-    q = q.where(models.Series.experiment_id == str(exp_id))
+async def delete_experiment_series(org_id: UUID4, exp_id: UUID4) -> None:
+    async with SessionLocal() as db:
+        q = delete(models.Series)
+        q = q.where(models.Series.org_id == str(org_id))
+        q = q.where(models.Series.experiment_id == str(exp_id))
 
-    await db.execute(q)
-    await db.commit()
+        await db.execute(q)
+        await db.commit()
 
 
 async def consume_execution(
@@ -176,9 +175,7 @@ async def consume_experiment(org_id: UUID4, experiment: Dict[str, Any]) -> None:
     return None
 
 
-async def drop_experiment(
-    org_id: UUID4, experiment: Dict[str, Any], executions_count: int = 0
-) -> None:
+async def drop_experiment(org_id: UUID4, experiment: Dict[str, Any]) -> None:
     return None
 
 
@@ -261,20 +258,6 @@ async def drop_execution(
                 await db.rollback()
 
     return None
-
-
-async def drop_scores(org_id: UUID4, exp_id: UUID4) -> None:
-    async with SessionLocal() as db:
-        (
-            await db.execute(
-                delete(models.Series)
-                .where(models.Series.org_id == str(org_id))
-                .where(models.Series.experiment_id == str(exp_id))
-                .where(models.Series.kind == "exp-scores")
-            )
-        )
-
-        await db.commit()
 
 
 ###############################################################################
