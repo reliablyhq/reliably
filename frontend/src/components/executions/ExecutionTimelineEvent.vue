@@ -22,12 +22,20 @@
       </div>
       <div class="timelineEvent__icons">
         <span
-          v-if="event.details && hasTracing"
+          v-if="hasTracing"
           class="hasTooltip hasTooltip--bottom-center"
           aria-label="Includes Traces"
           label="Includes Traces"
         >
           <TracingIcon />
+        </span>
+        <span
+          v-if="hasPodsLogs"
+          class="hasTooltip hasTooltip--bottom-center"
+          aria-label="Includes Pod Logs"
+          label="Includes Pod Logs"
+        >
+          <LogsIcon />
         </span>
       </div>
       <div class="timelineEvent__pills pills">
@@ -108,7 +116,10 @@
             </div>
           </dl>
           <dl>
-            <div>
+            <div v-if="hasPodsLogs">
+              <PodsLogs :logs="event.details.output" />
+            </div>
+            <div v-else>
               <dt>Output</dt>
               <dd>
                 <JsonViewer
@@ -141,10 +152,12 @@ import dayjs from "dayjs";
 
 import ExecutionTimelineEventIcon from "@/components/executions/ExecutionTimelineEventIcon.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
+import PodsLogs from "@/components/executions/ChaosK8sPodsLogs.vue";
 import XrayTrace from "@/components/executions/XrayTrace.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import MaximizeIcon from "@/components/svg/MaximizeIcon.vue";
 import MinimizeIcon from "@/components/svg/MinimizeIcon.vue";
+import LogsIcon from "@/components/svg/FileText.vue";
 import TracingIcon from "@/components/svg/TracingIcon.vue";
 
 import type { ExecutionTimelineEvent } from "@/types/executions";
@@ -157,9 +170,23 @@ const props = defineProps<{
 const { event, isOdd, isLeftMode } = toRefs(props);
 
 const hasTracing = computed<boolean>(() => {
-  return (
-    event.value.details.activity.provider.module === "chaosaws.xray.probes"
-  );
+  if (event.value.details === undefined) {
+    return false;
+  } else {
+    return (
+      event.value.details.activity.provider.module === "chaosaws.xray.probes"
+    );
+  }
+});
+
+const hasPodsLogs = computed<boolean>(() => {
+  if (event.value.details === undefined) {
+    return false;
+  } else {
+    return (
+      event.value.details.activity.provider.module === "chaosk8s.pod.probes"
+    );
+  }
 });
 
 const dateWithTimeZone = computed<string>(() => {
@@ -319,8 +346,22 @@ onBeforeUnmount(() => {
 
     color: var(--text-color-dim);
 
-    svg {
-      height: 2.4rem;
+    span {
+      display: grid;
+      align-items: center;
+      padding: 0.6rem;
+
+      border-radius: 50%;
+
+      &:hover {
+        background-color: var(--grey-200);
+
+        color: var(--text-color);
+      }
+
+      svg {
+        height: 2.4rem;
+      }
     }
   }
 
@@ -468,12 +509,6 @@ onBeforeUnmount(() => {
         scrollbar-width: thin;
       }
     }
-
-    // @media print {
-    //   &::details-content {
-    //     display: contents;
-    //   }
-    // }
   }
 
   &--odd {
