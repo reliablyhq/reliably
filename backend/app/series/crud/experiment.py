@@ -263,6 +263,20 @@ async def drop_execution(
     return None
 
 
+async def drop_scores(org_id: UUID4, exp_id: UUID4) -> None:
+    async with SessionLocal() as db:
+        (
+            await db.execute(
+                delete(models.Series)
+                .where(models.Series.org_id == str(org_id))
+                .where(models.Series.experiment_id == str(exp_id))
+                .where(models.Series.kind == "exp-scores")
+            )
+        )
+
+        await db.commit()
+
+
 ###############################################################################
 # Internal series handling functions
 ###############################################################################
