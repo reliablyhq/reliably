@@ -593,31 +593,32 @@ const buildTimeline = () => {
     isRollbacksComplete.value = true;
   }
 
-  if (!isSSHBeforeComplete.value) {
-    addSSHBeforeEndedEvent();
-  }
-  if (!isSSHBeforeComplete.value) {
-    addSSHBeforeEndedEvent();
-  }
-  if (!isMethodComplete.value) {
-    addMethodEndedEvent();
-  }
-  if (!isSSHAfterComplete.value) {
-    addSSHAfterEndedEvent();
-  }
-  if (!isRollbacksComplete.value) {
-    addRollbacksEndedEvent();
-  }
-
-  timeline.value.push(...prechecks);
-  timeline.value.push(...ssBeforeEvents);
-  timeline.value.push(...execEvents);
-  timeline.value.push(...ssAfterEvents);
-  timeline.value.push(...beforeRollbacksSafeguards);
-  timeline.value.push(...rollbacksEvents);
-
   // Experiment Ends
   if (execution.value.user_state.current === "finished") {
+    // Wrap up
+    if (!isSSHBeforeComplete.value) {
+      addSSHBeforeEndedEvent();
+    }
+    if (!isSSHBeforeComplete.value) {
+      addSSHBeforeEndedEvent();
+    }
+    if (!isMethodComplete.value) {
+      addMethodEndedEvent();
+    }
+    if (!isSSHAfterComplete.value) {
+      addSSHAfterEndedEvent();
+    }
+    if (!isRollbacksComplete.value) {
+      addRollbacksEndedEvent();
+    }
+
+    timeline.value.push(...prechecks);
+    timeline.value.push(...ssBeforeEvents);
+    timeline.value.push(...execEvents);
+    timeline.value.push(...ssAfterEvents);
+    timeline.value.push(...beforeRollbacksSafeguards);
+    timeline.value.push(...rollbacksEvents);
+
     let status: "deviated" | "completed" | "interrupted" | "aborted" | "" = "";
     if (execution.value.result.deviated) {
       status = "deviated";
@@ -640,6 +641,14 @@ const buildTimeline = () => {
     };
     timeline.value.push(end);
   } else {
+    // Wrap up
+    timeline.value.push(...prechecks);
+    timeline.value.push(...ssBeforeEvents);
+    timeline.value.push(...execEvents);
+    timeline.value.push(...ssAfterEvents);
+    timeline.value.push(...beforeRollbacksSafeguards);
+    timeline.value.push(...rollbacksEvents);
+
     let running: ExecutionTimelineEvent = {
       title: "Running",
       date: "",
