@@ -91,6 +91,10 @@ function generateTimeline() {
   margin-top: var(--space-small);
   overflow-x: auto;
 
+  @media print {
+    overflow-x: visible;
+  }
+
   &__timestamp {
     color: var(--text-color-dim);
     font-size: 1.4rem;
@@ -124,6 +128,12 @@ function generateTimeline() {
         width: 12rem;
       }
 
+      &:nth-child(2) {
+        @media print {
+          display: none;
+        }
+      }
+
       &:nth-child(3) {
         padding-right: 3rem;
       }
@@ -134,6 +144,11 @@ function generateTimeline() {
         min-width: 50rem;
 
         font-weight: 400;
+
+        @media print {
+          min-width: unset;
+          // width: 100%;
+        }
       }
     }
   }
@@ -148,6 +163,10 @@ function generateTimeline() {
     width: 100%;
 
     background-color: var(--grey-800);
+
+    @media print {
+      display: none;
+    }
 
     &__mark {
       position: absolute;

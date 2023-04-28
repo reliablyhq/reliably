@@ -128,6 +128,10 @@ onMounted(() => {
         height: 1.4rem;
         vertical-align: middle;
       }
+
+      @media print {
+        display: none;
+      }
     }
   }
 
@@ -189,6 +193,9 @@ onMounted(() => {
 
       border-radius: var(--border-radius-s);
       opacity: 40%;
+
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
 
       &--ko {
         background-color: var(--statusColor-ko);
