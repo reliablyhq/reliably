@@ -174,7 +174,8 @@ const hasTracing = computed<boolean>(() => {
     return false;
   } else {
     return (
-      event.value.details.activity.provider.module === "chaosaws.xray.probes"
+      event.value.details.activity.provider.module === "chaosaws.xray.probes" &&
+      event.value.details.activity.provider.func === "get_most_recent_trace"
     );
   }
 });
