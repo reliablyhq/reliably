@@ -1,5 +1,5 @@
 <template>
-  <ul class="chatGpt list-reset">
+  <ul class="chatGpt list-reset" ref="messages">
     <template v-for="(entry, index) in content.messages" :key="index">
       <li v-if="content.results.length > index">
         <details class="chatGpt__entry">
@@ -48,7 +48,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, computed } from "vue";
+import { toRefs, computed, ref, onMounted, onBeforeUnmount } from "vue";
 import type { ChatGptExtension } from "@/types/ui-types";
 
 import { useStore } from "@nanostores/vue";
@@ -81,6 +81,39 @@ function gptModel(model: string): string {
     return model;
   }
 }
+
+const messages = ref<HTMLInputElement | null>(null);
+const wereDetailsClosed = ref<boolean[]>([]);
+function handleBeforePrint() {
+  let details = messages.value!.querySelectorAll("li details");
+  details.forEach((d) => {
+    if (!d.hasAttribute("open")) {
+      d.setAttribute("open", "");
+      wereDetailsClosed.value.push(true);
+    } else {
+      wereDetailsClosed.value.push(false);
+    }
+  });
+}
+function handleAfterPrint() {
+  let details = messages.value!.querySelectorAll("li details");
+  details.forEach((d, index) => {
+    if (wereDetailsClosed.value[index]) {
+      d.removeAttribute("open");
+    }
+  });
+  wereDetailsClosed.value = [];
+}
+
+onMounted(() => {
+  window.addEventListener("beforeprint", handleBeforePrint);
+  window.addEventListener("afterprint", handleAfterPrint);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("beforeprint", handleBeforePrint);
+  window.removeEventListener("afterprint", handleAfterPrint);
+});
 </script>
 
 <style lang="scss">
