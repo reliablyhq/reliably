@@ -181,14 +181,12 @@ import ExecutionsPerExperimentStack from "@/components/charts/ExecutionsPerExper
 import ConfirmDeleteExperiment from "@/components/experiments/ConfirmDeleteExperiment.vue";
 import ExperimentScore from "@/components/experiments/ExperimentScore.vue";
 import ExperimentTrend from "@/components/experiments/ExperimentTrend.vue";
-import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import ContributionsRadar from "@/components/charts/ContributionsRadar.vue";
 import SshProbesList from "@/components/experiments/SshProbesList.vue";
 import ExperimentGenericList from "@/components/experiments/ExperimentGenericList.vue";
 import ExperimentMethod from "@/components/experiments/ExperimentMethod.vue";
 import ExperimentExecutions from "@/components/executions/ExperimentExecutions.vue";
 import ExperimentPlans from "@/components/plans/ExperimentPlans.vue";
-import ExperimentsContributionsRadar from "../charts/ExperimentsContributionsRadar.vue";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);

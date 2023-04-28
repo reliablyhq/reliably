@@ -1,5 +1,9 @@
 <template>
-  <ol v-if="trend !== null" class="experimentTrend list-reset">
+  <ol
+    v-if="trend !== null"
+    class="list-reset experimentTrend"
+    :class="mini ? 'experimentTrend--mini' : ''"
+  >
     <li v-for="t in fullTrend" :key="t[0]" class="experimentTrend__item">
       <a
         v-if="t[0] !== ''"
@@ -30,6 +34,7 @@ import { humanReadableTime } from "@/utils/strings";
 const props = defineProps<{
   exp: string;
   trend: [string, string, number][] | null;
+  mini?: boolean;
 }>();
 const { exp, trend } = toRefs(props);
 
@@ -65,27 +70,31 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .experimentTrend {
+  --base: 1.2rem;
+  --hsmall: var(--base);
+  --hmedium: calc(2 * var(--base));
+  --hlarge: calc(3 * var(--base));
+
   display: flex;
   align-items: flex-end;
-  gap: 0.6rem;
+  gap: calc(0.5 * var(--base));
 
   &__item {
     display: flex;
     align-items: flex-end;
-    height: 3.6rem;
-    width: 1.2rem;
+    height: var(--hlarge);
+    width: var(--base);
   }
 
   &__dot {
     --bg: var(--grey-500);
-    --h: 1.2rem;
 
     > span:first-child {
       display: inline-block;
       height: var(--h);
-      width: 1.2rem;
+      width: var(--base);
 
-      border-radius: 0.6rem;
+      border-radius: calc(0.5 * var(--base));
       background-color: var(--bg);
 
       transition: transform 0.2s ease-in-out;
@@ -93,21 +102,26 @@ onMounted(() => {
 
     &--bad {
       --bg: rgb(255, 60, 88);
+
+      --h: var(--hsmall);
     }
 
     &--ok {
       --bg: orange;
-      --h: 2.4rem;
+
+      --h: var(--hmedium);
     }
 
     &--good {
       --bg: var(--green-400);
-      --h: 3.6rem;
+
+      --h: var(--hlarge);
     }
 
     &--empty {
       --bg: transparent;
-      --h: 3.6rem;
+
+      --h: var(--hlarge);
 
       > span {
         border: 0.1rem dashed var(--grey-600);
@@ -119,6 +133,10 @@ onMounted(() => {
         transform: scaleX(1.2);
       }
     }
+  }
+
+  &--mini {
+    --base: 0.8rem;
   }
 }
 </style>

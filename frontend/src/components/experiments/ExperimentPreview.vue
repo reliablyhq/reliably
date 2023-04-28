@@ -1,11 +1,6 @@
 <template>
   <li class="experimentPreview tableList__row">
     <div
-      class="tableList__cell tableList__cell--center tableList__cell--status"
-    >
-      <ExperimentMiniStatus :status="lastStatus" :timestamp="lastExecution" />
-    </div>
-    <div
       class="experimentPreview__score tableList__cell tableList__cell--center"
     >
       <ExperimentScoreBox
@@ -26,10 +21,20 @@
         <span v-if="experiment.created_by">by {{ experiment.created_by }}</span>
       </div>
     </div>
-    <div class="tableList__cell">
+    <div class="experimentPreview__trend tableList__cell">
+      <ExperimentTrend
+        v-if="experiment.trend !== undefined && experiment.trend !== null"
+        :trend="experiment.trend"
+        :exp="experiment.id"
+        :mini="true"
+      />
+    </div>
+    <div class="experimentPreview__last tableList__cell">
       <TimeAgo v-if="lastExecution" :timestamp="lastExecution" />
     </div>
-    <div class="tableList__cell tableList__cell--small">
+    <div
+      class="experimentPreview__actions tableList__cell tableList__cell--small"
+    >
       <DeleteButton @click.prevent="displayDelete" />
     </div>
     <ModalWindow
@@ -59,7 +64,7 @@ import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ExperimentScoreBox from "@/components/experiments/ExperimentScore.vue";
 import ConfirmDeleteExperiment from "@/components/experiments/ConfirmDeleteExperiment.vue";
-import ExperimentMiniStatus from "@/components/experiments/ExperimentMiniStatus.vue";
+import ExperimentTrend from "@/components/experiments/ExperimentTrend.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
 
 const props = defineProps<{
@@ -119,6 +124,15 @@ const closeDelete = () => {
   &__info {
     color: var(--text-color-dim);
     font-size: 1.2rem;
+  }
+
+  &__trend {
+    vertical-align: bottom;
+  }
+
+  &__last,
+  &__actions {
+    vertical-align: middle;
   }
 
   .deleteButton {
