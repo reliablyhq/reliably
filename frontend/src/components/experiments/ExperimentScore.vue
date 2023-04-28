@@ -64,7 +64,8 @@ const classObject = computed(() => ({
 
 <style lang="scss">
 .experimentScore {
-  margin-right: var(--space-medium);
+  height: 10rem;
+  width: 10rem;
   padding: var(--space-small) var(--space-medium);
 
   background-color: var(--scoreBackground);

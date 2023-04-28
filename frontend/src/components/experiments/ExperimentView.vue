@@ -5,13 +5,12 @@
     v-else-if="exp !== undefined && exp !== null && exp.id !== undefined"
   >
     <header class="pageHeader">
-      <div v-if="exp.score !== undefined && exp.score !== null">
-        <ExperimentScore :score="exp.score" />
-      </div>
       <div>
         <h1 class="pageHeader__title">
-          {{ exp.definition.title }}
-          <small>{{ shortenUuid(exp.definition.uuid!) }}</small>
+          <span>
+            {{ exp.definition.title }}
+            <small>{{ shortenUuid(exp.definition.uuid!) }}</small>
+          </span>
         </h1>
         <p v-if="exp.definition.description" class="pageHeader__description">
           {{ exp.definition.description }}
@@ -30,17 +29,38 @@
       </div>
     </header>
     <section class="experimentInfo">
-      <ExperimentStatus :status="lastStatus" :timestamp="lastExecution" />
-      <span class="experimentInfo__creation">
-        <span v-if="exp.created_by" class="experimentInfo__creator">
-          <span>{{ exp.created_by }}</span> created this experiment
-        </span>
-        <span v-else>Experiment created </span>
-        <span><TimeAgo :timestamp="exp.created_date.toString()" /></span>.
-        <span v-if="lastExecution">
-          It was last run <TimeAgo :timestamp="lastExecution" />
-        </span>
-      </span>
+      <dl>
+        <div class="experimentInfo__score">
+          <dt>Score</dt>
+          <dd>
+            <ExperimentScore
+              v-if="exp.score !== undefined && exp.score !== null"
+              :score="exp.score.score"
+            />
+          </dd>
+        </div>
+        <div class="experimentInfo__trend">
+          <dt>Trend</dt>
+          <dd>
+            <ExperimentTrend
+              v-if="exp.score !== undefined && exp.score !== null"
+              :trend="exp.score.trend"
+              :exp="exp.id"
+            />
+          </dd>
+        </div>
+        <div class="experimentInfo__created">
+          <dt>Created</dt>
+          <dd>
+            <TimeAgo :timestamp="exp.created_date.toString()" />
+            <span v-if="exp.created_by">by {{ exp.created_by }}</span>
+          </dd>
+        </div>
+        <div class="experimentInfo__lastRun">
+          <dt>Last run</dt>
+          <dd><TimeAgo :timestamp="lastExecution" /></dd>
+        </div>
+      </dl>
     </section>
     <section class="experimentMeta">
       <button
@@ -160,6 +180,7 @@ import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import ExecutionsPerExperimentStack from "@/components/charts/ExecutionsPerExperimentStack.vue";
 import ConfirmDeleteExperiment from "@/components/experiments/ConfirmDeleteExperiment.vue";
 import ExperimentScore from "@/components/experiments/ExperimentScore.vue";
+import ExperimentTrend from "@/components/experiments/ExperimentTrend.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import ContributionsRadar from "@/components/charts/ContributionsRadar.vue";
 import SshProbesList from "@/components/experiments/SshProbesList.vue";
@@ -167,6 +188,7 @@ import ExperimentGenericList from "@/components/experiments/ExperimentGenericLis
 import ExperimentMethod from "@/components/experiments/ExperimentMethod.vue";
 import ExperimentExecutions from "@/components/executions/ExperimentExecutions.vue";
 import ExperimentPlans from "@/components/plans/ExperimentPlans.vue";
+import ExperimentsContributionsRadar from "../charts/ExperimentsContributionsRadar.vue";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
@@ -323,22 +345,49 @@ onMounted(async () => {
 
 <style lang="scss" scoped>
 .experimentView {
-  .experimentInfo {
-    &__creation {
-      margin-left: var(--space-small);
-
-      color: var(--text-color-dim);
-    }
-
-    &__creator {
-      span {
-        font-weight: 500;
-      }
-    }
-  }
-
   > section + section {
     margin-top: var(--space-large);
+  }
+
+  .experimentInfo {
+    padding: var(--space-small);
+
+    background-color: var(--section-background);
+    border-radius: var(--border-radius-s);
+
+    dl {
+      display: grid;
+      grid-template-columns: min-content min-content auto auto;
+      margin: 0;
+
+      > div {
+        padding-right: var(--space-small);
+      }
+
+      > div + div {
+        padding-left: var(--space-small);
+
+        border-left: 1px solid var(--section-separator-color);
+      }
+
+      dt {
+        margin-bottom: var(--space-small);
+
+        color: var(--text-color-dim);
+        font-size: 1.4rem;
+        text-transform: uppercase;
+      }
+    }
+
+    &__trend {
+      display: flex;
+      flex-direction: column;
+      dd {
+        // display: flex;
+        // justify-self: flex-end;
+        margin-top: auto;
+      }
+    }
   }
 
   .experimentMeta {

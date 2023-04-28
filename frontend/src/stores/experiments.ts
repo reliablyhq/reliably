@@ -122,9 +122,8 @@ export const fetchExperiment = async (id: string) => {
         if (!scoreResponse.ok) {
           throw new Error(scoreResponse.statusText);
         } else {
-          const score: { score: number } = await scoreResponse.json();
-          console.log(score);
-          e.score = score.score;
+          const score: ExperimentScore = await scoreResponse.json();
+          e.score = score;
         }
       } catch(e) {
         const n: Notification = {
