@@ -281,6 +281,7 @@ onBeforeUnmount(() => {
       order: 2;
 
       padding-left: 0;
+      width: 100%;
     }
 
     &::after {
