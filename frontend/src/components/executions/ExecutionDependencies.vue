@@ -1,13 +1,63 @@
 <template>
   <ul class="dependenciesList">
     <li v-for="d in dependencies" :key="d.name">
-      {{ d.name }} <span>{{ d.version }}</span>
+      <!-- <a
+        v-if="d.name === 'chaostoolkit-reliably'"
+        href="https://chaostoolkit.org/drivers/reliably/"
+        target="_blank"
+        rel="noopener noreferer"
+      >
+        {{ d.name }} <span>{{ d.version }}</span>
+      </a> -->
+      <a
+        v-if="Object.keys(knownExtenstions).includes(d.name)"
+        :href="knownExtenstions[d.name]"
+        target="_blank"
+        rel="noopener noreferer"
+      >
+        {{ d.name }} <span>{{ d.version }}</span>
+      </a>
+      <!-- <a
+        v-else-if="d.name === 'chaostoolkit-aws'"
+        href="https://chaostoolkit.org/drivers/aws/"
+        target="_blank"
+        rel="noopener noreferer"
+      >
+        {{ d.name }} <span>{{ d.version }}</span>
+      </a>
+      <a
+        v-else-if="d.name === 'chaostoolkit-kubernetes'"
+        href="https://chaostoolkit.org/drivers/kubernetes/"
+        target="_blank"
+        rel="noopener noreferer"
+      >
+        {{ d.name }} <span>{{ d.version }}</span>
+      </a>
+      <a
+        v-else-if="d.name === 'chaostoolkit-google-cloud-platform'"
+        href="https://chaostoolkit.org/drivers/gcp/"
+        target="_blank"
+        rel="noopener noreferer"
+      >
+        {{ d.name }} <span>{{ d.version }}</span>
+      </a>
+      <a
+        v-else-if="d.name === 'chaostoolkit-google-cloud-platform'"
+        href="https://chaostoolkit.org/drivers/gcp/"
+        target="_blank"
+        rel="noopener noreferer"
+      >
+        {{ d.name }} <span>{{ d.version }}</span>
+      </a> -->
+      <template v-else>
+        {{ d.name }} <span>{{ d.version }}</span>
+      </template>
     </li>
   </ul>
 </template>
 
 <script setup lang="ts">
-import { toRefs } from "vue";
+import { toRefs, ref, onMounted } from "vue";
 
 import type { ExecutionDependency } from "@/types/executions";
 
@@ -16,6 +66,32 @@ const props = defineProps<{
 }>();
 
 const { dependencies } = toRefs(props);
+
+const knownExtenstions: { [key: string]: string } = {
+  "chaostoolkit-reliably": "https://chaostoolkit.org/drivers/reliably/",
+  "chaostoolkit-aws": "https://chaostoolkit.org/drivers/aws/",
+  "chaostoolkit-kubernetes": "https://chaostoolkit.org/drivers/kubernetes/",
+  "chaostoolkit-google-cloud-platform": "https://chaostoolkit.org/drivers/gcp/",
+  "chaostoolkit-cloud-foundry":
+    "https://chaostoolkit.org/drivers/cloudfoundry/",
+  "chaostoolkit-azure": "https://chaostoolkit.org/drivers/azure/",
+  "chaostoolkit-prometheus": "https://chaostoolkit.org/drivers/prometheus/",
+  "chaostoolkit-humio": "https://chaostoolkit.org/drivers/humio/",
+  "chaostoolkit-spring": "https://chaostoolkit.org/drivers/spring/",
+  "chaostoolkit-toxiproxy": "https://chaostoolkit.org/drivers/toxiproxy/",
+  "chaostoolkit-opentracing": "https://chaostoolkit.org/drivers/opentracing/",
+  "chaostoolkit-service-fabric":
+    "https://chaostoolkit.org/drivers/service-fabric/",
+  "chaostoolkit-istio": "https://chaostoolkit.org/drivers/istio/",
+  "chaostoolkit-wiremock": "https://chaostoolkit.org/drivers/wiremock/",
+  "chaostoolkit-gandi": "https://chaostoolkit.org/drivers/gandi/",
+  "chaostoolkit-dynatrace": "https://chaostoolkit.org/drivers/dynatrace/",
+  "chaostoolkit-addons": "https://chaostoolkit.org/drivers/addons/",
+  "chaostoolkit-grafana": "https://chaostoolkit.org/drivers/grafana/",
+  "chaostoolkit-slack": "https://chaostoolkit.org/drivers/slack/",
+  "chaostoolkit-pixie": "https://chaostoolkit.org/drivers/pixie/",
+  "chaostoolkit-datadog": "https://chaostoolkit.org/drivers/datadog/",
+};
 </script>
 
 <style lang="scss">
@@ -36,6 +112,10 @@ const { dependencies } = toRefs(props);
 
   li {
     padding-right: var(--space-medium);
+
+    a {
+      color: var(--text-color);
+    }
 
     span {
       color: var(--text-color-dim);
