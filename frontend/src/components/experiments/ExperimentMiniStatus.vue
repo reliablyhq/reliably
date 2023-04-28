@@ -3,7 +3,7 @@
     v-if="isStatusKnown"
     class="experimentStatus"
     :class="statusClass"
-    :title="status"
+    :title="status || ''"
   >
     <span class="screen-reader-text">{{ status }}</span>
   </span>
@@ -21,7 +21,7 @@
 import { toRefs, computed } from "vue";
 
 const props = defineProps<{
-  status: string;
+  status: string | null;
   timestamp: string | null;
 }>();
 const { status, timestamp } = toRefs(props);
@@ -36,11 +36,17 @@ const statuses = [
   "failed",
 ];
 const isStatusKnown = computed<boolean>(() => {
-  return statuses.includes(status.value);
+  if (status.value === null) {
+    return false;
+  } else {
+    return statuses.includes(status.value);
+  }
 });
 
 const statusClass = computed<string>(() => {
-  if (status.value === "pause") {
+  if (status.value === null) {
+    return "";
+  } else if (status.value === "pause") {
     return "experimentStatus--paused";
   } else if (status.value === "running") {
     return "experimentStatus--running";

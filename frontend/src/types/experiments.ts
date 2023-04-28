@@ -14,12 +14,13 @@ export interface Experiment {
   id: string;
   org_id: string;
   definition: ExperimentDefinition;
-  score?: number | null;
+  score?: ExperimentScore | null;
 }
 
 export interface ExperimentScore {
-  exp_id: string | null;
   score: number | null;
+  trend: [string, string, number][] | null;
+  // Execution ID, Date, score
 }
 
 export interface SimpleExperiment {
@@ -31,6 +32,7 @@ export interface SimpleExperiment {
   last_statuses?: ("deviated" | "completed" | "interrupted" | "aborted" | "")[];
   last_execution?: Date | string;
   score?: number | null;
+  trend?: [string, string, number][] | null;
 }
 
 export interface HypothesisRuntime {
@@ -124,9 +126,9 @@ export interface Contributions {
 }
 
 export interface EnvConfiguration {
-    type: "env";
-    key: string;
-    default?: any;
+  type: "env";
+  key: string;
+  default?: any;
 }
 
 export interface Configuration {
