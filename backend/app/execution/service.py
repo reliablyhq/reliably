@@ -100,8 +100,18 @@ async def create(
     await must_be_within_billing_limits("executions.concurrent", org)
     await must_be_within_billing_limits("experiment.remaining_time", org)
 
+    in_plan = False
+    if exec.plan_id:
+        p = await plan.crud.get_plan(db, exec.plan_id, status=None)
+        if p and str(exp.id) not in p.definition["experiments"]:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST)
+        in_plan = True
+
     fix_start_date(cast(Dict[str, Any], exec.result))
-    x = await crud.create_execution(db, org.id, exp.id, exec)  # type: ignore
+    async with SessionLocal() as session:
+        x = await crud.create_execution(
+            session, org.id, exp.id, exec  # type: ignore
+        )
 
     async with SessionLocal() as session:
         await organization.crud.update_executions_count(
@@ -114,15 +124,13 @@ async def create(
             session, org.id, exp.id  # type: ignore
         )
 
-    if exec.plan_id:
+    if in_plan:
         async with SessionLocal() as session:
-            p = await plan.crud.get_plan(session, exec.plan_id, status=None)
-            if p:
-                await plan.crud.update_executions_count(
-                    session,
-                    org.id,  # type: ignore
-                    p.id,  # type: ignore
-                )
+            await plan.crud.update_executions_count(
+                session,
+                org.id,  # type: ignore
+                str(exec.plan_id),  # type: ignore
+            )
 
     return x
 
