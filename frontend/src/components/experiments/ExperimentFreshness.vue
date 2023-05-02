@@ -1,16 +1,16 @@
 <template>
   <div
     class="freshnessScore hasTooltip hasTooltip--bottom-center"
-    :class="freshnessClass"
+    :class="freshnessObject"
     aria-label="Freshness represents how long
 ago an experiment was last run"
     label="Freshness represents how long
 ago an experiment was last run"
   >
     <span class="freshnessScore__score">
-      {{ f }}<small v-if="f !== '-'">%</small>
+      {{ f }}<small v-if="f !== '-' && !mini">%</small>
     </span>
-    <span class="freshnessScore__days">{{ days }}</span>
+    <span v-if="!mini" class="freshnessScore__days">{{ days }}</span>
   </div>
 </template>
 
@@ -19,10 +19,11 @@ import { toRefs, ref, computed } from "vue";
 import dayjs from "dayjs";
 
 const props = defineProps<{
-  last: string | null;
+  last: string | Date | null;
+  mini?: boolean;
 }>();
 
-const { last } = toRefs(props);
+const { last, mini } = toRefs(props);
 
 const test = ref<string>("2023-04-01T13:59:09.179Z");
 
@@ -69,20 +70,15 @@ const f = computed<string>(() => {
   }
 });
 
-const freshnessClass = computed<string>(() => {
-  const val = parseInt(f.value);
-  if (f.value === "-") {
-    return "";
-  } else if (val > 75) {
-    return "freshnessScore--fresh";
-  } else if (val > 50) {
-    return "freshnessScore--good";
-  } else if (val > 25) {
-    return "freshnessScore--ok";
-  } else {
-    return "freshnessScore--bad";
-  }
-});
+const freshnessObject = computed(() => ({
+  "freshnessScore--fresh": f.value !== "-" && parseInt(f.value) > 75,
+  "freshnessScore--good":
+    f.value !== "-" && parseInt(f.value) <= 75 && parseInt(f.value) > 50,
+  "freshnessScore--ok":
+    f.value !== "-" && parseInt(f.value) <= 50 && parseInt(f.value) > 25,
+  "freshnessScore--bad": f.value !== "-" && parseInt(f.value) <= 25,
+  "freshnessScore--mini": mini !== undefined && mini.value === true,
+}));
 </script>
 
 <style lang="scss" scoped>
@@ -137,6 +133,22 @@ const freshnessClass = computed<string>(() => {
   &--bad {
     --scoreBackground: var(--red-200);
     --scoreText: var(--red-900);
+  }
+
+  &--mini {
+    height: 3.4rem;
+    width: 3rem;
+    margin-top: 0.7rem;
+    margin-right: 0;
+    padding: 0.6rem;
+
+    .freshnessScore__score {
+      font-size: 2.4rem;
+
+      small {
+        display: none;
+      }
+    }
   }
 }
 </style>

@@ -21,6 +21,13 @@
         <span v-if="experiment.created_by">by {{ experiment.created_by }}</span>
       </div>
     </div>
+    <div class="experimentPreview__freshness tableList__cell">
+      <ExperimentFreshness
+        v-if="experiment.last_execution !== undefined"
+        :last="experiment.last_execution"
+        :mini="true"
+      />
+    </div>
     <div class="experimentPreview__trend tableList__cell">
       <ExperimentTrend
         v-if="experiment.trend !== undefined && experiment.trend !== null"
@@ -64,6 +71,7 @@ import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ExperimentScoreBox from "@/components/experiments/ExperimentScore.vue";
 import ConfirmDeleteExperiment from "@/components/experiments/ConfirmDeleteExperiment.vue";
+import ExperimentFreshness from "@/components/experiments/ExperimentFreshness.vue";
 import ExperimentTrend from "@/components/experiments/ExperimentTrend.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
 
