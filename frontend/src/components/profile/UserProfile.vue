@@ -24,6 +24,12 @@
         >
           You log in to Reliably using <GithubLogo /> <strong>GitHub</strong>
         </p>
+        <p
+          v-else-if="picture.startsWith('https://lh3.googleusercontent.com')"
+          class="loginProvider"
+        >
+          You log in to Reliably using <GoogleLogo /> <strong>Google</strong>
+        </p>
       </div>
       <div>
         <img v-if="picture !== ''" :src="picture" loading="lazy" alt="" />
@@ -60,6 +66,7 @@ import type { Organization } from "@/types/user";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import GithubLogo from "@/components/svg/GithubLogo.vue";
+import GoogleLogo from "@/components/svg/GoogleG.vue";
 
 const you = useStore(user);
 
