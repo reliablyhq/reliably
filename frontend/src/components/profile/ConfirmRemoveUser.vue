@@ -20,7 +20,7 @@
         class="button button--destructive"
         :disabled="confirmation !== user.username"
       >
-        Delete
+        Remove
       </button>
     </div>
   </form>
