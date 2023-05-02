@@ -12,6 +12,7 @@ const context = ref<string | undefined>(undefined);
 
 const getContext = () => {
   let location = window.location;
+  console.log("LoginHandler: ", location);
   let params = new URLSearchParams(location.search);
   if (params.has("context")) {
     context.value = params.get("context")!;
