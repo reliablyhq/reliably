@@ -25,14 +25,12 @@ const props = defineProps<{
 
 const { last, mini } = toRefs(props);
 
-const test = ref<string>("2023-04-01T13:59:09.179Z");
-
 const d = computed<number | null>(() => {
-  if (test.value === null) {
+  if (last.value === null) {
     return null;
   } else {
     const now = dayjs();
-    return now.diff(test.value, "day");
+    return now.diff(last.value, "day");
   }
 });
 
