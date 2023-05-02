@@ -135,7 +135,7 @@ const freshnessObject = computed(() => ({
 
   &--mini {
     height: 3.4rem;
-    width: 3rem;
+    width: auto;
     margin-top: 0.7rem;
     margin-right: 0;
     padding: 0.6rem;
