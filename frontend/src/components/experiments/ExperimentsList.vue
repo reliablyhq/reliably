@@ -5,6 +5,7 @@
     <li class="tableList__row tableList__row--header">
       <div class="tableList__cell"></div>
       <div class="tableList__cell">Name</div>
+      <div class="tableList__cell">Freshness</div>
       <div class="tableList__cell">Trend</div>
       <div class="tableList__cell">Last Execution</div>
       <div class="tableList__cell">

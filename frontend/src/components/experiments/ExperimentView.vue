@@ -49,6 +49,12 @@
             />
           </dd>
         </div>
+        <div class="experimentInfo__freshness">
+          <dt>Freshness</dt>
+          <dd>
+            <ExperimentFreshness :last="lastExecution" />
+          </dd>
+        </div>
         <div class="experimentInfo__created">
           <dt>Created</dt>
           <dd>
@@ -180,6 +186,7 @@ import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import ExecutionsPerExperimentStack from "@/components/charts/ExecutionsPerExperimentStack.vue";
 import ConfirmDeleteExperiment from "@/components/experiments/ConfirmDeleteExperiment.vue";
 import ExperimentScore from "@/components/experiments/ExperimentScore.vue";
+import ExperimentFreshness from "@/components/experiments/ExperimentFreshness.vue";
 import ExperimentTrend from "@/components/experiments/ExperimentTrend.vue";
 import ContributionsRadar from "@/components/charts/ContributionsRadar.vue";
 import SshProbesList from "@/components/experiments/SshProbesList.vue";
@@ -355,7 +362,7 @@ onMounted(async () => {
 
     dl {
       display: grid;
-      grid-template-columns: min-content min-content auto auto;
+      grid-template-columns: min-content min-content min-content auto auto;
       margin: 0;
 
       > div {
