@@ -23,6 +23,8 @@ const currentPath = url.pathname;
   </head>
   <body>
     <script>
+      import type JsonViewer from "@/components/_ui/JsonViewer.vue";
+
       let location = window.location;
       if (location.pathname.startsWith("/login")) {
         if (localStorage.getItem("reliably:context")) {

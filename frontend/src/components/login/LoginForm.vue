@@ -101,6 +101,20 @@ function getInviteParameters() {
     let p = new URLSearchParams(location.search);
     if (p.has("invite")) {
       params.value = `?join=${p.get("invite")}`;
+      if (localStorage.getItem("reliably:context")) {
+        console.log("user is already logged in");
+        const u = localStorage.getItem("reliably:user");
+        if (u !== null) {
+          console.log("user info found");
+          const user = JSON.parse(u);
+          const picture = user.profile.picture;
+          if (picture.startsWith("https://avatars.githubusercontent.com")) {
+            location.replace(`/login/with/github${params.value}`);
+          } else if (picture.startsWith("https://lh3.googleusercontent.com")) {
+            location.replace(`/login/with/google${params.value}`);
+          }
+        }
+      }
     } else {
       location.replace("/login/");
     }
