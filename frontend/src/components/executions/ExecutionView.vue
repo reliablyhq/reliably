@@ -4,7 +4,11 @@
     <header class="pageHeader">
       <div>
         <h1 class="pageHeader__title">
-          {{ exec.id }}
+          <ExperimentStatus
+            :status="status"
+            :timestamp="exec.created_date.toString()"
+          />
+          &nbsp;{{ exec.id }}
         </h1>
       </div>
       <div
@@ -55,19 +59,15 @@
       </div>
     </header>
     <section class="executionInfo">
-      <ExperimentStatus
-        :status="status"
-        :timestamp="exec.created_date.toString()"
-      />
       <span class="executionInfo__creation">
-        Execution created <TimeAgo :timestamp="exec.created_date" />, running
+        Created <TimeAgo :timestamp="exec.created_date" />, running
         experiment
         <a
           :href="`/experiments/view/?id=${exec.experiment_id}`"
           :title="exec.experiment_id"
         >
           {{ exec.result.experiment.title }}
-        </a>
+        </a> <span v-if="exec.plan_id">with plan <a :href="`/plans/view/?id=${exec.plan_id}`">{{ exec.plan_id }}</a></span>
       </span>
     </section>
     <ExecutionTriggeredProbes
