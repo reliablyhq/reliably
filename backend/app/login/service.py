@@ -178,38 +178,46 @@ async def auth_with_provider(
 
             await crud.disable_auth_flow(d, flow.id)  # type: ignore
 
-        state_data = flow.state
-
-        invite_failed: bool = False
+        invite_reason: str | None = None
         invite_hash: str | None = None
         invite: organization.models.OrganizationInvitation | None = None
         invite_org: organization.models.Organization | None = None
+
+        state_data = flow.state
         if state_data and isinstance(state_data, dict):
             invite_hash = state_data.get("join_hash")
+            logger.debug(f"Found invitation hash {invite_hash}")
             if invite_hash:
                 invite = await organization.crud.get_invitation_by_link_hash(
                     db, invite_hash.encode("utf-8")
                 )
                 if invite:
+                    logger.debug(f"Found invitation {invite.id}")
                     invite_org = await organization.crud.get_org(
                         db, invite.org_id  # type: ignore
                     )
 
         # only accept to add user to org (from invitation) when limits allow
         if invite and invite_org:
+            logger.debug(f"Found invitation {invite.id} to org {invite_org.id}")
             try:
                 await must_be_within_billing_limits(
                     "organization.members.add", invite_org
                 )
+                invite_reason = "success"
             except HTTPException as x:
                 if x.status_code == status.HTTP_429_TOO_MANY_REQUESTS:
                     logger.info(
                         f"Trying to join '{invite_org.name}' with no seats left"
                     )
-                    invite = invite_org = None
-                    invite_failed = True
+                    invite = invite_org = invite_hash = None
+                    invite_reason = "noseats"
         elif invite and not invite_org:
-            invite_failed = True
+            logger.debug(f"Found invitation {invite.id} but org has gone")
+            invite_reason = "failed"
+        elif invite_hash and not invite:
+            logger.debug(f"Invitation with {invite_hash} has expired")
+            invite_reason = "expired"
 
         org, user = await auth_with(
             request,
@@ -233,11 +241,8 @@ async def auth_with_provider(
             qs["redirect_to"] = redirect_to
             qs["plan"] = plan
 
-        if invite_hash and not invite:
-            qs["join"] = "expired"
-
-        elif invite:
-            qs["join"] = "failed" if invite_failed else "success"
+        if invite_reason:
+            qs["join"] = invite_reason
 
         if invite_org:
             qs["org"] = str(invite_org.name)
