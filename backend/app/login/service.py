@@ -246,6 +246,7 @@ async def auth_with_provider(
             qs["plan"] = plan
 
         if invite_reason:
+            s.set_attribute("invite_reason", invite_reason)
             qs["join"] = invite_reason
 
         if invite_org:
