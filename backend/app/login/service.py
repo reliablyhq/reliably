@@ -204,7 +204,7 @@ async def auth_with_provider(
             except HTTPException as x:
                 if x.status_code == status.HTTP_429_TOO_MANY_REQUESTS:
                     logger.info(
-                        f"Trying to join '{invite_org.name}' which has no seats left"
+                        f"Trying to join '{invite_org.name}' with no seats left"
                     )
                     invite = invite_org = None
                     invite_failed = True
