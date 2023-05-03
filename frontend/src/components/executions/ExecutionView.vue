@@ -4,7 +4,11 @@
     <header class="pageHeader">
       <div>
         <h1 class="pageHeader__title">
-          {{ exec.id }}
+          <ExperimentStatus
+            :status="status"
+            :timestamp="exec.created_date.toString()"
+          />
+          &nbsp;{{ exec.id }}
         </h1>
       </div>
       <div
@@ -55,19 +59,15 @@
       </div>
     </header>
     <section class="executionInfo">
-      <ExperimentStatus
-        :status="status"
-        :timestamp="exec.created_date.toString()"
-      />
       <span class="executionInfo__creation">
-        Execution created <TimeAgo :timestamp="exec.created_date" />, running
+        Created <TimeAgo :timestamp="exec.created_date" />, running
         experiment
         <a
           :href="`/experiments/view/?id=${exec.experiment_id}`"
           :title="exec.experiment_id"
         >
           {{ exec.result.experiment.title }}
-        </a>
+        </a> <span v-if="exec.plan_id">with plan <a :href="`/plans/view/?id=${exec.plan_id}`">{{ exec.plan_id }}</a></span>
       </span>
     </section>
     <ExecutionTriggeredProbes
@@ -145,8 +145,8 @@
         </div>
       </dl>
     </section>
-    <section class="executionSection executionSection--env">
-      <h2>Environment</h2>
+    <section class="executionSection executionSection--platform">
+      <h2>Platform</h2>
       <dl>
         <div>
           <dt>ChaosLib</dt>
@@ -165,6 +165,15 @@
     <section v-if="dependencies.length" class="executionSection">
       <h2>Runtime dependencies</h2>
       <ExecutionDependencies :dependencies="dependencies" />
+    </section>
+    <section
+      v-if="executionEnv || executionConf"
+      class="executionSection executionSection--env"
+    >
+      <h2>Environment and configuration</h2>
+      <ExecutionEnvironment
+        :env="(executionEnv as Environment)"
+        :conf="executionConf" />
     </section>
     <section
       v-if="displayAssistant && gptContent !== undefined"
@@ -226,6 +235,16 @@ import {
   fetchExecution,
 } from "@/stores/executions";
 
+import {
+  plan,
+  fetchPlan,
+} from "@/stores/plans";
+
+import {
+  environment,
+  fetchEnvironment,
+} from "@/stores/environments";
+
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import ChatGptChat from "@/components/_ui/ChatGptChat.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
@@ -235,6 +254,7 @@ import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import ConfirmDeleteExecution from "@/components/executions/ConfirmDeleteExecution.vue";
 import ConfirmStopExecution from "@/components/executions/ConfirmStopExecution.vue";
 import ExecutionDependencies from "@/components/executions/ExecutionDependencies.vue";
+import ExecutionEnvironment from "@/components/executions/ExecutionEnvironment.vue";
 import ExecutionTimeline from "@/components/executions/ExecutionTimeline.vue";
 import ExecutionTriggeredProbes from "@/components/executions/ExecutionTriggeredProbes.vue";
 import FileText from "@/components/svg/FileText.vue";
@@ -248,6 +268,7 @@ import {
   humanReadableDuration,
 } from "@/utils/strings";
 import { hasProp } from "@/utils/objects";
+import type { Environment } from "@/types/environments";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
@@ -418,6 +439,27 @@ function getDependencies() {
   }
 }
 
+const executionPlan = useStore(plan);
+const executionEnv = useStore(environment);
+const executionConf = computed(() => {
+  if (exec.value?.result.experiment.configuration) {
+    return exec.value.result.experiment.configuration;
+  } else {
+    return null;
+  }
+});
+async function getPlanEnv() {
+  if (exec.value?.plan_id) {
+    await fetchPlan(exec.value.plan_id);
+    if (executionPlan.value && executionPlan.value.definition.environment) {
+      const e = executionPlan.value.definition.environment;
+      if (e.provider === "reliably_cloud" && e.id) {
+        await fetchEnvironment(e.id);
+      }
+    }
+  }
+}
+
 const gptContent = ref<ChatGptExtension | undefined>(undefined);
 function getGpt() {
   if (exec.value) {
@@ -498,6 +540,7 @@ onMounted(async () => {
   getDependencies();
   getGpt();
   checkTriggeredProbes();
+  await getPlanEnv();
   isLoading.value = false;
 
   refreshInterval = setInterval(refreshExecution, 10000);
@@ -557,6 +600,10 @@ onMounted(async () => {
         font-size: 1.4rem;
         text-transform: uppercase;
       }
+    }
+
+    &--env {
+      position: relative;
     }
   }
 
