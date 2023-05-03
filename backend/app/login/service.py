@@ -212,7 +212,6 @@ async def auth_with_provider(
                     logger.info(
                         f"Trying to join '{invite_org.name}' with no seats left"
                     )
-                    invite = invite_org = invite_hash = None
                     invite_reason = "noseats"
         elif invite and not invite_org:
             logger.debug(f"Found invitation {invite.id} but org has gone")
