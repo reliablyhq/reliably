@@ -180,7 +180,7 @@ async def auth_with_provider(
 
         state_data = flow.state
 
-        invite_failed: bool = True
+        invite_failed: bool = False
         invite_hash: str | None = None
         invite: organization.models.OrganizationInvitation | None = None
         invite_org: organization.models.Organization | None = None
@@ -204,7 +204,7 @@ async def auth_with_provider(
             except HTTPException as x:
                 if x.status_code == status.HTTP_429_TOO_MANY_REQUESTS:
                     logger.info(
-                        f"Trying to join org {invite_org.id} but no seats left"
+                        f"Trying to join '{invite_org.name}' which has no seats left"
                     )
                     invite = invite_org = None
                     invite_failed = True
