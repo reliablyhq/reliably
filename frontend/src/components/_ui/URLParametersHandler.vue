@@ -4,6 +4,7 @@
 import { onMounted } from "vue";
 
 import { addNotification } from "@/stores/notifications";
+import { changeOrganization } from "@/stores/user";
 import type { Notification } from "@/types/ui-types";
 
 function handle403Redirect() {
@@ -21,12 +22,19 @@ function handle403Redirect() {
   }
 }
 
-function handleJoinStatus() {
+async function handleJoinStatus() {
   let location = window.location;
   let params = new URLSearchParams(location.search);
   if (params.has("join")) {
     const joinStatus: string = params.get("join")!;
     if (joinStatus === "success") {
+      let orgId = params.get("org_id");
+      if (orgId !== null) {
+        let orgName = params.get("org_name");
+        await changeOrganization(orgId);
+        location.replace(`/?org_name=${orgName}&join=moved`);
+      }
+    } else if (joinStatus === "moved") {
       let orgName = params.get("org_name");
       const n: Notification = {
         title: "You joined a new organization",
@@ -53,8 +61,8 @@ function handleJoinStatus() {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
   handle403Redirect();
-  handleJoinStatus();
+  await handleJoinStatus();
 });
 </script>
