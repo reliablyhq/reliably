@@ -42,11 +42,19 @@ async function handleJoinStatus() {
         type: "success",
       };
       addNotification(n);
+    } else if (joinStatus === "noseats") {
+      let orgName = params.get("org_name");
+      const n: Notification = {
+        title: `We couldn't add you to organization ${orgName}`,
+        message: "The organization has no available seats.",
+        type: "error",
+      };
+      addNotification(n);
     } else if (joinStatus === "failed") {
       let orgName = params.get("org_name");
       const n: Notification = {
         title: `We couldn't add you to organization ${orgName}`,
-        message: "Please check with them they have available seats.",
+        message: "An unexpected error occured. Please try again.",
         type: "error",
       };
       addNotification(n);

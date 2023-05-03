@@ -12,7 +12,6 @@ const context = ref<string | undefined>(undefined);
 
 const getContext = () => {
   let location = window.location;
-  console.log("LoginHandler: ", location);
   let params = new URLSearchParams(location.search);
   if (params.has("context")) {
     context.value = params.get("context")!;
@@ -29,12 +28,10 @@ const loginSubmitHandler = async () => {
     params.has("orgid") &&
     params.get("orgid") !== undefined
   ) {
-    console.log("LoginHandler: joining");
     context.value === params.get("orgid");
   }
 
   if (context.value !== undefined) {
-    console.log("LoginHandler: loging with context", context.value);
     await tryLogin(context.value);
     if (isUserLoggedIn && userToken.value) {
       if (params.has("redirect_to")) {
@@ -47,7 +44,6 @@ const loginSubmitHandler = async () => {
         const join = params.get("join");
         const org_name = params.get("org");
         const org_id = params.get("orgid");
-        console.log("LoginHandler: join redirect to org", org_name);
         location.replace(
           `/?org_name=${org_name}&org_id=${org_id}&join=${join}`
         );
