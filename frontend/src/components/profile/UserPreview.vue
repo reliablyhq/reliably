@@ -44,10 +44,6 @@ function displayRemoveModal() {
 function closeRemoveModal() {
   isRemoveDisplayed.value = false;
 }
-
-async function removeUser(id: string) {
-  console.log(`Removing ${id}...`);
-}
 </script>
 
 <style lang="scss" scoped>

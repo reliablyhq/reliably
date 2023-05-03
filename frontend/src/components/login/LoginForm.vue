@@ -102,10 +102,8 @@ function getInviteParameters() {
     if (p.has("invite")) {
       params.value = `?join=${p.get("invite")}`;
       if (localStorage.getItem("reliably:context")) {
-        console.log("user is already logged in");
         const u = localStorage.getItem("reliably:user");
         if (u !== null) {
-          console.log("user info found");
           const user = JSON.parse(u);
           const picture = user.profile.picture;
           if (picture.startsWith("https://avatars.githubusercontent.com")) {
