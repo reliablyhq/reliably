@@ -193,6 +193,7 @@ async def auth_with_provider(
                 )
                 if invite:
                     logger.debug(f"Found invitation {invite.id}")
+                    s.set_attribute("invite_id", str(invite.id))
                     invite_org = await organization.crud.get_org(
                         db, invite.org_id  # type: ignore
                     )
@@ -200,6 +201,7 @@ async def auth_with_provider(
         # only accept to add user to org (from invitation) when limits allow
         if invite and invite_org:
             logger.debug(f"Found invitation {invite.id} to org {invite_org.id}")
+            s.set_attribute("invite_org_id", str(invite_org.id))
             try:
                 await must_be_within_billing_limits(
                     "organization.members.add", invite_org
@@ -231,6 +233,8 @@ async def auth_with_provider(
             db,
         )
 
+        s.set_attribute("org_id", str(org.id))
+        s.set_attribute("org_name", str(org.name))
         s.set_attribute("user_id", str(user.id))
         s.set_attribute("username", str(user.username))
 
