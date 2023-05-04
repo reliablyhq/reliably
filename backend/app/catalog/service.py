@@ -21,9 +21,9 @@ router = APIRouter(prefix="/catalogs")
     "",
     response_model=schemas.Catalog,
     status_code=status.HTTP_200_OK,
-    description="Retrieve all organization's catalogs",
+    description="Retrieve all organization's catalog items",
     tags=["Catalog"],
-    summary="Retrieve all organization's catalogs",
+    summary="Retrieve all organization's catalog items",
     responses={
         status.HTTP_200_OK: {
             "model": schemas.Catalog,
@@ -38,10 +38,21 @@ async def index(
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, int | List[models.Catalog]]:
     count = await crud.count_catalogs(db, org.id)  # type: ignore
-    catalogs = await crud.get_catalogs(
-        db, org.id, page=page - 1, limit=limit  # type: ignore
+
+    if not count:
+        return {"count": 0, "items": []}
+
+    page = max((page - 1) if page is not None else 0, 0)
+    limit = max(limit if limit is not None else 10, 0)
+
+    if (limit * page) > count:
+        return {"count": count, "items": []}
+
+    items = await crud.get_catalogs(
+        db, org.id, page=limit * page, limit=limit  # type: ignore
     )
-    return {"count": count, "items": catalogs}
+
+    return {"count": count, "items": items}
 
 
 @router.get(
