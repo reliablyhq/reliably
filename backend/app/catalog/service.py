@@ -45,12 +45,12 @@ async def index(
 
 
 @router.get(
-    "/by/tags",
+    "/by/labels",
     response_model=List[schemas.CatalogItem],
     status_code=status.HTTP_200_OK,
-    description="Retrieve organization's items by tags",
+    description="Retrieve organization's items by labels",
     tags=["Catalog"],
-    summary="Retrieve organization's catalog items by tags",
+    summary="Retrieve organization's catalog items by labels",
     responses={
         status.HTTP_200_OK: {
             "model": List[schemas.CatalogItem],
@@ -59,12 +59,12 @@ async def index(
     },
 )
 async def get_by(
-    tags: List[str] = Query(),
+    labels: List[str] = Query(),
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> List[models.Catalog]:
-    return await crud.get_catalog_items_by_tags(
-        db, org.id, tags  # type: ignore
+    return await crud.get_catalog_items_by_labels(
+        db, org.id, labels  # type: ignore
     )
 
 

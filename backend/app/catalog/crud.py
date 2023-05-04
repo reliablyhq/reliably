@@ -14,7 +14,7 @@ __all__ = [
     "get_catalogs",
     "delete_catalog",
     "count_catalogs",
-    "get_catalog_items_by_tags",
+    "get_catalog_items_by_labels",
 ]
 
 
@@ -83,12 +83,14 @@ async def does_catalog_belong_to_org(
     return result.scalar() is not None
 
 
-async def get_catalog_items_by_tags(
-    db: AsyncSession, org_id: UUID4, tags: List[str]
+async def get_catalog_items_by_labels(
+    db: AsyncSession, org_id: UUID4, labels: List[str]
 ) -> List[models.Catalog]:
     results = await db.execute(
         select(models.Catalog)
         .where(models.Catalog.org_id == str(org_id))
-        .where(models.Catalog.manifest.contains({"metadata": {"labels": tags}}))
+        .where(
+            models.Catalog.manifest.contains({"metadata": {"labels": labels}})
+        )
     )
     return results.scalars().all()

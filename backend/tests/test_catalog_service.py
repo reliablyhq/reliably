@@ -337,8 +337,8 @@ async def test_get_catalog_items_by_tags(
     assert response.status_code == 201
 
     response = await client.get(
-        f"/api/v1/organization/{str(authed_org.id)}/catalogs/by/tags",
-        params={"tags": ["gcp", "gke"]},
+        f"/api/v1/organization/{str(authed_org.id)}/catalogs/by/labels",
+        params={"labels": ["gcp", "gke"]},
         headers=headers,
     )
     assert response.status_code == 200, response.json()

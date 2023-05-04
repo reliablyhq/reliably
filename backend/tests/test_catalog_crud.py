@@ -187,7 +187,7 @@ async def test_does_catalog_belong_to_org(stack_ready, fake: Faker):
 
 
 @pytest.mark.anyio
-async def test_get_catalog_items_by_tags(stack_ready, fake: Faker):
+async def test_get_catalog_items_by_labels(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
 
     async with SessionLocal() as db:
@@ -195,20 +195,20 @@ async def test_get_catalog_items_by_tags(stack_ready, fake: Faker):
         assert catalog.id is not None
 
     async with SessionLocal() as db:
-        items = await crud.get_catalog_items_by_tags(db, org_id, ["gcp"])
+        items = await crud.get_catalog_items_by_labels(db, org_id, ["gcp"])
 
     assert len(items) == 1
     assert items[0].id == catalog.id
     assert str(items[0].org_id) == org_id
 
     async with SessionLocal() as db:
-        items = await crud.get_catalog_items_by_tags(db, org_id, ["gke", "gcp"])
+        items = await crud.get_catalog_items_by_labels(db, org_id, ["gke", "gcp"])
 
     assert len(items) == 1
     assert items[0].id == catalog.id
     assert str(items[0].org_id) == org_id
 
     async with SessionLocal() as db:
-        items = await crud.get_catalog_items_by_tags(db, org_id, ["aws"])
+        items = await crud.get_catalog_items_by_labels(db, org_id, ["aws"])
 
     assert len(items) == 0
