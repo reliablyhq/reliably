@@ -1,3 +1,4 @@
+import type { ExperimentDefinition } from "@/types/experiments";
 export interface TemplateField {
   key: string;
   title: string;
@@ -6,4 +7,35 @@ export interface TemplateField {
   default: string;
   type: string;
   required: boolean;
+}
+
+export interface Template {
+  id: string;
+  metadata: {
+    name: string;
+    labels: string[];
+  };
+  spec: {
+    provider: "chaostoolkit";
+    type: "experiment";
+    schema: {
+      configuration: TemplateField[];
+    };
+    template: ExperimentDefinition;
+  };
+}
+
+export interface TemplateCreate {
+  metadata: {
+    name: string;
+    labels: string[];
+  };
+  spec: {
+    provider: "chaostoolkit";
+    type: "experiment";
+    schema: {
+      configuration: TemplateField[];
+    };
+    template: ExperimentDefinition;
+  };
 }

@@ -4,7 +4,7 @@
       <h2>1. Import an experiment</h2>
       <p>
         Import an existing experiment with a
-        <code>configuration</code> block.You will then be able to create fields
+        <code>configuration</code> block. You will then be able to create fields
         for users to override this configuration when using your template to
         create a new experiment.
       </p>
@@ -41,136 +41,196 @@
         </div>
       </div>
     </section>
-    <section class="editFields">
-      <p v-if="experiment === ''">
-        Import an experiment with a <code>configuration</code> declaration.
-      </p>
-      <form class="form editFields__form" v-else-if="hasConfiguration">
-        <h2>2. Edit template</h2>
-        <p>
-          Create the fields that will be displayed to users when creating an
-          experiment from your template.
-        </p>
-        <div
-          v-for="(k, index) in confKeys"
-          :key="index"
-          class="editFields__field"
-        >
-          <h3>
-            Create a field for
-            <span class="editFields__key">{{ templateFields[index].key }}</span>
-          </h3>
-          <div>
-            <fieldset>
-              <div class="inputWrapper">
-                <label :for="`title-${index}`">
-                  Title <span class="required">Required</span>
-                </label>
-                <input
-                  type="text"
-                  :id="`title-${index}`"
-                  v-model="templateFields[index].title"
-                  required
-                />
-              </div>
-              <div class="inputWrapper">
-                <label :for="`placeholder-${index}`">Placeholder</label>
-                <input
-                  type="text"
-                  :id="`placeholder-${index}`"
-                  v-model="templateFields[index].placeholder"
-                />
-              </div>
-              <div class="inputWrapper">
-                <label :for="`help-${index}`">Field help</label>
-                <input
-                  type="text"
-                  :id="`help-${index}`"
-                  v-model="templateFields[index].help"
-                />
-                <p class="inputWrapper__help">
-                  Help text that appears under the field, like this sentence.
-                </p>
-              </div>
-              <div class="inputWrapper">
-                <label :for="`type-${index}`">
-                  Expected data type <span class="required">Required</span>
-                </label>
-                <select
-                  :id="`type-${index}`"
-                  v-model="templateFields[index].type"
-                  required
-                >
-                  <option value="-">Select a data type</option>
-                  <option value="string">String</option>
-                  <option value="number">Number</option>
-                  <option value="boolean">Boolean</option>
-                  <option value="object">Object</option>
-                </select>
-              </div>
-              <div class="inputWrapper">
-                <label :for="`default-${index}`">Default value</label>
-                <input
-                  type="text"
-                  :id="`default-${index}`"
-                  v-model="templateFields[index].default"
-                />
-              </div>
-              <div class="inputWrapper">
-                <label :for="`required-${index}`">Required</label>
-                <select
-                  :id="`required-${index}`"
-                  v-model="templateFields[index].required"
-                >
-                  <option :value="true">Yes</option>
-                  <option :value="false">No</option>
-                </select>
-                <p class="inputWrapper__help">Is the field required?</p>
-              </div>
-            </fieldset>
-            <div class="editFields__preview">
-              <template v-if="experimentJson && experimentJson.configuration">
-                <h4>Configuration</h4>
-                <p>
-                  You are creating a field for users to override this
-                  configuration:
-                </p>
-                <JsonViewer
-                  :json="
-                    JSON.stringify(experimentJson.configuration[k], null, 2)
-                  "
-                />
-              </template>
-              <h4>Preview</h4>
-              <p>How the field will appear to users.</p>
-              <div class="inputWrapper">
-                <label :for="`preview-${index}`">
-                  {{ templateFields[index].title }}
-                  <span v-if="templateFields[index].required" class="required">
-                    Required
-                  </span>
-                </label>
-                <input
-                  type="text"
-                  :id="`preview-${index}`"
-                  :placeholder="templateFields[index].placeholder"
-                  :required="templateFields[index].required"
-                />
-                <p
-                  v-if="templateFields[index].help !== ''"
-                  class="inputWrapper__help"
-                >
-                  {{ templateFields[index].help }}
-                </p>
+    <p v-if="experiment === ''">
+      Import an experiment with a <code>configuration</code> declaration.
+    </p>
+    <div v-else-if="hasConfiguration">
+      <section class="editTemplate">
+        <form class="form editTemplate__form">
+          <h2>2. Edit template</h2>
+          <p>
+            Create the fields that will be displayed to users when creating an
+            experiment from your template.
+          </p>
+          <div
+            v-for="(k, index) in confKeys"
+            :key="index"
+            class="editTemplate__field"
+          >
+            <h3>
+              Create a field for
+              <span class="editTemplate__key">{{
+                templateFields[index].key
+              }}</span>
+            </h3>
+            <div>
+              <fieldset>
+                <div class="inputWrapper">
+                  <label :for="`title-${index}`">
+                    Title <span class="required">Required</span>
+                  </label>
+                  <input
+                    type="text"
+                    :id="`title-${index}`"
+                    v-model="templateFields[index].title"
+                    required
+                  />
+                </div>
+                <div class="inputWrapper">
+                  <label :for="`placeholder-${index}`">Placeholder</label>
+                  <input
+                    type="text"
+                    :id="`placeholder-${index}`"
+                    v-model="templateFields[index].placeholder"
+                  />
+                </div>
+                <div class="inputWrapper">
+                  <label :for="`help-${index}`">Field help</label>
+                  <input
+                    type="text"
+                    :id="`help-${index}`"
+                    v-model="templateFields[index].help"
+                  />
+                  <p class="inputWrapper__help">
+                    Help text that appears under the field, like this sentence.
+                  </p>
+                </div>
+                <div class="inputWrapper">
+                  <label :for="`type-${index}`">
+                    Expected data type <span class="required">Required</span>
+                  </label>
+                  <select
+                    :id="`type-${index}`"
+                    v-model="templateFields[index].type"
+                    required
+                  >
+                    <option value="-">Select a data type</option>
+                    <option value="string">String</option>
+                    <option value="number">Number</option>
+                    <option value="boolean">Boolean</option>
+                    <option value="object">Object</option>
+                  </select>
+                </div>
+                <div class="inputWrapper">
+                  <label :for="`default-${index}`">Default value</label>
+                  <input
+                    type="text"
+                    :id="`default-${index}`"
+                    v-model="templateFields[index].default"
+                  />
+                </div>
+                <div class="inputWrapper">
+                  <label :for="`required-${index}`">Required</label>
+                  <select
+                    :id="`required-${index}`"
+                    v-model="templateFields[index].required"
+                  >
+                    <option :value="true">Yes</option>
+                    <option :value="false">No</option>
+                  </select>
+                  <p class="inputWrapper__help">Is the field required?</p>
+                </div>
+              </fieldset>
+              <div class="editTemplate__preview">
+                <template v-if="experimentJson && experimentJson.configuration">
+                  <h4>Configuration</h4>
+                  <p>
+                    You are creating a field for users to override this
+                    configuration:
+                  </p>
+                  <JsonViewer
+                    :json="
+                      JSON.stringify(experimentJson.configuration[k], null, 2)
+                    "
+                  />
+                </template>
+                <h4>Preview</h4>
+                <p>How the field will appear to users.</p>
+                <div class="inputWrapper">
+                  <label :for="`preview-${index}`">
+                    {{ templateFields[index].title }}
+                    <span
+                      v-if="templateFields[index].required"
+                      class="required"
+                    >
+                      Required
+                    </span>
+                  </label>
+                  <input
+                    type="text"
+                    :id="`preview-${index}`"
+                    :placeholder="templateFields[index].placeholder"
+                    :required="templateFields[index].required"
+                  />
+                  <p
+                    v-if="templateFields[index].help !== ''"
+                    class="inputWrapper__help"
+                  >
+                    {{ templateFields[index].help }}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </form>
-      <p v-else class="noConfiguration">
-        This experiment has no editable configuration
-      </p>
-    </section>
+        </form>
+      </section>
+      <section class="editMetadata">
+        <h2>3. Template metadata</h2>
+        <form class="form">
+          <fieldset>
+            <div class="inputWrapper">
+              <label for="template-title">
+                Title <span class="required">Required</span>
+              </label>
+              <input
+                type="text"
+                id="template-title"
+                v-model="templateTitle"
+                required
+              />
+            </div>
+            <div class="inputWrapper">
+              <label for="template-labels"> Labels </label>
+              <input
+                type="text"
+                id="template-labels"
+                placeholder="kubernetes, pod, aws"
+                v-model="templateLabels"
+              />
+              <p class="inputWrapper__help">
+                A list of comma-separated labels.
+              </p>
+              <p class="inputWrapper__help">
+                Labels can be used by users to search for templates. Take some
+                time to set useful ones.
+              </p>
+              <p v-if="templateLabels.length">
+                <span
+                  v-for="(l, index) in templateLabelsArray"
+                  :key="index"
+                  class="editMetadata__label"
+                >
+                  {{ l }}
+                </span>
+              </p>
+            </div>
+            <div class="inputWrapper">
+              <button
+                class="button button--primary"
+                @click.prevent="submitTemplate"
+                :disabled="isSubmitDisabled"
+              >
+                Save template
+              </button>
+            </div>
+          </fieldset>
+        </form>
+      </section>
+    </div>
+
+    <p v-else class="noConfiguration">
+      This experiment has no editable configuration
+    </p>
   </div>
 </template>
 
@@ -185,19 +245,14 @@ import type {
   ExperimentDefinition,
   EnvConfiguration,
 } from "@/types/experiments";
-import type { TemplateField } from "@/types/templates";
+import type { TemplateField, TemplateCreate } from "@/types/templates";
+
+import { createTemplate } from "@/stores/templates";
 
 const displayedImport = ref<string>("paste");
 const experiment = ref<string>("");
 const experimentJson = ref<ExperimentDefinition | null>(null);
 const confKeys = ref<string[]>([]);
-// const experimentJson = computed<ExperimentDefinition | null>(() => {
-//   if (experiment.value === "") {
-//     return null;
-//   } else {
-//     return JSON.parse(experiment.value);
-//   }
-// });
 
 function experimentToJson() {
   if (experiment.value === "") {
@@ -207,19 +262,6 @@ function experimentToJson() {
   }
 }
 
-// const confKeys = computed<string[]>(() => {
-//   if (experimentJson.value !== null) {
-//     const conf = experimentJson.value.configuration;
-//     if (conf !== undefined) {
-//       const keys: string[] = Object.keys(conf);
-//       const filteredKeys = keys.filter((k) => {
-//         return k !== "reliably_url";
-//       });
-//       return filteredKeys;
-//     }
-//   }
-//   return [];
-// });
 function getConfKeys() {
   if (experimentJson.value !== null) {
     const conf = experimentJson.value.configuration;
@@ -272,6 +314,59 @@ const hasConfiguration = computed<boolean>(() => {
 
 const templateFields = ref<TemplateField[]>([]);
 
+const templateTitle = ref<string>("");
+const templateLabels = ref<string>("");
+const templateLabelsArray = computed<string[]>(() => {
+  return templateLabels.value.split(",").map((element) => element.trim());
+});
+
+const isSubmitDisabled = computed<boolean>(() => {
+  let areFieldsReady: boolean = false;
+  let numberOfReadyFields: number = 0;
+  templateFields.value.every((f) => {
+    if (f.title === "" || f.type === "") {
+      return false;
+    } else {
+      numberOfReadyFields++;
+      return true;
+    }
+  });
+  if (numberOfReadyFields === templateFields.value.length) {
+    areFieldsReady = true;
+  }
+  return templateTitle.value === "" || !areFieldsReady;
+});
+
+const payload = ref<TemplateCreate | null>(null);
+function buildPayload() {
+  if (!isSubmitDisabled && experimentJson.value !== null) {
+    let p: TemplateCreate = {
+      metadata: {
+        name: templateTitle.value,
+        labels: templateLabelsArray.value.filter((l) => {
+          return l !== "";
+        }),
+      },
+      spec: {
+        provider: "chaostoolkit",
+        type: "experiment",
+        schema: {
+          configuration: templateFields.value,
+        },
+        template: experimentJson.value,
+      },
+    };
+    payload.value = p;
+  }
+}
+
+async function submitTemplate() {
+  buildPayload();
+  if (payload.value !== null) {
+    createTemplate(payload.value);
+  }
+}
+
 watch(experiment, async () => {
   experimentToJson();
   getConfKeys();
@@ -280,11 +375,13 @@ watch(experiment, async () => {
 
 <style lang="scss" scoped>
 .createTemplate {
-  > section + section {
-    margin-top: var(--space-large);
+  p {
+    max-width: 70ch;
   }
 
   .importExperiment {
+    margin-bottom: var(--space-large);
+
     &__wrapper {
       margin-top: var(--space-medium);
       padding: var(--space-small);
@@ -319,7 +416,9 @@ watch(experiment, async () => {
       }
     }
   }
-  .editFields {
+  .editTemplate {
+    margin-bottom: var(--space-large);
+
     > div + div {
       margin-top: var(--space-medium);
     }
@@ -350,6 +449,26 @@ watch(experiment, async () => {
       p {
         margin-bottom: var(--space-medium);
       }
+    }
+  }
+
+  .editMetadata {
+    fieldset {
+      margin-top: var(--space-medium);
+      padding: var(--space-small);
+
+      background-color: var(--section-background);
+      border-radius: var(--border-radius-m);
+    }
+
+    &__label {
+      margin-right: 0.6rem;
+      padding: 0.2rem 0.4rem;
+
+      background-color: var(--pink-100);
+      border-radius: var(--border-radius-s);
+
+      color: var(--pink-800);
     }
   }
 }
