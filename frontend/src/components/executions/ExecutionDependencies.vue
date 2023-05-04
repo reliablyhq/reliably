@@ -1,14 +1,6 @@
 <template>
   <ul class="dependenciesList">
     <li v-for="d in dependencies" :key="d.name">
-      <!-- <a
-        v-if="d.name === 'chaostoolkit-reliably'"
-        href="https://chaostoolkit.org/drivers/reliably/"
-        target="_blank"
-        rel="noopener noreferer"
-      >
-        {{ d.name }} <span>{{ d.version }}</span>
-      </a> -->
       <a
         v-if="Object.keys(knownExtenstions).includes(d.name)"
         :href="knownExtenstions[d.name]"
@@ -17,38 +9,6 @@
       >
         {{ d.name }} <span>{{ d.version }}</span>
       </a>
-      <!-- <a
-        v-else-if="d.name === 'chaostoolkit-aws'"
-        href="https://chaostoolkit.org/drivers/aws/"
-        target="_blank"
-        rel="noopener noreferer"
-      >
-        {{ d.name }} <span>{{ d.version }}</span>
-      </a>
-      <a
-        v-else-if="d.name === 'chaostoolkit-kubernetes'"
-        href="https://chaostoolkit.org/drivers/kubernetes/"
-        target="_blank"
-        rel="noopener noreferer"
-      >
-        {{ d.name }} <span>{{ d.version }}</span>
-      </a>
-      <a
-        v-else-if="d.name === 'chaostoolkit-google-cloud-platform'"
-        href="https://chaostoolkit.org/drivers/gcp/"
-        target="_blank"
-        rel="noopener noreferer"
-      >
-        {{ d.name }} <span>{{ d.version }}</span>
-      </a>
-      <a
-        v-else-if="d.name === 'chaostoolkit-google-cloud-platform'"
-        href="https://chaostoolkit.org/drivers/gcp/"
-        target="_blank"
-        rel="noopener noreferer"
-      >
-        {{ d.name }} <span>{{ d.version }}</span>
-      </a> -->
       <template v-else>
         {{ d.name }} <span>{{ d.version }}</span>
       </template>
@@ -57,7 +17,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, onMounted } from "vue";
+import { toRefs } from "vue";
 
 import type { ExecutionDependency } from "@/types/executions";
 
