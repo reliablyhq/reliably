@@ -90,7 +90,6 @@ const props = defineProps<{
 const { env, conf } = toRefs(props);
 
 const confKeys = computed<string[]>(() => {
-  console.log(conf?.value);
   if (conf && conf.value) {
     const keys: string[] = Object.keys(conf.value);
     const filteredKeys = keys.filter((k) => {

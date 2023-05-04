@@ -1,0 +1,50 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PageHeader from "@/components/_ui/PageHeader.astro";
+import TemplateCreate from "@/components/custom-templates/TemplateCreate.vue";
+import TemplateImportPaste from "@/components/custom-templates/TemplateImportPaste.vue";
+import ExperimentImportUpload from "@/components/experiments/ExperimentImportUpload.vue";
+---
+
+<BaseLayout
+  title="New Template · Reliably"
+  description="Create a new Reliably Custom Template"
+>
+  <div class="createTemplate container">
+    <PageHeader title="New Template" />
+    <TemplateCreate client:load />
+  </div>
+</BaseLayout>
+
+<style lang="scss" scoped>
+  .createTemplate {
+    .importExperiment {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-medium);
+
+      &__option {
+        min-width: 0;
+        padding: var(--space-small);
+
+        background-color: var(--section-background);
+        border-radius: var(--border-radius-s);
+
+        // &--upload,
+        // &--browse {
+        //   grid-column-start: 1;
+        // }
+
+        // &--paste {
+        //   grid-column-start: 2;
+        //   grid-row: 1 / span 2;
+        // }
+
+        // &--upload {
+        //   display: flex;
+        //   flex-direction: column;
+        // }
+      }
+    }
+  }
+</style>
