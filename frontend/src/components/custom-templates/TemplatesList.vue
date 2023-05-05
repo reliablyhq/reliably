@@ -1,0 +1,74 @@
+<template>
+  <LoadingPlaceholder size="large" v-if="isLoading" />
+  <NoData message="No templates found" v-else-if="temps.total === 0"></NoData>
+  <ul v-else class="templatesList tableList">
+    <li class="tableList__row tableList__row--header">
+      <div class="tableList__cell"></div>
+      <div class="tableList__cell">Name</div>
+      <div class="tableList__cell">Labels</div>
+      <div class="tableList__cell">
+        <span class="screen-reader-text">Actions</span>
+      </div>
+    </li>
+    <TemplatePreview
+      v-for="template in temps.templates"
+      :template="(template as Template)"
+      :page="page!"
+      :key="template.id"
+      class="tableList__row"
+    />
+  </ul>
+  <Pager v-if="temps.total > 10" :page="pagerData" />
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref } from "vue";
+import type { Template } from "@/types/templates";
+import type { PagerData } from "@/types/pager";
+
+import { templates, fetchTemplates } from "@/stores/templates";
+import { useStore } from "@nanostores/vue";
+
+import NoData from "@/components/_ui/NoData.vue";
+import TemplatePreview from "@/components/custom-templates/TemplatePreview.vue";
+import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
+import Pager from "@/components/_ui/Pager.vue";
+
+const isLoading = ref(true);
+const page = ref<number | undefined>(undefined);
+const pagerData = ref<PagerData>({
+  currentPage: 1,
+  lastPage: 1,
+  urlBase: "",
+});
+const temps = useStore(templates);
+
+const getCurrentPage = () => {
+  let location = window.location;
+  let params = new URLSearchParams(location.search);
+  if (params.has("page")) {
+    page.value = parseInt(params.get("page")!);
+  } else {
+    page.value = 1;
+  }
+};
+
+const getpagerData = () => {
+  let pager: PagerData = {
+    currentPage: page.value!,
+    lastPage: Math.ceil(temps.value.total / 10),
+    urlBase: "/experiments/custom-templates/?page=",
+  };
+  pagerData.value = pager;
+};
+
+onMounted(async () => {
+  isLoading.value = true;
+  getCurrentPage();
+  await fetchTemplates(page.value!);
+  getpagerData();
+  isLoading.value = false;
+});
+</script>
+
+<style lang="scss" scoped></style>

@@ -1,6 +1,11 @@
 import { atom, map, action } from "nanostores";
 
-import type { Template, TemplateCreate } from "@/types/templates";
+import type {
+  Template,
+  TemplateCreate,
+  TemplatesPage,
+  CatalogsApiResponse,
+} from "@/types/templates";
 import type { Notification } from "@/types/ui-types";
 
 import { handleError403 } from "../utils/user";
@@ -19,6 +24,55 @@ const baseApiUrl: string = useMockApi
 
 const context = useStore(organizationToken);
 
+// Templates List
+export const templates = map<TemplatesPage>({
+  page: 0,
+  templates: [],
+  total: 0,
+  isReady: false,
+});
+
+export const updateTemplates = action(
+  templates,
+  "updateTemplates",
+  async (store, data: TemplatesPage) => {
+    store.set(data);
+    return store.get();
+  }
+);
+
+export const fetchTemplates = async (page: number) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/catalogs?page=${page}`;
+  try {
+    const response = await fetch(url);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const e: CatalogsApiResponse = await response.json();
+      let data: TemplatesPage = {
+        page: page,
+        templates: e.items,
+        total: e.count,
+        isReady: true,
+      };
+      updateTemplates(data);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Templates couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+// Create
 export const createTemplate = async (template: TemplateCreate) => {
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/catalogs`;

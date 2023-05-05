@@ -11,6 +11,7 @@ export interface TemplateField {
 
 export interface Template {
   id: string;
+  created_date: string;
   metadata: {
     name: string;
     labels: string[];
@@ -38,4 +39,16 @@ export interface TemplateCreate {
     };
     template: ExperimentDefinition;
   };
+}
+
+export interface TemplatesPage {
+  page: number;
+  templates: Template[];
+  total: number;
+  isReady: boolean;
+}
+
+export interface CatalogsApiResponse {
+  items: Template[];
+  count: number;
 }
