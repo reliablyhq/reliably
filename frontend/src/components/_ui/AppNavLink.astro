@@ -12,6 +12,11 @@ const currentPath = Astro.url.pathname;
 const isHeaderLinkActive = () => {
   if (link.path === "/") {
     return currentPath === "/" ? "page" : false;
+  } else if (link.path === "/experiments/") {
+    return currentPath.startsWith(removeTrailingSlash(link.path)) &&
+      !currentPath.startsWith("/experiments/custom-templates")
+      ? "page"
+      : false;
   } else {
     return currentPath.startsWith(removeTrailingSlash(link.path))
       ? "page"

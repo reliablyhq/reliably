@@ -150,10 +150,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { shortenUuid } from "@/utils/strings";
-import type { Configuration } from "@/types/experiments";
-import type { Template } from "@/types/templates";
 import { useStore } from "@nanostores/vue";
 
 import { template, fetchTemplate } from "@/stores/templates";
