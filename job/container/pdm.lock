@@ -302,7 +302,7 @@ dependencies = [
 
 [[package]]
 name = "chaostoolkit-reliably"
-version = "0.50.1"
+version = "0.50.2"
 requires_python = ">=3.7"
 summary = "Reliably CLI"
 dependencies = [
@@ -1976,9 +1976,9 @@ content_hash = "sha256:e11a9cea899a8e7cca808427c39332a0190068010a7f17b9683c49279
     {url = "https://files.pythonhosted.org/packages/ba/c6/0d8840e1fa438d248418d472a22c1da776fe8694bfdf8bdf97f3aaf0c154/chaostoolkit_prometheus-0.5.0-py2.py3-none-any.whl", hash = "sha256:1131fc56ca119e9df27007cfac1136d8289a1542900cee49216ed83d99731f62"},
     {url = "https://files.pythonhosted.org/packages/e0/98/1e78efdc5347672b566690ce2aec7e7dc2e3597fc4d2e85bde478d655290/chaostoolkit-prometheus-0.5.0.tar.gz", hash = "sha256:8dfacaa43c789122fbe677d7017d5755d2d67fbb2b6b2f86875a5bca8fb09166"},
 ]
-"chaostoolkit-reliably 0.50.1" = [
-    {url = "https://files.pythonhosted.org/packages/48/a0/9fa201ade70ceb9fe74d9e7bdf35247745ebf675c6f1d39d3595f39bcf18/chaostoolkit_reliably-0.50.1-py3-none-any.whl", hash = "sha256:314f5c4754db1a4e45ee5897540ecddee03330b62e1721018885ffbbefaeb084"},
-    {url = "https://files.pythonhosted.org/packages/64/07/4430f016a197ec5994c6848f05beb0feb38b67fdc93050c495c3ebc6b4b6/chaostoolkit-reliably-0.50.1.tar.gz", hash = "sha256:1f1615bb7c7580ee60bed5222886458ff6e5f5092471f2999b3b98d2dff136a0"},
+"chaostoolkit-reliably 0.50.2" = [
+    {url = "https://files.pythonhosted.org/packages/36/8d/a2c134f7f76e0b09ecc1cb9c6e7cf670d3aec3611585cf105334a273d1d3/chaostoolkit-reliably-0.50.2.tar.gz", hash = "sha256:f50d1b6517d70bf3c1803418443fa94e516d06bab442618102cfcb684a6e8bd4"},
+    {url = "https://files.pythonhosted.org/packages/61/30/33347572deff133153016bc0449c9ad7178dc3aebb60f06aa2de51afb57e/chaostoolkit_reliably-0.50.2-py3-none-any.whl", hash = "sha256:f49361b433789d7effb3193e48f483923a1ffb29672ce9c8abff691e3bb67b8d"},
 ]
 "chaostoolkit-slack 0.5.7" = [
     {url = "https://files.pythonhosted.org/packages/9f/fb/4b3fb59936cce83d82d14002a07ae47bc1ec06a953a475ff7db453cfb738/chaostoolkit_slack-0.5.7-py2.py3-none-any.whl", hash = "sha256:8c2ea9a69383a0f86dcf18eddcee853333bf59d7dfae0c8fac8b47807f388c3a"},
