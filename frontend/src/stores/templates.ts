@@ -1,0 +1,170 @@
+import { atom, map, action } from "nanostores";
+
+import type {
+  Template,
+  TemplateCreate,
+  TemplatesPage,
+  CatalogsApiResponse,
+} from "@/types/templates";
+import type { Notification } from "@/types/ui-types";
+
+import { handleError403 } from "../utils/user";
+
+import { useStore } from "@nanostores/vue";
+import { organizationToken } from "./user";
+import { increaseLoaderCounter, decreaseLoaderCounter } from "./loader";
+import { addNotification } from "./notifications";
+
+/* c8 ignore start */
+const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
+const baseApiUrl: string = useMockApi
+  ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
+  : "/api";
+
+const apiUrlPrefix: string = useMockApi ? "&limit=10" : "";
+/* c8 ignore stop */
+
+const context = useStore(organizationToken);
+
+// Templates List
+export const templates = map<TemplatesPage>({
+  page: 0,
+  templates: [],
+  total: 0,
+  isReady: false,
+});
+
+export const updateTemplates = action(
+  templates,
+  "updateTemplates",
+  async (store, data: TemplatesPage) => {
+    store.set(data);
+    return store.get();
+  }
+);
+
+export const fetchTemplates = async (page: number) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/catalogs?page=${page}${apiUrlPrefix}`;
+  try {
+    const response = await fetch(url);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const e: CatalogsApiResponse = await response.json();
+      let data: TemplatesPage = {
+        page: page,
+        templates: e.items,
+        total: e.count,
+        isReady: true,
+      };
+      updateTemplates(data);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Templates couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+// Single Template
+export const template = atom<Template | null>(null);
+
+export const updateTemplate = action(
+  template,
+  "updateTemplate",
+  async (store, t: Template) => {
+    store.set(t);
+    return store.get();
+  }
+);
+
+export const fetchTemplate = async (id: string) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/catalogs/${id}`;
+  try {
+    const response = await fetch(url);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const t: Template = await response.json();
+      updateTemplate(t);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Template couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+// Create
+export const createTemplate = async (template: TemplateCreate) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/catalogs`;
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        Accept: "application/json, text/plain, */*",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(template),
+    });
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const newTemplate: Template = await response.json();
+      window.location.assign(`/experiments/view/?id=${newTemplate.id}`);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Template couldn't be created",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+export const deleteTemplate = async (id: string) => {
+  increaseLoaderCounter();
+  let success: boolean = true;
+  const url = `${baseApiUrl}/organization/${context.value}/catalogs/${id}`;
+  try {
+    const response = await fetch(url, { method: "DELETE" });
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Template couldn't be deleted",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+    success = false;
+  } finally {
+    decreaseLoaderCounter();
+    return success;
+  }
+};

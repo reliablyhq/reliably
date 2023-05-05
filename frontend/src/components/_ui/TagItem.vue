@@ -15,7 +15,7 @@ const { content } = toRefs(props);
 
 <style lang="scss" scoped>
 .tag {
-  padding: 0.4rem 0.8rem;
+  padding: 0.2rem 0.4rem;
 
   background-color: var(--tag-background);
   border-radius: var(--border-radius-s);
