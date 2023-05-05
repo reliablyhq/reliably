@@ -205,13 +205,7 @@
                 time to set useful ones.
               </p>
               <p v-if="templateLabels.length">
-                <span
-                  v-for="(l, index) in templateLabelsArray"
-                  :key="index"
-                  class="editMetadata__label"
-                >
-                  {{ l }}
-                </span>
+                <TagList :tags="templateLabelsArray" />
               </p>
             </div>
             <div class="inputWrapper">
@@ -240,6 +234,7 @@ import { ref, computed, watch } from "vue";
 import TemplateImportPaste from "@/components/custom-templates/TemplateImportPaste.vue";
 import TemplateImportUpload from "@/components/custom-templates/TemplateImportUpload.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
+import TagList from "@/components/_ui/TagList.vue";
 
 import type {
   ExperimentDefinition,
@@ -459,16 +454,6 @@ watch(experiment, async () => {
 
       background-color: var(--section-background);
       border-radius: var(--border-radius-m);
-    }
-
-    &__label {
-      margin-right: 0.6rem;
-      padding: 0.2rem 0.4rem;
-
-      background-color: var(--pink-100);
-      border-radius: var(--border-radius-s);
-
-      color: var(--pink-800);
     }
   }
 }

@@ -13,7 +13,7 @@
     </div>
 
     <div class="templatePreview__labels tableList__cell">
-      {{ template.metadata.labels }}
+      <TagList :tags="template.metadata.labels" />
     </div>
     <div
       class="experimentPreview__actions tableList__cell tableList__cell--small"
@@ -43,7 +43,9 @@
 import { toRefs, ref, computed } from "vue";
 import type { Template } from "@/types/templates";
 
+import ConfirmDeleteTemplate from "@/components/custom-templates/ConfirmDeleteTemplate.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
+import TagList from "@/components/_ui/TagList.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
 

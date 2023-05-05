@@ -3,7 +3,6 @@
   <NoData message="No templates found" v-else-if="temps.total === 0"></NoData>
   <ul v-else class="templatesList tableList">
     <li class="tableList__row tableList__row--header">
-      <div class="tableList__cell"></div>
       <div class="tableList__cell">Name</div>
       <div class="tableList__cell">Labels</div>
       <div class="tableList__cell">
