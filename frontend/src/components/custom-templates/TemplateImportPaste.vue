@@ -74,9 +74,7 @@ const checkInputIsValid = () => {
 
 // Emit to parent when there's a change
 watch(isFileValidExperiment, async () => {
-  console.log("A");
   if (isFileValidExperiment.value) {
-    console.log("B");
     emit("update:modelValue", jsonInput.value);
   }
 });
