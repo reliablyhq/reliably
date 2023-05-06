@@ -23,6 +23,7 @@ class CatalogItemMetadata(BaseSchema):
 class CatalogItemSpecSchemaArgument(BaseSchema):
     name: str
     title: str
+    help: str
     default: Any | None
     type: str = "string"
     required: bool = False
