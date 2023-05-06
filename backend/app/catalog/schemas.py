@@ -24,6 +24,7 @@ class CatalogItemSpecSchemaArgument(BaseSchema):
     name: str
     title: str
     help: str
+    placeholder: str
     default: Any | None
     type: str = "string"
     required: bool = False
