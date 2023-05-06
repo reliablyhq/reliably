@@ -110,6 +110,40 @@
     }
   }
 
+  &--creative {
+    &,
+    &:visited {
+      background-color: var(--button-creative-background);
+
+      color: var(--button-creative-text);
+    }
+
+    &:hover {
+      background-color: var(--button-creative-background-hover);
+    }
+  }
+
+  &--ghost {
+    &,
+    &:visited {
+      background-color: var(--button-ghost-background);
+
+      color: var(--button-ghost-text);
+
+      &::after {
+        box-shadow: none;
+      }
+    }
+
+    &:hover {
+      background-color: var(--button-ghost-background-hover);
+    }
+  }
+
+  &--small {
+    padding: 0.4rem 0.8rem;
+  }
+
   &--icon,
   &--iconDanger {
     // A button that is just an SVG icon. Should come with a tooltip.

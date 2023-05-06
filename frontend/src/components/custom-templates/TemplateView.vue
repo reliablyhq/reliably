@@ -21,7 +21,7 @@
         >
           Delete template
         </button>
-        <a :href="`/plans/new/?exp=${temp.id}`" class="button button--creative">
+        <a :href="`/experiments/custom-templates/create/?id=${temp.id}`" class="button button--creative">
           Create an experiment from this template
         </a>
       </div>
@@ -167,7 +167,7 @@ const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
 const temp = useStore(template);
 
-const getCurrentId = () => {
+function getCurrentId() {
   let location = window.location;
   let params = new URLSearchParams(location.search);
   if (params.has("id")) {
@@ -175,7 +175,7 @@ const getCurrentId = () => {
   }
 };
 
-const getTemplate = async () => {
+async function getTemplate() {
   await fetchTemplate(id.value!);
 };
 

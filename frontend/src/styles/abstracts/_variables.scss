@@ -84,6 +84,9 @@
   --button-creative-background: var(--statusColor-ok);
   --button-creative-background-hover: var(--statusColor-ok-bright);
   --button-creative-text: white;
+  --button-ghost-background: transparent;
+  --button-ghost-background-hover: hsla(220, 27.27%, 97.84%, 0.9);
+  --button-ghost-text: var(--text-color);
   --button-icon-background: var(--grey-200);
   --button-icon-background-hover: var(--grey-500);
 
