@@ -273,7 +273,6 @@ function getConfKeys() {
           const dt = (
             experimentJson.value!.configuration![k] as EnvConfiguration
           ).default;
-          console.log(`dt: ${dt} - ${typeof dt}`);
           if (typeof dt === "string") {
             d = dt;
           } else if (typeof dt === "number") {
@@ -284,7 +283,6 @@ function getConfKeys() {
             d = dt;
           }
         }
-        console.log(`d: ${d} - ${typeof d}`);
         templateFields.value.push({
           key: (experimentJson.value!.configuration![k] as EnvConfiguration)
             .key,
@@ -334,7 +332,7 @@ const isSubmitDisabled = computed<boolean>(() => {
 
 const payload = ref<TemplateCreate | null>(null);
 function buildPayload() {
-  if (!isSubmitDisabled && experimentJson.value !== null) {
+  if (!isSubmitDisabled.value && experimentJson.value !== null) {
     let p: TemplateCreate = {
       metadata: {
         name: templateTitle.value,
