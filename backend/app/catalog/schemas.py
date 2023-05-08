@@ -31,8 +31,8 @@ class CatalogItemSpecSchemaArgument(BaseSchema):
 
 
 class CatalogItemSpecSchema(BaseSchema):
-    arguments: List[List[CatalogItemSpecSchemaArgument]] | None
-    configuration: List[List[CatalogItemSpecSchemaArgument]] | None
+    arguments: List[CatalogItemSpecSchemaArgument] | None
+    configuration: List[CatalogItemSpecSchemaArgument] | None
 
 
 class CatalogItemSpec(BaseSchema):

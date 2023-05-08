@@ -14,7 +14,6 @@ ITEM = {
         "type": "action",
         "schema": {
             "arguments": [
-                [
                     {
                         "name": "ns",
                         "title": "Pod namespace",
@@ -56,7 +55,6 @@ ITEM = {
                         "required": False,
                     },
                 ]
-            ]
         },
         "template": {
             "type": "action",

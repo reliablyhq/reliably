@@ -16,7 +16,6 @@ CREATE = schemas.CatalogItemCreate(
         type="action",
         schema=schemas.CatalogItemSpecSchema(
             arguments=[
-                [
                     {
                         "name": "ns",
                         "title": "Pod namespace",
@@ -57,7 +56,6 @@ CREATE = schemas.CatalogItemCreate(
                         "default": -1,
                         "required": False,
                     },
-                ]
             ]
         ),
         template={
