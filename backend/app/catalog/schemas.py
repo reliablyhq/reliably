@@ -20,8 +20,7 @@ class CatalogItemMetadata(BaseSchema):
     annotations: Dict[str, str] | None
 
 
-class CatalogItemSpecSchemaArgument(BaseSchema):
-    name: str
+class CatalogItemSpecBaseSchema(BaseSchema):
     title: str
     help: str
     placeholder: str
@@ -30,9 +29,17 @@ class CatalogItemSpecSchemaArgument(BaseSchema):
     required: bool = False
 
 
+class CatalogItemSpecSchemaArgument(CatalogItemSpecBaseSchema):
+    name: str
+
+
+class CatalogItemSpecSchemaConfiguration(CatalogItemSpecBaseSchema):
+    key: str
+
+
 class CatalogItemSpecSchema(BaseSchema):
     arguments: List[CatalogItemSpecSchemaArgument] | None
-    configuration: List[CatalogItemSpecSchemaArgument] | None
+    configuration: List[CatalogItemSpecSchemaConfiguration] | None
 
 
 class CatalogItemSpec(BaseSchema):
