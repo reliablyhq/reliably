@@ -94,3 +94,16 @@ async def get_catalog_items_by_labels(
         )
     )
     return results.scalars().all()
+
+
+async def get_catalog_items_labels(
+    db: AsyncSession, org_id: UUID4
+) -> List[str]:
+    results = await db.execute(
+        select(
+            func.jsonb_array_elements_text(
+                models.Catalog.manifest["metadata"]["labels"]
+            )
+        ).distinct()
+    )
+    return results.scalars().all()

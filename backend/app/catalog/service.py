@@ -79,6 +79,27 @@ async def get_by(
     )
 
 
+@router.get(
+    "/labels",
+    response_model=List[str],
+    status_code=status.HTTP_200_OK,
+    description="Retrieve organization's all labels",
+    tags=["Catalog"],
+    summary="Retrieve organization's all labels",
+    responses={
+        status.HTTP_200_OK: {
+            "model": List[str],
+            "description": "Ok Response",
+        }
+    },
+)
+async def get_all_labels(
+    db: AsyncSession = Depends(get_db),
+    org: organization.models.Organization = Depends(valid_org),
+) -> List[str]:
+    return await crud.get_catalog_items_labels(db, org.id)  # type: ignore
+
+
 @router.post(
     "",
     response_model=schemas.CatalogItem,
