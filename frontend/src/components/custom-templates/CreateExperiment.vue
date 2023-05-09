@@ -7,9 +7,8 @@
     <header class="pageHeader">
       <div>
         <h1 class="pageHeader__title">
-          <span>
-            Create an experiment from template {{ temp.manifest.metadata.name }}
-          </span>
+          <span>Create an experiment from template&nbsp;</span>
+          {{ temp.manifest.metadata.name }}
         </h1>
       </div>
     </header>
@@ -183,17 +182,6 @@ const setMetaData = () => {
   document.title = title;
 };
 
-const hasLabels = computed<boolean>(() => {
-  if (
-    temp.value === undefined ||
-    temp.value === null ||
-    temp.value.manifest.metadata.labels === undefined
-  ) {
-    return false;
-  }
-  return temp.value.manifest.metadata.labels.length > 0;
-});
-
 const editTitle = ref<boolean>(false);
 const experimentTitle = ref<string>("");
 function toggleEditTitle() {
@@ -243,14 +231,6 @@ function updateConfiguration(key: string) {
   }
 }
 
-async function importFromJson() {
-  let exp: string = JSON.stringify(experiment.value);
-  let e: ExperimentImportPayload = {
-    experiment: exp,
-  };
-  await importExperiment(e);
-}
-
 onMounted(async () => {
   isLoading.value = true;
   getCurrentId();
@@ -267,6 +247,10 @@ onMounted(async () => {
 .experimentFromTemplate {
   > section + section {
     margin-top: var(--space-large);
+  }
+
+  h1 span {
+    color: var(--text-color-dim);
   }
 
   .experimentMetadata,
