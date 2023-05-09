@@ -14,7 +14,7 @@ These interactive components are written in [Vue 3](https://vuejs.org/guide/intr
 
 ### Nanostores
 
-We use [Nanostores](https://github.com/nanostores/nanostores) to share state between stores and also to move logic from components to stores. Store are where we keep data, but also where we load data from the server.
+We use [Nanostores](https://github.com/nanostores/nanostores) to share state between stores and also to move logic from components to stores. Stores are where we keep data, but also where we load data from the server.
 
 ### Sass
 

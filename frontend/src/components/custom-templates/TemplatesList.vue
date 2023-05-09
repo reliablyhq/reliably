@@ -1,4 +1,5 @@
 <template>
+  <TemplatesLabels v-if="ls !== null" :labels="ls" />
   <LoadingPlaceholder size="large" v-if="isLoading" />
   <NoData message="No templates found" v-else-if="temps.total === 0"></NoData>
   <ul v-else class="templatesList tableList">
@@ -25,11 +26,17 @@ import { onMounted, ref } from "vue";
 import type { Template } from "@/types/templates";
 import type { PagerData } from "@/types/pager";
 
-import { templates, fetchTemplates } from "@/stores/templates";
+import {
+  templates,
+  fetchTemplates,
+  labels,
+  fetchLabels,
+} from "@/stores/templates";
 import { useStore } from "@nanostores/vue";
 
 import NoData from "@/components/_ui/NoData.vue";
 import TemplatePreview from "@/components/custom-templates/TemplatePreview.vue";
+import TemplatesLabels from "@/components/custom-templates/TemplatesLabels.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import Pager from "@/components/_ui/Pager.vue";
 
@@ -41,6 +48,7 @@ const pagerData = ref<PagerData>({
   urlBase: "",
 });
 const temps = useStore(templates);
+const ls = useStore(labels);
 
 const getCurrentPage = () => {
   let location = window.location;
@@ -66,6 +74,7 @@ onMounted(async () => {
   getCurrentPage();
   await fetchTemplates(page.value!);
   getpagerData();
+  await fetchLabels();
   isLoading.value = false;
 });
 </script>
