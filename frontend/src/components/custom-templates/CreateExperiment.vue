@@ -28,7 +28,7 @@
             </button>
           </div>
           <div v-else>
-            <div class="inputWrapper">
+            <div class="inputWrapper inputWrapper--wide">
               <input
                 type="text"
                 id="experimentTitle"
@@ -64,7 +64,7 @@
             </button>
           </div>
           <div v-else>
-            <div class="inputWrapper">
+            <div class="inputWrapper inputWrapper--wide">
               <textarea
                 id="experimentDescription"
                 v-model="experimentDescription"
@@ -99,7 +99,7 @@
         >
           <div>
             <form class="form">
-              <div class="inputWrapper">
+              <div class="inputWrapper inputWrapper--wide">
                 <label :for="`preview-${index}`">
                   {{ conf.title }}
                   <span v-if="conf.required" class="required"> Required </span>

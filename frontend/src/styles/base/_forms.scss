@@ -50,6 +50,10 @@
       margin-top: 2.4rem;
     }
 
+    &--wide {
+      max-width: unset;
+    }
+
     &--tick {
       > div {
         display: flex;
