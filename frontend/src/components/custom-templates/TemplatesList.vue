@@ -53,7 +53,8 @@ const pagerData = ref<PagerData>({
   urlBase: "",
 });
 const temps = useStore(templates);
-const ls = useStore(labels);
+// const ls = useStore(labels);
+const ls = ref<string[]>(["a", "b", "c"]);
 
 const getCurrentPage = () => {
   let location = window.location;

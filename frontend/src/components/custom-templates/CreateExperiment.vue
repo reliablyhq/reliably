@@ -7,9 +7,8 @@
     <header class="pageHeader">
       <div>
         <h1 class="pageHeader__title">
-          <span>
-            Create an experiment from template {{ temp.manifest.metadata.name }}
-          </span>
+          <span>Create an experiment from template&nbsp;</span>
+          {{ temp.manifest.metadata.name }}
         </h1>
       </div>
     </header>
@@ -28,7 +27,7 @@
             </button>
           </div>
           <div v-else>
-            <div class="inputWrapper">
+            <div class="inputWrapper inputWrapper--wide">
               <input
                 type="text"
                 id="experimentTitle"
@@ -64,7 +63,7 @@
             </button>
           </div>
           <div v-else>
-            <div class="inputWrapper">
+            <div class="inputWrapper inputWrapper--wide">
               <textarea
                 id="experimentDescription"
                 v-model="experimentDescription"
@@ -99,7 +98,7 @@
         >
           <div>
             <form class="form">
-              <div class="inputWrapper">
+              <div class="inputWrapper inputWrapper--wide">
                 <label :for="`preview-${index}`">
                   {{ conf.title }}
                   <span v-if="conf.required" class="required"> Required </span>
@@ -122,7 +121,9 @@
       </ul>
     </section>
     <section class="experimentSave">
-      <button class="button button--primary">Save experiment</button>
+      <button @click.prevent="createExperiment" class="button button--primary">
+        Save experiment
+      </button>
     </section>
     <section class="experimentPreview">
       <h2>Preview</h2>
@@ -135,8 +136,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
-import { shortenUuid } from "@/utils/strings";
+import { ref, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 
 import type {
@@ -150,9 +150,6 @@ import { importExperiment } from "@/stores/experiments";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
-import ModalWindow from "@/components/_ui/ModalWindow.vue";
-import TagList from "@/components/_ui/TagList.vue";
-import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 
 const isLoading = ref(true);
@@ -186,17 +183,6 @@ const setMetaData = () => {
   }
   document.title = title;
 };
-
-const hasLabels = computed<boolean>(() => {
-  if (
-    temp.value === undefined ||
-    temp.value === null ||
-    temp.value.manifest.metadata.labels === undefined
-  ) {
-    return false;
-  }
-  return temp.value.manifest.metadata.labels.length > 0;
-});
 
 const editTitle = ref<boolean>(false);
 const experimentTitle = ref<string>("");
@@ -247,12 +233,10 @@ function updateConfiguration(key: string) {
   }
 }
 
-async function importFromJson() {
-  let exp: string = JSON.stringify(experiment.value);
-  let e: ExperimentImportPayload = {
-    experiment: exp,
-  };
-  await importExperiment(e);
+async function createExperiment() {
+  if (experiment.value !== null) {
+    importExperiment({ experiment: JSON.stringify(experiment.value) });
+  }
 }
 
 onMounted(async () => {
@@ -271,6 +255,10 @@ onMounted(async () => {
 .experimentFromTemplate {
   > section + section {
     margin-top: var(--space-large);
+  }
+
+  h1 span {
+    color: var(--text-color-dim);
   }
 
   .experimentMetadata,

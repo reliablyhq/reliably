@@ -62,6 +62,8 @@ function updateParams(term: string, action: string) {
       queryTermsString += `q=${t}&`;
     });
     queryTermsString = queryTermsString.slice(0, -1);
+  } else {
+    queryTermsString = `${window.location.origin}/${window.location.pathname}`;
   }
   history.pushState({}, "", queryTermsString);
   emit("getTemplatesByLabels", queryTerms.value);
