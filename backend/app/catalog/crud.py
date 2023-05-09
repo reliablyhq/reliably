@@ -104,6 +104,8 @@ async def get_catalog_items_labels(
             func.jsonb_array_elements_text(
                 models.Catalog.manifest["metadata"]["labels"]
             )
-        ).distinct()
+        )
+        .where(models.Catalog.org_id == str(org_id))
+        .distinct()
     )
     return results.scalars().all()
