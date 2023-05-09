@@ -29,6 +29,7 @@ class ExperimentBase(BaseSchema):  # pragma: no cover
 class Experiment(ExperimentBase):
     id: UUID4
     org_id: UUID4
+    template_id: UUID4 | None
     created_date: datetime
     executions_count: int | None
 
@@ -38,6 +39,7 @@ class Experiment(ExperimentBase):
 
 class ExperimentBasic(BaseSchema):
     id: str
+    template_id: UUID4 | None
     title: str
     executions_count: int | None
 
@@ -48,6 +50,7 @@ class ExperimentSummary(BaseSchema):
     created_by: str | None
     created_date: datetime
     org_id: UUID4
+    template_id: UUID4 | None
     last_statuses: List[str | None]
     last_execution: datetime | None
     score: float | None
@@ -56,7 +59,7 @@ class ExperimentSummary(BaseSchema):
 
 
 class ExperimentCreate(ExperimentBase):
-    pass
+    template_id: UUID4 | None
 
 
 class Experiments(BaseSchema):

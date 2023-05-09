@@ -26,7 +26,9 @@ logger = logging.getLogger()
 async def create_experiment(
     db: AsyncSession, org_id: UUID4, exp: schemas.ExperimentCreate
 ) -> models.Experiment:
-    db_exp = models.Experiment(org_id=org_id, definition=exp.definition)
+    db_exp = models.Experiment(
+        org_id=org_id, template_id=exp.template_id, definition=exp.definition
+    )
     db.add(db_exp)
     await db.commit()
 

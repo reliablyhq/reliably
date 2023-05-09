@@ -23,5 +23,6 @@ class Experiment(Base):
     )
     created_date = Column(DateTime(timezone=True), server_default=func.now())
     org_id = Column(UUID, nullable=False, index=True)
+    template_id = Column(UUID, nullable=True, index=True)
     executions_count = Column(Integer, nullable=True, default=0)
     definition = Column(JSONB, nullable=False)
