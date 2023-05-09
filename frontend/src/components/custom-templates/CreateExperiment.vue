@@ -326,7 +326,6 @@ onMounted(async () => {
 
       textarea {
         height: 8rem;
-        width: 52ch;
       }
     }
   }
