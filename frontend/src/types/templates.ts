@@ -52,3 +52,8 @@ export interface CatalogsApiResponse {
   items: Template[];
   count: number;
 }
+
+export interface TemplatesLabelObject {
+  label: string;
+  active: boolean;
+}

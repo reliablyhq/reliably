@@ -22,6 +22,8 @@ const baseApiUrl: string = useMockApi
   : "/api";
 
 const apiUrlPrefix: string = useMockApi ? "&limit=10" : "";
+
+const labelsApi: string = useMockApi ? "catalogs-labels" : "catalogs/labels";
 /* c8 ignore stop */
 
 const context = useStore(organizationToken);
@@ -53,11 +55,43 @@ export const fetchTemplates = async (page: number) => {
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
-      const e: CatalogsApiResponse = await response.json();
+      const c: CatalogsApiResponse = await response.json();
       let data: TemplatesPage = {
         page: page,
-        templates: e.items,
-        total: e.count,
+        templates: c.items,
+        total: c.count,
+        isReady: true,
+      };
+      updateTemplates(data);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Templates couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+export const fetchTemplatesByLabels = async (labels: string[]) => {
+  increaseLoaderCounter();
+  const query: string = labels.join("&labels=");
+  const url = `${baseApiUrl}/organization/${context.value}/catalogs/by/labels?labels=${query}`;
+  try {
+    const response = await fetch(url);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const c: Template[] = await response.json();
+      let data: TemplatesPage = {
+        page: 1,
+        templates: c,
+        total: 1,
         isReady: true,
       };
       updateTemplates(data);
@@ -168,5 +202,42 @@ export const deleteTemplate = async (id: string) => {
   } finally {
     decreaseLoaderCounter();
     return success;
+  }
+};
+
+// Labels
+export const labels = atom<string[] | null>(null);
+
+export const updateLabels = action(
+  labels,
+  "updateLabels",
+  async (store, l: string[]) => {
+    store.set(l);
+    return store.get();
+  }
+);
+
+export const fetchLabels = async () => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/${labelsApi}`;
+  try {
+    const response = await fetch(url);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const l: string[] = await response.json();
+      updateLabels(l);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Labels couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
   }
 };
