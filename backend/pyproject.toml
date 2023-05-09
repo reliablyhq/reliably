@@ -115,7 +115,22 @@ build-backend = "pdm.pep517.api"
 [tool.deptry]
 extend_exclude = ["migrations", "tests"]
 ignore_transitive = ["starlette"]
-ignore_obsolete = ["alembic", "anyio", "itsdangerous", "asyncpg", "psycopg2", "greenlet", "uvicorn", "httptools", "uvloop"]
+ignore_obsolete = [
+    "alembic",
+    "anyio",
+    "itsdangerous",
+    "asyncpg",
+    "google-cloud-kms",
+    "psycopg2",
+    "greenlet",
+    "uvicorn",
+    "httptools",
+    "uvloop",
+    "opentelemetry-exporter-gcp-trace",
+    "opentelemetry-resourcedetector-gcp",
+    "opentelemetry-propagator-gcp"
+]
+ignore_missing = ["google"]
 
 [tool.deptry.package_module_name_map]
 ruamel = "ruamel"
