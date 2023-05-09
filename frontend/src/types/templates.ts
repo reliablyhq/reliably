@@ -11,18 +11,23 @@ export interface TemplateField {
 
 export interface Template {
   id: string;
+  org_id: string;
+  user_id: string;
   created_date: string;
-  metadata: {
-    name: string;
-    labels: string[];
-  };
-  spec: {
-    provider: "chaostoolkit";
-    type: "experiment";
-    schema: {
-      configuration: TemplateField[];
+  manifest: {
+    metadata: {
+      name: string;
+      labels: string[];
+      annotations: string[] | null;
     };
-    template: ExperimentDefinition;
+    spec: {
+      provider: "chaostoolkit";
+      type: "experiment";
+      schema: {
+        configuration: TemplateField[];
+      };
+      template: ExperimentDefinition;
+    };
   };
 }
 
