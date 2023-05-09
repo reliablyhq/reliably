@@ -130,7 +130,9 @@ export const createTemplate = async (template: TemplateCreate) => {
       throw new Error(response.statusText);
     } else {
       const newTemplate: Template = await response.json();
-      window.location.assign(`/experiments/view/?id=${newTemplate.id}`);
+      window.location.assign(
+        `/experiments/custom-templates/view/?id=${newTemplate.id}`
+      );
     }
   } catch (e) {
     const n: Notification = {
