@@ -28,7 +28,7 @@ const loc = ref<Location | null>(null);
 const labelsObject = computed<{ [key: string]: boolean }>(() => {
   let obj: { [key: string]: boolean } = {};
   labels.value.forEach((l) => {
-    obj.l = false;
+    obj[l] = false;
   });
   return obj;
 });
