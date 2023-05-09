@@ -121,7 +121,9 @@
       </ul>
     </section>
     <section class="experimentSave">
-      <button class="button button--primary">Save experiment</button>
+      <button @click.prevent="createExperiment" class="button button--primary">
+        Save experiment
+      </button>
     </section>
     <section class="experimentPreview">
       <h2>Preview</h2>
@@ -134,7 +136,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { ref, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 
 import type {
@@ -228,6 +230,12 @@ function updateConfiguration(key: string) {
       (experiment.value.configuration[target] as EnvConfiguration).default =
         tempConfig.value[key];
     }
+  }
+}
+
+async function createExperiment() {
+  if (experiment.value !== null) {
+    importExperiment({ experiment: JSON.stringify(experiment.value) });
   }
 }
 
