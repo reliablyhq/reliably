@@ -55,11 +55,43 @@ export const fetchTemplates = async (page: number) => {
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
-      const e: CatalogsApiResponse = await response.json();
+      const c: CatalogsApiResponse = await response.json();
       let data: TemplatesPage = {
         page: page,
-        templates: e.items,
-        total: e.count,
+        templates: c.items,
+        total: c.count,
+        isReady: true,
+      };
+      updateTemplates(data);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Templates couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+export const fetchTemplatesByLabels = async (labels: string[]) => {
+  increaseLoaderCounter();
+  const query: string = labels.join("&labels=");
+  const url = `${baseApiUrl}/organization/${context.value}/catalogs/by/labels?labels=${query}`;
+  try {
+    const response = await fetch(url);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const c: Template[] = await response.json();
+      let data: TemplatesPage = {
+        page: 1,
+        templates: c,
+        total: 1,
         isReady: true,
       };
       updateTemplates(data);

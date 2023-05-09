@@ -44,12 +44,6 @@ function updateUrlParams() {
     isActive.value ? "add" : "remove"
   );
 }
-
-// onMounted(() => {
-//   if (label.value.active) {
-//     isActive.value = true;
-//   }
-// });
 </script>
 
 <style lang="scss" scoped>

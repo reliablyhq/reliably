@@ -1,5 +1,9 @@
 <template>
-  <TemplatesLabels v-if="ls !== null" :labels="ls" />
+  <TemplatesLabels
+    v-if="ls !== null"
+    :labels="ls"
+    @get-templates-by-labels="getTemplatesByLabels"
+  />
   <LoadingPlaceholder size="large" v-if="isLoading" />
   <NoData message="No templates found" v-else-if="temps.total === 0"></NoData>
   <ul v-else class="templatesList tableList">
@@ -29,6 +33,7 @@ import type { PagerData } from "@/types/pager";
 import {
   templates,
   fetchTemplates,
+  fetchTemplatesByLabels,
   labels,
   fetchLabels,
 } from "@/stores/templates";
@@ -68,6 +73,14 @@ const getpagerData = () => {
   };
   pagerData.value = pager;
 };
+
+async function getTemplatesByLabels(labels: string[]) {
+  if (labels.length) {
+    await fetchTemplatesByLabels(labels);
+  } else {
+    await fetchTemplates(1);
+  }
+}
 
 onMounted(async () => {
   isLoading.value = true;

@@ -1,8 +1,8 @@
 <template>
   <ul class="templatesLabels list-reset pills">
-    <li v-for="label in Object.keys(testLabels)" :key="label">
+    <li v-for="label in Object.keys(labelsObject)" :key="label">
       <TemplatesLabel
-        :label="{ label: label, active: testLabels[label] }"
+        :label="{ label: label, active: labelsObject[label] }"
         @update-search-params="updateParams"
       />
     </li>
@@ -10,35 +10,36 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, onMounted } from "vue";
+import { toRefs, ref, computed, onMounted } from "vue";
 import TemplatesLabel from "@/components/custom-templates/TemplatesLabel.vue";
 
 const props = defineProps<{
   labels: readonly string[];
 }>();
+
+const emit = defineEmits<{
+  (e: "getTemplatesByLabels", terms: string[]): void;
+}>();
+
 const { labels } = toRefs(props);
 
 const loc = ref<Location | null>(null);
 
-const testLabels = ref<{ [key: string]: boolean }>({
-  kubernetes: false,
-  k8s: false,
-  aws: false,
-  gcp: false,
-  security: false,
-  latency: false,
-  "something else": false,
-  Other: false,
+const labelsObject = computed<{ [key: string]: boolean }>(() => {
+  let obj: { [key: string]: boolean } = {};
+  labels.value.forEach((l) => {
+    obj.l = false;
+  });
+  return obj;
 });
 
 const queryTerms = ref<string[]>([]);
 const getQueryParams = () => {
-  console.log("getQueryParams()");
   if (loc.value !== null) {
     let params = new URLSearchParams(loc.value.search);
     queryTerms.value = params.getAll("q");
     queryTerms.value.forEach((t) => {
-      testLabels.value[t] = true;
+      labelsObject.value[t] = true;
     });
   }
 };
@@ -63,6 +64,7 @@ function updateParams(term: string, action: string) {
     queryTermsString = queryTermsString.slice(0, -1);
   }
   history.pushState({}, "", queryTermsString);
+  emit("getTemplatesByLabels", queryTerms.value);
 }
 
 onMounted(() => {
