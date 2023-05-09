@@ -8,7 +8,7 @@
       <div>
         <h1 class="pageHeader__title">
           <span>
-            Create an experiment from template {{ temp.metadata.name }}
+            Create an experiment from template {{ temp.manifest.metadata.name }}
           </span>
         </h1>
       </div>
@@ -19,7 +19,7 @@
         <div class="experimentMetadata__title">
           <label class="experimentMetadata__subtitle">Title</label>
           <div v-if="!editTitle">
-            <h3>{{ temp.spec.template.title }}</h3>
+            <h3>{{ temp.manifest.spec.template.title }}</h3>
             <button
               class="button button--creative button--small"
               @click.prevent="toggleEditTitle"
@@ -55,7 +55,7 @@
         <div class="experimentMetadata__description">
           <label class="experimentMetadata__subtitle">Description</label>
           <div v-if="!editDescription">
-            <p>{{ temp.spec.template.description }}</p>
+            <p>{{ temp.manifest.spec.template.description }}</p>
             <button
               class="button button--creative button--small"
               @click.prevent="toggleEditDescription"
@@ -93,7 +93,7 @@
       <h2>Configuration</h2>
       <ul class="configurationFields list-reset">
         <li
-          v-for="(conf, index) in temp.spec.schema.configuration"
+          v-for="(conf, index) in temp.manifest.spec.schema.configuration"
           class="configurationField"
           :key="index"
         >
@@ -174,14 +174,15 @@ async function getTemplate() {
 
 function getExperimentFromTemplate() {
   if (temp.value) {
-    experiment.value = temp.value.spec.template as ExperimentDefinition;
+    experiment.value = temp.value.manifest.spec
+      .template as ExperimentDefinition;
   }
 }
 
 const setMetaData = () => {
   let title = "Template · Reliably";
   if (temp.value !== undefined && temp.value !== null) {
-    title = `Create experiment from template ${temp.value.metadata.name} · Reliably`;
+    title = `Create experiment from template ${temp.value.manifest.metadata.name} · Reliably`;
   }
   document.title = title;
 };
@@ -190,11 +191,11 @@ const hasLabels = computed<boolean>(() => {
   if (
     temp.value === undefined ||
     temp.value === null ||
-    temp.value.metadata.labels === undefined
+    temp.value.manifest.metadata.labels === undefined
   ) {
     return false;
   }
-  return temp.value.metadata.labels.length > 0;
+  return temp.value.manifest.metadata.labels.length > 0;
 });
 
 const editTitle = ref<boolean>(false);

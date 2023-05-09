@@ -8,7 +8,7 @@
       <div>
         <h1 class="pageHeader__title">
           <span>
-            {{ temp.metadata.name }}
+            {{ temp.manifest.metadata.name }}
             <small>{{ shortenUuid(temp.id) }}</small>
           </span>
         </h1>
@@ -21,7 +21,10 @@
         >
           Delete template
         </button>
-        <a :href="`/experiments/custom-templates/create/?id=${temp.id}`" class="button button--creative">
+        <a
+          :href="`/experiments/custom-templates/create/?id=${temp.id}`"
+          class="button button--creative"
+        >
           Create an experiment from this template
         </a>
       </div>
@@ -32,17 +35,17 @@
           <dt>Labels</dt>
           <dd>
             <div v-if="hasLabels" class="templateView__labels">
-              <TagList :tags="(temp.metadata.labels as string[])" />
+              <TagList :tags="(temp.manifest.metadata.labels as string[])" />
             </div>
           </dd>
         </div>
         <div>
           <dt>Experiment</dt>
-          <dd>{{ temp.spec.template.title }}</dd>
+          <dd>{{ temp.manifest.spec.template.title }}</dd>
         </div>
         <div>
           <dt>Description</dt>
-          <dd>{{ temp.spec.template.description }}</dd>
+          <dd>{{ temp.manifest.spec.template.description }}</dd>
         </div>
         <div>
           <dt>Usage</dt>
@@ -73,17 +76,21 @@
       </div>
       <ul class="templateFields list-reset">
         <li
-          v-for="(conf, index) in temp.spec.schema.configuration"
+          v-for="(conf, index) in temp.manifest.spec.schema.configuration"
           class="templateField"
           :key="index"
         >
           <h3>{{ conf.key }}</h3>
           <div>
             <div>
-              <div v-if="temp.spec.template.configuration">
+              <div v-if="temp.manifest.spec.template.configuration">
                 <JsonViewer
                   :json="
-                    JSON.stringify(temp.spec.template.configuration, null, 2)
+                    JSON.stringify(
+                      temp.manifest.spec.template.configuration,
+                      null,
+                      2
+                    )
                   "
                 />
               </div>
@@ -94,9 +101,11 @@
               <form class="form">
                 <div class="inputWrapper">
                   <label :for="`preview-${index}`">
-                    {{ temp.spec.schema.configuration[index].title }}
+                    {{ temp.manifest.spec.schema.configuration[index].title }}
                     <span
-                      v-if="temp.spec.schema.configuration[index].required"
+                      v-if="
+                        temp.manifest.spec.schema.configuration[index].required
+                      "
                       class="required"
                     >
                       Required
@@ -106,15 +115,17 @@
                     type="text"
                     :id="`preview-${index}`"
                     :placeholder="
-                      temp.spec.schema.configuration[index].placeholder
+                      temp.manifest.spec.schema.configuration[index].placeholder
                     "
-                    :required="temp.spec.schema.configuration[index].required"
+                    :required="
+                      temp.manifest.spec.schema.configuration[index].required
+                    "
                   />
                   <p
-                    v-if="temp.spec.schema.configuration[index].help !== ''"
+                    v-if="temp.manifest.spec.schema.configuration[index].help !== ''"
                     class="inputWrapper__help"
                   >
-                    {{ temp.spec.schema.configuration[index].help }}
+                    {{ temp.manifest.spec.schema.configuration[index].help }}
                   </p>
                 </div>
               </form>
@@ -142,7 +153,7 @@
     >
       <template #title>Experiment Definition</template>
       <template #content>
-        <JsonViewer :json="JSON.stringify(temp.spec.template, null, 2)" />
+        <JsonViewer :json="JSON.stringify(temp.manifest.spec.template, null, 2)" />
       </template>
     </ModalWindow>
   </article>
@@ -173,16 +184,16 @@ function getCurrentId() {
   if (params.has("id")) {
     id.value = params.get("id")!;
   }
-};
+}
 
 async function getTemplate() {
   await fetchTemplate(id.value!);
-};
+}
 
 const setMetaData = () => {
   let title = "Template · Reliably";
   if (temp.value !== undefined && temp.value !== null) {
-    title = `${temp.value.metadata.name} · Reliably`;
+    title = `${temp.value.manifest.metadata.name} · Reliably`;
   }
   document.title = title;
 };
@@ -191,11 +202,11 @@ const hasLabels = computed<boolean>(() => {
   if (
     temp.value === undefined ||
     temp.value === null ||
-    temp.value.metadata.labels === undefined
+    temp.value.manifest.metadata.labels === undefined
   ) {
     return false;
   }
-  return temp.value.metadata.labels.length > 0;
+  return temp.value.manifest.metadata.labels.length > 0;
 });
 
 const isDefinitionDisplayed = ref<boolean>(false);

@@ -4,7 +4,7 @@
     class="templatesLabel pill"
     :class="{ 'templatesLabel--active': isActive }"
   >
-    {{ label.label }}: {{ isActive }}
+    {{ label.label }}
   </button>
 </template>
 

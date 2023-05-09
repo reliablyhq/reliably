@@ -3,7 +3,7 @@
     <div class="templatePreview__meta tableList__cell">
       <div class="templatePreview__name">
         <a :href="`/experiments/custom-templates/view/?id=${template.id}`">
-          {{ template.metadata.name }}
+          {{ template.manifest.metadata.name }}
         </a>
       </div>
       <div class="templatePreview__info">
@@ -13,7 +13,7 @@
     </div>
 
     <div class="templatePreview__labels tableList__cell">
-      <TagList :tags="template.metadata.labels" />
+      <TagList :tags="template.manifest.metadata.labels" />
     </div>
     <div
       class="experimentPreview__actions tableList__cell tableList__cell--small"
