@@ -102,6 +102,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "chardet"
+version = "5.1.0"
+requires_python = ">=3.7"
+summary = "Universal encoding detector for Python 3"
+
+[[package]]
 name = "charset-normalizer"
 version = "3.1.0"
 requires_python = ">=3.7.0"
@@ -164,6 +170,19 @@ requires_python = ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*"
 summary = "Python @deprecated decorator to deprecate old python classes, functions or methods."
 dependencies = [
     "wrapt<2,>=1.10",
+]
+
+[[package]]
+name = "deptry"
+version = "0.10.1"
+requires_python = ">=3.8,<4.0"
+summary = "A command line utility to check for obsolete, missing and transitive dependencies in a Python project."
+dependencies = [
+    "chardet>=4.0.0",
+    "click<9.0.0,>=8.0.0",
+    "colorama>=0.4.6; sys_platform == \"win32\"",
+    "pathspec>=0.9.0",
+    "tomli<3.0.0,>=2.0.1; python_version < \"3.11\"",
 ]
 
 [[package]]
@@ -1118,7 +1137,7 @@ summary = "Backport of pathlib-compatible object wrapper for zip files"
 [metadata]
 lock_version = "4.2"
 groups = ["default", "dev", "migrations", "prod"]
-content_hash = "sha256:2b89c046a03597bfa439626cf870296561114dda49792fa2002306f8ea871485"
+content_hash = "sha256:b5a9b8c7fe1c468ad2bec0905a391368984f4da56658b15908689dcfeb2eaa59"
 
 [metadata.files]
 "alembic 1.10.4" = [
@@ -1288,6 +1307,10 @@ content_hash = "sha256:2b89c046a03597bfa439626cf870296561114dda49792fa2002306f8e
     {url = "https://files.pythonhosted.org/packages/f9/96/fc9e118c47b7adc45a0676f413b4a47554e5f3b6c99b8607ec9726466ef1/cffi-1.15.1-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:3799aecf2e17cf585d977b780ce79ff0dc9b78d799fc694221ce814c2c19db83"},
     {url = "https://files.pythonhosted.org/packages/ff/fe/ac46ca7b00e9e4f9c62e7928a11bc9227c86e2ff43526beee00cdfb4f0e8/cffi-1.15.1-cp27-cp27m-manylinux1_i686.whl", hash = "sha256:470c103ae716238bbe698d67ad020e1db9d9dba34fa5a899b5e21577e6d52ed2"},
 ]
+"chardet 5.1.0" = [
+    {url = "https://files.pythonhosted.org/packages/41/32/cdc91dcf83849c7385bf8e2a5693d87376536ed000807fa07f5eab33430d/chardet-5.1.0.tar.gz", hash = "sha256:0d62712b956bc154f85fb0a266e2a3c5913c2967e00348701b32411d6def31e5"},
+    {url = "https://files.pythonhosted.org/packages/74/8f/8fc49109009e8d2169d94d72e6b1f4cd45c13d147ba7d6170fb41f22b08f/chardet-5.1.0-py3-none-any.whl", hash = "sha256:362777fb014af596ad31334fde1e8c327dfdb076e1960d1694662d46a6917ab9"},
+]
 "charset-normalizer 3.1.0" = [
     {url = "https://files.pythonhosted.org/packages/00/47/f14533da238134f5067fb1d951eb03d5c4be895d6afb11c7ebd07d111acb/charset_normalizer-3.1.0-cp37-cp37m-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:3a5fc78f9e3f501a1614a98f7c54d3969f3ad9bba8ba3d9b438c3bc5d047dd28"},
     {url = "https://files.pythonhosted.org/packages/01/c7/0407de35b70525dba2a58a2724a525cf882ee76c3d2171d834463c5d2881/charset_normalizer-3.1.0-cp38-cp38-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:3573d376454d956553c356df45bb824262c397c6e26ce43e8203c4c540ee0acb"},
@@ -1454,6 +1477,10 @@ content_hash = "sha256:2b89c046a03597bfa439626cf870296561114dda49792fa2002306f8e
 "deprecated 1.2.13" = [
     {url = "https://files.pythonhosted.org/packages/51/6a/c3a0408646408f7283b7bc550c30a32cc791181ec4618592eec13e066ce3/Deprecated-1.2.13-py2.py3-none-any.whl", hash = "sha256:64756e3e14c8c5eea9795d93c524551432a0be75629f8f29e67ab8caf076c76d"},
     {url = "https://files.pythonhosted.org/packages/c8/d1/e412abc2a358a6b9334250629565fe12697ca1cdee4826239eddf944ddd0/Deprecated-1.2.13.tar.gz", hash = "sha256:43ac5335da90c31c24ba028af536a91d41d53f9e6901ddb021bcc572ce44e38d"},
+]
+"deptry 0.10.1" = [
+    {url = "https://files.pythonhosted.org/packages/92/e3/304cdade5ca6759a9346c974fa4eec55d17bf4bfcc78e1d52b939abc7f75/deptry-0.10.1-py3-none-any.whl", hash = "sha256:e40cdfbb9cdc024ac48f36c4f6dcc5fbb3985a6eab322d6d39e56004100a4d48"},
+    {url = "https://files.pythonhosted.org/packages/b4/f9/1b93bf878ced79adadeb52b0771e3544389cca209fa192aeb6e02d6b85bb/deptry-0.10.1.tar.gz", hash = "sha256:a41c3e22be84adeb1d4f72c801bc6351c2c765af4584f3bc00496b59daed4f03"},
 ]
 "exceptiongroup 1.1.1" = [
     {url = "https://files.pythonhosted.org/packages/61/97/17ed81b7a8d24d8f69b62c0db37abbd8c0042d4b3fc429c73dab986e7483/exceptiongroup-1.1.1-py3-none-any.whl", hash = "sha256:232c37c63e4f682982c8b6459f33a8981039e5fb8756b2074364e5055c498c9e"},

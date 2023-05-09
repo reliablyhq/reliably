@@ -39,6 +39,11 @@ jobs:
       run: |
         pdm run sec
 
+    - name: check dependency tree
+      working-directory: ./backend
+      run: |
+        pdm run deptree
+
     - name: run the tests
       working-directory: ./backend
       run: |
