@@ -37,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, computed } from "vue";
+import { toRefs } from "vue";
 
 import type { TemplateField } from "@/types/templates";
 import type { Configuration } from "@/types/experiments";

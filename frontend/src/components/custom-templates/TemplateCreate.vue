@@ -45,9 +45,47 @@
       Import an experiment with a <code>configuration</code> declaration.
     </p>
     <div v-else-if="hasConfiguration">
+      <section class="editMetadata">
+        <h2>2. Template metadata</h2>
+        <form class="form">
+          <fieldset>
+            <div class="inputWrapper">
+              <label for="template-title">
+                Title <span class="required">Required</span>
+              </label>
+              <input
+                type="text"
+                id="template-title"
+                v-model="templateTitle"
+                required
+                placeholder="Simple experiment template..."
+              />
+            </div>
+            <div class="inputWrapper">
+              <label for="template-labels"> Labels </label>
+              <input
+                type="text"
+                id="template-labels"
+                placeholder="kubernetes, pod, aws"
+                v-model="templateLabels"
+              />
+              <p class="inputWrapper__help">
+                A list of comma-separated labels.
+              </p>
+              <p class="inputWrapper__help">
+                Labels can be used by users to search for templates. Take some
+                time to set useful ones.
+              </p>
+              <p v-if="templateLabels.length">
+                <TagList :tags="templateLabelsArray" />
+              </p>
+            </div>
+          </fieldset>
+        </form>
+      </section>
       <section class="editTemplate">
         <form class="form editTemplate__form">
-          <h2>2. Edit template</h2>
+          <h2>3. Edit template</h2>
           <p>
             Create the fields that will be displayed to users when creating an
             experiment from your template.
@@ -133,11 +171,8 @@
               </fieldset>
               <div class="editTemplate__preview">
                 <template v-if="experimentJson && experimentJson.configuration">
-                  <h4>Configuration</h4>
-                  <p>
-                    You are creating a field for users to override this
-                    configuration:
-                  </p>
+                  <h4>Source</h4>
+                  <p>The field will override this configuration:</p>
                   <JsonViewer
                     :json="
                       JSON.stringify(experimentJson.configuration[k], null, 2)
@@ -174,51 +209,14 @@
           </div>
         </form>
       </section>
-      <section class="editMetadata">
-        <h2>3. Template metadata</h2>
-        <form class="form">
-          <fieldset>
-            <div class="inputWrapper">
-              <label for="template-title">
-                Title <span class="required">Required</span>
-              </label>
-              <input
-                type="text"
-                id="template-title"
-                v-model="templateTitle"
-                required
-              />
-            </div>
-            <div class="inputWrapper">
-              <label for="template-labels"> Labels </label>
-              <input
-                type="text"
-                id="template-labels"
-                placeholder="kubernetes, pod, aws"
-                v-model="templateLabels"
-              />
-              <p class="inputWrapper__help">
-                A list of comma-separated labels.
-              </p>
-              <p class="inputWrapper__help">
-                Labels can be used by users to search for templates. Take some
-                time to set useful ones.
-              </p>
-              <p v-if="templateLabels.length">
-                <TagList :tags="templateLabelsArray" />
-              </p>
-            </div>
-            <div class="inputWrapper">
-              <button
-                class="button button--primary"
-                @click.prevent="submitTemplate"
-                :disabled="isSubmitDisabled"
-              >
-                Save template
-              </button>
-            </div>
-          </fieldset>
-        </form>
+      <section class="editSave">
+        <button
+          class="button button--primary"
+          @click.prevent="submitTemplate"
+          :disabled="isSubmitDisabled"
+        >
+          Save template
+        </button>
       </section>
     </div>
 
@@ -441,6 +439,12 @@ watch(experiment, async () => {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: var(--space-medium);
+
+        > :first-child {
+          padding-right: var(--space-small);
+
+          border-right: 0.1rem solid var(--section-separator-color);
+        }
       }
     }
 
@@ -451,6 +455,10 @@ watch(experiment, async () => {
     &__preview {
       h4 {
         margin-bottom: 0;
+
+        &:not(:first-child) {
+          margin-top: var(--space-large);
+        }
       }
 
       p {
@@ -460,6 +468,8 @@ watch(experiment, async () => {
   }
 
   .editMetadata {
+    margin-bottom: var(--space-large);
+
     fieldset {
       margin-top: var(--space-medium);
       padding: var(--space-small);

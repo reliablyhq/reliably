@@ -124,6 +124,7 @@ import { useStore } from "@nanostores/vue";
 import { template, fetchTemplate } from "@/stores/templates";
 
 import TemplateViewField from "@/components/custom-templates/TemplateViewField.vue";
+import ConfirmDeleteTemplate from "@/components/custom-templates/ConfirmDeleteTemplate.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
