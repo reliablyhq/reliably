@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import AnyUrl, BaseSettings, HttpUrl, PostgresDsn
@@ -33,6 +34,11 @@ class Settings(CommonSettings):
         env_file_encoding = "utf-8"
 
     HOSTNAME: str
+
+    # Static files (if served directly by this server)
+    ENABLE_STATIC_SERVING: bool = False
+    STATIC_DIRECTORY: Path | None
+    STATIC_MOUNT_POINT: str = "/"
 
     # Crypto
     CRYPTO_PROVIDER: Literal["gcloud-kms", "cryptography", "none"]
