@@ -243,6 +243,7 @@ import type {
 import type { TemplateField, TemplateCreate } from "@/types/templates";
 
 import { createTemplate } from "@/stores/templates";
+import { hasProp } from "@/utils/objects";
 
 const displayedImport = ref<string>("paste");
 const experiment = ref<string>("");
@@ -262,39 +263,52 @@ function getConfKeys() {
     const conf = experimentJson.value.configuration;
     if (conf !== undefined) {
       const keys: string[] = Object.keys(conf);
-      const filteredKeys = keys.filter((k) => {
-        return k !== "reliably_url";
-      });
-      filteredKeys.forEach((k) => {
-        let d: string = "";
-        if (
-          (experimentJson.value!.configuration![k] as EnvConfiguration).default
-        ) {
-          const dt = (
-            experimentJson.value!.configuration![k] as EnvConfiguration
-          ).default;
-          if (typeof dt === "string") {
-            d = dt;
-          } else if (typeof dt === "number") {
-            d = dt.toString();
-          } else if (typeof dt === "boolean") {
-            dt ? (d = "true") : (d = "false");
+      keys.forEach((k) => {
+        if (k !== "reliably_url") {
+          let dflt: string = "";
+          let type: string = "string";
+          if (typeof conf[k] === "string") {
+            dflt = conf[k] as string;
+          } else if (typeof conf[k] === "number") {
+            dflt = conf[k].toString();
+            type = "number";
+          } else if (Array.isArray(conf[k])) {
+            dflt = (conf[k] as string[]).join(", ");
+            type = "object";
           } else {
-            d = dt;
+            // Env or object
+            if (hasProp(conf[k] as Object, "default")) {
+              // Env
+              const dt = (conf[k] as EnvConfiguration).default;
+              if (typeof dt === "string") {
+                dflt = dt;
+              } else if (typeof dt === "number") {
+                dflt = dt.toString();
+                type = "number";
+              } else if (typeof dt === "boolean") {
+                dt ? (dflt = "true") : (dflt = "false");
+                type = "boolean";
+              } else {
+                dflt = dt;
+              }
+            } else {
+              // Object
+              dflt = JSON.stringify(conf[k]);
+              type = "object";
+            }
           }
+          templateFields.value.push({
+            key: k,
+            title: "",
+            placeholder: "",
+            help: "",
+            default: dflt,
+            type: type,
+            required: false,
+          });
+          confKeys.value.push(k);
         }
-        templateFields.value.push({
-          key: (experimentJson.value!.configuration![k] as EnvConfiguration)
-            .key,
-          title: "",
-          placeholder: "",
-          help: "",
-          default: d,
-          type: "string",
-          required: false,
-        });
       });
-      confKeys.value = filteredKeys;
     }
   } else {
     confKeys.value = [];
