@@ -1,5 +1,6 @@
 .experimentStarter,
-.newIntegration {
+.newIntegration,
+.experimentFromTemplate {
   &__intro {
     max-width: 70ch;
 
@@ -39,6 +40,7 @@
 
   &__info {
     justify-self: end;
+    width: 100%;
   }
 
   &__infoWrapper {
@@ -111,6 +113,12 @@
       --starterBackgroundColor: rgb(0, 84, 84);
       --starterHeadingColor: white;
       --starterTextColor: white;
+    }
+
+    &--template {
+      --starterBackgroundColor: var(--pink-100);
+      --starterHeadingColor: var(--pink-900);
+      --starterTextColor: var(--pink-800);
     }
   }
 }

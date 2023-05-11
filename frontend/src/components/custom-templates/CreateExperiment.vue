@@ -5,64 +5,59 @@
     v-else-if="temp !== undefined && temp !== null && temp.id !== undefined"
   >
     <header class="pageHeader">
-      <div>
+      <div v-if="!editTitle">
         <h1 class="pageHeader__title">
-          <span>Create an experiment from template&nbsp;</span>
-          {{ temp.manifest.metadata.name }}
+          {{ temp.manifest.spec.template.title }}
         </h1>
+        <button
+          class="button button--creative button--small"
+          @click.prevent="toggleEditTitle"
+        >
+          Edit experiment title
+        </button>
+      </div>
+      <div v-else>
+        <div class="inputWrapper inputWrapper--wide">
+          <input type="text" id="experimentTitle" v-model="experimentTitle" />
+          <label for="experimentTitle" class="screen-reader-text">
+            Edit experiment title
+          </label>
+          <button
+            class="button button--creative button--small"
+            @click.prevent="saveTitle"
+          >
+            Save
+          </button>
+          <button
+            class="button button--ghost button--small"
+            @click.prevent="toggleEditTitle"
+          >
+            Cancel
+          </button>
+        </div>
       </div>
     </header>
-    <section class="experimentMetadata">
-      <h2>Experiment metadata</h2>
-      <form class="form">
-        <div class="experimentMetadata__title">
-          <label class="experimentMetadata__subtitle">Title</label>
-          <div v-if="!editTitle">
-            <h3>{{ temp.manifest.spec.template.title }}</h3>
-            <button
-              class="button button--creative button--small"
-              @click.prevent="toggleEditTitle"
-            >
-              Edit
-            </button>
-          </div>
-          <div v-else>
-            <div class="inputWrapper inputWrapper--wide">
-              <input
-                type="text"
-                id="experimentTitle"
-                v-model="experimentTitle"
-              />
-              <label for="experimentTitle" class="screen-reader-text">
-                Edit experiment title
-              </label>
-              <button
-                class="button button--creative button--small"
-                @click.prevent="saveTitle"
-              >
-                Save
-              </button>
-              <button
-                class="button button--ghost button--small"
-                @click.prevent="toggleEditTitle"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        </div>
-        <div class="experimentMetadata__description">
-          <label class="experimentMetadata__subtitle">Description</label>
+    <p class="experimentFromTemplate__intro">
+      Fill the form with the requested information, to create a new experiment
+      from the template <span>{{ temp.manifest.metadata.name }}</span
+      >. You can then run it wherever you want: on your own system, with a
+      Reliably Deployment, or in the Reliably Cloud.
+    </p>
+    <div class="experimentFromTemplate__form">
+      <div class="experimentFromTemplate__info">
+        <div
+          class="experimentFromTemplate__infoWrapper experimentFromTemplate__infoWrapper--template"
+        >
           <div v-if="!editDescription">
             <p>{{ temp.manifest.spec.template.description }}</p>
             <button
               class="button button--creative button--small"
               @click.prevent="toggleEditDescription"
             >
-              Edit
+              Edit description
             </button>
           </div>
-          <div v-else>
+          <form v-else class="form">
             <div class="inputWrapper inputWrapper--wide">
               <textarea
                 id="experimentDescription"
@@ -84,55 +79,77 @@
                 Cancel
               </button>
             </div>
-          </div>
+          </form>
         </div>
-      </form>
-    </section>
-    <section class="experimentConfiguration">
-      <h2>Configuration</h2>
-      <ul class="configurationFields list-reset">
-        <li
-          v-for="(conf, index) in temp.manifest.spec.schema.configuration"
-          class="configurationField"
-          :key="index"
-        >
-          <div>
-            <form class="form">
-              <div class="inputWrapper inputWrapper--wide">
-                <label :for="`preview-${index}`">
-                  {{ conf.title }}
-                  <span v-if="conf.required" class="required"> Required </span>
-                </label>
-                <input
-                  type="text"
-                  :id="`preview-${index}`"
-                  :placeholder="conf.placeholder"
-                  :required="conf.required"
-                  v-model="tempConfig[conf.key]"
-                  @blur="updateConfiguration(conf.key)"
-                />
-                <p v-if="conf.help !== ''" class="inputWrapper__help">
-                  {{ conf.help }}
-                </p>
-              </div>
-            </form>
-          </div>
-        </li>
-      </ul>
-    </section>
-    <section class="experimentSave">
-      <button @click.prevent="createExperiment" class="button button--primary">
-        Save experiment
-      </button>
-    </section>
-    <section class="experimentPreview">
-      <h2>Preview</h2>
-      <div>
-        <JsonViewer :json="JSON.stringify(experiment, null, 2)" />
       </div>
-    </section>
+      <div>
+        <section class="experimentConfiguration">
+          <ul class="configurationFields list-reset">
+            <li
+              v-for="(conf, index) in temp.manifest.spec.schema.configuration"
+              class="configurationField"
+              :key="index"
+            >
+              <div>
+                <form class="form">
+                  <div class="inputWrapper inputWrapper--wide">
+                    <label :for="`preview-${index}`">
+                      {{ conf.title }}
+                      <span v-if="conf.required" class="required">
+                        Required
+                      </span>
+                    </label>
+                    <input
+                      type="text"
+                      :id="`preview-${index}`"
+                      :placeholder="conf.placeholder"
+                      :required="conf.required"
+                      v-model="tempConfig[conf.key]"
+                      @blur="updateConfiguration(conf.key)"
+                    />
+                    <p v-if="conf.help !== ''" class="inputWrapper__help">
+                      {{ conf.help }}
+                    </p>
+                  </div>
+                </form>
+              </div>
+            </li>
+          </ul>
+        </section>
+        <section class="experimentSave">
+          <button
+            @click.prevent="createExperiment"
+            class="button button--primary"
+          >
+            Save experiment
+          </button>
+        </section>
+      </div>
+      <div class="experimentFormTemplate__preview">
+        <button
+          @click.prevent="displayExperimentModal"
+          class="button button--icon experimentFromTemplate__view hasTooltip hasTooltip--center-left"
+          aria-label="View Experiment"
+          label="View Experiment"
+          data-v-e47d8ff6=""
+        >
+          {&nbsp;}
+        </button>
+      </div>
+    </div>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
+  <ModalWindow
+    v-if="isExperimentDisplayed"
+    :isUnlimited="true"
+    :hasCloseButton="true"
+    @close="closeExperimentModal"
+  >
+    <template #title>Experiment Definition</template>
+    <template #content>
+      <JsonViewer :json="JSON.stringify(experiment, null, 2)" />
+    </template>
+  </ModalWindow>
 </template>
 
 <script setup lang="ts">
@@ -150,6 +167,7 @@ import { importExperiment } from "@/stores/experiments";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
+import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 
 const isLoading = ref(true);
@@ -239,6 +257,14 @@ async function createExperiment() {
   }
 }
 
+const isExperimentDisplayed = ref<boolean>(false);
+function displayExperimentModal() {
+  isExperimentDisplayed.value = true;
+}
+function closeExperimentModal() {
+  isExperimentDisplayed.value = false;
+}
+
 onMounted(async () => {
   isLoading.value = true;
   getCurrentId();
@@ -253,81 +279,78 @@ onMounted(async () => {
 
 <style lang="scss" scoped>
 .experimentFromTemplate {
+  header > div {
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+
+    > button {
+      margin-top: 1.2rem;
+      margin-left: auto;
+    }
+
+    .inputWrapper {
+      display: flex;
+      align-items: center;
+      width: 100%;
+
+      input {
+        flex: 0 1 auto;
+        margin-right: auto;
+        padding: 0.5em;
+        width: calc(100% - 16rem);
+
+        background-color: var(--form-input-background);
+        border: 0.1rem solid var(--form-input-border);
+        border-radius: var(--border-radius-m);
+
+        color: var(--text-color);
+        font-family: var(--body-font);
+        font-size: 2.1rem;
+
+        &:focus {
+          outline: 2px solid var(--form-input-focus);
+        }
+      }
+
+      button {
+        margin-left: var(--space-small);
+      }
+    }
+  }
+
+  &__intro {
+    span {
+      color: var(--text-color);
+    }
+  }
+
   > section + section {
     margin-top: var(--space-large);
   }
 
-  h1 span {
-    color: var(--text-color-dim);
+  &__info {
+    button {
+      margin-top: var(--space-small);
+    }
+
+    textarea {
+      font-size: 2rem;
+      height: 12rem;
+    }
   }
 
-  .experimentMetadata,
+  &__view {
+    font-size: 1.8rem;
+    font-weight: 500;
+  }
+
   .experimentConfiguration,
   .experimentSave {
     margin-right: auto;
     margin-left: auto;
     max-width: 100%;
     width: 50rem;
-  }
-
-  .experimentMetadata {
-    .form {
-      padding: var(--space-small);
-
-      background-color: var(--section-background);
-      border-radius: var(--border-radius-m);
-
-      > div + div {
-        margin-top: var(--space-medium);
-      }
-    }
-
-    &__subtitle {
-      color: var(--text-color-dim);
-      font-size: 1.4rem;
-      text-transform: uppercase;
-    }
-
-    &__title {
-      > div {
-        display: flex;
-        align-items: center;
-        gap: var(--space-small);
-
-        h3 {
-          margin-bottom: 0;
-        }
-
-        &:first-child {
-          margin-right: auto;
-        }
-
-        .inputWrapper {
-          display: flex;
-          align-items: center;
-          gap: var(--space-small);
-
-          button + button {
-            margin-left: 0;
-          }
-        }
-      }
-    }
-
-    &__description {
-      p,
-      textarea {
-        margin-bottom: var(--space-small);
-      }
-
-      p {
-        max-width: 50ch;
-      }
-
-      textarea {
-        height: 8rem;
-      }
-    }
   }
 
   .experimentConfiguration {
@@ -346,6 +369,10 @@ onMounted(async () => {
         margin-top: var(--space-medium);
       }
     }
+  }
+
+  .experimentSave {
+    margin-top: var(--space-medium);
   }
 
   .experimentPreview {
