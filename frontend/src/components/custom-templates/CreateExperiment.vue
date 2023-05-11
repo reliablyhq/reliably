@@ -84,37 +84,17 @@
       </div>
       <div>
         <section class="experimentConfiguration">
-          <ul class="configurationFields list-reset">
-            <li
-              v-for="(conf, index) in temp.manifest.spec.schema.configuration"
-              class="configurationField"
-              :key="index"
-            >
-              <div>
-                <form class="form">
-                  <div class="inputWrapper inputWrapper--wide">
-                    <label :for="`preview-${index}`">
-                      {{ conf.title }}
-                      <span v-if="conf.required" class="required">
-                        Required
-                      </span>
-                    </label>
-                    <input
-                      type="text"
-                      :id="`preview-${index}`"
-                      :placeholder="conf.placeholder"
-                      :required="conf.required"
-                      v-model="tempConfig[conf.key]"
-                      @blur="updateConfiguration(conf.key)"
-                    />
-                    <p v-if="conf.help !== ''" class="inputWrapper__help">
-                      {{ conf.help }}
-                    </p>
-                  </div>
-                </form>
-              </div>
-            </li>
-          </ul>
+          <form class="form">
+            <ul class="configurationFields list-reset">
+              <li
+                v-for="(conf, index) in temp.manifest.spec.schema.configuration"
+                class="configurationField"
+                :key="index"
+              >
+                <CreateExperimentField :configuration="conf" :index="index" />
+              </li>
+            </ul>
+          </form>
         </section>
         <section class="experimentSave">
           <button
@@ -165,6 +145,7 @@ import type {
 import { template, fetchTemplate } from "@/stores/templates";
 import { importExperiment } from "@/stores/experiments";
 
+import CreateExperimentField from "@/components/custom-templates/CreateExperimentField.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";

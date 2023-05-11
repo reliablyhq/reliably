@@ -1,0 +1,195 @@
+<template>
+  <div
+    class="createExperimentField inputWrapper inputWrapper--wide"
+    :class="{ 'inputWrapper--error': hasError }"
+  >
+    <div v-if="configuration.type === 'boolean'">
+      <label :id="`preview-${index}-label`">
+        {{ configuration.title }}
+        <span v-if="configuration.required" class="required">Required</span>
+      </label>
+      <div
+        class="inputWrapper inputWrapper--tick"
+        :aria-labelledby="`preview-${index}-label`"
+      >
+        <div>
+          <input
+            type="radio"
+            value="true"
+            v-model="internalValue"
+            :id="`preview-${index}-true`"
+          />
+          <label :for="`preview-${index}-true`">True</label>
+        </div>
+        <div>
+          <input
+            type="radio"
+            value="false"
+            v-model="internalValue"
+            :id="`preview-${index}-false`"
+          />
+          <label :for="`preview-${index}-false`">False</label>
+        </div>
+      </div>
+      <p v-if="configuration.help !== ''" class="inputWrapper__help">
+        {{ configuration.help }}
+      </p>
+      <p v-if="hasError" class="inputWrapper__help">
+        {{ errorMessage }}
+      </p>
+    </div>
+    <div v-else-if="configuration.type === 'object'">
+      <label :for="`preview-${index}`">
+        {{ configuration.title }}
+        <span v-if="configuration.required" class="required"> Required </span>
+      </label>
+      <textarea :id="`preview-${index}`" v-model="(internalValue as string)" />
+      <p v-if="configuration.help !== ''" class="inputWrapper__help">
+        {{ configuration.help }}
+      </p>
+      <p v-if="hasError" class="inputWrapper__help">
+        {{ errorMessage }}
+      </p>
+    </div>
+    <div v-else-if="configuration.type === 'number'">
+      <label :for="`preview-${index}`">
+        {{ configuration.title }}
+        <span v-if="configuration.required" class="required"> Required </span>
+      </label>
+      <input
+        type="text"
+        :id="`preview-${index}`"
+        :placeholder="configuration.placeholder"
+        :required="configuration.required"
+        v-model="internalValue"
+        @blur="emitConfiguration"
+      />
+      <p v-if="configuration.help !== ''" class="inputWrapper__help">
+        {{ configuration.help }}
+      </p>
+      <p v-if="hasError" class="inputWrapper__help">
+        {{ errorMessage }}
+      </p>
+    </div>
+    <div v-else-if="configuration.type === 'string'">
+      <label :for="`preview-${index}`">
+        {{ configuration.title }}
+        <span v-if="configuration.required" class="required"> Required </span>
+      </label>
+      <input
+        type="text"
+        :id="`preview-${index}`"
+        :placeholder="configuration.placeholder"
+        :required="configuration.required"
+        v-model="internalValue"
+        @blur="emitConfiguration"
+      />
+      <p v-if="configuration.help !== ''" class="inputWrapper__help">
+        {{ configuration.help }}
+      </p>
+      <p v-if="hasError" class="inputWrapper__help">
+        {{ errorMessage }}
+      </p>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { toRefs, ref, computed, onMounted } from "vue";
+
+import type { TemplateField } from "@/types/templates";
+
+const props = defineProps<{
+  configuration: TemplateField;
+  index: number;
+}>();
+const { configuration, index } = toRefs(props);
+
+const emit = defineEmits<{
+  (
+    e: "updateConfiguration",
+    key: string,
+    value: string | boolean | number | string[] | object
+  ): void;
+}>();
+
+function emitConfiguration() {
+  if (returnedValue.value !== null) {
+    emit("updateConfiguration", configuration.value.key, returnedValue.value);
+  } else {
+    hasError.value = true;
+  }
+}
+
+const internalValue = ref<string>("");
+const hasError = ref<boolean>(false);
+const errorMessage = ref<string>("");
+
+const returnedValue = computed<
+  string | boolean | number | string[] | object | null
+>(() => {
+  hasError.value = false;
+  errorMessage.value = "";
+  if (configuration.value.type === "string") {
+    return internalValue.value;
+  } else if (configuration.value.type === "number") {
+    const n: number = parseFloat(internalValue.value);
+    if (isNaN(n)) {
+      hasError.value = true;
+      errorMessage.value = "Value must be a number";
+    } else {
+      return n;
+    }
+  } else if (configuration.value.type === "boolean") {
+    if (internalValue.value === "false") {
+      return false;
+    } else if (internalValue.value === "true") {
+      return true;
+    } else {
+      return null;
+    }
+  } else if (configuration.value.type === "object") {
+    try {
+      return JSON.parse(internalValue.value);
+    } catch (e) {
+      hasError.value = true;
+      errorMessage.value = "Object is not valid JSON";
+    }
+  }
+});
+
+onMounted(() => {
+  if (
+    configuration.value.default !== null &&
+    configuration.value.default !== undefined
+  ) {
+    if (configuration.value.type === "string") {
+      if (configuration.value.default !== "") {
+        internalValue.value = configuration.value.default as string;
+      }
+    } else if (configuration.value.type === "number") {
+      internalValue.value = (configuration.value.default as number).toString();
+    } else if (configuration.value.type === "boolean") {
+      if (configuration.value.default !== "") {
+        internalValue.value = configuration.value.default ? "true" : "false";
+      }
+    } else {
+      if (configuration.value.default !== "") {
+        internalValue.value = JSON.stringify(
+          configuration.value.default,
+          null,
+          2
+        );
+      }
+    }
+  }
+});
+</script>
+
+<style lang="scss" scoped>
+.createExperimentField {
+  textarea {
+    height: 12rem;
+  }
+}
+</style>
