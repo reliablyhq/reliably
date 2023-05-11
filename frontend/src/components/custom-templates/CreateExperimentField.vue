@@ -102,8 +102,9 @@ import type { TemplateField } from "@/types/templates";
 const props = defineProps<{
   configuration: TemplateField;
   index: number;
+  previewMode?: boolean;
 }>();
-const { configuration, index } = toRefs(props);
+const { configuration, index, previewMode } = toRefs(props);
 
 const emit = defineEmits<{
   (
@@ -114,10 +115,12 @@ const emit = defineEmits<{
 }>();
 
 function emitConfiguration() {
-  if (returnedValue.value !== null) {
-    emit("updateConfiguration", configuration.value.key, returnedValue.value);
-  } else {
-    hasError.value = true;
+  if (previewMode === undefined || previewMode.value === false) {
+    if (returnedValue.value !== null) {
+      emit("updateConfiguration", configuration.value.key, returnedValue.value);
+    } else {
+      hasError.value = true;
+    }
   }
 }
 

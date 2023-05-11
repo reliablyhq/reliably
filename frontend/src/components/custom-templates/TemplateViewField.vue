@@ -15,7 +15,12 @@
         <h4>Preview</h4>
         <p>How the field will appear when using the template.</p>
         <form class="form">
-          <div class="inputWrapper">
+          <CreateExperimentField
+            :configuration="field"
+            :index="1"
+            :previewMode="true"
+          />
+          <!-- <div class="inputWrapper">
             <label :for="`preview-${index}`">
               {{ field.title }}
               <span v-if="field.required" class="required"> Required </span>
@@ -29,7 +34,7 @@
             <p v-if="field.help !== ''" class="inputWrapper__help">
               {{ field.help }}
             </p>
-          </div>
+          </div> -->
         </form>
       </div>
     </div>
@@ -42,6 +47,7 @@ import { toRefs } from "vue";
 import type { TemplateField } from "@/types/templates";
 import type { Configuration } from "@/types/experiments";
 
+import CreateExperimentField from "@/components/custom-templates/CreateExperimentField.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 
 const props = defineProps<{
