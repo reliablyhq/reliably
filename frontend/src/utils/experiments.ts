@@ -193,14 +193,23 @@ function isEnvSecret(object: Object): boolean {
   const keys: string[] = Object.keys(object);
   let isValid: boolean = true;
   keys.every((k) => {
-    if (
-      (object as EnvSecret)[k].type !== "env" ||
-      typeof (object as EnvSecret)[k].key !== "string"
-    ) {
+    if (k === "type") {
+      if ((object as EnvSecret).type !== "env") {
+        isValid = false;
+        return false;
+      } else {
+        return true;
+      }
+    } else if (k === "path") {
+      if (typeof (object as EnvSecret).key !== "string") {
+        isValid = false;
+        return false;
+      } else {
+        return true;
+      }
+    } else {
       isValid = false;
       return false;
-    } else {
-      return true;
     }
   });
   return isValid;
@@ -213,14 +222,23 @@ function isVaultSecret(object: Object): boolean {
   const keys: string[] = Object.keys(object);
   let isValid: boolean = true;
   keys.every((k) => {
-    if (
-      (object as VaultSecret)[k].type !== "vault" ||
-      typeof (object as VaultSecret)[k].path !== "string"
-    ) {
+    if (k === "type") {
+      if ((object as VaultSecret).type !== "vault") {
+        isValid = false;
+        return false;
+      } else {
+        return true;
+      }
+    } else if (k === "path") {
+      if (typeof (object as VaultSecret).path !== "string") {
+        isValid = false;
+        return false;
+      } else {
+        return true;
+      }
+    } else {
       isValid = false;
       return false;
-    } else {
-      return true;
     }
   });
   return isValid;
