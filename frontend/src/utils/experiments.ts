@@ -1,7 +1,6 @@
 import type {
   ExperimentDefinition,
   Secret,
-  InlineSecrect,
   EnvSecret,
   VaultSecret,
   Extension,
@@ -179,7 +178,7 @@ function isInlineSecret(object: Object): boolean {
   const keys: string[] = Object.keys(object);
   let isValid: boolean = true;
   keys.forEach((key) => {
-    if (typeof (object as InlineSecrect)[key] !== "string") {
+    if (typeof (object as Secret)[key] !== "string") {
       isValid = false;
     }
   });
