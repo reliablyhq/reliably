@@ -132,7 +132,13 @@ export interface EnvConfiguration {
 }
 
 export interface Configuration {
-  [key: string]: string | number | string[] | EnvConfiguration | Configuration;
+  [key: string]:
+    | string
+    | number
+    | boolean
+    | string[]
+    | EnvConfiguration
+    | Configuration;
 }
 
 export interface Secret {
