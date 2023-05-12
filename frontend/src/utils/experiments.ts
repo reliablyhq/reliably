@@ -1,7 +1,6 @@
 import type {
   ExperimentDefinition,
   Secret,
-  InlineSecrect,
   EnvSecret,
   VaultSecret,
   Extension,
@@ -75,7 +74,6 @@ function checkContributions(object: Object): boolean {
   if (hasProp(object, "contributions")) {
     let contributions = (object as ExperimentDefinition).contributions;
     if (contributions !== undefined) {
-      // let contributionsAreValid: boolean = true;
       for (const [key, value] of Object.entries(contributions!)) {
         if (!validContributions.includes(value)) {
           return false;
@@ -126,14 +124,6 @@ function checkConfiguration(object: Object): boolean {
           ) {
             return false;
           }
-          // else {
-          //   let obj = JSON.stringify(object);
-          //   try {
-          //     obj = JSON.parse(obj);
-          //   } catch (e) {
-          //     return false;
-          //   }
-          // }
         }
       }
     }
@@ -153,16 +143,24 @@ function checkSecrets(object: Object): boolean {
       const keys: string[] = Object.keys(s);
       let areSecretsValid: boolean = true;
       keys.every((key) => {
-        const typedKey = key as keyof Secret;
-        if (
-          !isInlineSecret(s[typedKey]) &&
-          !isEnvSecret(s[typedKey]) &&
-          !isVaultSecret(s[typedKey])
-        ) {
+        const secret = s[key];
+        if (typeof secret !== "object") {
           areSecretsValid = false;
           return false;
         }
-        return true;
+        const secretKeys = Object.keys(secret);
+        secretKeys.every((k) => {
+          if (
+            !isInlineSecret(secret[k]) &&
+            !isEnvSecret(secret[k]) &&
+            !isVaultSecret(secret[k])
+          ) {
+            areSecretsValid = false;
+            return false;
+          }
+          return true;
+        });
+        return areSecretsValid;
       });
       if (!areSecretsValid) {
         return false;
@@ -173,36 +171,41 @@ function checkSecrets(object: Object): boolean {
 }
 
 function isInlineSecret(object: Object): boolean {
-  if (typeof object !== "object") {
-    return false;
-  }
-  const keys: string[] = Object.keys(object);
-  let isValid: boolean = true;
-  keys.forEach((key) => {
-    if (typeof (object as InlineSecrect)[key] !== "string") {
-      isValid = false;
-    }
-  });
-  return isValid;
+  const t: string = typeof object;
+  return t === "string" || t === "boolean" || t === "number";
 }
 
 function isEnvSecret(object: Object): boolean {
   if (typeof object !== "object") {
     return false;
   }
+  console.log("==========================");
+  console.log("secret");
+  console.log(object);
+  console.log("==========================");
   const keys: string[] = Object.keys(object);
   let isValid: boolean = true;
   keys.every((k) => {
-    if (
-      (object as EnvSecret)[k].type !== "env" ||
-      typeof (object as EnvSecret)[k].key !== "string"
-    ) {
+    if (k === "type") {
+      if ((object as EnvSecret).type !== "env") {
+        isValid = false;
+        return false;
+      } else {
+        return true;
+      }
+    } else if (k === "path") {
+      if (typeof (object as EnvSecret).key !== "string") {
+        isValid = false;
+        return false;
+      } else {
+        return true;
+      }
+    } else {
       isValid = false;
       return false;
-    } else {
-      return true;
     }
   });
+  console.log("env?", isValid);
   return isValid;
 }
 
@@ -213,16 +216,26 @@ function isVaultSecret(object: Object): boolean {
   const keys: string[] = Object.keys(object);
   let isValid: boolean = true;
   keys.every((k) => {
-    if (
-      (object as VaultSecret)[k].type !== "vault" ||
-      typeof (object as VaultSecret)[k].path !== "string"
-    ) {
+    if (k === "type") {
+      if ((object as VaultSecret).type !== "vault") {
+        isValid = false;
+        return false;
+      } else {
+        return true;
+      }
+    } else if (k === "path") {
+      if (typeof (object as VaultSecret).path !== "string") {
+        isValid = false;
+        return false;
+      } else {
+        return true;
+      }
+    } else {
       isValid = false;
       return false;
-    } else {
-      return true;
     }
   });
+  console.log("vault?", isValid);
   return isValid;
 }
 
