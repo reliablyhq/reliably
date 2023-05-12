@@ -11,17 +11,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app import account, organization
+from app.config import get_settings
 from app.database import SessionLocal
 from app.dependencies.billing import must_be_within_billing_limits
 from app.dependencies.database import get_db
 from app.observability import span
 
-from . import crud, oauth, tasks
-from .providers.github import GitHub, map_userinfo as map_github_user_info
-from .providers.google import Google, map_userinfo as map_google_user_info
+from . import crud, has_provider, oauth, tasks
+from .providers.github import map_userinfo as map_github_user_info
+from .providers.google import map_userinfo as map_google_user_info
+from .providers.okta import map_userinfo as map_okta_user_info
 
 router = APIRouter(prefix="/login")
-OAUTH_PROVIDERS = {"github": GitHub, "google": Google}
 logger = logging.getLogger()
 
 
@@ -44,7 +45,7 @@ logger = logging.getLogger()
 )
 async def login_with_provider(request: Request, provider: str) -> None:
     with span(f"login-with-{provider}") as s:
-        if provider not in OAUTH_PROVIDERS:
+        if not has_provider(provider):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
         client = oauth.create_client(provider)
@@ -143,6 +144,35 @@ async def auth_with_google(
     )
 
 
+@router.get(
+    "/with/okta/authorized",
+    response_class=RedirectResponse,
+    status_code=status.HTTP_302_FOUND,
+    description="Redirected to the authenticated page from Google",
+    tags=["Auth"],
+    summary="Redirect to an authenticated page",
+)
+async def auth_with_okta(
+    request: Request,
+    code: str,
+    state: str,
+    background_tasks: BackgroundTasks,
+    id_token: str | None = None,
+    db: AsyncSession = Depends(get_db),
+) -> str:
+    return await auth_with_provider(
+        "okta",
+        oauth.okta,
+        map_okta_user_info,
+        request,
+        code,
+        state,
+        background_tasks,
+        id_token,
+        db,
+    )
+
+
 ###############################################################################
 # Private functions
 ###############################################################################
@@ -159,7 +189,6 @@ async def auth_with_provider(
 ) -> str:
     with span(f"login-auth-with-{provider}") as s:
         s.set_attribute("auth_provider", provider)
-
         if not state:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
 
@@ -271,6 +300,8 @@ async def auth_with(
     id_token: str | None = None,
     db: AsyncSession = Depends(get_db),
 ) -> Tuple[organization.models.Organization, account.models.User]:
+    settings = get_settings()
+
     with span("auth"):
         if code:
             token = await remote.authorize_access_token(request)
@@ -288,20 +319,21 @@ async def auth_with(
             data = await remote.userinfo(token=token)
 
         user_info: UserInfo = user_info_mapper(data)
-
-        if await account.crud.get_user_by_openid(db, user_info) is None:
-            org, user, _ = await tasks.new_org(
-                user_info.preferred_username, background_tasks, user_info
-            )
+        user = await account.crud.get_user_by_openid(db, user_info)
+        if not user:
+            if not settings.ON_PREMISE:
+                org, user, _ = await tasks.new_org(
+                    user_info.preferred_username, background_tasks, user_info
+                )
+            else:
+                user = await tasks.add_new_user(user_info)
+                org = await tasks.auto_join_orgs(
+                    settings.ON_PREMISE_ORGANIZATIONS, user
+                )
         else:
-            user = await account.crud.get_user_by_openid(
-                db, user_info  # type: ignore
-            )
-            orgs = await organization.crud.get_user_orgs(
+            org = await organization.crud.get_user_first_org(
                 db, user.id  # type: ignore
             )
-
-            org = orgs[0]
 
         await tasks.user_joins_org(user, invite, invite_org)
 

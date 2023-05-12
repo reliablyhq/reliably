@@ -36,17 +36,17 @@ def test_configure_logging_with_plain_formatter(settings: Settings):
     assert fmt["class"] == "app.log.HighPrecisionDateTimeFormatter"
     assert fmt["format"] == DEFAULT_FMT
 
-    assert c["handlers"]["default"] == {
+    assert c["handlers"]["stdout"] == {
         "level": logging.INFO,
         "class": "logging.StreamHandler",
         "formatter": "plain",
     }
 
     lgs = c["loggers"]
-    assert lgs[""] == {"handlers": ["default"], "level": logging.INFO}
+    assert lgs[""] == {"handlers": ["stdout"], "level": logging.INFO}
 
     assert lgs["uvicorn.access"] == {
-        "handlers": ["default"],
+        "handlers": ["stdout"],
         "propagate": False,
         "level": logging.INFO,
     }
@@ -54,6 +54,7 @@ def test_configure_logging_with_plain_formatter(settings: Settings):
 
 def test_configure_logging_with_otel_enabled(settings: Settings):
     settings.OTEL_ENABLED = True
+    settings.LOG_FILE = "whataver.log"
     c = _generate_logger_config(settings)
 
     assert c["disable_existing_loggers"] is False
@@ -62,17 +63,24 @@ def test_configure_logging_with_otel_enabled(settings: Settings):
     assert fmt["class"] == "app.log.HighPrecisionDateTimeFormatter"
     assert fmt["format"] == DEFAULT_LOGGING_FORMAT
 
-    assert c["handlers"]["default"] == {
+    assert c["handlers"]["stdout"] == {
         "level": logging.INFO,
         "class": "logging.StreamHandler",
         "formatter": "plain",
     }
 
+    assert c["handlers"]["file"]["level"] == logging.INFO
+    assert c["handlers"]["file"]["class"] == "logging.handlers.TimedRotatingFileHandler"  # noqa
+    assert c["handlers"]["file"]["formatter"] == "plain"
+    assert c["handlers"]["file"]["filename"] == "whataver.log"
+    assert c["handlers"]["file"]["when"] == "W0"
+    assert c["handlers"]["file"]["backupCount"] == 4
+
     lgs = c["loggers"]
-    assert lgs[""] == {"handlers": ["default"], "level": logging.INFO}
+    assert lgs[""] == {"handlers": ["stdout", "file"], "level": logging.INFO}
 
     assert lgs["uvicorn.access"] == {
-        "handlers": ["default"],
+        "handlers": ["stdout", "file"],
         "propagate": False,
         "level": logging.INFO,
     }

@@ -19,6 +19,8 @@ CREATE = schemas.CatalogItemCreate(
                     {
                         "name": "ns",
                         "title": "Pod namespace",
+                        "help": "",
+                        "placeholder": "",
                         "default": "default",
                         "type": "string",
                         "required": False,
@@ -26,18 +28,24 @@ CREATE = schemas.CatalogItemCreate(
                     {
                         "name": "label_selector",
                         "title": "Pod label selector",
+                        "help": "",
+                        "placeholder": "",
                         "type": "string",
                         "required": False,
                     },
                     {
                         "name": "name",
                         "title": "Name of the pod",
+                        "help": "",
+                        "placeholder": "",
                         "type": "string",
                         "required": False,
                     },
                     {
                         "name": "all",
                         "title": "Terminate all matching pods",
+                        "help": "",
+                        "placeholder": "",
                         "type": "bool",
                         "default": False,
                         "required": False,
@@ -45,6 +53,8 @@ CREATE = schemas.CatalogItemCreate(
                     {
                         "name": "rand",
                         "title": "Pick n pods at random",
+                        "help": "",
+                        "placeholder": "",
                         "type": "bool",
                         "default": True,
                         "required": False,
@@ -52,6 +62,8 @@ CREATE = schemas.CatalogItemCreate(
                     {
                         "name": "grace_period",
                         "title": "Termination grace period (-1 means infinite)",
+                        "help": "",
+                        "placeholder": "",
                         "type": "number",
                         "default": -1,
                         "required": False,

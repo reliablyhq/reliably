@@ -69,40 +69,44 @@ async def create_catalog(
     ITEM = {
         "metadata": {
             "name": "Terminate a pod at random",
-            "labels": {
-                "reliably.com/target": "gcp",
-                "reliably.com/service": "gke",
-            },
+            "labels": ["gcp", "gke"],
         },
         "spec": {
             "provider": "chaostoolkit",
             "type": "action",
             "schema": {
                 "arguments": [
-                    [
                         {
                             "name": "ns",
                             "title": "Pod namespace",
                             "default": "default",
                             "type": "string",
+                            "help": "",
+                            "placeholder": "",
                             "required": False,
                         },
                         {
                             "name": "label_selector",
                             "title": "Pod label selector",
                             "type": "string",
+                            "help": "",
+                            "placeholder": "",
                             "required": False,
                         },
                         {
                             "name": "name",
                             "title": "Name of the pod",
                             "type": "string",
+                            "help": "",
+                            "placeholder": "",
                             "required": False,
                         },
                         {
                             "name": "all",
                             "title": "Terminate all matching pods",
                             "type": "bool",
+                            "help": "",
+                            "placeholder": "",
                             "default": False,
                             "required": False,
                         },
@@ -110,6 +114,8 @@ async def create_catalog(
                             "name": "rand",
                             "title": "Pick n pods at random",
                             "type": "bool",
+                            "help": "",
+                            "placeholder": "",
                             "default": True,
                             "required": False,
                         },
@@ -117,10 +123,11 @@ async def create_catalog(
                             "name": "grace_period",
                             "title": "Termination grace period",
                             "type": "number",
+                            "help": "",
+                            "placeholder": "",
                             "default": -1,
                             "required": False,
                         },
-                    ]
                 ]
             },
             "template": {
@@ -140,7 +147,7 @@ async def create_catalog(
         headers=auth_header(authed),
         json=ITEM,
     )
-    assert response.status_code == 201
+    assert response.status_code == 201, response.json()
     return response.json()
 
 
@@ -234,11 +241,11 @@ async def build_experiment_from_catalog_and_snapshot(
     client: AsyncClient, authed: None, org_id: str
 ) -> Dict[str, Any]:
     response = await client.get(
-        f"/api/v1/organization/{org_id}/catalogs/by",
-        params={"target": "gcp", "service": "gke", "type": "action"},
+        f"/api/v1/organization/{org_id}/catalogs/by/labels",
+        params={"labels": ["gcp", "gke"]},
         headers=auth_header(authed),
     )
-    assert response.status_code == 200
+    assert response.status_code == 200, response.json()
     items = response.json()
 
     action = items[0]

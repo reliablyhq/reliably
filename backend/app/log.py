@@ -96,7 +96,7 @@ def _generate_logger_config(settings: Settings) -> Dict[str, Any]:
 
     disable_loggers()
 
-    return {
+    cfg = {
         "version": 1,
         "disable_existing_loggers": False,
         "formatters": {
@@ -114,26 +114,47 @@ def _generate_logger_config(settings: Settings) -> Dict[str, Any]:
             },
         },
         "handlers": {
-            "default": {
-                "level": level,
-                "class": "logging.StreamHandler",
-                "formatter": log_format,
-            }
         },
         "loggers": {
-            "": {"handlers": ["default"], "level": level},
+            "": {"handlers": [], "level": level},
             "uvicorn.access": {
-                "handlers": ["default"],
+                "handlers": [],
                 "propagate": False,
                 "level": level,
             },
             "uvicorn.error": {
-                "handlers": ["default"],
+                "handlers": [],
                 "propagate": False,
                 "level": level,
             },
         },
     }
+
+    if settings.LOG_STDOUT:
+        cfg["handlers"]["stdout"] = {
+            "level": level,
+            "class": "logging.StreamHandler",
+            "formatter": log_format,
+        }
+
+        for l in cfg["loggers"].values():
+            l["handlers"].append("stdout")
+
+    p = settings.LOG_FILE
+    if p:
+        cfg["handlers"]["file"] = {
+            "level": level,
+            "class": "logging.handlers.TimedRotatingFileHandler",
+            "formatter": log_format,
+            "filename": p,
+            "when": "W0",
+            "backupCount": 4,
+        }
+
+        for l in cfg["loggers"].values():
+            l["handlers"].append("file")
+
+    return cfg
 
 
 def disable_loggers() -> None:

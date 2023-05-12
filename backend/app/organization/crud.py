@@ -16,6 +16,7 @@ __all__ = [
     "delete_org",
     "add_user",
     "get_org_users",
+    "get_org_by_name",
     "remove_user",
     "get_user_orgs",
     "does_user_belong_to_org",
@@ -58,6 +59,23 @@ async def get_org(
             await db.execute(
                 select(models.Organization).where(
                     models.Organization.id == str(org_id)
+                )
+            )
+        )
+        .scalars()
+        .first()
+    )
+
+
+async def get_org_by_name(
+    db: AsyncSession,
+    name: str,
+) -> models.Organization | None:
+    return (
+        (
+            await db.execute(
+                select(models.Organization).where(
+                    models.Organization.name == name
                 )
             )
         )
@@ -173,6 +191,30 @@ async def get_user_orgs(
         )
         .scalars()
         .all()
+    )
+
+
+async def get_user_first_org(
+    db: AsyncSession, user_id: UUID4
+) -> models.Organization | None:
+    return (
+        (
+            await db.execute(
+                select(models.Organization)
+                .where(
+                    models.Organization.id.in_(
+                        select(models.OrganizationUsers.org_id).filter(
+                            models.OrganizationUsers.user_id == str(user_id)
+                        )
+                    )
+                )
+                .where(models.Organization.deleted.is_(False))
+                .order_by(models.Organization.created_date)
+                .limit(1)
+            )
+        )
+        .scalars()
+        .first()
     )
 
 

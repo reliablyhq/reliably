@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.routing import Mount
 
 from app.config import Settings
 from app.dependencies.auth import (
@@ -102,6 +103,7 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     api_router.include_router(top_level_router)
     web_router.include_router(needs_org_webrouter)
     web_router.include_router(me_router)
+
     app.include_router(health_router)
     app.include_router(api_router)
     app.include_router(login_router)
@@ -109,10 +111,27 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     app.include_router(webhook_router)
 
     if settings.ENABLE_STATIC_SERVING:
-        print(settings.STATIC_DIRECTORY)
-        print(settings.STATIC_MOUNT_POINT)
         app.mount(
             settings.STATIC_MOUNT_POINT,
             StaticFiles(directory=settings.STATIC_DIRECTORY, html=True),
             name="public",
         )
+
+
+def gen_routes(app: FastAPI | Mount):
+    for route in app.routes:
+        if isinstance(route, Mount):
+            yield from (
+                (f"{route.path}{path}", name) for path, name in gen_routes(route)
+            )
+        else:
+            yield (
+                route.path,
+                "{}.{}".format(route.endpoint.__module__, route.endpoint.__qualname__),
+            )
+
+
+def list_routes(app: FastAPI) -> None:
+    routes = sorted(set(gen_routes(app)))  # also readable enough
+    for p, n in routes:
+        print(f"{p} => {n}")

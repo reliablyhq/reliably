@@ -366,7 +366,7 @@ async def test_environment_limit_cannot_be_greater_than_10(
 
 @pytest.mark.anyio
 async def test_get_environment_plans(
-    client: AsyncClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker, 
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}

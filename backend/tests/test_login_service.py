@@ -50,6 +50,8 @@ def mock_gcp_calls(with_delete: bool = False) -> None:
 
         yield respx_mock
 
+        print(list((not route.called for route in respx_mock.routes)))
+
 
 @pytest.mark.anyio
 async def test_with_invalid_provider_should_fail(
@@ -116,7 +118,7 @@ async def test_auth_with_github_without_a_code_or_idtoken_will_fail(
 
 @pytest.mark.anyio
 async def test_login_with_github(
-    stack_ready, client: AsyncClient, fake: Faker
+     stack_ready, client: AsyncClient, fake: Faker,
 ) -> None:
     gh = oauth.github
     try:
@@ -162,7 +164,7 @@ async def test_login_with_github(
 
 @pytest.mark.anyio
 async def test_register_with_github_creates_org_user_and_internal_agent(
-    stack_ready, client: AsyncClient, fake: Faker
+    stack_ready, client: AsyncClient, fake: Faker, 
 ) -> None:
     gh = oauth.github
     try:

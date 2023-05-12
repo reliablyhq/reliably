@@ -19,7 +19,7 @@ from httpx import AsyncClient, Response
 from sqlalchemy import create_engine
 
 from app import account, billing, create_app, login, organization, token
-from app.config import Settings
+from app.config import Settings, get_settings
 from app.database import SessionLocal
 
 pytestmark = pytest.mark.anyio
@@ -82,6 +82,7 @@ def dependencies(docker_ip: str, docker_services) -> None:
 @pytest.fixture
 def envvars() -> bytes:
     return b"""HOSTNAME="example.com"
+LOG_STDOUT=1
 DATABASE_URL="postgresql+asyncpg://test:secret@localhost:5432/test"
 OTEL_ENABLED=false
 CRYPTO_PROVIDER="cryptography"
@@ -92,6 +93,8 @@ OAUTH_GITHUB_CLIENT_SECRET="xyz"
 STRIPE_START_PLAN_ID=price_1LmFFbJI6ggorXL1zC4qiu4t
 STRIPE_SCALE_PLAN_ID=price_1LmFFbJI6ggorXL1zC4qiu4t
 STRIPE_API_KEY=""
+DEPLOYMENT_STRATEGY="gcp"
+ENVIRONMENT_STORE_STRATEGY="gcp"
 """
 
 

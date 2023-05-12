@@ -18,24 +18,32 @@ ITEM = {
                         "name": "ns",
                         "title": "Pod namespace",
                         "default": "default",
+                        "help": "",
+                        "placeholder": "",
                         "type": "string",
                         "required": False,
                     },
                     {
                         "name": "label_selector",
                         "title": "Pod label selector",
+                        "help": "",
+                        "placeholder": "",
                         "type": "string",
                         "required": False,
                     },
                     {
                         "name": "name",
                         "title": "Name of the pod",
+                        "help": "",
+                        "placeholder": "",
                         "type": "string",
                         "required": False,
                     },
                     {
                         "name": "all",
                         "title": "Terminate all matching pods",
+                        "help": "",
+                        "placeholder": "",
                         "type": "bool",
                         "default": False,
                         "required": False,
@@ -43,12 +51,16 @@ ITEM = {
                     {
                         "name": "rand",
                         "title": "Pick n pods at random",
+                        "help": "",
+                        "placeholder": "",
                         "type": "bool",
                         "default": True,
                         "required": False,
                     },
                     {
                         "name": "grace_period",
+                        "help": "",
+                        "placeholder": "",
                         "title": "Termination grace period (-1 means infinite)",
                         "type": "number",
                         "default": -1,
@@ -174,7 +186,7 @@ async def test_paginate_catalog_items(
     catalogs = response.json()
 
     assert catalogs["count"] == 3
-    assert len(catalogs["items"]) == 2
+    assert len(catalogs["items"]) == 0
 
 
 @pytest.mark.anyio

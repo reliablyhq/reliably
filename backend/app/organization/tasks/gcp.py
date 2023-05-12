@@ -8,7 +8,7 @@ from app.database import SessionLocal
 from app.observability import span
 from app.task import get_gcp_token, get_org_id_hash_prefix, get_project_number
 
-from . import crud, errors, models
+from .. import crud, errors, models
 
 __all__ = ["create_cloud_resources"]
 

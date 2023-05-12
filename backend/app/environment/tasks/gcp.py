@@ -6,7 +6,7 @@ import httpx
 
 from app.task import get_gcp_token, get_org_id_hash_prefix
 
-from . import errors, schemas
+from .. import errors, schemas
 
 __all__ = ["delete_environment_secrets", "store_environment_secrets"]
 logger = logging.getLogger(__name__)
