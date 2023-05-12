@@ -254,7 +254,7 @@ test("experiment with a configuration entry being an object is valid", () => {
 test("check experiment with invalid configuration", () => {
   const exp: any = cloneDeep(fullExperiment);
   exp.configuration = "http://demo.foo.bar";
-  const expected: string = "<code>configurations</code> property is invalid";
+  const expected: string = "<code>configuration</code> property is invalid";
   const x = checkExperiment(exp);
   assert.is(x, expected);
 });
@@ -262,7 +262,7 @@ test("check experiment with invalid configuration", () => {
 test("check experiment with invalid configuration entry", () => {
   const exp: any = cloneDeep(fullExperiment);
   exp.configuration.deployment = false;
-  const expected: string = "<code>configurations</code> property is invalid";
+  const expected: string = "<code>configuration</code> property is invalid";
   const x = checkExperiment(exp);
   assert.is(x, expected);
 });
