@@ -1,0 +1,16 @@
+
+[project]
+name = "Reliably App"
+version = "0.1.0"
+description = "Reliably application server"
+authors = [
+    {name = "Reliably", email = "contact@reliably.com"},
+]
+dependencies = []
+requires-python = ">=3.11"
+readme = "README.md"
+license = {text = "Commercial"}
+
+[build-system]
+requires = ["pdm-backend"]
+build-backend = "pdm.backend"

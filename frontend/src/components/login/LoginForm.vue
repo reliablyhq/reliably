@@ -19,6 +19,13 @@
         <GoogleG />
         {{ actionVerb }} with Google
       </a>
+      <a
+        :href="loginWithOktaUrl"
+        class="loginButton loginButton--google button"
+      >
+        <GoogleG />
+        {{ actionVerb }} with Okta
+      </a>
     </div>
     <p v-if="hasLoginFailed" class="login__error">
       We couldn't log you in. Please try again.
@@ -69,6 +76,10 @@ const loginWithGitHubUrl = computed<string>(() => {
 
 const loginWithGoogleUrl = computed<string>(() => {
   return acceptTOS.value ? `/login/with/google${params.value}` : "";
+});
+
+const loginWithOktaUrl = computed<string>(() => {
+  return acceptTOS.value ? `/login/with/okta${params.value}` : "";
 });
 
 const hasLoginFailed = ref(false);
