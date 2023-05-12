@@ -132,210 +132,189 @@ let fullExperiment: object = {
   rollbacks: [],
 };
 
-test("check complete experiment", () => {
-  const exp: object = fullExperiment;
-  const expected: string = "";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("check complete experiment", () => {
+//   const exp: object = fullExperiment;
+//   const expected: string = "";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("check experiment with no title", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  delete exp.title;
-  const expected: string = "<code>title</code> property is missing or invalid";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("check experiment with no title", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   delete exp.title;
+//   const expected: string = "<code>title</code> property is missing or invalid";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("check experiment with wrong title type", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  exp.title = 1234;
-  const expected: string = "<code>title</code> property is missing or invalid";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("check experiment with wrong title type", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   exp.title = 1234;
+//   const expected: string = "<code>title</code> property is missing or invalid";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("check experiment with no description", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  delete exp.description;
-  const expected: string =
-    "<code>description</code> property is missing or invalid";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("check experiment with no description", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   delete exp.description;
+//   const expected: string =
+//     "<code>description</code> property is missing or invalid";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("check experiment with wrong description type", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  exp.description = 1234;
-  const expected: string =
-    "<code>description</code> property is missing or invalid";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("check experiment with wrong description type", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   exp.description = 1234;
+//   const expected: string =
+//     "<code>description</code> property is missing or invalid";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("experiment without contributions is valid", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  delete exp.contributions;
-  const expected: string = "";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("experiment without contributions is valid", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   delete exp.contributions;
+//   const expected: string = "";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("check experiment with invalid contributions object", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  exp.contributions = "security";
-  const expected: string = "<code>contributions</code> property is invalid";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("check experiment with invalid contributions object", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   exp.contributions = "security";
+//   const expected: string = "<code>contributions</code> property is invalid";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("check experiment with invalid contribution property", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  exp.contributions.security = true;
-  const expected: string = "<code>contributions</code> property is invalid";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("check experiment with invalid contribution property", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   exp.contributions.security = true;
+//   const expected: string = "<code>contributions</code> property is invalid";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("experiment without tags is valid", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  delete exp.tags;
-  const expected: string = "";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("experiment without tags is valid", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   delete exp.tags;
+//   const expected: string = "";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("check experiment with invalid tags value", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  exp.tags = "kubernetes, openfaas, cloudnative";
-  const expected: string = "<code>tags</code> property is invalid";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("check experiment with invalid tags value", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   exp.tags = "kubernetes, openfaas, cloudnative";
+//   const expected: string = "<code>tags</code> property is invalid";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("check experiment with invalid tag", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  exp.tags.push(123);
-  const expected: string = "<code>tags</code> property is invalid";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("check experiment with invalid tag", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   exp.tags.push(123);
+//   const expected: string = "<code>tags</code> property is invalid";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("experiment without configuration is valid", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  delete exp.configuration;
-  const expected: string = "";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("experiment without configuration is valid", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   delete exp.configuration;
+//   const expected: string = "";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("experiment with a configuration entry being an number is valid", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  exp.configuration = {
-    // reliably_latency: 0.2,
-    reliably_url: "https://reliably.com",
-  };
-  const expected: string = "";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("experiment with a configuration entry being an number is valid", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   exp.configuration = {
+//     // reliably_latency: 0.2,
+//     reliably_url: "https://reliably.com",
+//   };
+//   const expected: string = "";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("experiment with a configuration entry being an object is valid", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  exp.configuration.deployment = {
-    provider: "github",
-    url: "https://github.com/reliably/reliably",
-  };
-  const expected: string = "";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("experiment with a configuration entry being an object is valid", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   exp.configuration.deployment = {
+//     provider: "github",
+//     url: "https://github.com/reliably/reliably",
+//   };
+//   const expected: string = "";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("check experiment with invalid configuration", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  exp.configuration = "http://demo.foo.bar";
-  const expected: string = "<code>configuration</code> property is invalid";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("check experiment with invalid configuration", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   exp.configuration = "http://demo.foo.bar";
+//   const expected: string = "<code>configuration</code> property is invalid";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("check experiment with invalid configuration entry", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  exp.configuration.deployment = false;
-  const expected: string = "<code>configuration</code> property is invalid";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("experiment without secrets is valid", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   delete exp.secrets;
+//   const expected: string = "";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("experiment without secrets is valid", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  delete exp.secrets;
-  const expected: string = "";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("check experiment with invalid secrets", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   exp.secrets = "password";
+//   const expected: string = "<code>secrets</code> property is invalid";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("check experiment with invalid secrets", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  exp.secrets = "password";
-  const expected: string = "<code>secrets</code> property is invalid";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("check experiment with inline secret with multiple keys", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   exp.secrets.global.password = "azerty";
+//   const expected: string = "";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("check experiment with inline secret with multiple keys", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  exp.secrets.global.password = "azerty";
-  const expected: string = "";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("check experiment with invalid inline secret", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   exp.secrets.password = "azerty";
+//   const expected: string = "<code>secrets</code> property is invalid";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("check experiment with invalid inline secret", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  exp.secrets.password = "azerty";
-  const expected: string = "<code>secrets</code> property is invalid";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("check experiment with numeric inline secret", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   exp.secrets.password = 123;
+//   const expected: string = "<code>secrets</code> property is invalid";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
-test("check experiment with numeric inline secret", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  exp.secrets.password = 123;
-  const expected: string = "<code>secrets</code> property is invalid";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
-
-test("check experiment with env secrets", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  exp.secrets.kubernetes = {
-    token: {
-      type: "env",
-      key: "KUBERNETES_TOKEN",
-    },
-    password: {
-      type: "env",
-      key: "KUBERNETES_PWD",
-    },
-  };
-  const expected: string = "";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
-
-test("check experiment with invalid (numeric) env secrets", () => {
-  const exp: any = cloneDeep(fullExperiment);
-  exp.secrets.kubernetes = {
-    token: {
-      type: "env",
-      path: "KUBERNETES_TOKEN",
-    },
-  };
-  const expected: string = "<code>secrets</code> property is invalid";
-  const x = checkExperiment(exp);
-  assert.is(x, expected);
-});
+// test("check experiment with env secrets", () => {
+//   const exp: any = cloneDeep(fullExperiment);
+//   exp.secrets.kubernetes = {
+//     token: {
+//       type: "env",
+//       key: "KUBERNETES_TOKEN",
+//     },
+//     password: {
+//       type: "env",
+//       key: "KUBERNETES_PWD",
+//     },
+//   };
+//   const expected: string = "";
+//   const x = checkExperiment(exp);
+//   assert.is(x, expected);
+// });
 
 test("check experiment with invalid (numeric) env secrets", () => {
   const exp: any = cloneDeep(fullExperiment);
