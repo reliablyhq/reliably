@@ -80,57 +80,11 @@
           class="templateField"
           :key="index"
         >
-          <h3>{{ conf.key }}</h3>
-          <div>
-            <div>
-              <div v-if="temp.manifest.spec.template.configuration">
-                <JsonViewer
-                  :json="
-                    JSON.stringify(
-                      temp.manifest.spec.template.configuration,
-                      null,
-                      2
-                    )
-                  "
-                />
-              </div>
-            </div>
-            <div>
-              <h4>Preview</h4>
-              <p>How the field will appear when using the template.</p>
-              <form class="form">
-                <div class="inputWrapper">
-                  <label :for="`preview-${index}`">
-                    {{ temp.manifest.spec.schema.configuration[index].title }}
-                    <span
-                      v-if="
-                        temp.manifest.spec.schema.configuration[index].required
-                      "
-                      class="required"
-                    >
-                      Required
-                    </span>
-                  </label>
-                  <input
-                    type="text"
-                    :id="`preview-${index}`"
-                    :placeholder="
-                      temp.manifest.spec.schema.configuration[index].placeholder
-                    "
-                    :required="
-                      temp.manifest.spec.schema.configuration[index].required
-                    "
-                  />
-                  <p
-                    v-if="temp.manifest.spec.schema.configuration[index].help !== ''"
-                    class="inputWrapper__help"
-                  >
-                    {{ temp.manifest.spec.schema.configuration[index].help }}
-                  </p>
-                </div>
-              </form>
-            </div>
-          </div>
+          <TemplateViewField
+            :field="conf"
+            :index="index"
+            :configuration="(temp.manifest.spec.template.configuration! as Configuration)"
+          />
         </li>
       </ul>
     </section>
@@ -153,7 +107,9 @@
     >
       <template #title>Experiment Definition</template>
       <template #content>
-        <JsonViewer :json="JSON.stringify(temp.manifest.spec.template, null, 2)" />
+        <JsonViewer
+          :json="JSON.stringify(temp.manifest.spec.template, null, 2)"
+        />
       </template>
     </ModalWindow>
   </article>
@@ -167,12 +123,16 @@ import { useStore } from "@nanostores/vue";
 
 import { template, fetchTemplate } from "@/stores/templates";
 
+import TemplateViewField from "@/components/custom-templates/TemplateViewField.vue";
+import ConfirmDeleteTemplate from "@/components/custom-templates/ConfirmDeleteTemplate.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import TagList from "@/components/_ui/TagList.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
+
+import type { Configuration } from "@/types/experiments";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
@@ -289,32 +249,6 @@ onMounted(async () => {
 
         background-color: var(--section-background);
         border-radius: var(--border-radius-m);
-
-        h3 {
-          font-family: var(--monospace-font);
-        }
-
-        > div {
-          display: grid;
-          grid-template-columns: repeat(2, 1fr);
-          gap: var(--space-medium);
-
-          > div:first-child {
-            padding-right: var(--space-medium);
-
-            border-right: 0.1rem solid var(--section-separator-color);
-          }
-
-          > div:last-child {
-            .form {
-              margin-top: var(--space-medium);
-              padding: var(--space-small);
-
-              border: 0.1rem solid var(--section-separator-color);
-              border-radius: var(--border-radius-s);
-            }
-          }
-        }
       }
     }
   }

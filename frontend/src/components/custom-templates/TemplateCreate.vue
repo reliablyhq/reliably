@@ -45,9 +45,47 @@
       Import an experiment with a <code>configuration</code> declaration.
     </p>
     <div v-else-if="hasConfiguration">
+      <section class="editMetadata">
+        <h2>2. Template metadata</h2>
+        <form class="form">
+          <fieldset>
+            <div class="inputWrapper">
+              <label for="template-title">
+                Title <span class="required">Required</span>
+              </label>
+              <input
+                type="text"
+                id="template-title"
+                v-model="templateTitle"
+                required
+                placeholder="Simple experiment template..."
+              />
+            </div>
+            <div class="inputWrapper">
+              <label for="template-labels"> Labels </label>
+              <input
+                type="text"
+                id="template-labels"
+                placeholder="kubernetes, pod, aws"
+                v-model="templateLabels"
+              />
+              <p class="inputWrapper__help">
+                A list of comma-separated labels.
+              </p>
+              <p class="inputWrapper__help">
+                Labels can be used by users to search for templates. Take some
+                time to set useful ones.
+              </p>
+              <p v-if="templateLabels.length">
+                <TagList :tags="templateLabelsArray" />
+              </p>
+            </div>
+          </fieldset>
+        </form>
+      </section>
       <section class="editTemplate">
         <form class="form editTemplate__form">
-          <h2>2. Edit template</h2>
+          <h2>3. Edit template</h2>
           <p>
             Create the fields that will be displayed to users when creating an
             experiment from your template.
@@ -111,7 +149,69 @@
                     <option value="object">Object</option>
                   </select>
                 </div>
-                <div class="inputWrapper">
+                <div
+                  v-if="templateFields[index].type === 'object'"
+                  class="inputWrapper"
+                >
+                  <label :for="`default-${index}`">Default value</label>
+                  <textarea
+                    :id="`default-${index}`"
+                    v-model="(tmpObjectValues[index] as string)"
+                    @blur="handleObjectValues(index)"
+                  />
+                </div>
+                <div
+                  v-else-if="templateFields[index].type === 'boolean'"
+                  class="inputWrapper"
+                >
+                  <label :for="`default-${index}`">Default value</label>
+                  <div
+                    :id="`default-${index}`"
+                    class="inputWrapper inputWrapper--tick"
+                  >
+                    <div>
+                      <input
+                        :id="`default-${index}-true`"
+                        type="radio"
+                        :value="true"
+                        v-model="templateFields[index].default"
+                      />
+                      <label :for="`default-${index}-true`">True</label>
+                    </div>
+                    <div>
+                      <input
+                        :id="`default-${index}-true`"
+                        type="radio"
+                        :value="false"
+                        v-model="templateFields[index].default"
+                      />
+                      <label :for="`default-${index}-false`">False</label>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  v-else-if="templateFields[index].type === 'number'"
+                  class="inputWrapper"
+                >
+                  <label :for="`default-${index}`">Default value</label>
+                  <input
+                    type="text"
+                    :id="`default-${index}`"
+                    v-model.number="templateFields[index].default"
+                  />
+                </div>
+                <div
+                  v-else-if="templateFields[index].type === 'string'"
+                  class="inputWrapper"
+                >
+                  <label :for="`default-${index}`">Default value</label>
+                  <input
+                    type="text"
+                    :id="`default-${index}`"
+                    v-model="templateFields[index].default"
+                  />
+                </div>
+                <div v-else class="inputWrapper">
                   <label :for="`default-${index}`">Default value</label>
                   <input
                     type="text"
@@ -133,11 +233,8 @@
               </fieldset>
               <div class="editTemplate__preview">
                 <template v-if="experimentJson && experimentJson.configuration">
-                  <h4>Configuration</h4>
-                  <p>
-                    You are creating a field for users to override this
-                    configuration:
-                  </p>
+                  <h4>Source</h4>
+                  <p>The field will override this value:</p>
                   <JsonViewer
                     :json="
                       JSON.stringify(experimentJson.configuration[k], null, 2)
@@ -147,78 +244,25 @@
                 <h4>Preview</h4>
                 <p>How the field will appear to users.</p>
                 <div class="inputWrapper">
-                  <label :for="`preview-${index}`">
-                    {{ templateFields[index].title }}
-                    <span
-                      v-if="templateFields[index].required"
-                      class="required"
-                    >
-                      Required
-                    </span>
-                  </label>
-                  <input
-                    type="text"
-                    :id="`preview-${index}`"
-                    :placeholder="templateFields[index].placeholder"
-                    :required="templateFields[index].required"
+                  <CreateExperimentField
+                    :configuration="templateFields[index]"
+                    :index="1"
+                    :previewMode="true"
                   />
-                  <p
-                    v-if="templateFields[index].help !== ''"
-                    class="inputWrapper__help"
-                  >
-                    {{ templateFields[index].help }}
-                  </p>
                 </div>
               </div>
             </div>
           </div>
         </form>
       </section>
-      <section class="editMetadata">
-        <h2>3. Template metadata</h2>
-        <form class="form">
-          <fieldset>
-            <div class="inputWrapper">
-              <label for="template-title">
-                Title <span class="required">Required</span>
-              </label>
-              <input
-                type="text"
-                id="template-title"
-                v-model="templateTitle"
-                required
-              />
-            </div>
-            <div class="inputWrapper">
-              <label for="template-labels"> Labels </label>
-              <input
-                type="text"
-                id="template-labels"
-                placeholder="kubernetes, pod, aws"
-                v-model="templateLabels"
-              />
-              <p class="inputWrapper__help">
-                A list of comma-separated labels.
-              </p>
-              <p class="inputWrapper__help">
-                Labels can be used by users to search for templates. Take some
-                time to set useful ones.
-              </p>
-              <p v-if="templateLabels.length">
-                <TagList :tags="templateLabelsArray" />
-              </p>
-            </div>
-            <div class="inputWrapper">
-              <button
-                class="button button--primary"
-                @click.prevent="submitTemplate"
-                :disabled="isSubmitDisabled"
-              >
-                Save template
-              </button>
-            </div>
-          </fieldset>
-        </form>
+      <section class="editSave">
+        <button
+          class="button button--primary"
+          @click.prevent="submitTemplate"
+          :disabled="isSubmitDisabled"
+        >
+          Save template
+        </button>
       </section>
     </div>
 
@@ -233,6 +277,7 @@ import { ref, computed, watch } from "vue";
 
 import TemplateImportPaste from "@/components/custom-templates/TemplateImportPaste.vue";
 import TemplateImportUpload from "@/components/custom-templates/TemplateImportUpload.vue";
+import CreateExperimentField from "@/components/custom-templates/CreateExperimentField.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import TagList from "@/components/_ui/TagList.vue";
 
@@ -243,6 +288,7 @@ import type {
 import type { TemplateField, TemplateCreate } from "@/types/templates";
 
 import { createTemplate } from "@/stores/templates";
+import { hasProp } from "@/utils/objects";
 
 const displayedImport = ref<string>("paste");
 const experiment = ref<string>("");
@@ -262,39 +308,53 @@ function getConfKeys() {
     const conf = experimentJson.value.configuration;
     if (conf !== undefined) {
       const keys: string[] = Object.keys(conf);
-      const filteredKeys = keys.filter((k) => {
-        return k !== "reliably_url";
-      });
-      filteredKeys.forEach((k) => {
-        let d: string = "";
-        if (
-          (experimentJson.value!.configuration![k] as EnvConfiguration).default
-        ) {
-          const dt = (
-            experimentJson.value!.configuration![k] as EnvConfiguration
-          ).default;
-          if (typeof dt === "string") {
-            d = dt;
-          } else if (typeof dt === "number") {
-            d = dt.toString();
-          } else if (typeof dt === "boolean") {
-            dt ? (d = "true") : (d = "false");
+      keys.forEach((k) => {
+        if (k !== "reliably_url") {
+          let dflt: string = "";
+          let type: string = "string";
+          if (typeof conf[k] === "string") {
+            dflt = conf[k] as string;
+          } else if (typeof conf[k] === "number") {
+            dflt = conf[k].toString();
+            type = "number";
+          } else if (Array.isArray(conf[k])) {
+            dflt = (conf[k] as string[]).join(", ");
+            type = "object";
           } else {
-            d = dt;
+            // Env or object
+            if (hasProp(conf[k] as Object, "default")) {
+              // Env
+              const dt = (conf[k] as EnvConfiguration).default;
+              if (typeof dt === "string") {
+                dflt = dt;
+              } else if (typeof dt === "number") {
+                dflt = dt.toString();
+                type = "number";
+              } else if (typeof dt === "boolean") {
+                dt ? (dflt = "true") : (dflt = "false");
+                type = "boolean";
+              } else {
+                dflt = dt;
+              }
+            } else {
+              // Object
+              dflt = JSON.stringify(conf[k]);
+              type = "object";
+            }
           }
+          templateFields.value.push({
+            key: k,
+            title: "",
+            placeholder: "",
+            help: "",
+            default: dflt,
+            type: type,
+            required: false,
+          });
+          confKeys.value.push(k);
+          tmpObjectValues.value.push(null);
         }
-        templateFields.value.push({
-          key: (experimentJson.value!.configuration![k] as EnvConfiguration)
-            .key,
-          title: "",
-          placeholder: "",
-          help: "",
-          default: d,
-          type: "string",
-          required: false,
-        });
       });
-      confKeys.value = filteredKeys;
     }
   } else {
     confKeys.value = [];
@@ -312,6 +372,20 @@ const templateLabels = ref<string>("");
 const templateLabelsArray = computed<string[]>(() => {
   return templateLabels.value.split(",").map((element) => element.trim());
 });
+
+const tmpObjectValues = ref<Array<null | string>>([]);
+
+function handleObjectValues(index: number) {
+  // const tmp: string = templateFields.value[index].default as string;
+  try {
+    templateFields.value[index].default = JSON.parse(
+      tmpObjectValues.value[index] || ""
+    );
+    // templateFields.value[index].default = tmpObject;
+  } catch (e) {
+    // Display error
+  }
+}
 
 const isSubmitDisabled = computed<boolean>(() => {
   let areFieldsReady: boolean = false;
@@ -427,6 +501,12 @@ watch(experiment, async () => {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: var(--space-medium);
+
+        > :first-child {
+          padding-right: var(--space-small);
+
+          border-right: 0.1rem solid var(--section-separator-color);
+        }
       }
     }
 
@@ -437,6 +517,10 @@ watch(experiment, async () => {
     &__preview {
       h4 {
         margin-bottom: 0;
+
+        &:not(:first-child) {
+          margin-top: var(--space-large);
+        }
       }
 
       p {
@@ -446,6 +530,8 @@ watch(experiment, async () => {
   }
 
   .editMetadata {
+    margin-bottom: var(--space-large);
+
     fieldset {
       margin-top: var(--space-medium);
       padding: var(--space-small);

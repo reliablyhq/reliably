@@ -29,7 +29,7 @@ export function checkExperiment(object: Object): string {
     return "<code>tags</code> property is invalid";
   }
   if (!checkConfiguration(object)) {
-    return "<code>configurations</code> property is invalid";
+    return "<code>configuration</code> property is invalid";
   }
   if (!checkSecrets(object)) {
     return "<code>secrets</code> property is invalid";
@@ -121,6 +121,7 @@ function checkConfiguration(object: Object): boolean {
           if (
             typeof value !== "string" &&
             typeof value !== "number" &&
+            typeof value !== "boolean" &&
             typeof value !== "object"
           ) {
             return false;
