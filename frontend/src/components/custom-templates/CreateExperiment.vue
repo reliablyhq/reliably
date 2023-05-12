@@ -91,7 +91,11 @@
                 class="configurationField"
                 :key="index"
               >
-                <CreateExperimentField :configuration="conf" :index="index" />
+                <CreateExperimentField
+                  :configuration="conf"
+                  :index="index"
+                  @update-configuration="updateConfiguration"
+                />
               </li>
             </ul>
           </form>
@@ -217,8 +221,10 @@ function saveDescription() {
   }
 }
 
-const tempConfig = ref<{ [key: string]: string | number | boolean }>({});
-function updateConfiguration(key: string) {
+function updateConfiguration(
+  key: string,
+  value: string | boolean | number | string[] | object
+) {
   if (experiment.value?.configuration !== undefined) {
     const target = Object.keys(experiment.value?.configuration).find((k) => {
       return (
@@ -227,7 +233,7 @@ function updateConfiguration(key: string) {
     });
     if (target !== undefined) {
       (experiment.value.configuration[target] as EnvConfiguration).default =
-        tempConfig.value[key];
+        value;
     }
   }
 }
