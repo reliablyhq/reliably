@@ -179,10 +179,6 @@ function isEnvSecret(object: Object): boolean {
   if (typeof object !== "object") {
     return false;
   }
-  console.log("==========================");
-  console.log("secret");
-  console.log(object);
-  console.log("==========================");
   const keys: string[] = Object.keys(object);
   let isValid: boolean = true;
   keys.every((k) => {
@@ -205,7 +201,6 @@ function isEnvSecret(object: Object): boolean {
       return false;
     }
   });
-  console.log("env?", isValid);
   return isValid;
 }
 
@@ -235,7 +230,6 @@ function isVaultSecret(object: Object): boolean {
       return false;
     }
   });
-  console.log("vault?", isValid);
   return isValid;
 }
 

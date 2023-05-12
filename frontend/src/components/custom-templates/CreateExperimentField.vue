@@ -131,7 +131,6 @@ const errorMessage = ref<string>("");
 const returnedValue = computed<
   string | boolean | number | string[] | object | null
 >(() => {
-  console.log("computing internal value");
   hasError.value = false;
   errorMessage.value = "";
   if (configuration.value.type === "string") {

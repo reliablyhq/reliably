@@ -141,6 +141,7 @@ import { ref, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 
 import type {
+  Configuration,
   EnvConfiguration,
   ExperimentDefinition,
   ExperimentImportPayload,
@@ -154,6 +155,7 @@ import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
+import { hasProp } from "@/utils/objects";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
@@ -226,14 +228,16 @@ function updateConfiguration(
   value: string | boolean | number | string[] | object
 ) {
   if (experiment.value?.configuration !== undefined) {
-    const target = Object.keys(experiment.value?.configuration).find((k) => {
-      return (
-        (experiment.value?.configuration![k] as EnvConfiguration).key === key
-      );
-    });
-    if (target !== undefined) {
-      (experiment.value.configuration[target] as EnvConfiguration).default =
-        value;
+    const target = experiment.value.configuration[key];
+    if (
+      hasProp(target as object, "type") &&
+      (target as EnvConfiguration).type === "env"
+    ) {
+      (experiment.value.configuration[key] as EnvConfiguration).default = value;
+    } else if (typeof value === "object") {
+      experiment.value.configuration[key] = value as Configuration;
+    } else {
+      experiment.value.configuration[key] = value;
     }
   }
 }
