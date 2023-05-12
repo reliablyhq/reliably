@@ -95,7 +95,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, computed, onMounted } from "vue";
+import { toRefs, ref, computed, watch, onMounted } from "vue";
 
 import type { TemplateField } from "@/types/templates";
 
@@ -131,6 +131,7 @@ const errorMessage = ref<string>("");
 const returnedValue = computed<
   string | boolean | number | string[] | object | null
 >(() => {
+  console.log("computing internal value");
   hasError.value = false;
   errorMessage.value = "";
   if (configuration.value.type === "string") {
@@ -161,7 +162,7 @@ const returnedValue = computed<
   }
 });
 
-onMounted(() => {
+function refreshInternals() {
   if (
     configuration.value.default !== null &&
     configuration.value.default !== undefined
@@ -186,6 +187,18 @@ onMounted(() => {
       }
     }
   }
+}
+
+watch(
+  configuration,
+  () => {
+    refreshInternals();
+  },
+  { deep: true }
+);
+
+onMounted(() => {
+  refreshInternals();
 });
 </script>
 

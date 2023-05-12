@@ -149,7 +149,69 @@
                     <option value="object">Object</option>
                   </select>
                 </div>
-                <div class="inputWrapper">
+                <div
+                  v-if="templateFields[index].type === 'object'"
+                  class="inputWrapper"
+                >
+                  <label :for="`default-${index}`">Default value</label>
+                  <textarea
+                    :id="`default-${index}`"
+                    v-model="(tmpObjectValues[index] as string)"
+                    @blur="handleObjectValues(index)"
+                  />
+                </div>
+                <div
+                  v-else-if="templateFields[index].type === 'boolean'"
+                  class="inputWrapper"
+                >
+                  <label :for="`default-${index}`">Default value</label>
+                  <div
+                    :id="`default-${index}`"
+                    class="inputWrapper inputWrapper--tick"
+                  >
+                    <div>
+                      <input
+                        :id="`default-${index}-true`"
+                        type="radio"
+                        :value="true"
+                        v-model="templateFields[index].default"
+                      />
+                      <label :for="`default-${index}-true`">True</label>
+                    </div>
+                    <div>
+                      <input
+                        :id="`default-${index}-true`"
+                        type="radio"
+                        :value="false"
+                        v-model="templateFields[index].default"
+                      />
+                      <label :for="`default-${index}-false`">False</label>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  v-else-if="templateFields[index].type === 'number'"
+                  class="inputWrapper"
+                >
+                  <label :for="`default-${index}`">Default value</label>
+                  <input
+                    type="text"
+                    :id="`default-${index}`"
+                    v-model.number="templateFields[index].default"
+                  />
+                </div>
+                <div
+                  v-else-if="templateFields[index].type === 'string'"
+                  class="inputWrapper"
+                >
+                  <label :for="`default-${index}`">Default value</label>
+                  <input
+                    type="text"
+                    :id="`default-${index}`"
+                    v-model="templateFields[index].default"
+                  />
+                </div>
+                <div v-else class="inputWrapper">
                   <label :for="`default-${index}`">Default value</label>
                   <input
                     type="text"
@@ -172,7 +234,7 @@
               <div class="editTemplate__preview">
                 <template v-if="experimentJson && experimentJson.configuration">
                   <h4>Source</h4>
-                  <p>The field will override this configuration:</p>
+                  <p>The field will override this value:</p>
                   <JsonViewer
                     :json="
                       JSON.stringify(experimentJson.configuration[k], null, 2)
@@ -182,27 +244,11 @@
                 <h4>Preview</h4>
                 <p>How the field will appear to users.</p>
                 <div class="inputWrapper">
-                  <label :for="`preview-${index}`">
-                    {{ templateFields[index].title }}
-                    <span
-                      v-if="templateFields[index].required"
-                      class="required"
-                    >
-                      Required
-                    </span>
-                  </label>
-                  <input
-                    type="text"
-                    :id="`preview-${index}`"
-                    :placeholder="templateFields[index].placeholder"
-                    :required="templateFields[index].required"
+                  <CreateExperimentField
+                    :configuration="templateFields[index]"
+                    :index="1"
+                    :previewMode="true"
                   />
-                  <p
-                    v-if="templateFields[index].help !== ''"
-                    class="inputWrapper__help"
-                  >
-                    {{ templateFields[index].help }}
-                  </p>
                 </div>
               </div>
             </div>
@@ -231,6 +277,7 @@ import { ref, computed, watch } from "vue";
 
 import TemplateImportPaste from "@/components/custom-templates/TemplateImportPaste.vue";
 import TemplateImportUpload from "@/components/custom-templates/TemplateImportUpload.vue";
+import CreateExperimentField from "@/components/custom-templates/CreateExperimentField.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import TagList from "@/components/_ui/TagList.vue";
 
@@ -305,6 +352,7 @@ function getConfKeys() {
             required: false,
           });
           confKeys.value.push(k);
+          tmpObjectValues.value.push(null);
         }
       });
     }
@@ -324,6 +372,20 @@ const templateLabels = ref<string>("");
 const templateLabelsArray = computed<string[]>(() => {
   return templateLabels.value.split(",").map((element) => element.trim());
 });
+
+const tmpObjectValues = ref<Array<null | string>>([]);
+
+function handleObjectValues(index: number) {
+  // const tmp: string = templateFields.value[index].default as string;
+  try {
+    templateFields.value[index].default = JSON.parse(
+      tmpObjectValues.value[index] || ""
+    );
+    // templateFields.value[index].default = tmpObject;
+  } catch (e) {
+    // Display error
+  }
+}
 
 const isSubmitDisabled = computed<boolean>(() => {
   let areFieldsReady: boolean = false;

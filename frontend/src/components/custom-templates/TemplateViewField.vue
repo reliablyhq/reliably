@@ -20,21 +20,6 @@
             :index="1"
             :previewMode="true"
           />
-          <!-- <div class="inputWrapper">
-            <label :for="`preview-${index}`">
-              {{ field.title }}
-              <span v-if="field.required" class="required"> Required </span>
-            </label>
-            <input
-              type="text"
-              :id="`preview-${index}`"
-              :placeholder="field.placeholder"
-              :required="field.required"
-            />
-            <p v-if="field.help !== ''" class="inputWrapper__help">
-              {{ field.help }}
-            </p>
-          </div> -->
         </form>
       </div>
     </div>
