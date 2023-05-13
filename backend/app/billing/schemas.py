@@ -64,6 +64,9 @@ class BillingSubscription(BillingSubscriptionCreate):
     id: UUID4
     created_date: datetime
 
+    class Config:
+        orm_mode = True
+
 
 class BillingSubscriptions(BaseSchema):
     __root__: List[BillingSubscription]

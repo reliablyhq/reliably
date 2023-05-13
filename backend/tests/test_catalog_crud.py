@@ -22,32 +22,42 @@ CREATE = schemas.CatalogItemCreate(
                         "default": "default",
                         "type": "string",
                         "required": False,
+                        "help": "",
+                        "placeholder": "",
                     },
                     {
                         "name": "label_selector",
                         "title": "Pod label selector",
                         "type": "string",
                         "required": False,
+                        "help": "",
+                        "placeholder": "",
                     },
                     {
                         "name": "name",
                         "title": "Name of the pod",
                         "type": "string",
                         "required": False,
+                        "help": "",
+                        "placeholder": "",
                     },
                     {
                         "name": "all",
                         "title": "Terminate all matching pods",
-                        "type": "bool",
+                        "type": "boolean",
                         "default": False,
                         "required": False,
+                        "help": "",
+                        "placeholder": "",
                     },
                     {
                         "name": "rand",
                         "title": "Pick n pods at random",
-                        "type": "bool",
+                        "type": "boolean",
                         "default": True,
                         "required": False,
+                        "help": "",
+                        "placeholder": "",
                     },
                     {
                         "name": "grace_period",
@@ -55,6 +65,8 @@ CREATE = schemas.CatalogItemCreate(
                         "type": "number",
                         "default": -1,
                         "required": False,
+                        "help": "",
+                        "placeholder": "",
                     },
             ]
         ),
@@ -210,3 +222,15 @@ async def test_get_catalog_items_by_labels(stack_ready, fake: Faker):
         items = await crud.get_catalog_items_by_labels(db, org_id, ["aws"])
 
     assert len(items) == 0
+
+
+@pytest.mark.anyio
+async def test_get_catalog_items_labels(stack_ready, fake: Faker):
+    org_id = str(uuid.uuid4())
+
+    async with SessionLocal() as db:
+        catalog = await crud.create_catalog(db, org_id, CREATE)
+        assert catalog.id is not None
+
+    async with SessionLocal() as db:
+        assert await crud.get_catalog_items_labels(db, org_id) == ["gke", "gcp"]

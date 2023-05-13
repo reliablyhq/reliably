@@ -392,3 +392,17 @@ async def test_subscription_get_info_after_upgrade_to_scale(
     assert info["plan"]["remaining"]["experiments"] == -1
     assert info["plan"]["remaining"]["minutes"] == -1
     assert info["plan"]["remaining"]["members"] == 4
+
+    response = await client.get(
+        f"/api/v1/organization/{new_org}/subscriptions/",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    subs = response.json()
+    assert len(subs) == 1
+
+    response = await client.get(
+        f"/api/v1/organization/{new_org}/subscriptions/{subs[0]['id']}",
+        headers=headers,
+    )
+    assert response.status_code == 200

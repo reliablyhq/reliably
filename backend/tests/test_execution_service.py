@@ -495,6 +495,7 @@ async def test_delete_execution(
     )
     assert response.status_code == 201
     x = response.json()
+    exp_id = x["id"]
 
     env_name = fake.name()
     response = await client.post(
@@ -515,7 +516,7 @@ async def test_delete_execution(
             "environment": {"type": "github", "name": env_name},
             "deployment": {"deployment_id": dep_id},
             "schedule": {"type": "now"},
-            "experiments": [str(uuid.uuid4())],
+            "experiments": [exp_id],
         },
     )
     assert response.status_code == 201
@@ -997,14 +998,6 @@ async def test_list_executions_from_plan(
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
-    response = await client.post(
-        f"/api/v1/organization/{str(authed_org.id)}/experiments",
-        headers=headers,
-        json={"definition": ujson.dumps({"title": "hello world"})},
-    )
-    assert response.status_code == 201
-    exp_id = response.json()["id"]
-
     name = fake.company()
     with mock_cloud_resources_creation():
         response = await client.post(
@@ -1026,6 +1019,15 @@ async def test_list_executions_from_plan(
     dep_id = response.json()["id"]
 
     response = await client.post(
+        f"/api/v1/organization/{org['id']}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    x = response.json()
+    exp_id = x["id"]
+
+    response = await client.post(
         f"/api/v1/organization/{org['id']}/plans",
         headers=headers,
         json={
@@ -1038,14 +1040,6 @@ async def test_list_executions_from_plan(
     assert response.status_code == 201
     plan = response.json()
     plan_id = plan["id"]
-
-    response = await client.post(
-        f"/api/v1/organization/{org['id']}/experiments",
-        headers=headers,
-        json={"definition": ujson.dumps({"title": "hello world"})},
-    )
-    assert response.status_code == 201
-    x = response.json()
 
     response = await client.post(
         f"/api/v1/organization/{org['id']}/experiments/{x['id']}/executions",
@@ -1078,14 +1072,6 @@ async def test_paginate_executions_from_plan(
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
-    response = await client.post(
-        f"/api/v1/organization/{str(authed_org.id)}/experiments",
-        headers=headers,
-        json={"definition": ujson.dumps({"title": "hello world"})},
-    )
-    assert response.status_code == 201
-    exp_id = response.json()["id"]
-
     name = fake.company()
     with mock_cloud_resources_creation():
         response = await client.post(
@@ -1107,6 +1093,15 @@ async def test_paginate_executions_from_plan(
     dep_id = response.json()["id"]
 
     response = await client.post(
+        f"/api/v1/organization/{org['id']}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    x = response.json()
+    exp_id = x["id"]
+
+    response = await client.post(
         f"/api/v1/organization/{org['id']}/plans",
         headers=headers,
         json={
@@ -1119,14 +1114,6 @@ async def test_paginate_executions_from_plan(
     assert response.status_code == 201
     plan = response.json()
     plan_id = plan["id"]
-
-    response = await client.post(
-        f"/api/v1/organization/{org['id']}/experiments",
-        headers=headers,
-        json={"definition": ujson.dumps({"title": "hello world"})},
-    )
-    assert response.status_code == 201
-    x = response.json()
 
     response = await client.post(
         f"/api/v1/organization/{org['id']}/experiments/{x['id']}/executions",

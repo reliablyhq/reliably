@@ -254,8 +254,19 @@ async def get_subscriptions(
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> List[models.BillingSubscription]:
+    count = await crud.count_subscriptions(db, org.id)  # type: ignore
+
+    if not count:
+        return []
+
+    page = max((page - 1) if page is not None else 0, 0)
+    limit = max(limit if limit is not None else 10, 0)
+
+    if (limit * page) > count:
+        return []
+
     return await crud.get_subscriptions(
-        db, org.id, page - 1, limit  # type: ignore
+        db, org.id, page=limit * page, limit=limit  # type: ignore
     )
 
 

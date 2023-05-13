@@ -117,6 +117,49 @@ async def test_invoice_paid(authed: None) -> None:
 
 
 @pytest.mark.anyio
+async def test_invoice_cycle(authed: None) -> None:
+    authed_org, authed_user, authed_token = authed
+
+    sub_id = secrets.token_hex()
+    event = {
+        "type": "invoice.paid",
+        "data": {
+            "object": {
+                "id": secrets.token_hex(),
+                "subscription": sub_id,
+                "billing_reason": "subscription_cycle",
+                "status": "paid"
+            }
+        }
+    }
+
+    with patch("app.billing.webhook.stripe", autospec=True) as c:
+        s = stripe.Subscription(id=sub_id)
+        s["status"] = "active"
+        s["metadata"] = {
+            "org_id": str(authed_org.id),
+            "checkout_id": str(uuid.uuid4()),
+            "plan_id": str(uuid.uuid4()),
+            
+        }
+        c.Subscription.retrieve.return_value = s
+
+        await handle_event(event)
+
+        async with SessionLocal() as db:
+            subs = await billing.crud.get_subscriptions(db, authed_org.id)
+            assert len(subs) == 1
+
+            org = await organization.crud.get_org(db, authed_org.id)
+            assert org.consumed_minutes == 0
+
+            for sub in subs:
+                invoices = await billing.crud.get_invoices(db, authed_org.id, sub.id)
+                assert len(invoices) == 1
+
+
+
+@pytest.mark.anyio
 async def test_checkout_session_completed(authed: None) -> None:
     async with SessionLocal() as db:
         org = await organization.crud.create_org(

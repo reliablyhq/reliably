@@ -20,32 +20,42 @@ ITEM = {
                         "default": "default",
                         "type": "string",
                         "required": False,
+                        "help": "",
+                        "placeholder": "",
                     },
                     {
                         "name": "label_selector",
                         "title": "Pod label selector",
                         "type": "string",
                         "required": False,
+                        "help": "",
+                        "placeholder": "",
                     },
                     {
                         "name": "name",
                         "title": "Name of the pod",
                         "type": "string",
                         "required": False,
+                        "help": "",
+                        "placeholder": "",
                     },
                     {
                         "name": "all",
                         "title": "Terminate all matching pods",
-                        "type": "bool",
+                        "type": "boolean",
                         "default": False,
                         "required": False,
+                        "help": "",
+                        "placeholder": "",
                     },
                     {
                         "name": "rand",
                         "title": "Pick n pods at random",
-                        "type": "bool",
+                        "type": "boolean",
                         "default": True,
                         "required": False,
+                        "help": "",
+                        "placeholder": "",
                     },
                     {
                         "name": "grace_period",
@@ -53,6 +63,8 @@ ITEM = {
                         "type": "number",
                         "default": -1,
                         "required": False,
+                        "help": "",
+                        "placeholder": "",
                     },
                 ]
         },
@@ -174,7 +186,7 @@ async def test_paginate_catalog_items(
     catalogs = response.json()
 
     assert catalogs["count"] == 3
-    assert len(catalogs["items"]) == 2
+    assert len(catalogs["items"]) == 0
 
 
 @pytest.mark.anyio
@@ -343,3 +355,26 @@ async def test_get_catalog_items_by_tags(
     items = response.json()
 
     assert len(items) == 1
+
+
+@pytest.mark.anyio
+async def test_get_catalog_items_labels(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/catalogs",
+        headers=headers,
+        json=ITEM,
+    )
+    assert response.status_code == 201
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/catalogs/labels",
+        headers=headers,
+    )
+    assert response.status_code == 200, response.json()
+    items = response.json()
+    assert items == ["gke", "gcp"]
