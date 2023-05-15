@@ -124,7 +124,7 @@ function emitConfiguration() {
   }
 }
 
-const internalValue = ref<string>("");
+const internalValue = ref<string | null>("");
 const hasError = ref<boolean>(false);
 const errorMessage = ref<string>("");
 
@@ -136,7 +136,7 @@ const returnedValue = computed<
   if (configuration.value.type === "string") {
     return internalValue.value;
   } else if (configuration.value.type === "number") {
-    const n: number = parseFloat(internalValue.value);
+    const n: number = parseFloat(internalValue.value!);
     if (isNaN(n)) {
       hasError.value = true;
       errorMessage.value = "Value must be a number";
@@ -153,7 +153,7 @@ const returnedValue = computed<
     }
   } else if (configuration.value.type === "object") {
     try {
-      return JSON.parse(internalValue.value);
+      return JSON.parse(internalValue.value!);
     } catch (e) {
       hasError.value = true;
       errorMessage.value = "Object is not valid JSON";
@@ -167,14 +167,14 @@ function refreshInternals() {
     configuration.value.default !== undefined
   ) {
     if (configuration.value.type === "string") {
-      if (configuration.value.default !== "") {
-        internalValue.value = configuration.value.default as string;
-      }
+      internalValue.value = configuration.value.default as string;
     } else if (configuration.value.type === "number") {
       internalValue.value = (configuration.value.default as number).toString();
     } else if (configuration.value.type === "boolean") {
       if (configuration.value.default !== "") {
         internalValue.value = configuration.value.default ? "true" : "false";
+      } else {
+        internalValue.value = null;
       }
     } else {
       if (configuration.value.default !== "") {
