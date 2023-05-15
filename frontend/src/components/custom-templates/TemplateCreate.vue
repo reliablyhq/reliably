@@ -180,12 +180,20 @@
                     </div>
                     <div>
                       <input
-                        :id="`default-${index}-true`"
+                        :id="`default-${index}-false`"
                         type="radio"
                         :value="false"
                         v-model="templateFields[index].default"
                       />
                       <label :for="`default-${index}-false`">False</label>
+                    </div>
+                    <div>
+                      <button
+                        @click.prevent="unsetDefault(index)"
+                        class="editTemplate__unsetDefault button button--small button--tertiary"
+                      >
+                        Unset
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -376,15 +384,17 @@ const templateLabelsArray = computed<string[]>(() => {
 const tmpObjectValues = ref<Array<null | string>>([]);
 
 function handleObjectValues(index: number) {
-  // const tmp: string = templateFields.value[index].default as string;
   try {
     templateFields.value[index].default = JSON.parse(
       tmpObjectValues.value[index] || ""
     );
-    // templateFields.value[index].default = tmpObject;
   } catch (e) {
     // Display error
   }
+}
+
+function unsetDefault(index: number) {
+  templateFields.value[index].default = "";
 }
 
 const isSubmitDisabled = computed<boolean>(() => {
@@ -526,6 +536,19 @@ watch(experiment, async () => {
       p {
         margin-bottom: var(--space-medium);
       }
+    }
+
+    &__unsetDefault {
+      // background-color: transparent;
+      // border: none;
+      // cursor: pointer;
+
+      // color: var(--text-color);
+      // font-size: 1.6rem;
+
+      // &:hover {
+      //   text-decoration: underline;
+      // }
     }
   }
 
