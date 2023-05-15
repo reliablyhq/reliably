@@ -6,6 +6,6 @@ import { tryLogout } from "@/stores/user";
 
 onMounted(async () => {
   await tryLogout();
-  location.replace("/login");
+  location.replace("/login/");
 });
 </script>
