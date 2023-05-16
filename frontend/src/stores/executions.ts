@@ -310,24 +310,34 @@ export const fetchExperimentStatus = async (id: string) => {
       const lastExecs: ExecutionsApiJsonResponse = await response.json();
       var statuses: ("deviated" | "completed" | "interrupted" | "aborted" | "")[] = [];
       var limit = Math.min(5, lastExecs.items.length);
-      for (var i: number = 0; i < limit; i++) {
-        let r: ExecutionResult = lastExecs.items[i].result;
-        let d: boolean = r.deviated;
-        let s: string = r.status;
-        if (d) {
-          statuses.push("deviated");
-        } else if (["completed","interrupted","aborted"].includes(s)) {
-          statuses.push(s as ("completed" | "interrupted" | "aborted"));
-        } else {
-          statuses.push("");
+      if (limit > 0) {
+        for (var i: number = 0; i < limit; i++) {
+          let r: ExecutionResult = lastExecs.items[i].result;
+          let d: boolean = r.deviated;
+          let s: string = r.status;
+          if (d) {
+            statuses.push("deviated");
+          } else if (["completed","interrupted","aborted"].includes(s)) {
+            statuses.push(s as ("completed" | "interrupted" | "aborted"));
+          } else {
+            statuses.push("");
+          }
         }
+        let status: ExperimentStatus = {
+          experimentId: id,
+          lastExecution: lastExecs.items[0].created_date,
+          lastStatuses: statuses,
+        };
+        updateExperimentStatus(status);
+      } else {
+        let status: ExperimentStatus = {
+          experimentId: id,
+          lastExecution: null,
+          lastStatuses: [],
+        };
+        updateExperimentStatus(status);
       }
-      let status: ExperimentStatus = {
-        experimentId: id,
-        lastExecution: lastExecs.items[0].created_date,
-        lastStatuses: statuses,
-      };
-      updateExperimentStatus(status);
+      
     }
   } catch (e) {
     const n: Notification = {
