@@ -66,6 +66,7 @@ resource "google_project_service" "service" {
     "cloudtrace.googleapis.com",
     "cloudresourcemanager.googleapis.com",
     "cloudscheduler.googleapis.com",
+    "containerscanning.googleapis.com",
   ])
 
   service = each.key
