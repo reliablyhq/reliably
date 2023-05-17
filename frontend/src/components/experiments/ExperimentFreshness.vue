@@ -26,7 +26,7 @@ const props = defineProps<{
 const { last, mini } = toRefs(props);
 
 const d = computed<number | null>(() => {
-  if (last.value === null) {
+  if (last.value === null || last.value === "") {
     return null;
   } else {
     const now = dayjs();
