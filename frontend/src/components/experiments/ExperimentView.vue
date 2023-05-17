@@ -37,6 +37,7 @@
               v-if="exp.score !== undefined && exp.score !== null"
               :score="exp.score.score"
             />
+            <ExperimentScore v-else :score="null" />
           </dd>
         </div>
         <div class="experimentInfo__trend">
