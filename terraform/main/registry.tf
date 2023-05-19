@@ -63,9 +63,6 @@ resource "google_artifact_registry_repository" "eu-reliably-pypi" {
   description   = "Python packages for our customers in Europe"
   format        = "PYTHON"
   mode          = "STANDARD_REPOSITORY"
-
-  python_repository {
-  }
 }
 
 resource "google_artifact_registry_repository" "us-reliably-pypi" {
@@ -77,7 +74,4 @@ resource "google_artifact_registry_repository" "us-reliably-pypi" {
   description   = "Python packages for our customers in North America"
   format        = "PYTHON"
   mode          = "STANDARD_REPOSITORY"
-
-  python_repository {
-  }
 }
