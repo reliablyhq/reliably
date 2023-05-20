@@ -75,3 +75,4 @@ resource "google_artifact_registry_repository" "us-reliably-pypi" {
   format        = "PYTHON"
   mode          = "STANDARD_REPOSITORY"
 }
+
