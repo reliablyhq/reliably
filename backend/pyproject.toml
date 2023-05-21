@@ -1,5 +1,5 @@
 [project]
-name = "app"
+name = "reliably-app"
 description = "Reliably Backend"
 dynamic = ["version"]
 authors = [
