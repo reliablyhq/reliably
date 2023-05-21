@@ -1,13 +1,12 @@
 [project]
 name = "reliably-app"
-description = "Reliably Backend"
-dynamic = ["version"]
+description = "Reliably Application"
+version = "0.1.0"
 authors = [
-    {name = "Sylvain Hellegouarch", email = "sylvain@reliably.com"},
+    { name = "Reliably", email = "support@reliably.com" },
 ]
 requires-python = ">=3.10"
 readme = "README.md"
-license = {text = "Commercial"}
 dependencies = [
     "pydantic[dotenv]>=1.10.2",
     "authlib>=1.2.0",
@@ -41,6 +40,9 @@ dependencies = [
     "cron-validator~=1.0",
 ]
 
+[project.license]
+text = "Commercial"
+
 [project.optional-dependencies]
 prod = [
     "google-cloud-kms>=2.13.0",
@@ -53,19 +55,19 @@ migrations = [
     "alembic>=1.9.0",
 ]
 
-[tool]
-
 [tool.ruff]
 line-length = 80
 
 [tool.black]
 color = true
 line-length = 80
-target-version = ['py310']
+target-version = [
+    "py310",
+]
 
 [tool.isort]
 line_length = 80
-known_first_party = 'app'
+known_first_party = "app"
 multi_line_output = 3
 include_trailing_comma = true
 force_grid_wrap = 0
@@ -73,15 +75,34 @@ combine_as_imports = true
 
 [tool.pytest.ini_options]
 minversion = "6.0"
-testpaths = ["tests"]
+testpaths = [
+    "tests",
+]
 addopts = "-v -rxs --cov app --cov-report term-missing:skip-covered -p no:warnings"
 
-[tool.pdm.scripts]
-lint = {composite = ["ruff app/", "isort --check-only --profile black app/", "black --check --diff app/", "mypy app/"]}
-format = {composite = ["isort --profile black app/", "black app/", "ruff app/ --fix"]}
-sec = {cmd = "bandit -r app"}
-test = {cmd = "pytest"}
-deptree = {cmd = "deptry ."}
+[tool.pdm.scripts.lint]
+composite = [
+    "ruff app/",
+    "isort --check-only --profile black app/",
+    "black --check --diff app/",
+    "mypy app/",
+]
+
+[tool.pdm.scripts.format]
+composite = [
+    "isort --profile black app/",
+    "black app/",
+    "ruff app/ --fix",
+]
+
+[tool.pdm.scripts.sec]
+cmd = "bandit -r app"
+
+[tool.pdm.scripts.test]
+cmd = "pytest"
+
+[tool.pdm.scripts.deptree]
+cmd = "deptry ."
 
 [tool.pdm.dev-dependencies]
 dev = [
@@ -108,13 +129,14 @@ dev = [
     "deptry>=0.10.1",
 ]
 
-[build-system]
-requires = ["pdm-pep517>=1.0.0"]
-build-backend = "pdm.pep517.api"
-
 [tool.deptry]
-extend_exclude = ["migrations", "tests"]
-ignore_transitive = ["starlette"]
+extend_exclude = [
+    "migrations",
+    "tests",
+]
+ignore_transitive = [
+    "starlette",
+]
 ignore_obsolete = [
     "alembic",
     "anyio",
@@ -128,9 +150,17 @@ ignore_obsolete = [
     "uvloop",
     "opentelemetry-exporter-gcp-trace",
     "opentelemetry-resourcedetector-gcp",
-    "opentelemetry-propagator-gcp"
+    "opentelemetry-propagator-gcp",
 ]
-ignore_missing = ["google"]
+ignore_missing = [
+    "google",
+]
 
 [tool.deptry.package_module_name_map]
 ruamel = "ruamel"
+
+[build-system]
+requires = [
+    "pdm-backend",
+]
+build-backend = "pdm.backend"
