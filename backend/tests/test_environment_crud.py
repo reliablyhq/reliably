@@ -3,8 +3,8 @@ import uuid
 import pytest
 from faker import Faker
 
-from app.database import SessionLocal
-from app.environment import crud, schemas
+from reliably_app.database import SessionLocal
+from reliably_app.environment import crud, schemas
 
 
 @pytest.mark.anyio

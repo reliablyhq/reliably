@@ -6,8 +6,8 @@ from opentelemetry.instrumentation.logging.constants import (
     DEFAULT_LOGGING_FORMAT,
 )
 
-from app.config import Settings
-from app.log import (
+from reliably_app.config import Settings
+from reliably_app.log import (
     DEFAULT_FMT,
     HighPrecisionDateTimeFormatter,
     JsonHighPrecisionDateTimeFormatter,
@@ -33,7 +33,7 @@ def test_configure_logging_with_plain_formatter(settings: Settings):
     assert c["disable_existing_loggers"] is False
 
     fmt = c["formatters"]["plain"]
-    assert fmt["class"] == "app.log.HighPrecisionDateTimeFormatter"
+    assert fmt["class"] == "reliably_app.log.HighPrecisionDateTimeFormatter"
     assert fmt["format"] == DEFAULT_FMT
 
     assert c["handlers"]["default"] == {
@@ -59,7 +59,7 @@ def test_configure_logging_with_otel_enabled(settings: Settings):
     assert c["disable_existing_loggers"] is False
 
     fmt = c["formatters"]["plain"]
-    assert fmt["class"] == "app.log.HighPrecisionDateTimeFormatter"
+    assert fmt["class"] == "reliably_app.log.HighPrecisionDateTimeFormatter"
     assert fmt["format"] == DEFAULT_LOGGING_FORMAT
 
     assert c["handlers"]["default"] == {

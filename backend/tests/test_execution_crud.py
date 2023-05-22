@@ -4,8 +4,8 @@ import pytest
 import ujson
 from faker import Faker
 
-from app.database import SessionLocal
-from app.execution import crud, schemas
+from reliably_app.database import SessionLocal
+from reliably_app.execution import crud, schemas
 
 
 @pytest.mark.anyio

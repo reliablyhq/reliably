@@ -2,7 +2,7 @@ from uuid import uuid4
 
 from faker import Faker
 
-from app.account import schemas
+from reliably_app.account import schemas
 
 
 def test_user_has_id_and_username(fake: Faker):

@@ -1,6 +1,6 @@
 import orjson
 
-from app.schemas import BaseSchema, OkResponse
+from reliably_app.schemas import BaseSchema, OkResponse
 
 
 def test_use_orjson_provider():

@@ -4,10 +4,10 @@ from alembic import context
 from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 from sqlalchemy import engine_from_config, pool
 
-from app.config import CommonSettings
-from app.database import create_connect_args, meta
-from app.models import import_models
-from app.observability import setup_exporter
+from reliably_app.config import CommonSettings
+from reliably_app.database import create_connect_args, meta
+from reliably_app.models import import_models
+from reliably_app.observability import setup_exporter
 
 
 class MigrationSettings(CommonSettings):

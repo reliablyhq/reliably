@@ -4,7 +4,7 @@ from faker import Faker
 from pydantic import ValidationError
 import pytest
 
-from app.environment import schemas
+from reliably_app.environment import schemas
 
 
 def test_environment(fake: Faker):

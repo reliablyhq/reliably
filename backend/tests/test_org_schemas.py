@@ -1,6 +1,6 @@
 import pytest
 
-from app.organization import schemas
+from reliably_app.organization import schemas
 
 
 def test_candidate_name_cannot_be_empty():

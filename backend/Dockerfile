@@ -7,7 +7,7 @@ RUN groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc
 WORKDIR /home/svc
 
 COPY pyproject.toml pdm.lock README.md /home/svc/
-COPY app/ /home/svc/app
+COPY reliably_app/ /home/svc/reliably_app
 RUN apt-get update && \
     apt-get install -y --no-install-recommends build-essential curl libpq-dev gcc && \
     apt-get install -y python3.11 python3.11-dev python3-pip python3.11-venv && \
@@ -38,7 +38,8 @@ COPY --chown=svc:svc ./entrypoint.sh entrypoint.sh
 USER 1001
 ENV PATH="/home/svc/.venv/bin:${PATH}"
 ENV PYTHONPATH="/home/svc/.venv/lib"
+ENV HOST "0.0.0.0"
 ENV PORT 8090
 
 ENTRYPOINT ["./entrypoint.sh"]
-CMD ["uvicorn", "--ws", "none", "--host", "0.0.0.0", "--no-server-header", "--proxy-headers", "--forwarded-allow-ips", "*", "app.main:app"]
+CMD ["reliably-server"]

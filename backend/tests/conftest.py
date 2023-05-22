@@ -18,9 +18,10 @@ from fastapi import FastAPI
 from httpx import AsyncClient, Response
 from sqlalchemy import create_engine
 
-from app import account, billing, create_app, login, organization, token
-from app.config import Settings
-from app.database import SessionLocal
+from reliably_app import account, billing, login, organization, token
+from reliably_app.main import create_app
+from reliably_app.config import Settings
+from reliably_app.database import SessionLocal
 
 pytestmark = pytest.mark.anyio
 FASTAPI_CLONED_TYPES_MEMO = WeakKeyDictionary()

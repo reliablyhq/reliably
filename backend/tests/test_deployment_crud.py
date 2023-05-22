@@ -4,8 +4,8 @@ import uuid
 import pytest
 from faker import Faker
 
-from app.database import SessionLocal
-from app.deployment import crud, errors, schemas
+from reliably_app.database import SessionLocal
+from reliably_app.deployment import crud, errors, schemas
 
 
 @pytest.mark.anyio

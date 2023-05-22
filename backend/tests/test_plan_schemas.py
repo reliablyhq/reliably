@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.plan import schemas
+from reliably_app.plan import schemas
 
 
 def test_validate_cron_pattern():

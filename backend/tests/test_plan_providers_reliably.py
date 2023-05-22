@@ -7,11 +7,11 @@ import ujson
 from httpx import Response
 from starlette.requests import Request
 
-from app import agent, deployment, environment, experiment, integration, organization, plan
-from app.database import SessionLocal
-from app.plan.errors import PlanFailedError
-from app.plan.providers import rbly
-from app.task import get_org_id_hash_prefix
+from reliably_app import agent, deployment, environment, experiment, integration, organization, plan
+from reliably_app.database import SessionLocal
+from reliably_app.plan.errors import PlanFailedError
+from reliably_app.plan.providers import rbly
+from reliably_app.task import get_org_id_hash_prefix
 
 
 @pytest.mark.anyio

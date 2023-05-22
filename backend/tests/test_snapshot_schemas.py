@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.snapshot.schemas import SnapshotServiceItem
+from reliably_app.snapshot.schemas import SnapshotServiceItem
 
 
 def test_item_as_string():

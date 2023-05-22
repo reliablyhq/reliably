@@ -9,10 +9,10 @@ from faker import Faker
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app import billing, organization, token
-from app.billing.webhook import handle_event
-from app.database import SessionLocal
-from app.config import Settings, get_settings
+from reliably_app import billing, organization, token
+from reliably_app.billing.webhook import handle_event
+from reliably_app.database import SessionLocal
+from reliably_app.config import Settings, get_settings
 
 
 @pytest.mark.anyio
@@ -200,7 +200,7 @@ async def test_subscription_creates_a_new_org(
 
     name = fake.company()
 
-    with patch("app.billing.service.stripe", autospec=True) as c:
+    with patch("reliably_app.billing.service.stripe", autospec=True) as c:
         s = stripe.checkout.Session(id=secrets.token_hex())
         s["url"] = "https://stripe/blah"
 
@@ -240,7 +240,7 @@ async def test_subscription_get_info_after_upgrade_to_start(
 
     name = fake.company()
 
-    with patch("app.billing.service.stripe", autospec=True) as c:
+    with patch("reliably_app.billing.service.stripe", autospec=True) as c:
         s = stripe.checkout.Session(id=secrets.token_hex())
         s["url"] = "https://stripe/blah"
 
@@ -284,7 +284,7 @@ async def test_subscription_get_info_after_upgrade_to_start(
         }
     }
 
-    with patch("app.billing.webhook.stripe", autospec=True) as c:
+    with patch("reliably_app.billing.webhook.stripe", autospec=True) as c:
         s = stripe.Subscription(id=sub_id)
         s["status"] = "active"
         s["metadata"] = {
@@ -322,7 +322,7 @@ async def test_subscription_get_info_after_upgrade_to_scale(
 
     name = fake.company()
 
-    with patch("app.billing.service.stripe", autospec=True) as c:
+    with patch("reliably_app.billing.service.stripe", autospec=True) as c:
         s = stripe.checkout.Session(id=secrets.token_hex())
         s["url"] = "https://stripe/blah"
 
@@ -366,7 +366,7 @@ async def test_subscription_get_info_after_upgrade_to_scale(
         }
     }
 
-    with patch("app.billing.webhook.stripe", autospec=True) as c:
+    with patch("reliably_app.billing.webhook.stripe", autospec=True) as c:
         s = stripe.Subscription(id=sub_id)
         s["status"] = "active"
         s["metadata"] = {

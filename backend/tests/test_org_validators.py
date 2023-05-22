@@ -4,8 +4,8 @@ import pytest
 from faker import Faker
 from fastapi import HTTPException
 
-from app.database import SessionLocal
-from app.organization import crud, schemas, validators
+from reliably_app.database import SessionLocal
+from reliably_app.organization import crud, schemas, validators
 
 
 @pytest.mark.anyio

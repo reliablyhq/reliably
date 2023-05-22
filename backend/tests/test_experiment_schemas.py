@@ -4,7 +4,7 @@ import pytest
 import ujson
 from faker import Faker
 
-from app.experiment import schemas
+from reliably_app.experiment import schemas
 
 
 def test_experiment(fake: Faker):

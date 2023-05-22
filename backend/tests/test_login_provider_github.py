@@ -1,6 +1,6 @@
 from faker import Faker
 
-from app.login.providers.github import map_userinfo
+from reliably_app.login.providers.github import map_userinfo
 
 
 def test_read_user_info(fake: Faker):

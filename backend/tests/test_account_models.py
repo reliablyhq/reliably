@@ -1,6 +1,6 @@
 from faker import Faker
 
-from app.account import models
+from reliably_app.account import models
 
 
 def test_user_can_have_an_email(fake: Faker):

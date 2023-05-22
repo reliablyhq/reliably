@@ -4,9 +4,9 @@ import pytest
 from authlib.oidc.core import UserInfo
 from faker import Faker
 
-from app import account, login
-from app.database import SessionLocal
-from app.organization import crud, errors, schemas
+from reliably_app import account, login
+from reliably_app.database import SessionLocal
+from reliably_app.organization import crud, errors, schemas
 
 
 @pytest.mark.anyio

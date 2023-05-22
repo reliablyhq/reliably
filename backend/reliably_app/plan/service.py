@@ -1,0 +1,231 @@
+import logging
+import sys
+from typing import Dict, List, Literal
+
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Query,
+    status,
+)
+from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import Request
+
+from reliably_app import account, agent, organization
+from reliably_app.dependencies.auth import with_user_in_org
+from reliably_app.dependencies.database import get_db
+from reliably_app.dependencies.org import valid_org
+from reliably_app.observability import span
+from reliably_app.plan import crud, models, schemas, validators
+from reliably_app.plan.providers import delete_plan, schedule_plan
+
+__all__ = ["router"]
+
+logger = logging.getLogger()
+router = APIRouter(prefix="/plans")
+shedulable_router = APIRouter(
+    prefix="/plans/schedulables",
+)
+
+
+@router.get(
+    "",
+    response_model=schemas.Plans,
+    status_code=status.HTTP_200_OK,
+    description="Retrieve all organization's plans",
+    tags=["Plan"],
+    summary="Retrieve all organization's plans",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.Plans,
+            "description": "Ok Response",
+        }
+    },
+)
+async def index(
+    page: int | None = Query(1, ge=1, le=sys.maxsize),
+    limit: int | None = Query(10, gt=0, le=10),
+    db: AsyncSession = Depends(get_db),
+    org: organization.models.Organization = Depends(valid_org),
+) -> Dict[str, int | List[models.Plan]]:
+    count = await crud.count_plans(db, org.id)  # type: ignore
+
+    if not count:
+        return {"count": 0, "items": []}
+
+    page = max((page - 1) if page is not None else 0, 0)
+    limit = max(limit if limit is not None else 10, 0)
+
+    if (limit * page) > count:
+        return {"count": count, "items": []}
+
+    plans = await crud.get_plans(
+        db, org.id, page=limit * page, limit=limit  # type: ignore
+    )
+
+    return {"count": count, "items": plans}
+
+
+@router.post(
+    "",
+    response_model=schemas.Plan,
+    status_code=status.HTTP_201_CREATED,
+    description="Add a new plan",
+    tags=["Plan"],
+    summary="Add a new plan",
+    responses={
+        status.HTTP_201_CREATED: {
+            "model": schemas.Plan,
+            "description": "Created",
+        },
+        status.HTTP_409_CONFLICT: {
+            "model": str,
+            "description": "Name already used",
+        },
+    },
+)
+async def create(
+    request: Request,
+    plan: schemas.PlanCreate,
+    background_tasks: BackgroundTasks,
+    user: account.models.User = Depends(with_user_in_org),
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> models.Plan:
+    attrs = {
+        "org_id": str(org.id),
+        "user_id": str(user.id),
+    }
+    with span("create-plan", attributes=attrs):
+        p = await crud.create_plan(db, org.id, plan)  # type: ignore
+        background_tasks.add_task(
+            schedule_plan,
+            schemas.Plan.from_orm(p),
+            org_id=str(org.id),
+            user_id=str(user.id),
+            request=request,
+        )
+        return p
+
+
+@router.get(
+    "/{plan_id}",
+    response_model=schemas.Plan,
+    status_code=status.HTTP_200_OK,
+    description="Retrieve an plan in an organinzation",
+    tags=["Plan"],
+    summary="Retrieve an plan",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.Plan,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Plan was not found",
+        },
+    },
+)
+async def get(
+    plan: models.Plan = Depends(validators.valid_plan),
+) -> models.Plan:
+    return plan
+
+
+@router.delete(
+    "/{plan_id}",
+    response_model=None,
+    status_code=status.HTTP_200_OK,
+    description="Delete the given plan",
+    tags=["Plan"],
+    summary="Delete the given plan",
+    responses={
+        status.HTTP_200_OK: {
+            "model": None,
+            "description": "Ok Response",
+        },
+    },
+)
+async def delete(
+    background_tasks: BackgroundTasks,
+    plan: models.Plan = Depends(validators.valid_plan),
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    with span("delete-plan", attributes={"plan_id": str(plan.id)}):
+        await crud.set_status(
+            db, plan.id, schemas.PlanStatus.deleting  # type: ignore
+        )
+        background_tasks.add_task(
+            delete_plan,
+            schemas.Plan.from_orm(plan),
+            org_id=str(org.id),
+        )
+
+
+@router.put(
+    "/{plan_id}/status",
+    response_model=Dict[str, bool],
+    status_code=status.HTTP_200_OK,
+    description="Set the status of the plan",
+    tags=["Plan"],
+    summary="Set the status of the plan",
+    responses={
+        status.HTTP_200_OK: {
+            "model": Dict[str, bool],
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Plan was not found",
+        },
+    },
+)
+async def set_status(
+    status: schemas.PlanNewStatus,
+    request: Request,
+    plan: models.Plan = Depends(validators.valid_plan),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, bool]:
+    attrs = {
+        "plan_id": str(plan.id),
+        "status": status.status.value,
+        "error": status.error or "",
+    }
+    logger.info(f"Received {attrs}")
+    with span("set-plan-status", attributes=attrs):
+        await crud.set_status(
+            db, plan.id, status.status, status.error  # type: ignore
+        )
+    return {"ok": True}
+
+
+@shedulable_router.get(
+    "/next",
+    response_model=schemas.Plan | None,
+    status_code=status.HTTP_200_OK,
+    description="Get the next schedulable plan by an agent",
+    tags=["Plan", "Agent"],
+    summary="Get the next schedulable plan by an agent",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.Plan | None,
+            "description": "Ok Response",
+        },
+    },
+)
+async def get_next_schedulable(
+    deployment_type: Literal["noop", "github"] = Query(),
+    user: account.models.User = Depends(with_user_in_org),
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> models.Plan | None:
+    agt = await agent.crud.get_agent_from_user(
+        db, org.id, user.id  # type: ignore
+    )
+    if not agt:  # noqa
+        raise HTTPException(status.HTTP_404_NOT_FOUND)  # pragma: nocover
+
+    return await crud.get_next_schedulable_plan(
+        db, org.id, agt.id, deployment_type  # type: ignore
+    )

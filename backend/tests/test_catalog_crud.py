@@ -3,8 +3,8 @@ import uuid
 import pytest
 from faker import Faker
 
-from app.catalog import crud, schemas
-from app.database import SessionLocal
+from reliably_app.catalog import crud, schemas
+from reliably_app.database import SessionLocal
 
 CREATE = schemas.CatalogItemCreate(
     metadata=schemas.CatalogItemMetadata(

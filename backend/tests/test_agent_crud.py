@@ -4,9 +4,9 @@ from datetime import datetime, timezone
 import pytest
 from faker import Faker
 
-from app import organization
-from app.agent import crud, schemas
-from app.database import SessionLocal
+from reliably_app import organization
+from reliably_app.agent import crud, schemas
+from reliably_app.database import SessionLocal
 
 
 @pytest.mark.anyio

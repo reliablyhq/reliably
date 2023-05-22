@@ -8,8 +8,8 @@ import respx
 from faker import Faker
 from httpx import Response
 
-from app import environment
-from app.integration import errors, schemas, tasks
+from reliably_app import environment
+from reliably_app.integration import errors, schemas, tasks
 
 
 @contextmanager

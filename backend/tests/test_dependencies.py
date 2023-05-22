@@ -8,17 +8,17 @@ from sqlalchemy import text
 from sqlalchemy.exc import InvalidRequestError
 from starlette.requests import Request
 
-from app import account, agent, token
-from app.database import SessionLocal
-from app.dependencies.auth import (
+from reliably_app import account, agent, token
+from reliably_app.database import SessionLocal
+from reliably_app.dependencies.auth import (
     validate_auth,
     with_admin_user,
     with_user,
     with_user_in_org,
 )
-from app.dependencies.database import get_db
-from app.dependencies.org import valid_org
-from app.dependencies.scope import valid_in_scope
+from reliably_app.dependencies.database import get_db
+from reliably_app.dependencies.org import valid_org
+from reliably_app.dependencies.scope import valid_in_scope
 
 
 @pytest.mark.anyio

@@ -4,9 +4,9 @@ from cryptography.fernet import Fernet
 import pytest
 from sqlalchemy import asc, delete, func, select
 
-from app import environment
-from app.config import Settings
-from app.database import SessionLocal
+from reliably_app import environment
+from reliably_app.config import Settings
+from reliably_app.database import SessionLocal
 
 
 @pytest.mark.anyio

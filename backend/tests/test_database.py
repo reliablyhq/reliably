@@ -7,8 +7,8 @@ from typing import Tuple
 import pytest
 import trustme
 
-from app.config import Settings
-from app.database import (
+from reliably_app.config import Settings
+from reliably_app.database import (
     create_connect_args,
     create_ssl_context,
     get_or_make_file,

@@ -8,10 +8,10 @@ import respx
 from faker import Faker
 from httpx import AsyncClient, Response
 
-from app import agent
-from app.database import SessionLocal
-from app.login import crud, oauth, service
-from app.login.providers.github import GitHub
+from reliably_app import agent
+from reliably_app.database import SessionLocal
+from reliably_app.login import crud, oauth, service
+from reliably_app.login.providers.github import GitHub
 
 
 @contextmanager

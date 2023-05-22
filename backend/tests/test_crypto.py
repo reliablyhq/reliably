@@ -1,8 +1,8 @@
 import pytest
 from cryptography.fernet import Fernet
 
-from app.config import Settings
-from app.crypto import decrypt, encrypt
+from reliably_app.config import Settings
+from reliably_app.crypto import decrypt, encrypt
 
 
 def test_encrypt_noop(settings: Settings) -> None:

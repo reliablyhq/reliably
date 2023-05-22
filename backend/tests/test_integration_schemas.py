@@ -2,7 +2,7 @@ from uuid import uuid4
 
 from faker import Faker
 
-from app.integration import schemas
+from reliably_app.integration import schemas
 
 
 def test_integration(fake: Faker):

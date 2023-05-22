@@ -38,6 +38,7 @@ dependencies = [
     "httptools>=0.5.0",
     "uvloop!=0.15.0,!=0.15.1,>=0.14.0",
     "cron-validator~=1.0",
+    "typer>=0.9.0",
 ]
 
 [project.license]
@@ -54,6 +55,12 @@ prod = [
 migrations = [
     "alembic>=1.9.0",
 ]
+cleaner = [
+    "pyclean>=2.7.2",
+]
+
+[project.scripts]
+reliably-server = "reliably_app.cli:cli"
 
 [tool.ruff]
 line-length = 80
@@ -67,7 +74,7 @@ target-version = [
 
 [tool.isort]
 line_length = 80
-known_first_party = "app"
+known_first_party = "reliably_app"
 multi_line_output = 3
 include_trailing_comma = true
 force_grid_wrap = 0
@@ -78,25 +85,28 @@ minversion = "6.0"
 testpaths = [
     "tests",
 ]
-addopts = "-v -rxs --cov app --cov-report term-missing:skip-covered -p no:warnings"
+addopts = "-v -rxs --cov reliably_app --cov-report term-missing:skip-covered -p no:warnings"
 
 [tool.pdm.scripts.lint]
 composite = [
-    "ruff app/",
-    "isort --check-only --profile black app/",
-    "black --check --diff app/",
-    "mypy app/",
+    "ruff reliably_app/",
+    "isort --check-only --profile black reliably_app/",
+    "black --check --diff reliably_app/",
+    "mypy reliably_app/",
 ]
 
 [tool.pdm.scripts.format]
 composite = [
-    "isort --profile black app/",
-    "black app/",
-    "ruff app/ --fix",
+    "isort --profile black reliably_app/",
+    "black reliably_app/",
+    "ruff reliably_app/ --fix",
 ]
 
 [tool.pdm.scripts.sec]
-cmd = "bandit -r app"
+cmd = "bandit -r reliably_app"
+
+[tool.pdm.scripts.clean]
+cmd = "pyclean reliably_app"
 
 [tool.pdm.scripts.test]
 cmd = "pytest"

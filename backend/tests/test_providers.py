@@ -4,9 +4,9 @@ from unittest.mock import patch
 import pytest
 from starlette.requests import Request
 
-from app import deployment, plan
-from app.database import SessionLocal
-from app.plan.providers import delete_plan, schedule_plan
+from reliably_app import deployment, plan
+from reliably_app.database import SessionLocal
+from reliably_app.plan.providers import delete_plan, schedule_plan
 
 
 @pytest.mark.anyio
@@ -117,7 +117,7 @@ async def test_schedule_github_plan(stack_ready, application):
         }
     )
 
-    with patch("app.plan.providers.github", autospec=True):
+    with patch("reliably_app.plan.providers.github", autospec=True):
         await schedule_plan(plan.schemas.Plan.from_orm(p), org_id, user_id, r)
 
     async with SessionLocal() as db:
@@ -160,7 +160,7 @@ async def test_schedule_github_plan_fails(stack_ready, application):
         }
     )
 
-    with patch("app.plan.providers.github", autospec=True) as m:
+    with patch("reliably_app.plan.providers.github", autospec=True) as m:
         m.execute_plan.side_effect = plan.errors.PlanFailedError(
             str(p.id), "kaboom"
         )
@@ -207,7 +207,7 @@ async def test_schedule_reliably_plan(stack_ready, application):
         }
     )
 
-    with patch("app.plan.providers.rbly", autospec=True):
+    with patch("reliably_app.plan.providers.rbly", autospec=True):
         await schedule_plan(plan.schemas.Plan.from_orm(p), org_id, user_id, r)
 
     async with SessionLocal() as db:
@@ -247,7 +247,7 @@ async def test_schedule_reliably_plan_fails(stack_ready, application):
         }
     )
 
-    with patch("app.plan.providers.rbly", autospec=True) as m:
+    with patch("reliably_app.plan.providers.rbly", autospec=True) as m:
         m.execute_plan.side_effect = plan.errors.PlanFailedError(
             str(p.id), "kaboom"
         )
@@ -339,7 +339,7 @@ async def test_delete_reliably_plan(stack_ready, application):
         p = await plan.crud.create_plan(db, org_id, base)
         assert p.id is not None
 
-    with patch("app.plan.providers.rbly", autospec=True):
+    with patch("reliably_app.plan.providers.rbly", autospec=True):
         await delete_plan(plan.schemas.Plan.from_orm(p), org_id)
 
     async with SessionLocal() as db:
@@ -370,7 +370,7 @@ async def test_delete_reliably_plan_fails(stack_ready, application):
         p = await plan.crud.create_plan(db, org_id, base)
         assert p.id is not None
 
-    with patch("app.plan.providers.rbly", autospec=True) as m:
+    with patch("reliably_app.plan.providers.rbly", autospec=True) as m:
         m.delete_plan.side_effect = plan.errors.PlanFailedError(
             str(p.id), "kaboom"
         )
@@ -408,7 +408,7 @@ async def test_delete_reliably_plan_fails_on_exception(
         p = await plan.crud.create_plan(db, org_id, base)
         assert p.id is not None
 
-    with patch("app.plan.providers.rbly", autospec=True) as m:
+    with patch("reliably_app.plan.providers.rbly", autospec=True) as m:
         m.delete_plan.side_effect = Exception("stuff")
         with pytest.raises(Exception):
             await delete_plan(plan.schemas.Plan.from_orm(p), org_id)
@@ -445,7 +445,7 @@ async def test_delete_github_plan(stack_ready, application):
         p = await plan.crud.create_plan(db, org_id, base)
         assert p.id is not None
 
-    with patch("app.plan.providers.github", autospec=True):
+    with patch("reliably_app.plan.providers.github", autospec=True):
         await delete_plan(plan.schemas.Plan.from_orm(p), org_id)
 
     async with SessionLocal() as db:
@@ -479,7 +479,7 @@ async def test_delete_github_plan_fails(stack_ready, application):
         p = await plan.crud.create_plan(db, org_id, base)
         assert p.id is not None
 
-    with patch("app.plan.providers.github", autospec=True) as m:
+    with patch("reliably_app.plan.providers.github", autospec=True) as m:
         m.delete_plan.side_effect = plan.errors.PlanFailedError(
             str(p.id), "kaboom"
         )
@@ -518,7 +518,7 @@ async def test_delete_github_plan_fails_on_exception(stack_ready, application):
         p = await plan.crud.create_plan(db, org_id, base)
         assert p.id is not None
 
-    with patch("app.plan.providers.github", autospec=True) as m:
+    with patch("reliably_app.plan.providers.github", autospec=True) as m:
         m.delete_plan.side_effect = Exception("stuff")
         with pytest.raises(Exception):
             await delete_plan(plan.schemas.Plan.from_orm(p), org_id)

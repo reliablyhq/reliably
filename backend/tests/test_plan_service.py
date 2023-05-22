@@ -4,8 +4,8 @@ import pytest
 from faker import Faker
 from httpx import AsyncClient
 
-from app.database import SessionLocal
-from app.plan import crud, schemas
+from reliably_app.database import SessionLocal
+from reliably_app.plan import crud, schemas
 
 
 @pytest.mark.anyio

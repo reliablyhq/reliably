@@ -5,9 +5,9 @@ import pytest
 import ujson
 from starlette.requests import Request
 
-from app import deployment, environment, experiment, plan
-from app.database import SessionLocal
-from app.plan.providers import utils
+from reliably_app import deployment, environment, experiment, plan
+from reliably_app.database import SessionLocal
+from reliably_app.plan.providers import utils
 
 
 @pytest.mark.anyio

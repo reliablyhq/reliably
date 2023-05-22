@@ -1,6 +1,6 @@
 from faker import Faker
 
-from app.organization import models
+from reliably_app.organization import models
 
 
 def test_org_has_a_name(fake: Faker):

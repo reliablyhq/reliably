@@ -4,7 +4,7 @@ from uuid import uuid4
 import pytest
 from faker import Faker
 
-from app.deployment import schemas
+from reliably_app.deployment import schemas
 
 
 def test_deployment(fake: Faker):

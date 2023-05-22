@@ -1,6 +1,6 @@
 from tempfile import NamedTemporaryFile
 
-from app.config import Settings
+from reliably_app.config import Settings
 
 
 def _assert_default_settings(s: Settings) -> None:

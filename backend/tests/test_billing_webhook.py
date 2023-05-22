@@ -7,10 +7,10 @@ import stripe
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app import billing, organization
-from app.billing.webhook import handle_event
-from app.config import Settings, get_settings
-from app.database import SessionLocal
+from reliably_app import billing, organization
+from reliably_app.billing.webhook import handle_event
+from reliably_app.config import Settings, get_settings
+from reliably_app.database import SessionLocal
 
 
 @pytest.mark.anyio
@@ -52,7 +52,7 @@ async def test_message_must_match_signature(
         settings.STRIPE_API_KEY = None
         application.dependency_overrides[get_settings] = lambda: settings
 
-        with patch("app.billing.webhook.stripe", autospec=True) as c:
+        with patch("reliably_app.billing.webhook.stripe", autospec=True) as c:
             c.Webhook.construct_event.side_effect = ValueError("boom")
 
             response = await client.post(
@@ -94,7 +94,7 @@ async def test_invoice_paid(authed: None) -> None:
         }
     }
 
-    with patch("app.billing.webhook.stripe", autospec=True) as c:
+    with patch("reliably_app.billing.webhook.stripe", autospec=True) as c:
         s = stripe.Subscription(id=sub_id)
         s["status"] = "active"
         s["metadata"] = {
@@ -133,7 +133,7 @@ async def test_invoice_cycle(authed: None) -> None:
         }
     }
 
-    with patch("app.billing.webhook.stripe", autospec=True) as c:
+    with patch("reliably_app.billing.webhook.stripe", autospec=True) as c:
         s = stripe.Subscription(id=sub_id)
         s["status"] = "active"
         s["metadata"] = {

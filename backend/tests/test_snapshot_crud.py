@@ -4,8 +4,8 @@ from datetime import datetime, timedelta
 import pytest
 from faker import Faker
 
-from app.database import SessionLocal
-from app.snapshot import crud, schemas
+from reliably_app.database import SessionLocal
+from reliably_app.snapshot import crud, schemas
 
 
 @pytest.mark.anyio

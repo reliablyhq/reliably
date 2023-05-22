@@ -9,10 +9,10 @@ import respx
 from httpx import Response
 from ruamel.yaml import YAML
 
-from app import deployment, plan
-from app.config import Settings
-from app.database import SessionLocal
-from app.plan.providers import github
+from reliably_app import deployment, plan
+from reliably_app.config import Settings
+from reliably_app.database import SessionLocal
+from reliably_app.plan.providers import github
 
 BASE_URL = "https://api.github.com"
 
@@ -52,7 +52,7 @@ async def test_prepare_context(settings: Settings):
         ),
     )
 
-    with patch("app.plan.providers.github.get_settings", autospec=True) as m:
+    with patch("reliably_app.plan.providers.github.get_settings", autospec=True) as m:
         m.return_value = settings
         context = github.prepare_context(p, d, org_id)
 
@@ -137,7 +137,7 @@ async def test_configure_workflow(settings: Settings):
             f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
         ).mock(return_value=Response(201, json={}))
 
-        with patch("app.plan.providers.github.get_settings") as m:
+        with patch("reliably_app.plan.providers.github.get_settings") as m:
             m.return_value = settings
             context = github.prepare_context(p, d, org_id)
             worflow_id = await github.configure_workflow(p, context)
@@ -247,7 +247,7 @@ async def test_configure_workflow_with_cron_schedule(settings: Settings):
             f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
         ).mock(return_value=Response(201, json={}))
 
-        with patch("app.plan.providers.github.get_settings") as s:
+        with patch("reliably_app.plan.providers.github.get_settings") as s:
             s.return_value = settings
             context = github.prepare_context(p, d, org_id)
             worflow_id = await github.configure_workflow(p, context)
@@ -330,7 +330,7 @@ async def test_trigger_workflow(settings: Settings):
             f"/repos/my/repo/actions/workflows/reliably-plan-{plan_id}.yaml/dispatches"  # noqa: E501
         ).mock(return_value=Response(204))
 
-        with patch("app.plan.providers.github.get_settings") as s:
+        with patch("reliably_app.plan.providers.github.get_settings") as s:
             s.return_value = settings
             context = github.prepare_context(p, d, org_id)
             await github.trigger_workflow(
@@ -397,6 +397,6 @@ async def test_execute_plan(stack_ready, settings: Settings):
             f"/repos/my/repo/actions/workflows/reliably-plan-{plan_id}.yaml/dispatches"  # noqa: E501
         ).mock(return_value=Response(204))
 
-        with patch("app.plan.providers.github.get_settings") as s:
+        with patch("reliably_app.plan.providers.github.get_settings") as s:
             s.return_value = settings
             await github.execute_plan(p, d, org_id)

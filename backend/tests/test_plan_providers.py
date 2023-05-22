@@ -5,13 +5,13 @@ from unittest.mock import AsyncMock, Mock, patch
 import pytest
 from starlette.requests import Request
 
-from app import agent, deployment, plan
-from app.database import SessionLocal
-from app.plan import providers
+from reliably_app import agent, deployment, plan
+from reliably_app.database import SessionLocal
+from reliably_app.plan import providers
 
 
 @pytest.mark.anyio
-@patch("app.plan.providers.github", autospec=True)
+@patch("reliably_app.plan.providers.github", autospec=True)
 async def test_schedule_github_plan(github: Mock, stack_ready) -> None:
     org_id = str(uuid.uuid4())
     user_id = str(uuid.uuid4())
@@ -47,7 +47,7 @@ async def test_schedule_github_plan(github: Mock, stack_ready) -> None:
     github.execute_plan = ep
 
     with patch(
-        "app.plan.providers.get_deployment_from_plan", new_callable=AsyncMock
+        "reliably_app.plan.providers.get_deployment_from_plan", new_callable=AsyncMock
     ) as f:
         f.return_value = d
         await providers.schedule_plan(
@@ -57,7 +57,7 @@ async def test_schedule_github_plan(github: Mock, stack_ready) -> None:
 
 
 @pytest.mark.anyio
-@patch("app.plan.providers.github", autospec=True)
+@patch("reliably_app.plan.providers.github", autospec=True)
 async def test_schedule_github_plan_using_agent(
     github: Mock, stack_ready
 ) -> None:
@@ -100,7 +100,7 @@ async def test_schedule_github_plan_using_agent(
     github.execute_plan = ep
 
     with patch(
-        "app.plan.providers.get_deployment_from_plan", new_callable=AsyncMock
+        "reliably_app.plan.providers.get_deployment_from_plan", new_callable=AsyncMock
     ) as f:
         f.return_value = d
         await providers.schedule_plan(
@@ -116,7 +116,7 @@ async def test_schedule_github_plan_using_agent(
 
 
 @pytest.mark.anyio
-@patch("app.plan.providers.noop", autospec=True)
+@patch("reliably_app.plan.providers.noop", autospec=True)
 async def test_schedule_noop_plan(noop: Mock, stack_ready) -> None:
     org_id = str(uuid.uuid4())
     user_id = str(uuid.uuid4())
@@ -148,7 +148,7 @@ async def test_schedule_noop_plan(noop: Mock, stack_ready) -> None:
     noop.execute_plan = ep
 
     with patch(
-        "app.plan.providers.get_deployment_from_plan", new_callable=AsyncMock
+        "reliably_app.plan.providers.get_deployment_from_plan", new_callable=AsyncMock
     ) as f:
         f.return_value = d
         await providers.schedule_plan(
