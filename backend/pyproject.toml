@@ -161,10 +161,10 @@ ignore_obsolete = [
     "opentelemetry-exporter-gcp-trace",
     "opentelemetry-resourcedetector-gcp",
     "opentelemetry-propagator-gcp",
+    "pyclean",
 ]
 ignore_missing = [
     "google",
-    "pyclean",
 ]
 
 [tool.deptry.package_module_name_map]
