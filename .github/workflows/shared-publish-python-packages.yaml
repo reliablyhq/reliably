@@ -76,5 +76,5 @@ jobs:
 
         twine upload \
           --non-interactive \
-          --repository-url https://${{ inputs.PYTHON_PACKAGE_REPOSITORY_REGION }}-python.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }}/simple/ \
+          --repository-url https://${{ inputs.PYTHON_PACKAGE_REPOSITORY_REGION }}-python.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }}/ \
           dist/*.whl
