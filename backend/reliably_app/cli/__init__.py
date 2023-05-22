@@ -13,7 +13,7 @@ cli = typer.Typer()
 @cli.command()
 def run(
     env_file: Path = Path(".env"),
-    host: str = os.getenv("RELIABLY_APP_HOST", "0.0.0.0"),
+    host: str = os.getenv("RELIABLY_APP_HOST", "0.0.0.0"),  # nosec
     port: int = int(os.getenv("RELIABLY_APP_PORT", 8090)),
 ) -> None:
     """
