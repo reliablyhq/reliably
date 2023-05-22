@@ -67,6 +67,8 @@ jobs:
     - name: publish
       working-directory: ./backend
       run: |
+        $(pdm venv activate)
+
         gcloud artifacts print-settings python \
           --project=${{ secrets.RELIABLY_PROJECT_ID }} \
           --repository=${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }} \
