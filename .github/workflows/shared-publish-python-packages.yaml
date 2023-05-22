@@ -59,6 +59,11 @@ jobs:
         pdm sync -v --dev
         pdm sync -v -G publisher
 
+    - name: bump version
+      working-directory: ./backend
+      run: |
+        pdm bump no-pre-release
+
     - name: build package
       working-directory: ./backend
       run: |
