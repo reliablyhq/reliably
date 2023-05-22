@@ -58,6 +58,9 @@ migrations = [
 cleaner = [
     "pyclean>=2.7.2",
 ]
+publisher = [
+    "twine>=4.0.2",
+]
 
 [project.scripts]
 reliably-server = "reliably_app.cli:cli"
