@@ -1,0 +1,73 @@
+name: Release Python Packages
+
+on:
+  workflow_call:
+    inputs:
+      PROJECT_ENV:
+        required: true
+        type: string
+        default: staging
+    secrets:
+      GCP_SA_KEY:
+        required: true
+      RELIABLY_PROJECT_ID:
+        required: true
+      PYTHON_PACKAGE_REPOSITORY_URL:
+        required: true
+      PYTHON_PACKAGE_REPOSITORY_USERNAME:
+        required: true
+      PYTHON_PACKAGE_REPOSITORY_TOKEN:
+        required: true
+
+jobs:
+  publish-backend:
+    runs-on: ubuntu-22.04
+    environment: ${{ inputs.PROJECT_ENV }}
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up GCP Authentication
+      id: auth
+      uses: google-github-actions/auth@v1
+      with:
+        project_id: ${{ secrets.RELIABLY_PROJECT_ID }}
+        credentials_json: ${{ secrets.GCP_SA_KEY }}
+        export_environment_variables: true
+
+    - name: Set up Cloud SDK
+      uses: google-github-actions/setup-gcloud@v1
+
+    - name: Set up PDM
+      uses: pdm-project/setup-pdm@v3
+      with:
+        python-version: "3.11"
+        cache: false
+        prerelease: true
+        cache-dependency-path: |
+          ./backend/pdm.lock
+
+    - name: Ensure lock file is up to date
+      working-directory: ./backend
+      run: |
+        pdm lock --check
+
+    - name: install dependencies
+      working-directory: ./backend
+      run: |
+        pdm sync -v --dev -G cleaner
+
+    - name: build package
+      working-directory: ./backend
+      run: |
+        pdm build
+
+    - name: publish
+      working-directory: ./backend
+      run: |
+        twine upload \
+          --non-interactive \
+          --username ${{ secrets.PYTHON_PACKAGE_REPOSITORY_USERNAME }} \
+          --repository-url ${{ inputs.PYTHON_PACKAGE_REPOSITORY_URL }} \
+          dist/*.whl
+      env:
+        TWINE_PASSWORD: ${{ secrets.PYTHON_PACKAGE_REPOSITORY_TOKEN }}
