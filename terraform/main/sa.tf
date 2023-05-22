@@ -51,3 +51,20 @@ resource "google_project_iam_member" "reliably_migration_sa" {
   member  = "serviceAccount:${google_service_account.reliably_migration_sa.email}"
   project = google_project.project.project_id
 }
+
+resource "google_service_account" "reliably_pypi_registry_sa" {
+  project      = google_project.project.project_id
+  account_id   = "pypi"
+  display_name = "Python package user"
+  description  = "Allow to create and manage Python packages in private registries"
+}
+
+
+resource "google_project_iam_member" "reliably_pypi_registry_sa" {
+  for_each = toset([
+    "roles/artifactregistry.writer",
+  ])
+  role    = each.key
+  member  = "serviceAccount:${google_service_account.reliably_pypi_registry_sa.email}"
+  project = google_project.project.project_id
+}
