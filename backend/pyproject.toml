@@ -164,6 +164,7 @@ ignore_obsolete = [
 ]
 ignore_missing = [
     "google",
+    "pyclean",
 ]
 
 [tool.deptry.package_module_name_map]
