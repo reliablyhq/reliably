@@ -54,7 +54,7 @@ resource "google_project_iam_member" "reliably_migration_sa" {
 
 resource "google_service_account" "reliably_pypi_registry_sa" {
   project      = google_project.project.project_id
-  account_id   = "pypi"
+  account_id   = "reliably-pypi"
   display_name = "Python package user"
   description  = "Allow to create and manage Python packages in private registries"
 }

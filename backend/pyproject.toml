@@ -60,6 +60,8 @@ cleaner = [
 ]
 publisher = [
     "twine>=4.0.2",
+    "keyring>=23.13.1",
+    "keyrings-google-artifactregistry-auth>=1.1.2",
 ]
 
 [project.scripts]

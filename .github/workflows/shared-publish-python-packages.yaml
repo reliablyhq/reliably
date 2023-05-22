@@ -7,16 +7,15 @@ on:
         required: true
         type: string
         default: staging
+      GOOGLE_REGION:
+        required: true
+        type: string
     secrets:
       GCP_SA_KEY:
         required: true
       RELIABLY_PROJECT_ID:
         required: true
-      PYTHON_PACKAGE_REPOSITORY_URL:
-        required: true
-      PYTHON_PACKAGE_REPOSITORY_USERNAME:
-        required: true
-      PYTHON_PACKAGE_REPOSITORY_TOKEN:
+      PYTHON_PACKAGE_REPOSITORY_ID:
         required: true
 
 jobs:
@@ -64,10 +63,12 @@ jobs:
     - name: publish
       working-directory: ./backend
       run: |
+        gcloud artifacts print-settings python \
+          --project=${{ secrets.RELIABLY_PROJECT_ID }} \
+          --repository=${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }} \
+          --location=${{ inputs.GOOGLE_REGION }} >> $HOME/.pypirc
+
         twine upload \
           --non-interactive \
-          --username ${{ secrets.PYTHON_PACKAGE_REPOSITORY_USERNAME }} \
-          --repository-url ${{ inputs.PYTHON_PACKAGE_REPOSITORY_URL }} \
+          --repository-url https://${{ inputs.GOOGLE_REGION }}-python.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }}/simple/ \
           dist/*.whl
-      env:
-        TWINE_PASSWORD: ${{ secrets.PYTHON_PACKAGE_REPOSITORY_TOKEN }}
