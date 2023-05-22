@@ -165,6 +165,7 @@ ignore_obsolete = [
     "opentelemetry-resourcedetector-gcp",
     "opentelemetry-propagator-gcp",
     "pyclean",
+    "twine",
 ]
 ignore_missing = [
     "google",
