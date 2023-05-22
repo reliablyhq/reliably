@@ -9,8 +9,9 @@ jobs:
     uses: ./.github/workflows/shared-publish-python-packages.yaml
     with:
       # Note: because of a quirk in Github Actions, environment variables used in GH Environments, need to be declared here AND in the callable workflow
-      PROJECT_ENV: cloud
+      PROJECT_ENV: staging
       GOOGLE_REGION: europe-west1
+      PYTHON_PACKAGE_REPOSITORY_REGION: europe
     secrets:
       RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
       GCP_SA_KEY: ${{ secrets.PYPI_GCP_SA_KEY }}

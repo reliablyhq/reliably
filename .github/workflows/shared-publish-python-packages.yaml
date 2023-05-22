@@ -10,6 +10,9 @@ on:
       GOOGLE_REGION:
         required: true
         type: string
+      PYTHON_PACKAGE_REPOSITORY_REGION:
+        required: true
+        type: string
     secrets:
       GCP_SA_KEY:
         required: true
@@ -66,9 +69,9 @@ jobs:
         gcloud artifacts print-settings python \
           --project=${{ secrets.RELIABLY_PROJECT_ID }} \
           --repository=${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }} \
-          --location=${{ inputs.GOOGLE_REGION }} >> $HOME/.pypirc
+          --location=${{ inputs.PYTHON_PACKAGE_REPOSITORY_REGION }} >> $HOME/.pypirc
 
         twine upload \
           --non-interactive \
-          --repository-url https://${{ inputs.GOOGLE_REGION }}-python.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }}/simple/ \
+          --repository-url https://${{ inputs.PYTHON_PACKAGE_REPOSITORY_REGION }}-python.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }}/simple/ \
           dist/*.whl
