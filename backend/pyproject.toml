@@ -168,6 +168,8 @@ ignore_obsolete = [
     "opentelemetry-propagator-gcp",
     "pyclean",
     "twine",
+    "keyring",
+    "keyrings-google-artifactregistry-auth",
 ]
 ignore_missing = [
     "google",
