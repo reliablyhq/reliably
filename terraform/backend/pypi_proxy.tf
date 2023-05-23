@@ -163,14 +163,14 @@ resource "google_compute_region_network_endpoint_group" "proxy_service" {
   }
 }
 
-data "google_iam_policy" "noauth" {
+data "google_iam_policy" "pypi_noauth" {
   binding {
     role    = "roles/run.invoker"
     members = ["allUsers"]
   }
 }
 
-resource "google_cloud_run_service_iam_policy" "noauth" {
+resource "google_cloud_run_service_iam_policy" "pypi_noauth" {
   depends_on = [
     google_cloud_run_service.proxy_service
   ]
