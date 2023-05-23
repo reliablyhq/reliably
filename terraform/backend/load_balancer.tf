@@ -24,6 +24,7 @@ module "lb-http" {
       compression_mode        = "AUTOMATIC"
       custom_request_headers  = null
       custom_response_headers = null
+      edge_security_policy    = null
       security_policy         = google_compute_security_policy.cloud-armor-security-policy[0].id
 
 
@@ -53,6 +54,7 @@ module "lb-http" {
       compression_mode        = "DISABLED"
       custom_request_headers  = null
       custom_response_headers = null
+      edge_security_policy    = null
       security_policy         = google_compute_security_policy.cloud-armor-security-policy[0].id
 
       health_check = {
@@ -89,6 +91,7 @@ module "lb-http" {
       compression_mode        = "DISABLED"
       custom_request_headers  = null
       custom_response_headers = null
+      edge_security_policy    = null
       security_policy         = google_compute_security_policy.cloud-armor-security-policy[0].id
 
       health_check = {
