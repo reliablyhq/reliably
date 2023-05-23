@@ -48,7 +48,7 @@ jobs:
       with:
         context: ./pypi-proxy
         push: ${{ github.event_name != 'pull_request' }}
-        file: ./pypi/Dockerfile
+        file: ./pypi-proxy/Dockerfile
         tags: ${{ steps.meta_pypi.outputs.tags }}
         labels: ${{ steps.meta_pypi.outputs.labels }}
         provenance: false
