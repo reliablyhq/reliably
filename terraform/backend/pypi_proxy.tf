@@ -1,8 +1,3 @@
-data "google_secret_manager_secret_version" "db_connection_name" {
-  secret = "psql_connection_name"
-}
-
-
 resource "google_service_account" "proxy_sa" {
   project      = data.google_project.project.number
   account_id   = "proxy-service-${random_password.proxy_sa_suffix.result}"
