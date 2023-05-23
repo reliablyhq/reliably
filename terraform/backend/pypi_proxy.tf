@@ -110,7 +110,7 @@ resource "google_cloud_run_service" "proxy_service" {
         }
         env {
           name  = "REGISTRY_URL"
-          value = var.proxy_registry_url
+          value = var.registry_internal_base_url
         }
         env {
           name = "DATABASE_URL"
