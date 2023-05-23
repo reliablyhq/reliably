@@ -1,7 +1,7 @@
 
 module "lb-http" {
   source  = "GoogleCloudPlatform/lb-http/google//modules/serverless_negs"
-  version = "~> 7.0"
+  version = "~> 9.0"
 
   project        = data.google_project.project.number
   name           = "main-lb"
@@ -11,6 +11,8 @@ module "lb-http" {
   ssl                             = true
   ssl_policy                      = google_compute_ssl_policy.ssl_policy.id
   managed_ssl_certificate_domains = [var.domain, var.proxy_domain]
+  random_certificate_suffix       = true
+  use_ssl_certificates            = false
   https_redirect                  = true
 
   backends = {
