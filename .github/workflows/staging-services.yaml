@@ -52,6 +52,7 @@ jobs:
     with:
       PROJECT_ENV: staging
       DOMAIN: app.reliably.dev
+      PROXY_DOMAIN: packages.reliably.dev
       GOOGLE_REGION: europe-west1
     secrets:
       RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
