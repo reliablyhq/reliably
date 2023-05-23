@@ -10,12 +10,14 @@ on:
       - 'backend/**'
       - 'terraform/frontend/**'
       - 'frontend/**'
+      - 'pypi-proxy/**'
       - '.github/workflows/shared-infra-services.yaml'
       - '.github/workflows/shared-backend-*.yaml'
       - '.github/workflows/shared-frontend-*.yaml'
       - '.github/workflows/shared-pypi-*.yaml'
       - '.github/workflows/staging-services.yaml'
       - '!backend/migrations/**'
+      - '!pypi/migrations/**'
     tags-ignore:
       - "**"
 
