@@ -180,9 +180,10 @@ resource "google_compute_url_map" "default" {
 
 
 resource "google_compute_ssl_policy" "ssl_policy" {
-  project = data.google_project.project.number
-  name    = "ssl-policy"
-  profile = "MODERN"
+  project         = data.google_project.project.number
+  name            = "ssl-policy"
+  profile         = "MODERN"
+  min_tls_version = "TLS_1_2"
 }
 
 resource "google_compute_security_policy" "cloud-armor-security-policy" {
