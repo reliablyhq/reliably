@@ -29,6 +29,7 @@ variable "stripe_start_plan_id" {}
 # pypi
 variable "registry_public_base_url" {}
 variable "registry_internal_base_url" {}
+variable "proxy_image_name" {}
 
 # taken from https://github.com/GoogleCloudPlatform/terraform-google-cloud-run/blob/main/modules/secure-cloud-run-core/variables.tf
 variable "default_rules" {
