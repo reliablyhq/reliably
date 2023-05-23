@@ -27,6 +27,18 @@ module "lb-http" {
       edge_security_policy    = null
       security_policy         = google_compute_security_policy.cloud-armor-security-policy[0].id
 
+      cdn_policy = {
+        cache_mode  = "CACHE_ALL_STATIC"
+        default_ttl = 3600
+        client_ttl  = 7200
+        max_ttl     = 10800
+        cache_key_policy = {
+          include_host          = true
+          include_protocol      = true
+          include_query_string  = true
+          include_named_cookies = ["__next_preview_data", "__prerender_bypass"]
+        }
+      }
 
       log_config = {
         enable      = true
