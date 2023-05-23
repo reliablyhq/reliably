@@ -134,7 +134,7 @@ resource "google_compute_url_map" "default" {
 
     path_rule {
       paths   = ["/pypi", "/pypi/*"]
-      service = module.lb-http.backend_services["pypi_proxy"].self_link
+      service = module.lb-http.backend_services["pypi-proxy"].self_link
 
     }
 
