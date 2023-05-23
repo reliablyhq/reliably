@@ -79,7 +79,7 @@ module "lb-http" {
       }
     }
 
-    pypi_proxy = {
+    pypi-proxy = {
       description             = "Pypi Proxy service"
       enable_cdn              = false
       port_name               = null
@@ -104,7 +104,7 @@ module "lb-http" {
 
       groups = [
         {
-          group = google_compute_region_network_endpoint_group.backend_service.id
+          group = google_compute_region_network_endpoint_group.proxy_service.id
         }
       ]
 
