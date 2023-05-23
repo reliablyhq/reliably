@@ -128,15 +128,25 @@ resource "google_compute_url_map" "default" {
     path_matcher = "allpaths"
   }
 
+  host_rule {
+    hosts        = [var.proxy_domain]
+    path_matcher = "proxyPaths"
+  }
+
   path_matcher {
-    name            = "allpaths"
-    default_service = module.lb-http.backend_services["default"].self_link
+    name            = "proxyPaths"
+    default_service = module.lb-http.backend_services["pypi-proxy"].self_link
 
     path_rule {
       paths   = ["/pypi", "/pypi/*"]
       service = module.lb-http.backend_services["pypi-proxy"].self_link
 
     }
+  }
+
+  path_matcher {
+    name            = "allpaths"
+    default_service = module.lb-http.backend_services["default"].self_link
 
     path_rule {
       paths   = ["/api", "/api/*"]
