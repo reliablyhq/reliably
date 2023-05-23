@@ -10,7 +10,7 @@ module "lb-http" {
 
   ssl                             = true
   ssl_policy                      = google_compute_ssl_policy.ssl_policy.id
-  managed_ssl_certificate_domains = [var.domain]
+  managed_ssl_certificate_domains = [var.domain, var.proxy_domain]
   https_redirect                  = true
 
   backends = {
