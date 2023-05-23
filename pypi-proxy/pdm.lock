@@ -737,7 +737,7 @@ summary = "Fast implementation of asyncio event loop on top of libuv"
 lock_version = "4.2"
 cross_platform = true
 groups = ["default", "dev", "migrations"]
-content_hash = "sha256:4e09b293827d4f6c69585b7f750bdf916f2f4f0f169eda37bdd089d44a2755a3"
+content_hash = "sha256:9d87d3b6eb93253688ce65f77f9adf4bd924923f2c3e11caa49cc7c85de29633"
 
 [metadata.files]
 "alembic 1.11.1" = [
