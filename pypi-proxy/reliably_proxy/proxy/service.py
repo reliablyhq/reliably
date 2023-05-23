@@ -10,7 +10,7 @@ from reliably_proxy.proxy import models, validators
 
 __all__ = ["router"]
 
-router = APIRouter(prefix="")
+router = APIRouter(prefix="/pypi")
 client = httpx.AsyncClient(http2=True)
 
 

@@ -141,7 +141,7 @@ def stack_ready(
 
 @pytest.fixture
 async def client(stack_ready: None, application: FastAPI) -> AsyncClient:
-    base_url = "http://127.0.0.1:8091"
+    base_url = "http://127.0.0.1:8091/pypi"
 
     async with AsyncClient(app=application, base_url=base_url) as client:
         yield client

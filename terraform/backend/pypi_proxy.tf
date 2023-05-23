@@ -1,3 +1,15 @@
+
+resource "random_password" "proxy_sa_suffix" {
+  length  = 8
+  special = false
+  upper   = false
+
+  // force recreating everytime
+  keepers = {
+    uuid = "${uuid()}"
+  }
+}
+
 resource "google_service_account" "proxy_sa" {
   project      = data.google_project.project.number
   account_id   = "proxy-service-${random_password.proxy_sa_suffix.result}"
