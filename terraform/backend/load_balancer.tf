@@ -130,11 +130,11 @@ resource "google_compute_url_map" "default" {
 
   host_rule {
     hosts        = [var.proxy_domain]
-    path_matcher = "proxyPaths"
+    path_matcher = "proxypaths"
   }
 
   path_matcher {
-    name            = "proxyPaths"
+    name            = "proxypaths"
     default_service = module.lb-http.backend_services["pypi-proxy"].self_link
 
     path_rule {
