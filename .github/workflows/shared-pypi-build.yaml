@@ -1,0 +1,44 @@
+name: Pypi Build and Test
+
+on:
+  workflow_call:
+
+jobs:
+  lint-and-test:
+    name: lint-and-test
+    runs-on: ubuntu-22.04
+    steps:
+    - uses: actions/checkout@v3
+    - name: Set up PDM
+      uses: pdm-project/setup-pdm@v3
+      with:
+        python-version: "3.11"
+        cache: false
+        prerelease: true
+        cache-dependency-path: |
+          ./pypi-proxy/pdm.lock
+
+    - name: Ensure lock file is up to date
+      working-directory: ./pypi-proxy
+      run: |
+        pdm lock --check
+
+    - name: install dependencies
+      working-directory: ./pypi-proxy
+      run: |
+        pdm sync -v --dev
+
+    - name: lint the code
+      working-directory: ./pypi-proxy
+      run: |
+        pdm run lint
+
+    - name: check sec vulnerabilities
+      working-directory: ./pypi-proxy
+      run: |
+        pdm run sec
+
+    - name: run the tests
+      working-directory: ./pypi-proxy
+      run: |
+        pdm run test

@@ -13,6 +13,7 @@ on:
       - '.github/workflows/shared-infra-services.yaml'
       - '.github/workflows/shared-backend-*.yaml'
       - '.github/workflows/shared-frontend-*.yaml'
+      - '.github/workflows/shared-pypi-*.yaml'
       - '.github/workflows/staging-services.yaml'
       - '!backend/migrations/**'
     tags-ignore:
@@ -33,11 +34,19 @@ jobs:
     secrets:
       RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
       GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+  pypi-ci:
+    uses: ./.github/workflows/shared-pypi-deploy.yaml
+    with:
+      PROJECT_ENV: staging
+    secrets:
+      RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
+      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
   deploy:
     uses: ./.github/workflows/shared-infra-services.yaml
     needs:
     - backend-ci
     - frontend-ci
+    - pypi-ci
     with:
       PROJECT_ENV: staging
       DOMAIN: app.reliably.dev
@@ -64,3 +73,5 @@ jobs:
       ACTIVE_CAMPAIGN_NEW_USER_LIST_ID: ${{ secrets.ACTIVE_CAMPAIGN_NEW_USER_LIST_ID }}
       STRIPE_START_PLAN_ID: ${{ secrets.STRIPE_START_PLAN_ID }}
       STRIPE_SCALE_PLAN_ID: ${{ secrets.STRIPE_SCALE_PLAN_ID }}
+      REGISTRY_INTERNAL_BASE_URL: ${{ secrets.REGISTRY_INTERNAL_BASE_URL }}
+      REGISTRY_PUBLIC_BASE_URL: ${{ secrets.REGISTRY_PUBLIC_BASE_URL }}

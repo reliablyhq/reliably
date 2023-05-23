@@ -78,6 +78,42 @@ module "lb-http" {
         oauth2_client_secret = null
       }
     }
+
+    pypi_proxy = {
+      description             = "Pypi Proxy service"
+      enable_cdn              = false
+      port_name               = null
+      protocol                = "HTTP"
+      compression_mode        = "DISABLED"
+      custom_request_headers  = null
+      custom_response_headers = null
+      security_policy         = google_compute_security_policy.cloud-armor-security-policy[0].id
+
+      health_check = {
+        check_interval_sec = 10
+        timeout_sec        = 2
+        request_path       = "/health"
+        port               = 15551
+        logging            = true
+      }
+
+      log_config = {
+        enable      = true
+        sample_rate = 1.0
+      }
+
+      groups = [
+        {
+          group = google_compute_region_network_endpoint_group.backend_service.id
+        }
+      ]
+
+      iap_config = {
+        enable               = false
+        oauth2_client_id     = null
+        oauth2_client_secret = null
+      }
+    }
   }
 }
 
@@ -95,6 +131,12 @@ resource "google_compute_url_map" "default" {
   path_matcher {
     name            = "allpaths"
     default_service = module.lb-http.backend_services["default"].self_link
+
+    path_rule {
+      paths   = ["/pypi", "/pypi/*"]
+      service = module.lb-http.backend_services["pypi_proxy"].self_link
+
+    }
 
     path_rule {
       paths   = ["/api", "/api/*"]

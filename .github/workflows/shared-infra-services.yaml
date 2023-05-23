@@ -55,6 +55,10 @@ on:
         required: true
       STRIPE_START_PLAN_ID:
         required: true
+      REGISTRY_INTERNAL_BASE_URL:
+        required: true
+      REGISTRY_PUBLIC_BASE_URL:
+        required: true
 
 jobs:
   deploy-services:
@@ -115,7 +119,9 @@ jobs:
         -var active_campaign_new_user_list="${{ secrets.ACTIVE_CAMPAIGN_NEW_USER_LIST_ID }}" \
         -var stripe_webhook_secret="${{ secrets.STRIPE_WEBHOOK_SECRET }}" \
         -var stripe_scale_plan_id="${{ secrets.STRIPE_SCALE_PLAN_ID }}" \
-        -var stripe_start_plan_id="${{ secrets.STRIPE_START_PLAN_ID }}"
+        -var stripe_start_plan_id="${{ secrets.STRIPE_START_PLAN_ID }}" \
+        -var registry_public_base_url="${{ secrets.REGISTRY_PUBLIC_BASE_URL }}" \
+        -var registry_internal_base_url="${{ secrets.REGISTRY_INTERNAL_BASE_URL }}"
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
       run: terraform apply ".tfplan"

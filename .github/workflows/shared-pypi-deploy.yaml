@@ -1,0 +1,26 @@
+name: PyPi CI
+
+on:
+  workflow_call:
+    inputs:
+      PROJECT_ENV:
+        required: true
+        type: string
+    secrets:
+      GCP_SA_KEY:
+        required: true
+      RELIABLY_PROJECT_ID:
+        required: true
+
+jobs:
+  build-pypi:
+    uses: ./.github/workflows/shared-pypi-build.yaml
+  publish-pypi:
+    uses: ./.github/workflows/shared-pypi-publish.yaml
+    needs:
+    - build-pypi
+    with:
+      PROJECT_ENV: ${{ inputs.PROJECT_ENV }}
+    secrets:
+      RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
+      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
