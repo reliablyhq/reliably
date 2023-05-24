@@ -2,7 +2,7 @@
   <li class="templatePreview tableList__row">
     <div class="templatePreview__meta tableList__cell">
       <div class="templatePreview__name">
-        <a :href="`/experiments/custom-templates/view/?id=${template.id}`">
+        <a :href="`/experiments/custom-templates/create/?id=${template.id}`">
           {{ template.manifest.metadata.name }}
         </a>
       </div>
@@ -16,8 +16,16 @@
       <TagList :tags="template.manifest.metadata.labels" />
     </div>
     <div
-      class="experimentPreview__actions tableList__cell tableList__cell--small"
+      class="templatePreview__actions tableList__cell tableList__cell--small"
     >
+      <a
+        :href="`/experiments/custom-templates/view/?id=${template.id}`"
+        class="button button--icon hasTooltip hasTooltip--bottom-center"
+        aria-label="View details"
+        label="View details"
+      >
+        <EyeIcon />
+      </a>
       <DeleteButton @click.prevent="displayDelete" />
     </div>
     <ModalWindow
@@ -48,6 +56,7 @@ import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import TagList from "@/components/_ui/TagList.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
+import EyeIcon from "@/components/svg/EyeIcon.vue";
 
 const props = defineProps<{
   template: Template;
@@ -94,13 +103,21 @@ const closeDelete = () => {
     vertical-align: middle;
   }
 
-  .deleteButton {
-    visibility: hidden;
+  &__actions {
+    > * {
+      visibility: hidden;
+    }
+
+    > * + * {
+      margin-left: 0.6rem;
+    }
   }
 
   &:hover {
-    .deleteButton {
-      visibility: visible;
+    .templatePreview__actions {
+      > * {
+        visibility: visible;
+      }
     }
   }
 }
