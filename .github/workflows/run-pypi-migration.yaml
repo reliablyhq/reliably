@@ -1,0 +1,79 @@
+name: Migration for Pypi Service Database
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: environment
+        description: Select an environment
+        required: true
+
+env:
+  GOOGLE_REGION: europe-west1
+
+jobs:
+  build_and_push:
+    name: build and push
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+    - uses: actions/checkout@v3
+    - name: Set up GCP Authentication
+      id: auth
+      uses: google-github-actions/auth@v1
+      with:
+        project_id: ${{ secrets.RELIABLY_PROJECT_ID }}
+        credentials_json: ${{ secrets.GCP_SA_KEY }}
+        export_environment_variables: true
+    - name: Set up Cloud SDK
+      uses: google-github-actions/setup-gcloud@v1
+    - name: set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+    - name: configure docker
+      run: gcloud auth configure-docker europe-docker.pkg.dev
+    - name: build container image
+      uses: docker/build-push-action@v3
+      with:
+        context: ./pypi-proxy
+        push: ${{ github.event_name != 'pull_request' }}
+        file: ./pypi-proxy/migrations/Dockerfile
+        tags: europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/dbmigration-pypi:${{ github.sha }}
+        labels: ${{ steps.metabasic.outputs.labels }}
+        provenance: false
+
+  run_migration:
+    name: run database migration
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    needs:
+    - build_and_push
+    steps:
+    - uses: actions/checkout@v3
+    - name: Set up GCP Authentication
+      id: auth
+      uses: google-github-actions/auth@v1
+      with:
+        project_id: ${{ secrets.RELIABLY_PROJECT_ID }}
+        credentials_json: ${{ secrets.GCP_SA_KEY }}
+        export_environment_variables: true
+    - name: Set up Cloud SDK
+      uses: google-github-actions/setup-gcloud@v1
+    - name: Create and Execute Cloud Run Job
+      run: |
+        export CLOUDSQL_INST=$(gcloud secrets versions access latest --secret="psql_connection_name" --format='get(payload.data)' | tr '_-' '/+' | base64 -d)
+        gcloud components install beta --quiet
+        gcloud beta run jobs create migration-${{ github.sha }} \
+        --image europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/dbmigration-pypi:${{ github.sha }} \
+        --max-retries 0 \
+        --project ${{ secrets.RELIABLY_PROJECT_ID }} \
+        --region europe-west1 \
+        --execute-now \
+        --service-account="migration-job@${{ secrets.RELIABLY_PROJECT_ID }}.iam.gserviceaccount.com" \
+        --set-env-vars "DATABASE_WITH_SSL=1" \
+        --set-secrets DATABASE_URL=psql_migration_uri:latest \
+        --set-secrets DATABASE_SSL_SERVER_CA_FILE=psql_server_ssl_cert:latest \
+        --set-secrets DATABASE_SSL_CLIENT_CERT_FILE=psql_client_ssl_cert:latest \
+        --set-secrets DATABASE_SSL_CLIENT_KEY_FILE=psql_client_ssl_key:latest \
+        --vpc-connector "projects/${{ secrets.RELIABLY_PROJECT_ID }}/locations/europe-west1/connectors/api" \
+        --set-cloudsql-instances "$CLOUDSQL_INST" \
+        --wait
