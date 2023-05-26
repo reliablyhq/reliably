@@ -9,6 +9,8 @@ from reliably_proxy.models import import_models
 
 
 class MigrationSettings(Settings):
+    REGISTRY_URL = "http://localhost:8091"
+
     class Config:
         env_file = "../migrations/.env"
         env_file_encoding = "utf-8"
