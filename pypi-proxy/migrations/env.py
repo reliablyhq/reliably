@@ -67,6 +67,8 @@ def run_migrations_online() -> None:
             render_as_batch=True,
             include_object=include_object,
             compare_type=True,
+            version_table="pypi_revisions"
+            
         )
 
         with context.begin_transaction():
