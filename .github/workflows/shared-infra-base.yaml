@@ -54,9 +54,9 @@ jobs:
       run: terraform init
         -backend-config "bucket=reliably-tf-backends"
         -backend-config "prefix=${{ secrets.INFRA_PROJECT_ID }}/${{secrets.RELIABLY_PROJECT_ID}}/main/state"
-    # - name: terraform unlock
-    #  working-directory: ${{ env.TF_DIR }}
-    #  run: terraform force-unlock -force 1685099949879314
+    - name: terraform unlock
+      working-directory: ${{ env.TF_DIR }}
+      run: terraform force-unlock -force 1685109387120459
     - name: terraform validate
       working-directory: ${{ env.TF_DIR }}
       run: terraform validate
@@ -64,6 +64,8 @@ jobs:
       working-directory: ${{ env.TF_DIR }}
       run: terraform plan
         -out .tfplan
+        -input=false
+        -refresh=false
         -var google_root_folder_name=${{ vars.ROOT_FOLDER }}
         -var google_region=${{ inputs.GOOGLE_REGION }}
         -var google_billing_acount=${{ secrets.BILLING_ACCOUNT }}
