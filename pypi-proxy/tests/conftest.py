@@ -157,6 +157,7 @@ async def authed(
     await crud.add_customer(name, token)
     c = await crud.get_customer_from_credentials(name, token)
     yield c
+    await crud.delete_customer(c.id)
 
 
 @pytest.fixture

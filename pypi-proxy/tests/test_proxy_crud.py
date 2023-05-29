@@ -5,8 +5,8 @@ from reliably_proxy.proxy import crud
 
 @pytest.mark.anyio
 async def test_get_customer_from_credentials(stack_ready):
-    name = "mycompany"
-    token = "abc"
+    name = "mycompany3"
+    token = "abc3"
 
     await crud.add_customer(name, token)
 
@@ -17,8 +17,8 @@ async def test_get_customer_from_credentials(stack_ready):
 
 @pytest.mark.anyio
 async def test_get_customer_from_credentials_missing_customer(stack_ready):
-    name = "mycompany"
-    token = "abc"
+    name = "mycompany2"
+    token = "abc2"
 
     await crud.add_customer(name, token)
 
