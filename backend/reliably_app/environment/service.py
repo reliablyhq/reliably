@@ -124,6 +124,42 @@ async def get(
 
 
 @router.get(
+    "/{env_id}/clear",
+    response_model=schemas.Environment,
+    status_code=status.HTTP_200_OK,
+    description="Retrieve an environment with cleared secrets",
+    tags=["Environment"],
+    summary="Retrieve an environment with cleared secrets",
+    responses={
+        status.HTTP_200_OK: {
+            "content": {"application/json": {}},
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Environment was not found",
+        },
+    },
+)
+async def get_clear(
+    env_id: UUID4,
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> JSONResponse:
+    if not await crud.does_environment_belong_to_org(
+        db, org.id, env_id  # type: ignore
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    env = await crud.get_environment(db, env_id)
+    if not env:  # pragma: no cover
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    return JSONResponse(
+        jsonable_encoder(schemas.EnvironmentClear.from_orm(env))
+    )
+
+
+@router.get(
     "/{env_id}/plans",
     response_model=List[UUID4],
     status_code=status.HTTP_200_OK,

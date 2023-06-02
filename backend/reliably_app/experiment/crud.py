@@ -5,7 +5,6 @@ from pydantic import UUID4
 from sqlalchemy import asc, delete, desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from reliably_app import execution
 from reliably_app.database import DictBundle, SessionLocal
 from reliably_app.experiment import models, schemas
 
@@ -225,6 +224,8 @@ def add_control_block(
 async def update_executions_count(
     db: AsyncSession, org_id: UUID4, exp_id: UUID4
 ) -> None:
+    from reliably_app import execution
+
     await db.execute(
         update(models.Experiment)
         .where(models.Experiment.id == str(exp_id))

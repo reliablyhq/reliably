@@ -49,3 +49,28 @@ def test_deployment_requires_github_url(fake: Faker):
                 repo=repo, token=token
             ),
         )
+
+
+def test_container_deployment_requires_valid_path(fake: Faker):
+    name = fake.name()
+    now = fake.date_time()
+    dep_id = uuid4()
+    org_id = uuid4()
+
+    with pytest.raises(ValueError):
+        schemas.Deployment(
+            id=dep_id,
+            org_id=org_id,
+            name=name,
+            created_date=now,
+            definition=schemas.DeploymentContainerDefinition(
+                type="container",
+                image="ubuntu:latest",
+                volumes={
+                    f"/tmp/{secrets.token_hex()}": {
+                        "bind": "/tmp/blah",
+                        "mode": "ro",
+                    }
+                }
+            )
+        )

@@ -12,6 +12,7 @@ __all__ = [
     "Environment",
     "EnvironmentCreate",
     "Environments",
+    "EnvironmentClear",
 ]
 
 
@@ -82,6 +83,14 @@ class Environment(EnvironmentBase):
 
     class Config:
         orm_mode = True
+
+
+class EnvironmentClear(Environment):
+    class Config:
+        orm_mode = True
+        json_encoders = {
+            SecretStr: lambda v: v.get_secret_value() if v else None,
+        }
 
 
 class EnvironmentCreate(EnvironmentBase):

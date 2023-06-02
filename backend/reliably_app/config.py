@@ -69,6 +69,7 @@ class Settings(CommonSettings):
 
     # feat flags
     FEATURE_LOGIN_EMAIL: bool = False
+    FEATURE_CONTAINER_DEPLOYMENT: bool = False
 
 
 @lru_cache()

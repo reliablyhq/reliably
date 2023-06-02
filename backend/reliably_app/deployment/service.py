@@ -11,6 +11,7 @@ from reliably_app import organization, plan
 from reliably_app.dependencies.database import get_db
 from reliably_app.dependencies.org import valid_org
 from reliably_app.deployment import crud, errors, models, schemas
+from reliably_app.flags import bail_if_feature_not_enabled
 
 __all__ = ["router"]
 
@@ -78,6 +79,10 @@ async def create(
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> models.Deployment:
+    bail_if_feature_not_enabled(
+        "create-deployment", dep.definition.type, status.HTTP_400_BAD_REQUEST
+    )
+
     try:
         return await crud.create_deployment(db, org.id, dep)  # type: ignore
     except errors.DeploymentAlreadyExistsError:
@@ -127,7 +132,7 @@ async def get(
     summary="Retrieve the deployment's plans",
     responses={
         status.HTTP_200_OK: {
-            "content": {"application/json": {}},
+            "content": List[UUID4],
             "description": "Ok Response",
         },
         status.HTTP_404_NOT_FOUND: {

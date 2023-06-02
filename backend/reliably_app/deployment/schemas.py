@@ -1,5 +1,7 @@
+import pathlib
+import tempfile
 from datetime import datetime
-from typing import List, Literal
+from typing import Dict, List, Literal
 
 from pydantic import UUID4, Field, HttpUrl, SecretStr, validator
 
@@ -55,9 +57,42 @@ class DeploymentCLIDefinition(BaseSchema):
     type: Literal["reliably_cli"] = "reliably_cli"
 
 
+class DeploymentContainerVolume(BaseSchema):
+    bind: str
+    mode: Literal["ro", "rw"] = "ro"
+
+    class Config:
+        json_encoders = {
+            pathlib.Path: lambda v: str(v.absolute()),
+        }
+
+
+class DeploymentContainerDefinition(BaseSchema):
+    type: Literal["container"] = "container"
+    image: str
+    working_dir: str = tempfile.gettempdir()
+    volumes: Dict[pathlib.Path, DeploymentContainerVolume] | None = None
+
+    @validator("volumes")
+    def volumes_must_exist(  # type: ignore
+        cls,  # type: ignore
+        v: Dict[pathlib.Path, DeploymentContainerVolume] | None,
+        **kwargs,  # type: ignore
+    ) -> Dict[str, DeploymentContainerVolume] | None:
+        if v is None:
+            return None
+
+        vols = {}
+        for k, i in v.items():
+            if not k.exists():
+                raise ValueError(f"volume {k} does not exists on your host")
+            vols[str(k.absolute())] = i
+        return vols
+
+
 class DeploymentBase(BaseSchema):  # pragma: no cover
     name: str
-    definition: DeploymentGitHubDefinition | DeploymentReliablyCloudDefinition | DeploymentCLIDefinition | DeploymentNoopDefinition  # noqa
+    definition: DeploymentGitHubDefinition | DeploymentReliablyCloudDefinition | DeploymentCLIDefinition | DeploymentContainerDefinition | DeploymentNoopDefinition  # noqa
 
     class Config:
         smart_union = True
