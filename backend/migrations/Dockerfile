@@ -7,7 +7,7 @@ RUN groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc
 WORKDIR /home/svc
 
 COPY pyproject.toml pdm.lock README.md /home/svc/
-COPY app/ /home/svc/app
+COPY reliably_app/ /home/svc/reliably_app
 RUN apt-get update && \
     apt-get install -y --no-install-recommends build-essential libpq-dev gcc && \
     pip install --no-cache-dir -q -U --disable-pip-version-check --prefer-binary pip && \
