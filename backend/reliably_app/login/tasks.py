@@ -22,6 +22,7 @@ async def new_org(
     name: str,
     background_tasks: BackgroundTasks | None = None,
     info: UserInfo | None = None,
+    password: str | None = None,
     owner: account.models.User | None = None,
     pending: bool = False,
     billing_plan: billing.schemas.BillingPlanCreate | None = None,
@@ -54,6 +55,7 @@ async def new_org(
                 email=info.email,  # type: ignore
                 username=name,
                 openid_profile=dict(info),  # type: ignore
+                password=password,
             )
             async with SessionLocal() as db:
                 try:

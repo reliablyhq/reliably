@@ -71,3 +71,28 @@ async def get_user_by_openid(
     )
 
     return results.scalar()
+
+
+async def get_user_by_email(
+    db: AsyncSession,
+    email: str,
+) -> models.User | None:
+    results = await db.execute(
+        select(models.User).where(models.User.email == email)
+    )
+
+    return results.scalar()
+
+
+async def get_user_by_email_and_password(
+    db: AsyncSession,
+    email: str,
+    password: bytes,
+) -> models.User | None:
+    results = await db.execute(
+        select(models.User)
+        .where(models.User.email == email)
+        .where(models.User.password == password)
+    )
+
+    return results.scalar()

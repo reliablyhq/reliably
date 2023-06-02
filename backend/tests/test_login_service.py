@@ -1,6 +1,7 @@
+import secrets
 from base64 import b64decode, b64encode
 from contextlib import contextmanager
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 from urllib.parse import parse_qs, urlparse
 
 import pytest
@@ -9,6 +10,7 @@ from faker import Faker
 from httpx import AsyncClient, Response
 
 from reliably_app import agent
+from reliably_app.config import Settings
 from reliably_app.database import SessionLocal
 from reliably_app.login import crud, oauth, service
 from reliably_app.login.providers.github import GitHub
@@ -408,3 +410,112 @@ async def test_register_unknown_state(
 
     finally:
         oauth.github = gh
+
+
+@pytest.mark.anyio
+async def test_register_via_email(
+    stack_ready, client: AsyncClient, fake: Faker
+) -> None:
+    with mock_gcp_calls():
+        response = await client.post(
+            "/login/with/email",
+            json={"email": fake.email(), "password": secrets.token_hex(4)}
+        )
+        assert response.status_code == 307, response.json()
+
+        assert "session" in response.cookies
+        assert "context" in response.headers["location"]
+        loc = response.headers["location"]
+        qs = parse_qs(urlparse(loc).query)
+        org_id = qs["context"][0]
+        response = await client.get(
+            f"/api/organization/{org_id}/", cookies=response.cookies
+        )
+        assert response.status_code == 200, response.json()
+
+        response = await client.get("/api/me/info", cookies=response.cookies)
+        assert response.status_code == 200
+        info = response.json()
+
+        user_id = info["profile"]["id"]
+        async with SessionLocal() as s:
+            a = await agent.crud.get_user_internal_agent(s, org_id, user_id)
+            assert a is not None
+            assert a.internal is True
+
+
+@pytest.mark.anyio
+async def test_login_via_email_fails_when_password_is_invalid(
+    stack_ready, client: AsyncClient, fake: Faker
+) -> None:
+    email = fake.email()
+
+    with mock_gcp_calls():
+        response = await client.post(
+            "/login/with/email",
+            json={"email": email, "password": secrets.token_hex(4)}
+        )
+        assert response.status_code == 307
+
+        assert "session" in response.cookies
+        assert "context" in response.headers["location"]
+        loc = response.headers["location"]
+        qs = parse_qs(urlparse(loc).query)
+        org_id = qs["context"][0]
+        response = await client.get(
+            f"/api/organization/{org_id}/", cookies=response.cookies
+        )
+        assert response.status_code == 200, response.json()
+
+        response = await client.get("/api/me/info", cookies=response.cookies)
+        assert response.status_code == 200
+        info = response.json()
+
+        user_id = info["profile"]["id"]
+        async with SessionLocal() as s:
+            a = await agent.crud.get_user_internal_agent(s, org_id, user_id)
+            assert a is not None
+            assert a.internal is True
+
+        response = await client.post(
+            "/login/with/email",
+            json={"email": email, "password": secrets.token_hex(4)}
+        )
+        assert response.status_code == 401
+
+
+@pytest.mark.anyio
+async def test_register_via_email_long_enough(
+    stack_ready, client: AsyncClient, fake: Faker
+) -> None:
+    response = await client.post(
+        "/login/with/email",
+        json={"email": "s@", "password": secrets.token_hex(4)}
+    )
+    assert response.status_code == 422
+
+
+@pytest.mark.anyio
+async def test_register_via_email_with_password_long_enough(
+    stack_ready, client: AsyncClient, fake: Faker
+) -> None:
+    response = await client.post(
+        "/login/with/email",
+        json={"email": fake.email(), "password": "meh"}
+    )
+    assert response.status_code == 422
+
+
+@pytest.mark.anyio
+async def test_register_via_email_fail_when_feature_disabled(
+    stack_ready, client: AsyncClient, fake: Faker, settings: Settings
+) -> None:
+    settings.FEATURE_LOGIN_EMAIL = False
+
+    with patch("reliably_app.flags.get_settings", autospec=True) as m:
+        m.return_value = settings
+        response = await client.post(
+            "/login/with/email",
+            json={"email": fake.email(), "password": "meh12324456"}
+        )
+        assert response.status_code == 404

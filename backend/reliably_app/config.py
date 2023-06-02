@@ -67,6 +67,9 @@ class Settings(CommonSettings):
     GCP_PROJECT_ID: str | None
     JOB_CONTAINER_IMAGE: str = "reliably/job:latest"
 
+    # feat flags
+    FEATURE_LOGIN_EMAIL: bool = False
+
 
 @lru_cache()
 def get_settings(env_file_path: str = ".env") -> Settings:  # pragma: no cover

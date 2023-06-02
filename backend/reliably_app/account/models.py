@@ -26,3 +26,4 @@ class User(Base):
     created_date = Column(DateTime(timezone=True), server_default=func.now())
     as_agent = Column(Boolean, nullable=True, default=False)
     openid_profile = Column(JSONB, nullable=False)
+    password = Column(String, nullable=True)

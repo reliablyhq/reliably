@@ -39,6 +39,7 @@ dependencies = [
     "uvloop!=0.15.0,!=0.15.1,>=0.14.0",
     "cron-validator~=1.0",
     "typer>=0.9.0",
+    "argon2-cffi>=21.3.0",
 ]
 
 [project.license]

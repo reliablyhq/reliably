@@ -1,19 +1,28 @@
 import logging
+import secrets
 from base64 import b64decode, b64encode
-from typing import Callable, Dict, Tuple
+from typing import Annotated, Callable, Dict, Tuple
 from urllib.parse import urlencode
 
 from authlib.integrations.starlette_client import StarletteOAuth2App
 from authlib.oidc.core import UserInfo
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Body,
+    Depends,
+    HTTPException,
+    status,
+)
 from fastapi.responses import RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from reliably_app import account, organization
+from reliably_app import account, hasher, organization
 from reliably_app.database import SessionLocal
 from reliably_app.dependencies.billing import must_be_within_billing_limits
 from reliably_app.dependencies.database import get_db
+from reliably_app.flags import bail_if_feature_not_enabled
 from reliably_app.login import crud, oauth, tasks
 from reliably_app.login.providers.github import (
     GitHub,
@@ -28,6 +37,37 @@ from reliably_app.observability import span
 router = APIRouter(prefix="/login")
 OAUTH_PROVIDERS = {"github": GitHub, "google": Google}
 logger = logging.getLogger()
+
+
+@router.post(
+    "/with/email",
+    response_model=None,
+    status_code=status.HTTP_302_FOUND,
+    description="Login via email and password",
+    tags=["Auth"],
+    summary="Login via email and password",
+    responses={
+        status.HTTP_200_OK: {
+            "model": None,
+            "description": "Logged or register'ed successfullye",
+        }
+    },
+)
+async def login_with_email(
+    request: Request,
+    background_tasks: BackgroundTasks,
+    email: Annotated[str, Body(min_length=3)],
+    password: Annotated[str, Body(min_length=8)],
+    db: AsyncSession = Depends(get_db),
+) -> RedirectResponse:
+    bail_if_feature_not_enabled("login-via-email")
+
+    with span("login-with-email"):
+        redirect_to = await auth_with_email(
+            request, email.strip(), password.strip(), background_tasks, db
+        )
+
+        return RedirectResponse(redirect_to)
 
 
 @router.get(
@@ -311,3 +351,113 @@ async def auth_with(
         await tasks.user_joins_org(user, invite, invite_org)
 
         return (org, user)
+
+
+async def auth_with_email(
+    request: Request,
+    email: str,
+    password: str,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+) -> str:
+    with span("login-auth-with-email") as s:
+        invite_reason: str | None = None
+        invite_hash: str | None = None
+        invite: organization.models.OrganizationInvitation | None = None
+        invite_org: organization.models.Organization | None = None
+
+        invite_hash = request.query_params.get("join_hash")
+        logger.debug(f"Found invitation hash {invite_hash}")
+        if invite_hash:
+            invite = await organization.crud.get_invitation_by_link_hash(
+                db, invite_hash.encode("utf-8")
+            )
+            if invite:
+                logger.debug(f"Found invitation {invite.id}")
+                s.set_attribute("invite_id", str(invite.id))
+                invite_org = await organization.crud.get_org(
+                    db, invite.org_id  # type: ignore
+                )
+
+        # only accept to add user to org (from invitation) when limits allow
+        if invite and invite_org:
+            logger.debug(f"Found invitation {invite.id} to org {invite_org.id}")
+            s.set_attribute("invite_org_id", str(invite_org.id))
+            try:
+                await must_be_within_billing_limits(
+                    "organization.members.add", invite_org
+                )
+                invite_reason = "success"
+            except HTTPException as x:
+                if x.status_code == status.HTTP_429_TOO_MANY_REQUESTS:
+                    logger.info(
+                        f"Trying to join '{invite_org.name}' with no seats left"
+                    )
+                    invite = invite_org = None
+                    invite_reason = "noseats"
+        elif invite and not invite_org:
+            logger.debug(f"Found invitation {invite.id} but org has gone")
+            invite_reason = "failed"
+        elif invite_hash and not invite:
+            logger.debug(f"Invitation with {invite_hash} has expired")
+            invite_reason = "expired"
+
+        user_info = UserInfo(
+            {
+                "sub": secrets.token_hex(8),
+                "name": "",
+                "email": email,
+                "preferred_username": email,
+                "profile": None,
+                "picture": None,
+                "website": None,
+                "given_name": None,
+                "family_name": None,
+            }
+        )
+
+        user = await account.crud.get_user_by_email(db, email)
+        if user is None:
+            org, user, _ = await tasks.new_org(
+                user_info.preferred_username,
+                background_tasks,
+                user_info,
+                password=hasher.hash(password),
+            )
+        else:
+            if hasher.verify(str(user.password), password) is False:
+                raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+
+            orgs = await organization.crud.get_user_orgs(
+                db, user.id  # type: ignore
+            )
+
+            org = orgs[0]
+
+        await tasks.user_joins_org(user, invite, invite_org)
+
+        s.set_attribute("org_id", str(org.id))
+        s.set_attribute("org_name", str(org.name))
+        s.set_attribute("user_id", str(user.id))
+        s.set_attribute("username", str(user.username))
+
+        qs = {"context": str(org.id)}
+        redirect_to = request.query_params.get("redirect_to")
+        plan = request.query_params.get("plan")
+        if redirect_to and plan in ("start", "scale"):
+            qs["redirect_to"] = redirect_to
+            qs["plan"] = plan
+
+        if invite_reason:
+            s.set_attribute("invite_reason", invite_reason)
+            qs["join"] = invite_reason
+
+        if invite_org:
+            qs["org"] = str(invite_org.name)
+            qs["orgid"] = str(invite_org.id)
+
+        q = urlencode(qs)
+
+        request.session["user"] = str(user.id)  # type: ignore
+
+        return f"/authorized?{q}"
