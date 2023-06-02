@@ -53,3 +53,18 @@ All commands are run from the root of the project, from a terminal:
 | `npm run preview`       | Preview your build locally, before deploying |
 | `npm run test:coverage` | Run tests and display coverage               |
 | `npm run ts-coverage`   | Display TypeScript types coverage            |
+
+## Building a custom front-end for on-prem customers
+
+1. Check that the file named `customers/{customer-name}/.env.frontend` exists at the repository root level
+2. `npm run init-customer --customer=customer-name`
+3. `npm run build`
+4. The frontend files are now available in the `dist` directory
+
+If you want to run the development server for a specific customer:
+
+1. Check that the file named `customers/{customer-name}/.env.frontend` exists at the repository root level
+2. `npm run init-customer --customer=customer-name`
+3. `npm run dev`
+
+To reset to the values used for the Reliably SaaS frontend, `npm run init-customer --customer=reliably-saas`

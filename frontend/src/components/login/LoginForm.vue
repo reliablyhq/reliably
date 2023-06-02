@@ -4,8 +4,14 @@
   </section>
   <section class="login" :class="{ 'login--error': hasLoginFailed }">
     <ReliablyLogo class="logo" />
-    <div class="login__links" :class="{ 'login__links--disabled': !acceptTOS }">
+    <div v-if="mode === 'mail'">Implement login email</div>
+    <div
+      v-else-if="mode === 'oauth'"
+      class="login__links"
+      :class="{ 'login__links--disabled': !acceptTOS }"
+    >
       <a
+        v-if="providers && providers.includes('github')"
         :href="loginWithGitHubUrl"
         class="loginButton loginButton--github button"
       >
@@ -13,6 +19,7 @@
         {{ actionVerb }} with GitHub
       </a>
       <a
+        v-if="providers && providers.includes('google')"
         :href="loginWithGoogleUrl"
         class="loginButton loginButton--google button"
       >
@@ -58,8 +65,10 @@ import ReliablyLogo from "@/components/svg/ReliablyLogo.vue";
 const props = defineProps<{
   register?: boolean;
   join?: boolean;
+  mode?: string;
+  providers?: string[];
 }>();
-const { register, join } = toRefs(props);
+const { register, join, mode, providers } = toRefs(props);
 
 const acceptTOS = ref<boolean>(false);
 
