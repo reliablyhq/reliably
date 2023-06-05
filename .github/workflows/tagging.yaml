@@ -3,14 +3,10 @@ name: Tag of the Repository
 on:
   workflow_dispatch:
 
-permissions:
-  contents: write
-  statuses: write
-  actions: write
-
 jobs:
   publish-backend:
     runs-on: ubuntu-22.04
+    environment: release
     steps:
     - uses: actions/checkout@v3
       with:
@@ -20,5 +16,5 @@ jobs:
     - name: Bump version and push tag
       uses: anothrNick/github-tag-action@1.64.0
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GITHUB_TOKEN: ${{ secrets.CI_TOKEN }}
         WITH_V: true
