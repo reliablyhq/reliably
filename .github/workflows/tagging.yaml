@@ -17,4 +17,4 @@ jobs:
       uses: anothrNick/github-tag-action@1.64.0
       env:
         GITHUB_TOKEN: ${{ secrets.CI_TOKEN }}
-        WITH_V: true
+        WITH_V: false
