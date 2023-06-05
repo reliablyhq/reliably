@@ -22,7 +22,7 @@ async def index(
 ) -> HTMLResponse:
     public_base_url = request.app.public_base_url
     base_url = request.app.registry_base_url
-    registry_path = urlparse(f"{base_url}/simple")
+    registry_path = urlparse(f"{base_url}/simple").path
     url = f"{base_url}/simple/{package}/"
 
     print(public_base_url, base_url, url)
