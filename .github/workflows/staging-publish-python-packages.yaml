@@ -2,7 +2,9 @@ name: Staging Publish of Python packages
 run-name: Publishing Python packages in staging by @${{ github.actor }}
 
 on:
-  workflow_dispatch:
+  push:
+    tags:
+      - "*"
 
 jobs:
   publish-to-pypi:
