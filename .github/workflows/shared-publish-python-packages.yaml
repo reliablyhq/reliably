@@ -62,6 +62,7 @@ jobs:
     - name: bump version
       working-directory: ./backend
       run: |
+        pdm self add pdm-bump
         pdm bump no-pre-release
 
     - name: build package
