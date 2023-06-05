@@ -1,4 +1,3 @@
-import logging
 from urllib.parse import urljoin
 
 import httpx
@@ -13,7 +12,6 @@ __all__ = ["router"]
 
 router = APIRouter(prefix="/pypi")
 client = httpx.AsyncClient(http2=True)
-logger = logging.getLogger()
 
 
 @router.get("/{package}/")
@@ -26,7 +24,7 @@ async def index(
     base_url = request.app.registry_base_url
     url = f"{base_url}/simple/{package}/"
 
-    logger.info(public_base_url, base_url, url)
+    print(public_base_url, base_url, url)
 
     async with httpx.AsyncClient(http2=True) as c:
         r = await c.get(
@@ -38,9 +36,9 @@ async def index(
             raise HTTPException(status_code=r.status_code)
 
         html = r.text
-        logger.info(html)
+        print(html)
         html = html.replace(base_url, public_base_url)
-        logger.info(html)
+        print(html)
 
         return HTMLResponse(html)
 
