@@ -4,7 +4,7 @@ run-name: Publishing Python packages in staging by @${{ github.actor }}
 on:
   push:
     tags:
-      - "**"
+      - '[0-9]+.[0-9]+.[0-9]+'
 
 jobs:
   publish-to-pypi:
