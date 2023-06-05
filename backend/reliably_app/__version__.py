@@ -1,6 +1,6 @@
 from importlib.metadata import PackageNotFoundError, version
 
 try:
-    __version__ = "0.1.1"
+    __version__ = version("reliably-app")
 except PackageNotFoundError:
     __version__ = "unknown"

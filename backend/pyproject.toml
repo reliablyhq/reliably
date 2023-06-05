@@ -96,7 +96,7 @@ testpaths = [
 addopts = "-v -rxs --cov reliably_app --cov-report term-missing:skip-covered -p no:warnings"
 
 [tool.pdm]
-version = { source = "file", path = "reliably_app/__version__.py" }
+version = { source = "scm" }
 
 [tool.pdm.scripts.lint]
 composite = [
