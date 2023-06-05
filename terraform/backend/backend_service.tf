@@ -440,8 +440,24 @@ resource "google_cloud_run_service" "backend_service" {
           value = "json"
         }
         env {
-          name  = "LOG_LEVEL"
+          name  = "LOG_FORMAT"
           value = "DEBUG"
+        }
+        env {
+          name  = "ACCESS_LOG_LOG_LEVEL"
+          value = "INFO"
+        }
+        env {
+          name  = "ACCESS_LOG_LOG_FORMAT"
+          value = "json"
+        }
+        env {
+          name  = "DEPLOYMENT_STRATEGY"
+          value = "gcp"
+        }
+        env {
+          name  = "ENVIRONMENT_STORE_STRATEGY"
+          value = "gcp"
         }
         env {
           name  = "HOSTNAME"
@@ -650,6 +666,10 @@ resource "google_cloud_run_service" "backend_service" {
           }
         }
         env {
+          name  = "OAUTH_GOOGLE_ENABLED"
+          value = "1"
+        }
+        env {
           name = "OAUTH_GOOGLE_CLIENT_ID"
           value_from {
             secret_key_ref {
@@ -666,6 +686,10 @@ resource "google_cloud_run_service" "backend_service" {
               key  = "latest"
             }
           }
+        }
+        env {
+          name  = "FEATURE_LOGIN_EMAIL"
+          value = "1"
         }
         env {
           name  = "CRYPTO_PROVIDER"
