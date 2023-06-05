@@ -7,10 +7,11 @@ from docker.errors import NotFound
 
 from reliably_app import deployment, environment, integration
 from reliably_app.plan import schemas
+from reliably_app.plan.tasks import periodic
 
 __all__ = ["delete_plan", "execute_plan"]
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("reliably_app")
 
 
 async def execute_plan(
@@ -21,20 +22,30 @@ async def execute_plan(
     org_id: str,
     user_id: str,
 ) -> None:
-    logger.info(f"Executing plan {str(plan.id)} with Docker")
+    logger.info(f"Executing plan {str(plan.id)} locally")
 
-    await asyncio.to_thread(
-        run_container,
-        plan,
-        cast(
-            deployment.schemas.DeploymentContainerDefinition,
-            dep.definition,
-        ),
-        env,
-        integrations,
-        org_id,
-        user_id,
-    )
+    if plan.definition.schedule.type == "cron":
+        await periodic.schedule_recurring_plan(
+            plan,
+            dep,
+            env,
+            integrations,
+            org_id,
+            user_id,
+        )
+    else:
+        await asyncio.to_thread(
+            run_container,
+            plan,
+            cast(
+                deployment.schemas.DeploymentContainerDefinition,
+                dep.definition,
+            ),
+            env,
+            integrations,
+            org_id,
+            user_id,
+        )
 
 
 async def delete_plan(
@@ -42,17 +53,20 @@ async def delete_plan(
     dep: deployment.schemas.Deployment,
     env: environment.schemas.Environment | None,
 ) -> None:
-    logger.info(f"Deleting plan {str(plan.id)} from Docker")
+    logger.info(f"Deleting plan {str(plan.id)} from local system")
 
-    await asyncio.to_thread(
-        stop_and_remove_container,
-        plan,
-        cast(
-            deployment.schemas.DeploymentContainerDefinition,
-            dep.definition,
-        ),
-        env,
-    )
+    if plan.definition.schedule.type == "cron":
+        await periodic.remove_recurring_plan(plan)
+    else:
+        await asyncio.to_thread(
+            stop_and_remove_container,
+            plan,
+            cast(
+                deployment.schemas.DeploymentContainerDefinition,
+                dep.definition,
+            ),
+            env,
+        )
 
 
 ###############################################################################

@@ -18,7 +18,7 @@ __all__ = [
     "get_all_experiments",
     "get_experiments_summary",
 ]
-logger = logging.getLogger()
+logger = logging.getLogger("reliably_app")
 
 
 async def create_experiment(

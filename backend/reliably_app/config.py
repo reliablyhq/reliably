@@ -1,5 +1,6 @@
 from functools import lru_cache
-from typing import Literal
+from pathlib import Path
+from typing import List, Literal
 
 from pydantic import AnyUrl, BaseSettings, HttpUrl, PostgresDsn
 
@@ -10,6 +11,12 @@ class CommonSettings(BaseSettings):
     # Log settings
     LOG_LEVEL: Literal["INFO", "DEBUG", "ERROR", "WARNING"] = "INFO"
     LOG_FORMAT: Literal["plain", "json"] = "plain"
+    ACCESS_LOG_LOG_LEVEL: Literal["INFO", "DEBUG", "ERROR", "WARNING"] = "INFO"
+    ACCESS_LOG_LOG_FORMAT: Literal["plain", "json"] = "plain"
+    ACCESS_LOG_FILE: Path | None = None
+    APPLICATION_LOG_FILE: Path | None = None
+    ACCESS_LOG_STDOUT: bool = True
+    APPLICATION_LOG_STDOUT: bool = True
 
     # Database settings
     DATABASE_URL: PostgresDsn
@@ -25,6 +32,16 @@ class CommonSettings(BaseSettings):
     OTEL_EXPORTER_OTLP_HEADERS: str | None
     OTEL_GCP_EXPORTER: bool = False
     OTEL_SERVICE_NAME: str = "reliably"
+
+    ON_PREMISE: bool = False
+    ON_PREMISE_ORGANIZATIONS: List[str] = []
+
+    ENABLE_STATIC_SERVING: bool = False
+    STATIC_DIRECTORY: Path | None
+    STATIC_MOUNT_POINT: str = "/"
+
+    DEPLOYMENT_STRATEGY: Literal["gcp", "local"] = "local"
+    ENVIRONMENT_STORE_STRATEGY: Literal["gcp", "local", "aws"] = "local"
 
 
 class Settings(CommonSettings):
@@ -45,8 +62,15 @@ class Settings(CommonSettings):
     OAUTH_GITHUB_ENABLED: bool = False
     OAUTH_GITHUB_CLIENT_ID: str | None
     OAUTH_GITHUB_CLIENT_SECRET: str | None
+
+    OAUTH_GOOGLE_ENABLED: bool = False
     OAUTH_GOOGLE_CLIENT_ID: str | None
     OAUTH_GOOGLE_CLIENT_SECRET: str | None
+
+    OAUTH_OKTA_ENABLED: bool = False
+    OAUTH_OKTA_CLIENT_ID: str | None
+    OAUTH_OKTA_CLIENT_SECRET: str | None
+    OAUTH_OKTA_BASE_URL: HttpUrl | None
 
     # Stripe
     STRIPE_API_KEY: str | None
@@ -70,6 +94,7 @@ class Settings(CommonSettings):
     # feat flags
     FEATURE_LOGIN_EMAIL: bool = False
     FEATURE_CONTAINER_DEPLOYMENT: bool = False
+    FEATURE_CLOUD_DEPLOYMENT: bool = True
 
 
 @lru_cache()

@@ -38,7 +38,7 @@ from reliably_app.config import Settings
 
 __all__ = ["setup_exporter", "instrument_app", "span"]
 
-logger = logging.getLogger()
+logger = logging.getLogger("reliably_app")
 
 
 def instrument_app(app: FastAPI) -> None:  # pragma: no cover

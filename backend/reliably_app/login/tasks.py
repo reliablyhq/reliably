@@ -1,4 +1,6 @@
+import logging
 import random
+from typing import List
 
 from authlib.oidc.core import UserInfo
 from fastapi import BackgroundTasks
@@ -12,10 +14,12 @@ from reliably_app import (
     organization,
     series,
 )
+from reliably_app.config import get_settings
 from reliably_app.database import SessionLocal
 from reliably_app.observability import span
 
 __all__ = ["new_org", "user_joins_org"]
+logger = logging.getLogger("reliably_app")
 
 
 async def new_org(
@@ -32,6 +36,8 @@ async def new_org(
     account.models.User,
     billing.models.BillingPlan,
 ]:
+    settings = get_settings()
+
     async with SessionLocal() as db:
         if await organization.crud.has_name_been_already_taken(db, name):
             if fail_on_duplicate_name:
@@ -103,22 +109,23 @@ async def new_org(
     with span("new-org-initialize-series", attributes=attrs):
         await series.crud.org.initialize_org_series(org_id)
 
-    with span("new-org-default-cloud-deployment", attributes=attrs):
-        async with SessionLocal() as db:
-            definition = deployment.schemas.DeploymentReliablyCloudDefinition()
-            await deployment.crud.create_deployment(
-                db,
-                org.id,  # type: ignore
-                deployment.schemas.DeploymentCreate(
-                    name="cloud", definition=definition
-                ),
-            )
+    if settings.FEATURE_CLOUD_DEPLOYMENT:
+        with span("new-org-default-cloud-deployment", attributes=attrs):
+            async with SessionLocal() as db:
+                definition = (
+                    deployment.schemas.DeploymentReliablyCloudDefinition()
+                )  # noqa
+                await deployment.crud.create_deployment(
+                    db,
+                    org.id,  # type: ignore
+                    deployment.schemas.DeploymentCreate(
+                        name="cloud", definition=definition
+                    ),
+                )
 
     if background_tasks:
         with span("new-org-create-cloud-resources", attributes=attrs):
-            background_tasks.add_task(
-                organization.tasks.create_cloud_resources, org
-            )
+            background_tasks.add_task(organization.tasks.create_resources, org)
 
     return (org, owner, plan)
 
@@ -149,3 +156,55 @@ async def user_joins_org(
                         internal=True,
                     )
                     p.set_attribute("agent_id", str(agt.id))
+
+
+async def auto_join_orgs(
+    org_names: List[str],
+    user: account.models.User,
+) -> organization.models.Organization:
+    async with SessionLocal() as db:
+        main_org = None  # type: ignore
+        for org_name in org_names:
+            org = await organization.crud.get_org_by_name(db, org_name)
+            if not org:
+                logger.error(
+                    f"Failed to join organization {org_name}. It does "
+                    "not exist in our records."
+                )
+                continue
+
+            if main_org is None:
+                main_org = org
+
+            async with SessionLocal() as d:
+                await organization.crud.add_user(d, org, user)
+                async with SessionLocal() as p:
+                    await organization.crud.update_users_count(  # noqa
+                        p, org.id  # type: ignore
+                    )
+
+                await agent.crud.create_user_agent(
+                    org,
+                    user.id,  # type: ignore
+                    internal=True,
+                )
+
+    if not main_org:
+        raise ValueError("failed to locate a default organization to join")
+
+    return main_org
+
+
+async def add_new_user(user_info: UserInfo) -> account.models.User:
+    async with SessionLocal() as db:
+        user = await account.crud.create_user(
+            db,
+            account.schemas.UserCreate(
+                email=user_info.email,
+                username=user_info.preferred_username,
+                openid=dict(user_info),
+                as_agent=False,
+            ),
+        )
+
+    return user

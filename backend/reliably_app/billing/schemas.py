@@ -16,6 +16,7 @@ __all__ = [
     "BillingInvoiceCreate",
     "BillingInvoice",
 ]
+CEILING = 1e9
 
 
 class CheckoutSession(BaseSchema):
@@ -163,12 +164,36 @@ class BillingScaleUpPlanLimits(BaseSchema):
     retention: conint(ge=0) = 525600  # type: ignore  # 12 months in minutes
 
 
+class BillingOnPremisePlanExperimentFeatureLimits(BaseSchema):
+    custom: conint(ge=0) = CEILING  # type: ignore
+    total: conint(ge=0) = CEILING  # type: ignore
+
+
+class BillingOnPremisePlanExecutionFeatureLimits(BaseSchema):
+    concurrent: conint(ge=0) = CEILING  # type: ignore
+    per_execution: conint(ge=0) = CEILING  # type: ignore
+    monthly_minutes: conint(ge=0) = CEILING  # type: ignore
+
+
+class BillingOnPremisePlanLimits(BaseSchema):
+    name: Literal["onpremise"] = "onpremise"
+    members: conint(ge=0) = 300  # type: ignore
+    experiments: BillingOnPremisePlanExperimentFeatureLimits = (
+        BillingOnPremisePlanExperimentFeatureLimits()
+    )
+    executions: BillingOnPremisePlanExecutionFeatureLimits = (
+        BillingOnPremisePlanExecutionFeatureLimits()
+    )
+    retention: conint(ge=0) = 52560000  # type: ignore  # 100 years in minutes
+
+
 class BillingPlanDefinition(BaseSchema):
-    name: Literal["free", "start", "scale"]
+    name: Literal["free", "start", "scale", "onpremise"]
     limits: (
         BillingFreePlanLimits
         | BillingStartUpPlanLimits
         | BillingScaleUpPlanLimits
+        | BillingOnPremisePlanLimits
     )
 
 
@@ -204,7 +229,7 @@ class BillinInfoPlanRemaining(BaseSchema):
 
 
 class BillinInfoPlan(BaseSchema):
-    name: Literal["free", "start", "scale"]
+    name: Literal["free", "start", "scale", "onpremise"]
     remaining: BillinInfoPlanRemaining
 
 

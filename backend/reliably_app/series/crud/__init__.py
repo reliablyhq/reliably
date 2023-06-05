@@ -16,7 +16,7 @@ __all__ = [
     "transform_contributions_series",
     "to_utc_timestamp",
 ]
-logger = logging.getLogger()
+logger = logging.getLogger("reliably_app")
 
 
 async def get_series_by_kind(

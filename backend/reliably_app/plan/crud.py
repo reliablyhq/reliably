@@ -177,6 +177,19 @@ async def get_next_schedulable_plan(
     return await get_plan(db, sched_plan_id)
 
 
+async def get_schedulable_plan(
+    db: AsyncSession,
+    sched_id: UUID4 | str,
+) -> models.Schedulable | None:
+    async with SessionLocal() as session:
+        results = await session.execute(
+            select(models.Schedulable).where(
+                models.Schedulable.id == str(sched_id)
+            )
+        )
+        return results.scalars().first()
+
+
 async def get_plans_using_deployment(
     db: AsyncSession, org_id: UUID4, dep_id: UUID4
 ) -> List[UUID4]:

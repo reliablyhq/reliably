@@ -488,15 +488,6 @@ async def test_delete_execution(
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
-    response = await client.post(
-        f"/api/v1/organization/{str(authed_org.id)}/experiments",
-        headers=headers,
-        json={"definition": ujson.dumps({"title": "hello world"})},
-    )
-    assert response.status_code == 201
-    x = response.json()
-    exp_id = x["id"]
-
     env_name = fake.name()
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/deployments",
@@ -508,6 +499,15 @@ async def test_delete_execution(
     )
     assert response.status_code == 201
     dep_id = response.json()["id"]
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    x = response.json()
+    exp_id = x["id"]
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/plans",

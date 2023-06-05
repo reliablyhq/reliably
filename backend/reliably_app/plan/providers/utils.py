@@ -14,7 +14,7 @@ __all__ = [
     "get_environment_from_plan",
     "get_integrations_from_plan",
 ]
-logger = logging.getLogger()
+logger = logging.getLogger("reliably_app")
 
 
 async def get_experiment(plan: schemas.Plan) -> Dict[str, Any]:  # noqa

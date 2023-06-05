@@ -14,7 +14,7 @@ from fastapi import (
     HTTPException,
     status,
 )
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
@@ -23,7 +23,7 @@ from reliably_app.database import SessionLocal
 from reliably_app.dependencies.billing import must_be_within_billing_limits
 from reliably_app.dependencies.database import get_db
 from reliably_app.flags import bail_if_feature_not_enabled
-from reliably_app.login import crud, oauth, tasks
+from reliably_app.login import crud, has_provider, oauth, tasks
 from reliably_app.login.providers.github import (
     GitHub,
     map_userinfo as map_github_user_info,
@@ -32,25 +32,30 @@ from reliably_app.login.providers.google import (
     Google,
     map_userinfo as map_google_user_info,
 )
+from reliably_app.login.providers.okta import map_userinfo as map_okta_user_info
 from reliably_app.observability import span
 
 router = APIRouter(prefix="/login")
 OAUTH_PROVIDERS = {"github": GitHub, "google": Google}
-logger = logging.getLogger()
+logger = logging.getLogger("reliably_app")
 
 
 @router.post(
     "/with/email",
     response_model=None,
-    status_code=status.HTTP_302_FOUND,
+    status_code=status.HTTP_200_OK,
     description="Login via email and password",
     tags=["Auth"],
     summary="Login via email and password",
     responses={
         status.HTTP_200_OK: {
             "model": None,
-            "description": "Logged or register'ed successfullye",
-        }
+            "description": "Logged or register'ed successfully",
+        },
+        status.HTTP_401_UNAUTHORIZED: {
+            "model": None,
+            "description": "When password is invalid",
+        },
     },
 )
 async def login_with_email(
@@ -59,15 +64,15 @@ async def login_with_email(
     email: Annotated[str, Body(min_length=3)],
     password: Annotated[str, Body(min_length=8)],
     db: AsyncSession = Depends(get_db),
-) -> RedirectResponse:
+) -> JSONResponse:
     bail_if_feature_not_enabled("login-via-email")
 
     with span("login-with-email"):
-        redirect_to = await auth_with_email(
+        info = await auth_with_email(
             request, email.strip(), password.strip(), background_tasks, db
         )
 
-        return RedirectResponse(redirect_to)
+        return JSONResponse(info)
 
 
 @router.get(
@@ -89,7 +94,7 @@ async def login_with_email(
 )
 async def login_with_provider(request: Request, provider: str) -> None:
     with span(f"login-with-{provider}") as s:
-        if provider not in OAUTH_PROVIDERS:
+        if not has_provider(provider):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
         client = oauth.create_client(provider)
@@ -179,6 +184,35 @@ async def auth_with_google(
         "google",
         oauth.google,
         map_google_user_info,
+        request,
+        code,
+        state,
+        background_tasks,
+        id_token,
+        db,
+    )
+
+
+@router.get(
+    "/with/okta/authorized",
+    response_class=RedirectResponse,
+    status_code=status.HTTP_302_FOUND,
+    description="Redirected to the authenticated page from Google",
+    tags=["Auth"],
+    summary="Redirect to an authenticated page",
+)
+async def auth_with_okta(
+    request: Request,
+    code: str,
+    state: str,
+    background_tasks: BackgroundTasks,
+    id_token: str | None = None,
+    db: AsyncSession = Depends(get_db),
+) -> str:
+    return await auth_with_provider(
+        "okta",
+        oauth.okta,
+        map_okta_user_info,
         request,
         code,
         state,
@@ -359,7 +393,7 @@ async def auth_with_email(
     password: str,
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
-) -> str:
+) -> Dict[str, str]:
     with span("login-auth-with-email") as s:
         invite_reason: str | None = None
         invite_hash: str | None = None
@@ -456,8 +490,6 @@ async def auth_with_email(
             qs["org"] = str(invite_org.name)
             qs["orgid"] = str(invite_org.id)
 
-        q = urlencode(qs)
-
         request.session["user"] = str(user.id)  # type: ignore
 
-        return f"/authorized?{q}"
+        return qs

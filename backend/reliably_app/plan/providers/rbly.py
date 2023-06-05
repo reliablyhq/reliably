@@ -26,7 +26,7 @@ from reliably_app.task import get_org_id_hash_prefix
 
 __all__ = ["delete_plan", "execute_plan"]
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("reliably_app")
 METADATA_BASE = "http://metadata.google.internal/computeMetadata/v1"
 METADATA_TOKEN_URL = f"{METADATA_BASE}/instance/service-accounts/default/token"
 METADATA_PROJECT_ID_URL = f"{METADATA_BASE}/project/project-id"

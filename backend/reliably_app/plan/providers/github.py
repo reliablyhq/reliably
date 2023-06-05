@@ -18,7 +18,7 @@ from reliably_app.plan.errors import PlanFailedError
 __all__ = ["delete_plan", "execute_plan"]
 
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("reliably_app")
 DEFAULT_WORKFLOW = b"""name: Execute a Reliably Plan
 
 on:

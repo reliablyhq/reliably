@@ -11,7 +11,7 @@ from reliably_app.integration import errors, schemas
 from reliably_app.task import get_gcp_token, get_org_id_hash_prefix
 
 __all__ = ["delete_integration_secrets", "store_integration_secrets"]
-logger = logging.getLogger()
+logger = logging.getLogger("reliably_app")
 
 
 async def store_integration_secrets(

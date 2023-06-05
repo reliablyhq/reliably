@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from reliably_app.config import Settings
 from reliably_app.dependencies.auth import (
@@ -112,3 +113,10 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     app.include_router(login_router)
     app.include_router(web_router)
     app.include_router(webhook_router)
+
+    if settings.ENABLE_STATIC_SERVING:
+        app.mount(
+            settings.STATIC_MOUNT_POINT,
+            StaticFiles(directory=settings.STATIC_DIRECTORY, html=True),
+            name="public",
+        )

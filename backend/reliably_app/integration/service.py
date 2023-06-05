@@ -29,7 +29,7 @@ from reliably_app.integration import (
 
 __all__ = ["router"]
 
-logger = logging.getLogger()
+logger = logging.getLogger("reliably_app")
 router = APIRouter(prefix="/integrations")
 
 

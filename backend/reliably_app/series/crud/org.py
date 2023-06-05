@@ -19,7 +19,7 @@ __all__ = [
     "drop_experiment",
     "drop_execution",
 ]
-logger = logging.getLogger()
+logger = logging.getLogger("reliably_app")
 
 
 async def initialize_org_series(org_id: UUID4) -> None:

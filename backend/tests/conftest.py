@@ -83,6 +83,7 @@ def dependencies(docker_ip: str, docker_services) -> None:
 @pytest.fixture
 def envvars() -> bytes:
     return b"""HOSTNAME="example.com"
+LOG_STDOUT=1
 DATABASE_URL="postgresql+asyncpg://test:secret@localhost:5432/test"
 OTEL_ENABLED=false
 CRYPTO_PROVIDER="cryptography"
@@ -94,6 +95,8 @@ STRIPE_START_PLAN_ID=price_1LmFFbJI6ggorXL1zC4qiu4t
 STRIPE_SCALE_PLAN_ID=price_1LmFFbJI6ggorXL1zC4qiu4t
 STRIPE_API_KEY=""
 FEATURE_LOGIN_EMAIL="true"
+DEPLOYMENT_STRATEGY="gcp"
+ENVIRONMENT_STORE_STRATEGY="gcp"
 """
 
 

@@ -15,7 +15,7 @@ from reliably_app.plan.providers.utils import (
 
 __all__ = ["delete_plan", "schedule_plan"]
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("reliably_app")
 
 
 async def schedule_plan(

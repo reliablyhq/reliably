@@ -15,6 +15,7 @@ from reliably_app.config import Settings
 
 __all__ = ["configure_logging"]
 DEFAULT_FMT = "%(asctime)s %(levelname)s %(module)s  %(message)s"
+logger = logging.getLogger("reliably_app")
 
 
 def configure_logging(settings: Settings) -> None:
@@ -96,7 +97,7 @@ def _generate_logger_config(settings: Settings) -> Dict[str, Any]:
 
     disable_loggers()
 
-    return {
+    cfg = {
         "version": 1,
         "disable_existing_loggers": False,
         "formatters": {
@@ -113,27 +114,69 @@ def _generate_logger_config(settings: Settings) -> Dict[str, Any]:
                 "timestamp": True,
             },
         },
-        "handlers": {
-            "default": {
-                "level": level,
-                "class": "logging.StreamHandler",
-                "formatter": log_format,
-            }
-        },
+        "handlers": {},
         "loggers": {
-            "": {"handlers": ["default"], "level": level},
+            "reliably_app": {"handlers": [], "level": level},
             "uvicorn.access": {
-                "handlers": ["default"],
+                "handlers": [],
                 "propagate": False,
-                "level": level,
+                "level": logging.INFO,
             },
             "uvicorn.error": {
-                "handlers": ["default"],
+                "handlers": [],
                 "propagate": False,
                 "level": level,
             },
         },
     }
+
+    if settings.APPLICATION_LOG_STDOUT:
+        cfg["handlers"]["app-stdout"]: Dict = {  # type: ignore
+            "level": level,
+            "class": "logging.StreamHandler",
+            "formatter": log_format,
+        }
+
+        cfg["loggers"]["reliably_app"]["handlers"].append("app-stdout")  # type: ignore  # noqa
+        cfg["loggers"]["uvicorn.error"]["handlers"].append("app-stdout")  # type: ignore  # noqa
+
+    p = settings.APPLICATION_LOG_FILE
+    if p:
+        cfg["handlers"]["app-file"]: Dict = {  # type: ignore
+            "level": level,
+            "class": "logging.handlers.TimedRotatingFileHandler",
+            "formatter": log_format,
+            "filename": p,
+            "when": "W0",
+            "backupCount": 4,
+        }
+
+        cfg["loggers"]["reliably_app"]["handlers"].append("app-file")  # type: ignore  # noqa
+        cfg["loggers"]["uvicorn.error"]["handlers"].append("app-file")  # type: ignore  # noqa
+
+    if settings.ACCESS_LOG_STDOUT:
+        cfg["handlers"]["access-stdout"]: Dict = {  # type: ignore
+            "level": logging.INFO,
+            "class": "logging.StreamHandler",
+            "formatter": log_format,
+        }
+
+        cfg["loggers"]["uvicorn.access"]["handlers"].append("access-stdout")  # type: ignore  # noqa
+
+    p = settings.ACCESS_LOG_FILE
+    if p:
+        cfg["handlers"]["access-file"]: Dict = {  # type: ignore
+            "level": logging.INFO,
+            "class": "logging.handlers.TimedRotatingFileHandler",
+            "formatter": log_format,
+            "filename": p,
+            "when": "W0",
+            "backupCount": 4,
+        }
+
+        cfg["loggers"]["uvicorn.access"]["handlers"].append("access-file")  # type: ignore  # noqa
+
+    return cfg
 
 
 def disable_loggers() -> None:

@@ -23,7 +23,7 @@ from reliably_app.plan.providers import delete_plan, schedule_plan
 
 __all__ = ["router"]
 
-logger = logging.getLogger()
+logger = logging.getLogger("reliably_app")
 router = APIRouter(prefix="/plans")
 shedulable_router = APIRouter(
     prefix="/plans/schedulables",

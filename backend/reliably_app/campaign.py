@@ -11,7 +11,7 @@ from reliably_app.observability import span
 
 __all__ = ["register_contact", "register_account"]
 
-logger = logging.getLogger()
+logger = logging.getLogger("reliably_app")
 
 
 @asynccontextmanager

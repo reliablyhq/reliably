@@ -15,7 +15,7 @@ METADATA_PROJECT_NUM_URL = f"{METADATA_BASE}/project/numeric-project-id"
 METADATA_SA_EMAIL_URL = (
     f"{METADATA_BASE}/instance/service-accounts/default/email"
 )
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("reliably_app")
 
 
 async def get_gcp_token() -> Tuple[str | None, str | None]:

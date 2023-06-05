@@ -27,7 +27,7 @@ from reliably_app.observability import span
 
 __all__ = ["router"]
 
-logger = logging.getLogger()
+logger = logging.getLogger("reliably_app")
 router = APIRouter(prefix="/experiments/{exp_id}/executions")
 org_exec_router = APIRouter(prefix="/executions")
 plan_exec_router = APIRouter(prefix="/plans/{plan_id}/executions")

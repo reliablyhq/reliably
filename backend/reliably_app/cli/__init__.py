@@ -29,6 +29,7 @@ def run(
         proxy_headers=True,
         server_header=False,
         access_log=True,
+        log_config=None,
         forwarded_allow_ips="*",
     )
 

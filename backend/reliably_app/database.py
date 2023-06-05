@@ -42,7 +42,7 @@ meta = MetaData(
 )
 
 mapper_registry = registry(metadata=meta)
-logger = logging.getLogger()
+logger = logging.getLogger("reliably_app")
 
 
 class Base(metaclass=DeclarativeMeta):

@@ -21,7 +21,7 @@ __all__ = [
     "drop_experiment",
     "drop_execution",
 ]
-logger = logging.getLogger()
+logger = logging.getLogger("reliably_app")
 
 
 async def initialize_experiment_series(
