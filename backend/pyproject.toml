@@ -1,7 +1,7 @@
 [project]
 name = "reliably-app"
 description = "Reliably Application"
-version = "0.1.0"
+dynamic = ["version"]
 authors = [
     { name = "Reliably", email = "support@reliably.com" },
 ]
@@ -94,6 +94,9 @@ testpaths = [
     "tests",
 ]
 addopts = "-v -rxs --cov reliably_app --cov-report term-missing:skip-covered -p no:warnings"
+
+[tool.pdm]
+version = { source = "file", path = "reliably_app/__version__.py" }
 
 [tool.pdm.scripts.lint]
 composite = [
