@@ -39,6 +39,12 @@ jobs:
     - name: Set up Cloud SDK
       uses: google-github-actions/setup-gcloud@v1
 
+    - uses: actions/setup-node@v3
+      with:
+        node-version: "latest"
+        cache: "npm"
+        cache-dependency-path: "./frontend/package-lock.json"
+
     - name: Set up PDM
       uses: pdm-project/setup-pdm@v3
       with:
@@ -48,22 +54,27 @@ jobs:
         cache-dependency-path: |
           ./backend/pdm.lock
 
-    - name: Ensure lock file is up to date
-      working-directory: ./backend
+    - name: Install frontend dependencies
+      working-directory: ./frontend
       run: |
-        pdm lock --check
+        npm i
 
-    - name: install dependencies
+    - name: Build frontend
+      working-directory: ./frontend
+      run: |
+        npm run build
+
+    - name: Install backend dependencies
       working-directory: ./backend
       run: |
         pdm sync --production --no-self --no-editable -v
 
-    - name: build package
+    - name: Build backend
       working-directory: ./backend
       run: |
         pdm build --no-sdist -v
 
-    - name: publish
+    - name: Publish
       working-directory: ./backend
       run: |
         $(pdm venv activate)
