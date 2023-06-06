@@ -44,7 +44,7 @@ def anyio_backend(request):
 def dependencies(docker_ip: str, docker_services) -> None:
     def test_postgresql():
         try:
-            psycopg2.connect(f"postgresql://test:secret@{docker_ip}:5432/test")
+            psycopg2.connect(f"postgresql://test:secret@{docker_ip}:5435/test")
         except psycopg2.DatabaseError:
             return False
         return True
@@ -59,7 +59,7 @@ def dependencies(docker_ip: str, docker_services) -> None:
 @pytest.fixture
 def envvars() -> bytes:
     return b"""
-DATABASE_URL="postgresql+asyncpg://test:secret@localhost:5432/test"
+DATABASE_URL="postgresql+asyncpg://test:secret@localhost:5435/test"
 REGISTRY_URL="https://real.com/myregistry"
 PUBLIC_BASE_URL="http://example.com/myregistry"
 GCP_ACCESS_TOKEN="test"

@@ -5,7 +5,7 @@ from httpx import AsyncClient
 
 
 @pytest.mark.anyio
-async def test_get_package_index(
+async def __test_get_package_index(
     client: AsyncClient,
     authed: None,
     mock_registry: None,

@@ -30,7 +30,10 @@ async def index(
     async with httpx.AsyncClient(http2=True) as c:
         r = await c.get(
             url,
-            headers={"Authorization": f"Bearer {request.app.gcp_access_token}"},
+            headers={
+                "Authorization": f"Bearer {request.app.gcp_access_token}",
+                "Accept": "application/vnd.pypi.simple.v1+json",
+            },
         )
 
         if r.status_code > 399:
