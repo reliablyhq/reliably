@@ -1,4 +1,4 @@
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
@@ -22,7 +22,6 @@ async def index(
 ) -> HTMLResponse:
     public_base_url = request.app.public_base_url
     base_url = request.app.registry_base_url
-    registry_path = urlparse(f"{base_url}/simple").path
     url = f"{base_url}/simple/{package}/"
 
     print(public_base_url, base_url, url)
@@ -40,7 +39,7 @@ async def index(
 
         html = r.text
         print(html)
-        html = html.replace(registry_path, public_base_url)
+        html = html.replace(base_url, public_base_url)
         print(html)
 
         return HTMLResponse(html)
