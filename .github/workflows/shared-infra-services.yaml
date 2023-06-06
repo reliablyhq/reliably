@@ -128,8 +128,8 @@ jobs:
         -var stripe_start_plan_id="${{ secrets.STRIPE_START_PLAN_ID }}" \
         -var registry_public_base_url="${{ secrets.REGISTRY_PUBLIC_BASE_URL }}" \
         -var registry_internal_base_url="${{ secrets.REGISTRY_INTERNAL_BASE_URL }}" \
-        -var proxy_image_name=europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/pypi:${{ github.sha}} \
-        -var proxy_gcp_access_token="${{ secrets.PYPI_GCP_SA_KEY }}"
+        -var proxy_gcp_access_token="${{ secrets.PYPI_GCP_SA_KEY }}" \
+        -var proxy_image_name=europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/pypi:${{ github.sha}}
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
       run: terraform apply ".tfplan"
