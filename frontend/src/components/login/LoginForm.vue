@@ -4,60 +4,64 @@
   </section>
   <section class="login" :class="{ 'login--error': hasLoginFailed }">
     <ReliablyLogo class="logo" />
-    <div v-if="mode === 'mail'">Implement login email</div>
-    <div
-      v-else-if="mode === 'oauth'"
-      class="login__links"
-      :class="{ 'login__links--disabled': !acceptTOS }"
-    >
-      <a
-        v-if="providers && providers.includes('github')"
-        :href="loginWithGitHubUrl"
-        class="loginButton loginButton--github button"
+    <div v-if="mode === 'mail'">
+      <EmailLogin />
+    </div>
+    <div v-else-if="mode === 'oauth'">
+      <div
+        class="login__links"
+        :class="{ 'login__links--disabled': !acceptTOS }"
       >
-        <GithubLogo />
-        {{ actionVerb }} with GitHub
-      </a>
-      <a
-        v-if="providers && providers.includes('google')"
-        :href="loginWithGoogleUrl"
-        class="loginButton loginButton--google button"
-      >
-        <GoogleG />
-        {{ actionVerb }} with Google
-      </a>
+        <a
+          v-if="providers && providers.includes('github')"
+          :href="loginWithGitHubUrl"
+          class="loginButton loginButton--github button"
+        >
+          <GithubLogo />
+          {{ actionVerb }} with GitHub
+        </a>
+        <a
+          v-if="providers && providers.includes('google')"
+          :href="loginWithGoogleUrl"
+          class="loginButton loginButton--google button"
+        >
+          <GoogleG />
+          {{ actionVerb }} with Google
+        </a>
+      </div>
+      <form class="form">
+        <div class="inputWrapper inputWrapper--tick">
+          <div>
+            <input
+              type="checkbox"
+              v-model="acceptTOS"
+              id="acceptTOS"
+              name="acceptTOS"
+            />
+            <label for="acceptTOS">
+              I accept Reliably's
+              <a
+                href="https://reliably.com/legal/"
+                target="_blank"
+                rel="noopener noreferer"
+              >
+                Terms of Service
+              </a>
+            </label>
+          </div>
+        </div>
+      </form>
     </div>
     <p v-if="hasLoginFailed" class="login__error">
       We couldn't log you in. Please try again.
     </p>
-    <form class="form">
-      <div class="inputWrapper inputWrapper--tick">
-        <div>
-          <input
-            type="checkbox"
-            v-model="acceptTOS"
-            id="acceptTOS"
-            name="acceptTOS"
-          />
-          <label for="acceptTOS">
-            I accept Reliably's
-            <a
-              href="https://reliably.com/legal/"
-              target="_blank"
-              rel="noopener noreferer"
-            >
-              Terms of Service
-            </a>
-          </label>
-        </div>
-      </div>
-    </form>
   </section>
 </template>
 
 <script setup lang="ts">
 import { toRefs, ref, computed, onMounted } from "vue";
 
+import EmailLogin from "@/components/login/EmailLogin.vue";
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 import GoogleG from "@/components/svg/GoogleG.vue";
 import ReliablyLogo from "@/components/svg/ReliablyLogo.vue";
