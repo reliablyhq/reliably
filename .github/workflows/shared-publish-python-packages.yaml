@@ -61,13 +61,13 @@ jobs:
     - name: build package
       working-directory: ./backend
       run: |
-        pdm build
+        pdm build -v
 
     - name: publish
       working-directory: ./backend
       run: |
         $(pdm venv activate)
-        pdm sync -v -G publisher
+        pdm sync -v -G publisher --no-default --production --no-self --no-editable
 
         gcloud artifacts print-settings python \
           --project=${{ secrets.RELIABLY_PROJECT_ID }} \
