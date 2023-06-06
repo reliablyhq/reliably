@@ -80,7 +80,7 @@ def settings(envfile: str) -> Settings:
 
 
 @pytest.fixture
-def application(fix_slow_fastapi_issue: None, envfile: str) -> FastAPI:
+def application(envfile: str) -> FastAPI:
     return create_app(envfile)
 
 
