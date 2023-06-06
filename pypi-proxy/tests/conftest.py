@@ -146,8 +146,8 @@ def mock_registry() -> None:
     def inner():
         with respx.mock(assert_all_called=False) as respx_mock:
             respx_mock.get(
-                "https://real.com/myregistry/simple/mypackage/"  # noqa
-            ).mock(return_value=Response(200, text="<html>/myregistry/simple/mypackage/</html>"))
+                "https://real.com/myregistry/simple/reliably-app/"  # noqa
+            ).mock(return_value=Response(200, text="<html>/myregistry/simple/reliably-app/</html>"))
 
             yield respx_mock
     return inner
@@ -159,7 +159,7 @@ def mock_registry_not_found() -> None:
     def inner():
         with respx.mock(assert_all_called=False) as respx_mock:
             respx_mock.get(
-                "https://real.com/myregistry/simple/mypackage/"  # noqa
+                "https://real.com/myregistry/simple/reliably-app/"  # noqa
             ).mock(return_value=Response(404))
 
             yield respx_mock
@@ -172,16 +172,16 @@ def mock_registry_blob() -> None:
     def inner():
         with respx.mock(assert_all_called=False) as respx_mock:
             respx_mock.get(
-                "https://real.com/myregistry/simple/mypackage/"  # noqa
-            ).mock(return_value=Response(200, text="<html>/myregistry/simple/mypackage/</html>"))
+                "https://real.com/myregistry/simple/reliably-app/"  # noqa
+            ).mock(return_value=Response(200, text="<html>/myregistry/simple/reliably-app/</html>"))
 
             respx_mock.get(
-                "https://real.com/artifact-download/stuff"  # noqa
+                "https://real.com/artifact-download/reliably_app"  # noqa
             ).mock(return_value=Response(200, text="blah blah blah"))
 
             respx_mock.get(
-                "https://real.com/myregistry/mypackage/stuff.whl"  # noqa
-            ).mock(return_value=Response(200, headers={"location": "/artifact-download/stuff", "content-type": "application/octet-stream"}))
+                "https://real.com/myregistry/reliably-app/reliably_app.whl"  # noqa
+            ).mock(return_value=Response(200, headers={"location": "/artifact-download/reliably_app", "content-type": "application/octet-stream"}))
 
             yield respx_mock
     return inner

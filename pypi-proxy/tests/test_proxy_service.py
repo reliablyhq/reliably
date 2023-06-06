@@ -14,11 +14,11 @@ async def __test_get_package_index(
     creds = b64encode(f"{customer.name}:{customer.token}".encode("ascii")).decode("ascii")
 
     with mock_registry():
-        response = await client.get("/mypackage/", headers={
+        response = await client.get("/reliably-app/", headers={
             "Authorization": f"Basic {creds}"
         })
         assert response.status_code == 200
-        assert response.text == "<html>http://example.com/myregistry/simple/mypackage/</html>"
+        assert response.text == "<html>http://example.com/myregistry/simple/reliably-app/</html>"
 
 
 @pytest.mark.anyio
@@ -31,7 +31,7 @@ async def test_get_package_index_not_found(
     creds = b64encode(f"{customer.name}:{customer.token}".encode("ascii")).decode("ascii")
 
     with mock_registry_not_found():
-        response = await client.get("/mypackage/", headers={
+        response = await client.get("/reliably-app/", headers={
             "Authorization": f"Basic {creds}"
         })
         assert response.status_code == 404
@@ -47,7 +47,7 @@ async def test_get_package_blob(
     creds = b64encode(f"{customer.name}:{customer.token}".encode("ascii")).decode("ascii")
 
     with mock_registry_blob():
-        response = await client.get("/mypackage/stuff.whl", headers={
+        response = await client.get("/reliably-app/reliably_app.whl", headers={
             "Authorization": f"Basic {creds}"
         })
         assert response.status_code == 200
