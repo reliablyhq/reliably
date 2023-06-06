@@ -69,6 +69,8 @@ jobs:
         $(pdm venv activate)
         pdm sync -v -G publisher --no-default --production --no-self --no-editable
 
+        ls -la dist/
+
         gcloud artifacts print-settings python \
           --project=${{ secrets.RELIABLY_PROJECT_ID }} \
           --repository=${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }} \
