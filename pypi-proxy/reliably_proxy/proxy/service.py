@@ -29,8 +29,6 @@ async def index(
     base_url = request.app.registry_base_url
     url = f"{base_url}/simple/{package}/"
 
-    print(public_base_url, base_url, url)
-
     async with httpx.AsyncClient(http2=True) as c:
         r = await c.get(
             url,
@@ -43,9 +41,7 @@ async def index(
             raise HTTPException(status_code=r.status_code)
 
         html = r.text
-        print(html)
         html = html.replace(base_url, public_base_url)
-        print(html)
 
         return HTMLResponse(html)
 
@@ -57,12 +53,14 @@ async def fetch(
     request: Request,
     customer: models.Customer = Depends(validators.valid_customer),
 ) -> StreamingResponse:
+    print(blob)
     token = request.app.gcp_access_token
     if not token:
         token = await get_gcp_token()
 
     base_url = request.app.registry_base_url
     url = f"{base_url}/simple/{package}/{blob}"
+    print(url)
 
     async with httpx.AsyncClient(http2=True) as c:
         r = await c.get(
@@ -70,12 +68,14 @@ async def fetch(
             headers={"Authorization": f"Bearer {token}"},
         )
 
+    print(r.status_code)
     if r.status_code > 399:
         raise HTTPException(status_code=r.status_code)
 
     ct = r.headers["content-type"]
     loc = r.headers["location"]
     url = f"{urljoin(base_url, loc)}"
+    print(url)
 
     req = client.build_request(
         "GET",
@@ -83,6 +83,7 @@ async def fetch(
         headers={"Authorization": f"Bearer {token}"},
     )
     r = await client.send(req, stream=True)
+    print(r.status_code)
     if r.status_code > 399:
         raise HTTPException(status_code=r.status_code)
 
