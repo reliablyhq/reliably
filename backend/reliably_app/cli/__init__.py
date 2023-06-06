@@ -44,6 +44,7 @@ def migrate(
     """
     pass
 
+
 cli.add_typer(db, name="db", help="Database commands")
 
 
