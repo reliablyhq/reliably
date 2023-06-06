@@ -180,7 +180,7 @@ def mock_registry_blob() -> None:
             ).mock(return_value=Response(200, text="blah blah blah"))
 
             respx_mock.get(
-                "https://real.com/myregistry/simple/mypackage/stuff.whl"  # noqa
+                "https://real.com/myregistry/mypackage/stuff.whl"  # noqa
             ).mock(return_value=Response(200, headers={"location": "/artifact-download/stuff", "content-type": "application/octet-stream"}))
 
             yield respx_mock
