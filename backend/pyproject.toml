@@ -7,7 +7,7 @@ authors = [
     { name = "Reliably", email = "support@reliably.com" },
 ]
 requires-python = ">=3.10"
-readme = "README.md"
+readme = "docs/README.md"
 dependencies = [
     "pydantic[dotenv]>=1.10.2",
     "authlib>=1.2.0",

@@ -56,8 +56,7 @@ jobs:
     - name: install dependencies
       working-directory: ./backend
       run: |
-        pdm sync -v --dev
-        pdm sync -v -G publisher
+        pdm sync --production --no-self --no-editable -v
 
     - name: build package
       working-directory: ./backend
@@ -68,6 +67,7 @@ jobs:
       working-directory: ./backend
       run: |
         $(pdm venv activate)
+        pdm sync -v -G publisher
 
         gcloud artifacts print-settings python \
           --project=${{ secrets.RELIABLY_PROJECT_ID }} \
@@ -75,7 +75,7 @@ jobs:
           --location=${{ inputs.PYTHON_PACKAGE_REPOSITORY_REGION }} >> $HOME/.pypirc
 
         twine upload \
-          --verbose \
+          --verbose \ 
           --non-interactive \
           --repository-url https://${{ inputs.PYTHON_PACKAGE_REPOSITORY_REGION }}-python.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }}/ \
           dist/*.whl
