@@ -458,6 +458,8 @@ async def auth_with_email(
                 user_info,
                 password=hasher.hash(password),
             )
+        elif user.password is None:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT)
         else:
             if hasher.verify(str(user.password), password) is False:
                 raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
