@@ -8,6 +8,7 @@ import uvicorn
 from reliably_app.main import create_app
 
 cli = typer.Typer()
+db = typer.Typer()
 
 
 @cli.command()
@@ -32,6 +33,18 @@ def run(
         log_config=None,
         forwarded_allow_ips="*",
     )
+
+
+@db.command()
+def migrate(
+    env_file: Path = Path(".env"),
+) -> None:
+    """
+    Perform a database migration from its current revision
+    """
+    pass
+
+cli.add_typer(db, name="db", help="Database commands")
 
 
 if __name__ == "__main__":
