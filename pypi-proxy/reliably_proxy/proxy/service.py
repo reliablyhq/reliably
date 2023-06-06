@@ -59,7 +59,7 @@ async def fetch(
         token = await get_gcp_token()
 
     base_url = request.app.registry_base_url
-    url = f"{base_url}/simple/{package}/{blob}"
+    url = f"{base_url}/{package}/{blob}"
     print(url)
 
     async with httpx.AsyncClient(http2=True) as c:
