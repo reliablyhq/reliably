@@ -138,12 +138,18 @@
           Login
         </button>
       </div>
+      <div v-if="hasApiErrors" class="inputWrapper emailLoginErrors">
+        {{ apiErrorMessage }}
+      </div>
     </form>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
+
+import { loginWithEmail } from "@/stores/user";
+import type { LoginAppResponse } from "@/types/user";
 
 import EyeIcon from "@/components/svg/EyeIcon.vue";
 import EyeOffIcon from "@/components/svg/EyeOffIcon.vue";
@@ -219,6 +225,9 @@ const emailErrors = ref<string[]>([]);
 const passwordHasErrors = ref<boolean>(false);
 const tosHaveErrors = ref<boolean>(false);
 
+const hasApiErrors = ref<boolean>(false);
+const apiErrorMessage = ref<string>("");
+
 function resetErrors() {
   emailHasErrors.value = false;
   emailErrors.value = [];
@@ -232,7 +241,8 @@ function handleEmailErrors() {
   });
 }
 
-function submitLogin() {
+async function submitLogin() {
+  console.log("Trying to login");
   emailErrors.value = [];
   if (!(emailInput.value! as HTMLInputElement).checkValidity()) {
     emailHasErrors.value = true;
@@ -241,11 +251,17 @@ function submitLogin() {
   }
 
   if (!emailHasErrors && loginPassword.value.length > 0) {
-    `login with email: ${loginEmail.value} and password: ${loginPassword.value}`;
+    console.log("Ready to login");
+    await loginWithEmail({
+      email: loginEmail.value,
+      password: loginPassword.value,
+      register: false,
+    });
   }
 }
 
-function submitRegister() {
+async function submitRegister() {
+  console.log("Trying to register");
   emailErrors.value = [];
   if (!(emailInput.value! as HTMLInputElement).checkValidity()) {
     emailHasErrors.value = true;
@@ -269,10 +285,26 @@ function submitRegister() {
     tosHaveErrors.value = false;
   }
 
-  if (!emailHasErrors && !passwordHasErrors.value && !tosHaveErrors.value) {
-    console.log(
-      `register with email: ${loginEmail.value} and password: ${loginPassword.value}`
-    );
+  if (
+    !emailHasErrors.value &&
+    !passwordHasErrors.value &&
+    !tosHaveErrors.value
+  ) {
+    console.log("Ready to register");
+    let loginResponse: LoginAppResponse = await loginWithEmail({
+      email: loginEmail.value,
+      password: loginPassword.value,
+      register: true,
+    });
+    if (loginResponse.status === 200) {
+      console.log("Login Successful. Info:");
+      console.log(loginResponse.api_response);
+      hasApiErrors.value = false;
+      apiErrorMessage.value = "";
+    } else {
+      hasApiErrors.value = true;
+      apiErrorMessage.value = loginResponse.message;
+    }
   }
 }
 
@@ -420,6 +452,15 @@ onMounted(() => {
         }
       }
     }
+  }
+
+  .emailLoginErrors {
+    padding: var(--space-small);
+
+    background-color: var(--red-100);
+    border-radius: var(--border-radius-m);
+
+    color: var(--red-800);
   }
 }
 </style>

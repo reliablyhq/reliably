@@ -3,7 +3,16 @@
 import { atom, action, map, actionFor, task } from "nanostores";
 // Since we need to use "localStorage", we need nanostores persistent
 import { persistentAtom } from "@nanostores/persistent";
-import type { User, UserApiJson, UserProfile, Token, TokensApiResponse } from "@/types/user";
+import type { 
+  User,
+  UserApiJson,
+  UserProfile,
+  Token,
+  TokensApiResponse,
+  LoginInfo,
+  LoginApiResponse,
+  LoginAppResponse,
+} from "@/types/user";
 import type { Notification } from "@/types/ui-types";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 import { addNotification } from "./notifications";
@@ -89,6 +98,43 @@ export const updateUserEmail = action(
     store.set(currentUser);
   }
 );
+
+export const loginWithEmail = async (loginInfo: LoginInfo): Promise<LoginAppResponse> => {
+  console.log("email: ", loginInfo.email);
+  console.log("pwd: ", loginInfo.password);
+  console.log("register: ", loginInfo.register);
+  const url = `${baseApiUrl}/login/with/email`;
+  let response: Response | null = null;
+  try {
+    response = await fetch(url,
+      { method: "POST",
+      headers: {
+        Accept: "application/json, text/plain, */*",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(loginInfo),
+    });
+    if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const apiResponse: LoginApiResponse = await response.json();
+      return {
+        status: response.status,
+        message: "",
+        api_response: apiResponse,
+      }
+    }
+  } catch (e) {
+    let messageBase: string = loginInfo.register
+      ? "Registration failed"
+      : "Login failed";
+    let appResponse: LoginAppResponse = {
+      status: response === null ? 520 : response.status,
+      message: `${messageBase}: ${(e as Error).message}`,
+    }
+    return appResponse;
+  }
+}
 
 export const tryLogin = async (context: string) => {
   user.set({
