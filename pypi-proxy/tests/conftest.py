@@ -30,26 +30,6 @@ def patcher(request):
     mpatch.undo()
 
 
-# prevent slow tests https://github.com/tiangolo/fastapi/issues/4644
-@pytest.fixture(scope="session")
-def fix_slow_fastapi_issue(patcher: MonkeyPatch) -> None:
-    import fastapi.routing
-    import fastapi.utils
-
-    orig = fastapi.utils.create_cloned_field
-
-    def patch(field, *, cloned_types=None):
-        return orig(
-            field,
-            cloned_types=FASTAPI_CLONED_TYPES_MEMO
-            if cloned_types is None
-            else cloned_types,
-        )
-
-    patcher.setattr(fastapi.utils, "create_cloned_field", patch)
-    patcher.setattr(fastapi.routing, "create_cloned_field", patch)
-
-
 @pytest.fixture(scope="session")
 def docker_compose_command():
     return "docker compose"
@@ -167,7 +147,7 @@ def mock_registry() -> None:
         with respx.mock(assert_all_called=False) as respx_mock:
             respx_mock.get(
                 "https://real.com/myregistry/simple/mypackage/"  # noqa
-            ).mock(return_value=Response(200, text="<html>https://real.com/myregistry/simple/mypackage/</html>"))
+            ).mock(return_value=Response(200, text="<html>/myregistry/simple/mypackage/</html>"))
 
             yield respx_mock
     return inner
@@ -193,7 +173,7 @@ def mock_registry_blob() -> None:
         with respx.mock(assert_all_called=False) as respx_mock:
             respx_mock.get(
                 "https://real.com/myregistry/simple/mypackage/"  # noqa
-            ).mock(return_value=Response(200, text="<html>https://real.com/myregistry/simple/mypackage/</html>"))
+            ).mock(return_value=Response(200, text="<html>/myregistry/simple/mypackage/</html>"))
 
             respx_mock.get(
                 "https://real.com/artifact-download/stuff"  # noqa
