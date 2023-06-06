@@ -42,23 +42,6 @@ resource "google_project_iam_binding" "proxy_sa_secret_role" {
   project = data.google_project.project.number
 }
 
-resource "google_secret_manager_secret" "proxy_gcp_access_token" {
-  secret_id = "proxy_gcp_access_token"
-  replication {
-    user_managed {
-      replicas {
-        location = var.google_region
-      }
-    }
-  }
-}
-
-resource "google_secret_manager_secret_version" "proxy_gcp_access_token_version" {
-  secret = google_secret_manager_secret.proxy_gcp_access_token.id
-
-  secret_data = var.proxy_gcp_access_token
-}
-
 resource "google_cloud_run_service" "proxy_service" {
   provider                   = google-beta
   name                       = "reliably-proxy"
@@ -160,17 +143,6 @@ resource "google_cloud_run_service" "proxy_service" {
           value_from {
             secret_key_ref {
               name = "psql_client_ssl_cert"
-              key  = "latest"
-            }
-          }
-        }
-
-        env {
-          name = "GCP_ACCESS_TOKEN"
-
-          value_from {
-            secret_key_ref {
-              name = "proxy_gcp_access_token_version"
               key  = "latest"
             }
           }
