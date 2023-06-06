@@ -7,6 +7,7 @@ from fastapi.responses import HTMLResponse, StreamingResponse
 from starlette.background import BackgroundTask
 
 from reliably_proxy.proxy import models, validators
+from reliably_proxy.tasks import get_gcp_token
 
 __all__ = ["router"]
 
@@ -20,6 +21,10 @@ async def index(
     request: Request,
     customer: models.Customer = Depends(validators.valid_customer),
 ) -> HTMLResponse:
+    token = request.app.gcp_access_token
+    if not token:
+        token = await get_gcp_token()
+
     public_base_url = request.app.public_base_url
     base_url = request.app.registry_base_url
     url = f"{base_url}/simple/{package}/"
@@ -30,7 +35,7 @@ async def index(
         r = await c.get(
             url,
             headers={
-                "Authorization": f"Bearer {request.app.gcp_access_token}",
+                "Authorization": f"Bearer {token}",
             },
         )
 
@@ -52,13 +57,17 @@ async def fetch(
     request: Request,
     customer: models.Customer = Depends(validators.valid_customer),
 ) -> StreamingResponse:
+    token = request.app.gcp_access_token
+    if not token:
+        token = await get_gcp_token()
+
     base_url = request.app.registry_base_url
     url = f"{base_url}/simple/{package}/{blob}"
 
     async with httpx.AsyncClient(http2=True) as c:
         r = await c.get(
             url,
-            headers={"Authorization": f"Bearer {request.app.gcp_access_token}"},
+            headers={"Authorization": f"Bearer {token}"},
         )
 
     if r.status_code > 399:
@@ -71,7 +80,7 @@ async def fetch(
     req = client.build_request(
         "GET",
         url,
-        headers={"Authorization": f"Bearer {request.app.gcp_access_token}"},
+        headers={"Authorization": f"Bearer {token}"},
     )
     r = await client.send(req, stream=True)
     if r.status_code > 399:
