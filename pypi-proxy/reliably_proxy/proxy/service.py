@@ -32,7 +32,6 @@ async def index(
             url,
             headers={
                 "Authorization": f"Bearer {request.app.gcp_access_token}",
-                "Accept": "application/vnd.pypi.simple.v1+json",
             },
         )
 
