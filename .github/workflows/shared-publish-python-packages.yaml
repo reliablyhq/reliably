@@ -86,8 +86,7 @@ jobs:
           --repository=${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }} \
           --location=${{ inputs.PYTHON_PACKAGE_REPOSITORY_REGION }} >> $HOME/.pypirc
 
-        twine upload \
-          --verbose \ 
-          --non-interactive \
-          --repository-url "https://${{ inputs.PYTHON_PACKAGE_REPOSITORY_REGION }}-python.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }}/" \
-          dist/*.whl
+        pdm publish \
+          --no-build \
+          --verbose \
+          --repository-url "https://${{ inputs.PYTHON_PACKAGE_REPOSITORY_REGION }}-python.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }}/"
