@@ -180,7 +180,7 @@ ignore_obsolete = [
     "itsdangerous",
     "asyncpg",
     "google-cloud-kms",
-    "psycopg2",
+    "psycopg2-binary",
     "greenlet",
     "uvicorn",
     "httptools",
