@@ -46,6 +46,9 @@ jobs:
         tags: |
           type=sha,prefix=,format=long
           type=raw,value=latest,enable={{is_default_branch}}
+    - name: copy customer file
+      run: |
+        cp customers/${{input.CUSTOMER_ENV}} .env
     - name: build frontend container image
       uses: docker/build-push-action@v3
       with:
@@ -55,5 +58,3 @@ jobs:
         tags: ${{ steps.meta_frontend.outputs.tags }}
         labels: ${{ steps.meta_frontend.outputs.labels }}
         provenance: false
-        build-args: |
-          CUSTOMER_ENVFILE=${{inputs.CUSTOMER_ENV}}
