@@ -6,6 +6,9 @@ on:
       PROJECT_ENV:
         required: true
         type: string
+      CUSTOMER_ENV:
+        required: true
+        type: string
     secrets:
       GCP_SA_KEY:
         required: true
@@ -52,3 +55,5 @@ jobs:
         tags: ${{ steps.meta_frontend.outputs.tags }}
         labels: ${{ steps.meta_frontend.outputs.labels }}
         provenance: false
+        build-args: |
+          CUSTOMER_ENVFILE=${{inputs.CUSTOMER_ENV}}

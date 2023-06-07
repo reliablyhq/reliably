@@ -35,7 +35,7 @@
   }
 
   &:focus {
-    outline: 0.2rem solid var(--accentColorSecondary);
+    outline: 0.2rem solid var(--blue-500);
     outline-offset: 0.1rem;
   }
 
@@ -49,10 +49,6 @@
 
     &:hover {
       background-color: var(--button-primary-background-hover);
-    }
-
-    &:focus {
-      outline: 0.1rem solid var(--accentColorPrimary);
     }
   }
 
