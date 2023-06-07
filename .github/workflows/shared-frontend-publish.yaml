@@ -48,7 +48,7 @@ jobs:
           type=raw,value=latest,enable={{is_default_branch}}
     - name: copy customer file
       run: |
-        cp customers/${{input.CUSTOMER_ENV}} .env
+        cp customers/${{inputs.CUSTOMER_ENV}} .env
     - name: build frontend container image
       uses: docker/build-push-action@v3
       with:
