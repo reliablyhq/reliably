@@ -13,13 +13,4 @@ const loginProviders = import.meta.env.OAUTH_PROVIDERS
   description="Log in to your Reliably account to store and run your chaos engineering experiments, and measure their impact on your Service Level Objectives."
 >
   <LoginForm client:load mode={loginMode} providers={loginProviders} />
-  <!-- {
-    [loginMode]
-      .filter((m) => m !== "mail")
-      .map((m) => (
-        <p>
-          Don't have an account? <a href="/register/">Register here</a>
-        </p>
-      ))
-  } -->
 </LoginPageLayout>

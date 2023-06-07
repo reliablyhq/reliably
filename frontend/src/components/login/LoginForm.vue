@@ -126,11 +126,11 @@ function getLoginMode() {
 const acceptTOS = ref<boolean>(false);
 
 const loginWithGitHubUrl = computed<string>(() => {
-  return acceptTOS.value ? `/login/with/github${params.value}` : "";
+  return acceptTOS.value ? `/login/with/github${apiParams.value}` : "";
 });
 
 const loginWithGoogleUrl = computed<string>(() => {
-  return acceptTOS.value ? `/login/with/google${params.value}` : "";
+  return acceptTOS.value ? `/login/with/google${apiParams.value}` : "";
 });
 
 const hasLoginFailed = ref(false);
@@ -157,21 +157,24 @@ function getRedirectParameters() {
   }
 }
 
+const apiParams = ref<string>("");
+
 function getInviteParameters() {
   if (join !== undefined && join.value === true) {
     let location = window.location;
     let p = new URLSearchParams(location.search);
     if (p.has("invite")) {
-      params.value = `?join=${p.get("invite")}`;
+      params.value = `invite=${p.get("invite")}`;
+      apiParams.value = `&join=${p.get("invite")}`;
       if (localStorage.getItem("reliably:context")) {
         const u = localStorage.getItem("reliably:user");
         if (u !== null) {
           const user = JSON.parse(u);
           const picture = user.profile.picture;
           if (picture.startsWith("https://avatars.githubusercontent.com")) {
-            location.replace(`/login/with/github${params.value}`);
+            location.replace(`/login/with/github${apiParams}`);
           } else if (picture.startsWith("https://lh3.googleusercontent.com")) {
-            location.replace(`/login/with/google${params.value}`);
+            location.replace(`/login/with/google${apiParams}`);
           }
         }
       }
