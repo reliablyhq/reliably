@@ -78,9 +78,10 @@ jobs:
       working-directory: ./backend
       run: |
         pdm sync -v -G publisher --no-default --production --no-self --no-editable
-        pdm self add keyring
 
-        abs=readlink -e dist/*.whl
+        abs=$(readlink -e dist/*.whl)
+
+        echo ${abs}
 
         gcloud artifacts print-settings python \
           --project=${{ secrets.RELIABLY_PROJECT_ID }} \
