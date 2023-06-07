@@ -12,5 +12,12 @@ const loginProviders = import.meta.env.OAUTH_PROVIDERS
   title="Login · Reliably"
   description="Log in to your Reliably account to store and run your chaos engineering experiments, and measure their impact on your Service Level Objectives."
 >
+  <div>
+    <p><strong>Astro template</strong></p>
+    <p>import.meta.env.LOGIN_MODE: {import.meta.env.LOGIN_MODE}</p>
+    <p>import.meta.env.OAUTH_PROVIDERS: {import.meta.env.OAUTH_PROVIDERS}</p>
+    <p>loginMode: {loginMode}</p>
+    <p>loginProviders: {loginProviders}</p>
+  </div>
   <LoginForm client:load mode={loginMode} providers={loginProviders} />
 </LoginPageLayout>
