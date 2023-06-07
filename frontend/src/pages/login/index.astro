@@ -6,27 +6,11 @@ const loginMode = import.meta.env.LOGIN_MODE;
 const loginProviders = import.meta.env.OAUTH_PROVIDERS
   ? import.meta.env.OAUTH_PROVIDERS.split(",")
   : [];
-
-const publicMode = import.meta.env.PUBLIC_LOGIN_MODE;
-const publicProviders = import.meta.env.PUBLIC_OAUTH_PROVIDERS
-  ? import.meta.env.PUBLIC_OAUTH_PROVIDERS.split(",")
-  : [];
 ---
 
 <LoginPageLayout
   title="Login · Reliably"
   description="Log in to your Reliably account to store and run your chaos engineering experiments, and measure their impact on your Service Level Objectives."
 >
-  <div>
-    <p><strong>Astro template</strong></p>
-    <p>LOGIN_MODE: {import.meta.env.LOGIN_MODE}</p>
-    <p>OAUTH_PROVIDERS: {import.meta.env.OAUTH_PROVIDERS}</p>
-    <p>loginMode: {loginMode}</p>
-    <p>loginProviders: {loginProviders}</p>
-    <p>PUBLIC_LOGIN_MODE: {import.meta.env.PUBLIC_LOGIN_MODE}</p>
-    <p>PUBLIC_OAUTH_PROVIDERS: {import.meta.env.PUBLIC_OAUTH_PROVIDERS}</p>
-    <p>publicMode: {publicMode}</p>
-    <p>publicProviders: {publicProviders}</p>
-  </div>
   <LoginForm client:load mode={loginMode} providers={loginProviders} />
 </LoginPageLayout>
