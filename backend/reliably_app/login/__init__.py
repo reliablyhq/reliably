@@ -25,6 +25,7 @@ def register_oauth_providers(settings: Settings) -> None:
             client_secret=settings.OAUTH_GITHUB_CLIENT_SECRET,
             **GitHub.OAUTH_CONFIG,  # type: ignore
         )
+        OAUTH_PROVIDERS.append("github")
 
     if settings.OAUTH_GOOGLE_ENABLED:
         oauth.register(
@@ -34,6 +35,7 @@ def register_oauth_providers(settings: Settings) -> None:
             client_secret=settings.OAUTH_GOOGLE_CLIENT_SECRET,
             **Google.OAUTH_CONFIG,  # type: ignore
         )
+        OAUTH_PROVIDERS.append("google")
 
     if settings.OAUTH_OKTA_ENABLED:
         okta_base_url = settings.OAUTH_OKTA_BASE_URL

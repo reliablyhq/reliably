@@ -25,18 +25,15 @@ from reliably_app.dependencies.database import get_db
 from reliably_app.flags import bail_if_feature_not_enabled
 from reliably_app.login import crud, has_provider, oauth, tasks
 from reliably_app.login.providers.github import (
-    GitHub,
     map_userinfo as map_github_user_info,
 )
 from reliably_app.login.providers.google import (
-    Google,
     map_userinfo as map_google_user_info,
 )
 from reliably_app.login.providers.okta import map_userinfo as map_okta_user_info
 from reliably_app.observability import span
 
 router = APIRouter(prefix="/login")
-OAUTH_PROVIDERS = {"github": GitHub, "google": Google}
 logger = logging.getLogger("reliably_app")
 
 
