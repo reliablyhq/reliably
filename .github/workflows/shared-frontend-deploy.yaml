@@ -24,6 +24,7 @@ jobs:
     - build-frontend
     with:
       PROJECT_ENV: ${{ inputs.PROJECT_ENV }}
+      CUSTOMER_ENV: ${{ inputs.CUSTOMER_ENV }}
     secrets:
       RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
       GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
