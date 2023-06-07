@@ -39,7 +39,7 @@ jobs:
   pypi-ci:
     uses: ./.github/workflows/shared-pypi-deploy.yaml
     with:
-      PROJECT_ENV: staging
+      PROJECT_ENV: prod-09022023
     secrets:
       RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
       GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
