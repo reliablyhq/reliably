@@ -1,14 +1,13 @@
+import asyncio
 from logging.config import fileConfig
 
 from alembic import context
-from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import pool
+from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from reliably_app.config import CommonSettings
 from reliably_app.database import create_connect_args, meta
 from reliably_app.models import import_models
-from reliably_app.observability import setup_exporter
-
 
 class MigrationSettings(CommonSettings):
     class Config:
@@ -45,7 +44,21 @@ def include_object(object, name, type_, reflected, compare_to):
     return True
 
 
-def run_migrations_online() -> None:
+
+def do_run_migrations(connection):
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+        render_as_batch=True,
+        include_object=include_object,
+        compare_type=True,
+    )
+
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+async def run_async_migrations_online() -> None:
     # if part of a unit test, the engine is already set
     engine = context.config.attributes.get("connection", None)
 
@@ -53,32 +66,23 @@ def run_migrations_online() -> None:
     if not engine:
         settings = MigrationSettings()
         config.set_main_option(
-            "sqlalchemy.url", str(settings.DATABASE_URL).replace("+asyncpg", "")
+            "sqlalchemy.url", str(settings.DATABASE_URL)
         )
-        engine = engine_from_config(
+        engine = async_engine_from_config(
             config.get_section(config.config_ini_section),
             prefix="sqlalchemy.",
             poolclass=pool.NullPool,
             **engine_config(settings)
         )
 
-        if settings.OTEL_ENABLED:
-            SQLAlchemyInstrumentor().instrument(
-                engine=engine, enable_commenter=True, commenter_options={}
-            )
-            setup_exporter(settings)
+    async with engine.connect() as connection:
+        await connection.run_sync(do_run_migrations)
 
-    with engine.connect() as connection:
-        context.configure(
-            connection=connection,
-            target_metadata=target_metadata,
-            render_as_batch=True,
-            include_object=include_object,
-            compare_type=True,
-        )
+    await engine.dispose()
 
-        with context.begin_transaction():
-            context.run_migrations()
+def run_migrations_online():
+    """Run migrations in 'online' mode."""
 
+    asyncio.run(run_async_migrations_online())
 
 run_migrations_online()

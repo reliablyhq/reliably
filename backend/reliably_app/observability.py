@@ -13,7 +13,6 @@ from opentelemetry.instrumentation.fastapi import (  # type: ignore
 )
 from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 from opentelemetry.instrumentation.logging import LoggingInstrumentor
-from opentelemetry.instrumentation.psycopg2 import Psycopg2Instrumentor
 from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 from opentelemetry.propagate import set_global_textmap
 from opentelemetry.sdk.resources import Resource, get_aggregated_resources
@@ -51,9 +50,6 @@ def instrument_app(app: FastAPI) -> None:  # pragma: no cover
         tracer_provider=provider, set_logging_format=False
     )
     AsyncPGInstrumentor().instrument(tracer_provider=provider)
-    Psycopg2Instrumentor().instrument(
-        tracer_provider=provider, enable_commenter=True, commenter_options={}
-    )
     SQLAlchemyInstrumentor().instrument(
         tracer_provider=provider,
         engine=app.db_engine.sync_engine,  # type: ignore
