@@ -1,13 +1,5 @@
 <template>
   <div class="emailLogin">
-    <ul class="emailLoginOptions list-reset">
-      <li :class="{ active: isLoginActive }">
-        <button @click.prevent="setLoginMode('login')">Login</button>
-      </li>
-      <li :class="{ active: isRegisterActive }">
-        <button @click.prevent="setLoginMode('register')">Register</button>
-      </li>
-    </ul>
     <form class="emailLoginForm form">
       <div
         class="inputWrapper"
@@ -51,16 +43,10 @@
           autocomplete="off"
           required
         />
-        <p
-          v-if="isRegisterActive && passwordHasErrors"
-          class="inputWrapper__help"
-        >
+        <p v-if="register && passwordHasErrors" class="inputWrapper__help">
           Your password does not fulfill the requirements below.
         </p>
-        <div
-          v-if="isRegisterActive"
-          class="inputWrapper__help passwordValidation"
-        >
+        <div v-if="register" class="inputWrapper__help passwordValidation">
           Your password must:
           <ul class="list-reset">
             <li :class="{ isValid: pwHas8Characters }">
@@ -102,7 +88,7 @@
         </button>
       </div>
       <div
-        v-if="isRegisterActive"
+        v-if="register"
         class="inputWrapper inputWrapper--tick"
         :class="{ 'inputWrapper--error': tosHaveErrors }"
       >
@@ -128,12 +114,12 @@
           You must accept Reliably's terms of service.
         </p>
       </div>
-      <div v-if="isRegisterActive" class="inputWrapper">
+      <div v-if="register" class="inputWrapper">
         <button @click.prevent="submitRegister" class="button button--primary">
           Register
         </button>
       </div>
-      <div v-else-if="isLoginActive" class="inputWrapper">
+      <div v-else class="inputWrapper">
         <button @click.prevent="submitLogin" class="button button--primary">
           Login
         </button>
@@ -146,7 +132,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { toRefs, ref, computed, onMounted, watch } from "vue";
 
 import { loginWithEmail } from "@/stores/user";
 import type { LoginAppResponse } from "@/types/user";
@@ -156,40 +142,10 @@ import EyeOffIcon from "@/components/svg/EyeOffIcon.vue";
 import CheckIcon from "@/components/svg/CheckIcon.vue";
 import HelpCircle from "@/components/svg/HelpCircle.vue";
 
-const loginOption = ref<string>("login");
-const isLoginActive = computed<boolean>(() => {
-  return loginOption.value === "login";
-});
-const isRegisterActive = computed<boolean>(() => {
-  return loginOption.value === "register";
-});
-function setLoginMode(option: string) {
-  if (option === "login") {
-    var newUrl =
-      window.location.protocol +
-      "//" +
-      window.location.host +
-      window.location.pathname;
-    window.history.pushState({ path: newUrl }, "", newUrl);
-    loginOption.value = "login";
-  } else if (option === "register") {
-    var newUrl =
-      window.location.protocol +
-      "//" +
-      window.location.host +
-      window.location.pathname +
-      "?register=true";
-    window.history.pushState({ path: newUrl }, "", newUrl);
-    loginOption.value = "register";
-  }
-  resetErrors();
-}
-function getLoginMode() {
-  let params = new URLSearchParams(location.search);
-  if (params.has("register") && params.get("register") === "true") {
-    setLoginMode("register");
-  }
-}
+const props = defineProps<{
+  register: boolean;
+}>();
+const { register } = toRefs(props);
 
 const loginEmail = ref<string>("");
 const emailInput = ref(null);
@@ -313,79 +269,16 @@ function togglePasswordVisibility() {
 }
 
 onMounted(() => {
-  getLoginMode();
   handleEmailErrors();
+});
+
+watch(register, () => {
+  resetErrors();
 });
 </script>
 
 <style lang="scss" scoped>
 .emailLogin {
-  .emailLoginOptions {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-small);
-    margin-bottom: var(--space-medium);
-    width: 28rem;
-
-    li {
-      position: relative;
-
-      &::after {
-        content: "";
-
-        position: absolute;
-        bottom: -0.2rem;
-        left: 50%;
-
-        display: block;
-        height: 0.3rem;
-        width: 100%;
-
-        background-color: var(--pink-500);
-        border-radius: 0.2rem;
-
-        transform: translateX(-50%) scaleX(0);
-        transition: all 0.3s ease-in-out;
-      }
-      &.active {
-        border-bottom-width: 0.2rem;
-
-        &::after {
-          transform: translateX(-50%) scaleX(0.5);
-          transition: all 0.1s ease-in-out;
-        }
-      }
-
-      &:hover {
-        &::after {
-          transform: translateX(-50%) scaleX(1);
-          transition: all 0.1s ease-in-out;
-        }
-      }
-
-      button {
-        display: block;
-        padding: 0.6rem var(--space-small);
-        width: 100%;
-
-        background-color: transparent;
-        border: none;
-        cursor: pointer;
-
-        color: var(--text-color);
-        font-size: 1.6rem;
-        text-align: center;
-
-        transition: all 0.2s ease-in-out;
-
-        &:hover {
-          color: var(--text-color-bright);
-          text-decoration: none;
-        }
-      }
-    }
-  }
-
   .inputWrapper {
     position: relative;
   }
