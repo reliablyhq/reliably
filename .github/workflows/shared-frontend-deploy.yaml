@@ -6,6 +6,9 @@ on:
       PROJECT_ENV:
         required: true
         type: string
+      CUSTOMER_ENV:
+        required: true
+        type: string
     secrets:
       GCP_SA_KEY:
         required: true
