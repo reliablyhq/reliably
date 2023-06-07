@@ -6,6 +6,11 @@ description = "Reliably Python package reverse proxy"
 authors = [
     {name = "Reliably", email = "support@reliably.com"},
 ]
+classifiers = [
+    "License :: Other/Proprietary License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+]
 dependencies = [
     "fastapi>=0.95.2",
     "sqlalchemy[asyncio]>=2.0.15",
@@ -28,6 +33,10 @@ migrations = [
     "psycopg2>=2.9.6",
     "alembic>=1.11.1",
 ]
+
+[project.urls]
+Homepage = "https://reliably.com/"
+Documentation = "https://reliably.com/docs/"
 
 [build-system]
 requires = ["pdm-backend"]
@@ -53,7 +62,7 @@ dev = [
     "respx>=0.20.1",
     "isort>=5.12.0",
     "black>=23.3.0",
-    "psycopg2>=2.9.6",
+    "psycopg2-binary>=2.9.6",
 ]
 
 [tool.pdm.scripts.lint]
@@ -79,6 +88,7 @@ cmd = "pytest"
 
 [tool.ruff]
 line-length = 80
+target-version = "py311"
 
 [tool.pytest.ini_options]
 minversion = "6.0"
