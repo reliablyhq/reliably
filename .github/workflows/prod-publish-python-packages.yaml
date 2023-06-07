@@ -1,0 +1,19 @@
+name: Production Publish of Python packages
+run-name: Publishing Python packages in prod by @${{ github.actor }}
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish-to-pypi:
+    uses: ./.github/workflows/shared-publish-python-packages.yaml
+    with:
+      # Note: because of a quirk in Github Actions, environment variables used in GH Environments, need to be declared here AND in the callable workflow
+      PROJECT_ENV: prod-09022023
+      GOOGLE_REGION: europe-west1
+      PYTHON_PACKAGE_REPOSITORY_REGION: europe
+    secrets:
+      RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
+      GCP_SA_KEY: ${{ secrets.PYPI_GCP_SA_KEY }}
+      PYTHON_PACKAGE_REPOSITORY_ID: ${{ secrets. PYTHON_PACKAGE_REPOSITORY_ID }}
