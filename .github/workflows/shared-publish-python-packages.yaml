@@ -78,6 +78,7 @@ jobs:
       working-directory: ./backend
       run: |
         pdm sync -v -G publisher --no-default --production --no-self --no-editable
+        pdm self add keyring
 
         readlink -e dist/*.whl
 
