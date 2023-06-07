@@ -1,7 +1,7 @@
 [project]
 name = "reliably-app"
 description = "Reliably Application"
-version = "0.5.15"
+version = "0.5.17"
 #dynamic = ["version"]
 authors = [
     { name = "Reliably", email = "support@reliably.com" },
@@ -139,6 +139,9 @@ cmd = "pytest"
 
 [tool.pdm.scripts.deptree]
 cmd = "deptry ."
+
+[tool.pdm.scripts.upload]
+cmd = "twine upload --no-build --verbose"
 
 [tool.pdm.dev-dependencies]
 dev = [
