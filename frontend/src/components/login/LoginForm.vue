@@ -1,8 +1,6 @@
 <template>
   <div>
     <p><strong>Vue template</strong></p>
-    <p>import.meta.env.LOGIN_MODE: {import.meta.env.LOGIN_MODE}</p>
-    <p>import.meta.env.OAUTH_PROVIDERS: {import.meta.env.OAUTH_PROVIDERS}</p>
     <p>loginMode: {loginMode}</p>
     <p>loginProviders: {loginProviders}</p>
   </div>
