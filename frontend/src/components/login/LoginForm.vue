@@ -1,8 +1,8 @@
 <template>
   <div>
     <p><strong>Vue template</strong></p>
-    <p>loginMode: {loginMode}</p>
-    <p>loginProviders: {loginProviders}</p>
+    <p>loginMode: {{ mode }}</p>
+    <p>loginProviders: {{ providers }}</p>
   </div>
   <section v-if="join" class="loginMessage">
     You've been invited to join an organization on Reliably
