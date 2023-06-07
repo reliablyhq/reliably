@@ -1,7 +1,7 @@
 [project]
 name = "reliably-app"
 description = "Reliably Application"
-version = "0.5.10"
+version = "0.5.14"
 #dynamic = ["version"]
 authors = [
     { name = "Reliably", email = "support@reliably.com" },
