@@ -33,6 +33,7 @@ jobs:
     uses: ./.github/workflows/shared-frontend-deploy.yaml
     with:
       PROJECT_ENV: staging
+      CUSTOMER_ENV: reliably-staging
     secrets:
       RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
       GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}

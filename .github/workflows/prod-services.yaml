@@ -33,6 +33,7 @@ jobs:
     uses: ./.github/workflows/shared-frontend-deploy.yaml
     with:
       PROJECT_ENV: prod-09022023
+      CUSTOMER_ENV: reliably-prod
     secrets:
       RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
       GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
