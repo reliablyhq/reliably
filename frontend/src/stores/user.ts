@@ -99,11 +99,11 @@ export const updateUserEmail = action(
   }
 );
 
-export const loginWithEmail = async (loginInfo: LoginInfo): Promise<LoginAppResponse> => {
-  console.log("email: ", loginInfo.email);
-  console.log("pwd: ", loginInfo.password);
-  console.log("register: ", loginInfo.register);
-  const url = `${baseApiUrl}/login/with/email`;
+export const loginWithEmail = async (loginInfo: LoginInfo, join: boolean, hash: string): Promise<LoginAppResponse> => {
+  let url = `${baseApiUrl}/login/with/email`;
+  if (join) {
+    url = `${url}?join=${hash}`
+  }
   let response: Response | null = null;
   try {
     response = await fetch(url,

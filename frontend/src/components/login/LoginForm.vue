@@ -64,7 +64,7 @@
       <div class="screen-reader-text">
         Register and login with an email address
       </div>
-      <EmailLogin :register="isRegisterActive" />
+      <EmailLogin :register="isRegisterActive" :join="join || false" />
     </div>
     <p v-if="hasLoginFailed" class="login__error">
       We couldn't log you in. Please try again.
