@@ -317,7 +317,7 @@ def add_contributions_from_executions(
 
     x = journal.get("experiment", {})
     title = x.get("title")
-    contributions = x.get("contributions")
+    contributions = x.get("contributions", {})
     experiments = recorded_contribs.get("experiments", {})
 
     x_id = str(exp_id)
@@ -356,7 +356,7 @@ def remove_contributions_from_execution(
 def add_contributions_from_experiment(
     recorded_contribs: Dict[str, int], experiment: Dict[str, Any]
 ) -> bool:
-    contributions = experiment.get("contributions")
+    contributions = experiment.get("contributions", {})
     if not contributions:
         return False
 
