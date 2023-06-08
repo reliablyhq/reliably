@@ -146,6 +146,8 @@ const getLoginStatus = () => {
 };
 
 const params = ref<string>("");
+const apiParams = ref<string>("");
+
 function getRedirectParameters() {
   let location = window.location;
   let p = new URLSearchParams(location.search);
@@ -155,10 +157,9 @@ function getRedirectParameters() {
     p.has("plan")
   ) {
     params.value = `redirect_to=subscribe&plan=${p.get("plan")}`;
+    apiParams.value = `&redirect_to=subscribe&plan=${p.get("plan")}`;
   }
 }
-
-const apiParams = ref<string>("");
 
 function getInviteParameters() {
   if (join !== undefined && join.value === true) {
