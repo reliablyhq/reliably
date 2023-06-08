@@ -102,7 +102,7 @@ function setLoginMode(option: string) {
       "//" +
       window.location.host +
       window.location.pathname +
-      `?${params.value}`;
+      `${params.value !== "" ? "?" + params.value : ""}`;
     window.history.pushState({ path: newUrl }, "", newUrl);
     loginOption.value = "login";
   } else if (option === "register") {
@@ -111,7 +111,7 @@ function setLoginMode(option: string) {
       "//" +
       window.location.host +
       window.location.pathname +
-      `?register=true&${params.value}`;
+      `?register=true${params.value !== "" ? "&" + params.value : ""}`;
     window.history.pushState({ path: newUrl }, "", newUrl);
     loginOption.value = "register";
   }
