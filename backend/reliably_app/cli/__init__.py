@@ -38,11 +38,44 @@ def run(
 @db.command()
 def migrate(
     env_file: Path = Path(".env"),
+    revsion: str = "head",
 ) -> None:
     """
     Perform a database migration from its current revision
     """
-    pass
+    import alembic.command
+    from alembic.config import Config as AlembicConfig
+
+    from reliably_app import migrations
+
+    c = AlembicConfig()
+    d = Path(migrations.__file__).parent
+    c.set_main_option("script_location", str(d))
+    c.set_main_option("prepend_sys_path", str(d.parent.absolute()))
+    c.set_main_option("env_file", str(env_file.absolute()))
+
+    alembic.command.upgrade(c, "head")
+
+
+@db.command()
+def revision(
+    env_file: Path = Path(".env"),
+) -> None:
+    """
+    Print the current database migration revision
+    """
+    import alembic.command
+    from alembic.config import Config as AlembicConfig
+
+    from reliably_app import migrations
+
+    c = AlembicConfig()
+    d = Path(migrations.__file__).parent
+    c.set_main_option("script_location", str(d))
+    c.set_main_option("prepend_sys_path", str(d.parent.absolute()))
+    c.set_main_option("env_file", str(env_file.absolute()))
+
+    alembic.command.current(c)
 
 
 cli.add_typer(db, name="db", help="Database commands")

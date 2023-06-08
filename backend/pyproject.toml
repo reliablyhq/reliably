@@ -141,6 +141,9 @@ cmd = "deptry ."
 [tool.pdm.scripts.upload]
 cmd = "twine upload --non-interactive --verbose"
 
+[tool.pdm.scripts.include-db-migrations]
+cmd = "cp -r migrations/versions reliably_app/migrations"
+
 [tool.pdm.dev-dependencies]
 dev = [
     "black>=22.12.0",

@@ -232,4 +232,4 @@ backend/.env*
 reliably.toml
 .ruff_cache/
 .pdm-python
-backend/reliably_app/migrations/
+backend/reliably_app/migrations/versions/
