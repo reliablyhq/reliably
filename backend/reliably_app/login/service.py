@@ -60,14 +60,25 @@ async def login_with_email(
     background_tasks: BackgroundTasks,
     email: Annotated[str, Body(min_length=3)],
     password: Annotated[str, Body(min_length=8)],
+    register: bool = False,
     db: AsyncSession = Depends(get_db),
 ) -> JSONResponse:
     bail_if_feature_not_enabled("login-via-email")
 
     with span("login-with-email"):
         info = await auth_with_email(
-            request, email.strip(), password.strip(), background_tasks, db
+            request,
+            email.strip(),
+            password.strip(),
+            register,
+            background_tasks,
+            db,
         )
+
+        if "error" in info:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail=info
+            )
 
         return JSONResponse(info)
 
@@ -388,6 +399,7 @@ async def auth_with_email(
     request: Request,
     email: str,
     password: str,
+    register: bool,
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, str]:
@@ -449,17 +461,28 @@ async def auth_with_email(
 
         user = await account.crud.get_user_by_email(db, email)
         if user is None:
-            org, user, _ = await tasks.new_org(
-                user_info.preferred_username,
-                background_tasks,
-                user_info,
-                password=hasher.hash(password),
-            )
+            if not register:
+                logger.debug(
+                    "Email '{email}' used to login but user doesn't exist"
+                )
+                return {"error": "Invalid user or password"}
+            else:
+                org, user, _ = await tasks.new_org(
+                    user_info.preferred_username,
+                    background_tasks,
+                    user_info,
+                    password=hasher.hash(password),
+                )
         elif user.password is None:
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT)
+            logger.debug(
+                "Email '{email}' used to login but account created with "
+                "openid before"
+            )
+            return {"error": "Invalid user or password"}
         else:
             if hasher.verify(str(user.password), password) is False:
-                raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+                logger.debug("Email '{email}' used to login but invalid pwd")
+                return {"error": "Invalid user or password"}
 
             orgs = await organization.crud.get_user_orgs(
                 db, user.id  # type: ignore
