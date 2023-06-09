@@ -47,6 +47,13 @@ dependencies = [
     "croniter>=1.3.15",
     "cron-validator>=1.0.6",
 ]
+gcp = [
+    "google-cloud-kms>=2.13.0",
+    "google-crc32c>=1.5.0",
+    "opentelemetry-exporter-gcp-trace>=1.4.0",
+    "opentelemetry-resourcedetector-gcp>=1.4.0a0",
+    "opentelemetry-propagator-gcp>=1.4.0",
+]
 
 [project.license]
 text = "Commercial"
@@ -129,13 +136,6 @@ cmd = "twine upload --non-interactive --verbose"
 cmd = "cp -r migrations/versions reliably_app/migrations"
 
 [tool.pdm.dev-dependencies]
-prod = [
-    "google-cloud-kms>=2.13.0",
-    "google-crc32c>=1.5.0",
-    "opentelemetry-exporter-gcp-trace>=1.4.0",
-    "opentelemetry-resourcedetector-gcp>=1.4.0a0",
-    "opentelemetry-propagator-gcp>=1.4.0",
-]
 dev = [
     "black>=22.12.0",
     "isort>=5.11.3",
