@@ -14,7 +14,7 @@ RUN apt-get update && \
     pip install --no-cache-dir -q -U --disable-pip-version-check --prefer-binary pip && \
     pip install --no-cache-dir -q --prefer-binary setuptools wheel pdm && \
     pdm config python.use_venv false && \
-    pdm install --prod -G prod -G migrations --no-lock --no-editable && \
+    pdm install --prod -dG prod -G migrations --no-lock --no-editable && \
     chown --recursive svc:svc /home/svc && \
     apt-get remove -y build-essential gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
