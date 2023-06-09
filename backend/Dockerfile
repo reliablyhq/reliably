@@ -7,7 +7,7 @@ RUN groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc
 WORKDIR /home/svc
 
 COPY pyproject.toml pdm.lock README.md /home/svc/
-COPY .git/ /home/svc/.git
+COPY gitcopy/ /home/svc/.git
 COPY docs/ /home/svc/docs
 COPY reliably_app/ /home/svc/reliably_app
 RUN apt-get update && \

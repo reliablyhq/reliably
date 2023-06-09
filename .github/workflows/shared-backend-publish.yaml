@@ -33,7 +33,9 @@ jobs:
     - name: configure docker
       run: gcloud auth configure-docker europe-docker.pkg.dev,us-docker.pkg.dev
     - name: copy git info
-      run: cp -r .git ./backend
+      run: |
+        cp -r .git ./backend
+        mv ./backend/.git ./backend/gitcopy
     - name: meta for the backend image
       id: meta_backend
       uses: docker/metadata-action@v4
