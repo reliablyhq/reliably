@@ -61,11 +61,11 @@ onpremise = [
 ]
 
 gcp = [
-    "google-cloud-kms>=2.13.0",
     "google-crc32c>=1.5.0",
     "opentelemetry-exporter-gcp-trace>=1.4.0",
     "opentelemetry-resourcedetector-gcp>=1.4.0a0",
     "opentelemetry-propagator-gcp>=1.4.0",
+    "google-cloud-kms>=2.13.0",
 ]
 
 [project.scripts]
