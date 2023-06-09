@@ -199,6 +199,7 @@ ignore_obsolete = [
 ignore_missing = [
     "google",
 ]
+ignore_misplaced_dev = ["google_crc32c", "google"]
 
 [tool.deptry.package_module_name_map]
 ruamel = "ruamel"
