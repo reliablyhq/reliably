@@ -72,6 +72,9 @@ jobs:
     - name: Build backend
       working-directory: ./backend
       run: |
+        # copy the db migrations files into the package
+        pdm run include-db-migrations
+
         pdm build --no-sdist -v
 
     - name: Publish
