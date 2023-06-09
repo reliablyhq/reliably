@@ -11,14 +11,14 @@ COPY gitcopy/ /home/svc/.git
 COPY docs/ /home/svc/docs
 COPY reliably_app/ /home/svc/reliably_app
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends build-essential curl libpq-dev gcc && \
+    apt-get install -y --no-install-recommends build-essential curl git libpq-dev gcc && \
     apt-get install -y python3.11 python3.11-dev python3-pip python3.11-venv && \
     curl -sSL https://raw.githubusercontent.com/pdm-project/pdm/main/install-pdm.py | python3 - && \
     export PATH=/root/.local/bin:$PATH && \
     pdm config python.use_venv true && \
     pdm install -v --prod -G prod --no-lock --no-editable && \
     chown --recursive svc:svc /home/svc && \
-    apt-get remove -y build-essential gcc && \
+    apt-get remove -y build-essential git gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 FROM ubuntu:rolling
