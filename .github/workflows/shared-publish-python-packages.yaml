@@ -67,7 +67,7 @@ jobs:
     - name: Install backend dependencies
       working-directory: ./backend
       run: |
-        pdm sync --production --no-self --no-editable -v -G migrations
+        pdm sync --production --no-self --no-editable -v
 
     - name: Build backend
       working-directory: ./backend
@@ -80,7 +80,7 @@ jobs:
     - name: Publish
       working-directory: ./backend
       run: |
-        pdm sync -v -G publisher --no-default --production --no-self --no-editable
+        pdm sync -v -dG publisher --no-default --production --no-self --no-editable
 
         abs=$(readlink -e dist/*.whl)
 

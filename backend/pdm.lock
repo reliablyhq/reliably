@@ -1329,7 +1329,7 @@ summary = "Backport of pathlib-compatible object wrapper for zip files"
 lock_version = "4.2"
 cross_platform = true
 groups = ["default", "cleaner", "dev", "migrations", "prod", "publisher"]
-content_hash = "sha256:cad3bd8e80bcd6b1dde5a41c2a8fa00389e1d57ea42abb52cc199362459f2870"
+content_hash = "sha256:4111c54f8f272e3cb6606ab85d7822b342e8e636fe69bf5a9ebbabbe7d2e244a"
 
 [metadata.files]
 "alembic 1.11.1" = [
