@@ -1,4 +1,4 @@
-from .. import models
+from reliably_app.organization import models
 
 __all__ = ["create_local_resources"]
 
