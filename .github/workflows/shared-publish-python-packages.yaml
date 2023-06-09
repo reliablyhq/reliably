@@ -80,7 +80,7 @@ jobs:
     - name: Publish
       working-directory: ./backend
       run: |
-        pdm sync -v -dG publisher --no-default --production --no-self --no-editable
+        pdm sync -v -dG publisher --no-default --no-self --no-editable
 
         abs=$(readlink -e dist/*.whl)
 

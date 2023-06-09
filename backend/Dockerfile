@@ -16,7 +16,7 @@ RUN apt-get update && \
     curl -sSL https://raw.githubusercontent.com/pdm-project/pdm/main/install-pdm.py | python3 - && \
     export PATH=/root/.local/bin:$PATH && \
     pdm config python.use_venv true && \
-    pdm install -v --prod -dG gcp --no-lock --no-editable && \
+    pdm install -v --prod -G gcp --no-lock --no-editable && \
     chown --recursive svc:svc /home/svc && \
     apt-get remove -y build-essential git gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
