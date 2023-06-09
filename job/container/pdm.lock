@@ -108,18 +108,18 @@ summary = "When they're not builtins, they're boltons."
 
 [[package]]
 name = "boto3"
-version = "1.26.149"
+version = "1.26.150"
 requires_python = ">= 3.7"
 summary = "The AWS SDK for Python"
 dependencies = [
-    "botocore<1.30.0,>=1.29.149",
+    "botocore<1.30.0,>=1.29.150",
     "jmespath<2.0.0,>=0.7.1",
     "s3transfer<0.7.0,>=0.6.0",
 ]
 
 [[package]]
 name = "botocore"
-version = "1.29.149"
+version = "1.29.150"
 requires_python = ">= 3.7"
 summary = "Low-level, data-driven core of boto 3."
 dependencies = [
@@ -243,7 +243,7 @@ dependencies = [
 
 [[package]]
 name = "chaostoolkit-kubernetes"
-version = "0.26.4"
+version = "0.28.0"
 requires_python = ">=3.7"
 summary = "Chaos Toolkit Extension for Kubernetes"
 dependencies = [
@@ -306,7 +306,7 @@ dependencies = [
 
 [[package]]
 name = "chaostoolkit-reliably"
-version = "0.51.0"
+version = "0.52.0"
 requires_python = ">=3.7"
 summary = "Reliably CLI"
 dependencies = [
@@ -1386,7 +1386,7 @@ summary = "Alternative regular expression module, to replace re."
 
 [[package]]
 name = "reliably-cli"
-version = "0.5.57"
+version = "0.6.2"
 requires_python = ">=3.10"
 summary = "Reliably CLI"
 dependencies = [
@@ -1636,13 +1636,13 @@ summary = "HTTP library with thread-safe connection pooling, file post, and more
 
 [[package]]
 name = "websocket-client"
-version = "1.5.2"
+version = "1.5.3"
 requires_python = ">=3.7"
 summary = "WebSocket client for Python with low level API options"
 
 [[package]]
 name = "werkzeug"
-version = "2.3.5"
+version = "2.3.6"
 requires_python = ">=3.8"
 summary = "The comprehensive WSGI web application library."
 dependencies = [
@@ -1827,13 +1827,13 @@ content_hash = "sha256:e11a9cea899a8e7cca808427c39332a0190068010a7f17b9683c49279
     {url = "https://files.pythonhosted.org/packages/22/f0/d81d7f6688d25cfb8b8fce60504c3cbf5d5890b9a1d71911047aa89707c2/boltons-23.0.0-py2.py3-none-any.whl", hash = "sha256:f716a1b57698a5b19062f3146cb5ce3549904028a2f267c2c0cf584eea3ad75b"},
     {url = "https://files.pythonhosted.org/packages/e1/13/1a38fd4ee194985cfc674358fcf2ca10a80c5b14fafa62abbb1e6088fcab/boltons-23.0.0.tar.gz", hash = "sha256:8c50a71829525835ca3c849c7ed2511610c972b4dddfcd41a4a5447222beb4b0"},
 ]
-"boto3 1.26.149" = [
-    {url = "https://files.pythonhosted.org/packages/1c/12/a747e5e24e6219ebee4162723c125083894ec71f4ee1308a6ed1560e4c94/boto3-1.26.149-py3-none-any.whl", hash = "sha256:8763b3abd3abe35be8e948de05f71fad1517ac018908c207babb624d728b684c"},
-    {url = "https://files.pythonhosted.org/packages/2e/bf/7accc2a580b24443e157108107584ed4feace4bb5aef4e6a4897e6f2beb8/boto3-1.26.149.tar.gz", hash = "sha256:9dde9b81a04bf3ec346fbf9a2d005fd22604adf039f1a4d91494e1787a2484e2"},
+"boto3 1.26.150" = [
+    {url = "https://files.pythonhosted.org/packages/37/13/cf36784c8c12cef44ef887f44042a7f8faeff684b469063e67f756911b1d/boto3-1.26.150-py3-none-any.whl", hash = "sha256:0ab83f1b8f997527a513152bc64fd1873536b1d92bdc98cb40f927aca6af6325"},
+    {url = "https://files.pythonhosted.org/packages/e6/0e/d7f8a0228814e3e9b72ba47df668958d9ef0b23e36948ba026a938b75a82/boto3-1.26.150.tar.gz", hash = "sha256:be4e27d48744651fbd0898a6b51faaddd71936651167ba3c2e19855083ce137e"},
 ]
-"botocore 1.29.149" = [
-    {url = "https://files.pythonhosted.org/packages/32/2b/9f342b91b4b2f04282237e12d189a55fb9d307c57e843db8ce19a0940895/botocore-1.29.149.tar.gz", hash = "sha256:2996117aac40e8c30a41e01b16f75f14f1a51fc2fa27ce9090eeece045f0ac35"},
-    {url = "https://files.pythonhosted.org/packages/b9/ec/4ae9f3116cbb6c2b4cdbefe9d8d09c0c3f23000c1df7966df0e5d60db3f2/botocore-1.29.149-py3-none-any.whl", hash = "sha256:b8ffb9ae92d2232dbf0c5e661328f3c174fd55dfd9505626a3606ffdc89268b2"},
+"botocore 1.29.150" = [
+    {url = "https://files.pythonhosted.org/packages/57/70/fea59b13c4b37197c1581dbc7f5d8e1c9ee53e174b63280be8367b23d469/botocore-1.29.150.tar.gz", hash = "sha256:0e8c8f0dab008418e4e136ecf2a450fa01bae5b725b7b43ff7cc13beebbf33aa"},
+    {url = "https://files.pythonhosted.org/packages/d1/65/f3ba7543038cf5d23843fd2446440ecf17ab174ce8c1feafe3b04bc7f316/botocore-1.29.150-py3-none-any.whl", hash = "sha256:9af58faa67c99d860eabba4cd030b5ee5f4e7e1c301edd6a9174419f75b39334"},
 ]
 "brotli 1.0.9" = [
     {url = "https://files.pythonhosted.org/packages/00/7f/6d3405fbbd6883bca364e1d2b8ddbd0617bf063f35bed2c912f8fc723cc2/Brotli-1.0.9-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:b1375b5d17d6145c798661b67e4ae9d5496920d9265e2f00f1c2c0b5ae91fbde"},
@@ -2021,9 +2021,9 @@ content_hash = "sha256:e11a9cea899a8e7cca808427c39332a0190068010a7f17b9683c49279
     {url = "https://files.pythonhosted.org/packages/91/9d/3c07ac249285a1e9b7ec38d352d942d36adcd1568a822aae5ab786bffa4a/chaostoolkit-grafana-0.2.0.tar.gz", hash = "sha256:578ff9cfc5870cfc3dd31f5f718c4e7ba01ab695a9c259afe1e6e76ae2f0c1b5"},
     {url = "https://files.pythonhosted.org/packages/96/ae/68886922874fd9832a9554a36e372703ba20b12d0a08280351b7e2cc9163/chaostoolkit_grafana-0.2.0-py2.py3-none-any.whl", hash = "sha256:d2242a9f01d96991f7a9d9054003d26380cad7099e9a277b5a8ed8eb5e3218a6"},
 ]
-"chaostoolkit-kubernetes 0.26.4" = [
-    {url = "https://files.pythonhosted.org/packages/8e/01/3796e631b418fc05c52c52939bb26cd1c7a992594de689d26d6288efa7ec/chaostoolkit_kubernetes-0.26.4-py3-none-any.whl", hash = "sha256:c9fcc7317933b8debde4333d1568de387bb2fb8971ef750317d6b760128e8f3f"},
-    {url = "https://files.pythonhosted.org/packages/e7/c2/6f6549999df2594e7f02e9dc96bead852ae182f51dce0bfeda862a42002f/chaostoolkit-kubernetes-0.26.4.tar.gz", hash = "sha256:421125f1dc410f430199d4b5cb3b058f232884e699f762d63903eb3860467c88"},
+"chaostoolkit-kubernetes 0.28.0" = [
+    {url = "https://files.pythonhosted.org/packages/73/38/061241b7b2d6ea004474ea65772d9f1057f59bc8e805735ed71068960833/chaostoolkit-kubernetes-0.28.0.tar.gz", hash = "sha256:e9fab6ba59c73456575370294789bb444a315b61789aaf4e11b7adc23ca73764"},
+    {url = "https://files.pythonhosted.org/packages/e3/e8/6a371b0c9c0f8fab0d3393ca809ac7b4a305d379502ef06e317579354861/chaostoolkit_kubernetes-0.28.0-py3-none-any.whl", hash = "sha256:1dd5067188ae3d3b380aee6759f6a5f308209ad27d3d5e06ddae1b07634eef9e"},
 ]
 "chaostoolkit-lib 1.34.1" = [
     {url = "https://files.pythonhosted.org/packages/1e/17/2fedef10c69ca8eb308ddd6478efcf5b9f84b37f366b08d2d5dd68be2228/chaostoolkit_lib-1.34.1-py2.py3-none-any.whl", hash = "sha256:55b8e7edd03d850af8efc1b516205abe313ec797117c509181c0bf3a24721652"},
@@ -2037,9 +2037,9 @@ content_hash = "sha256:e11a9cea899a8e7cca808427c39332a0190068010a7f17b9683c49279
     {url = "https://files.pythonhosted.org/packages/ba/c6/0d8840e1fa438d248418d472a22c1da776fe8694bfdf8bdf97f3aaf0c154/chaostoolkit_prometheus-0.5.0-py2.py3-none-any.whl", hash = "sha256:1131fc56ca119e9df27007cfac1136d8289a1542900cee49216ed83d99731f62"},
     {url = "https://files.pythonhosted.org/packages/e0/98/1e78efdc5347672b566690ce2aec7e7dc2e3597fc4d2e85bde478d655290/chaostoolkit-prometheus-0.5.0.tar.gz", hash = "sha256:8dfacaa43c789122fbe677d7017d5755d2d67fbb2b6b2f86875a5bca8fb09166"},
 ]
-"chaostoolkit-reliably 0.51.0" = [
-    {url = "https://files.pythonhosted.org/packages/5b/60/58c7b12a6cf2a989807485ac04468a2a246face40ff7724c34306c7827c7/chaostoolkit-reliably-0.51.0.tar.gz", hash = "sha256:d2eef7579e904058cd716c661d2f4baf900242b876b6741f2d67310c4dfb5367"},
-    {url = "https://files.pythonhosted.org/packages/9e/f3/148acdeffd8ed1d47fcbd92dc67295a4fdcb6671c500f00a32556e241ac5/chaostoolkit_reliably-0.51.0-py3-none-any.whl", hash = "sha256:5af43cb99c1de5a3af5ce685ea12df5a2fd4c91dabfd806ed302382b5718e7ae"},
+"chaostoolkit-reliably 0.52.0" = [
+    {url = "https://files.pythonhosted.org/packages/d1/7d/2ac702abd4df5af0c88a6b180caccd25d21aa06d7c03de0153c3c79039a9/chaostoolkit-reliably-0.52.0.tar.gz", hash = "sha256:d0d04ccf95563cf456c01b169bbc8a34cb77030ac7f508fcbad5c5ed70d60079"},
+    {url = "https://files.pythonhosted.org/packages/e3/4b/ddf7faa74c56739a18d9810d94afdc19f0f7c907b6dfb08fa32c5298088c/chaostoolkit_reliably-0.52.0-py3-none-any.whl", hash = "sha256:e74058859af36b12850ae1fd24529ff420b58c5caffd11f2bba6fce9b4826c5f"},
 ]
 "chaostoolkit-slack 0.5.7" = [
     {url = "https://files.pythonhosted.org/packages/9f/fb/4b3fb59936cce83d82d14002a07ae47bc1ec06a953a475ff7db453cfb738/chaostoolkit_slack-0.5.7-py2.py3-none-any.whl", hash = "sha256:8c2ea9a69383a0f86dcf18eddcee853333bf59d7dfae0c8fac8b47807f388c3a"},
@@ -3462,9 +3462,9 @@ content_hash = "sha256:e11a9cea899a8e7cca808427c39332a0190068010a7f17b9683c49279
     {url = "https://files.pythonhosted.org/packages/f8/bc/01e6a5597904147d13c1a6dc16ec334b73cddb190b6b8f05fca2c0bfbe89/regex-2023.6.3-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:9edcbad1f8a407e450fbac88d89e04e0b99a08473f666a3f3de0fd292badb6aa"},
     {url = "https://files.pythonhosted.org/packages/f9/a5/703d590158a252b3e96332d7a420669b0395b7b98a2b34395af1f4f8f95f/regex-2023.6.3-cp310-cp310-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:0b49c764f88a79160fa64f9a7b425620e87c9f46095ef9c9920542ab2495c8bc"},
 ]
-"reliably-cli 0.5.57" = [
-    {url = "https://files.pythonhosted.org/packages/7f/f7/8b54d7086300cafa5faa975a6bb4887e035706e29b98d5556fe9e3519c3d/reliably_cli-0.5.57-py3-none-any.whl", hash = "sha256:754aa46886db94b683b4bb448c9ed10a40cebb7870ced71f1ee6e5ead4eab0b6"},
-    {url = "https://files.pythonhosted.org/packages/ae/de/a94f9b3a866e6814cf74df33b3f99a00d059c6f92954bb1a5f8498b4f75c/reliably-cli-0.5.57.tar.gz", hash = "sha256:1952d720fb87c9b046db76f332282a39f4ef58cd547b8c4ae8793055dc2aac13"},
+"reliably-cli 0.6.2" = [
+    {url = "https://files.pythonhosted.org/packages/43/d0/f489083770cfaacab7c8900250b7f7cf72ca479b6817389e878e59b4befb/reliably_cli-0.6.2-py3-none-any.whl", hash = "sha256:a42ec198bacea1bfa4cefb0ffcac06e4db62526f56a87d3a15367f47368d06c9"},
+    {url = "https://files.pythonhosted.org/packages/ab/87/505f62327479dd6f40229858dbe0ae1d18dadfdc5391d8d2bd07331c3aa8/reliably_cli-0.6.2.tar.gz", hash = "sha256:7f402bb38837a0668298ad6581508015a4470f0e15b830e564ad047b2f6fd8f6"},
 ]
 "requests 2.31.0" = [
     {url = "https://files.pythonhosted.org/packages/70/8e/0e2d847013cb52cd35b38c009bb167a1a26b2ce6cd6965bf26b47bc0bf44/requests-2.31.0-py3-none-any.whl", hash = "sha256:58cd2187c01e70e6e26505bca751777aa9f2ee0b7f4300988b709f44e013003f"},
@@ -3606,13 +3606,13 @@ content_hash = "sha256:e11a9cea899a8e7cca808427c39332a0190068010a7f17b9683c49279
     {url = "https://files.pythonhosted.org/packages/c5/05/c214b32d21c0b465506f95c4f28ccbcba15022e000b043b72b3df7728471/urllib3-1.26.16-py2.py3-none-any.whl", hash = "sha256:8d36afa7616d8ab714608411b4a3b13e58f463aee519024578e062e141dce20f"},
     {url = "https://files.pythonhosted.org/packages/e2/7d/539e6f0cf9f0b95b71dd701a56dae89f768cd39fd8ce0096af3546aeb5a3/urllib3-1.26.16.tar.gz", hash = "sha256:8f135f6502756bde6b2a9b28989df5fbe87c9970cecaa69041edcce7f0589b14"},
 ]
-"websocket-client 1.5.2" = [
-    {url = "https://files.pythonhosted.org/packages/3f/f2/2624e12ef854ee667d92ac5dc7815932095e0852e5ff2b2bf57feda8a11b/websocket-client-1.5.2.tar.gz", hash = "sha256:c7d67c13b928645f259d9b847ab5b57fd2d127213ca41ebd880de1f553b7c23b"},
-    {url = "https://files.pythonhosted.org/packages/86/5c/2ebfbb7d4dbb7f35a1f70c40d003f7844d78945ac7c69757067ebaea9c78/websocket_client-1.5.2-py3-none-any.whl", hash = "sha256:f8c64e28cd700e7ba1f04350d66422b6833b82a796b525a51e740b8cc8dab4b1"},
+"websocket-client 1.5.3" = [
+    {url = "https://files.pythonhosted.org/packages/98/be/1aa255e5b937e62ca81b6d990e372bc013e355bd8048b8579eefe24ad57d/websocket-client-1.5.3.tar.gz", hash = "sha256:b96f3bce3e54e3486ebe6504bc22bd4c140392bd2eb71764db29be8f2639aa65"},
+    {url = "https://files.pythonhosted.org/packages/c6/12/76e939a8b7757eb7675d5b8996e07733a180161397ed0904c16128721e40/websocket_client-1.5.3-py3-none-any.whl", hash = "sha256:3566f8467cd350874c4913816355642a4942f6c1ed1e9406e3d42fae6d6c072a"},
 ]
-"werkzeug 2.3.5" = [
-    {url = "https://files.pythonhosted.org/packages/42/bc/eab59b4c4ad1a3d70424fb8b3970be753577a3b5f8e3142d0c744885091d/Werkzeug-2.3.5.tar.gz", hash = "sha256:f6426f626540009131f06482c73f10c536efd47125afc63c850cc950db9ae585"},
-    {url = "https://files.pythonhosted.org/packages/46/f9/c25e781ee706fd9f487048b6b639836b0a3e22547c9591de1b77343e4031/Werkzeug-2.3.5-py3-none-any.whl", hash = "sha256:26c6a6a63a8a8d10a8d4e13e7f10821772ff5f138909262e89e946717c72b857"},
+"werkzeug 2.3.6" = [
+    {url = "https://files.pythonhosted.org/packages/ba/d6/8040faecaba2feb84e1647af174b3243c9b90c163c7ea407820839931efe/Werkzeug-2.3.6-py3-none-any.whl", hash = "sha256:935539fa1413afbb9195b24880778422ed620c0fc09670945185cce4d91a8890"},
+    {url = "https://files.pythonhosted.org/packages/d1/7e/c35cea5749237d40effc50ed1a1c7518d9f2e768fcf30b4e9ea119e74975/Werkzeug-2.3.6.tar.gz", hash = "sha256:98c774df2f91b05550078891dee5f0eb0cb797a522c757a2452b9cee5b202330"},
 ]
 "wrapt 1.15.0" = [
     {url = "https://files.pythonhosted.org/packages/0c/6e/f80c23efc625c10460240e31dcb18dd2b34b8df417bc98521fbfd5bc2e9a/wrapt-1.15.0-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:21f6d9a0d5b3a207cdf7acf8e58d7d13d463e639f0c7e01d82cdb671e6cb7923"},
