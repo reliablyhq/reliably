@@ -21,6 +21,12 @@
       >
         <ReliablyLogo />
       </span>
+      <span
+        v-else-if="deployment.definition.type === 'docker'"
+        title="Docker Deployment"
+      >
+        <DockerLogo />
+      </span>
     </div>
     <div class="tableList__cell deploymentPreview__name">
       <a :href="`/deployments/view?id=${deployment.id}`">
@@ -76,6 +82,7 @@ import type { Repository } from "@/types/ui-types";
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 import ReliablyLogo from "@/components/svg/ReliablyRLogo.vue";
+import DockerLogo from "@/components/svg/DockerLogo.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";

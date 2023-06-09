@@ -24,6 +24,7 @@
           <option value="github">GitHub</option>
           <option value="reliably_cloud">Reliably Cloud</option>
           <option value="reliably_cli">Reliably CLI</option>
+          <option value="docker">Docker</option>
         </select>
       </div>
       <template v-if="definitionType === 'github'">
@@ -87,6 +88,23 @@
           </p>
         </div>
       </template>
+      <template v-else-if="definitionType === 'docker'">
+        <div class="inputWrapper">
+          <label for="dockerName">
+            Docker image name <span class="required">Required</span>
+          </label>
+          <input
+            type="string"
+            name="dockerName"
+            id="dockerName"
+            v-model="definitionDockerImageName"
+            required
+          />
+          <p class="inputWrapper__help">
+            The name of the Docker image this deployment will be targeting
+          </p>
+        </div>
+      </template>
       <div class="inputWrapper">
         <button
           @click.prevent="proceed"
@@ -111,6 +129,7 @@ const definitionRepo = ref<string>("");
 const definitionBranch = ref<string>("main");
 const definitionUsername = ref<string>("");
 const definitionToken = ref<string>("");
+const definitionDockerImageName = ref<string>("");
 
 const isSubmitDisabled = computed<boolean>(() => {
   if (definitionType.value === "") {
