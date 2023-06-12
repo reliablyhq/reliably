@@ -3,6 +3,10 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import PageHeader from "@/components/_ui/PageHeader.astro";
 import PageIntro from "@/components/_ui/PageIntro.astro";
 import DeploymentForm from "@/components/deployments/DeploymentForm.vue";
+
+const deployments: string[] = import.meta.env.DEPLOYMENTS_TYPES
+  ? import.meta.env.DEPLOYMENTS_TYPES.split(",")
+  : [];
 ---
 
 <BaseLayout
@@ -15,7 +19,7 @@ import DeploymentForm from "@/components/deployments/DeploymentForm.vue";
       A deployment is an environment that can run your Chaos Toolkit plans.
     </PageIntro>
     <section class="newDeployment">
-      <DeploymentForm client:load />
+      <DeploymentForm supported={deployments} client:load />
     </section>
   </div>
 </BaseLayout>
