@@ -91,7 +91,7 @@
           <span v-else-if="e.topic === 'run'">View Action run</span>
         </a>
         <a
-          :href="`/api/organization/${orgId}/experiments/${exec.experiment_id}/executions/${exec.id}/results`"
+          :href="`${baseApiUrl}/organization/${orgId}/experiments/${exec.experiment_id}/executions/${exec.id}/results`"
           class="button button--icon hasTooltip hasTooltip--bottom-center"
           aria-label="Journal"
           label="Journal"
@@ -102,7 +102,7 @@
         </a>
         <a
           v-if="exec.user_state.current === 'finished'"
-          :href="`/api/organization/${orgId}/experiments/${exec.experiment_id}/executions/${exec.id}/log`"
+          :href="`${baseApiUrl}/organization/${orgId}/experiments/${exec.experiment_id}/executions/${exec.id}/log`"
           class="button button--icon hasTooltip hasTooltip--bottom-center"
           aria-label="Logs"
           label="Logs"
@@ -269,6 +269,8 @@ import {
 } from "@/utils/strings";
 import { hasProp } from "@/utils/objects";
 import type { Environment } from "@/types/environments";
+
+const baseApiUrl: string = import.meta.env.PUBLIC_API_URL;
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);

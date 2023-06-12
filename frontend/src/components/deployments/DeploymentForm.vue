@@ -21,10 +21,14 @@
         <label for="type">Type <span class="required">Required</span></label>
         <select name="type" id="type" v-model="definitionType" required>
           <option value="">Select deployment type</option>
-          <option value="github">GitHub</option>
-          <option value="reliably_cloud">Reliably Cloud</option>
-          <option value="reliably_cli">Reliably CLI</option>
-          <option value="container">Docker</option>
+          <option v-if="supports('github')" value="github">GitHub</option>
+          <option v-if="supports('cloud')" value="reliably_cloud">
+            Reliably Cloud
+          </option>
+          <option v-if="supports('cli')" value="reliably_cli">
+            Reliably CLI
+          </option>
+          <option v-if="supports('docker')" value="container">Docker</option>
         </select>
       </div>
       <template v-if="definitionType === 'github'">
@@ -119,9 +123,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { toRefs, ref, computed } from "vue";
 import type { Deployment } from "@/types/deployments";
 import { createDeployment } from "@/stores/deployments";
+
+const props = defineProps<{
+  supported: string[];
+}>();
+const { supported } = toRefs(props);
+
+function supports(type: string): boolean {
+  return supported.value.includes(type);
+}
 
 const deploymentName = ref<string>("");
 const definitionType = ref<string>("");
