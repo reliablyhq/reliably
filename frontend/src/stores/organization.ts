@@ -15,10 +15,7 @@ import { increaseLoaderCounter, decreaseLoaderCounter } from "./loader";
 import { addNotification } from "./notifications";
 
 /* c8 ignore start */
-const useMockApi = import.meta.env === undefined || import.meta.env.DEV;
-const baseApiUrl: string = useMockApi
-  ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
-  : "/api";
+const baseApiUrl: string = import.meta.env.PUBLIC_API_URL;
 /* c8 ignore stop */
 
 const context = useStore(organizationToken);
