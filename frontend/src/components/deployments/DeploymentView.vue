@@ -41,6 +41,13 @@
       >
         <ReliablyLogo />
       </span>
+      <span
+        class="deploymentInfo__icon"
+        title="Docker Deployment"
+        v-else-if="deploy.definition.type === 'docker'"
+      >
+        <DockerLogo />
+      </span>
       Created <TimeAgo :timestamp="deploy.created_date" />
       <span v-if="deploy.definition.type === 'github'">
         for repository {{ repository?.organization }}/<strong>{{
@@ -51,6 +58,12 @@
           (deploy.definition as GitHubDeploymentDefinition).name
         }}</strong></span
       >
+      <span v-else-if="deploy.definition.type === 'container'">
+        for image
+        <strong>{{
+          (deploy.definition as ContainerDeploymentDefinition).image
+        }}</strong>
+      </span>
     </section>
     <section class="deploymentHelp">
       <a
@@ -87,6 +100,7 @@ import { shortenUuid, urlToRepository } from "@/utils/strings";
 import type {
   Deployment,
   GitHubDeploymentDefinition,
+  ContainerDeploymentDefinition,
 } from "@/types/deployments";
 import type { Repository } from "@/types/ui-types";
 
@@ -101,6 +115,7 @@ import DeploymentPlans from "@/components/plans/DeploymentPlans.vue";
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 import ReliablyLogo from "@/components/svg/ReliablyRLogo.vue";
+import DockerLogo from "@/components/svg/DockerLogo.vue";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);

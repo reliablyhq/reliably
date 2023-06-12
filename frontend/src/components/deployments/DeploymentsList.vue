@@ -7,7 +7,7 @@
         class="tableList__cell tableList__cell--center tableList__cell--status"
       ></div>
       <div class="tableList__cell">Name</div>
-      <div class="tableList__cell">Repository</div>
+      <div class="tableList__cell">Target</div>
       <div class="tableList__cell">
         <span class="screen-reader-text">Actions</span>
       </div>

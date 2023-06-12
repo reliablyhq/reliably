@@ -21,6 +21,12 @@
       >
         <ReliablyLogo />
       </span>
+      <span
+        v-else-if="deployment.definition.type === 'container'"
+        title="Docker Container Deployment"
+      >
+        <DockerLogo />
+      </span>
     </div>
     <div class="tableList__cell deploymentPreview__name">
       <a :href="`/deployments/view?id=${deployment.id}`">
@@ -28,9 +34,12 @@
       </a>
       <small>Created <TimeAgo :timestamp="deployment.created_date" /></small>
     </div>
-    <div class="tableList__cell deploymentPreview__repo">
+    <div
+      v-if="deployment.definition.type === 'github'"
+      class="tableList__cell deploymentPreview__repo"
+    >
       <a
-        v-if="deployment.definition.type === 'github'"
+        
         :href="(deployment.definition as GitHubDeploymentDefinition).repo"
         target="_blank"
         rel="noreferer noopener"
@@ -39,11 +48,19 @@
           {{ repository!.repository }}
         </strong>
       </a>
-      <small v-if="deployment.definition.type === 'github'"
-        >Environment:
-        {{ (deployment.definition as GitHubDeploymentDefinition).name }}</small
-      >
+      <small>
+        Environment: {{ (deployment.definition as GitHubDeploymentDefinition).name }}
+      </small>
     </div>
+    <div
+      v-else-if="deployment.definition.type === 'container'"
+      class="tableList__cell deploymentPreview__repo"
+    >
+      <strong>
+        {{ (deployment.definition as ContainerDeploymentDefinition).image }}
+      </strong>
+    </div>
+    <div v-else></div>
     <div class="tableList__cell tableList__cell--small">
       <DeleteButton @click.prevent="displayDelete" />
     </div>
@@ -70,12 +87,14 @@
 import { toRefs, computed, ref } from "vue";
 import type {
   Deployment,
+  ContainerDeploymentDefinition,
   GitHubDeploymentDefinition,
 } from "@/types/deployments";
 import type { Repository } from "@/types/ui-types";
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 import ReliablyLogo from "@/components/svg/ReliablyRLogo.vue";
+import DockerLogo from "@/components/svg/DockerLogo.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
