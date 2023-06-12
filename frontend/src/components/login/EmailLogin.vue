@@ -135,7 +135,7 @@
 import { toRefs, ref, computed, onMounted, watch } from "vue";
 
 import { loginWithEmail } from "@/stores/user";
-import type { LoginAppResponse } from "@/types/user";
+import type { LoginApiResponse, LoginAppResponse } from "@/types/user";
 
 import EyeIcon from "@/components/svg/EyeIcon.vue";
 import EyeOffIcon from "@/components/svg/EyeOffIcon.vue";
@@ -144,8 +144,9 @@ import HelpCircle from "@/components/svg/HelpCircle.vue";
 
 const props = defineProps<{
   register: boolean;
+  join: boolean;
 }>();
-const { register } = toRefs(props);
+const { register, join } = toRefs(props);
 
 const loginEmail = ref<string>("");
 const emailInput = ref(null);
@@ -155,6 +156,7 @@ const revealPasswordMessage = computed<string>(() => {
   return isPasswordVisible.value ? "Hide password" : "Reveal password";
 });
 const acceptTOS = ref<boolean>(false);
+const inviteHash = ref<string>("");
 
 const pwHas8Characters = computed<boolean>(() => {
   return loginPassword.value.length > 7;
@@ -197,8 +199,15 @@ function handleEmailErrors() {
   });
 }
 
+function setInviteHash() {
+  let location = window.location;
+  let p = new URLSearchParams(location.search);
+  if (p.has("invite")) {
+    inviteHash.value = p.get("invite")!;
+  }
+}
+
 async function submitLogin() {
-  console.log("Trying to login");
   emailErrors.value = [];
   if (!(emailInput.value! as HTMLInputElement).checkValidity()) {
     emailHasErrors.value = true;
@@ -207,17 +216,19 @@ async function submitLogin() {
   }
 
   if (!emailHasErrors && loginPassword.value.length > 0) {
-    console.log("Ready to login");
-    await loginWithEmail({
-      email: loginEmail.value,
-      password: loginPassword.value,
-      register: false,
-    });
+    await loginWithEmail(
+      {
+        email: loginEmail.value,
+        password: loginPassword.value,
+        register: false,
+      },
+      join.value,
+      inviteHash.value
+    );
   }
 }
 
 async function submitRegister() {
-  console.log("Trying to register");
   emailErrors.value = [];
   if (!(emailInput.value! as HTMLInputElement).checkValidity()) {
     emailHasErrors.value = true;
@@ -246,17 +257,27 @@ async function submitRegister() {
     !passwordHasErrors.value &&
     !tosHaveErrors.value
   ) {
-    console.log("Ready to register");
-    let loginResponse: LoginAppResponse = await loginWithEmail({
-      email: loginEmail.value,
-      password: loginPassword.value,
-      register: true,
-    });
+    let loginResponse: LoginAppResponse = await loginWithEmail(
+      {
+        email: loginEmail.value,
+        password: loginPassword.value,
+        register: true,
+      },
+      join.value,
+      inviteHash.value
+    );
     if (loginResponse.status === 200) {
-      console.log("Login Successful. Info:");
-      console.log(loginResponse.api_response);
       hasApiErrors.value = false;
       apiErrorMessage.value = "";
+      let location = window.location;
+      let qsarr: string[] = [];
+      let params: LoginApiResponse = loginResponse.api_response!;
+      let keys = Object.keys(params) as Array<keyof LoginApiResponse>;
+      keys.forEach((k: keyof LoginApiResponse) => {
+        qsarr.push(`${k}=${params[k]}`);
+      });
+      const qs: string = qsarr.join("&");
+      location.assign(`/authorized/?${qs}`);
     } else {
       hasApiErrors.value = true;
       apiErrorMessage.value = loginResponse.message;
@@ -270,6 +291,9 @@ function togglePasswordVisibility() {
 
 onMounted(() => {
   handleEmailErrors();
+  if (join !== undefined && join.value === true) {
+    setInviteHash();
+  }
 });
 
 watch(register, () => {

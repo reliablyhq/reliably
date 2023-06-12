@@ -64,7 +64,7 @@
       <div class="screen-reader-text">
         Register and login with an email address
       </div>
-      <EmailLogin :register="isRegisterActive" />
+      <EmailLogin :register="isRegisterActive" :join="join || false" />
     </div>
     <p v-if="hasLoginFailed" class="login__error">
       We couldn't log you in. Please try again.
@@ -102,7 +102,7 @@ function setLoginMode(option: string) {
       "//" +
       window.location.host +
       window.location.pathname +
-      `?${params.value}`;
+      `${params.value !== "" ? "?" + params.value : ""}`;
     window.history.pushState({ path: newUrl }, "", newUrl);
     loginOption.value = "login";
   } else if (option === "register") {
@@ -111,7 +111,7 @@ function setLoginMode(option: string) {
       "//" +
       window.location.host +
       window.location.pathname +
-      `?register=true&${params.value}`;
+      `?register=true${params.value !== "" ? "&" + params.value : ""}`;
     window.history.pushState({ path: newUrl }, "", newUrl);
     loginOption.value = "register";
   }
@@ -146,6 +146,8 @@ const getLoginStatus = () => {
 };
 
 const params = ref<string>("");
+const apiParams = ref<string>("");
+
 function getRedirectParameters() {
   let location = window.location;
   let p = new URLSearchParams(location.search);
@@ -155,10 +157,9 @@ function getRedirectParameters() {
     p.has("plan")
   ) {
     params.value = `redirect_to=subscribe&plan=${p.get("plan")}`;
+    apiParams.value = `&redirect_to=subscribe&plan=${p.get("plan")}`;
   }
 }
-
-const apiParams = ref<string>("");
 
 function getInviteParameters() {
   if (join !== undefined && join.value === true) {
