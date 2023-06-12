@@ -34,8 +34,8 @@
           </label>
           <input
             type="url"
-            name="repo"
-            id="repo"
+            name="deploymentRepo"
+            id="deploymentRepo"
             v-model="definitionRepo"
             required
           />
@@ -47,8 +47,8 @@
           </label>
           <input
             type="text"
-            name="branch"
-            id="branch"
+            name="deploymentBranch"
+            id="deploymentBranch"
             v-model="definitionBranch"
             required
           />
