@@ -135,7 +135,7 @@
 import { toRefs, ref, computed, onMounted, watch } from "vue";
 
 import { loginWithEmail } from "@/stores/user";
-import type { LoginAppResponse } from "@/types/user";
+import type { LoginApiResponse, LoginAppResponse } from "@/types/user";
 
 import EyeIcon from "@/components/svg/EyeIcon.vue";
 import EyeOffIcon from "@/components/svg/EyeOffIcon.vue";
@@ -269,6 +269,15 @@ async function submitRegister() {
     if (loginResponse.status === 200) {
       hasApiErrors.value = false;
       apiErrorMessage.value = "";
+      let location = window.location;
+      let qsarr: string[] = [];
+      let params: LoginApiResponse = loginResponse.api_response!;
+      let keys = Object.keys(params) as Array<keyof LoginApiResponse>;
+      keys.forEach((k: keyof LoginApiResponse) => {
+        qsarr.push(`${k}=${params[k]}`);
+      });
+      const qs: string = qsarr.join("&");
+      location.assign(`/authorized/?${qs}`);
     } else {
       hasApiErrors.value = true;
       apiErrorMessage.value = loginResponse.message;
