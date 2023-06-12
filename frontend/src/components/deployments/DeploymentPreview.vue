@@ -34,9 +34,12 @@
       </a>
       <small>Created <TimeAgo :timestamp="deployment.created_date" /></small>
     </div>
-    <div class="tableList__cell deploymentPreview__repo">
+    <div
+      v-if="deployment.definition.type === 'github'"
+      class="tableList__cell deploymentPreview__repo"
+    >
       <a
-        v-if="deployment.definition.type === 'github'"
+        
         :href="(deployment.definition as GitHubDeploymentDefinition).repo"
         target="_blank"
         rel="noreferer noopener"
@@ -45,11 +48,19 @@
           {{ repository!.repository }}
         </strong>
       </a>
-      <small v-if="deployment.definition.type === 'github'"
-        >Environment:
-        {{ (deployment.definition as GitHubDeploymentDefinition).name }}</small
-      >
+      <small>
+        Environment: {{ (deployment.definition as GitHubDeploymentDefinition).name }}
+      </small>
     </div>
+    <div
+      v-else-if="deployment.definition.type === 'docker'"
+      class="tableList__cell deploymentPreview__repo"
+    >
+      <strong>
+        {{ (deployment.definition as DockerDeploymentDefinition).image_name }}
+      </strong>
+    </div>
+    <div v-else></div>
     <div class="tableList__cell tableList__cell--small">
       <DeleteButton @click.prevent="displayDelete" />
     </div>
@@ -76,6 +87,7 @@
 import { toRefs, computed, ref } from "vue";
 import type {
   Deployment,
+  DockerDeploymentDefinition,
   GitHubDeploymentDefinition,
 } from "@/types/deployments";
 import type { Repository } from "@/types/ui-types";

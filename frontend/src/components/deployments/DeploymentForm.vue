@@ -142,6 +142,10 @@ const isSubmitDisabled = computed<boolean>(() => {
       definitionUsername.value === "" ||
       definitionToken.value === ""
     );
+  } else if (definitionType.value === "docker") {
+    return (
+      deploymentName.value === "" || definitionDockerImageName.value === ""
+    );
   } else if (definitionType.value === "reliably_cloud") {
     return deploymentName.value === "";
   } else if (definitionType.value === "reliably_cli") {
@@ -165,6 +169,11 @@ const proceed = async () => {
       branch: definitionBranch.value,
       username: definitionUsername.value,
       token: definitionToken.value,
+    };
+  } else if (definitionType.value === "docker") {
+    deployment.definition = {
+      type: definitionType.value,
+      image_name: definitionDockerImageName.value,
     };
   }
   await createDeployment(deployment);
