@@ -537,19 +537,6 @@ watch(experiment, async () => {
         margin-bottom: var(--space-medium);
       }
     }
-
-    &__unsetDefault {
-      // background-color: transparent;
-      // border: none;
-      // cursor: pointer;
-
-      // color: var(--text-color);
-      // font-size: 1.6rem;
-
-      // &:hover {
-      //   text-decoration: underline;
-      // }
-    }
   }
 
   .editMetadata {
