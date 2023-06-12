@@ -274,7 +274,11 @@ async function submitRegister() {
       let params: LoginApiResponse = loginResponse.api_response!;
       let keys = Object.keys(params) as Array<keyof LoginApiResponse>;
       keys.forEach((k: keyof LoginApiResponse) => {
-        qsarr.push(`${k}=${params[k]}`);
+        if (k === "org_id") {
+          qsarr.push(`orgid=${params[k]}`);
+        } else {
+          qsarr.push(`${k}=${params[k]}`);
+        }
       });
       const qs: string = qsarr.join("&");
       location.assign(`/authorized/?${qs}`);
