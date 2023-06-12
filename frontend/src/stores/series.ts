@@ -25,7 +25,9 @@ import type { Notification } from "@/types/ui-types";
 import dayjs from "dayjs";
 
 /* c8 ignore start */
-const baseApiUrl: string = import.meta.env.PUBLIC_API_URL;
+const baseApiUrl: string = import.meta.env === undefined
+  ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
+  : import.meta.env.PUBLIC_API_URL;
 const useMockApi = 
   baseApiUrl === "https://62ff903e9350a1e548e1952e.mockapi.io/api";
 
