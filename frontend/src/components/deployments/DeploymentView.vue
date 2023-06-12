@@ -58,10 +58,10 @@
           (deploy.definition as GitHubDeploymentDefinition).name
         }}</strong></span
       >
-      <span v-else-if="deploy.definition.type === 'docker'">
+      <span v-else-if="deploy.definition.type === 'container'">
         for image
         <strong>{{
-          (deploy.definition as DockerDeploymentDefinition).image_name
+          (deploy.definition as ContainerDeploymentDefinition).image
         }}</strong>
       </span>
     </section>
@@ -100,7 +100,7 @@ import { shortenUuid, urlToRepository } from "@/utils/strings";
 import type {
   Deployment,
   GitHubDeploymentDefinition,
-  DockerDeploymentDefinition,
+  ContainerDeploymentDefinition,
 } from "@/types/deployments";
 import type { Repository } from "@/types/ui-types";
 

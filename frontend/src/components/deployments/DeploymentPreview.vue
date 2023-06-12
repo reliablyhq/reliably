@@ -22,8 +22,8 @@
         <ReliablyLogo />
       </span>
       <span
-        v-else-if="deployment.definition.type === 'docker'"
-        title="Docker Deployment"
+        v-else-if="deployment.definition.type === 'container'"
+        title="Docker Container Deployment"
       >
         <DockerLogo />
       </span>
@@ -53,11 +53,11 @@
       </small>
     </div>
     <div
-      v-else-if="deployment.definition.type === 'docker'"
+      v-else-if="deployment.definition.type === 'container'"
       class="tableList__cell deploymentPreview__repo"
     >
       <strong>
-        {{ (deployment.definition as DockerDeploymentDefinition).image_name }}
+        {{ (deployment.definition as ContainerDeploymentDefinition).image }}
       </strong>
     </div>
     <div v-else></div>
@@ -87,7 +87,7 @@
 import { toRefs, computed, ref } from "vue";
 import type {
   Deployment,
-  DockerDeploymentDefinition,
+  ContainerDeploymentDefinition,
   GitHubDeploymentDefinition,
 } from "@/types/deployments";
 import type { Repository } from "@/types/ui-types";

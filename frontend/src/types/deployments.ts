@@ -3,7 +3,7 @@ export interface Deployment {
   definition:
     | GitHubDeploymentDefinition
     | ReliablyDeploymentDefinition
-    | DockerDeploymentDefinition;
+    | ContainerDeploymentDefinition;
   id?: string;
   org_id?: string;
   created_date?: Date | string;
@@ -40,7 +40,7 @@ interface ReliablyDeploymentDefinition {
   type: string;
 }
 
-export interface DockerDeploymentDefinition {
+export interface ContainerDeploymentDefinition {
   type: string;
-  image_name: string;
+  image: string;
 }

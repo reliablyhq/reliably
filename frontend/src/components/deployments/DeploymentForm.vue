@@ -24,7 +24,7 @@
           <option value="github">GitHub</option>
           <option value="reliably_cloud">Reliably Cloud</option>
           <option value="reliably_cli">Reliably CLI</option>
-          <option value="docker">Docker</option>
+          <option value="container">Docker</option>
         </select>
       </div>
       <template v-if="definitionType === 'github'">
@@ -88,7 +88,7 @@
           </p>
         </div>
       </template>
-      <template v-else-if="definitionType === 'docker'">
+      <template v-else-if="definitionType === 'container'">
         <div class="inputWrapper">
           <label for="dockerName">
             Docker image name <span class="required">Required</span>
@@ -97,7 +97,7 @@
             type="string"
             name="dockerName"
             id="dockerName"
-            v-model="definitionDockerImageName"
+            v-model="definitionImageName"
             required
           />
           <p class="inputWrapper__help">
@@ -129,7 +129,7 @@ const definitionRepo = ref<string>("");
 const definitionBranch = ref<string>("main");
 const definitionUsername = ref<string>("");
 const definitionToken = ref<string>("");
-const definitionDockerImageName = ref<string>("");
+const definitionImageName = ref<string>("");
 
 const isSubmitDisabled = computed<boolean>(() => {
   if (definitionType.value === "") {
@@ -142,10 +142,8 @@ const isSubmitDisabled = computed<boolean>(() => {
       definitionUsername.value === "" ||
       definitionToken.value === ""
     );
-  } else if (definitionType.value === "docker") {
-    return (
-      deploymentName.value === "" || definitionDockerImageName.value === ""
-    );
+  } else if (definitionType.value === "container") {
+    return deploymentName.value === "" || definitionImageName.value === "";
   } else if (definitionType.value === "reliably_cloud") {
     return deploymentName.value === "";
   } else if (definitionType.value === "reliably_cli") {
@@ -173,7 +171,7 @@ const proceed = async () => {
   } else if (definitionType.value === "docker") {
     deployment.definition = {
       type: definitionType.value,
-      image_name: definitionDockerImageName.value,
+      image: definitionImageName.value,
     };
   }
   await createDeployment(deployment);
