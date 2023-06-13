@@ -3,7 +3,7 @@
     class="createExperimentField inputWrapper inputWrapper--wide"
     :class="{ 'inputWrapper--error': hasError }"
   >
-    <div v-if="configuration.type === 'boolean'">
+    <div v-if="configuration.data_type === 'boolean'">
       <label :id="`preview-${index}-label`">
         {{ configuration.title }}
         <span v-if="configuration.required" class="required">Required</span>
@@ -38,7 +38,7 @@
         {{ errorMessage }}
       </p>
     </div>
-    <div v-else-if="configuration.type === 'object'">
+    <div v-else-if="configuration.data_type === 'object'">
       <label :for="`preview-${index}`">
         {{ configuration.title }}
         <span v-if="configuration.required" class="required"> Required </span>
@@ -51,7 +51,7 @@
         {{ errorMessage }}
       </p>
     </div>
-    <div v-else-if="configuration.type === 'number'">
+    <div v-else-if="configuration.data_type === 'number'">
       <label :for="`preview-${index}`">
         {{ configuration.title }}
         <span v-if="configuration.required" class="required"> Required </span>
@@ -71,7 +71,7 @@
         {{ errorMessage }}
       </p>
     </div>
-    <div v-else-if="configuration.type === 'string'">
+    <div v-else-if="configuration.data_type === 'string'">
       <label :for="`preview-${index}`">
         {{ configuration.title }}
         <span v-if="configuration.required" class="required"> Required </span>
@@ -133,9 +133,9 @@ const returnedValue = computed<
 >(() => {
   hasError.value = false;
   errorMessage.value = "";
-  if (configuration.value.type === "string") {
+  if (configuration.value.data_type === "string") {
     return internalValue.value;
-  } else if (configuration.value.type === "number") {
+  } else if (configuration.value.data_type === "number") {
     const n: number = parseFloat(internalValue.value!);
     if (isNaN(n)) {
       hasError.value = true;
@@ -143,7 +143,7 @@ const returnedValue = computed<
     } else {
       return n;
     }
-  } else if (configuration.value.type === "boolean") {
+  } else if (configuration.value.data_type === "boolean") {
     if (internalValue.value === "false") {
       return false;
     } else if (internalValue.value === "true") {
@@ -151,7 +151,7 @@ const returnedValue = computed<
     } else {
       return null;
     }
-  } else if (configuration.value.type === "object") {
+  } else if (configuration.value.data_type === "object") {
     try {
       return JSON.parse(internalValue.value!);
     } catch (e) {
@@ -166,11 +166,11 @@ function refreshInternals() {
     configuration.value.default !== null &&
     configuration.value.default !== undefined
   ) {
-    if (configuration.value.type === "string") {
+    if (configuration.value.data_type === "string") {
       internalValue.value = configuration.value.default as string;
-    } else if (configuration.value.type === "number") {
+    } else if (configuration.value.data_type === "number") {
       internalValue.value = (configuration.value.default as number).toString();
-    } else if (configuration.value.type === "boolean") {
+    } else if (configuration.value.data_type === "boolean") {
       if (configuration.value.default !== "") {
         internalValue.value = configuration.value.default ? "true" : "false";
       } else {
