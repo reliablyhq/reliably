@@ -101,7 +101,7 @@ export const updateUserEmail = action(
 );
 
 export const loginWithEmail = async (loginInfo: LoginInfo, join: boolean, hash: string): Promise<LoginAppResponse> => {
-  let url = `${baseApiUrl}/login/with/email`;
+  let url = `/login/with/email`;
   if (join) {
     url = `${url}?join=${hash}`
   }
