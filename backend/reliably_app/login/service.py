@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from reliably_app import account, hasher, organization
+from reliably_app.config import get_settings
 from reliably_app.database import SessionLocal
 from reliably_app.dependencies.billing import must_be_within_billing_limits
 from reliably_app.dependencies.database import get_db
@@ -60,7 +61,7 @@ async def login_with_email(
     background_tasks: BackgroundTasks,
     email: Annotated[str, Body(min_length=3)],
     password: Annotated[str, Body(min_length=8)],
-    register: bool = False,
+    register: Annotated[bool, Body()] = False,
     db: AsyncSession = Depends(get_db),
 ) -> JSONResponse:
     bail_if_feature_not_enabled("login-via-email")
@@ -452,7 +453,7 @@ async def auth_with_email(
                 "email": email,
                 "preferred_username": email,
                 "profile": None,
-                "picture": None,
+                "picture": "",
                 "website": None,
                 "given_name": None,
                 "family_name": None,
@@ -473,6 +474,11 @@ async def auth_with_email(
                     user_info,
                     password=hasher.hash(password),
                 )
+                settings = get_settings()
+                if settings.ON_PREMISE:
+                    await tasks.auto_join_orgs(
+                        settings.ON_PREMISE_ORGANIZATIONS, user
+                    )
         elif user.password is None:
             logger.debug(
                 "Email '{email}' used to login but account created with "

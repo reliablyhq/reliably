@@ -58,6 +58,7 @@ Documentation = "https://reliably.com/docs/"
 [project.optional-dependencies]
 onpremise = [
     "alembic>=1.9.0",
+    "rich>=13.4.2",
 ]
 
 gcp = [

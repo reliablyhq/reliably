@@ -13,8 +13,17 @@ from pythonjsonlogger import jsonlogger
 
 from reliably_app.config import Settings
 
+try:
+    import rich  # noqa
+
+    HAS_RICH = True
+except ImportError:
+    HAS_RICH = False
+
+
 __all__ = ["configure_logging"]
 DEFAULT_FMT = "%(asctime)s %(levelname)s %(module)s  %(message)s"
+DEFAULT_RICH_FMT = "%(message)s"
 logger = logging.getLogger("reliably_app")
 
 
@@ -91,9 +100,14 @@ def _generate_logger_config(settings: Settings) -> Dict[str, Any]:
     log_format = settings.LOG_FORMAT
     level = _get_log_level(settings.LOG_LEVEL)
 
-    struct_fmt = DEFAULT_FMT
+    struct_fmt = struct_file_format = DEFAULT_FMT
     if settings.OTEL_ENABLED:
-        struct_fmt = DEFAULT_LOGGING_FORMAT
+        struct_fmt = struct_file_format = DEFAULT_LOGGING_FORMAT
+
+    handler_class = "logging.StreamHandler"
+    if settings.ON_PREMISE and HAS_RICH:
+        handler_class = "rich.logging.RichHandler"
+        struct_fmt = DEFAULT_RICH_FMT
 
     disable_loggers()
 
@@ -108,6 +122,18 @@ def _generate_logger_config(settings: Settings) -> Dict[str, Any]:
             "json": {
                 "()": "reliably_app.log.JsonHighPrecisionDateTimeFormatter",
                 "fmt": struct_fmt,
+                "json_default": pydantic_encoder,
+                "json_serializer": _json_dumps,
+                "json_indent": 0,
+                "timestamp": True,
+            },
+            "plan_file": {
+                "class": "reliably_app.log.HighPrecisionDateTimeFormatter",
+                "format": struct_file_format,
+            },
+            "json_file": {
+                "()": "reliably_app.log.JsonHighPrecisionDateTimeFormatter",
+                "fmt": struct_file_format,
                 "json_default": pydantic_encoder,
                 "json_serializer": _json_dumps,
                 "json_indent": 0,
@@ -133,9 +159,12 @@ def _generate_logger_config(settings: Settings) -> Dict[str, Any]:
     if settings.APPLICATION_LOG_STDOUT:
         cfg["handlers"]["app-stdout"]: Dict = {  # type: ignore
             "level": level,
-            "class": "logging.StreamHandler",
+            "class": handler_class,
             "formatter": log_format,
         }
+
+        if settings.ON_PREMISE and HAS_RICH:
+            cfg["handlers"]["app-stdout"]["rich_tracebacks"] = True  # type: ignore  # noqa
 
         cfg["loggers"]["reliably_app"]["handlers"].append("app-stdout")  # type: ignore  # noqa
         cfg["loggers"]["uvicorn.error"]["handlers"].append("app-stdout")  # type: ignore  # noqa
@@ -145,7 +174,7 @@ def _generate_logger_config(settings: Settings) -> Dict[str, Any]:
         cfg["handlers"]["app-file"]: Dict = {  # type: ignore
             "level": level,
             "class": "logging.handlers.TimedRotatingFileHandler",
-            "formatter": log_format,
+            "formatter": f"{settings.LOG_FORMAT}_file",
             "filename": p,
             "when": "W0",
             "backupCount": 4,
@@ -157,9 +186,12 @@ def _generate_logger_config(settings: Settings) -> Dict[str, Any]:
     if settings.ACCESS_LOG_STDOUT:
         cfg["handlers"]["access-stdout"]: Dict = {  # type: ignore
             "level": logging.INFO,
-            "class": "logging.StreamHandler",
+            "class": handler_class,
             "formatter": log_format,
         }
+
+        if settings.ON_PREMISE and HAS_RICH:
+            cfg["handlers"]["access-stdout"]["rich_tracebacks"] = True  # type: ignore  # noqa
 
         cfg["loggers"]["uvicorn.access"]["handlers"].append("access-stdout")  # type: ignore  # noqa
 
@@ -168,7 +200,7 @@ def _generate_logger_config(settings: Settings) -> Dict[str, Any]:
         cfg["handlers"]["access-file"]: Dict = {  # type: ignore
             "level": logging.INFO,
             "class": "logging.handlers.TimedRotatingFileHandler",
-            "formatter": log_format,
+            "formatter": f"{settings.ACCESS_LOG_LOG_FORMAT}_file",
             "filename": p,
             "when": "W0",
             "backupCount": 4,

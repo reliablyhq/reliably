@@ -1,9 +1,38 @@
 import os
+from contextlib import ContextDecorator
 from ipaddress import IPv4Address
 from pathlib import Path
 
 import typer
 import uvicorn
+
+try:
+    from rich.progress import Progress, SpinnerColumn, TextColumn
+
+    HAS_RICH = True
+except ImportError:
+    HAS_RICH = False
+
+    class Progress(ContextDecorator):  # type: ignore
+        def __init__(self, *args, **kwargs) -> None:  # type: ignore
+            pass
+
+        def __enter__(self):  # type: ignore
+            return self
+
+        def __exit__(self, *exc):  # type: ignore
+            return False
+
+        def add_task(self, **kwargs) -> None:  # type: ignore
+            pass
+
+    class SpinnerColumn:  # type: ignore
+        pass
+
+    class TextColumn:  # type: ignore
+        def __init__(self, *args, **kwargs) -> None:  # type: ignore
+            pass
+
 
 from reliably_app.main import create_app
 
@@ -48,13 +77,20 @@ def migrate(
 
     from reliably_app import migrations
 
-    c = AlembicConfig()
-    d = Path(migrations.__file__).parent
-    c.set_main_option("script_location", str(d))
-    c.set_main_option("prepend_sys_path", str(d.parent.absolute()))
-    c.set_main_option("env_file", str(env_file.absolute()))
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        transient=True,
+    ) as progress:
+        progress.add_task(description="Processing...", total=None)
 
-    alembic.command.upgrade(c, "head")
+        c = AlembicConfig()
+        d = Path(migrations.__file__).parent
+        c.set_main_option("script_location", str(d))
+        c.set_main_option("prepend_sys_path", str(d.parent.absolute()))
+        c.set_main_option("env_file", str(env_file.absolute()))
+
+        alembic.command.upgrade(c, "head")
 
 
 @db.command()

@@ -1,3 +1,4 @@
+import logging
 from typing import List
 
 from reliably_app import billing, organization, series
@@ -5,6 +6,7 @@ from reliably_app.config import Settings
 from reliably_app.database import SessionLocal
 
 __all__ = ["initialize_on_premise"]
+logger = logging.getLogger("reliably_app")
 
 
 async def initialize_on_premise(settings: Settings) -> None:
@@ -20,6 +22,7 @@ async def initialize_on_premise(settings: Settings) -> None:
 
 async def create_default_organizations(org_names: List[str]) -> None:
     for org_name in org_names:
+        logger.debug(f"Creating organzation '{org_name}'")
         async with SessionLocal() as db:
             if (
                 await organization.crud.has_name_been_already_taken(

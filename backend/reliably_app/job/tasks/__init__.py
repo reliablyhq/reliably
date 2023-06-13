@@ -19,7 +19,9 @@ SUPERVISOR: asyncio.Task | None = None
 async def process_jobs(event: asyncio.Event) -> None:
     global SUPERVISOR
 
-    task = asyncio.create_task(populate(event))
+    asyncio.create_task(populate_jobs())
+
+    task = asyncio.create_task(process_all(event))
     task.add_done_callback(finished)
     SUPERVISOR = task
 
@@ -27,6 +29,10 @@ async def process_jobs(event: asyncio.Event) -> None:
 ###############################################################################
 # Private functions
 ###############################################################################
+async def populate_jobs() -> None:
+    await crud.batch_schedule_next()
+
+
 def finished(task: asyncio.Task) -> None:
     global SUPERVISOR
 
@@ -42,11 +48,11 @@ def finished(task: asyncio.Task) -> None:
                 logger.warning("Job supervisor errored", exc_info=x)
 
 
-async def populate(event: asyncio.Event) -> None:
+async def process_all(event: asyncio.Event) -> None:
     while not event.is_set():
         job_ids = []
         utcnow = (
-            datetime.utcnow()
+            datetime.now()
             .astimezone(tz=timezone.utc)
             .replace(second=0, microsecond=0)
         )
@@ -55,8 +61,10 @@ async def populate(event: asyncio.Event) -> None:
             jobs = await crud.get_next_jobs(db, utcnow)
             job_ids = [str(j) for j in jobs]
 
+        logger.debug(f"Found {len(job_ids)} jobs run at {utcnow}")
         for job_id in job_ids:
             new_task(job_id)
+        job_ids.clear()
 
         await asyncio.sleep(60)
 
@@ -69,7 +77,9 @@ async def process_one(job_id: str) -> None:
         if not db_job:
             return None
 
-        await crud.claim_job(db, job_id)
+        if not db_job.claimed:
+            await crud.claim_job(db, job_id)
+
         job = schemas.Job.from_orm(db_job)
 
         await crud.schedule_next(job_id, str(db_job.pattern))
@@ -86,15 +96,14 @@ async def process_plan_job(job: schemas.Job) -> None:
     plan_id = job.definition.plan_id
     logger.info(f"Processing plan {plan_id} from Job {job.id}")
 
-    while True:
-        async with SessionLocal() as db:
-            p = await plan.crud.get_plan(db, plan_id)
-            if not p:
-                return None
+    async with SessionLocal() as db:
+        p = await plan.crud.get_plan(db, plan_id)
+        if not p:
+            return None
 
-        task = plan.schemas.Plan.from_orm(p)
+    task = plan.schemas.Plan.from_orm(p)
 
-        await schedule_plan(task, str(job.org_id), str(job.user_id), None)
+    await schedule_plan(task, str(job.org_id), str(job.user_id), None)
 
 
 def forget_task(task: asyncio.Task) -> None:
@@ -104,7 +113,7 @@ def forget_task(task: asyncio.Task) -> None:
         pass
 
     job_id = task.get_name()
-    logger.info(f"Removing Job {job_id} background task {task!r}")
+    logger.info(f"Removing Job {job_id} background task")
 
     task.remove_done_callback(forget_task)
 
@@ -122,4 +131,4 @@ def new_task(job_id: str) -> None:
     TASKS.add(t)
     t.add_done_callback(forget_task)
 
-    logger.info(f"Running Job {job_id} in background: {t!r}")
+    logger.info(f"Running Job {job_id} in background")

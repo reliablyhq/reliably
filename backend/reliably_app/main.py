@@ -33,6 +33,6 @@ def create_app(env_file: str = ".env") -> FastAPI:
         setup_exporter(settings)
         instrument_app(app)
 
-    run_background_tasks(app)
+    run_background_tasks(app, settings)
 
     return app

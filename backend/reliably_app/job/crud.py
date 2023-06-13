@@ -1,11 +1,11 @@
 import logging
 from datetime import datetime, timezone
-from typing import List, cast
+from typing import List, Literal, cast
 
 import orjson
 from croniter import croniter
 from pydantic import UUID4
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from reliably_app.database import SessionLocal
@@ -22,14 +22,15 @@ logger = logging.getLogger("reliably_app")
 
 async def create_job(
     db: AsyncSession,
-    org_id: UUID4,
+    org_id: UUID4 | str,
     job: schemas.JobCreate,
 ) -> models.Job:
     db_job = models.Job(
         org_id=str(org_id),
         claimed=False,
-        user_id=job.user_id,
+        user_id=str(job.user_id),
         next_run_date=job.next_run_date,
+        pattern=job.pattern,
         definition=orjson.loads(job.definition.json()),
     )
     db.add(db_job)
@@ -64,6 +65,34 @@ async def get_jobs(
     return results.scalars().all()
 
 
+async def get_non_errored_jobs(
+    db: AsyncSession, org_id: UUID4
+) -> List[models.Job]:
+    results = await db.execute(
+        select(models.Job)
+        .where(models.Job.org_id == str(org_id))
+        .where(models.Job.errored is None)  # noqa
+    )
+    return results.scalars().all()
+
+
+async def get_job_by_type(
+    db: AsyncSession,
+    org_id: UUID4 | str,
+    type: Literal["plan"],
+    type_key: str,
+    type_value: str,
+) -> models.Job | None:
+    result = await db.execute(
+        select(models.Job)
+        .where(models.Job.org_id == str(org_id))
+        .where(models.Job.definition[type_key].astext == type_value)
+        .order_by(desc(models.Job.created_date))
+        .limit(1)
+    )
+    return result.scalars().first()
+
+
 async def claim_job(db: AsyncSession, job_id: str) -> None:
     await db.execute(
         update(models.Job).where(models.Job.id == job_id).values(claimed=True)
@@ -84,15 +113,13 @@ async def run_next_at(db: AsyncSession, job_id: str, dt: datetime) -> None:
 
 async def get_next_jobs(db: AsyncSession, d: datetime) -> List[UUID4]:
     results = await db.execute(
-        select(models.Job.id)
-        .where(models.Job.next_run_date == d)
-        .where(models.Job.claimed == False)  # noqa
+        select(models.Job.id).where(models.Job.next_run_date == d)
     )
 
     return results.scalars().all()
 
 
-async def enqueue_job(org_id: UUID4, job: schemas.JobCreate) -> None:
+async def enqueue_job(org_id: UUID4 | str, job: schemas.JobCreate) -> None:
     async with SessionLocal() as db:
         logger.info("Enqueuing new job")
 
@@ -105,6 +132,18 @@ async def enqueue_job(org_id: UUID4, job: schemas.JobCreate) -> None:
         logger.info(f"Job {str(db_job.id)} enqueued")
 
 
+async def remove_job(
+    db: AsyncSession, org_id: UUID4, job_id: UUID4 | str
+) -> None:
+    await db.execute(
+        delete(models.Job)
+        .where(models.Job.org_id == str(org_id))
+        .where(models.Job.id == str(job_id))
+    )
+
+    await db.commit()
+
+
 async def schedule_next(job_id: str, pattern: str) -> None:
     run_at = get_next_run_at_datetime(pattern)
     logger.info(f"Scheduling Job {job_id} next run at {run_at}")
@@ -114,7 +153,37 @@ async def schedule_next(job_id: str, pattern: str) -> None:
 
 
 def get_next_run_at_datetime(pattern: str) -> datetime:
-    utcnow = datetime.utcnow().astimezone(tz=timezone.utc)
+    utcnow = datetime.now().astimezone(tz=timezone.utc)
     iter = croniter(pattern, utcnow, ret_type=datetime)
     run_at: datetime = next(iter)
     return run_at.replace(second=0, microsecond=0)
+
+
+async def batch_schedule_next() -> None:
+    utcnow = (
+        datetime.now()
+        .astimezone(tz=timezone.utc)
+        .replace(second=0, microsecond=0)
+    )
+    logger.info(
+        f"Looking for any jobs that should be re-scheduled after {utcnow}"
+    )
+
+    async with SessionLocal() as db:
+        results = await db.execute(
+            select(models.Job)
+            .where(models.Job.errored is not True)  # noqa
+            .where(models.Job.next_run_date < utcnow)
+        )
+        jobs = results.scalars().all()
+
+        for job in jobs:
+            run_at = get_next_run_at_datetime(job.pattern)
+            logger.info(f"Rescheduling Job {job.id} at {run_at}")
+            await db.execute(
+                update(models.Job)
+                .where(models.Job.id == str(job.id))
+                .values(next_run_date=run_at)
+            )
+
+        await db.commit()

@@ -49,6 +49,14 @@ async def get_by_token_value(db: AsyncSession, token: bytes) -> models.Token:
     return cast(models.Token, results.scalar())
 
 
+async def get_by_token_name(db: AsyncSession, name: str) -> models.Token | None:
+    results = await db.execute(
+        select(models.Token).where(models.Token.name == name)
+    )
+
+    return results.scalars().first()
+
+
 async def get_tokens(
     db: AsyncSession,
     org_id: UUID4,
