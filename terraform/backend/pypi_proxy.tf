@@ -81,6 +81,7 @@ resource "google_cloud_run_service" "proxy_service" {
         "run.googleapis.com/vpc-access-egress"    = "private-ranges-only"
         "run.googleapis.com/vpc-access-connector" = "projects/${data.google_project.project.project_id}/locations/${var.google_region}/connectors/api"
         "run.googleapis.com/cpu-throttling"       = true
+        "run.googleapis.com/startup-cpu-boost"    = true
         "autoscaling.knative.dev/maxScale"        = 30
         "autoscaling.knative.dev/minScale"        = 1
       }
