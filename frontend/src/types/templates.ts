@@ -6,6 +6,7 @@ export interface TemplateField {
   help: string;
   default: string | number | boolean | object;
   type: string;
+  data_type: string;
   required: boolean;
 }
 
