@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 from base64 import b64encode
@@ -7,8 +8,8 @@ from typing import Dict, Tuple
 from weakref import WeakKeyDictionary
 
 import alembic
+import asyncpg
 import itsdangerous
-import psycopg2
 import pytest
 import respx
 from _pytest.monkeypatch import MonkeyPatch
@@ -16,7 +17,7 @@ from authlib.oidc.core import UserInfo
 from faker import Faker
 from fastapi import FastAPI
 from httpx import AsyncClient, Response
-from sqlalchemy import create_engine
+from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from reliably_app import account, billing, login, organization, token
 from reliably_app.main import create_app
@@ -66,18 +67,26 @@ def anyio_backend(request):
 
 @pytest.fixture(scope="session")
 def dependencies(docker_ip: str, docker_services) -> None:
-    def test_postgresql():
-        try:
-            psycopg2.connect(f"postgresql://test:secret@{docker_ip}:5432/test")
-        except psycopg2.DatabaseError:
-            return False
-        return True
+    async def check() -> None:
+        async def test_postgresql() -> None:
+            dsn = f"postgresql://test:secret@{docker_ip}:5432/test"
+            try:
+                c = await asyncpg.connect(dsn, timeout=1)
+                await c.close()
+                return True
+            except Exception:
+                return False
 
-    docker_services.wait_until_responsive(
-        timeout=10,
-        pause=0.1,
-        check=test_postgresql,
-    )
+        count = 0
+        while count <= 10:
+            if await test_postgresql():
+                return
+            
+            await asyncio.sleep(1)
+            count += 1
+    
+    loop = asyncio.get_event_loop()
+    loop.run_until_complete(check())
 
 
 @pytest.fixture
@@ -119,11 +128,15 @@ def application(fix_slow_fastapi_issue: None, envfile: str) -> FastAPI:
 
 
 @pytest.fixture
-def alembic_engine(settings: Settings):
-    url = settings.DATABASE_URL.replace("+asyncpg", "")
-    engine = create_engine(url, echo=False, future=True)
+async def alembic_engine(settings: Settings):
+    url = settings.DATABASE_URL
+    engine = async_engine_from_config({
+        "sqlalchemy.url":url,
+        "sqlalchemy.echo": False,
+        "sqlalchemy.future": True
+    })
     yield engine
-    engine.dispose()
+    await engine.dispose()
 
 
 @pytest.fixture

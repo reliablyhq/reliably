@@ -42,7 +42,7 @@ async def execute_plan(
     integrations: List[integration.schemas.IntegrationFull],
     org_id: str,
     user_id: str,
-    request: Request,
+    request: Request | None,
 ) -> None:
     logger.info(f"Executing plan {str(plan.id)} with Reliably")
 
@@ -117,7 +117,7 @@ async def create_cloud_run_job(
     integrations: List[integration.schemas.IntegrationFull],
     org_id: str,
     user_id: str,
-    request: Request,
+    request: Request | None,
 ) -> None:
     settings = get_settings()
 
@@ -133,7 +133,8 @@ async def create_cloud_run_job(
         f"https://{dep.location}-run.googleapis.com/apis/run.googleapis.com"
     )
 
-    get_experiment_direct_url(plan, org_id, request)
+    if request:
+        get_experiment_direct_url(plan, org_id, request)
 
     tk, project_id = await get_gcp_token(audience=base_url)
     if not tk or not project_id:

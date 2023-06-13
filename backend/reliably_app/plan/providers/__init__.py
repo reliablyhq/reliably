@@ -19,7 +19,7 @@ logger = logging.getLogger("reliably_app")
 
 
 async def schedule_plan(
-    plan: schemas.Plan, org_id: str, user_id: str, request: Request
+    plan: schemas.Plan, org_id: str, user_id: str, request: Request | None
 ) -> None:
     attrs = {"plan_id": str(plan.id), "org_id": org_id, "user_id": user_id}
     with span("plan-create-schedule", attributes=attrs):

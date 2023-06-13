@@ -1,0 +1,125 @@
+import asyncio
+import logging
+from datetime import datetime, timezone
+
+from reliably_app import plan
+from reliably_app.database import SessionLocal
+from reliably_app.job import crud, errors, schemas
+from reliably_app.plan.providers import schedule_plan
+
+__all__ = [
+    "process_jobs",
+]
+logger = logging.getLogger("reliably_app")
+
+TASKS: set[asyncio.Task] = set()
+SUPERVISOR: asyncio.Task | None = None
+
+
+async def process_jobs(event: asyncio.Event) -> None:
+    global SUPERVISOR
+
+    task = asyncio.create_task(populate(event))
+    task.add_done_callback(finished)
+    SUPERVISOR = task
+
+
+###############################################################################
+# Private functions
+###############################################################################
+def finished(task: asyncio.Task) -> None:
+    global SUPERVISOR
+
+    SUPERVISOR = None
+    task.remove_done_callback(finished)
+
+    if task.done():
+        if task.cancelled():
+            logger.info("Job supervisor was cancelled")
+        else:
+            x = task.exception()
+            if x is not None:
+                logger.warning("Job supervisor errored", exc_info=x)
+
+
+async def populate(event: asyncio.Event) -> None:
+    while not event.is_set():
+        job_ids = []
+        utcnow = (
+            datetime.utcnow()
+            .astimezone(tz=timezone.utc)
+            .replace(second=0, microsecond=0)
+        )
+
+        async with SessionLocal() as db:
+            jobs = await crud.get_next_jobs(db, utcnow)
+            job_ids = [str(j) for j in jobs]
+
+        for job_id in job_ids:
+            new_task(job_id)
+
+        await asyncio.sleep(60)
+
+
+async def process_one(job_id: str) -> None:
+    logger.info(f"Processing job {job_id}")
+
+    async with SessionLocal() as db:
+        db_job = await crud.get_job(db, job_id)
+        if not db_job:
+            return None
+
+        await crud.claim_job(db, job_id)
+        job = schemas.Job.from_orm(db_job)
+
+        await crud.schedule_next(job_id, str(db_job.pattern))
+
+    match job.definition.type:
+        case "plan":
+            try:
+                await process_plan_job(job)
+            except plan.errors.PlanFailedError as x:
+                raise errors.JobError(job_id, x.message) from x
+
+
+async def process_plan_job(job: schemas.Job) -> None:
+    plan_id = job.definition.plan_id
+    logger.info(f"Processing plan {plan_id} from Job {job.id}")
+
+    while True:
+        async with SessionLocal() as db:
+            p = await plan.crud.get_plan(db, plan_id)
+            if not p:
+                return None
+
+        task = plan.schemas.Plan.from_orm(p)
+
+        await schedule_plan(task, str(job.org_id), str(job.user_id), None)
+
+
+def forget_task(task: asyncio.Task) -> None:
+    try:
+        TASKS.remove(task)
+    except KeyError:
+        pass
+
+    job_id = task.get_name()
+    logger.info(f"Removing Job {job_id} background task {task!r}")
+
+    task.remove_done_callback(forget_task)
+
+    if task.done():
+        if task.cancelled():
+            logger.info(f"Job {job_id} was cancelled")
+        else:
+            x = task.exception()
+            if x is not None:
+                logger.warning(f"Job {job_id} errored", exc_info=x)
+
+
+def new_task(job_id: str) -> None:
+    t = asyncio.create_task(process_one(job_id), name=job_id)
+    TASKS.add(t)
+    t.add_done_callback(forget_task)
+
+    logger.info(f"Running Job {job_id} in background: {t!r}")

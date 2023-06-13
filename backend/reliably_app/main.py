@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from reliably_app.background import run_background_tasks
 from reliably_app.config import get_settings
 from reliably_app.database import create_db_engine
 from reliably_app.log import configure_logging
@@ -31,5 +32,7 @@ def create_app(env_file: str = ".env") -> FastAPI:
     if settings.OTEL_ENABLED:  # pragma: no cover
         setup_exporter(settings)
         instrument_app(app)
+
+    run_background_tasks(app)
 
     return app

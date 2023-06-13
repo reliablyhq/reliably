@@ -16,6 +16,7 @@ def import_models() -> None:  # pragma: no cover
     from reliably_app.execution.models import Execution  # noqa
     from reliably_app.experiment.models import Experiment  # noqa
     from reliably_app.integration.models import Integration  # noqa
+    from reliably_app.job.models import Job  # noqa
     from reliably_app.login.models import AuthFlow  # noqa
     from reliably_app.organization.models import (  # noqa
         Organization,
