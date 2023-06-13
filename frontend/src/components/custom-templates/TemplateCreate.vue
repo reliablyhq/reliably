@@ -139,7 +139,7 @@
                   </label>
                   <select
                     :id="`type-${index}`"
-                    v-model="templateFields[index].type"
+                    v-model="templateFields[index].data_type"
                     required
                   >
                     <option value="-">Select a data type</option>
@@ -320,17 +320,24 @@ function getConfKeys() {
         if (k !== "reliably_url") {
           let dflt: string = "";
           let type: string = "string";
+          let data_type: string = "string";
           if (typeof conf[k] === "string") {
             dflt = conf[k] as string;
           } else if (typeof conf[k] === "number") {
             dflt = conf[k].toString();
             type = "number";
+            data_type = "number";
           } else if (Array.isArray(conf[k])) {
             dflt = (conf[k] as string[]).join(", ");
             type = "object";
+            data_type = "object";
           } else {
             // Env or object
-            if (hasProp(conf[k] as Object, "default")) {
+            if ((conf[k] as EnvConfiguration).type === "env") {
+              dflt = (conf[k] as EnvConfiguration).default;
+              type = "env";
+              data_type = "string";
+            } else if (hasProp(conf[k] as Object, "default")) {
               // Env
               const dt = (conf[k] as EnvConfiguration).default;
               if (typeof dt === "string") {
@@ -338,11 +345,14 @@ function getConfKeys() {
               } else if (typeof dt === "number") {
                 dflt = dt.toString();
                 type = "number";
+                data_type = "number";
               } else if (typeof dt === "boolean") {
                 dt ? (dflt = "true") : (dflt = "false");
                 type = "boolean";
+                data_type = "number";
               } else {
                 dflt = dt;
+                data_type = "type";
               }
             } else {
               // Object
@@ -357,6 +367,7 @@ function getConfKeys() {
             help: "",
             default: dflt,
             type: type,
+            data_type: data_type,
             required: false,
           });
           confKeys.value.push(k);
@@ -536,19 +547,6 @@ watch(experiment, async () => {
       p {
         margin-bottom: var(--space-medium);
       }
-    }
-
-    &__unsetDefault {
-      // background-color: transparent;
-      // border: none;
-      // cursor: pointer;
-
-      // color: var(--text-color);
-      // font-size: 1.6rem;
-
-      // &:hover {
-      //   text-decoration: underline;
-      // }
     }
   }
 
