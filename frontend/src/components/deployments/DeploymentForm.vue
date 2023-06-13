@@ -181,7 +181,7 @@ const proceed = async () => {
       username: definitionUsername.value,
       token: definitionToken.value,
     };
-  } else if (definitionType.value === "docker") {
+  } else if (definitionType.value === "container") {
     deployment.definition = {
       type: definitionType.value,
       image: definitionImageName.value,
