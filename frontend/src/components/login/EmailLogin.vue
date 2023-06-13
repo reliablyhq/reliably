@@ -24,25 +24,50 @@
         :class="{ 'inputWrapper--error': passwordHasErrors }"
       >
         <label for="loginPassword">Password</label>
-        <input
-          v-if="isPasswordVisible"
-          type="text"
-          id="loginPassword"
-          name="loginPassword"
-          placeholder="••••••••"
-          v-model="loginPassword"
-          required
-        />
-        <input
-          v-else
-          type="password"
-          id="loginPassword"
-          name="loginPassword"
-          placeholder="••••••••"
-          v-model="loginPassword"
-          autocomplete="off"
-          required
-        />
+        <template v-if="register">
+          <input
+            v-if="isPasswordVisible"
+            type="text"
+            id="loginPassword"
+            name="loginPassword"
+            placeholder="••••••••"
+            v-model="loginPassword"
+            autocomplete="off"
+            required
+          />
+          <input
+            v-else
+            type="password"
+            id="loginPassword"
+            name="loginPassword"
+            placeholder="••••••••"
+            v-model="loginPassword"
+            autocomplete="new-password"
+            required
+          />
+        </template>
+        <template v-else>
+          <input
+            v-if="isPasswordVisible"
+            type="text"
+            id="loginPassword"
+            name="loginPassword"
+            placeholder="••••••••"
+            v-model="loginPassword"
+            autocomplete="off"
+            required
+          />
+          <input
+            v-else
+            type="password"
+            id="loginPassword"
+            name="loginPassword"
+            placeholder="••••••••"
+            v-model="loginPassword"
+            required
+          />
+        </template>
+
         <p v-if="register && passwordHasErrors" class="inputWrapper__help">
           Your password does not fulfill the requirements below.
         </p>
