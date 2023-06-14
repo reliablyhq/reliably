@@ -355,13 +355,16 @@ onMounted(async () => {
 
       &--schedule {
         font-family: var(--monospace-font);
-        font-size: 1.4rem;
 
-        span {
-          font-family: var(--body-font);
+        dd {
+          font-size: 1.4rem;
 
-          svg {
-            height: 1.4rem;
+          span {
+            font-family: var(--body-font);
+
+            svg {
+              height: 1.4rem;
+            }
           }
         }
       }
