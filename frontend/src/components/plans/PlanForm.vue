@@ -25,13 +25,28 @@
         </p>
       </div>
       <div
-        v-if="targetDeployment?.type === 'reliably_cloud'"
+        v-if="
+          targetDeployment?.type === 'reliably_cloud' ||
+          targetDeployment?.type === 'reliably_cli'
+        "
         class="inputWrapper"
       >
         <label for="type">
-          Environment <span class="required">Required</span>
+          Environment
+          <span
+            v-if="targetDeployment?.type === 'reliably_cloud'"
+            class="required"
+            >Required</span
+          >
         </label>
-        <select name="type" id="type" v-model="planEnvId" required>
+        <select
+          name="type"
+          id="type"
+          v-model="planEnvId"
+          :required="
+            targetDeployment?.type === 'reliably_cloud' ? 'required' : undefined
+          "
+        >
           <option value="">None</option>
           <option
             v-for="(e, index) in environmentsList"
@@ -395,10 +410,13 @@ const proceed = async () => {
       provider: "github",
       name: planEnvName.value,
     };
-  } else if (targetDeployment.value!.type === "reliably_cloud") {
+  } else if (
+    targetDeployment.value!.type === "reliably_cloud" ||
+    targetDeployment.value!.type === "reliably_cli"
+  ) {
     if (planEnvId.value !== "") {
       newPlan.environment = {
-        provider: "reliably_cloud",
+        provider: targetDeployment.value!.type,
         id: planEnvId.value,
       };
     }
