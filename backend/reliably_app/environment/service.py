@@ -83,7 +83,7 @@ async def create(
         await tasks.store_environment_secrets(schemas.Environment.from_orm(e))
     except errors.EnvironmentSecretCreationError:
         async with SessionLocal() as s:
-            crud.delete_environment(s, e.id)  # type: ignore
+            await crud.delete_environment(s, e.id)  # type: ignore
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     return e
