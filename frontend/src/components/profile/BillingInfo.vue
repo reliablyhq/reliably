@@ -33,9 +33,9 @@
     <section class="billingCurrent">
       <p>
         Your organization <strong>{{ currentOrganizationName }}</strong> is
-        currently using a
+        currently using
         <strong class="billingCurrent__plan"
-          >{{ currentSub.plan.name }} Plan</strong
+          >{{ displayedPlanName }} Plan</strong
         >
       </p>
       <button
@@ -61,7 +61,8 @@
       <dl>
         <div>
           <dt>Custom Experiments</dt>
-          <dd v-html="remaining.experiments"></dd>
+          <dd v-if="isOnPrem">Unlimited</dd>
+          <dd v-else v-html="remaining.experiments"></dd>
         </div>
         <div>
           <dt>
@@ -74,11 +75,13 @@
               <HelpCircle />
             </span>
           </dt>
-          <dd v-html="remaining.minutes"></dd>
+          <dd v-if="isOnPrem">Unlimited</dd>
+          <dd v-else v-html="remaining.minutes"></dd>
         </div>
         <div>
           <dt>Team Members</dt>
-          <dd v-html="remaining.members"></dd>
+          <dd v-if="isOnPrem">Unlimited</dd>
+          <dd v-else v-html="remaining.members"></dd>
         </div>
       </dl>
     </section>
@@ -192,6 +195,25 @@ import type { Notification } from "@/types/ui-types";
 const currentOrganizationId = useStore(organizationToken);
 const currentOrganizationName = useStore(organizationName);
 const currentSub = useStore(currentSubscription);
+
+const isOnPrem = computed<boolean>(() => {
+  return currentSub.value.plan.name === "onpremise";
+});
+
+const displayedPlanName = computed<string>(() => {
+  if (currentSub.value) {
+    if (isOnPrem.value) {
+      return "an On-Premise";
+    } else {
+      return `a ${
+        currentSub.value.plan.name.charAt(0).toUpperCase() +
+        currentSub.value.plan.name.slice(1)
+      }`;
+    }
+  } else {
+    return "";
+  }
+});
 
 const isSuccessDisplayed = ref<boolean>(false);
 const isFailDisplayed = ref<boolean>(false);
