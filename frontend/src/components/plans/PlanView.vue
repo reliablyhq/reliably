@@ -34,6 +34,7 @@
       <dl class="planDetails__list">
         <div class="planDetails__item">
           <dt>Schedule</dt>
+          <dd v-if="p.definition.schedule.type === 'cron'">* * * * *</dd>
           <dd>{{ p.definition.schedule.type }}</dd>
         </div>
         <div class="planDetails__item">
@@ -216,7 +217,11 @@ const deploymentName = ref<string | null>(null);
 const getDeployment = async () => {
   await fetchDeployment(p.value?.definition.deployment.deployment_id!);
   let deploy = deployment.get() as Deployment;
-  deploymentName.value = deploy.name;
+  if (deploy) {
+    deploymentName.value = deploy.name;
+  } else {
+    deploymentName.value = p.value?.definition.deployment.deployment_id!;
+  }
 };
 
 const cliCommand = computed<string>(() => {
