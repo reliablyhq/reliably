@@ -85,6 +85,11 @@ jobs:
         # copy the db migrations files into the package
         pdm run include-db-migrations
 
+        # build project name with scope for customer in package name
+        cp ../customers/${{ matrix.customer }}/.env.pypi
+        source ./.env.pypi
+        sed -i 's/name = "reliably-app"/name = "reliably-app-${SCOPE}"/' pyproject.toml
+
         pdm build --no-sdist -v
 
     - name: Publish
