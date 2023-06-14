@@ -32,10 +32,19 @@
     <section class="planDetails">
       <h2>Details</h2>
       <dl class="planDetails__list">
-        <div class="planDetails__item">
+        <div class="planDetails__item planDetails__item--schedule">
           <dt>Schedule</dt>
-          <dd v-if="p.definition.schedule.type === 'cron'">* * * * *</dd>
-          <dd>{{ p.definition.schedule.type }}</dd>
+          <dd v-if="p.definition.schedule.type === 'cron'">
+            {{ p.definition.schedule.pattern }}
+            <span
+              class="hasTooltip hasTooltip--bottom-center"
+              :aria-label="cronstrue.toString(p.definition.schedule.pattern!)"
+              :label="cronstrue.toString(p.definition.schedule.pattern!)"
+            >
+              <HelpCircle />
+            </span>
+          </dd>
+          <dd v-else>{{ p.definition.schedule.type }}</dd>
         </div>
         <div class="planDetails__item">
           <dt>Via agent</dt>
@@ -142,7 +151,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useClipboard } from "@vueuse/core";
+import cronstrue from "cronstrue";
 import { shortenUuid } from "@/utils/strings";
+
 import type { Deployment } from "@/types/deployments";
 import type { Plan } from "@/types/plans";
 import type { Integration } from "@/types/integrations";
@@ -164,6 +175,7 @@ import IntegrationPreview from "@/components/integrations/IntegrationPreview.vue
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 import ReliablyLogo from "@/components/svg/ReliablyRLogo.vue";
+import HelpCircle from "@/components/svg/HelpCircle.vue";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
@@ -338,6 +350,19 @@ onMounted(async () => {
 
         &:hover {
           color: var(--link-color);
+        }
+      }
+
+      &--schedule {
+        font-family: var(--monospace-font);
+        font-size: 1.4rem;
+
+        span {
+          font-family: var(--body-font);
+
+          svg {
+            height: 1.4rem;
+          }
         }
       }
 
