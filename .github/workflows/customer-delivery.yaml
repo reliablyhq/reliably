@@ -8,9 +8,9 @@ on:
         description: Google PyPI region
         required: true
         type: choice
-        default: europe-west1
+        default: europe
         options:
-        - europe-west1
+        - europe
     secrets:
       GCP_SA_KEY:
         required: true
