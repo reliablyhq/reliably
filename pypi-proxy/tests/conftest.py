@@ -133,8 +133,9 @@ async def authed(
 ) -> models.Customer:
     name = "mycompany"
     token = "abc"
+    scope = "678"
 
-    await crud.add_customer(name, token)
+    await crud.add_customer(name, token, scope)
     c = await crud.get_customer_from_credentials(name, token)
     yield c
     await crud.delete_customer(c.id)
@@ -147,7 +148,7 @@ def mock_registry() -> None:
         with respx.mock(assert_all_called=False) as respx_mock:
             respx_mock.get(
                 "https://real.com/myregistry/simple/reliably-app/"  # noqa
-            ).mock(return_value=Response(200, text="<html>/myregistry/simple/reliably-app/</html>"))
+            ).mock(return_value=Response(200, text="<html>/myregistry/simple/reliably-app-678/</html>"))
 
             yield respx_mock
     return inner
@@ -159,7 +160,7 @@ def mock_registry_not_found() -> None:
     def inner():
         with respx.mock(assert_all_called=False) as respx_mock:
             respx_mock.get(
-                "https://real.com/myregistry/simple/reliably-app/"  # noqa
+                "https://real.com/myregistry/simple/reliably-app-678/"  # noqa
             ).mock(return_value=Response(404))
 
             yield respx_mock
@@ -172,16 +173,16 @@ def mock_registry_blob() -> None:
     def inner():
         with respx.mock(assert_all_called=False) as respx_mock:
             respx_mock.get(
-                "https://real.com/myregistry/simple/reliably-app/"  # noqa
-            ).mock(return_value=Response(200, text="<html>/myregistry/simple/reliably-app/</html>"))
+                "https://real.com/myregistry/simple/reliably-app-678/"  # noqa
+            ).mock(return_value=Response(200, text="<html>/myregistry/simple/reliably-app-678/</html>"))
 
             respx_mock.get(
-                "https://real.com/artifact-download/reliably_app"  # noqa
+                "https://real.com/artifact-download/reliably_app_678"  # noqa
             ).mock(return_value=Response(200, text="blah blah blah"))
 
             respx_mock.get(
-                "https://real.com/myregistry/reliably-app/reliably_app.whl"  # noqa
-            ).mock(return_value=Response(200, headers={"location": "/artifact-download/reliably_app", "content-type": "application/octet-stream"}))
+                "https://real.com/myregistry/reliably-app-678/reliably_app.whl"  # noqa
+            ).mock(return_value=Response(200, headers={"location": "/artifact-download/reliably_app_678", "content-type": "application/octet-stream"}))
 
             yield respx_mock
     return inner

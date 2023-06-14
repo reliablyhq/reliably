@@ -1,7 +1,7 @@
 from urllib.parse import urljoin
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.requests import Request
 from fastapi.responses import HTMLResponse, StreamingResponse
 from starlette.background import BackgroundTask
@@ -21,6 +21,9 @@ async def index(
     package: str = Depends(validators.valid_allowed_project),
     customer: models.Customer = Depends(validators.valid_customer),
 ) -> HTMLResponse:
+    if customer.scope and customer.scope not in package:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
     token = request.app.gcp_access_token
     if not token:
         token = await get_gcp_token()
@@ -53,6 +56,9 @@ async def fetch(
     blob: str = Depends(validators.valid_allowed_package),
     customer: models.Customer = Depends(validators.valid_customer),
 ) -> StreamingResponse:
+    if customer.scope and customer.scope not in package:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
     token = request.app.gcp_access_token
     if not token:
         token = await get_gcp_token()

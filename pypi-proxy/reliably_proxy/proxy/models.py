@@ -29,6 +29,7 @@ class Customer(Base):
     )
     name: Mapped[str] = mapped_column(nullable=False, index=True, unique=True)
     token: Mapped[str] = mapped_column(nullable=False, index=True, unique=True)
+    scope: Mapped[str] = mapped_column(nullable=True, index=True, unique=True)
     definition: Mapped[dict[str, Any]] = Column(
         JSONB, nullable=False  # type: ignore
     )

@@ -7,11 +7,11 @@ from reliably_proxy.proxy import models
 __all__ = ["add_customer", "get_customer_from_credentials"]
 
 
-async def add_customer(name: str, token: str) -> None:
+async def add_customer(name: str, token: str, scope: str | None = None) -> None:
     async with SessionLocal() as db:  # type: ignore
         await db.execute(
             insert(models.Customer).values(
-                name=name, token=token, definition={}
+                name=name, token=token, scope=scope, definition={}
             )
         )
         await db.commit()
