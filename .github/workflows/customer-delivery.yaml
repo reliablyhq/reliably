@@ -71,6 +71,7 @@ jobs:
     - name: Build frontend
       working-directory: ./frontend
       run: |
+        cp ../customers/${{ matrix.customer }}/.env.frontend .env
         npm run build
 
     - name: Install backend dependencies
