@@ -60,14 +60,19 @@
     </header>
     <section class="executionInfo">
       <span class="executionInfo__creation">
-        Created <TimeAgo :timestamp="exec.created_date" />, running
-        experiment
+        Created <TimeAgo :timestamp="exec.created_date" />, running experiment
         <a
           :href="`/experiments/view/?id=${exec.experiment_id}`"
           :title="exec.experiment_id"
         >
           {{ exec.result.experiment.title }}
-        </a> <span v-if="exec.plan_id">with plan <a :href="`/plans/view/?id=${exec.plan_id}`">{{ exec.plan_id }}</a></span>
+        </a>
+        <span v-if="exec.plan_id"
+          >with plan
+          <a :href="`/plans/view/?id=${exec.plan_id}`">{{
+            exec.plan_id
+          }}</a></span
+        >
       </span>
     </section>
     <ExecutionTriggeredProbes
@@ -173,7 +178,8 @@
       <h2>Environment and configuration</h2>
       <ExecutionEnvironment
         :env="(executionEnv as Environment)"
-        :conf="executionConf" />
+        :conf="executionConf"
+      />
     </section>
     <section
       v-if="displayAssistant && gptContent !== undefined"
@@ -235,15 +241,9 @@ import {
   fetchExecution,
 } from "@/stores/executions";
 
-import {
-  plan,
-  fetchPlan,
-} from "@/stores/plans";
+import { plan, fetchPlan } from "@/stores/plans";
 
-import {
-  environment,
-  fetchEnvironment,
-} from "@/stores/environments";
+import { environment, fetchEnvironment } from "@/stores/environments";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import ChatGptChat from "@/components/_ui/ChatGptChat.vue";
@@ -549,7 +549,7 @@ onMounted(async () => {
 });
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 .executionView {
   .executionInfo {
     margin-bottom: var(--space-large);
