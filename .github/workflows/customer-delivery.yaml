@@ -91,6 +91,8 @@ jobs:
         source ./.env.pypi
         sed -i 's/name = "reliably-app"/name = "reliably-app-${SCOPE}"/' pyproject.toml
 
+        cat pyproject.toml
+
         pdm build --no-sdist -v
 
     - name: Publish
