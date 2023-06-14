@@ -226,9 +226,9 @@ const { text, copy, copied, isSupported } = useClipboard();
 const copyCliCommand = () => {
   copy(cliCommand.value);
   const n: Notification = {
-    title: "Invitation link copied to clipboard",
+    title: "Command copied to clipboard",
     message:
-      "Your invitation link has been copied to your clipboard. Go invite some teammates!",
+      "The Reliably CLI command has been copied to your clipboard. Use it to run your plan with the CLI.",
     type: "success",
   };
   addNotification(n);
