@@ -264,7 +264,7 @@ const hasIntegrations = computed<boolean>(() => {
 const planIntegrations = ref<Integration[]>([]);
 const planIntsIds = ref<string>("");
 async function buildIntegrationsList() {
-  if (hasIntegrations) {
+  if (hasIntegrations.value) {
     p.value?.definition.integrations!.forEach(async (i) => {
       await fetchIntegration(i);
       let int = integration.get();
