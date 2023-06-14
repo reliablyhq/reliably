@@ -13,6 +13,46 @@
           required
         />
       </div>
+      <div class="inputWrapper">
+        <label for="environmentTemplate"> Environment template </label>
+        <select
+          v-model="environmentTemplate"
+          name="environmentTemplate"
+          id="environmentTemplate"
+        >
+          <option value="">None</option>
+          <option value="aws">AWS</option>
+        </select>
+      </div>
+    </fieldset>
+    <fieldset v-if="environmentTemplate !== ''">
+      <div v-if="environmentTemplate === 'aws'" class="inputWrapper">
+        <label for="awsKey">
+          <span class="jsonString">AWS_ACCESS_KEY_ID</span>&nbsp;
+          <span class="required">Required</span>
+        </label>
+        <input
+          type="text"
+          name="awsKey"
+          id="awsKey"
+          v-model="var_AwsAccessKeyId"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <div v-if="environmentTemplate === 'aws'" class="inputWrapper">
+        <label for="awsSecret">
+          <span class="jsonString">AWS_SECRET_ACCESS_KEY</span>&nbsp;
+          <span class="required">Required</span>
+        </label>
+        <input
+          type="text"
+          name="awsSecret"
+          id="awsSecret"
+          v-model="secret_AwsSecretAccessKey"
+          required
+        />
+      </div>
     </fieldset>
     <fieldset class="environmentVars">
       <legend>Environment Variables</legend>
@@ -161,7 +201,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 import type { Environment, Var, Secret } from "@/types/environments";
 import { createEnvironment } from "@/stores/environments";
 import { generateKey } from "@/utils/strings";
@@ -171,6 +211,20 @@ import PlusIcon from "@/components/svg/PlusIcon.vue";
 import MinusIcon from "@/components/svg/MinusIcon.vue";
 
 const environmentName = ref<string>("");
+
+const environmentTemplate = ref<string>("");
+
+function getSetTemplate() {
+  let location = window.location;
+  let params = new URLSearchParams(location.search);
+  if (params.has("template")) {
+    environmentTemplate.value = params.get("template") || "";
+  }
+}
+
+// Special variables and secrets
+const var_AwsAccessKeyId = ref<string>("");
+const secret_AwsSecretAccessKey = ref<string>("");
 
 // Environment Variables
 const envVars = ref<Var[]>([{ var_name: "", value: "" }]);
@@ -257,6 +311,17 @@ function filterSecrets() {
 const proceed = async () => {
   await filterVars();
   await filterSecrets();
+  if (environmentTemplate.value === "aws") {
+    envVars.value.push({
+      var_name: "AWS_ACCESS_KEY_ID",
+      value: var_AwsAccessKeyId.value,
+    });
+    envSecrets.value.push({
+      var_name: "AWS_SECRET_ACCESS_KEY",
+      value: secret_AwsSecretAccessKey.value,
+      key: generateKey(32),
+    });
+  }
   let environment: Environment = {
     name: environmentName.value,
     envvars: envVars.value,
@@ -264,6 +329,10 @@ const proceed = async () => {
   };
   await createEnvironment(environment);
 };
+
+onMounted(() => {
+  getSetTemplate();
+});
 </script>
 
 <style lang="scss" scoped>
