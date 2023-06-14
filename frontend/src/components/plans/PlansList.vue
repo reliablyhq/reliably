@@ -9,6 +9,7 @@
       <div class="tableList__cell">Plan</div>
       <div class="tableList__cell">Experiments</div>
       <div class="tableList__cell">Environment</div>
+      <div class="tableList__cell tableList__cell--right">Runs</div>
       <div class="tableList__cell">Schedule</div>
       <div class="tableList__cell">
         <span class="screen-reader-text">Actions</span>
@@ -76,4 +77,8 @@ onMounted(async () => {
 });
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.tableList__cell--right {
+  padding-right: var(--space-medium);
+}
+</style>

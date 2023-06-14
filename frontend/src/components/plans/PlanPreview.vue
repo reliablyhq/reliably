@@ -25,9 +25,13 @@
           <GithubLogo title="GitHub Environment" />
           {{ (plan.definition.environment as PlanGitHubEnvironment).name }}
         </span>
-        <span v-if="plan.definition.environment.provider === 'reliably_cloud'">
+        <span v-else-if="plan.definition.environment.id !== undefined">
           <ReliablyLogo title="Reliably Environment" />
-          {{ (plan.definition.environment as PlanReliablyEnvironment).id }}
+          {{
+            shortenUuid(
+              (plan.definition.environment as PlanReliablyEnvironment).id!
+            )
+          }}
         </span>
       </template>
       <small
@@ -37,6 +41,9 @@
           >{{ displayedDeploymentName }}</a
         ></small
       >
+    </div>
+    <div class="tableList__cell planPreview__runs">
+      {{ plan.executions_count ? plan.executions_count.toString() : "-" }}
     </div>
     <div class="tableList__cell planPreview__schedule">
       {{ plan.definition.schedule.type }}
@@ -183,6 +190,13 @@ onMounted(async () => {
         color: var(--accentColorSecondary);
       }
     }
+  }
+
+  &__runs {
+    padding-right: var(--space-medium);
+
+    font-variant-numeric: tabular-nums;
+    text-align: right;
   }
 
   .deleteButton {

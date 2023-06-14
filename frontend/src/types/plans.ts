@@ -17,6 +17,7 @@ export interface Plan {
   ref: string;
   status: string;
   error?: null | string;
+  executions_count: number;
 }
 
 export interface PlanCreate {
