@@ -26,34 +26,39 @@
       </div>
     </fieldset>
     <fieldset v-if="environmentTemplate !== ''">
-      <div v-if="environmentTemplate === 'aws'" class="inputWrapper">
-        <label for="awsKey">
-          <span class="jsonString">AWS_ACCESS_KEY_ID</span>&nbsp;
-          <span class="required">Required</span>
-        </label>
-        <input
-          type="text"
-          name="awsKey"
-          id="awsKey"
-          v-model="var_AwsAccessKeyId"
-          autocomplete="off"
-          required
-        />
-      </div>
-      <div v-if="environmentTemplate === 'aws'" class="inputWrapper">
-        <label for="awsSecret">
-          <span class="jsonString">AWS_SECRET_ACCESS_KEY</span>&nbsp;
-          <span class="required">Required</span>
-        </label>
-        <input
-          type="text"
-          name="awsSecret"
-          id="awsSecret"
-          v-model="secret_AwsSecretAccessKey"
-          autocomplete="off"
-          required
-        />
-      </div>
+      <template v-if="environmentTemplate === 'aws'">
+        <legend>AWS Vars and Secrets</legend>
+        <div class="inputWrapper">
+          <label for="awsKey" class="flex">
+            <span class="jsonString">AWS_ACCESS_KEY_ID</span>
+            <span class="required">Required </span>
+            <span class="secret flex-right">Secret</span>
+          </label>
+          <input
+            type="text"
+            name="awsKey"
+            id="awsKey"
+            v-model="var_AwsAccessKeyId"
+            autocomplete="off"
+            required
+          />
+        </div>
+        <div class="inputWrapper">
+          <label for="awsSecret" class="flex">
+            <span class="jsonString">AWS_SECRET_ACCESS_KEY</span>
+            <span class="required">Required</span>
+            <span class="secret flex-right">Secret</span>
+          </label>
+          <input
+            type="text"
+            name="awsSecret"
+            id="awsSecret"
+            v-model="secret_AwsSecretAccessKey"
+            autocomplete="off"
+            required
+          />
+        </div>
+      </template>
     </fieldset>
     <fieldset class="environmentVars">
       <legend>Environment Variables</legend>
@@ -313,9 +318,10 @@ const proceed = async () => {
   await filterVars();
   await filterSecrets();
   if (environmentTemplate.value === "aws") {
-    envVars.value.push({
+    envSecrets.value.push({
       var_name: "AWS_ACCESS_KEY_ID",
       value: var_AwsAccessKeyId.value,
+      key: generateKey(32),
     });
     envSecrets.value.push({
       var_name: "AWS_SECRET_ACCESS_KEY",
