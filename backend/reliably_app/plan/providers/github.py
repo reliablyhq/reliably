@@ -171,7 +171,6 @@ async def configure_workflow(
                 step_with = step.setdefault("with", {})
                 step_with["working-dir"] = git.plan_base_dir
                 step_with["reliably-host"] = git.reliably_host
-                step_with["experiment-url"] = git.experiment_url
                 step_with["plan-id"] = plan_id
                 step_with["org-id"] = org_id
                 step_with["reliably-experiment-extra"] = orjson.dumps(
