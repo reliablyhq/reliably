@@ -89,7 +89,9 @@ jobs:
         # build project name with scope for customer in package name
         cp ../customers/${{ matrix.customer }}/.env.pypi .env.pypi
         source ./.env.pypi
-        sed -i 's/name = "reliably-app"/name = "reliably-app-${{SCOPE}}"/' pyproject.toml
+        echo $SCOPE
+
+        sed -i 's/name = "reliably-app"/name = "reliably-app-$SCOPE"/' pyproject.toml
 
         cat pyproject.toml
 
