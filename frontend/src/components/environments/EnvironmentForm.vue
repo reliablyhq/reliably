@@ -201,7 +201,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 import type { Environment, Var, Secret } from "@/types/environments";
 import { createEnvironment } from "@/stores/environments";
 import { generateKey } from "@/utils/strings";
@@ -213,6 +213,16 @@ import MinusIcon from "@/components/svg/MinusIcon.vue";
 const environmentName = ref<string>("");
 
 const environmentTemplate = ref<string>("");
+
+function getSetTemplate() {
+  let location = window.location;
+  let params = new URLSearchParams(location.search);
+  if (params.has("template")) {
+    environmentTemplate.value = params.get("template") || "";
+  }
+}
+
+// Special variables and secrets
 const var_AwsAccessKeyId = ref<string>("");
 const secret_AwsSecretAccessKey = ref<string>("");
 
@@ -319,6 +329,10 @@ const proceed = async () => {
   };
   await createEnvironment(environment);
 };
+
+onMounted(() => {
+  getSetTemplate();
+});
 </script>
 
 <style lang="scss" scoped>
