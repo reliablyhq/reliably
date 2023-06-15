@@ -100,7 +100,7 @@ const humanReadableTime = computed<string>(() => {
     display: block;
     padding: 0;
 
-    font-size: 2.4rem;
+    font-size: 18px;
     text-align: left;
 
     animation: none !important;

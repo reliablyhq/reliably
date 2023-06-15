@@ -112,6 +112,10 @@ const confKeys = computed<string[]>(() => {
   background-color: var(--section-background);
   border-radius: var(--border-radius-s);
 
+  @media print {
+    flex-direction: column;
+  }
+
   > div {
     flex: 1;
   }
@@ -119,7 +123,13 @@ const confKeys = computed<string[]>(() => {
   > div + div {
     padding-left: var(--space-small);
 
-    border-left: 1px solid var(--section-separator-color);
+    border-left: 0.1rem solid var(--section-separator-color);
+
+    @media print {
+      padding-left: 0 !important;
+
+      border: none !important;
+    }
   }
 
   dt {

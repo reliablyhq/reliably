@@ -46,6 +46,14 @@ h3 {
       word-break: keep-all;
       font-family: var(--monospace-font);
       white-space: pre-wrap;
+
+      @media print {
+        max-width: 100%;
+        overflow-x: unset;
+
+        font-size: 10px;
+        word-break: break-word;
+      }
     }
   }
 }
