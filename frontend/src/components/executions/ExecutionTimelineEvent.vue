@@ -324,6 +324,8 @@ onBeforeUnmount(() => {
     @media print {
       top: 0;
       left: 0;
+
+      font-size: 12px;
     }
   }
 
@@ -331,6 +333,10 @@ onBeforeUnmount(() => {
     margin-top: 0;
     margin-bottom: 0;
     font-size: 1.6rem;
+
+    @media (print) {
+      font-size: 14px;
+    }
   }
 
   &__subtitle {
@@ -376,6 +382,10 @@ onBeforeUnmount(() => {
   &__pill {
     color: white;
     font-size: 1.4rem;
+
+    @media (print) {
+      font-size: 12px;
+    }
 
     &--ok {
       background-color: var(--statusColor-ok);
@@ -466,6 +476,10 @@ onBeforeUnmount(() => {
           color: var(--text-color-dim);
           font-size: 1.4rem;
           text-transform: uppercase;
+
+          @media (print) {
+            font-size: 10px;
+          }
         }
       }
 

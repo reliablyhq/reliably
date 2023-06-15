@@ -551,6 +551,23 @@ onMounted(async () => {
 
 <style lang="scss">
 .executionView {
+  @media print {
+    font-size: 12px;
+
+    h1 {
+      flex-direction: column !important;
+      align-items: flex-start;
+
+      font-size: 20px !important;
+    }
+
+    h2 {
+      margin-bottom: 0;
+
+      font-size: 16px;
+    }
+  }
+
   .executionInfo {
     margin-bottom: var(--space-large);
   }
@@ -563,7 +580,8 @@ onMounted(async () => {
         margin-right: auto;
       }
 
-      a {
+      a,
+      button {
         @media print {
           display: none;
         }
@@ -601,6 +619,10 @@ onMounted(async () => {
         color: var(--text-color-dim);
         font-size: 1.4rem;
         text-transform: uppercase;
+
+        @media print {
+          font-size: 10px;
+        }
       }
     }
 
