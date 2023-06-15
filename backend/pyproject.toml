@@ -199,6 +199,7 @@ ignore_obsolete = [
     "twine",
     "keyring",
     "keyrings-google-artifactregistry-auth",
+    "Secweb",
 ]
 ignore_missing = [
     "google",
