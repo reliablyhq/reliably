@@ -36,8 +36,8 @@ def run(
         Path(".env"), help="Path to the application .env file"
     ),
     host: str = typer.Option(
-        os.getenv("RELIABLY_APP_HOST", "0.0.0.0"), help="IP to bind to"
-    ),  # nosec
+        os.getenv("RELIABLY_APP_HOST", "0.0.0.0"), help="IP to bind to"  # nosec
+    ),
     port: int = typer.Option(
         int(os.getenv("RELIABLY_APP_PORT", 8090)), help="Port to bind to"
     ),
