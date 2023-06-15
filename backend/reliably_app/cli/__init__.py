@@ -1,6 +1,7 @@
 import importlib.resources
 import os
 import secrets
+from importlib.metadata import metadata
 from ipaddress import IPv4Address
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from pydantic import SecretStr
 
 try:
     from rich.console import Console
+    from rich.markdown import Markdown
     from rich.progress import Progress, SpinnerColumn, TextColumn
     from rich.prompt import Confirm, Prompt
 
@@ -18,12 +20,14 @@ try:
 except ImportError:
     pass
 
+from reliably_app.__version__ import __version__
 from reliably_app.config import get_settings
 from reliably_app.main import create_app
 
 cli = typer.Typer()
 db = typer.Typer()
 config = typer.Typer()
+doc = typer.Typer()
 
 
 @cli.command()
@@ -54,6 +58,11 @@ def run(
         log_config=None,
         forwarded_allow_ips="*",
     )
+
+
+@cli.command(help="Display the current version")
+def version() -> None:
+    console.print(__version__)
 
 
 @db.command()
@@ -220,6 +229,21 @@ def init(
 
 
 cli.add_typer(config, name="config", help="Configuration managment")
+
+
+@doc.command()
+def show_readme() -> None:
+    """
+    Show application's basic readme
+    """
+    p = metadata("reliably-app")
+    d = Markdown(p["description"])
+
+    with console.pager():
+        console.print(d)
+
+
+cli.add_typer(doc, name="doc", help="Show basic documentation")
 
 
 if __name__ == "__main__":
