@@ -15,6 +15,9 @@ class CommonSettings(BaseSettings):
     ACCESS_LOG_LOG_FORMAT: Literal["plain", "json"] = "plain"
     ACCESS_LOG_FILE: Path | None = None
     APPLICATION_LOG_FILE: Path | None = None
+    APPLICATION_LOG_FILE_LEVEL: Literal[
+        "INFO", "DEBUG", "ERROR", "WARNING"
+    ] = "DEBUG"
     ACCESS_LOG_STDOUT: bool = True
     APPLICATION_LOG_STDOUT: bool = True
 

@@ -1,6 +1,7 @@
 import importlib.resources
 import os
 import secrets
+import shutil
 from importlib.metadata import metadata
 from ipaddress import IPv4Address
 from pathlib import Path
@@ -28,6 +29,8 @@ cli = typer.Typer()
 db = typer.Typer()
 config = typer.Typer()
 doc = typer.Typer()
+system = typer.Typer()
+systemd = typer.Typer()
 
 
 @cli.command()
@@ -244,6 +247,88 @@ def show_readme() -> None:
 
 
 cli.add_typer(doc, name="doc", help="Show basic documentation")
+
+
+@systemd.command()
+def create_unit_service(
+    working_directory: Path = typer.Option(
+        help="Directory where to launch Reliably from"
+    ),
+    env_file: Path = typer.Option(
+        Path(".env"), help="Env file path, relative to the working directory"
+    ),
+    host: str = typer.Option("0.0.0.0", help="IP to bind to"),  # nosec
+    port: int = typer.Option(8090, help="Port to bind to"),
+    user_id: int = typer.Option(
+        os.getuid(), help="The user ID to run the process as"
+    ),
+    group_id: int = typer.Option(
+        os.getgid(), help="The group ID to run the process into"
+    ),
+) -> None:
+    """
+    Install systemd files
+    """
+    bin_path = shutil.which("reliably-server")
+    if not bin_path:
+        raise RuntimeError("failed to locate 'reliably-server' in your PATH")
+
+    with importlib.resources.path("reliably_app.cli", "reliably.service") as p:
+        unit = p.read_text()
+
+        unit = unit.replace(
+            "<reliably-working-directory>", str(working_directory.absolute())
+        )
+        unit = unit.replace("<reliably-env-file>", str(env_file))
+        unit = unit.replace("<reliably-absolute-path>", bin_path)
+        unit = unit.replace("<reliably-user>", str(user_id))
+        unit = unit.replace("<reliably-group>", str(group_id))
+        unit = unit.replace("<host>", host)
+        unit = unit.replace("<port>", str(port))
+
+        Path("reliably.service").write_text(unit)
+
+        console.print(
+            """
+1. Create a link to the reliably.service file in /etc/systemd/system
+           
+    sudo cp reliably.service /etc/systemd/system/reliably.service
+
+2. Enable this service:
+
+    sudo systemctl enable reliably.service
+
+3. Reload all unit:
+
+    sudo systemctl daemon-reload
+
+4. Start the service:
+
+     sudo systemctl start reliably.service
+
+4. Check its status:
+
+    systemctl status reliably.service
+
+5. Tail its logs:
+
+    journalctl -fexu reliably.service
+
+The service is configured to restart on failures and run after you log out.
+
+You can stop the service as follows:
+
+     sudo systemctl stop reliably.service
+
+And disable the service like this:
+
+    sudo systemctl disable reliably.service
+        """
+        )
+
+
+system.add_typer(systemd, name="systemd", help="Systemd management")
+cli.add_typer(system, name="system", help="System information and commands")
 
 
 if __name__ == "__main__":

@@ -165,7 +165,7 @@ async def batch_schedule_next() -> None:
         .astimezone(tz=timezone.utc)
         .replace(second=0, microsecond=0)
     )
-    logger.info(
+    logger.debug(
         "Looking for any jobs that should be re-scheduled "
         f"after {utcnow.isoformat()}"
     )

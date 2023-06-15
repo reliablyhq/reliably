@@ -148,7 +148,12 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
 
         if HAS_SECWEB:
             app.add_middleware(
-                Secweb.CacheControl, Option={"s-maxage": 600, "public": True}
+                Secweb.CacheControl.CacheControlMiddleware.CacheControl,
+                Option={
+                    "s-maxage": 600,
+                    "must-revalidate": True,
+                    "no-transform": True,
+                },
             )
             app.add_middleware(Secweb.XContentTypeOptions.XContentTypeOptions)
             app.add_middleware(
