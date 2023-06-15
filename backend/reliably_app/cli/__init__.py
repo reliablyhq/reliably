@@ -237,7 +237,7 @@ def show_readme() -> None:
     Show application's basic readme
     """
     p = metadata("reliably-app")
-    d = Markdown(p["description"])
+    d = Markdown(p["description"], code_theme="github-dark")
 
     with console.pager():
         console.print(d)
