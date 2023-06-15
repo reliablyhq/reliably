@@ -42,15 +42,20 @@ Run following command:
 
 ```console
 $ pip install \
+    -U \
+    --disable-pip-version-check \
+    --prefer-binary \
+    --require-hashes \
+    --no-cache-dir \
     --extra-index-url=https://packages.reliably.com/pypi \
-    reliably-app-...[onpremise]
+    reliably-app-[onpremise]
 ```
-
-Where `reliably-app-...` is the name of the package Reliably staff gave you.
 
 The username and password should have been given to you by Reliably staff
 as well. You may save them in your keyring but make sure they are
 properly secured.
+
+You may use the same command to update Reliably.
 
 ### View the version
 
