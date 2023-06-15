@@ -233,6 +233,8 @@ reliably.toml
 .ruff_cache/
 .pdm-python
 backend/reliably_app/migrations/versions/
+backend/reliably_app/www
 
 # MacOS files
 .DS_Store
+

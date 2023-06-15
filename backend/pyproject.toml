@@ -59,6 +59,7 @@ Documentation = "https://reliably.com/docs/"
 onpremise = [
     "alembic>=1.9.0",
     "rich>=13.4.2",
+    "Secweb>=1.7.2",
 ]
 
 gcp = [

@@ -5,6 +5,13 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.staticfiles import StaticFiles
 
+try:
+    import Secweb
+
+    HAS_SECWEB = True
+except ImportError:
+    HAS_SECWEB = False
+
 from reliably_app.config import Settings
 from reliably_app.dependencies.auth import (
     validate_auth,
@@ -138,3 +145,40 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
             StaticFiles(directory=static_dir, html=True),
             name="public",
         )
+
+        if HAS_SECWEB:
+            app.add_middleware(Secweb.XContentTypeOptions.XContentTypeOptions)
+            app.add_middleware(
+                Secweb.XFrameOptions.XFrame,
+                Option={"X-Frame-Options": "SAMEORIGIN"},
+            )
+            app.add_middleware(
+                Secweb.xXSSProtection.xXSSProtection,
+                Option={"X-XSS-Protection": "0"},
+            )
+            app.add_middleware(
+                Secweb.ReferrerPolicy.ReferrerPolicy,
+                Option={"Referrer-Policy": "no-referrer-when-downgrade"},
+            )
+            app.add_middleware(
+                Secweb.ContentSecurityPolicy.ContentSecurityPolicyMiddleware.ContentSecurityPolicy,  # noqa
+                Option={
+                    "default-src": ["'self'"],
+                    "script-src": [
+                        "'self'",
+                        "'unsafe-inline'",
+                        "'wasm-unsafe-eval'",
+                        "data:",
+                    ],
+                    "img-src": [
+                        "'self'",
+                        "https://avatars.githubusercontent.com",
+                        "https://lh3.googleusercontent.com",
+                        "data:",
+                    ],
+                    "style-src": ["'self'", "'unsafe-inline'"],
+                    "connect-src": ["'self'"],
+                },
+                script_nonce=False,
+                style_nonce=False,
+            )
