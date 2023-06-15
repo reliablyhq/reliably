@@ -8,5 +8,6 @@ __all__ = ["register_middlewares"]
 
 def register_middlewares(app: FastAPI, settings: Settings) -> None:
     app.add_middleware(
-        SessionMiddleware, secret_key=settings.SESSION_SECRET_KEY
+        SessionMiddleware,
+        secret_key=settings.SESSION_SECRET_KEY.get_secret_value(),
     )

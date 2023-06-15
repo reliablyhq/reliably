@@ -59,10 +59,19 @@ async def get_checkout_session(
     db: AsyncSession = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> Dict[str, str]:
+    if not settings.STRIPE_API_KEY:
+        raise ValueError("Stripe API key has not been set")
+
+    if not settings.STRIPE_START_PLAN_ID:
+        raise ValueError("Stripe start plan id has not been set")
+
+    if not settings.STRIPE_SCALE_PLAN_ID:
+        raise ValueError("Stripe scale plan id has not been set")
+
     with span("subscription-checkout-session") as s:
         try:
             # settings = get_settings()
-            api_key = settings.STRIPE_API_KEY
+            api_key = settings.STRIPE_API_KEY.get_secret_value()
 
             if not api_key:
                 s.set_status(StatusCode.ERROR, "stripe key not set")
@@ -152,9 +161,9 @@ async def get_checkout_session(
                 schemas.BillingCheckoutSessionCreate(org_id=org.id),
             )
 
-            plan_id = settings.STRIPE_START_PLAN_ID
+            plan_id = settings.STRIPE_START_PLAN_ID.get_secret_value()
             if subscription.plan_name == "scale":
-                plan_id = settings.STRIPE_SCALE_PLAN_ID
+                plan_id = settings.STRIPE_SCALE_PLAN_ID.get_secret_value()
 
             base_url = settings.HOSTNAME
 

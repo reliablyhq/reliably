@@ -61,7 +61,7 @@ async def process_all(event: asyncio.Event) -> None:
             jobs = await crud.get_next_jobs(db, utcnow)
             job_ids = [str(j) for j in jobs]
 
-        logger.debug(f"Found {len(job_ids)} jobs run at {utcnow}")
+        logger.debug(f"Found {len(job_ids)} jobs run at {utcnow.isoformat()}")
         for job_id in job_ids:
             new_task(job_id)
         job_ids.clear()

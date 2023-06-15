@@ -103,6 +103,7 @@ version = { source = "scm" }
 
 [tool.pdm.build]
 source-includes = ["docs/README.md"]
+excludes = ["migrations/", "tests/", "scripts/"]
 
 [tool.pdm.scripts.lint]
 composite = [

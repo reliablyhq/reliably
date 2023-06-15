@@ -18,10 +18,13 @@ logger = logging.getLogger("reliably_app")
 async def active_campaign() -> AsyncGenerator[httpx.AsyncClient, None]:
     settings = get_settings()
 
+    if not settings.ACTIVE_CAMPAIGN_KEY:
+        raise ValueError("Active Campaign key has not been set")
+
     async with httpx.AsyncClient(http2=True, timeout=30) as c:
         c.base_url = httpx.URL(str(settings.ACTIVE_CAMPAIGN_URL))
         c.headers = httpx.Headers(
-            {"Api-Token": str(settings.ACTIVE_CAMPAIGN_KEY)}
+            {"Api-Token": str(settings.ACTIVE_CAMPAIGN_KEY.get_secret_value())}
         )
         yield c
 

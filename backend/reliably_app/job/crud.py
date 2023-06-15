@@ -146,7 +146,7 @@ async def remove_job(
 
 async def schedule_next(job_id: str, pattern: str) -> None:
     run_at = get_next_run_at_datetime(pattern)
-    logger.info(f"Scheduling Job {job_id} next run at {run_at}")
+    logger.info(f"Scheduling Job {job_id} next run at {run_at.isoformat()}")
 
     async with SessionLocal() as db:
         await run_next_at(db, job_id, run_at)
@@ -166,7 +166,8 @@ async def batch_schedule_next() -> None:
         .replace(second=0, microsecond=0)
     )
     logger.info(
-        f"Looking for any jobs that should be re-scheduled after {utcnow}"
+        "Looking for any jobs that should be re-scheduled "
+        f"after {utcnow.isoformat()}"
     )
 
     async with SessionLocal() as db:

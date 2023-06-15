@@ -1,3 +1,7 @@
+import importlib.resources
+import logging
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.staticfiles import StaticFiles
 
@@ -9,6 +13,7 @@ from reliably_app.dependencies.auth import (
 )
 
 __all__ = ["load_routers"]
+logger = logging.getLogger("reliably_app")
 
 
 def load_routers(app: FastAPI, settings: Settings) -> None:
@@ -115,8 +120,21 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     app.include_router(webhook_router)
 
     if settings.ENABLE_STATIC_SERVING:
+        static_dir = settings.STATIC_DIRECTORY
+        if static_dir is None:
+            with importlib.resources.path("reliably_app", "www") as p:
+                static_dir = p.absolute()
+
+        p = Path(static_dir)
+        if not p.is_dir():
+            raise ValueError(
+                f"Cannot serve frontend from {static_dir}, it's not a directory"
+            )
+
+        logger.debug(f"Serving frontend from directory {static_dir}")
+
         app.mount(
             settings.STATIC_MOUNT_POINT,
-            StaticFiles(directory=settings.STATIC_DIRECTORY, html=True),
+            StaticFiles(directory=static_dir, html=True),
             name="public",
         )

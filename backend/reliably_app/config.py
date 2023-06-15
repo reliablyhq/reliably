@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import List, Literal
 
-from pydantic import AnyUrl, BaseSettings, HttpUrl, PostgresDsn
+from pydantic import AnyUrl, BaseSettings, HttpUrl, PostgresDsn, SecretStr
 
 __all__ = ["get_settings", "CommonSettings", "Settings"]
 
@@ -54,34 +54,34 @@ class Settings(CommonSettings):
     # Crypto
     CRYPTO_PROVIDER: Literal["gcloud-kms", "cryptography", "none"]
     CRYPTO_GCLOUD_KMS_KEY_NAME: str | None
-    CRYPTO_CRYPTOGRAPHY_SECRET_KEY: str | None
+    CRYPTO_CRYPTOGRAPHY_SECRET_KEY: SecretStr | None
 
-    SESSION_SECRET_KEY: str = "secret"
+    SESSION_SECRET_KEY: SecretStr = SecretStr("secret")
 
     # OAuth
     OAUTH_GITHUB_ENABLED: bool = False
     OAUTH_GITHUB_CLIENT_ID: str | None
-    OAUTH_GITHUB_CLIENT_SECRET: str | None
+    OAUTH_GITHUB_CLIENT_SECRET: SecretStr | None
 
     OAUTH_GOOGLE_ENABLED: bool = False
     OAUTH_GOOGLE_CLIENT_ID: str | None
-    OAUTH_GOOGLE_CLIENT_SECRET: str | None
+    OAUTH_GOOGLE_CLIENT_SECRET: SecretStr | None
 
     OAUTH_OKTA_ENABLED: bool = False
     OAUTH_OKTA_CLIENT_ID: str | None
-    OAUTH_OKTA_CLIENT_SECRET: str | None
+    OAUTH_OKTA_CLIENT_SECRET: SecretStr | None
     OAUTH_OKTA_BASE_URL: HttpUrl | None
 
     # Stripe
-    STRIPE_API_KEY: str | None
-    STRIPE_WEBHOOK_SECRET: str | None
+    STRIPE_API_KEY: SecretStr | None
+    STRIPE_WEBHOOK_SECRET: SecretStr | None
     TEAM_PLAN_PRICE_ID: str | None
-    STRIPE_START_PLAN_ID: str | None
-    STRIPE_SCALE_PLAN_ID: str | None
+    STRIPE_START_PLAN_ID: SecretStr | None
+    STRIPE_SCALE_PLAN_ID: SecretStr | None
 
     # ActiveCampaign
     ACTIVE_CAMPAIGN_URL: HttpUrl | None
-    ACTIVE_CAMPAIGN_KEY: str | None
+    ACTIVE_CAMPAIGN_KEY: SecretStr | None
     ACTIVE_CAMPAIGN_NEW_USER_LIST_ID: str = "0"
 
     # Reliably GCP jobs

@@ -39,6 +39,9 @@ async def receive_billing_event(
     db: AsyncSession = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> Dict[Literal["success"], bool]:
+    if settings.STRIPE_WEBHOOK_SECRET is None:
+        raise ValueError("Stripe Webhook key has not been set")
+
     with span("billing-webhook-event", record_exception=False) as s:
         sig = request.headers.get("stripe-signature")
         if not sig:
@@ -53,7 +56,7 @@ async def receive_billing_event(
 
         try:
             event = stripe.Webhook.construct_event(
-                payload, sig, settings.STRIPE_WEBHOOK_SECRET
+                payload, sig, settings.STRIPE_WEBHOOK_SECRET.get_secret_value()
             )
         except Exception as x:
             s.record_exception(x)
@@ -74,6 +77,10 @@ async def receive_billing_event(
 
 
 async def handle_event(event: stripe.Event) -> None:
+    settings = get_settings()
+    if settings.STRIPE_API_KEY is None:
+        raise ValueError("Stripe API key has not been set")
+
     match event["type"]:
         case "invoice.paid":
             invoice = event["data"]["object"]
@@ -83,8 +90,7 @@ async def handle_event(event: stripe.Event) -> None:
             if not subscription_id:
                 return
 
-            settings = get_settings()
-            api_key = settings.STRIPE_API_KEY
+            api_key = settings.STRIPE_API_KEY.get_secret_value()
             stripe.api_key = api_key
 
             subscription = stripe.Subscription.retrieve(subscription_id)

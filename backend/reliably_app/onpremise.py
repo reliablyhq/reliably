@@ -22,7 +22,6 @@ async def initialize_on_premise(settings: Settings) -> None:
 
 async def create_default_organizations(org_names: List[str]) -> None:
     for org_name in org_names:
-        logger.debug(f"Creating organzation '{org_name}'")
         async with SessionLocal() as db:
             if (
                 await organization.crud.has_name_been_already_taken(
@@ -30,6 +29,7 @@ async def create_default_organizations(org_names: List[str]) -> None:
                 )
                 is False
             ):
+                logger.debug(f"Creating organization '{org_name}'")
                 org = await organization.crud.create_org(
                     db, organization.schemas.OrganizationCreate(name=org_name)
                 )

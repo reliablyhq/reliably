@@ -91,6 +91,9 @@ jobs:
         source ./.env.pypi
         sed -i "s/name = \"reliably-app\"/name = \"reliably-app-$SCOPE\"/" pyproject.toml
 
+        # copy frontend files into package
+        cp -r ../frontend/dist ./reliably_app/www
+
         pdm build --no-sdist -v
 
     - name: Publish

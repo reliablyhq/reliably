@@ -14,7 +14,8 @@ def encrypt(text: str, settings: Settings) -> bytes | None:
         )
     elif settings.CRYPTO_PROVIDER == "cryptography":
         return _encrypt_with_cryptography(
-            data, settings.CRYPTO_CRYPTOGRAPHY_SECRET_KEY
+            data,
+            settings.CRYPTO_CRYPTOGRAPHY_SECRET_KEY.get_secret_value(),  # type: ignore  # noqa
         )
     elif settings.CRYPTO_PROVIDER == "none":
         return data
@@ -29,7 +30,8 @@ def decrypt(data: bytes, settings: Settings) -> str | None:
         )
     elif settings.CRYPTO_PROVIDER == "cryptography":
         text = _decrypt_with_cryptography(
-            data, settings.CRYPTO_CRYPTOGRAPHY_SECRET_KEY
+            data,
+            settings.CRYPTO_CRYPTOGRAPHY_SECRET_KEY.get_secret_value(),  # type: ignore  # noqa
         )
     elif settings.CRYPTO_PROVIDER == "none":
         text = data
