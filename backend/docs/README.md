@@ -45,10 +45,9 @@ $ pip install \
     -U \
     --disable-pip-version-check \
     --prefer-binary \
-    --require-hashes \
     --no-cache-dir \
     --extra-index-url=https://packages.reliably.com/pypi \
-    reliably-app-[onpremise]
+    reliably-app-678[onpremise]
 ```
 
 The username and password should have been given to you by Reliably staff
