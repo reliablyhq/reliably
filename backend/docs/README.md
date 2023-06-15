@@ -8,20 +8,9 @@ API used by Reliably services.
 This application requires the following to run:
 
 * A modern Linux distribution with systemd
-* Python 3.11
+* Python 3.11+
 * Access to a PostgreSQL 14+ database
-
-### Modern Linux distribution with systemd
-
-Reliably runs on Linux and expects systemd to support the following functions:
-
-* Use systemd to supervise the `reliably-server` process
-* Use systemd to run plans periodically
-
-### Python 3.11
-
-Reliably requires a recent version of Python to operate. Please make sure
-you run Python 3.11 or superior.
+* Docker available to run the plans
 
 ### Access to a PostgreSQL 14+ database
 
@@ -43,9 +32,56 @@ up to date, you need one user with the following privileges:
 * `"ALL"` on the `public.sequence`
 * `"SELECT"`, `"INSERT"`, `"DELETE"`, `"UPDATE"`, `"TRUNCATE"`, `"TRIGGER"`, `"REFERENCES"` on the `public.table`
 
-We suggest you create two distinct users.
+We suggest you create two distinct users but you don't have to.
 
 ## Getting Started
+
+### Install the application
+
+Run following command:
+
+```console
+$ pip install \
+    --extra-index-url=https://packages.reliably.com/pypi \
+    reliably-app-...[onpremise]
+```
+
+Where `reliably-app-...` is the name of the package Reliably staff gave you.
+
+The username and password should have been given to you by Reliably staff
+as well. You may save them in your keyring but make sure they are
+properly secured.
+
+### View the version
+
+Run the following command:
+
+```console
+$ reliably-server version
+```
+
+This may be handy when interacting with Reliably staff.
+
+### View this Readme
+
+Run the following command:
+
+```console
+$ reliably-server doc show-readme
+```
+
+### Initializating a configuration file
+
+Run the following command:
+
+```console
+$ reliably-server config init --interactive
+```
+
+This will populate a `.env` file in the current directory with good default
+values. It will prompt you for some additional information.
+
+Feel free to review and edit that file.
 
 ### Populating the database
 
@@ -53,78 +89,26 @@ The first task is to ensure your database is properly populated. Once done,
 this should be seldom required, only reliably informs you the schema has been
 changed.
 
-To populate the database, create an `.env` file containing the following
-information:
+Run the following command:
 
-```
-DATABASE_URL="postgresql://<USER>:<PASSWORD>@<SERVER_URL>:5432/reliably"
-```
-
-This the url of the the PosgtreSQL server with the user and password you created
-specifically for the migration procedure.
-
-Then, run following command, in the same directory where you have created
-this `.env` file.
-
-```
-$ reliably-server migrate
+```console
+$ reliably-server db migrate
 ```
 
-### Running the server
+You can ask for the current moigration revision:
+
+```console
+$ reliably-server db revision
+```
+
+## Run Reliably
 
 You can run the `reliably-server` process manually or via systemd. We will
 focus on first running it manually and explain the systemd supervision in a
 following section.
 
-#### Create the .env file for the server
+In the directory containing your `.env` file, run the following command:
 
-Reliably requires a few settings to be made available via a simple set
-of environment variables, usually grouped into a `.env` file.
-
-Here is the template for that file:
-
+```console
+$ reliably-server run
 ```
-# Global flags that you are running your own instance
-ON_PREMISE="true"
-
-## set a name for a default organization to be created when the server will
-## be started the first time. It will also be the default organization
-## where new users are added to.
-ON_PREMISE_ORGANIZATIONS="<your org name>"
-
-## set the domain your are serving the application under
-HOSTNAME="0.0.0.0:8090"
-
-DEPLOYMENT_STRATEGY="local"
-ENVIRONMENT_STORE_STRATEGY="local"
-ENABLE_STATIC_SERVING="true"
-STATIC_DIRECTORY="<path to static files>"
-
-FEATURE_LOGIN_EMAIL="true"
-FEATURE_CONTAINER_DEPLOYMENT="true"
-FEATURE_CLOUD_DEPLOYMENT="false"
-
-
-# Log config
-ACCESS_LOG_STDOUT="true"
-APPLICATION_LOG_STDOUT="true"
-
-## This can "INFO", "DEBUG", "ERROR", "WARNING"
-LOG_LEVEL="INFO"
-
-
-# Database config
-DATABASE_URL="postgresql://<USER>:<PASSWORD>@<SERVER_URL>:5432/reliably"
-
-
-# secrets encoding mechanism
-CRYPTO_PROVIDER="cryptography"
-
-## specify a random string here but don't change or you will not be able
-## to read previously created secrets
-CRYPTO_CRYPTOGRAPHY_SECRET_KEY="<secret>"
-```
-
-Make sure you keep this file as secure as possible. For instance, ensure only
-the user runing the server has access to it.
-
