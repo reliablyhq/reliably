@@ -233,16 +233,13 @@ function setInviteHash() {
 }
 
 async function submitLogin() {
-  console.log("A");
   emailErrors.value = [];
   if (!(emailInput.value! as HTMLInputElement).checkValidity()) {
     emailHasErrors.value = true;
   } else {
     emailHasErrors.value = false;
   }
-  console.log("B");
   if (!emailHasErrors.value && loginPassword.value.length > 0) {
-    console.log("C");
     await loginWithEmail(
       {
         email: loginEmail.value,
@@ -252,7 +249,6 @@ async function submitLogin() {
       join.value,
       inviteHash.value
     );
-    console.log("D");
   }
 }
 
