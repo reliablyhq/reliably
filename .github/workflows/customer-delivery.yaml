@@ -85,7 +85,9 @@ jobs:
         sed -i "s/version(\"reliably-app\")/version(\"reliably-app-$SCOPE\")/" reliably_app/__version__.py
         sed -i "s/metadata(\"reliably-app\")/metadata(\"reliably-app-$SCOPE\")/" reliably_app/cli/__init__.py
         sed -i "s/reliably-app-\[onpremise\]/reliably-app-$SCOPE\[onpremise\]/" docs/README.md
-        cat ../customers/${{ matrix.customer }}/.env.backend >> reliably_app/cli/default.onpremise.env
+        if [[ -f ../customers/${{ matrix.customer }}/.env.backend ]]; then
+          cat ../customers/${{ matrix.customer }}/.env.backend >> reliably_app/cli/default.onpremise.env
+        fi
 
         # copy frontend files into package
         cp -r ../frontend/dist ./reliably_app/www
