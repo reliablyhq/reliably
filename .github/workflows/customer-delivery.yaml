@@ -3,14 +3,6 @@ run-name: Customers Delivery CI by @${{ github.actor }}
 
 on:
   workflow_dispatch:
-    inputs:
-      PYTHON_PACKAGE_REPOSITORY_REGION:
-        description: Google PyPI region
-        required: true
-        type: choice
-        default: europe
-        options:
-        - europe
     secrets:
       GCP_SA_KEY:
         required: true
@@ -109,7 +101,7 @@ jobs:
         gcloud artifacts print-settings python \
           --project=${{ secrets.RELIABLY_PROJECT_ID }} \
           --repository=${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }} \
-          --location=${{ inputs.PYTHON_PACKAGE_REPOSITORY_REGION }} >> $HOME/.pypirc
+          --location=${{ inputs.europe }} >> $HOME/.pypirc
 
-        pdm run upload --repository-url "https://${{ inputs.PYTHON_PACKAGE_REPOSITORY_REGION }}-python.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }}/" ${abs}
+        pdm run upload --repository-url "https://${{ inputs.europe }}-python.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }}/" ${abs}
 
