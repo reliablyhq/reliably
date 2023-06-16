@@ -26,7 +26,7 @@ jobs:
       matrix:
         include:
           - customer: "chewy"
-          - customer: "reliably-staging"
+          - customer: "reliably-onpremise"
     steps:
     - uses: actions/checkout@v3
 
