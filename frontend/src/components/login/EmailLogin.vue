@@ -233,26 +233,42 @@ function setInviteHash() {
 }
 
 async function submitLogin() {
-  console.log("A");
   emailErrors.value = [];
   if (!(emailInput.value! as HTMLInputElement).checkValidity()) {
     emailHasErrors.value = true;
   } else {
     emailHasErrors.value = false;
   }
-  console.log("B");
   if (!emailHasErrors.value && loginPassword.value.length > 0) {
-    console.log("C");
-    await loginWithEmail(
+    let loginResponse: LoginAppResponse = await loginWithEmail(
       {
         email: loginEmail.value,
         password: loginPassword.value,
-        register: false,
+        register: true,
       },
       join.value,
       inviteHash.value
     );
-    console.log("D");
+    if (loginResponse.status === 200) {
+      hasApiErrors.value = false;
+      apiErrorMessage.value = "";
+      let location = window.location;
+      let qsarr: string[] = [];
+      let params: LoginApiResponse = loginResponse.api_response!;
+      let keys = Object.keys(params) as Array<keyof LoginApiResponse>;
+      keys.forEach((k: keyof LoginApiResponse) => {
+        if (k === "org_id") {
+          qsarr.push(`orgid=${params[k]}`);
+        } else {
+          qsarr.push(`${k}=${params[k]}`);
+        }
+      });
+      const qs: string = qsarr.join("&");
+      location.assign(`/authorized/?${qs}`);
+    } else {
+      hasApiErrors.value = true;
+      apiErrorMessage.value = loginResponse.message;
+    }
   }
 }
 
