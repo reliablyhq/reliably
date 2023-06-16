@@ -244,7 +244,7 @@ async function submitLogin() {
       {
         email: loginEmail.value,
         password: loginPassword.value,
-        register: true,
+        register: false,
       },
       join.value,
       inviteHash.value
