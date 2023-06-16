@@ -101,7 +101,7 @@ jobs:
         gcloud artifacts print-settings python \
           --project=${{ secrets.RELIABLY_PROJECT_ID }} \
           --repository=${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }} \
-          --location=${{ inputs.europe }} >> $HOME/.pypirc
+          --location=europe >> $HOME/.pypirc
 
-        pdm run upload --repository-url "https://${{ inputs.europe }}-python.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }}/" ${abs}
+        pdm run upload --repository-url "https://europe-python.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }}/" ${abs}
 
