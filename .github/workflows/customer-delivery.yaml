@@ -22,9 +22,9 @@ on:
 
   push:
     branches:
-      - customers
-    tags-ignore:
-      - "**"
+      - main
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
 
 jobs:
   publish-backend:
