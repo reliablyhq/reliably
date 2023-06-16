@@ -116,3 +116,26 @@ In the directory containing your `.env` file, run the following command:
 ```console
 $ reliably-server run
 ```
+
+
+## Where to go next?
+
+At this stage, Reliably is now running and can be used. Let's see what else
+you may need to do.
+
+### Supervise the process
+
+You may want to ensure it is supervised properly by the system in case it goes
+down. If you run on a modern Linux system, you probably have systemd installed.
+You can therefore install a systemd unit service that will ensure systemd
+takes care of the process.
+
+To do that, run the following command:
+
+```console
+$ reliably-server system systemd create-unit-service
+```
+
+This will generate a `reliably.service` file that can be installed as a system
+service following the instructions given by the command.
+
