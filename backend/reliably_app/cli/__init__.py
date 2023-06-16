@@ -139,6 +139,8 @@ def show(
         if isinstance(v, SecretStr):
             if clear_secrets:
                 v = v.get_secret_value()
+        elif isinstance(v, Path):
+            v = str(v)
         else:
             v = orjson.dumps(v).decode("utf-8")
         console.print("{0}={1}".format(k, v))
