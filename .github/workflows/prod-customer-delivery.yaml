@@ -6,7 +6,7 @@ on:
     types: [published]
 
 jobs:
-  deliver-app-tpo-customers:
+  deliver-app-to-customers:
     runs-on: ubuntu-22.04
     environment: prod-customers
     strategy:
