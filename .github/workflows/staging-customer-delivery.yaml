@@ -1,17 +1,7 @@
-name: Customers Delivery CI
-run-name: Customers Delivery CI by @${{ github.actor }}
+name: Customers Release Staging CI
+run-name: Customers Release Staging CI by @${{ github.actor }}
 
 on:
-  workflow_dispatch:
-    secrets:
-      GCP_SA_KEY:
-        required: true
-      RELIABLY_PROJECT_ID:
-        required: true
-      PYTHON_PACKAGE_REPOSITORY_ID:
-        required: true
-
-
   push:
     branches:
       - main
@@ -19,7 +9,7 @@ on:
       - '[0-9]+.[0-9]+.[0-9]+'
 
 jobs:
-  publish-backend:
+  publish-app:
     runs-on: ubuntu-22.04
     environment: customers
     strategy:

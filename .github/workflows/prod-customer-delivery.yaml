@@ -1,0 +1,80 @@
+name: Customers Release Production CI
+run-name: Customers Release Production CI by @${{ github.actor }}
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  deliver-app-tpo-customers:
+    runs-on: ubuntu-22.04
+    environment: prod-customers
+    strategy:
+      matrix:
+        include:
+          - customer: "chewy"
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up GCP Authentication to download from staging
+      id: auth
+      uses: google-github-actions/auth@v1
+      with:
+        project_id: ${{ secrets.SOURCE_RELIABLY_PROJECT_ID }}
+        credentials_json: ${{ secrets.SOURCE_GCP_SA_KEY }}
+        export_environment_variables: true
+
+    - name: Set up PDM
+      uses: pdm-project/setup-pdm@v3
+      with:
+        python-version: "3.11"
+        cache: false
+        prerelease: true
+        cache-dependency-path: |
+          ./backend/pdm.lock
+
+    - name: Set up Cloud SDK
+      uses: google-github-actions/setup-gcloud@v1
+
+    - name: Download packages from staging
+      working-directory: ./backend
+      run: |
+        gcloud artifacts print-settings python \
+          --project=${{ secrets.SOURCE_RELIABLY_PROJECT_ID }} \
+          --repository=${{ secrets.SOURCE_PYTHON_PACKAGE_REPOSITORY_ID }} \
+          --location=europe >> $HOME/.pypirc
+
+        cp ../customers/${{ matrix.customer }}/.env.pypi .env.pypi
+        source ./.env.pypi
+
+        pip download \
+          -d dist \
+          --no-deps \
+          --no-cache-dir \
+          --only-binary \
+          --index-url "https://europe-python.pkg.dev/${{ secrets.SOURCE_RELIABLY_PROJECT_ID }}/${{ secrets.SOURCE_PYTHON_PACKAGE_REPOSITORY_ID }}/" \
+          reliably-app-$SCOPE== ${{github.ref_name}}
+
+    - name: Set up GCP Authentication to upload to prod
+      id: auth
+      uses: google-github-actions/auth@v1
+      with:
+        project_id: ${{ secrets.DEST_RELIABLY_PROJECT_ID }}
+        credentials_json: ${{ secrets.DEST_GCP_SA_KEY }}
+        export_environment_variables: true
+
+    - name: Publish packages to production for customers to install
+      working-directory: ./backend
+      run: |
+        pdm sync -v -dG publisher --no-default --no-self --no-editable
+
+        abs=$(readlink -e dist/*.whl)
+
+        gcloud artifacts print-settings python \
+          --project=${{ secrets.DEST_RELIABLY_PROJECT_ID }} \
+          --repository=${{ secrets.DEST_PYTHON_PACKAGE_REPOSITORY_ID }} \
+          --location=europe >> $HOME/.pypirc
+
+        pdm run upload \
+          --repository-url "https://europe-python.pkg.dev/${{ secrets.DEST_RELIABLY_PROJECT_ID }}/${{ secrets.DEST_PYTHON_PACKAGE_REPOSITORY_ID }}/" \
+          ${abs}
