@@ -91,13 +91,21 @@ async def schedule_plan(
                 )
             raise
         except Exception as x:
+            m = str(x)
+            logger.error(
+                f"Failed to create plan '{plan.id}': {m}", exc_info=True
+            )
+
+            if dep.definition.type == "reliably_cloud":
+                m = ""
+
             async with SessionLocal() as db:
                 dep_id = plan.definition.deployment.deployment_id
                 await crud.set_status(
                     db,
                     plan.id,
-                    schemas.PlanStatus.deletion_error,
-                    error=f"failed to create plan '{plan.id}': {str(x)}",
+                    schemas.PlanStatus.creation_error,
+                    error=f"failed to create plan '{plan.id}': {m}",
                 )
             raise
         else:
@@ -161,13 +169,21 @@ async def delete_plan(plan: schemas.Plan, org_id: str) -> None:
                 )
             raise
         except Exception as x:
+            m = str(x)
+            logger.error(
+                f"Failed to create plan '{plan.id}': {m}", exc_info=True
+            )
+
+            if dep.definition.type == "reliably_cloud":
+                m = ""
+
             async with SessionLocal() as db:
                 dep_id = plan.definition.deployment.deployment_id
                 await crud.set_status(
                     db,
                     plan.id,
                     schemas.PlanStatus.deletion_error,
-                    error=f"failed to delete plan '{plan.id}': {str(x)}",
+                    error=f"failed to delete plan '{plan.id}': {m}",
                 )
             raise
         else:

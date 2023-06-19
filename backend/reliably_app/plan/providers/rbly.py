@@ -92,7 +92,7 @@ async def get_gcp_token(audience: str) -> Tuple[str, str]:
                 },
             )
             if r.status_code > 399:
-                raise RuntimeError("failed to load id token from service")
+                return ("", "")
 
             token = r.json()["access_token"]
 
@@ -103,7 +103,7 @@ async def get_gcp_token(audience: str) -> Tuple[str, str]:
                 },
             )
             if r.status_code > 399:
-                raise RuntimeError("failed to load project id from service")
+                return (token, "")
 
             project_id = r.text
 
@@ -138,9 +138,8 @@ async def create_cloud_run_job(
 
     tk, project_id = await get_gcp_token(audience=base_url)
     if not tk or not project_id:
-        raise PlanFailedError(
-            plan_id, "failed to lookup credentials or project_id"
-        )
+        logger.error("failed to lookup credentials or project_id")
+        raise PlanFailedError(plan_id, "Internal Plan Error")
 
     token_secret_name = await store_agent_token_as_secret(
         project_id, org_id, user_id, plan_id, tk
@@ -250,11 +249,11 @@ async def create_cloud_run_job(
         )
 
         if r.status_code > 399:
-            raise PlanFailedError(
-                str(plan.id),
+            logger.error(
                 "Failed to create Reliably cloud job"
-                f"{r.status_code} => {r.json()}",
+                f"{r.status_code} => {r.json()} [PLAN: {str(plan.id)}]",
             )
+            raise PlanFailedError(plan_id, "Internal Plan Error")
 
         logger.info(
             f"Plan {plan_id} created [{plan.definition.schedule.type}]: "
@@ -272,11 +271,12 @@ async def create_cloud_run_job(
                     )
 
                     if r.status_code > 399:
-                        raise PlanFailedError(
-                            str(plan.id),
+                        logger.error(
                             "Failed to retrieve Reliably cloud job status: "
-                            f"{r.status_code} => {r.json()}",
+                            f"{r.status_code} => {r.json()} "
+                            f"[PLAN: {str(plan.id)}]",
                         )
+                        raise PlanFailedError(plan_id, "Internal Plan Error")
 
                     j = r.json()
                     logger.info(
@@ -292,10 +292,11 @@ async def create_cloud_run_job(
                             break
                     await asyncio.sleep(0.5)
                 else:
-                    raise PlanFailedError(
-                        str(plan.id),
-                        f"Job for plan {plan_id} failed to get ready",
+                    logger.error(
+                        f"Job for plan {plan_id} failed to get ready "
+                        f"[PLAN: {str(plan.id)}]",
                     )
+                    raise PlanFailedError(plan_id, "Internal Plan Error")
 
             logger.info(f"Starting plan {plan_id}")
 
@@ -304,11 +305,12 @@ async def create_cloud_run_job(
             )
 
             if r.status_code > 399:
-                raise PlanFailedError(
-                    str(plan.id),
+                logger.error(
                     "Failed to execute Reliably cloud job: "
-                    f"{r.status_code} => {r.json()}",
+                    f"{r.status_code} => {r.json()} "
+                    f"[PLAN: {str(plan.id)}]",
                 )
+                raise PlanFailedError(plan_id, "Internal Plan Error")
         else:
             job_id = f"projects/{project_id}/locations/{dep.location}/jobs/{job_name}"  # noqa
             target_url = f"{base_url}/v1/namespaces/{project_id}/jobs/{job_name}:run"  # noqa
@@ -334,11 +336,12 @@ async def create_cloud_run_job(
             )
 
             if r.status_code > 399:
-                raise PlanFailedError(
-                    str(plan.id),
+                logger.error(
                     "Failed to schedule Reliably job to run periodically: "
-                    f"{r.status_code} => {r.text}",
+                    f"{r.status_code} => {r.text}"
+                    f"[PLAN: {str(plan.id)}]",
                 )
+                raise PlanFailedError(plan_id, "Internal Plan Error")
 
 
 async def store_agent_token_as_secret(
@@ -355,9 +358,10 @@ async def store_agent_token_as_secret(
                 db, org_id, user_id  # type: ignore
             )
             if not agt:
-                raise PlanFailedError(
-                    plan_id, "failed to lookup internal agent to run plan"
+                logger.error(
+                    f"Missing agent for user {user_id} [PLAN: {plan_id}]"
                 )
+                raise PlanFailedError(plan_id, "Internal Plan Error")
 
             tc = token.schemas.TokenCreate(name=secret_name)
             agt_token = await token.crud.create_token(
@@ -379,11 +383,12 @@ async def store_agent_token_as_secret(
                 json={"replication": {"automatic": {}}},
             )
             if r.status_code > 399:
-                raise PlanFailedError(
-                    plan_id,
+                logger.error(
                     "Failed to create secret for Reliably cloud job's token: "
-                    f"{r.status_code} => {r.json()}",
+                    f"{r.status_code} => {r.json()} "
+                    f"[PLAN: {plan_id}]"
                 )
+                raise PlanFailedError(plan_id, "Internal Plan Error")
 
             token_payload = b64encode(cast(bytes, agt_token.token))
 
@@ -392,11 +397,12 @@ async def store_agent_token_as_secret(
                 json={"payload": {"data": token_payload.decode("utf-8")}},
             )
             if r.status_code > 399:
-                raise PlanFailedError(
-                    plan_id,
+                logger.error(
                     "Failed to add secret version for Reliably job's token: "
-                    f"{r.status_code} => {r.json()}",
+                    f"{r.status_code} => {r.json()} "
+                    f"[PLAN: {plan_id}]"
                 )
+                raise PlanFailedError(plan_id, "Internal Plan Error")
 
         return secret_name
 
@@ -427,9 +433,10 @@ async def delete_cloud_resources(
     with span("plan-schedule-get-gcp-info", attributes=attrs):
         tk, project_id = await get_gcp_token(audience=base_url)
         if not tk or not project_id:
-            raise PlanFailedError(
-                plan_id, "failed to lookup credentials or project_id"
+            logger.error(
+                f"failed to lookup credentials or project_id [PLAN: {plan.id}]"
             )
+            raise PlanFailedError(plan_id, "Internal Plan Error")
 
         async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
             client.base_url = httpx.URL(base_url)
@@ -444,31 +451,33 @@ async def delete_cloud_resources(
                 sched_url = f"https://cloudscheduler.googleapis.com/v1/projects/{project_id}/locations/{dep.location}/jobs/{job_name}"  # noqa
                 r = await client.delete(sched_url)
                 if r.status_code > 399 and r.status_code != 404:
-                    raise PlanFailedError(
-                        str(plan.id),
+                    logger.error(
                         "Failed to delete Reliably scheduler job"
-                        f"{r.status_code} => {r.text}",
+                        f"{r.status_code} => {r.text}"
+                        f" [PLAN: {plan.id}]"
                     )
+                    raise PlanFailedError(plan_id, "Internal Plan Error")
 
             r = await client.delete(
                 f"/v1/namespaces/{project_id}/jobs/{job_name}"
             )
             if r.status_code > 399 and r.status_code != 404:
-                raise PlanFailedError(
-                    str(plan.id),
+                logger.error(
                     "Failed to delete Reliably job"
-                    f"{r.status_code} => {r.text}",
+                    f"{r.status_code} => {r.text} "
+                    f"[PLAN: {plan.id}]"
                 )
+                raise PlanFailedError(plan_id, "Internal Plan Error")
 
             if secret_name:
                 secret_url = f"https://secretmanager.googleapis.com/v1/projects/{project_id}/secrets/{secret_name}"  # noqa
                 r = await client.delete(secret_url)
                 if r.status_code > 399 and r.status_code != 404:
-                    raise PlanFailedError(
-                        plan_id,
+                    logger.error(
                         "Failed to delete secret for Reliably job's token: "
                         f"{r.status_code} => {r.json()}",
                     )
+                    raise PlanFailedError(plan_id, "Internal Plan Error")
 
 
 def build_env_and_volumes(
