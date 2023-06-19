@@ -97,6 +97,13 @@
                   @update-configuration="updateConfiguration"
                 />
               </li>
+              <li>
+                <details class="inputWrapper inputWrapper--details">
+                  <summary>Contributions and tags</summary>
+                  <ExperimentContributions v-model="contributions" />
+                  <ExperimentTags v-model="tags" />
+                </details>
+              </li>
             </ul>
           </form>
         </section>
@@ -144,13 +151,15 @@ import type {
   Configuration,
   EnvConfiguration,
   ExperimentDefinition,
-  ExperimentImportPayload,
+  Contributions,
 } from "@/types/experiments";
 
 import { template, fetchTemplate } from "@/stores/templates";
 import { importExperiment } from "@/stores/experiments";
 
 import CreateExperimentField from "@/components/custom-templates/CreateExperimentField.vue";
+import ExperimentContributions from "@/components/experiments/ExperimentContributions.vue";
+import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
@@ -242,8 +251,31 @@ function updateConfiguration(
   }
 }
 
+const contributions = ref<Contributions>({
+  availability: "none",
+  latency: "none",
+  security: "none",
+  errors: "none",
+});
+function getExperimentContributions() {
+  const c: Contributions | undefined = experiment.value?.contributions;
+  if (c !== undefined) {
+    contributions.value = c;
+  }
+}
+
+const tags = ref<string[]>([]);
+function getExperimentTags() {
+  const t: string[] | undefined = experiment.value?.tags;
+  if (t !== undefined) {
+    tags.value = t;
+  }
+}
+
 async function createExperiment() {
   if (experiment.value !== null) {
+    experiment.value.contributions = contributions.value;
+    experiment.value.tags = tags.value;
     importExperiment({ experiment: JSON.stringify(experiment.value) });
   }
 }
@@ -264,6 +296,8 @@ onMounted(async () => {
   getExperimentFromTemplate();
   getExperimentTitle();
   getExperimentDescription();
+  getExperimentContributions();
+  getExperimentTags();
   isLoading.value = false;
 });
 </script>
