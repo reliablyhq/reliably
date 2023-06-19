@@ -165,7 +165,7 @@ async def get_checkout_session(
             if subscription.plan_name == "scale":
                 plan_id = settings.STRIPE_SCALE_PLAN_ID.get_secret_value()
 
-            base_url = settings.HOSTNAME
+            base_url = settings.RELIABLY_DOMAIN
 
             success_params = {
                 "sid": str(checkout.id),

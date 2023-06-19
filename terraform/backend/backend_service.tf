@@ -461,7 +461,7 @@ resource "google_cloud_run_service" "backend_service" {
           value = "gcp"
         }
         env {
-          name  = "HOSTNAME"
+          name  = "RELIABLY_DOMAIN"
           value = "https://${var.domain}"
         }
         env {

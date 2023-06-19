@@ -177,13 +177,13 @@ def init(
         template = template.replace("<db_secret_key>", secrets.token_hex())
 
         if interactive:
-            hostname = Prompt.ask(
-                "What's the hostname serving the Reliably application?",
+            domain = Prompt.ask(
+                "What's the domain serving the Reliably application?",
                 console=console,
                 default="localhost:8090",
                 show_default=True,
             )
-            template = template.replace("<hostname>", hostname)
+            template = template.replace("<domain>", domain)
 
             dbuser = Prompt.ask(
                 "What's the database username?",

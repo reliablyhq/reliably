@@ -78,7 +78,7 @@ def prepare_context(
     settings = get_settings()
     plan_id = str(plan.id)
 
-    reliably_host = settings.HOSTNAME
+    reliably_host = settings.RELIABLY_DOMAIN
     reliably_host = reliably_host.replace("https://", "")
     exp_id = plan.definition.experiments[0]
     experiment_url = (

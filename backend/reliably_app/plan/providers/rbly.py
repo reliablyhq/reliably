@@ -121,7 +121,7 @@ async def create_cloud_run_job(
 ) -> None:
     settings = get_settings()
 
-    host = settings.HOSTNAME
+    host = settings.RELIABLY_DOMAIN
     if not host.startswith("https://"):
         host = f"https://{host}"
 

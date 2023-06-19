@@ -6,7 +6,7 @@ from reliably_app.config import Settings
 def _assert_default_settings(s: Settings) -> None:
     assert s.LOG_LEVEL == "INFO"
     assert s.LOG_FORMAT == "plain"
-    assert s.HOSTNAME == "example.com"
+    assert s.RELIABLY_DOMAIN == "example.com"
     assert (
         s.DATABASE_URL == "postgresql+asyncpg://test:secret@localhost:5432/test"
     )

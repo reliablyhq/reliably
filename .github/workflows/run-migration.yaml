@@ -71,7 +71,7 @@ jobs:
         --service-account="migration-job@${{ secrets.RELIABLY_PROJECT_ID }}.iam.gserviceaccount.com" \
         --set-env-vars "LOG_FORMAT=plain" \
         --set-env-vars "DATABASE_WITH_SSL=1" \
-        --set-env-vars "HOSTNAME=https://app.reliably.com" \
+        --set-env-vars "RELIABLY_DOMAIN=https://app.reliably.com" \
         --set-env-vars "CRYPTO_PROVIDER=none" \
         --set-secrets DATABASE_URL=psql_migration_uri:latest \
         --set-secrets DATABASE_SSL_SERVER_CA_FILE=psql_server_ssl_cert:latest \

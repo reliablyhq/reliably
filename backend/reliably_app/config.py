@@ -52,7 +52,7 @@ class Settings(CommonSettings):
         env_file = ".env"
         env_file_encoding = "utf-8"
 
-    HOSTNAME: str
+    RELIABLY_DOMAIN: str
 
     # Crypto
     CRYPTO_PROVIDER: Literal["gcloud-kms", "cryptography", "none"]

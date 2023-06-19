@@ -91,7 +91,7 @@ def dependencies(docker_ip: str, docker_services) -> None:
 
 @pytest.fixture
 def envvars() -> bytes:
-    return b"""HOSTNAME="example.com"
+    return b"""RELIABLY_DOMAIN="example.com"
 LOG_STDOUT=1
 DATABASE_URL="postgresql+asyncpg://test:secret@localhost:5432/test"
 OTEL_ENABLED=false
