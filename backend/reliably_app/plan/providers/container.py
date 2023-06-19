@@ -148,15 +148,20 @@ def run_container(
     }
 
     client = docker.from_env()
-    c = client.containers.run(
-        dep.image,
-        name=name,
-        command=command,
-        detach=True,
-        volumes=v,
-        environment=variables,
-        working_dir=dep.working_dir,
-    )
+    try:
+        c = client.containers.run(
+            dep.image,
+            name=name,
+            command=command,
+            detach=True,
+            volumes=v,
+            environment=variables,
+            working_dir=dep.working_dir,
+        )
+    except Exception:
+        logger.error("Failed to launch Docker container", exc_info=True)
+        raise PlanFailedError(str(plan.id), "Internal Plan Error")
+
     logger.info(f"Created Docker container [ID: {c.id}]")
 
 
