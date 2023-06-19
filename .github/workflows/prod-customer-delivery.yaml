@@ -54,7 +54,7 @@ jobs:
           --no-deps \
           --no-cache-dir \
           --only-binary :all: \
-          --index-url "https://europe-python.pkg.dev/${{ secrets.SOURCE_RELIABLY_PROJECT_ID }}/${{ secrets.SOURCE_PYTHON_PACKAGE_REPOSITORY_ID }}/" \
+          --index-url "https://europe-python.pkg.dev/${{ secrets.SOURCE_RELIABLY_PROJECT_ID }}/${{ secrets.SOURCE_PYTHON_PACKAGE_REPOSITORY_ID }}/simple/" \
           reliably-app-$SCOPE==${{github.ref_name}}
 
     - name: Set up GCP Authentication to upload to prod
