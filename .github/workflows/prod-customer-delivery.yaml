@@ -39,6 +39,8 @@ jobs:
     - name: Download packages from staging
       working-directory: ./backend
       run: |
+        pip install -U keyring keyrings.google-artifactregistry-auth
+
         gcloud artifacts print-settings python \
           --project=${{ secrets.SOURCE_RELIABLY_PROJECT_ID }} \
           --repository=${{ secrets.SOURCE_PYTHON_PACKAGE_REPOSITORY_ID }} \
