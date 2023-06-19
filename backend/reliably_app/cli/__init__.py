@@ -5,6 +5,7 @@ import shutil
 from importlib.metadata import metadata
 from ipaddress import IPv4Address
 from pathlib import Path
+from urllib.parse import urlparse
 
 import orjson
 import typer
@@ -184,6 +185,17 @@ def init(
                 show_default=True,
             )
             template = template.replace("<domain>", domain)
+
+            service_host = Prompt.ask(
+                "What's the URL to communicate back from plans?",
+                console=console,
+                default=f"https://{domain}",
+                show_default=True,
+            )
+            template = template.replace("<cli_service_host>", service_host)
+            template = template.replace(
+                "<cli_host>", urlparse(service_host).netloc
+            )
 
             dbuser = Prompt.ask(
                 "What's the database username?",

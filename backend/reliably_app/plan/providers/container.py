@@ -129,14 +129,20 @@ def run_container(
         str(plan.id),
     ]
 
-    host = settings.RELIABLY_DOMAIN
-    if not host.startswith("https://"):
-        host = f"http://{host}"
+    if settings.CLI_RELIABLY_SERVICE_HOST:
+        service_host = settings.CLI_RELIABLY_SERVICE_HOST
+    else:
+        service_host = f"https://{settings.RELIABLY_DOMAIN}"
+
+    if settings.CLI_RELIABLY_HOST:
+        host = settings.CLI_RELIABLY_HOST
+    else:
+        host = settings.RELIABLY_DOMAIN
 
     variables: Dict[str, str] = {
         "RELIABLY_SERVICE_TOKEN": token,
-        "RELIABLY_SERVICE_HOST": host,
-        "RELIABLY_HOST": settings.RELIABLY_DOMAIN,
+        "RELIABLY_SERVICE_HOST": service_host,
+        "RELIABLY_HOST": host,
         "RELIABLY_ORGANIZATION_ID": org_id,
     }
 

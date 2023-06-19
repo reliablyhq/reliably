@@ -53,6 +53,8 @@ class Settings(CommonSettings):
         env_file_encoding = "utf-8"
 
     RELIABLY_DOMAIN: str
+    CLI_RELIABLY_SERVICE_HOST: str | None
+    CLI_RELIABLY_HOST: str | None
 
     # Crypto
     CRYPTO_PROVIDER: Literal["gcloud-kms", "cryptography", "none"]
