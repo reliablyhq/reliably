@@ -126,6 +126,7 @@ def run_container(
         "--set-status",
         "--skip-context",
         "--log-stdout",
+        "--load-environment",
         str(plan.id),
     ]
 
