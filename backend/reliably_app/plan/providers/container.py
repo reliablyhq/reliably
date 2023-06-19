@@ -140,10 +140,15 @@ def run_container(
     else:
         host = settings.RELIABLY_DOMAIN
 
+    use_http = "false" if service_host.startswith("https://") else "true"
+    verify_tls = "false" if use_http else "true"
+
     variables: Dict[str, str] = {
         "RELIABLY_SERVICE_TOKEN": token,
         "RELIABLY_SERVICE_HOST": service_host,
         "RELIABLY_HOST": host,
+        "RELIABLY_VERIFY_TLS": verify_tls,
+        "RELIABLY_USE_HTTP": use_http,
         "RELIABLY_ORGANIZATION_ID": org_id,
     }
 
