@@ -73,7 +73,7 @@ def migrate(
     env_file: Path = typer.Option(
         Path(".env"), help="Path to the application .env file"
     ),
-    revsion: str = "head",
+    revision: str = "head",
 ) -> None:
     """
     Perform a database migration from its current revision
