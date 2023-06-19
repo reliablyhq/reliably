@@ -238,3 +238,5 @@ backend/reliably_app/www
 # MacOS files
 .DS_Store
 
+readme.pdf
+mdpdf.log

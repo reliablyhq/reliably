@@ -1,3 +1,5 @@
+![](./banner.png)
+
 # Reliably Application server
 
 Welcome to Reliably. This is the application server which serves the reliably
@@ -47,7 +49,7 @@ $ pip install \
     --prefer-binary \
     --no-cache-dir \
     --extra-index-url=https://packages.reliably.com/pypi \
-    reliably-app-678[onpremise]
+    reliably-app-9ff1d5b0[onpremise]
 ```
 
 The username and password should have been given to you by Reliably staff
@@ -104,6 +106,19 @@ You can ask for the current moigration revision:
 ```console
 $ reliably-server db revision
 ```
+
+If you created two different PostgreSQL users with different roles, you
+need to create a new `.env` file (you can simply duplicate the application
+one created in the previous section) and change the database credentials
+accordingly.
+
+Then run:
+
+```console
+$ reliably-server db migrate --env-file .migrate.env
+```
+
+This will use this configuration to create the database schema.
 
 ## Run Reliably
 
