@@ -6,7 +6,7 @@ from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from reliably_app.config import CommonSettings
-from reliably_app.database import create_connect_args, meta
+from reliably_app.database import create_ssl_context, meta
 from reliably_app.models import import_models
 
 class MigrationSettings(CommonSettings):
@@ -27,7 +27,7 @@ def engine_config(settings: MigrationSettings):
     cfg = {}
 
     if settings.DATABASE_WITH_SSL:
-        cfg["connect_args"] = create_connect_args(settings)
+        cfg["ssl"] = create_ssl_context(settings)
 
     return cfg
 
