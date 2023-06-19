@@ -216,7 +216,7 @@ resource "google_secret_manager_secret" "db_migration_uri" {
 resource "google_secret_manager_secret_version" "db_migration_uri_version" {
   secret = google_secret_manager_secret.db_migration_uri.id
 
-  secret_data = "postgresql://${google_secret_manager_secret_version.migration_user_name_version.secret_data}:${random_id.db_migration_password.hex}@${google_sql_database_instance.db.private_ip_address}:5432/${var.database}"
+  secret_data = "postgresql+asyncpg://${google_secret_manager_secret_version.migration_user_name_version.secret_data}:${random_id.db_migration_password.hex}@${google_sql_database_instance.db.private_ip_address}:5432/${var.database}"
 }
 
 
