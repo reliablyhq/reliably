@@ -323,6 +323,15 @@ async def get_plans(
     return result.scalars().all()
 
 
+async def get_organizations_with_an_active_plan(
+    db: AsyncSession,
+) -> List[models.BillingPlan]:
+    result = await db.execute(
+        select(models.BillingPlan).where(models.BillingPlan.active.is_(True))
+    )
+    return result.scalars().all()
+
+
 async def switch_plan(
     billing_plan: schemas.BillingPlanCreate,
 ) -> models.BillingPlan:

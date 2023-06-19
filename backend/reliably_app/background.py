@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from reliably_app.config import Settings
 from reliably_app.job.tasks import process_jobs
 from reliably_app.onpremise import initialize_on_premise
+from reliably_app.organization.tasks.usage import reset_resources_usage
 
 __all__ = ["run_background_tasks"]
 logger = logging.getLogger("reliably_app")
@@ -27,3 +28,5 @@ def run_background_tasks(app: FastAPI, settings: Settings) -> None:
 
         if settings.ON_PREMISE:
             tasks.add(asyncio.create_task(initialize_on_premise(settings)))
+        else:
+            tasks.add(asyncio.create_task(reset_resources_usage()))

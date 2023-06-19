@@ -32,6 +32,7 @@ class Organization(Base):
     )
     name = Column(String, nullable=False, index=True, unique=True)
     created_date = Column(DateTime(timezone=True), server_default=func.now())
+    reset_date = Column(DateTime(timezone=True))
     experiments_count = Column(
         Integer, nullable=False, default=0, server_default=text("0")
     )
