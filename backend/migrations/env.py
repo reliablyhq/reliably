@@ -27,7 +27,9 @@ def engine_config(settings: MigrationSettings):
     cfg = {}
 
     if settings.DATABASE_WITH_SSL:
-        cfg["ssl"] = create_ssl_context(settings)
+        cfg["connect_args"] = {
+            "ssl": create_ssl_context(settings)
+        }
 
     return cfg
 
