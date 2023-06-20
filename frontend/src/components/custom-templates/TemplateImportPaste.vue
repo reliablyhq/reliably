@@ -63,7 +63,6 @@ const checkInputIsValid = () => {
   }
 
   timeout = setTimeout(function () {
-    console.log("checking input");
     if (rawInput.value !== "") {
       if (isStringSerializedJson(rawInput.value)) {
         experimentJson.value = JSON.parse(rawInput.value);
