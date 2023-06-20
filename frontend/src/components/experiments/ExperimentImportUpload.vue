@@ -144,7 +144,7 @@ const importFromJson = async () => {
       contributions.value;
   }
   let e: ExperimentImportPayload = {
-    experiment: JSON.stringify(experimentJson),
+    experiment: JSON.stringify(experimentJson.value),
   };
   await importExperiment(e);
 };
