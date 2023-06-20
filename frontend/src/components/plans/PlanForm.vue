@@ -27,7 +27,8 @@
       <div
         v-if="
           targetDeployment?.type === 'reliably_cloud' ||
-          targetDeployment?.type === 'reliably_cli'
+          targetDeployment?.type === 'reliably_cli' ||
+          targetDeployment?.type === 'container'
         "
         class="inputWrapper"
       >
