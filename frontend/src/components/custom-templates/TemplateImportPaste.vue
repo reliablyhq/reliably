@@ -63,7 +63,6 @@ const checkInputIsValid = () => {
   }
 
   timeout = setTimeout(function () {
-    console.log("checking input");
     if (rawInput.value !== "") {
       if (isStringSerializedJson(rawInput.value)) {
         experimentJson.value = JSON.parse(rawInput.value);
@@ -98,7 +97,7 @@ const checkInputIsValid = () => {
 };
 
 // Emit to parent when there's a change
-watch(rawInput, async () => {
+watch(isFileValidExperiment, async () => {
   if (isFileValidExperiment.value) {
     emit("update:modelValue", JSON.stringify(experimentJson.value));
   } else {
