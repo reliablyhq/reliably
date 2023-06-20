@@ -1,3 +1,4 @@
+import base64
 import importlib.resources
 import os
 import secrets
@@ -176,7 +177,7 @@ def init(
 
         template = template.replace("<session_secret_key>", secrets.token_hex())
         template = template.replace(
-            "<db_secret_key>", secrets.token_urlsafe(24)
+            "<db_secret_key>", str(base64.b64encode(secrets.token_bytes(32)))
         )
 
         if interactive:
