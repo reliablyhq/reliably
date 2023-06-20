@@ -29,4 +29,4 @@ def run_background_tasks(app: FastAPI, settings: Settings) -> None:
         if settings.ON_PREMISE:
             tasks.add(asyncio.create_task(initialize_on_premise(settings)))
         else:
-            tasks.add(asyncio.create_task(reset_resources_usage()))
+            tasks.add(asyncio.create_task(reset_resources_usage(event)))
