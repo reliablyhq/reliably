@@ -16,8 +16,13 @@
             v-model="rawInput"
             @keyup="checkInputIsValid"
           ></textarea>
-          <div v-if="inputType !== ''" class="templateImportPaste__type">
-            {{ inputType }}
+          <div class="templateImportPaste__type">
+            <div v-if="inputType !== null">
+              {{ inputType }}
+            </div>
+            <div v-if="inputFormat !== ''">
+              {{ inputFormat }}
+            </div>
           </div>
           <p
             class="inputWrapper__help experimentImportPaste__info"
@@ -34,6 +39,7 @@ import { toRefs, ref, computed, watch } from "vue";
 import * as yaml from "js-yaml";
 import { isStringSerializedJson } from "@/utils/strings";
 import { checkExperiment } from "@/utils/experiments";
+import { checkTemplate } from "@/utils/templates";
 
 const props = defineProps<{
   modelValue: string;
@@ -43,10 +49,20 @@ const { modelValue } = toRefs(props);
 const emit = defineEmits(["update:modelValue"]);
 
 const rawInput = ref<string>("");
-const inputType = ref<string>("");
-const experimentJson = ref<any>(null);
+const inputFormat = ref<string>(""); // JSON | YAML
+const inputType = computed<string | null>(() => {
+  if (isFileValidExperiment.value) {
+    return "experiment";
+  } else if (isFileValidTemplate.value) {
+    return "template";
+  } else {
+    return null;
+  }
+});
+const inputJson = ref<any>(null);
 const isFileReadable = ref<boolean>(false);
 const isFileValidExperiment = ref<boolean>(false);
+const isFileValidTemplate = ref<boolean>(false);
 const errorState = computed<boolean>(() => {
   return (
     rawInput.value !== "" &&
@@ -54,6 +70,7 @@ const errorState = computed<boolean>(() => {
   );
 });
 const message = ref<string>("");
+const message2 = ref<string>("");
 
 let timeout: ReturnType<typeof setTimeout> | null = null;
 const checkInputIsValid = () => {
@@ -65,14 +82,14 @@ const checkInputIsValid = () => {
   timeout = setTimeout(function () {
     if (rawInput.value !== "") {
       if (isStringSerializedJson(rawInput.value)) {
-        experimentJson.value = JSON.parse(rawInput.value);
+        inputJson.value = JSON.parse(rawInput.value);
         isFileReadable.value = true;
-        inputType.value = "JSON";
+        inputFormat.value = "JSON";
       } else {
         try {
-          experimentJson.value = yaml.load(rawInput.value);
+          inputJson.value = yaml.load(rawInput.value);
           isFileReadable.value = true;
-          inputType.value = "YAML";
+          inputFormat.value = "YAML";
         } catch (e) {
           isFileReadable.value = false;
           message.value = "Input is not valid JSON nor YAML";
@@ -80,13 +97,22 @@ const checkInputIsValid = () => {
       }
 
       if (isFileReadable.value) {
-        let check = checkExperiment(experimentJson.value);
+        let check = checkExperiment(inputJson.value);
         if (check === "") {
           isFileValidExperiment.value = true;
           message.value = "";
+          message2.value = "";
         } else {
           isFileValidExperiment.value = false;
-          message.value = `Input is not a valid Chaos Toolkit experiment: ${check}.`;
+          let check2 = checkTemplate(inputJson.value);
+          if (check2 === "") {
+            isFileValidTemplate.value = true;
+            message.value = "";
+            message2.value = "";
+          } else {
+            message.value = `Input is not a valid Chaos Toolkit experiment: ${check}.`;
+            message2.value = `Input is not a valid Reliably template: ${check2}.`;
+          }
         }
       }
     } else {
@@ -99,7 +125,7 @@ const checkInputIsValid = () => {
 // Emit to parent when there's a change
 watch(isFileValidExperiment, async () => {
   if (isFileValidExperiment.value) {
-    emit("update:modelValue", JSON.stringify(experimentJson.value));
+    emit("update:modelValue", JSON.stringify(inputJson.value));
   } else {
     emit("update:modelValue", "");
   }
@@ -129,14 +155,20 @@ watch(isFileValidExperiment, async () => {
     top: 1.2rem;
     right: 1.2rem;
 
-    padding: 0.3rem 0.6rem;
+    display: flex;
+    gap: var(--space-small);
 
-    background-color: var(--green-500);
-    border-radius: var(--border-radius-s);
+    > div {
+      padding: 0.3rem 0.6rem;
 
-    color: white;
-    font-size: 1.4rem;
-    font-weight: 600;
+      background-color: var(--green-500);
+      border-radius: var(--border-radius-s);
+
+      color: white;
+      font-size: 1.4rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
   }
 }
 </style>
