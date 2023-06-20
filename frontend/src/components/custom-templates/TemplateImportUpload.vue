@@ -13,18 +13,12 @@
 
 <script setup lang="ts">
 import { toRefs, ref, computed, watch } from "vue";
+import * as yaml from "js-yaml";
 
 import DropZone from "@/components/_ui/DropZone.vue";
 
 import { isStringSerializedJson } from "@/utils/strings";
 import { checkExperiment } from "@/utils/experiments";
-import { importExperiment } from "@/stores/experiments";
-
-import type {
-  ExperimentImportPayload,
-  ExperimentDefinition,
-  Contributions,
-} from "@/types/experiments";
 
 const props = defineProps<{
   modelValue: string;
@@ -34,15 +28,18 @@ const { modelValue } = toRefs(props);
 const emit = defineEmits(["update:modelValue"]);
 
 const message = ref<string>("No file selected");
-const experimentString = ref<string>("");
+const rawInput = ref<string>("");
+const inputType = ref<string>("");
+const experimentJson = ref<any>(null);
+const isFileReadable = ref<boolean>(false);
 const isFileValidExperiment = ref<boolean>(false);
 const dropZoneStatus = ref<string>("");
 
 const messageClassObject = computed(() => ({
   "experimentImportUpload__info--error":
-    experimentString.value !== "" && !isFileValidExperiment.value,
+    rawInput.value !== "" && (!isFileValidExperiment.value || !isFileReadable),
   "experimentImportUpload__info--ok":
-    experimentString.value !== "" && isFileValidExperiment.value,
+    rawInput.value !== "" && isFileValidExperiment.value && isFileReadable,
 }));
 
 const handleExperimentFile = (data: DataTransfer) => {
@@ -66,10 +63,24 @@ const handleExperimentFile = (data: DataTransfer) => {
     reader.onload = function () {
       let result = reader.result;
       if (result !== null) {
-        experimentString.value = result as string;
-        if (isStringSerializedJson(experimentString.value)) {
-          const experimentJson = JSON.parse(experimentString.value);
-          let check: string = checkExperiment(experimentJson);
+        rawInput.value = result as string;
+        if (isStringSerializedJson(rawInput.value)) {
+          experimentJson.value = JSON.parse(rawInput.value);
+          isFileReadable.value = true;
+          inputType.value = "JSON";
+        } else {
+          try {
+            experimentJson.value = yaml.load(rawInput.value);
+            isFileReadable.value = true;
+            inputType.value = "YAML";
+          } catch (e) {
+            isFileReadable.value = false;
+            message.value = "Input is not valid JSON nor YAML";
+          }
+        }
+
+        if (isFileReadable.value) {
+          let check: string = checkExperiment(experimentJson.value);
           if (check === "") {
             isFileValidExperiment.value = true;
           } else {
@@ -77,11 +88,11 @@ const handleExperimentFile = (data: DataTransfer) => {
             message.value += ` is not a valid Chaos Toolkit experiment: ${check}.`;
             dropZoneStatus.value = "has-error";
           }
-        } else {
-          isFileValidExperiment.value = false;
-          message.value += " is not valid JSON";
-          dropZoneStatus.value = "has-error";
         }
+      } else {
+        isFileValidExperiment.value = false;
+        message.value += " is not valid JSON";
+        dropZoneStatus.value = "has-error";
       }
     };
     reader.readAsText(file);
@@ -89,9 +100,11 @@ const handleExperimentFile = (data: DataTransfer) => {
 };
 
 // Emit to parent when there's a change
-watch(isFileValidExperiment, async () => {
+watch(rawInput, async () => {
   if (isFileValidExperiment.value) {
-    emit("update:modelValue", experimentString.value);
+    emit("update:modelValue", JSON.stringify(experimentJson.value));
+  } else {
+    emit("update:modelValue", "");
   }
 });
 </script>

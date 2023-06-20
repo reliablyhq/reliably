@@ -7,15 +7,18 @@
           :class="{ 'inputWrapper--error': errorState }"
         >
           <label class="screen-reader-text" for="jsonInput">
-            Paste the content of your experiment JSON file
+            Paste the content of your experiment JSON or YAML file
           </label>
           <textarea
             name="jsonInput"
             id="jsonInput"
             wrap="off"
-            v-model="jsonInput"
+            v-model="rawInput"
             @keyup="checkInputIsValid"
           ></textarea>
+          <div v-if="inputType !== ''" class="experimentImportPaste__type">
+            {{ inputType }}
+          </div>
           <p
             class="inputWrapper__help experimentImportPaste__info"
             v-html="message"
@@ -42,6 +45,8 @@
 
 <script setup lang="ts">
 import { ref, computed } from "vue";
+import * as yaml from "js-yaml";
+
 import { importExperiment } from "@/stores/experiments";
 import { isStringSerializedJson } from "@/utils/strings";
 import { checkExperiment } from "@/utils/experiments";
@@ -52,10 +57,13 @@ import type {
 } from "@/types/experiments";
 import ExperimentContributions from "@/components/experiments/ExperimentContributions.vue";
 
-const jsonInput = ref<string>("");
+const rawInput = ref<string>("");
+const inputType = ref<string>("");
+const experimentJson = ref<any>(null);
+const isFileReadable = ref<boolean>(false);
 const isFileValidExperiment = ref<boolean>(false);
 const errorState = computed<boolean>(() => {
-  return jsonInput.value !== "" && !isFileValidExperiment.value;
+  return rawInput.value !== "" && !isFileValidExperiment.value;
 });
 const message = ref<string>("");
 const contributions = ref<Contributions>({
@@ -68,16 +76,30 @@ const areContributionsDisplayed = ref<boolean>(false);
 
 let timeout: ReturnType<typeof setTimeout> | null = null;
 const checkInputIsValid = () => {
+  inputType.value = "";
   // clear timeout variable
   if (timeout !== null) {
     clearTimeout(timeout);
   }
 
   timeout = setTimeout(function () {
-    if (jsonInput.value !== "") {
-      if (isStringSerializedJson(jsonInput.value)) {
-        const experimentJson = JSON.parse(jsonInput.value);
-        let check = checkExperiment(experimentJson);
+    if (rawInput.value !== "") {
+      if (isStringSerializedJson(rawInput.value)) {
+        experimentJson.value = JSON.parse(rawInput.value);
+        isFileReadable.value = true;
+        inputType.value = "JSON";
+      } else {
+        try {
+          experimentJson.value = yaml.load(rawInput.value);
+          isFileReadable.value = true;
+          inputType.value = "YAML";
+        } catch (e) {
+          isFileReadable.value = false;
+          message.value = "Input is not valid JSON nor YAML";
+        }
+      }
+      if (isFileReadable.value) {
+        let check = checkExperiment(experimentJson.value);
         if (check === "") {
           isFileValidExperiment.value = true;
           message.value = "";
@@ -94,9 +116,6 @@ const checkInputIsValid = () => {
           isFileValidExperiment.value = false;
           message.value = `Input is not a valid Chaos Toolkit experiment: ${check}.`;
         }
-      } else {
-        isFileValidExperiment.value = false;
-        message.value = "Input is not valid JSON";
       }
     } else {
       areContributionsDisplayed.value = false;
@@ -106,19 +125,20 @@ const checkInputIsValid = () => {
 };
 
 const isImportDisabled = computed<boolean>(() => {
-  return jsonInput.value === "" || !isFileValidExperiment.value;
+  return (
+    rawInput.value === "" ||
+    !isFileReadable.value ||
+    !isFileValidExperiment.value
+  );
 });
 
 const importFromJson = async () => {
-  let exp: string = jsonInput.value;
   if (areContributionsDisplayed.value) {
-    let experimentJson = JSON.parse(jsonInput.value);
-    (experimentJson as ExperimentDefinition).contributions =
+    (experimentJson.value as ExperimentDefinition).contributions =
       contributions.value;
-    exp = JSON.stringify(experimentJson);
   }
   let e: ExperimentImportPayload = {
-    experiment: exp,
+    experiment: JSON.stringify(experimentJson),
   };
   await importExperiment(e);
 };
@@ -126,6 +146,7 @@ const importFromJson = async () => {
 
 <style lang="scss" scoped>
 .experimentImportPaste {
+  position: relative;
   .inputWrapper {
     max-width: unset;
 
@@ -137,6 +158,21 @@ const importFromJson = async () => {
 
   &__info {
     min-height: 2.1rem;
+  }
+
+  &__type {
+    position: absolute;
+    top: 1.2rem;
+    right: 1.2rem;
+
+    padding: 0.3rem 0.6rem;
+
+    background-color: var(--green-500);
+    border-radius: var(--border-radius-s);
+
+    color: white;
+    font-size: 1.4rem;
+    font-weight: 600;
   }
 }
 </style>
