@@ -133,12 +133,9 @@ const isImportDisabled = computed<boolean>(() => {
 });
 
 const importFromJson = async () => {
-  // let exp: string = jsonInput.value;
   if (areContributionsDisplayed.value) {
-    // let experimentJson = JSON.parse(jsonInput.value);
     (experimentJson.value as ExperimentDefinition).contributions =
       contributions.value;
-    // exp = JSON.stringify(experimentJson);
   }
   let e: ExperimentImportPayload = {
     experiment: JSON.stringify(experimentJson),

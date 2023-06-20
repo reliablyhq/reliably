@@ -28,6 +28,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from "vue";
+import * as yaml from "js-yaml";
 
 import DropZone from "@/components/_ui/DropZone.vue";
 
@@ -44,7 +45,11 @@ import type {
 import ExperimentContributions from "@/components/experiments/ExperimentContributions.vue";
 
 const message = ref<string>("No file selected");
-const experimentString = ref<string>("");
+const rawInput = ref<string>("");
+const inputType = ref<string>("");
+const experimentJson = ref<any>(null);
+// const jsonString = ref<string>("");
+const isFileReadable = ref<boolean>(false);
 const isFileValidExperiment = ref<boolean>(false);
 const dropZoneStatus = ref<string>("");
 
@@ -58,12 +63,15 @@ const contributions = ref<Contributions>({
 
 const messageClassObject = computed(() => ({
   "experimentImportUpload__info--error":
-    experimentString.value !== "" && !isFileValidExperiment.value,
+    rawInput.value !== "" &&
+    !isFileReadable.value &&
+    !isFileValidExperiment.value,
   "experimentImportUpload__info--ok":
-    experimentString.value !== "" && isFileValidExperiment.value,
+    rawInput.value !== "" && isFileReadable && isFileValidExperiment.value,
 }));
 
 const handleExperimentFile = (data: DataTransfer) => {
+  inputType.value = "";
   let file: File | null = null;
   if (data.items) {
     // Use DataTransferItemList interface to access the file
@@ -84,10 +92,25 @@ const handleExperimentFile = (data: DataTransfer) => {
     reader.onload = function () {
       let result = reader.result;
       if (result !== null) {
-        experimentString.value = result as string;
-        if (isStringSerializedJson(experimentString.value)) {
-          const experimentJson = JSON.parse(experimentString.value);
-          let check: string = checkExperiment(experimentJson);
+        rawInput.value = result as string;
+        if (isStringSerializedJson(rawInput.value)) {
+          experimentJson.value = JSON.parse(rawInput.value);
+          isFileReadable.value = true;
+          inputType.value = "YAML";
+        } else {
+          try {
+            experimentJson.value = yaml.load(rawInput.value);
+            isFileReadable.value = true;
+            inputType.value = "YAML";
+          } catch (e) {
+            isFileReadable.value = false;
+            message.value = "Input is not valid JSON nor YAML";
+          }
+        }
+
+        if (isFileReadable.value) {
+          // const experimentJson = JSON.parse(experimentString.value);
+          let check: string = checkExperiment(experimentJson.value);
           if (check === "") {
             isFileValidExperiment.value = true;
             if (
@@ -104,11 +127,12 @@ const handleExperimentFile = (data: DataTransfer) => {
             message.value += ` is not a valid Chaos Toolkit experiment: ${check}.`;
             dropZoneStatus.value = "has-error";
           }
-        } else {
-          isFileValidExperiment.value = false;
-          message.value += " is not valid JSON";
-          dropZoneStatus.value = "has-error";
         }
+      } else {
+        isFileValidExperiment.value = false;
+        isFileReadable.value = false;
+        message.value += " is not valid JSON nor YAML";
+        dropZoneStatus.value = "has-error";
       }
     };
     reader.readAsText(file);
@@ -116,15 +140,12 @@ const handleExperimentFile = (data: DataTransfer) => {
 };
 
 const importFromJson = async () => {
-  let exp: string = experimentString.value;
   if (areContributionsDisplayed.value) {
-    let experimentJson = JSON.parse(experimentString.value);
-    (experimentJson as ExperimentDefinition).contributions =
+    (experimentJson.value as ExperimentDefinition).contributions =
       contributions.value;
-    exp = JSON.stringify(experimentJson);
   }
   let e: ExperimentImportPayload = {
-    experiment: exp,
+    experiment: JSON.stringify(experimentJson),
   };
   await importExperiment(e);
 };
