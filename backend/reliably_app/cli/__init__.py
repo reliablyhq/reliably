@@ -177,7 +177,8 @@ def init(
 
         template = template.replace("<session_secret_key>", secrets.token_hex())
         template = template.replace(
-            "<db_secret_key>", str(base64.b64encode(secrets.token_bytes(32)))
+            "<db_secret_key>",
+            base64.b64encode(secrets.token_bytes(32)).decode("utf-8"),
         )
 
         if interactive:
