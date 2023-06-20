@@ -175,7 +175,9 @@ def init(
         template = p.absolute().read_text()
 
         template = template.replace("<session_secret_key>", secrets.token_hex())
-        template = template.replace("<db_secret_key>", secrets.token_hex(16))
+        template = template.replace(
+            "<db_secret_key>", secrets.token_urlsafe(24)
+        )
 
         if interactive:
             domain = Prompt.ask(
