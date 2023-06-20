@@ -149,6 +149,19 @@
     }
   }
 
+  &--light {
+    &,
+    &:visited {
+      background-color: var(--button-light-background);
+
+      color: var(--button-light-text);
+    }
+
+    &:hover {
+      background-color: var(--button-light-background-hover);
+    }
+  }
+
   &--small {
     padding: 0.4rem 0.8rem;
   }

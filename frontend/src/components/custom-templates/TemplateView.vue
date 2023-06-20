@@ -68,9 +68,12 @@
         <div>
           <button
             @click="displayExperimentDefinition"
-            class="button button--primary"
+            class="button button--light"
           >
             View experiment
+          </button>
+          <button @click="displayTemplate" class="button button--primary">
+            View template
           </button>
         </div>
       </div>
@@ -97,6 +100,17 @@
       <template #title>Delete Template</template>
       <template #content>
         <ConfirmDeleteTemplate :id="temp.id" @close="closeDelete" />
+      </template>
+    </ModalWindow>
+    <ModalWindow
+      v-if="isTemplateDisplayed"
+      :isUnlimited="true"
+      :hasCloseButton="true"
+      @close="closeTemplate"
+    >
+      <template #title>Template</template>
+      <template #content>
+        <JsonViewer :json="JSON.stringify(templateExport, null, 2)" />
       </template>
     </ModalWindow>
     <ModalWindow
@@ -132,11 +146,13 @@ import TagList from "@/components/_ui/TagList.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 
-import type { Configuration } from "@/types/experiments";
+import type { Configuration, ExperimentDefinition } from "@/types/experiments";
+import type { TemplateExport, TemplateField } from "@/types/templates";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
 const temp = useStore(template);
+const templateExport = ref<TemplateExport | null>(null);
 
 function getCurrentId() {
   let location = window.location;
@@ -148,6 +164,28 @@ function getCurrentId() {
 
 async function getTemplate() {
   await fetchTemplate(id.value!);
+  if (temp.value !== null) {
+    templateExport.value = {
+      metadata: {
+        id: temp.value.id,
+        org_id: temp.value.org_id,
+        name: temp.value.manifest.metadata.name,
+        labels: temp.value.manifest.metadata.labels as string[],
+        annotations: temp.value.manifest.metadata.annotations as
+          | string[]
+          | null,
+      },
+      spec: {
+        provider: "chaostoolkit",
+        type: "experiment",
+        schema: {
+          configuration: temp.value.manifest.spec.schema
+            .configuration as TemplateField[],
+        },
+        template: temp.value.manifest.spec.template as ExperimentDefinition,
+      },
+    };
+  }
 }
 
 const setMetaData = () => {
@@ -175,6 +213,14 @@ const displayExperimentDefinition = () => {
 };
 const closeExperimentDefinition = () => {
   isDefinitionDisplayed.value = false;
+};
+
+const isTemplateDisplayed = ref<boolean>(false);
+const displayTemplate = () => {
+  isTemplateDisplayed.value = true;
+};
+const closeTemplate = () => {
+  isTemplateDisplayed.value = false;
 };
 
 const isDeleteDisplayed = ref<boolean>(false);
@@ -234,6 +280,9 @@ onMounted(async () => {
       display: flex;
 
       > div:last-child {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-small);
         margin-left: auto;
       }
     }
