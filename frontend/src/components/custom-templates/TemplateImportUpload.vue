@@ -100,7 +100,7 @@ const handleExperimentFile = (data: DataTransfer) => {
 };
 
 // Emit to parent when there's a change
-watch(rawInput, async () => {
+watch(isFileValidExperiment, async () => {
   if (isFileValidExperiment.value) {
     emit("update:modelValue", JSON.stringify(experimentJson.value));
   } else {
