@@ -148,6 +148,7 @@ def run_container(
     variables: Dict[str, str] = {
         "RELIABLY_SERVICE_TOKEN": token,
         "RELIABLY_SERVICE_HOST": service_host,
+        "RELIABLY_DOMAIN": settings.RELIABLY_DOMAIN,
         "RELIABLY_HOST": host,
         "RELIABLY_VERIFY_TLS": verify_tls,
         "RELIABLY_USE_HTTP": use_http,
