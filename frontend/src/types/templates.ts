@@ -46,6 +46,24 @@ export interface TemplateCreate {
   };
 }
 
+export interface TemplateExport {
+  metadata: {
+    id: string;
+    org_id: string;
+    name: string;
+    labels: string[];
+    annotations: string[] | null;
+  };
+  spec: {
+    provider: "chaostoolkit";
+    type: "experiment";
+    schema: {
+      configuration: TemplateField[];
+    };
+    template: ExperimentDefinition;
+  };
+}
+
 export interface TemplatesPage {
   page: number;
   templates: Template[];

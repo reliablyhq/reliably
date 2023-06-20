@@ -90,6 +90,9 @@
   --button-ghost-background: transparent;
   --button-ghost-background-hover: hsla(220, 27.27%, 97.84%, 0.9);
   --button-ghost-text: var(--text-color);
+  --button-light-background: var(--grey-200);
+  --button-light-background-hover: var(--grey-300)
+  --button-light-text: var(--text-color-bright);
   --button-icon-background: var(--grey-200);
   --button-icon-background-hover: var(--grey-500);
 
