@@ -192,7 +192,7 @@ async def set_status(
         "status": status.status.value,
         "error": status.error or "",
     }
-    logger.info(f"Received {attrs}")
+    logger.debug(f"Received {attrs}")
     with span("set-plan-status", attributes=attrs):
         await crud.set_status(
             db, plan.id, status.status, status.error  # type: ignore

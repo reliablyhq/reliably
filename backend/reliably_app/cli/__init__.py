@@ -186,16 +186,26 @@ def init(
             )
             template = template.replace("<domain>", domain)
 
+            choice_service_host = f"https://{domain}"
             service_host = Prompt.ask(
                 "What's the URL to communicate back from plans?",
                 console=console,
-                default=f"https://{domain}",
+                default=choice_service_host,
                 show_default=True,
             )
-            template = template.replace("<cli_service_host>", service_host)
-            template = template.replace(
-                "<cli_host>", urlparse(service_host).netloc
-            )
+            if service_host == choice_service_host:
+                template = template.replace("<cli_service_host>", "")
+                template = template.replace("<cli_host>", "")
+            else:
+                template = template.replace(
+                    "# CLI_RELIABLY_SERVICE_HOST=<cli_service_host>",
+                    f"CLI_RELIABLY_SERVICE_HOST={service_host}",
+                )
+                parsed = urlparse(service_host)
+                template = template.replace(
+                    "# CLI_RELIABLY_HOST=<cli_host>",
+                    f"CLI_RELIABLY_HOST={parsed.netloc}",
+                )
 
             dbuser = Prompt.ask(
                 "What's the database username?",

@@ -55,6 +55,7 @@ class Settings(CommonSettings):
     RELIABLY_DOMAIN: str
     CLI_RELIABLY_SERVICE_HOST: str | None
     CLI_RELIABLY_HOST: str | None
+    CLI_RELIABLY_VERIFY_TLS: bool | None
 
     # Crypto
     CRYPTO_PROVIDER: Literal["gcloud-kms", "cryptography", "none"]

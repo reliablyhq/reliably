@@ -124,7 +124,6 @@ def run_container(
         "plan",
         "execute",
         "--set-status",
-        "--skip-context",
         "--log-stdout",
         "--load-environment",
         str(plan.id),
@@ -143,6 +142,9 @@ def run_container(
     use_http = "false" if service_host.startswith("https://") else "true"
     verify_tls = "false" if use_http else "true"
 
+    if settings.CLI_RELIABLY_VERIFY_TLS is not None:
+        verify_tls = "true" if settings.CLI_RELIABLY_VERIFY_TLS else "false"
+
     variables: Dict[str, str] = {
         "RELIABLY_SERVICE_TOKEN": token,
         "RELIABLY_SERVICE_HOST": service_host,
@@ -150,6 +152,8 @@ def run_container(
         "RELIABLY_VERIFY_TLS": verify_tls,
         "RELIABLY_USE_HTTP": use_http,
         "RELIABLY_ORGANIZATION_ID": org_id,
+        "RELIABLY_USER_ID": user_id,
+        "RELIABLY_PLAN_ID": str(plan.id),
     }
 
     client = docker.from_env()
