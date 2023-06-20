@@ -64,8 +64,7 @@ const contributions = ref<Contributions>({
 const messageClassObject = computed(() => ({
   "experimentImportUpload__info--error":
     rawInput.value !== "" &&
-    !isFileReadable.value &&
-    !isFileValidExperiment.value,
+    (!isFileReadable.value || !isFileValidExperiment.value),
   "experimentImportUpload__info--ok":
     rawInput.value !== "" && isFileReadable && isFileValidExperiment.value,
 }));
@@ -96,7 +95,7 @@ const handleExperimentFile = (data: DataTransfer) => {
         if (isStringSerializedJson(rawInput.value)) {
           experimentJson.value = JSON.parse(rawInput.value);
           isFileReadable.value = true;
-          inputType.value = "YAML";
+          inputType.value = "JSON";
         } else {
           try {
             experimentJson.value = yaml.load(rawInput.value);
