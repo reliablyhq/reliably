@@ -103,9 +103,9 @@ jobs:
 
         pip install -U pip
 
-        echo "machine packages.reliably.dev" > /tmp/.netrc
-        echo "login ${{ secrets.CUSTOMER_3BFB2F09_USERNAME }}" >> /tmp/.netrc
-        echo "password ${{ secrets.CUSTOMER_3BFB2F09_TOKEN }}" >> /tmp/.netrc
+        echo "machine packages.reliably.dev" > ~/.netrc
+        echo "login ${{ secrets.CUSTOMER_3BFB2F09_USERNAME }}" >> ~/.netrc
+        echo "password ${{ secrets.CUSTOMER_3BFB2F09_TOKEN }}" >> ~/.netrc
         chmod 600 ~/.netrc
 
         python3 -m venv verify
