@@ -14,28 +14,6 @@ This application requires the following to run:
 * Access to a PostgreSQL 14+ database
 * Docker available to run the plans
 
-### Access to a PostgreSQL 14+ database
-
-Reliably only works with a PostgreSQL database and expects a recent version
-(at least version 14).
-
-The `reliably-server` process expects a non-admin user but with the following
-privileges:
-
-* `"CONNECT"`, `"TEMPORARY"` on the database
-* `"ALL"` on the `public.table`
-
-In addition, to run the migration script that populates and keep the schema
-up to date, you need one user with the following privileges:
-
-* `"CREATE"`, `"CONNECT"`, `"TEMPORARY"` on the database
-* `"EXECUTE"` on the `function.table`
-* `"EXECUTE"` on the `procedure.table`
-* `"ALL"` on the `public.sequence`
-* `"SELECT"`, `"INSERT"`, `"DELETE"`, `"UPDATE"`, `"TRUNCATE"`, `"TRIGGER"`, `"REFERENCES"` on the `public.table`
-
-We suggest you create two distinct users but you don't have to.
-
 ## Getting Started
 
 ### Install the application
@@ -49,7 +27,7 @@ $ pip install \
     --prefer-binary \
     --no-cache-dir \
     --extra-index-url=https://packages.reliably.com/pypi \
-    reliably-app-9ff1d5b0[onpremise]
+    reliably-app-[onpremise]
 ```
 
 The username and password should have been given to you by Reliably staff
@@ -132,13 +110,71 @@ In the directory containing your `.env` file, run the following command:
 $ reliably-server run
 ```
 
+By default, Reliably creates a pidfile to track the running process.
+You can change the path of the pidfile or also disable the pidfile with
+the appropriate command line argument.
+
+## Stop Reliably
+
+You can stop the server with the following command:
+
+```
+$ reliably-server stop
+```
 
 ## Where to go next?
 
 At this stage, Reliably is now running and can be used. Let's see what else
 you may need to do.
 
-### Supervise the process
+
+## Appendices
+
+### Database
+
+#### Version
+
+Reliably only works with a PostgreSQL database and expects a recent version
+(at least version 14).
+
+#### Access to a PostgreSQL 14+ database
+
+For quick start, you may run a PostgreSQL locally in a container as follows:
+
+```console
+$ docker run \
+    --name postgres \
+    -e POSTGRES_USER=test \
+    -e POSTGRES_PASSWORD=secret \
+    -e POSTGRES_DB=reliably \
+    -p 5432:5432 \
+    --rm \
+    postgres
+```
+
+#### Users and their roles
+
+The `reliably-server` process expects a non-admin user but with the following
+privileges:
+
+* `"CONNECT"`, `"TEMPORARY"` on the database
+* `"ALL"` on the `public.table`
+
+In addition, to run the migration script that populates and keep the schema
+up to date, you need one user with the following privileges:
+
+* `"CREATE"`, `"CONNECT"`, `"TEMPORARY"` on the database
+* `"EXECUTE"` on the `function.table`
+* `"EXECUTE"` on the `procedure.table`
+* `"ALL"` on the `public.sequence`
+* `"SELECT"`, `"INSERT"`, `"DELETE"`, `"UPDATE"`, `"TRUNCATE"`, `"TRIGGER"`, `"REFERENCES"` on the `public.table`
+
+We suggest you create two distinct users but you don't have to.
+
+
+### Supervision
+
+#### Systemd
 
 You may want to ensure it is supervised properly by the system in case it goes
 down. If you run on a modern Linux system, you probably have systemd installed.
@@ -153,4 +189,3 @@ $ reliably-server system systemd create-unit-service
 
 This will generate a `reliably.service` file that can be installed as a system
 service following the instructions given by the command.
-
