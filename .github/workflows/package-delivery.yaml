@@ -122,7 +122,10 @@ jobs:
         VERSION=$(reliably-server version)
         TARGET=$(git rev-parse --short HEAD).$(date +d%Y%m%d)
 
+        echo $VERSION
+        echo $TARGET
+
         if [[ "$VERSION" != "$TARGET" ]]; then
           echo "Package is not in the first version"
-          ecit 1
+          exit 1
         fi
