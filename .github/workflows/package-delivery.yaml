@@ -102,18 +102,15 @@ jobs:
         source ./.env.pypi
 
         echo "machine packages.reliably.dev" > ~/.netrc
-        echo "login " >> ~/.netrc
-        echo "password " >> ~/.netrc
+        echo "login ${{ secrets.CUSTOMER_3BFB2F09_USERNAME }}" >> ~/.netrc
+        echo "password ${{ secrets.CUSTOMER_3BFB2F09_TOKEN }}" >> ~/.netrc
+        chmod 600 ~/.netrc
 
         python3 -m venv verify
         source ./verify/bin/activate
 
-        pip install keyring
-        echo "${{ secrets.CUSTOMER_3BFB2F09_TOKEN }}" | keyring set packages.reliably.com ${{ secrets.CUSTOMER_3BFB2F09_USERNAME }}
-
         pip install \
           -U \
-          --keyring-provider import \
           --disable-pip-version-check \
           --prefer-binary \
           --no-cache-dir \
