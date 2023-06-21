@@ -189,7 +189,7 @@ function isEnvSecret(object: Object): boolean {
       } else {
         return true;
       }
-    } else if (k === "path") {
+    } else if (k === "key") {
       if (typeof (object as EnvSecret).key !== "string") {
         isValid = false;
         return false;
