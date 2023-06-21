@@ -47,9 +47,13 @@ def run(
     port: int = typer.Option(
         int(os.getenv("RELIABLY_APP_PORT", 8090)), help="Port to bind to"
     ),
-    pid_file: Path = typer.Option(
+    pid_file_path: Path = typer.Option(
         Path(f"/run/user/{os.getuid()}/reliably.pid"),
         help="Pidfile to track the process",
+    ),
+    pid_file: bool = typer.Option(
+        True, is_flag=True,
+        help="Enable/disable the pidfile",
     ),
 ) -> None:
     """
@@ -59,7 +63,7 @@ def run(
     app = create_app(str(env_file.absolute()))
 
     try:
-        with pidfile(pid_file):
+        with pidfile(pid_file_path, pid_file):
             uvicorn.run(
                 app,
                 host=str(IPv4Address(host)),
@@ -77,13 +81,13 @@ def run(
 
 @cli.command()
 def stop(
-    pid_file: Path = typer.Option(
+    pid_file_path: Path = typer.Option(
         Path(f"/run/user/{os.getuid()}/reliably.pid"),
         help="Pidfile tracking the process",
     )
 ) -> None:
     console.print("Terminating process...")
-    terminate_running_server(pid_file)
+    terminate_running_server(pid_file_path)
 
 
 @cli.command(help="Display the current version")

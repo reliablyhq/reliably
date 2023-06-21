@@ -44,4 +44,4 @@ ENV HOST "0.0.0.0"
 ENV PORT 8090
 
 ENTRYPOINT ["./entrypoint.sh"]
-CMD ["reliably-server", "run"]
+CMD ["reliably-server", "run", "--no-pid-file"]

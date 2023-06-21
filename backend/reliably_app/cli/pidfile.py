@@ -8,14 +8,17 @@ __all__ = ["pidfile", "terminate_running_server"]
 
 
 @contextmanager
-def pidfile(path: Path) -> Iterator[None]:
-    if path.exists():
-        old_pid = path.read_text()
-        raise IOError(f"Server already running with PID {old_pid}")
+def pidfile(path: Path, pid_file: bool = True) -> Iterator[None]:
+    if pid_file is False:
+        yield
+    else:
+        if path.exists():
+            old_pid = path.read_text()
+            raise IOError(f"Server already running with PID {old_pid}")
 
-    path.write_text(str(os.getpid()))
-    yield
-    path.unlink()
+        path.write_text(str(os.getpid()))
+        yield
+        path.unlink()
 
 
 def terminate_running_server(path: Path) -> None:
