@@ -52,7 +52,8 @@ def run(
         help="Pidfile to track the process",
     ),
     pid_file: bool = typer.Option(
-        True, is_flag=True,
+        True,
+        is_flag=True,
         help="Enable/disable the pidfile",
     ),
 ) -> None:
