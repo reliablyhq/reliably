@@ -104,25 +104,31 @@ jobs:
         cp ../customers/${{ matrix.customer }}/.env.pypi .env.pypi
         source ./.env.pypi
 
+        pip install -U pip
+
         echo "machine packages.reliably.dev" > ~/.netrc
-        echo "login " >> ~/.netrc
-        echo "password " >> ~/.netrc
+        echo "login ${{ secrets.CUSTOMER_3BFB2F09_USERNAME }}" >> ~/.netrc
+        echo "password ${{ secrets.CUSTOMER_3BFB2F09_TOKEN }}" >> ~/.netrc
+        chmod 600 ~/.netrc
 
         python3 -m venv verify
         source ./verify/bin/activate
 
-        pip install keyring
-        echo "${{ secrets.CUSTOMER_3BFB2F09_TOKEN }}" | keyring set packages.reliably.com ${{ secrets.CUSTOMER_3BFB2F09_USERNAME }}
-
         pip install \
           -U \
-          --keyring-provider import \
           --disable-pip-version-check \
           --prefer-binary \
           --no-cache-dir \
-          --extra-index-url=https://packages.reliably.com/pypi \
+          --extra-index-url=https://packages.reliably.dev/pypi \
           reliably-app-$SCOPE[onpremise]
 
         VERSION=$(reliably-server version)
-        
+        TARGET="${{ github.ref_name }}+$(date +d%Y%m%d)"
+
         echo $VERSION
+        echo $TARGET
+
+        if [[ "$VERSION" != "$TARGET" ]]; then
+          echo "Package is not in the first version"
+          exit 1
+        fi
