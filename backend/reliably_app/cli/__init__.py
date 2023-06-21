@@ -24,6 +24,7 @@ except ImportError:
     pass
 
 from reliably_app.__version__ import __version__
+from reliably_app.cli.pidfile import pidfile, terminate_running_server
 from reliably_app.config import get_settings
 from reliably_app.main import create_app
 
@@ -46,23 +47,43 @@ def run(
     port: int = typer.Option(
         int(os.getenv("RELIABLY_APP_PORT", 8090)), help="Port to bind to"
     ),
+    pid_file: Path = typer.Option(
+        Path(f"/run/user/{os.getuid()}/reliably.pid"),
+        help="Pidfile to track the process",
+    ),
 ) -> None:
     """
-    Run the application and server until a signal is received (SIGINT...)
+    Run the application and server until a signal is received
+    (SIGINT, SIGTERM...)
     """
     app = create_app(str(env_file.absolute()))
 
-    uvicorn.run(
-        app,
-        host=str(IPv4Address(host)),
-        port=port,
-        ws="none",
-        proxy_headers=True,
-        server_header=False,
-        access_log=True,
-        log_config=None,
-        forwarded_allow_ips="*",
+    try:
+        with pidfile(pid_file):
+            uvicorn.run(
+                app,
+                host=str(IPv4Address(host)),
+                port=port,
+                ws="none",
+                proxy_headers=True,
+                server_header=False,
+                access_log=True,
+                log_config=None,
+                forwarded_allow_ips="*",
+            )
+    except IOError as x:
+        console.print(str(x))
+
+
+@cli.command()
+def stop(
+    pid_file: Path = typer.Option(
+        Path(f"/run/user/{os.getuid()}/reliably.pid"),
+        help="Pidfile tracking the process",
     )
+) -> None:
+    console.print("Terminating process...")
+    terminate_running_server(pid_file)
 
 
 @cli.command(help="Display the current version")

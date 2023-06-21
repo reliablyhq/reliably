@@ -10,6 +10,7 @@ StartLimitIntervalSec=10
 Type=simple
 WorkingDirectory=<reliably-working-directory>
 ExecStart=<reliably-absolute-path> run --env-file <reliably-env-file> --host <host> --port <port>
+ExecStop=<reliably-absolute-path> stop
 Restart=on-failure
 User=<reliably-user>
 Group=<reliably-group>
