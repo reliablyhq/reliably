@@ -18,6 +18,7 @@
             value="true"
             v-model="internalValue"
             :id="`preview-${index}-true`"
+            @blur="emitConfiguration"
           />
           <label :for="`preview-${index}-true`">True</label>
         </div>
@@ -27,6 +28,7 @@
             value="false"
             v-model="internalValue"
             :id="`preview-${index}-false`"
+            @blur="emitConfiguration"
           />
           <label :for="`preview-${index}-false`">False</label>
         </div>
@@ -43,7 +45,11 @@
         {{ configuration.title }}
         <span v-if="configuration.required" class="required"> Required </span>
       </label>
-      <textarea :id="`preview-${index}`" v-model="(internalValue as string)" />
+      <textarea
+        :id="`preview-${index}`"
+        v-model="(internalValue as string)"
+        @blur="emitConfiguration"
+      />
       <p v-if="configuration.help !== ''" class="inputWrapper__help">
         {{ configuration.help }}
       </p>
@@ -198,6 +204,7 @@ watch(
 
 onMounted(() => {
   refreshInternals();
+  emitConfiguration(); // Send internal value to override defaults
 });
 </script>
 
