@@ -116,7 +116,7 @@ jobs:
           --disable-pip-version-check \
           --prefer-binary \
           --no-cache-dir \
-          --extra-index-url=https://packages.reliably.com/pypi \
+          --extra-index-url=https://packages.reliably.dev/pypi \
           reliably-app-$SCOPE[onpremise]
 
         VERSION=$(reliably-server version)
