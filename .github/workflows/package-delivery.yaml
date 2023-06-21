@@ -120,7 +120,7 @@ jobs:
           reliably-app-$SCOPE[onpremise]
 
         VERSION=$(reliably-server version)
-        TARGET=$(git rev-parse --short HEAD).$(date +d%Y%m%d)
+        TARGET="${{ github.ref_name }}+$(date +d%Y%m%d)"
 
         echo $VERSION
         echo $TARGET
