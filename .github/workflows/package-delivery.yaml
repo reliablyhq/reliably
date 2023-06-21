@@ -107,7 +107,7 @@ jobs:
         echo "password ${{ secrets.CUSTOMER_3BFB2F09_TOKEN }}" >> ~/.netrc
 
         python3 -m venv verify
-        source ./source/bin/activate
+        source ./verify/bin/activate
 
         pip install \
           -U \
