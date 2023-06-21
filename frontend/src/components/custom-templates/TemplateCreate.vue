@@ -37,7 +37,10 @@
           class="importExperiment__option importExperiment__option--upload"
         >
           <h3 class="screen-reader-text">Upload experiment file</h3>
-          <TemplateImportUpload v-model="experiment" />
+          <TemplateImportUpload
+            v-model="experiment"
+            @set-input-type="setType"
+          />
         </div>
       </div>
     </section>
