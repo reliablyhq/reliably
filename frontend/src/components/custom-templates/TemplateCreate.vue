@@ -1,12 +1,12 @@
 <template>
   <div class="createTemplate">
     <section class="importExperiment">
-      <h2>1. Import an experiment</h2>
+      <h2>1. Import an experiment or template</h2>
       <p>
-        Import an existing experiment with a
-        <code>configuration</code> block. You will then be able to create fields
-        for users to override this configuration when using your template to
-        create a new experiment.
+        Import a template or an existing experiment with a
+        <code>configuration</code> block. In the later case, you will be able to
+        create fields for users to override this configuration when using your
+        template to create a new experiment.
       </p>
       <div class="importExperiment__wrapper">
         <div class="importExperiment__options">
@@ -16,14 +16,14 @@
             value="paste"
             v-model="displayedImport"
           />
-          <label for="paste">Paste experiment</label>
+          <label for="paste">Paste</label>
           <input
             type="radio"
             id="upload"
             value="upload"
             v-model="displayedImport"
           />
-          <label for="upload">Upload experiment</label>
+          <label for="upload">Upload</label>
         </div>
         <div
           v-if="displayedImport === 'paste'"
