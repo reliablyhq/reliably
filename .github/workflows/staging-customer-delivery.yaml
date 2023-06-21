@@ -3,8 +3,6 @@ run-name: Customers Release Staging CI by @${{ github.actor }}
 
 on:
   push:
-    branches:
-      - customers
     tags:
       - '[0-9]+.[0-9]+.[0-9]+'
 
@@ -97,3 +95,39 @@ jobs:
           --location=europe >> $HOME/.pypirc
 
         pdm run upload --repository-url "https://europe-python.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }}/" ${abs}
+
+    - name: Verify package is now available
+      working-directory: ./backend
+      run: |
+        gcloud artifacts print-settings python \
+          --project=${{ secrets.RELIABLY_PROJECT_ID }} \
+          --repository=${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }} \
+          --location=europe >> $HOME/.pypirc
+
+        cp ../customers/${{ matrix.customer }}/.env.pypi .env.pypi
+        source ./.env.pypi
+        pip install -U pip
+
+        python3 -m venv verify
+        source ./verify/bin/activate
+
+        pip install keyring keyrings-google-artifactregistry-auth
+
+        pip install \
+          -U \
+          --disable-pip-version-check \
+          --prefer-binary \
+          --no-cache-dir \
+          --extra-index-url="https://europe-python.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }}" \
+          reliably-app-$SCOPE[onpremise]
+
+        VERSION=$(reliably-server version)
+        TARGET="${{ github.ref_name }}+$(date +d%Y%m%d)"
+
+        echo $VERSION
+        echo $TARGET
+
+        if [[ "$VERSION" != "$TARGET" ]]; then
+          echo "Package is not in the first version"
+          exit 1
+        fi
