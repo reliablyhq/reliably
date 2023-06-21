@@ -54,7 +54,7 @@ function checkLabels(object: Object): boolean {
   if (hasProp((object as TemplateCreate).metadata, "labels")) {
     const labels = (object as TemplateCreate).metadata.labels;
     if (Array.isArray(labels)) {
-      labels.every((l) => {
+      return labels.every((l) => {
         return typeof l === "string";
       });
     } else {
@@ -96,7 +96,7 @@ function checkSpecSchemaConfiguration(object: Object): boolean {
   if (hasProp((object as TemplateCreate).spec.schema, "configuration")) {
     const conf = (object as TemplateCreate).spec.schema.configuration;
     if (Array.isArray(conf)) {
-      conf.every((c) => {
+      return conf.every((c) => {
         return (
           typeof c.key === "string" &&
           typeof c.title === "string" &&

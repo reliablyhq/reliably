@@ -28,6 +28,10 @@
             class="inputWrapper__help experimentImportPaste__info"
             v-html="message"
           ></p>
+          <p
+            class="inputWrapper__help experimentImportPaste__info"
+            v-html="message2"
+          ></p>
         </div>
       </fieldset>
     </form>
@@ -46,7 +50,7 @@ const props = defineProps<{
 }>();
 const { modelValue } = toRefs(props);
 
-const emit = defineEmits(["update:modelValue"]);
+const emit = defineEmits(["update:modelValue", "setInputType"]);
 
 const rawInput = ref<string>("");
 const inputFormat = ref<string>(""); // JSON | YAML
@@ -123,11 +127,13 @@ const checkInputIsValid = () => {
 };
 
 // Emit to parent when there's a change
-watch(isFileValidExperiment, async () => {
-  if (isFileValidExperiment.value) {
+watch([isFileValidExperiment, isFileValidTemplate], async () => {
+  if (isFileValidExperiment.value || isFileValidTemplate.value) {
     emit("update:modelValue", JSON.stringify(inputJson.value));
+    emit("setInputType", inputType.value);
   } else {
     emit("update:modelValue", "");
+    emit("setInputType", "");
   }
 });
 </script>

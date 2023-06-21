@@ -25,7 +25,7 @@ const props = defineProps<{
 }>();
 const { modelValue } = toRefs(props);
 
-const emit = defineEmits(["update:modelValue"]);
+const emit = defineEmits(["update:modelValue", "setInputType"]);
 
 const message = ref<string>("No file selected");
 const rawInput = ref<string>("");
@@ -103,8 +103,10 @@ const handleExperimentFile = (data: DataTransfer) => {
 watch(isFileValidExperiment, async () => {
   if (isFileValidExperiment.value) {
     emit("update:modelValue", JSON.stringify(experimentJson.value));
+    emit("setInputType", inputType.value);
   } else {
     emit("update:modelValue", "");
+    emit("setInputType", "");
   }
 });
 </script>

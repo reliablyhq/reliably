@@ -30,7 +30,7 @@
           class="importExperiment__option importExperiment__option--paste"
         >
           <h3 class="screen-reader-text">Paste as JSON</h3>
-          <TemplateImportPaste v-model="experiment" />
+          <TemplateImportPaste v-model="experiment" @set-input-type="setType" />
         </div>
         <div
           v-else
@@ -44,6 +44,13 @@
     <p v-if="experiment === ''">
       Import an experiment with a <code>configuration</code> declaration.
     </p>
+    <div v-else-if="inputType === 'template'">
+      <section class="editSave">
+        <button class="button button--primary" @click.prevent="submitTemplate">
+          Save template
+        </button>
+      </section>
+    </div>
     <div v-else-if="hasConfiguration">
       <section class="editMetadata">
         <h2>2. Template metadata</h2>
@@ -240,12 +247,14 @@
                 </div>
               </fieldset>
               <div class="editTemplate__preview">
-                <template v-if="experimentJson && experimentJson.configuration">
+                <template
+                  v-if="experimentJson && (experimentJson as ExperimentDefinition).configuration !== undefined"
+                >
                   <h4>Source</h4>
                   <p>The field will override this value:</p>
                   <JsonViewer
                     :json="
-                      JSON.stringify(experimentJson.configuration[k], null, 2)
+                      JSON.stringify((experimentJson as ExperimentDefinition).configuration![k], null, 2)
                     "
                   />
                 </template>
@@ -300,7 +309,7 @@ import { hasProp } from "@/utils/objects";
 
 const displayedImport = ref<string>("paste");
 const experiment = ref<string>("");
-const experimentJson = ref<ExperimentDefinition | null>(null);
+const experimentJson = ref<ExperimentDefinition | TemplateCreate | null>(null);
 const confKeys = ref<string[]>([]);
 
 function experimentToJson() {
@@ -313,7 +322,7 @@ function experimentToJson() {
 
 function getConfKeys() {
   if (experimentJson.value !== null) {
-    const conf = experimentJson.value.configuration;
+    const conf = (experimentJson.value as ExperimentDefinition).configuration;
     if (conf !== undefined) {
       const keys: string[] = Object.keys(conf);
       keys.forEach((k) => {
@@ -417,26 +426,37 @@ const isSubmitDisabled = computed<boolean>(() => {
   return templateTitle.value === "" || !areFieldsReady;
 });
 
+const inputType = ref<string>("");
+function setType(type: string) {
+  console.log("setType: ", type);
+  inputType.value = type;
+  console.log(inputType.value);
+}
+
 const payload = ref<TemplateCreate | null>(null);
 function buildPayload() {
-  if (!isSubmitDisabled.value && experimentJson.value !== null) {
-    let p: TemplateCreate = {
-      metadata: {
-        name: templateTitle.value,
-        labels: templateLabelsArray.value.filter((l) => {
-          return l !== "";
-        }),
-      },
-      spec: {
-        provider: "chaostoolkit",
-        type: "experiment",
-        schema: {
-          configuration: templateFields.value,
+  if (inputType.value === "template") {
+    payload.value = experimentJson.value as TemplateCreate;
+  } else {
+    if (!isSubmitDisabled.value && experimentJson.value !== null) {
+      let p: TemplateCreate = {
+        metadata: {
+          name: templateTitle.value,
+          labels: templateLabelsArray.value.filter((l) => {
+            return l !== "";
+          }),
         },
-        template: experimentJson.value,
-      },
-    };
-    payload.value = p;
+        spec: {
+          provider: "chaostoolkit",
+          type: "experiment",
+          schema: {
+            configuration: templateFields.value,
+          },
+          template: experimentJson.value as ExperimentDefinition,
+        },
+      };
+      payload.value = p;
+    }
   }
 }
 
