@@ -1,7 +1,7 @@
 import type { TemplateCreate } from "@/types/templates";
 
-import { hasProp } from "@/utils/objects";
-import { checkExperiment } from "@/utils/experiments";
+import { hasProp } from "./objects";
+import { checkExperiment } from "./experiments";
 
 // Quickly check if the provided object is a valid template
 export function checkTemplate(object: Object): string {

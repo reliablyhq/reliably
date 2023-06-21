@@ -12,7 +12,7 @@ import type {
   Action,
 } from "@/types/experiments";
 
-import { hasProp } from "@/utils/objects";
+import { hasProp } from "./objects";
 
 export function checkExperiment(object: Object): string {
   if (!checkTitle(object)) {
