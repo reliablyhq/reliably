@@ -95,3 +95,28 @@ jobs:
 
         pdm run upload --repository-url "https://europe-python.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }}/" ${abs}
 
+
+    - name: Verify package is now available
+      working-directory: ./backend
+      run: |
+        cp ../customers/${{ matrix.customer }}/.env.pypi .env.pypi
+        source ./.env.pypi
+
+        echo "machine packages.reliably.dev" > ~/.netrc
+        echo "login ${{ secrets.CUSTOMER_3BFB2F09_USERNAME }}" >> ~/.netrc
+        echo "password ${{ secrets.CUSTOMER_3BFB2F09_TOKEN }}" >> ~/.netrc
+
+        python3 -m venv verify
+        source ./source/bin/activate
+
+        pip install \
+          -U \
+          --disable-pip-version-check \
+          --prefer-binary \
+          --no-cache-dir \
+          --extra-index-url=https://packages.reliably.com/pypi \
+          reliably-app-$SCOPE[onpremise]
+
+        VERSION=$(reliably-server version)
+        
+        echo $VERSION
