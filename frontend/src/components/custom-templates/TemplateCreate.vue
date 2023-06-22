@@ -480,9 +480,7 @@ const isSubmitDisabled = computed<boolean>(() => {
 
 const inputType = ref<string>("");
 function setType(type: string) {
-  console.log("setType: ", type);
   inputType.value = type;
-  console.log(inputType.value);
 }
 
 const payload = ref<TemplateCreate | null>(null);
