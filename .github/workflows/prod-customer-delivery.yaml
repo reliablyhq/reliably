@@ -13,6 +13,7 @@ jobs:
       matrix:
         include:
           - customer: "chewy"
+          - customer: "ocsin"
     steps:
     - uses: actions/checkout@v3
 
