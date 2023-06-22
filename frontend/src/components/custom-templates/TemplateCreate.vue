@@ -345,6 +345,7 @@ import TagList from "@/components/_ui/TagList.vue";
 
 import type {
   ExperimentDefinition,
+  Configuration,
   EnvConfiguration,
 } from "@/types/experiments";
 import type { TemplateField, TemplateCreate } from "@/types/templates";
@@ -374,7 +375,10 @@ function getConfKeys() {
         if (k !== "reliably_url") {
           let dflt: string = "";
           let type: string = "string";
-          if (typeof conf[k] === "string") {
+          let noDefault: boolean = false;
+          if (conf[k] === null) {
+            noDefault = true;
+          } else if (typeof conf[k] === "string") {
             dflt = conf[k] as string;
           } else if (typeof conf[k] === "number") {
             dflt = conf[k].toString();
@@ -387,7 +391,9 @@ function getConfKeys() {
             if (hasProp(conf[k] as Object, "default")) {
               // Env
               const dt = (conf[k] as EnvConfiguration).default;
-              if (typeof dt === "string") {
+              if (dt === null) {
+                noDefault = true;
+              } else if (typeof dt === "string") {
                 dflt = dt;
               } else if (typeof dt === "number") {
                 dflt = dt.toString();
@@ -412,6 +418,7 @@ function getConfKeys() {
             title: "",
             placeholder: "",
             help: "",
+            no_default: noDefault,
             default: dflt,
             type: type,
             required: false,
