@@ -159,20 +159,44 @@
                     <option value="object">Object</option>
                   </select>
                 </div>
+                <div class="inputWrapper inputWrapper--tick">
+                  <div>
+                    <input
+                      :id="`no-default-${index}`"
+                      type="checkbox"
+                      v-model="templateFields[index].no_default"
+                    />
+                    <label :for="`no-default-${index}-true`"
+                      >No default value</label
+                    >
+                  </div>
+                  <p class="inputWrapper__help">
+                    Explicitly set no default value. This is different from
+                    setting an empty string or any other empty default value and
+                    is recommended to avoid unexpected behaviours.
+                  </p>
+                </div>
                 <div
                   v-if="templateFields[index].type === 'object'"
                   class="inputWrapper"
+                  :class="{
+                    hasDisabledField: templateFields[index].no_default,
+                  }"
                 >
                   <label :for="`default-${index}`">Default value</label>
                   <textarea
                     :id="`default-${index}`"
                     v-model="(tmpObjectValues[index] as string)"
                     @blur="handleObjectValues(index)"
+                    :disabled="templateFields[index].no_default"
                   />
                 </div>
                 <div
                   v-else-if="templateFields[index].type === 'boolean'"
                   class="inputWrapper"
+                  :class="{
+                    hasDisabledField: templateFields[index].no_default,
+                  }"
                 >
                   <label :for="`default-${index}`">Default value</label>
                   <div
@@ -185,6 +209,7 @@
                         type="radio"
                         :value="true"
                         v-model="templateFields[index].default"
+                        :disabled="templateFields[index].no_default"
                       />
                       <label :for="`default-${index}-true`">True</label>
                     </div>
@@ -194,6 +219,7 @@
                         type="radio"
                         :value="false"
                         v-model="templateFields[index].default"
+                        :disabled="templateFields[index].no_default"
                       />
                       <label :for="`default-${index}-false`">False</label>
                     </div>
@@ -201,6 +227,7 @@
                       <button
                         @click.prevent="unsetDefault(index)"
                         class="editTemplate__unsetDefault button button--small button--tertiary"
+                        :disabled="templateFields[index].no_default"
                       >
                         Unset
                       </button>
@@ -210,31 +237,46 @@
                 <div
                   v-else-if="templateFields[index].type === 'number'"
                   class="inputWrapper"
+                  :class="{
+                    hasDisabledField: templateFields[index].no_default,
+                  }"
                 >
                   <label :for="`default-${index}`">Default value</label>
                   <input
                     type="text"
                     :id="`default-${index}`"
                     v-model.number="templateFields[index].default"
+                    :disabled="templateFields[index].no_default"
                   />
                 </div>
                 <div
                   v-else-if="templateFields[index].type === 'string'"
                   class="inputWrapper"
+                  :class="{
+                    hasDisabledField: templateFields[index].no_default,
+                  }"
                 >
                   <label :for="`default-${index}`">Default value</label>
                   <input
                     type="text"
                     :id="`default-${index}`"
                     v-model="templateFields[index].default"
+                    :disabled="templateFields[index].no_default"
                   />
                 </div>
-                <div v-else class="inputWrapper">
+                <div
+                  v-else
+                  class="inputWrapper"
+                  :class="{
+                    hasDisabledField: templateFields[index].no_default,
+                  }"
+                >
                   <label :for="`default-${index}`">Default value</label>
                   <input
                     type="text"
                     :id="`default-${index}`"
                     v-model="templateFields[index].default"
+                    :disabled="templateFields[index].no_default"
                   />
                 </div>
                 <div class="inputWrapper">
@@ -303,6 +345,7 @@ import TagList from "@/components/_ui/TagList.vue";
 
 import type {
   ExperimentDefinition,
+  Configuration,
   EnvConfiguration,
 } from "@/types/experiments";
 import type { TemplateField, TemplateCreate } from "@/types/templates";
@@ -332,7 +375,10 @@ function getConfKeys() {
         if (k !== "reliably_url") {
           let dflt: string = "";
           let type: string = "string";
-          if (typeof conf[k] === "string") {
+          let noDefault: boolean = false;
+          if (conf[k] === null) {
+            noDefault = true;
+          } else if (typeof conf[k] === "string") {
             dflt = conf[k] as string;
           } else if (typeof conf[k] === "number") {
             dflt = conf[k].toString();
@@ -345,7 +391,9 @@ function getConfKeys() {
             if (hasProp(conf[k] as Object, "default")) {
               // Env
               const dt = (conf[k] as EnvConfiguration).default;
-              if (typeof dt === "string") {
+              if (dt === null) {
+                noDefault = true;
+              } else if (typeof dt === "string") {
                 dflt = dt;
               } else if (typeof dt === "number") {
                 dflt = dt.toString();
@@ -370,6 +418,7 @@ function getConfKeys() {
             title: "",
             placeholder: "",
             help: "",
+            no_default: noDefault,
             default: dflt,
             type: type,
             required: false,
@@ -431,9 +480,7 @@ const isSubmitDisabled = computed<boolean>(() => {
 
 const inputType = ref<string>("");
 function setType(type: string) {
-  console.log("setType: ", type);
   inputType.value = type;
-  console.log(inputType.value);
 }
 
 const payload = ref<TemplateCreate | null>(null);
@@ -542,6 +589,15 @@ watch(experiment, async () => {
           padding-right: var(--space-small);
 
           border-right: 0.1rem solid var(--section-separator-color);
+        }
+      }
+
+      div.hasDisabledField {
+        cursor: not-allowed;
+        opacity: 0.5;
+
+        * {
+          pointer-events: none;
         }
       }
     }

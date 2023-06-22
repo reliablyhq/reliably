@@ -4,7 +4,8 @@ export interface TemplateField {
   title: string;
   placeholder: string;
   help: string;
-  default: string | number | boolean | object;
+  no_default?: boolean;
+  default: string | number | boolean | object | null;
   type: string;
   required: boolean;
 }
