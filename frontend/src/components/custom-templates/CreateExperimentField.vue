@@ -48,6 +48,7 @@
       <textarea
         :id="`preview-${index}`"
         v-model="(internalValue as string)"
+        :placeholder="configuration.placeholder"
         @blur="emitConfiguration"
       />
       <p v-if="configuration.help !== ''" class="inputWrapper__help">
