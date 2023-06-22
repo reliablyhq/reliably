@@ -154,6 +154,8 @@ const returnedValue = computed<
       hasError.value = true;
       errorMessage.value = "Value must be a number";
     } else {
+      hasError.value = false;
+      errorMessage.value = "";
       return n;
     }
   } else if (configuration.value.type === "boolean") {
@@ -165,6 +167,8 @@ const returnedValue = computed<
       return null;
     }
   } else if (configuration.value.type === "object") {
+    hasError.value = false;
+    errorMessage.value = "";
     try {
       return JSON.parse(internalValue.value!);
     } catch (e) {
