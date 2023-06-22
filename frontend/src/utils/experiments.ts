@@ -761,12 +761,18 @@ function isAction(object: Object): boolean {
         return false;
       }
       if (hasProp(pauses, "before")) {
-        if (typeof pauses.before !== "number") {
+        if (
+          typeof pauses.before !== "number" &&
+          typeof pauses.before !== "string"
+        ) {
           return false;
         }
       }
       if (hasProp(pauses, "after")) {
-        if (typeof pauses.after !== "number") {
+        if (
+          typeof pauses.after !== "number" &&
+          typeof pauses.before !== "string"
+        ) {
           return false;
         }
       }

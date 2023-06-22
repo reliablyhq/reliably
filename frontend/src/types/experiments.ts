@@ -233,8 +233,8 @@ export interface Action {
 }
 
 interface Pauses {
-  before?: number;
-  after?: number;
+  before?: number | string;
+  after?: number | string;
 }
 
 // Payload of the Reliably Prechecks and Reliably Safzguards integrations
