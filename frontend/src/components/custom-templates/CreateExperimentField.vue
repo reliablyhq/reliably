@@ -117,17 +117,13 @@ const emit = defineEmits<{
   (
     e: "updateConfiguration",
     key: string,
-    value: string | boolean | number | string[] | object
+    value: string | boolean | number | string[] | object | null
   ): void;
 }>();
 
 function emitConfiguration() {
   if (previewMode === undefined || previewMode.value === false) {
-    if (returnedValue.value !== null) {
-      emit("updateConfiguration", configuration.value.key, returnedValue.value);
-    } else {
-      hasError.value = true;
-    }
+    emit("updateConfiguration", configuration.value.key, returnedValue.value);
   }
 }
 
@@ -146,7 +142,9 @@ const returnedValue = computed<
 >(() => {
   hasError.value = false;
   errorMessage.value = "";
-  if (configuration.value.type === "string") {
+  if (configuration.value.default === null) {
+    return null;
+  } else if (configuration.value.type === "string") {
     return internalValue.value;
   } else if (configuration.value.type === "number") {
     const n: number = parseFloat(internalValue.value!);

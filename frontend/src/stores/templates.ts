@@ -132,7 +132,8 @@ export const fetchTemplate = async (id: string) => {
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
-      const t: Template = await response.json();
+      // const t: Template = await response.json();
+      const t = await response.json();
       updateTemplate(t);
     }
   } catch (e) {
