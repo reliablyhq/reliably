@@ -3,7 +3,7 @@
     <h3>{{ field.key }}</h3>
     <div>
       <div>
-        <div v-if="configuration[field.key]">
+        <div v-if="configuration[field.key] !== undefined">
           <JsonViewer
             :json="
               JSON.stringify({ [field.key]: configuration[field.key] }, null, 2)
