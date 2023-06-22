@@ -134,6 +134,12 @@ const internalValue = ref<string | null>("");
 const hasError = ref<boolean>(false);
 const errorMessage = ref<string>("");
 
+function handleNoDefault() {
+  if (configuration.value.no_default) {
+    configuration.value.default = null;
+  }
+}
+
 const returnedValue = computed<
   string | boolean | number | string[] | object | null
 >(() => {
@@ -203,6 +209,7 @@ watch(
 );
 
 onMounted(() => {
+  handleNoDefault();
   refreshInternals();
   emitConfiguration(); // Send internal value to override defaults
 });
