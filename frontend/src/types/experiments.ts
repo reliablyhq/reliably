@@ -133,6 +133,7 @@ export interface EnvConfiguration {
 
 export interface Configuration {
   [key: string]:
+    | null
     | string
     | number
     | boolean

@@ -144,7 +144,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, onMounted, callWithErrorHandling } from "vue";
 import { useStore } from "@nanostores/vue";
 
 import type {
@@ -184,7 +184,7 @@ async function getTemplate() {
 }
 
 function getExperimentFromTemplate() {
-  if (temp.value) {
+  if (temp.value !== null) {
     experiment.value = temp.value.manifest.spec
       .template as ExperimentDefinition;
   }
@@ -234,11 +234,20 @@ function saveDescription() {
 
 function updateConfiguration(
   key: string,
-  value: string | boolean | number | string[] | object
+  value:
+    | string
+    | boolean
+    | number
+    | string[]
+    | Configuration
+    | EnvConfiguration
+    | null
 ) {
   if (experiment.value?.configuration !== undefined) {
     const target = experiment.value.configuration[key];
-    if (
+    if (target === null) {
+      experiment.value.configuration[key] = value;
+    } else if (
       hasProp(target as object, "type") &&
       (target as EnvConfiguration).type === "env"
     ) {
