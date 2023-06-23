@@ -168,6 +168,7 @@ import { hasProp } from "@/utils/objects";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
+const action = ref<string | null>(null);
 const temp = useStore(template);
 const experiment = ref<ExperimentDefinition | null>(null);
 
@@ -176,6 +177,8 @@ function getCurrentId() {
   let params = new URLSearchParams(location.search);
   if (params.has("id")) {
     id.value = params.get("id")!;
+  } else if (params.has("action")) {
+    action.value = params.get("action");
   }
 }
 
