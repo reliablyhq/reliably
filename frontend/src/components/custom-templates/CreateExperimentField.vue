@@ -143,7 +143,7 @@ const returnedValue = computed<
   hasError.value = false;
   errorMessage.value = "";
   if (configuration.value.default === null) {
-    return null;
+    return internalValue.value;
   } else if (configuration.value.type === "string") {
     return internalValue.value;
   } else if (configuration.value.type === "number") {
