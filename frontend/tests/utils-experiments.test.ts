@@ -2168,6 +2168,16 @@ test("check experiment where one method action pauses has an after property", ()
   assert.is(x, expected);
 });
 
+test("check experiment where one method action pauses has an after interpolated property", () => {
+  const exp: any = cloneDeep(fullExperiment);
+  exp.method[1].pauses = {
+    after: "${duration}",
+  };
+  const expected: string = "";
+  const x = checkExperiment(exp);
+  assert.is(x, expected);
+});
+
 test("check experiment where one method action pauses has both before and after properties", () => {
   const exp: any = cloneDeep(fullExperiment);
   exp.method[1].pauses = {
@@ -2206,7 +2216,7 @@ test("check experiment where one method action pauses is invalid", () => {
 test("check experiment where one method action pauses has an invalid before property", () => {
   const exp: any = cloneDeep(fullExperiment);
   exp.method[1].pauses = {
-    before: "5",
+    before: true,
   };
   const expected: string = "<code>method</code> property is missing or invalid";
   const x = checkExperiment(exp);
@@ -2216,7 +2226,7 @@ test("check experiment where one method action pauses has an invalid before prop
 test("check experiment where one method action pauses has an invalid after property", () => {
   const exp: any = cloneDeep(fullExperiment);
   exp.method[1].pauses = {
-    after: "5",
+    after: false,
   };
   const expected: string = "<code>method</code> property is missing or invalid";
   const x = checkExperiment(exp);
@@ -2226,7 +2236,7 @@ test("check experiment where one method action pauses has an invalid after prope
 test("check experiment where one method action pauses has an invalid before property, but a valid after", () => {
   const exp: any = cloneDeep(fullExperiment);
   exp.method[1].pauses = {
-    before: "5",
+    before: false,
     after: 5,
   };
   const expected: string = "<code>method</code> property is missing or invalid";
@@ -2234,11 +2244,11 @@ test("check experiment where one method action pauses has an invalid before prop
   assert.is(x, expected);
 });
 
-test("check experiment where one method action pauses has an invalid after property, but a vliad before", () => {
+test("check experiment where one method action pauses has an invalid after property, but a valid before", () => {
   const exp: any = cloneDeep(fullExperiment);
   exp.method[1].pauses = {
     before: 5,
-    after: "5",
+    after: false,
   };
   const expected: string = "<code>method</code> property is missing or invalid";
   const x = checkExperiment(exp);
