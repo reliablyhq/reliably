@@ -211,7 +211,7 @@ const onPlanDeploymentChange = async (): Promise<void> => {
   targetDeployment.value = deploys.value.find((d) => {
     return d.id === planDeploymentId.value;
   });
-  if (targetDeployment.value?.type === "reliably_cloud") {
+  if (targetDeployment.value?.type !== "github") {
     if (environmentsList.value.length === 0) {
       await getEnvironments();
     }
