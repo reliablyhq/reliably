@@ -91,7 +91,10 @@
           <pre
             id="cliCommand"
             @click.prevent="copyCliCommand"
-          ><code><span>reliably</span> service plan execute <span>{{ id }}</span></code></pre>
+          ><code><span>reliably</span> service plan execute <span v-if="
+              p.definition.environment &&
+              p.definition.environment.provider === 'reliably_cloud'
+            ">--load-environment</span> <span>{{ id }}</span></code></pre>
           <button
             class="button button--primary"
             @click.prevent="copyCliCommand"
