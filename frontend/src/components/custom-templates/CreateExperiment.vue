@@ -144,7 +144,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, callWithErrorHandling } from "vue";
+import { ref, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 
 import type {
@@ -154,7 +154,11 @@ import type {
   Contributions,
 } from "@/types/experiments";
 
-import { template, fetchTemplate } from "@/stores/templates";
+import {
+  template,
+  fetchTemplate,
+  fetchActionTemplate,
+} from "@/stores/templates";
 import { importExperiment } from "@/stores/experiments";
 
 import CreateExperimentField from "@/components/custom-templates/CreateExperimentField.vue";
@@ -183,7 +187,11 @@ function getCurrentId() {
 }
 
 async function getTemplate() {
-  await fetchTemplate(id.value!);
+  if (id.value) {
+    await fetchTemplate(id.value!);
+  } else if (action.value) {
+    await fetchActionTemplate(action.value);
+  }
 }
 
 function getExperimentFromTemplate() {

@@ -2,6 +2,7 @@ import { atom, map, action } from "nanostores";
 
 import type {
   Template,
+  TemplateManifest,
   TemplateCreate,
   TemplatesPage,
   CatalogsApiResponse,
@@ -132,9 +133,36 @@ export const fetchTemplate = async (id: string) => {
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
-      // const t: Template = await response.json();
-      const t = await response.json();
+      const t: Template = await response.json();
       updateTemplate(t);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Template couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+export const fetchActionTemplate = async (action: string) => {
+  increaseLoaderCounter();
+  const url = `/catalog/actions/${action}.json`;
+  try {
+    const response = await fetch(url);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const m: TemplateManifest = await response.json();
+      updateTemplate({
+        id: action,
+        manifest: m,
+      });
     }
   } catch (e) {
     const n: Notification = {
