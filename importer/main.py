@@ -1,0 +1,303 @@
+import re
+from copy import deepcopy
+from pathlib import Path
+
+import mistune
+import orjson
+import typer
+from mistune.plugins import table
+
+KEYS = ("name", "type", "default", "required")
+FM = re.compile(r'(?P<key>.*):(?P<content>.*)')
+
+cli = typer.Typer()
+
+
+def ctk_type_to_catalog_type(value: str) -> str:
+    match value:
+        case "list":
+            return "object"
+        case "mapping":
+            return "object"
+        case "string":
+            return "string"
+        case "number":
+            return "number"
+        case "integer":
+            return "number"
+        case "float":
+            return "number"
+        case "bool":
+            return "boolean"
+        case "boolean":
+            return "boolean"
+        case "str":
+            return "string"
+    
+    return "object"
+
+
+def catalog(md: mistune.Markdown) -> None:
+    md.block.register('table', table.TABLE_PATTERN, table.parse_table, before='paragraph')
+    md.block.register('nptable', table.NP_TABLE_PATTERN, table.parse_nptable, before='paragraph')
+
+    if md.renderer and md.renderer.NAME == 'reliably':
+        md.renderer.register('table', render_table)
+        md.renderer.register('table_head', render_table_head)
+        md.renderer.register('table_body', render_table_body)
+        md.renderer.register('table_row', render_table_row)
+        md.renderer.register('table_cell', render_table_cell)
+
+
+def render_table(renderer, text):
+    return ""
+
+
+def render_table_head(renderer, text):
+    return ""
+
+
+def render_table_body(renderer, text):
+    return ""
+
+
+def render_table_row(renderer, text):
+    if renderer.arguments is None:
+        return ""
+
+    if renderer.current_argument is not None:
+        renderer.arguments.append(renderer.current_argument)
+        renderer.current_argument_index = 0
+
+    renderer.current_argument = {
+        "name": None,
+        "type": None,
+        "default": None,
+        "required": False,
+    }
+    return ""
+
+
+def render_table_cell(renderer, text, align=None, head=False):
+    if renderer.arguments is None:
+        return ""
+
+    if not head:
+        if renderer.current_argument is None:
+            renderer.current_argument = {
+                "name": None,
+                "type": None,
+                "default": None,
+                "required": False,
+            }
+
+        key = KEYS[renderer.current_argument_index]
+        renderer.current_argument[key] = text
+        if key == "default" and text == "null":
+            renderer.current_argument[key] = None
+        renderer.current_argument_index += 1
+        
+    return ""
+
+
+class ReliablyCatalogRenderer(mistune.BaseRenderer):
+    NAME = 'reliably'
+
+    def __init__(self) -> None:
+        super(ReliablyCatalogRenderer, self).__init__()
+
+        self.current_argument = None
+        self.current_argument_index = 0
+        self.current_fm_key = None
+        self.arguments = None
+        self.metadata = {}
+
+    def render_token(self, token, state):
+        # backward compitable with v2
+        func = self._get_method(token['type'])
+        attrs = token.get('attrs')
+
+        if 'raw' in token:
+            text = token['raw']
+        elif 'children' in token:
+            text = self.render_tokens(token['children'], state)
+        else:
+            if attrs:
+                return func(**attrs)
+            else:
+                return func()
+        if attrs:
+            return func(text, **attrs)
+        else:
+            return func(text)
+
+    def safe_url(self, url: str) -> str:
+        return url
+
+    def text(self, text: str) -> str:
+        return text
+
+    def emphasis(self, text: str) -> str:
+        return text
+
+    def strong(self, text: str) -> str:
+        if text == "Arguments":
+            self.arguments = []
+        return text
+
+    def link(self, text: str, url: str, title=None) -> str:
+        return text
+
+    def image(self, text: str, url: str, title=None) -> str:
+        return text
+
+    def codespan(self, text: str) -> str:
+        return text
+
+    def linebreak(self) -> str:
+        return '\r\n'
+
+    def softbreak(self) -> str:
+        return '\n'
+
+    def inline_html(self, html: str) -> str:
+        return html
+
+    def paragraph(self, text: str) -> str:
+        return text
+
+    def heading(self, text: str, level: int, **attrs) -> str:
+        for line in text.split("\n"):
+            m = FM.match(line)
+            if m:
+                k = m.group("key")
+                self.current_fm_key = k
+                self.metadata[k] = m.group("content").strip()
+                self.current_fm_key = None
+            else:
+                self.metadata[self.current_fm_key] = f" {line.strip()}"
+
+        return text
+
+    def blank_line(self) -> str:
+        return '\n'
+
+    def thematic_break(self) -> str:
+        return '\n'
+
+    def block_text(self, text: str) -> str:
+        return text
+
+    def block_quote(self, text: str) -> str:
+        return text
+
+    def block_html(self, html: str) -> str:
+        return html
+
+    def block_error(self, text: str) -> str:
+        return text
+
+    def list(self, text: str, ordered: bool, **attrs) -> str:
+        return text
+
+    def list_item(self, text: str) -> str:
+        return text
+
+    def block_code(self, code, info=None):
+        return code
+
+
+md = mistune.create_markdown(renderer=ReliablyCatalogRenderer(), plugins=[catalog])
+
+TEMPLATE = {
+    "metadata": {
+        "name": "",
+        "labels": [],
+        "annotations": None
+    },
+    "spec": {
+        "provider": "chaostoolkit",
+        "type": "experiment",
+        "schema": {
+            "configuration": []
+        },
+        "template": {
+            "version": "1.0.0",
+            "title": "",
+            "contributions": {},
+            "description": "",
+            "tags": [],
+            "configuration": {},
+            "method": []
+        }
+    }
+}
+
+
+@cli.command()
+def run(
+    source_dir: Path = typer.Option(
+        Path("."),
+        help="The directory where to read all information"
+    ),
+    target_dir: Path = typer.Option(
+        Path("."),
+        help="The directory where to write all templates"
+    )
+) -> None:
+    print(target_dir)
+    for doc in source_dir.glob("*.md"):
+        print(f"Parsing {doc}")
+        c = doc.read_text()
+        md.parse(c)
+
+        meta = md.renderer.metadata
+        args = md.renderer.arguments
+
+        t = deepcopy(TEMPLATE)
+        t["metadata"]["name"] = meta["name"]
+        t["metadata"]["labels"] = [meta["target"], meta["category"]]
+
+        for arg in args:
+            t["spec"]["schema"]["configuration"].append({
+                "title": arg["name"].replace("_", " ").title(),
+                "key": arg["name"],
+                "help": "",
+                "placeholder": "",
+                "default": arg["default"],
+                "type": ctk_type_to_catalog_type(arg["type"]),
+                "required": False if arg["required"] == "false" else True
+            })
+
+        t["spec"]["template"]["title"] = meta["description"]
+        t["spec"]["template"]["description"] = meta["description"]
+        t["spec"]["template"]["tags"] = [meta["target"], meta["category"]]
+
+        cfg = t["spec"]["template"]["configuration"]
+        for arg in args:
+            arg_name = arg['name']
+            cfg[arg_name] = {
+                "type": "env",
+                "key": f"RELIABLY_PARAM_{arg_name.upper()}"
+            }
+            if arg["default"] is not None:
+                cfg[arg_name]["default"] = arg["default"]
+
+        t["spec"]["template"]["method"].append({
+            "name": meta["name"].replace("_", "-"),
+            "type": meta["type"],
+            "provider": {
+                "type": "python",
+                "module": meta["module"],
+                "func": meta["name"],
+                "arguments": {arg["name"]: "${"+arg['name']+"}" for arg in args}
+            }
+        })
+
+        f = target_dir / doc.with_suffix(".json").name
+        f.write_bytes(orjson.dumps(t, option=orjson.OPT_INDENT_2))
+        print(f"Wrote {f}")
+
+
+if __name__ == "__main__":
+    cli()

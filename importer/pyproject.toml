@@ -1,0 +1,20 @@
+
+[project]
+name = "importer"
+version = "0.1.0"
+description = "Import Chaos Toolkit activities and controls into Reliably's catalog format"
+authors = [
+    {name = "Sylvain Hellegouarch", email = "sylvain@reliably.com"},
+]
+dependencies = [
+    "mistune>=3.0.1",
+    "orjson>=3.9.1",
+    "typer>=0.9.0",
+]
+requires-python = ">=3.11"
+readme = "README.md"
+license = {text = "MIT"}
+
+[build-system]
+requires = ["pdm-backend"]
+build-backend = "pdm.backend"
