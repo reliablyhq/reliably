@@ -771,7 +771,7 @@ function isAction(object: Object): boolean {
       if (hasProp(pauses, "after")) {
         if (
           typeof pauses.after !== "number" &&
-          typeof pauses.before !== "string"
+          typeof pauses.after !== "string"
         ) {
           return false;
         }
