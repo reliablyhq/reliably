@@ -32,22 +32,8 @@
         "
         class="inputWrapper"
       >
-        <label for="type">
-          Environment
-          <span
-            v-if="targetDeployment?.type === 'reliably_cloud'"
-            class="required"
-            >Required</span
-          >
-        </label>
-        <select
-          name="type"
-          id="type"
-          v-model="planEnvId"
-          :required="
-            targetDeployment?.type === 'reliably_cloud' ? true : undefined
-          "
-        >
+        <label for="type"> Environment </label>
+        <select name="type" id="type" v-model="planEnvId">
           <option value="">None</option>
           <option
             v-for="(e, index) in environmentsList"
