@@ -1,0 +1,117 @@
+{
+  "metadata": {
+    "name": "query_interval",
+    "labels": [
+      "Prometheus",
+      "Prometheus"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Query",
+          "key": "query",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Start",
+          "key": "start",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "End",
+          "key": "end",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Step",
+          "key": "step",
+          "help": "",
+          "placeholder": "",
+          "default": "1",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Timeout",
+          "key": "timeout",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "Prometheus",
+        "Prometheus"
+      ],
+      "configuration": {
+        "query": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_QUERY",
+          "default": ""
+        },
+        "start": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_START",
+          "default": ""
+        },
+        "end": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_END",
+          "default": ""
+        },
+        "step": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_STEP",
+          "default": "1"
+        },
+        "timeout": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TIMEOUT"
+        }
+      },
+      "method": [
+        {
+          "name": "query-interval",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosprometheus.prometheus.probes",
+            "func": "query_interval",
+            "arguments": {
+              "query": "${query}",
+              "start": "${start}",
+              "end": "${end}",
+              "step": "${step}",
+              "timeout": "${timeout}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "name": "create_timeout_toxic",
+    "labels": [
+      "ToxiProxy",
+      "Proxy"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "For Proxy",
+          "key": "for_proxy",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Toxic Name",
+          "key": "toxic_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Timeout",
+          "key": "timeout",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Generate as downstream delayed TCP close with a toxicity of 100%",
+      "contributions": {},
+      "description": "Generate as downstream delayed TCP close with a toxicity of 100%",
+      "tags": [
+        "ToxiProxy",
+        "Proxy"
+      ],
+      "configuration": {
+        "for_proxy": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FOR_PROXY",
+          "default": ""
+        },
+        "toxic_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TOXIC_NAME",
+          "default": ""
+        },
+        "timeout": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TIMEOUT",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "create-timeout-toxic",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaostoxi.toxic.actions",
+            "func": "create_timeout_toxic",
+            "arguments": {
+              "for_proxy": "${for_proxy}",
+              "toxic_name": "${toxic_name}",
+              "timeout": "${timeout}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

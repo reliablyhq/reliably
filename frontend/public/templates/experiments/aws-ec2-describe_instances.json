@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "describe_instances",
+    "labels": [
+      "AWS",
+      "EC2"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Filters",
+          "key": "filters",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Describe instances following the specified filters",
+      "contributions": {},
+      "description": "Describe instances following the specified filters",
+      "tags": [
+        "AWS",
+        "EC2"
+      ],
+      "configuration": {
+        "filters": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILTERS",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "describe-instances",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ec2.probes",
+            "func": "describe_instances",
+            "arguments": {
+              "filters": "${filters}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

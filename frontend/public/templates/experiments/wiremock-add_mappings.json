@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "add_mappings",
+    "labels": [
+      "WireMock",
+      "Wiremock"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Mappings",
+          "key": "mappings",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Adds more mappings to wiremock",
+      "contributions": {},
+      "description": "Adds more mappings to wiremock",
+      "tags": [
+        "WireMock",
+        "Wiremock"
+      ],
+      "configuration": {
+        "mappings": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_MAPPINGS",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "add-mappings",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaoswm.wiremock.actions",
+            "func": "add_mappings",
+            "arguments": {
+              "mappings": "${mappings}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

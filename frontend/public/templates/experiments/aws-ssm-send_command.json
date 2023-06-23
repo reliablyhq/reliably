@@ -1,0 +1,156 @@
+{
+  "metadata": {
+    "name": "send_command",
+    "labels": [
+      "AWS",
+      "SSM"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Document Name",
+          "key": "document_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Targets",
+          "key": "targets",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Document Version",
+          "key": "document_version",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Parameters",
+          "key": "parameters",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Timeout Seconds",
+          "key": "timeout_seconds",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Max Concurrency",
+          "key": "max_concurrency",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Max Errors",
+          "key": "max_errors",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Region",
+          "key": "region",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Runs commands on one or more managed instances",
+      "contributions": {},
+      "description": "Runs commands on one or more managed instances",
+      "tags": [
+        "AWS",
+        "SSM"
+      ],
+      "configuration": {
+        "document_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DOCUMENT_NAME",
+          "default": ""
+        },
+        "targets": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TARGETS"
+        },
+        "document_version": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DOCUMENT_VERSION"
+        },
+        "parameters": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PARAMETERS"
+        },
+        "timeout_seconds": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TIMEOUT_SECONDS"
+        },
+        "max_concurrency": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_MAX_CONCURRENCY"
+        },
+        "max_errors": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_MAX_ERRORS"
+        },
+        "region": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_REGION"
+        }
+      },
+      "method": [
+        {
+          "name": "send-command",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ssm.actions",
+            "func": "send_command",
+            "arguments": {
+              "document_name": "${document_name}",
+              "targets": "${targets}",
+              "document_version": "${document_version}",
+              "parameters": "${parameters}",
+              "timeout_seconds": "${timeout_seconds}",
+              "max_concurrency": "${max_concurrency}",
+              "max_errors": "${max_errors}",
+              "region": "${region}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

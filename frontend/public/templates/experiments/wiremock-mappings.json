@@ -1,0 +1,57 @@
+{
+  "metadata": {
+    "name": "mappings",
+    "labels": [
+      "WireMock",
+      "Wiremock"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "C",
+          "key": "c",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Return a list of all mappings",
+      "contributions": {},
+      "description": "Return a list of all mappings",
+      "tags": [
+        "WireMock",
+        "Wiremock"
+      ],
+      "configuration": {
+        "c": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_C"
+        }
+      },
+      "method": [
+        {
+          "name": "mappings",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaoswm.wiremock.probes",
+            "func": "mappings",
+            "arguments": {
+              "c": "${c}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

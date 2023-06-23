@@ -1,0 +1,101 @@
+{
+  "metadata": {
+    "name": "list_cluster_fleet_instances",
+    "labels": [
+      "AWS",
+      "EMR"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster Id",
+          "key": "cluster_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Fleet Id",
+          "key": "fleet_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Fleet Type",
+          "key": "fleet_type",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Instance States",
+          "key": "instance_states",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "AWS",
+        "EMR"
+      ],
+      "configuration": {
+        "cluster_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER_ID",
+          "default": ""
+        },
+        "fleet_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FLEET_ID",
+          "default": ""
+        },
+        "fleet_type": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FLEET_TYPE"
+        },
+        "instance_states": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_INSTANCE_STATES"
+        }
+      },
+      "method": [
+        {
+          "name": "list-cluster-fleet-instances",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.emr.probes",
+            "func": "list_cluster_fleet_instances",
+            "arguments": {
+              "cluster_id": "${cluster_id}",
+              "fleet_id": "${fleet_id}",
+              "fleet_type": "${fleet_type}",
+              "instance_states": "${instance_states}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

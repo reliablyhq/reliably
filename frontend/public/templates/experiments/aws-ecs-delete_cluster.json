@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "delete_cluster",
+    "labels": [
+      "AWS",
+      "ECS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster",
+          "key": "cluster",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Delete an ECS cluster",
+      "contributions": {},
+      "description": "Delete an ECS cluster",
+      "tags": [
+        "AWS",
+        "ECS"
+      ],
+      "configuration": {
+        "cluster": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "delete-cluster",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ecs.actions",
+            "func": "delete_cluster",
+            "arguments": {
+              "cluster": "${cluster}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "recover_az",
+    "labels": [
+      "AWS AZ",
+      "ECS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "State Path",
+          "key": "state_path",
+          "help": "",
+          "placeholder": "",
+          "default": "fail_az.eks.json",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "AWS AZ",
+        "ECS"
+      ],
+      "configuration": {
+        "state_path": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_STATE_PATH",
+          "default": "fail_az.eks.json"
+        }
+      },
+      "method": [
+        {
+          "name": "recover-az",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "azchaosaws.eks.actions",
+            "func": "recover_az",
+            "arguments": {
+              "state_path": "${state_path}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

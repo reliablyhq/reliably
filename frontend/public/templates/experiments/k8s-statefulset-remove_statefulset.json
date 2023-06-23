@@ -1,0 +1,86 @@
+{
+  "metadata": {
+    "name": "remove_statefulset",
+    "labels": [
+      "Kubernetes",
+      "Statefulset"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Name",
+          "key": "name",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Ns",
+          "key": "ns",
+          "help": "",
+          "placeholder": "",
+          "default": "\"default\"",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Label Selector",
+          "key": "label_selector",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Remove a statefulset",
+      "contributions": {},
+      "description": "Remove a statefulset",
+      "tags": [
+        "Kubernetes",
+        "Statefulset"
+      ],
+      "configuration": {
+        "name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NAME"
+        },
+        "ns": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NS",
+          "default": "\"default\""
+        },
+        "label_selector": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_LABEL_SELECTOR"
+        }
+      },
+      "method": [
+        {
+          "name": "remove-statefulset",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.statefulset.actions",
+            "func": "remove_statefulset",
+            "arguments": {
+              "name": "${name}",
+              "ns": "${ns}",
+              "label_selector": "${label_selector}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

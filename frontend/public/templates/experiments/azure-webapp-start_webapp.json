@@ -1,0 +1,57 @@
+{
+  "metadata": {
+    "name": "start_webapp",
+    "labels": [
+      "Azure",
+      "WebApp"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Filter",
+          "key": "filter",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Start a web app at random",
+      "contributions": {},
+      "description": "Start a web app at random",
+      "tags": [
+        "Azure",
+        "WebApp"
+      ],
+      "configuration": {
+        "filter": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILTER"
+        }
+      },
+      "method": [
+        {
+          "name": "start-webapp",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosazure.webapp.actions",
+            "func": "start_webapp",
+            "arguments": {
+              "filter": "${filter}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

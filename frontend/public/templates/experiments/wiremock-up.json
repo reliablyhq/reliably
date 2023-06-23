@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "up",
+    "labels": [
+      "WireMock",
+      "Wiremock"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Filter",
+          "key": "filter",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Deletes all delays connected with a list of mappings",
+      "contributions": {},
+      "description": "Deletes all delays connected with a list of mappings",
+      "tags": [
+        "WireMock",
+        "Wiremock"
+      ],
+      "configuration": {
+        "filter": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILTER",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "up",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaoswm.wiremock.actions",
+            "func": "up",
+            "arguments": {
+              "filter": "${filter}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

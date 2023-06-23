@@ -1,0 +1,86 @@
+{
+  "metadata": {
+    "name": "instance_count_by_health",
+    "labels": [
+      "AWS",
+      "ASG"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Asg Names",
+          "key": "asg_names",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Tags",
+          "key": "tags",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Count Healthy",
+          "key": "count_healthy",
+          "help": "",
+          "placeholder": "",
+          "default": "true",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "AWS",
+        "ASG"
+      ],
+      "configuration": {
+        "asg_names": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ASG_NAMES"
+        },
+        "tags": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TAGS"
+        },
+        "count_healthy": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_COUNT_HEALTHY",
+          "default": "true"
+        }
+      },
+      "method": [
+        {
+          "name": "instance-count-by-health",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.asg.probes",
+            "func": "instance_count_by_health",
+            "arguments": {
+              "asg_names": "${asg_names}",
+              "tags": "${tags}",
+              "count_healthy": "${count_healthy}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

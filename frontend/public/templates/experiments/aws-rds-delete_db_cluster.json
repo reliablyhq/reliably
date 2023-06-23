@@ -1,0 +1,87 @@
+{
+  "metadata": {
+    "name": "delete_db_cluster",
+    "labels": [
+      "AWS",
+      "RDS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Db Cluster Identifier",
+          "key": "db_cluster_identifier",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Skip Final Snapshot",
+          "key": "skip_final_snapshot",
+          "help": "",
+          "placeholder": "",
+          "default": "true",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "title": "Db Snapshot Identifier",
+          "key": "db_snapshot_identifier",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Deletes an Aurora DB cluster",
+      "contributions": {},
+      "description": "Deletes an Aurora DB cluster",
+      "tags": [
+        "AWS",
+        "RDS"
+      ],
+      "configuration": {
+        "db_cluster_identifier": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DB_CLUSTER_IDENTIFIER",
+          "default": ""
+        },
+        "skip_final_snapshot": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SKIP_FINAL_SNAPSHOT",
+          "default": "true"
+        },
+        "db_snapshot_identifier": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DB_SNAPSHOT_IDENTIFIER"
+        }
+      },
+      "method": [
+        {
+          "name": "delete-db-cluster",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.rds.actions",
+            "func": "delete_db_cluster",
+            "arguments": {
+              "db_cluster_identifier": "${db_cluster_identifier}",
+              "skip_final_snapshot": "${skip_final_snapshot}",
+              "db_snapshot_identifier": "${db_snapshot_identifier}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

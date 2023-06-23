@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "get_experiment",
+    "labels": [
+      "AWS",
+      "Fault Injection Simulator"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Experiment Id",
+          "key": "experiment_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Gets information about the specified experiment",
+      "contributions": {},
+      "description": "Gets information about the specified experiment",
+      "tags": [
+        "AWS",
+        "Fault Injection Simulator"
+      ],
+      "configuration": {
+        "experiment_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_EXPERIMENT_ID",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "get-experiment",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.fis.probes",
+            "func": "get_experiment",
+            "arguments": {
+              "experiment_id": "${experiment_id}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

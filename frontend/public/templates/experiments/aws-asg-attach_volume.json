@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "name": "attach_volume",
+    "labels": [
+      "AWS",
+      "ASG"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Asg Names",
+          "key": "asg_names",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Tags",
+          "key": "tags",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Attaches ebs volumes that have been previously detached",
+      "contributions": {},
+      "description": "Attaches ebs volumes that have been previously detached",
+      "tags": [
+        "AWS",
+        "ASG"
+      ],
+      "configuration": {
+        "asg_names": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ASG_NAMES"
+        },
+        "tags": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TAGS"
+        }
+      },
+      "method": [
+        {
+          "name": "attach-volume",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.asg.actions",
+            "func": "attach_volume",
+            "arguments": {
+              "asg_names": "${asg_names}",
+              "tags": "${tags}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

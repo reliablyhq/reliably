@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "proxy_exist",
+    "labels": [
+      "ToxiProxy",
+      "Proxy"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Proxy Name",
+          "key": "proxy_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Verifies if a given proxy exists",
+      "contributions": {},
+      "description": "Verifies if a given proxy exists",
+      "tags": [
+        "ToxiProxy",
+        "Proxy"
+      ],
+      "configuration": {
+        "proxy_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PROXY_NAME",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "proxy-exist",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaostoxi.proxy.probes",
+            "func": "proxy_exist",
+            "arguments": {
+              "proxy_name": "${proxy_name}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

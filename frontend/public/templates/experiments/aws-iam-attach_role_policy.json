@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "attach_role_policy",
+    "labels": [
+      "AWS",
+      "IAM"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Arn",
+          "key": "arn",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Role Name",
+          "key": "role_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Attach a role to a policy",
+      "contributions": {},
+      "description": "Attach a role to a policy",
+      "tags": [
+        "AWS",
+        "IAM"
+      ],
+      "configuration": {
+        "arn": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ARN",
+          "default": ""
+        },
+        "role_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ROLE_NAME",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "attach-role-policy",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.iam.actions",
+            "func": "attach_role_policy",
+            "arguments": {
+              "arn": "${arn}",
+              "role_name": "${role_name}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

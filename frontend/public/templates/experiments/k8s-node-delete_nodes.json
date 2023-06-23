@@ -1,0 +1,143 @@
+{
+  "metadata": {
+    "name": "delete_nodes",
+    "labels": [
+      "Kubernetes",
+      "Node"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Label Selector",
+          "key": "label_selector",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "All",
+          "key": "all",
+          "help": "",
+          "placeholder": "",
+          "default": "false",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "title": "Rand",
+          "key": "rand",
+          "help": "",
+          "placeholder": "",
+          "default": "false",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "title": "Count",
+          "key": "count",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Grace Period Seconds",
+          "key": "grace_period_seconds",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Pod Label Selector",
+          "key": "pod_label_selector",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Pod Namespace",
+          "key": "pod_namespace",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Delete nodes gracefully",
+      "contributions": {},
+      "description": "Delete nodes gracefully",
+      "tags": [
+        "Kubernetes",
+        "Node"
+      ],
+      "configuration": {
+        "label_selector": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_LABEL_SELECTOR"
+        },
+        "all": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ALL",
+          "default": "false"
+        },
+        "rand": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_RAND",
+          "default": "false"
+        },
+        "count": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_COUNT"
+        },
+        "grace_period_seconds": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_GRACE_PERIOD_SECONDS"
+        },
+        "pod_label_selector": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_POD_LABEL_SELECTOR"
+        },
+        "pod_namespace": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_POD_NAMESPACE"
+        }
+      },
+      "method": [
+        {
+          "name": "delete-nodes",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.node.actions",
+            "func": "delete_nodes",
+            "arguments": {
+              "label_selector": "${label_selector}",
+              "all": "${all}",
+              "rand": "${rand}",
+              "count": "${count}",
+              "grace_period_seconds": "${grace_period_seconds}",
+              "pod_label_selector": "${pod_label_selector}",
+              "pod_namespace": "${pod_namespace}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

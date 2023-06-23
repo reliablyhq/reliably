@@ -1,0 +1,115 @@
+{
+  "metadata": {
+    "name": "invoke_function",
+    "labels": [
+      "AWS",
+      "Lambda"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Function Name",
+          "key": "function_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Function Arguments",
+          "key": "function_arguments",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Invocation Type",
+          "key": "invocation_type",
+          "help": "",
+          "placeholder": "",
+          "default": "\"RequestResponse\"",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Client Context",
+          "key": "client_context",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Qualifier",
+          "key": "qualifier",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Invokes Lambda",
+      "contributions": {},
+      "description": "Invokes Lambda",
+      "tags": [
+        "AWS",
+        "Lambda"
+      ],
+      "configuration": {
+        "function_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FUNCTION_NAME",
+          "default": ""
+        },
+        "function_arguments": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FUNCTION_ARGUMENTS"
+        },
+        "invocation_type": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_INVOCATION_TYPE",
+          "default": "\"RequestResponse\""
+        },
+        "client_context": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLIENT_CONTEXT"
+        },
+        "qualifier": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_QUALIFIER"
+        }
+      },
+      "method": [
+        {
+          "name": "invoke-function",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.awslambda.actions",
+            "func": "invoke_function",
+            "arguments": {
+              "function_name": "${function_name}",
+              "function_arguments": "${function_arguments}",
+              "invocation_type": "${invocation_type}",
+              "client_context": "${client_context}",
+              "qualifier": "${qualifier}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

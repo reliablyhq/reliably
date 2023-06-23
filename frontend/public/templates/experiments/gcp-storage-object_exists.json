@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "object_exists",
+    "labels": [
+      "Google Cloud",
+      "Storage"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Bucket Name",
+          "key": "bucket_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Object Name",
+          "key": "object_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Indicates whether a file in Cloud Storage bucket exists",
+      "contributions": {},
+      "description": "Indicates whether a file in Cloud Storage bucket exists",
+      "tags": [
+        "Google Cloud",
+        "Storage"
+      ],
+      "configuration": {
+        "bucket_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_BUCKET_NAME",
+          "default": ""
+        },
+        "object_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_OBJECT_NAME",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "object-exists",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosgcp.sql.probes",
+            "func": "object_exists",
+            "arguments": {
+              "bucket_name": "${bucket_name}",
+              "object_name": "${object_name}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

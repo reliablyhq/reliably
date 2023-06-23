@@ -1,0 +1,86 @@
+{
+  "metadata": {
+    "name": "detach_random_volume",
+    "labels": [
+      "AWS",
+      "ASG"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Asg Names",
+          "key": "asg_names",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Tags",
+          "key": "tags",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Force",
+          "key": "force",
+          "help": "",
+          "placeholder": "",
+          "default": "true",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "AWS",
+        "ASG"
+      ],
+      "configuration": {
+        "asg_names": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ASG_NAMES"
+        },
+        "tags": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TAGS"
+        },
+        "force": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FORCE",
+          "default": "true"
+        }
+      },
+      "method": [
+        {
+          "name": "detach-random-volume",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.asg.actions",
+            "func": "detach_random_volume",
+            "arguments": {
+              "asg_names": "${asg_names}",
+              "tags": "${tags}",
+              "force": "${force}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

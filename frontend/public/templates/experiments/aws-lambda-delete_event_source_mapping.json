@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "delete_event_source_mapping",
+    "labels": [
+      "AWS",
+      "Lambda"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Event Uuid",
+          "key": "event_uuid",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Delete an event source mapping",
+      "contributions": {},
+      "description": "Delete an event source mapping",
+      "tags": [
+        "AWS",
+        "Lambda"
+      ],
+      "configuration": {
+        "event_uuid": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_EVENT_UUID",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "delete-event-source-mapping",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.awslambda.actions",
+            "func": "delete_event_source_mapping",
+            "arguments": {
+              "event_uuid": "${event_uuid}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

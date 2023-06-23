@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "name": "reset",
+    "labels": [
+      "WireMock",
+      "Wiremock"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": []
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Resets the WireMock server (deletes all mappings)",
+      "contributions": {},
+      "description": "Resets the WireMock server (deletes all mappings)",
+      "tags": [
+        "WireMock",
+        "Wiremock"
+      ],
+      "configuration": {},
+      "method": [
+        {
+          "name": "reset",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaoswm.wiremock.actions",
+            "func": "reset",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  }
+}

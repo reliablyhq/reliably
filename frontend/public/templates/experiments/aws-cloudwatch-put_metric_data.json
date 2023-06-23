@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "put_metric_data",
+    "labels": [
+      "AWS",
+      "CloudWatch"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Namespace",
+          "key": "namespace",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Metric Data",
+          "key": "metric_data",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Publish metric data points to CloudWatch",
+      "contributions": {},
+      "description": "Publish metric data points to CloudWatch",
+      "tags": [
+        "AWS",
+        "CloudWatch"
+      ],
+      "configuration": {
+        "namespace": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NAMESPACE",
+          "default": ""
+        },
+        "metric_data": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_METRIC_DATA",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "put-metric-data",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.cloudwatch.actions",
+            "func": "put_metric_data",
+            "arguments": {
+              "namespace": "${namespace}",
+              "metric_data": "${metric_data}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

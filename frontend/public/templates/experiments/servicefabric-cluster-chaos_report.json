@@ -1,0 +1,86 @@
+{
+  "metadata": {
+    "name": "chaos_report",
+    "labels": [
+      "Service Fabric",
+      "Cluster"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Timeout",
+          "key": "timeout",
+          "help": "",
+          "placeholder": "",
+          "default": "60",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Start Time Utc",
+          "key": "start_time_utc",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "End Time Utc",
+          "key": "end_time_utc",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Get Chaos report using the Service Fabric API",
+      "contributions": {},
+      "description": "Get Chaos report using the Service Fabric API",
+      "tags": [
+        "Service Fabric",
+        "Cluster"
+      ],
+      "configuration": {
+        "timeout": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TIMEOUT",
+          "default": "60"
+        },
+        "start_time_utc": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_START_TIME_UTC"
+        },
+        "end_time_utc": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_END_TIME_UTC"
+        }
+      },
+      "method": [
+        {
+          "name": "chaos-report",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosservicefabric.cluster.probes",
+            "func": "chaos_report",
+            "arguments": {
+              "timeout": "${timeout}",
+              "start_time_utc": "${start_time_utc}",
+              "end_time_utc": "${end_time_utc}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

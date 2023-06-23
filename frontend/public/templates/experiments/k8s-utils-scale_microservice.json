@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "name": "scale_microservice",
+    "labels": [
+      "Kubernetes",
+      "Utils"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Name",
+          "key": "name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Replicas",
+          "key": "replicas",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Ns",
+          "key": "ns",
+          "help": "",
+          "placeholder": "",
+          "default": "\"default\"",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Scale a deployment up or down",
+      "contributions": {},
+      "description": "Scale a deployment up or down",
+      "tags": [
+        "Kubernetes",
+        "Utils"
+      ],
+      "configuration": {
+        "name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NAME",
+          "default": ""
+        },
+        "replicas": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_REPLICAS",
+          "default": ""
+        },
+        "ns": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NS",
+          "default": "\"default\""
+        }
+      },
+      "method": [
+        {
+          "name": "scale-microservice",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.utils.actions",
+            "func": "scale_microservice",
+            "arguments": {
+              "name": "${name}",
+              "replicas": "${replicas}",
+              "ns": "${ns}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

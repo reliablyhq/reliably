@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "delete_db_cluster_endpoint",
+    "labels": [
+      "AWS",
+      "RDS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Db Cluster Identifier",
+          "key": "db_cluster_identifier",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Deletes the custom endpoint of an Aurora cluster",
+      "contributions": {},
+      "description": "Deletes the custom endpoint of an Aurora cluster",
+      "tags": [
+        "AWS",
+        "RDS"
+      ],
+      "configuration": {
+        "db_cluster_identifier": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DB_CLUSTER_IDENTIFIER",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "delete-db-cluster-endpoint",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.rds.actions",
+            "func": "delete_db_cluster_endpoint",
+            "arguments": {
+              "db_cluster_identifier": "${db_cluster_identifier}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

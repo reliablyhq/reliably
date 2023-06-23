@@ -1,0 +1,57 @@
+{
+  "metadata": {
+    "name": "delete_vmss",
+    "labels": [
+      "Azure",
+      "VMSS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Filter",
+          "key": "filter",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Delete a virtual machine scale set instance at random",
+      "contributions": {},
+      "description": "Delete a virtual machine scale set instance at random",
+      "tags": [
+        "Azure",
+        "VMSS"
+      ],
+      "configuration": {
+        "filter": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILTER"
+        }
+      },
+      "method": [
+        {
+          "name": "delete-vmss",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosazure.vmss.actions",
+            "func": "delete_vmss",
+            "arguments": {
+              "filter": "${filter}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

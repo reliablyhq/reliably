@@ -1,0 +1,57 @@
+{
+  "metadata": {
+    "name": "count_machines",
+    "labels": [
+      "Azure",
+      "Machine"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Filter",
+          "key": "filter",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Return count of Azure virtual machines",
+      "contributions": {},
+      "description": "Return count of Azure virtual machines",
+      "tags": [
+        "Azure",
+        "Machine"
+      ],
+      "configuration": {
+        "filter": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILTER"
+        }
+      },
+      "method": [
+        {
+          "name": "count-machines",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosazure.machine.probes",
+            "func": "count_machines",
+            "arguments": {
+              "filter": "${filter}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

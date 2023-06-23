@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "cluster_membership_count",
+    "labels": [
+      "AWS",
+      "RDS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster Id",
+          "key": "cluster_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Count the number of cluster memberships",
+      "contributions": {},
+      "description": "Count the number of cluster memberships",
+      "tags": [
+        "AWS",
+        "RDS"
+      ],
+      "configuration": {
+        "cluster_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER_ID",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "cluster-membership-count",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.rds.probes",
+            "func": "cluster_membership_count",
+            "arguments": {
+              "cluster_id": "${cluster_id}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

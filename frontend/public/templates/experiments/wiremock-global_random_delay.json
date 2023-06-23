@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "global_random_delay",
+    "labels": [
+      "WireMock",
+      "Wiremock"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Delaydistribution",
+          "key": "delayDistribution",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Adds a random delay to all mappings",
+      "contributions": {},
+      "description": "Adds a random delay to all mappings",
+      "tags": [
+        "WireMock",
+        "Wiremock"
+      ],
+      "configuration": {
+        "delayDistribution": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DELAYDISTRIBUTION",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "global-random-delay",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaoswm.wiremock.actions",
+            "func": "global_random_delay",
+            "arguments": {
+              "delayDistribution": "${delayDistribution}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

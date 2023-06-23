@@ -1,0 +1,102 @@
+{
+  "metadata": {
+    "name": "set_service_placement_strategy",
+    "labels": [
+      "AWS",
+      "ECS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster",
+          "key": "cluster",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Service",
+          "key": "service",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Placement Type",
+          "key": "placement_type",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Placement Field",
+          "key": "placement_field",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Sets the service's instance placement strategy",
+      "contributions": {},
+      "description": "Sets the service's instance placement strategy",
+      "tags": [
+        "AWS",
+        "ECS"
+      ],
+      "configuration": {
+        "cluster": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER",
+          "default": ""
+        },
+        "service": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SERVICE",
+          "default": ""
+        },
+        "placement_type": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PLACEMENT_TYPE",
+          "default": ""
+        },
+        "placement_field": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PLACEMENT_FIELD"
+        }
+      },
+      "method": [
+        {
+          "name": "set-service-placement-strategy",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ecs.actions",
+            "func": "set_service_placement_strategy",
+            "arguments": {
+              "cluster": "${cluster}",
+              "service": "${service}",
+              "placement_type": "${placement_type}",
+              "placement_field": "${placement_field}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

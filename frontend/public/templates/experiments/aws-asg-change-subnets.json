@@ -1,0 +1,86 @@
+{
+  "metadata": {
+    "name": "change_subnets",
+    "labels": [
+      "AWS",
+      "ASG"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Subnets",
+          "key": "subnets",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Asg Names",
+          "key": "asg_names",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Tags",
+          "key": "tags",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Adds/removes subnets on autoscaling groups",
+      "contributions": {},
+      "description": "Adds/removes subnets on autoscaling groups",
+      "tags": [
+        "AWS",
+        "ASG"
+      ],
+      "configuration": {
+        "subnets": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SUBNETS",
+          "default": ""
+        },
+        "asg_names": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ASG_NAMES"
+        },
+        "tags": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TAGS"
+        }
+      },
+      "method": [
+        {
+          "name": "change-subnets",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.asg.actions",
+            "func": "change_subnets",
+            "arguments": {
+              "subnets": "${subnets}",
+              "asg_names": "${asg_names}",
+              "tags": "${tags}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "metadata": {
+    "name": "delete_db_instance",
+    "labels": [
+      "AWS",
+      "RDS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Db Instance Identifier",
+          "key": "db_instance_identifier",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Skip Final Snapshot",
+          "key": "skip_final_snapshot",
+          "help": "",
+          "placeholder": "",
+          "default": "true",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "title": "Db Snapshot Identifier",
+          "key": "db_snapshot_identifier",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Delete Automated Backups",
+          "key": "delete_automated_backups",
+          "help": "",
+          "placeholder": "",
+          "default": "true",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Deletes an RDS instance",
+      "contributions": {},
+      "description": "Deletes an RDS instance",
+      "tags": [
+        "AWS",
+        "RDS"
+      ],
+      "configuration": {
+        "db_instance_identifier": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DB_INSTANCE_IDENTIFIER",
+          "default": ""
+        },
+        "skip_final_snapshot": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SKIP_FINAL_SNAPSHOT",
+          "default": "true"
+        },
+        "db_snapshot_identifier": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DB_SNAPSHOT_IDENTIFIER"
+        },
+        "delete_automated_backups": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DELETE_AUTOMATED_BACKUPS",
+          "default": "true"
+        }
+      },
+      "method": [
+        {
+          "name": "delete-db-instance",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.rds.actions",
+            "func": "delete_db_instance",
+            "arguments": {
+              "db_instance_identifier": "${db_instance_identifier}",
+              "skip_final_snapshot": "${skip_final_snapshot}",
+              "db_snapshot_identifier": "${db_snapshot_identifier}",
+              "delete_automated_backups": "${delete_automated_backups}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

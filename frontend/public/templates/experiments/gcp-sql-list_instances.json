@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "name": "list_instances",
+    "labels": [
+      "Google Cloud",
+      "SQL"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": []
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "Google Cloud",
+        "SQL"
+      ],
+      "configuration": {},
+      "method": [
+        {
+          "name": "list-instances",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosgcp.sql.probes",
+            "func": "list_instances",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  }
+}

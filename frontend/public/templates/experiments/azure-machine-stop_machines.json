@@ -1,0 +1,57 @@
+{
+  "metadata": {
+    "name": "stop_machines",
+    "labels": [
+      "Azure",
+      "Machine"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Filter",
+          "key": "filter",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Stop virtual machines at random",
+      "contributions": {},
+      "description": "Stop virtual machines at random",
+      "tags": [
+        "Azure",
+        "Machine"
+      ],
+      "configuration": {
+        "filter": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILTER"
+        }
+      },
+      "method": [
+        {
+          "name": "stop-machines",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosazure.machine.actions",
+            "func": "stop_machines",
+            "arguments": {
+              "filter": "${filter}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

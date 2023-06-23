@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "name": "get_dns_answer",
+    "labels": [
+      "AWS",
+      "Route 53"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Zone Id",
+          "key": "zone_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Record Name",
+          "key": "record_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Record Type",
+          "key": "record_type",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Get the DNS response for the specified record name & type",
+      "contributions": {},
+      "description": "Get the DNS response for the specified record name & type",
+      "tags": [
+        "AWS",
+        "Route 53"
+      ],
+      "configuration": {
+        "zone_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ZONE_ID",
+          "default": ""
+        },
+        "record_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_RECORD_NAME",
+          "default": ""
+        },
+        "record_type": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_RECORD_TYPE",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "get-dns-answer",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.route53.probes",
+            "func": "get_dns_answer",
+            "arguments": {
+              "zone_id": "${zone_id}",
+              "record_name": "${record_name}",
+              "record_type": "${record_type}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "get_wm_params",
+    "labels": [
+      "WireMock",
+      "Wiremock"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "C",
+          "key": "c",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Calculate WireMock parameters",
+      "contributions": {},
+      "description": "Calculate WireMock parameters",
+      "tags": [
+        "WireMock",
+        "Wiremock"
+      ],
+      "configuration": {
+        "c": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_C",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "get-wm-params",
+          "type": "utils",
+          "provider": {
+            "type": "python",
+            "module": "chaoswm.wiremock.utils",
+            "func": "get_wm_params",
+            "arguments": {
+              "c": "${c}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

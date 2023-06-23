@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "is_scaling_in_progress",
+    "labels": [
+      "AWS",
+      "ASG"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Tags",
+          "key": "tags",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "AWS",
+        "ASG"
+      ],
+      "configuration": {
+        "tags": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TAGS",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "is-scaling-in-progress",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.asg.probes",
+            "func": "is_scaling_in_progress",
+            "arguments": {
+              "tags": "${tags}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

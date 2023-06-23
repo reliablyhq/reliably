@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "reboot_db_instance",
+    "labels": [
+      "AWS",
+      "RDS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Db Instance Identifier",
+          "key": "db_instance_identifier",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Force Failover",
+          "key": "force_failover",
+          "help": "",
+          "placeholder": "",
+          "default": "false",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Forces a reboot of your DB instance",
+      "contributions": {},
+      "description": "Forces a reboot of your DB instance",
+      "tags": [
+        "AWS",
+        "RDS"
+      ],
+      "configuration": {
+        "db_instance_identifier": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DB_INSTANCE_IDENTIFIER",
+          "default": ""
+        },
+        "force_failover": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FORCE_FAILOVER",
+          "default": "false"
+        }
+      },
+      "method": [
+        {
+          "name": "reboot-db-instance",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.rds.actions",
+            "func": "reboot_db_instance",
+            "arguments": {
+              "db_instance_identifier": "${db_instance_identifier}",
+              "force_failover": "${force_failover}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

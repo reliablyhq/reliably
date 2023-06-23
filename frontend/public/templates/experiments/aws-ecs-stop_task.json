@@ -1,0 +1,100 @@
+{
+  "metadata": {
+    "name": "stop_task",
+    "labels": [
+      "AWS",
+      "ECS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster",
+          "key": "cluster",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Task Id",
+          "key": "task_id",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Service",
+          "key": "service",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Reason",
+          "key": "reason",
+          "help": "",
+          "placeholder": "",
+          "default": "\"Chaos Testing\"",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "AWS",
+        "ECS"
+      ],
+      "configuration": {
+        "cluster": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER"
+        },
+        "task_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TASK_ID"
+        },
+        "service": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SERVICE"
+        },
+        "reason": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_REASON",
+          "default": "\"Chaos Testing\""
+        }
+      },
+      "method": [
+        {
+          "name": "stop-task",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ecs.actions",
+            "func": "stop_task",
+            "arguments": {
+              "cluster": "${cluster}",
+              "task_id": "${task_id}",
+              "service": "${service}",
+              "reason": "${reason}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

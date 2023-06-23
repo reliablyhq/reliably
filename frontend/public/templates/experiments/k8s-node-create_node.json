@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "name": "create_node",
+    "labels": [
+      "Kubernetes",
+      "Node"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Meta",
+          "key": "meta",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Spec",
+          "key": "spec",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Create one new node in the cluster",
+      "contributions": {},
+      "description": "Create one new node in the cluster",
+      "tags": [
+        "Kubernetes",
+        "Node"
+      ],
+      "configuration": {
+        "meta": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_META"
+        },
+        "spec": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SPEC"
+        }
+      },
+      "method": [
+        {
+          "name": "create-node",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.node.actions",
+            "func": "create_node",
+            "arguments": {
+              "meta": "${meta}",
+              "spec": "${spec}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

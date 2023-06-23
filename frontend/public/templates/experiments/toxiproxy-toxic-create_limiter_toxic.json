@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "name": "create_limiter_toxic",
+    "labels": [
+      "ToxiProxy",
+      "Proxy"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "For Proxy",
+          "key": "for_proxy",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Toxic Name",
+          "key": "toxic_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Bytes Limit",
+          "key": "bytes_limit",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "ToxiProxy",
+        "Proxy"
+      ],
+      "configuration": {
+        "for_proxy": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FOR_PROXY",
+          "default": ""
+        },
+        "toxic_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TOXIC_NAME",
+          "default": ""
+        },
+        "bytes_limit": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_BYTES_LIMIT",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "create-limiter-toxic",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaostoxi.toxic.actions",
+            "func": "create_limiter_toxic",
+            "arguments": {
+              "for_proxy": "${for_proxy}",
+              "toxic_name": "${toxic_name}",
+              "bytes_limit": "${bytes_limit}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

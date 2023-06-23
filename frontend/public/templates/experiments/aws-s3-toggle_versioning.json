@@ -1,0 +1,114 @@
+{
+  "metadata": {
+    "name": "toggle_versioning",
+    "labels": [
+      "AWS",
+      "S3"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Bucket Name",
+          "key": "bucket_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Mfa Delete",
+          "key": "mfa_delete",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Status",
+          "key": "status",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Mfa",
+          "key": "mfa",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Owner",
+          "key": "owner",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Toggles versioning on a S3 bucket",
+      "contributions": {},
+      "description": "Toggles versioning on a S3 bucket",
+      "tags": [
+        "AWS",
+        "S3"
+      ],
+      "configuration": {
+        "bucket_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_BUCKET_NAME",
+          "default": ""
+        },
+        "mfa_delete": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_MFA_DELETE"
+        },
+        "status": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_STATUS"
+        },
+        "mfa": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_MFA"
+        },
+        "owner": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_OWNER"
+        }
+      },
+      "method": [
+        {
+          "name": "toggle-versioning",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.s3.actions",
+            "func": "toggle_versioning",
+            "arguments": {
+              "bucket_name": "${bucket_name}",
+              "mfa_delete": "${mfa_delete}",
+              "status": "${status}",
+              "mfa": "${mfa}",
+              "owner": "${owner}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "metadata": {
+    "name": "create_proxy",
+    "labels": [
+      "ToxiProxy",
+      "Proxy"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Proxy Name",
+          "key": "proxy_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Upstream Host",
+          "key": "upstream_host",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Upstream Port",
+          "key": "upstream_port",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Listen Host",
+          "key": "listen_host",
+          "help": "",
+          "placeholder": "",
+          "default": "\"0.0.0.0\"",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Listen Port",
+          "key": "listen_port",
+          "help": "",
+          "placeholder": "",
+          "default": "0",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Enabled",
+          "key": "enabled",
+          "help": "",
+          "placeholder": "",
+          "default": "true",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Creates a proxy to which toxics can be added",
+      "contributions": {},
+      "description": "Creates a proxy to which toxics can be added",
+      "tags": [
+        "ToxiProxy",
+        "Proxy"
+      ],
+      "configuration": {
+        "proxy_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PROXY_NAME",
+          "default": ""
+        },
+        "upstream_host": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_UPSTREAM_HOST",
+          "default": ""
+        },
+        "upstream_port": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_UPSTREAM_PORT",
+          "default": ""
+        },
+        "listen_host": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_LISTEN_HOST",
+          "default": "\"0.0.0.0\""
+        },
+        "listen_port": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_LISTEN_PORT",
+          "default": "0"
+        },
+        "enabled": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ENABLED",
+          "default": "true"
+        }
+      },
+      "method": [
+        {
+          "name": "create-proxy",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaostoxi.proxy.actions",
+            "func": "create_proxy",
+            "arguments": {
+              "proxy_name": "${proxy_name}",
+              "upstream_host": "${upstream_host}",
+              "upstream_port": "${upstream_port}",
+              "listen_host": "${listen_host}",
+              "listen_port": "${listen_port}",
+              "enabled": "${enabled}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

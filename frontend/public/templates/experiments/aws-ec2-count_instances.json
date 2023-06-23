@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "count_instances",
+    "labels": [
+      "AWS",
+      "EC2"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Filters",
+          "key": "filters",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Return count of instances matching the specified filters",
+      "contributions": {},
+      "description": "Return count of instances matching the specified filters",
+      "tags": [
+        "AWS",
+        "EC2"
+      ],
+      "configuration": {
+        "filters": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILTERS",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "count-instances",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ec2.probes",
+            "func": "count_instances",
+            "arguments": {
+              "filters": "${filters}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

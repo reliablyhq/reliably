@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "get_proxy_attribute",
+    "labels": [
+      "ToxiProxy",
+      "Proxy"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Proxy Name",
+          "key": "proxy_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Attribute",
+          "key": "attribute",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Returns an attribute of a specified proxy",
+      "contributions": {},
+      "description": "Returns an attribute of a specified proxy",
+      "tags": [
+        "ToxiProxy",
+        "Proxy"
+      ],
+      "configuration": {
+        "proxy_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PROXY_NAME",
+          "default": ""
+        },
+        "attribute": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ATTRIBUTE",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "get-proxy-attribute",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaostoxi.proxy.probes",
+            "func": "get_proxy_attribute",
+            "arguments": {
+              "proxy_name": "${proxy_name}",
+              "attribute": "${attribute}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

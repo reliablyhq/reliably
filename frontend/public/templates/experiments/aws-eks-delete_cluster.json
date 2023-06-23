@@ -1,0 +1,57 @@
+{
+  "metadata": {
+    "name": "create_cluster",
+    "labels": [
+      "AWS",
+      "EKS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Name",
+          "key": "name",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Delete the given EKS cluster",
+      "contributions": {},
+      "description": "Delete the given EKS cluster",
+      "tags": [
+        "AWS",
+        "EKS"
+      ],
+      "configuration": {
+        "name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NAME"
+        }
+      },
+      "method": [
+        {
+          "name": "create-cluster",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.eks.actions",
+            "func": "create_cluster",
+            "arguments": {
+              "name": "${name}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

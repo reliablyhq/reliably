@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "get_hosted_zone",
+    "labels": [
+      "AWS",
+      "Route 53"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Zone Id",
+          "key": "zone_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Pull information regarding a specific zone id",
+      "contributions": {},
+      "description": "Pull information regarding a specific zone id",
+      "tags": [
+        "AWS",
+        "Route 53"
+      ],
+      "configuration": {
+        "zone_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ZONE_ID",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "get-hosted-zone",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.route53.probes",
+            "func": "get_hosted_zone",
+            "arguments": {
+              "zone_id": "${zone_id}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

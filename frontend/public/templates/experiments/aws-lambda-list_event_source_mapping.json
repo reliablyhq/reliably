@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "name": "list_event_source_mapping",
+    "labels": [
+      "AWS",
+      "Lambda"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Source Arn",
+          "key": "source_arn",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Function Name",
+          "key": "function_name",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "AWS",
+        "Lambda"
+      ],
+      "configuration": {
+        "source_arn": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SOURCE_ARN"
+        },
+        "function_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FUNCTION_NAME"
+        }
+      },
+      "method": [
+        {
+          "name": "list-event-source-mapping",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.awslambda.probes",
+            "func": "list_event_source_mapping",
+            "arguments": {
+              "source_arn": "${source_arn}",
+              "function_name": "${function_name}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

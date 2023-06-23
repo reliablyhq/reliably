@@ -1,0 +1,132 @@
+{
+  "metadata": {
+    "name": "add_delay_fault",
+    "labels": [
+      "Istio",
+      "fault"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Virtual Service Name",
+          "key": "virtual_service_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Fixed Delay",
+          "key": "fixed_delay",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Routes",
+          "key": "routes",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Percentage",
+          "key": "percentage",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Ns",
+          "key": "ns",
+          "help": "",
+          "placeholder": "",
+          "default": "\"default\"",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Version",
+          "key": "version",
+          "help": "",
+          "placeholder": "",
+          "default": "\"networking.istio.io/v1alpha3\"",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Add delay to the virtual service identified by name",
+      "contributions": {},
+      "description": "Add delay to the virtual service identified by name",
+      "tags": [
+        "Istio",
+        "fault"
+      ],
+      "configuration": {
+        "virtual_service_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_VIRTUAL_SERVICE_NAME",
+          "default": ""
+        },
+        "fixed_delay": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FIXED_DELAY",
+          "default": ""
+        },
+        "routes": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ROUTES",
+          "default": ""
+        },
+        "percentage": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PERCENTAGE"
+        },
+        "ns": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NS",
+          "default": "\"default\""
+        },
+        "version": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_VERSION",
+          "default": "\"networking.istio.io/v1alpha3\""
+        }
+      },
+      "method": [
+        {
+          "name": "add-delay-fault",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosistio.fault.actions",
+            "func": "add_delay_fault",
+            "arguments": {
+              "virtual_service_name": "${virtual_service_name}",
+              "fixed_delay": "${fixed_delay}",
+              "routes": "${routes}",
+              "percentage": "${percentage}",
+              "ns": "${ns}",
+              "version": "${version}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

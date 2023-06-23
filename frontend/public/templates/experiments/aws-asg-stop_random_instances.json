@@ -1,0 +1,128 @@
+{
+  "metadata": {
+    "name": "stop_random_instances",
+    "labels": [
+      "AWS",
+      "ASG"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Asg Names",
+          "key": "asg_names",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Tags",
+          "key": "tags",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Instance Count",
+          "key": "instance_count",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Instance Percent",
+          "key": "instance_percent",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Az",
+          "key": "az",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Force",
+          "key": "force",
+          "help": "",
+          "placeholder": "",
+          "default": "false",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "AWS",
+        "ASG"
+      ],
+      "configuration": {
+        "asg_names": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ASG_NAMES"
+        },
+        "tags": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TAGS"
+        },
+        "instance_count": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_INSTANCE_COUNT"
+        },
+        "instance_percent": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_INSTANCE_PERCENT"
+        },
+        "az": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_AZ"
+        },
+        "force": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FORCE",
+          "default": "false"
+        }
+      },
+      "method": [
+        {
+          "name": "stop-random-instances",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.asg.actions",
+            "func": "stop_random_instances",
+            "arguments": {
+              "asg_names": "${asg_names}",
+              "tags": "${tags}",
+              "instance_count": "${instance_count}",
+              "instance_percent": "${instance_percent}",
+              "az": "${az}",
+              "force": "${force}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

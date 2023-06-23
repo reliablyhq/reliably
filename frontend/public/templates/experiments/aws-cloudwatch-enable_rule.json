@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "enable_rule",
+    "labels": [
+      "AWS",
+      "CloudWatch"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Rule Name",
+          "key": "rule_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Enables a CloudWatch rule",
+      "contributions": {},
+      "description": "Enables a CloudWatch rule",
+      "tags": [
+        "AWS",
+        "CloudWatch"
+      ],
+      "configuration": {
+        "rule_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_RULE_NAME",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "enable-rule",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.cloudwatch.actions",
+            "func": "enable_rule",
+            "arguments": {
+              "rule_name": "${rule_name}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

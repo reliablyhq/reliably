@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "all_targets_healthy",
+    "labels": [
+      "AWS",
+      "ELBv2"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Tg Names",
+          "key": "tg_names",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "AWS",
+        "ELBv2"
+      ],
+      "configuration": {
+        "tg_names": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TG_NAMES",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "all-targets-healthy",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.elbv2.probes",
+            "func": "all_targets_healthy",
+            "arguments": {
+              "tg_names": "${tg_names}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "name": "failure_rate",
+    "labels": [
+      "Dynatrace",
+      "Dynatrace"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Entity",
+          "key": "entity",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Relative Time",
+          "key": "relative_time",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Failed Percentage",
+          "key": "failed_percentage",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Validates the failure rate of a specific service",
+      "contributions": {},
+      "description": "Validates the failure rate of a specific service",
+      "tags": [
+        "Dynatrace",
+        "Dynatrace"
+      ],
+      "configuration": {
+        "entity": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ENTITY",
+          "default": ""
+        },
+        "relative_time": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_RELATIVE_TIME",
+          "default": ""
+        },
+        "failed_percentage": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FAILED_PERCENTAGE",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "failure-rate",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosdynatrace.dynatrace.probes",
+            "func": "failure_rate",
+            "arguments": {
+              "entity": "${entity}",
+              "relative_time": "${relative_time}",
+              "failed_percentage": "${failed_percentage}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

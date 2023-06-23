@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "describe_cluster",
+    "labels": [
+      "AWS",
+      "EMR"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster Id",
+          "key": "cluster_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Describe a single EMR cluster",
+      "contributions": {},
+      "description": "Describe a single EMR cluster",
+      "tags": [
+        "AWS",
+        "EMR"
+      ],
+      "configuration": {
+        "cluster_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER_ID",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "describe-cluster",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.emr.probes",
+            "func": "describe_cluster",
+            "arguments": {
+              "cluster_id": "${cluster_id}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

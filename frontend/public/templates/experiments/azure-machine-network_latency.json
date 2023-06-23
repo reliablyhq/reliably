@@ -1,0 +1,117 @@
+{
+  "metadata": {
+    "name": "network_latency",
+    "labels": [
+      "Azure",
+      "Machine"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Filter",
+          "key": "filter",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Duration",
+          "key": "duration",
+          "help": "",
+          "placeholder": "",
+          "default": "60",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Delay",
+          "key": "delay",
+          "help": "",
+          "placeholder": "",
+          "default": "200",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Jitter",
+          "key": "jitter",
+          "help": "",
+          "placeholder": "",
+          "default": "50",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Timeout",
+          "key": "timeout",
+          "help": "",
+          "placeholder": "",
+          "default": "60",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Increases the response time of the virtual machine",
+      "contributions": {},
+      "description": "Increases the response time of the virtual machine",
+      "tags": [
+        "Azure",
+        "Machine"
+      ],
+      "configuration": {
+        "filter": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILTER"
+        },
+        "duration": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DURATION",
+          "default": "60"
+        },
+        "delay": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DELAY",
+          "default": "200"
+        },
+        "jitter": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_JITTER",
+          "default": "50"
+        },
+        "timeout": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TIMEOUT",
+          "default": "60"
+        }
+      },
+      "method": [
+        {
+          "name": "network-latency",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosazure.machine.actions",
+            "func": "network_latency",
+            "arguments": {
+              "filter": "${filter}",
+              "duration": "${duration}",
+              "delay": "${delay}",
+              "jitter": "${jitter}",
+              "timeout": "${timeout}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

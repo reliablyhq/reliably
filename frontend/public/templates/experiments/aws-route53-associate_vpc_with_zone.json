@@ -1,0 +1,102 @@
+{
+  "metadata": {
+    "name": "associate_vpc_with_zone",
+    "labels": [
+      "AWS",
+      "Route 53"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Zone Id",
+          "key": "zone_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Vpc Id",
+          "key": "vpc_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Vpc Region",
+          "key": "vpc_region",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Comment",
+          "key": "comment",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Associate a VPC with a private hosted zone",
+      "contributions": {},
+      "description": "Associate a VPC with a private hosted zone",
+      "tags": [
+        "AWS",
+        "Route 53"
+      ],
+      "configuration": {
+        "zone_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ZONE_ID",
+          "default": ""
+        },
+        "vpc_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_VPC_ID",
+          "default": ""
+        },
+        "vpc_region": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_VPC_REGION",
+          "default": ""
+        },
+        "comment": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_COMMENT"
+        }
+      },
+      "method": [
+        {
+          "name": "associate-vpc-with-zone",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.route53.actions",
+            "func": "associate_vpc_with_zone",
+            "arguments": {
+              "zone_id": "${zone_id}",
+              "vpc_id": "${vpc_id}",
+              "vpc_region": "${vpc_region}",
+              "comment": "${comment}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

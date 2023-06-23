@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "name": "scale_statefulset",
+    "labels": [
+      "Kubernetes",
+      "Statefulset"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Name",
+          "key": "name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Replicas",
+          "key": "replicas",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Ns",
+          "key": "ns",
+          "help": "",
+          "placeholder": "",
+          "default": "\"default\"",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Scale a statefulset up or down",
+      "contributions": {},
+      "description": "Scale a statefulset up or down",
+      "tags": [
+        "Kubernetes",
+        "Statefulset"
+      ],
+      "configuration": {
+        "name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NAME",
+          "default": ""
+        },
+        "replicas": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_REPLICAS",
+          "default": ""
+        },
+        "ns": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NS",
+          "default": "\"default\""
+        }
+      },
+      "method": [
+        {
+          "name": "scale-statefulset",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.statefulset.actions",
+            "func": "scale_statefulset",
+            "arguments": {
+              "name": "${name}",
+              "replicas": "${replicas}",
+              "ns": "${ns}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

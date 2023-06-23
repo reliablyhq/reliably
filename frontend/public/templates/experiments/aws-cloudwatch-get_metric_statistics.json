@@ -1,0 +1,187 @@
+{
+  "metadata": {
+    "name": "get_metric_statistics",
+    "labels": [
+      "AWS",
+      "CloudWatch"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Namespace",
+          "key": "namespace",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Metric Name",
+          "key": "metric_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Dimension Name",
+          "key": "dimension_name",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Dimension Value",
+          "key": "dimension_value",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Dimensions",
+          "key": "dimensions",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Duration",
+          "key": "duration",
+          "help": "",
+          "placeholder": "",
+          "default": "60",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Offset",
+          "key": "offset",
+          "help": "",
+          "placeholder": "",
+          "default": "0",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Statistic",
+          "key": "statistic",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Extended Statistic",
+          "key": "extended_statistic",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Unit",
+          "key": "unit",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Get the value of a statistical calculation for a given metric",
+      "contributions": {},
+      "description": "Get the value of a statistical calculation for a given metric",
+      "tags": [
+        "AWS",
+        "CloudWatch"
+      ],
+      "configuration": {
+        "namespace": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NAMESPACE",
+          "default": ""
+        },
+        "metric_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_METRIC_NAME",
+          "default": ""
+        },
+        "dimension_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DIMENSION_NAME"
+        },
+        "dimension_value": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DIMENSION_VALUE"
+        },
+        "dimensions": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DIMENSIONS"
+        },
+        "duration": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DURATION",
+          "default": "60"
+        },
+        "offset": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_OFFSET",
+          "default": "0"
+        },
+        "statistic": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_STATISTIC"
+        },
+        "extended_statistic": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_EXTENDED_STATISTIC"
+        },
+        "unit": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_UNIT"
+        }
+      },
+      "method": [
+        {
+          "name": "get-metric-statistics",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.cloudwatch.probes",
+            "func": "get_metric_statistics",
+            "arguments": {
+              "namespace": "${namespace}",
+              "metric_name": "${metric_name}",
+              "dimension_name": "${dimension_name}",
+              "dimension_value": "${dimension_value}",
+              "dimensions": "${dimensions}",
+              "duration": "${duration}",
+              "offset": "${offset}",
+              "statistic": "${statistic}",
+              "extended_statistic": "${extended_statistic}",
+              "unit": "${unit}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

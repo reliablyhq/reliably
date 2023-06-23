@@ -1,0 +1,103 @@
+{
+  "metadata": {
+    "name": "set_service_deployment_configuration",
+    "labels": [
+      "AWS",
+      "ECS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster",
+          "key": "cluster",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Service",
+          "key": "service",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Maximum Percent",
+          "key": "maximum_percent",
+          "help": "",
+          "placeholder": "",
+          "default": "200",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Minimum Healthy Percent",
+          "key": "minimum_healthy_percent",
+          "help": "",
+          "placeholder": "",
+          "default": "100",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "AWS",
+        "ECS"
+      ],
+      "configuration": {
+        "cluster": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER",
+          "default": ""
+        },
+        "service": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SERVICE",
+          "default": ""
+        },
+        "maximum_percent": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_MAXIMUM_PERCENT",
+          "default": "200"
+        },
+        "minimum_healthy_percent": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_MINIMUM_HEALTHY_PERCENT",
+          "default": "100"
+        }
+      },
+      "method": [
+        {
+          "name": "set-service-deployment-configuration",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ecs.actions",
+            "func": "set_service_deployment_configuration",
+            "arguments": {
+              "cluster": "${cluster}",
+              "service": "${service}",
+              "maximum_percent": "${maximum_percent}",
+              "minimum_healthy_percent": "${minimum_healthy_percent}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

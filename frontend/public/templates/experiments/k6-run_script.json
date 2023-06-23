@@ -1,0 +1,87 @@
+{
+  "metadata": {
+    "name": "run_script",
+    "labels": [
+      "k6",
+      "k6"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Scriptpath",
+          "key": "scriptPath",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Vus",
+          "key": "vus",
+          "help": "",
+          "placeholder": "",
+          "default": "1",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Duration",
+          "key": "duration",
+          "help": "",
+          "placeholder": "",
+          "default": "\"1s\"",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Runs an arbitrary k6 script",
+      "contributions": {},
+      "description": "Runs an arbitrary k6 script",
+      "tags": [
+        "k6",
+        "k6"
+      ],
+      "configuration": {
+        "scriptPath": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SCRIPTPATH"
+        },
+        "vus": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_VUS",
+          "default": "1"
+        },
+        "duration": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DURATION",
+          "default": "\"1s\""
+        }
+      },
+      "method": [
+        {
+          "name": "run-script",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosk6.k6.actions",
+            "func": "run_script",
+            "arguments": {
+              "scriptPath": "${scriptPath}",
+              "vus": "${vus}",
+              "duration": "${duration}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

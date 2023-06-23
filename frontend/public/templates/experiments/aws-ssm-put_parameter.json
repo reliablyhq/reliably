@@ -1,0 +1,200 @@
+{
+  "metadata": {
+    "name": "put_parameter",
+    "labels": [
+      "AWS",
+      "SSM"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Name",
+          "key": "name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Value",
+          "key": "value",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Description",
+          "key": "description",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Type",
+          "key": "type",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Key Id",
+          "key": "key_id",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Overwrite",
+          "key": "overwrite",
+          "help": "",
+          "placeholder": "",
+          "default": "false",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "title": "Allowed Pattern",
+          "key": "allowed_pattern",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Tags",
+          "key": "tags",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Tier",
+          "key": "tier",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Policies",
+          "key": "policies",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Data Type",
+          "key": "data_type",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Add or update a parameter in the Systems Manager Parameter Store",
+      "contributions": {},
+      "description": "Add or update a parameter in the Systems Manager Parameter Store",
+      "tags": [
+        "AWS",
+        "SSM"
+      ],
+      "configuration": {
+        "name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NAME",
+          "default": ""
+        },
+        "value": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_VALUE",
+          "default": ""
+        },
+        "description": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DESCRIPTION"
+        },
+        "type": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TYPE"
+        },
+        "key_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_KEY_ID"
+        },
+        "overwrite": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_OVERWRITE",
+          "default": "false"
+        },
+        "allowed_pattern": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ALLOWED_PATTERN"
+        },
+        "tags": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TAGS"
+        },
+        "tier": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TIER"
+        },
+        "policies": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_POLICIES"
+        },
+        "data_type": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DATA_TYPE"
+        }
+      },
+      "method": [
+        {
+          "name": "put-parameter",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ssm.actions",
+            "func": "put_parameter",
+            "arguments": {
+              "name": "${name}",
+              "value": "${value}",
+              "description": "${description}",
+              "type": "${type}",
+              "key_id": "${key_id}",
+              "overwrite": "${overwrite}",
+              "allowed_pattern": "${allowed_pattern}",
+              "tags": "${tags}",
+              "tier": "${tier}",
+              "policies": "${policies}",
+              "data_type": "${data_type}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

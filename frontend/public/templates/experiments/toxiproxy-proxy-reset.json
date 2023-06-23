@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "name": "reset",
+    "labels": [
+      "ToxiProxy",
+      "Proxy"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": []
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Enable all proxies and remove all active toxics",
+      "contributions": {},
+      "description": "Enable all proxies and remove all active toxics",
+      "tags": [
+        "ToxiProxy",
+        "Proxy"
+      ],
+      "configuration": {},
+      "method": [
+        {
+          "name": "reset",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaostoxi.proxy.actions",
+            "func": "reset",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "metadata": {
+    "name": "fail_az",
+    "labels": [
+      "AWS AZ",
+      "S3"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Az",
+          "key": "az",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Dry Run",
+          "key": "dry_run",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "title": "Failure Type",
+          "key": "failure_type",
+          "help": "",
+          "placeholder": "",
+          "default": "network",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Tags",
+          "key": "tags",
+          "help": "",
+          "placeholder": "",
+          "default": "[{default_tags}]",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "State Path",
+          "key": "state_path",
+          "help": "",
+          "placeholder": "",
+          "default": "fail_az.eks.json",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "AWS AZ",
+        "S3"
+      ],
+      "configuration": {
+        "az": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_AZ",
+          "default": ""
+        },
+        "dry_run": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DRY_RUN",
+          "default": ""
+        },
+        "failure_type": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FAILURE_TYPE",
+          "default": "network"
+        },
+        "tags": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TAGS",
+          "default": "[{default_tags}]"
+        },
+        "state_path": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_STATE_PATH",
+          "default": "fail_az.eks.json"
+        }
+      },
+      "method": [
+        {
+          "name": "fail-az",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "azchaosaws.eks.actions",
+            "func": "fail_az",
+            "arguments": {
+              "az": "${az}",
+              "dry_run": "${dry_run}",
+              "failure_type": "${failure_type}",
+              "tags": "${tags}",
+              "state_path": "${state_path}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

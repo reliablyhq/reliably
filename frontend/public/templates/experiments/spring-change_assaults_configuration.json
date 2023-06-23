@@ -1,0 +1,101 @@
+{
+  "metadata": {
+    "name": "change_assaults_configuration",
+    "labels": [
+      "Spring",
+      "Spring"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Base Url",
+          "key": "base_url",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Assaults Configuration",
+          "key": "assaults_configuration",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Headers",
+          "key": "headers",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Timeout",
+          "key": "timeout",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Change Assaults configuration on a specific service",
+      "contributions": {},
+      "description": "Change Assaults configuration on a specific service",
+      "tags": [
+        "Spring",
+        "Spring"
+      ],
+      "configuration": {
+        "base_url": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_BASE_URL",
+          "default": ""
+        },
+        "assaults_configuration": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ASSAULTS_CONFIGURATION",
+          "default": ""
+        },
+        "headers": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_HEADERS"
+        },
+        "timeout": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TIMEOUT"
+        }
+      },
+      "method": [
+        {
+          "name": "change-assaults-configuration",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosspring.spring.actions",
+            "func": "change_assaults_configuration",
+            "arguments": {
+              "base_url": "${base_url}",
+              "assaults_configuration": "${assaults_configuration}",
+              "headers": "${headers}",
+              "timeout": "${timeout}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

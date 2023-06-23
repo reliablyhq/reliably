@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "create_new_nodepool",
+    "labels": [
+      "Google Cloud",
+      "GKE"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Body",
+          "key": "body",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Wait Until Complete",
+          "key": "wait_until_complete",
+          "help": "",
+          "placeholder": "",
+          "default": "true",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "Google Cloud",
+        "GKE"
+      ],
+      "configuration": {
+        "body": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_BODY",
+          "default": ""
+        },
+        "wait_until_complete": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_WAIT_UNTIL_COMPLETE",
+          "default": "true"
+        }
+      },
+      "method": [
+        {
+          "name": "create-new-nodepool",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosgcp.gke.actions",
+            "func": "create_new_nodepool",
+            "arguments": {
+              "body": "${body}",
+              "wait_until_complete": "${wait_until_complete}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "stop_chaos",
+    "labels": [
+      "Service Fabric",
+      "Cluster"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Timeout",
+          "key": "timeout",
+          "help": "",
+          "placeholder": "",
+          "default": "60",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Stop Chaos in your cluster",
+      "contributions": {},
+      "description": "Stop Chaos in your cluster",
+      "tags": [
+        "Service Fabric",
+        "Cluster"
+      ],
+      "configuration": {
+        "timeout": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TIMEOUT",
+          "default": "60"
+        }
+      },
+      "method": [
+        {
+          "name": "stop-chaos",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosservicefabric.cluster.actions",
+            "func": "stop_chaos",
+            "arguments": {
+              "timeout": "${timeout}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

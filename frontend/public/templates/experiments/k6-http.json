@@ -1,0 +1,178 @@
+{
+  "metadata": {
+    "name": "http",
+    "labels": [
+      "k6",
+      "k6"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Endpoint",
+          "key": "endpoint",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Method",
+          "key": "method",
+          "help": "",
+          "placeholder": "",
+          "default": "\"GET\"",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Status",
+          "key": "status",
+          "help": "",
+          "placeholder": "",
+          "default": "200",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Body",
+          "key": "body",
+          "help": "",
+          "placeholder": "",
+          "default": "\"\"",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Headers",
+          "key": "headers",
+          "help": "",
+          "placeholder": "",
+          "default": "{}",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Vus",
+          "key": "vus",
+          "help": "",
+          "placeholder": "",
+          "default": "1",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Duration",
+          "key": "duration",
+          "help": "",
+          "placeholder": "",
+          "default": "\"\"",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Debug",
+          "key": "debug",
+          "help": "",
+          "placeholder": "",
+          "default": "false",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "title": "Timeout",
+          "key": "timeout",
+          "help": "",
+          "placeholder": "",
+          "default": "1",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "k6",
+        "k6"
+      ],
+      "configuration": {
+        "endpoint": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ENDPOINT",
+          "default": ""
+        },
+        "method": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_METHOD",
+          "default": "\"GET\""
+        },
+        "status": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_STATUS",
+          "default": "200"
+        },
+        "body": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_BODY",
+          "default": "\"\""
+        },
+        "headers": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_HEADERS",
+          "default": "{}"
+        },
+        "vus": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_VUS",
+          "default": "1"
+        },
+        "duration": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DURATION",
+          "default": "\"\""
+        },
+        "debug": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DEBUG",
+          "default": "false"
+        },
+        "timeout": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TIMEOUT",
+          "default": "1"
+        }
+      },
+      "method": [
+        {
+          "name": "http",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosk6.k6.probes",
+            "func": "http",
+            "arguments": {
+              "endpoint": "${endpoint}",
+              "method": "${method}",
+              "status": "${status}",
+              "body": "${body}",
+              "headers": "${headers}",
+              "vus": "${vus}",
+              "duration": "${duration}",
+              "debug": "${debug}",
+              "timeout": "${timeout}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "metadata": {
+    "name": "delete_document",
+    "labels": [
+      "AWS",
+      "SSM"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Name",
+          "key": "name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Version Name",
+          "key": "version_name",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Force",
+          "key": "force",
+          "help": "",
+          "placeholder": "",
+          "default": "true",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Deletes a Systems Manager (SSM) document",
+      "contributions": {},
+      "description": "Deletes a Systems Manager (SSM) document",
+      "tags": [
+        "AWS",
+        "SSM"
+      ],
+      "configuration": {
+        "name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NAME",
+          "default": ""
+        },
+        "version_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_VERSION_NAME"
+        },
+        "force": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FORCE",
+          "default": "true"
+        }
+      },
+      "method": [
+        {
+          "name": "delete-document",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ssm.actions",
+            "func": "delete_document",
+            "arguments": {
+              "name": "${name}",
+              "version_name": "${version_name}",
+              "force": "${force}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

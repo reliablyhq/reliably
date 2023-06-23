@@ -1,0 +1,118 @@
+{
+  "metadata": {
+    "name": "create_slicer_toxic",
+    "labels": [
+      "ToxiProxy",
+      "Proxy"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "For Proxy",
+          "key": "for_proxy",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Toxic Name",
+          "key": "toxic_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Average Size",
+          "key": "average_size",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Size Variation",
+          "key": "size_variation",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Delay",
+          "key": "delay",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "ToxiProxy",
+        "Proxy"
+      ],
+      "configuration": {
+        "for_proxy": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FOR_PROXY",
+          "default": ""
+        },
+        "toxic_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TOXIC_NAME",
+          "default": ""
+        },
+        "average_size": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_AVERAGE_SIZE",
+          "default": ""
+        },
+        "size_variation": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SIZE_VARIATION",
+          "default": ""
+        },
+        "delay": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DELAY",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "create-slicer-toxic",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaostoxi.toxic.actions",
+            "func": "create_slicer_toxic",
+            "arguments": {
+              "for_proxy": "${for_proxy}",
+              "toxic_name": "${toxic_name}",
+              "average_size": "${average_size}",
+              "size_variation": "${size_variation}",
+              "delay": "${delay}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "metadata": {
+    "name": "modify_proxy",
+    "labels": [
+      "ToxiProxy",
+      "Proxy"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Proxy Name",
+          "key": "proxy_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Listen Address",
+          "key": "listen_address",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Upstream Address",
+          "key": "upstream_address",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Enabled",
+          "key": "enabled",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Modify the configuration of a given proxy",
+      "contributions": {},
+      "description": "Modify the configuration of a given proxy",
+      "tags": [
+        "ToxiProxy",
+        "Proxy"
+      ],
+      "configuration": {
+        "proxy_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PROXY_NAME",
+          "default": ""
+        },
+        "listen_address": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_LISTEN_ADDRESS"
+        },
+        "upstream_address": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_UPSTREAM_ADDRESS"
+        },
+        "enabled": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ENABLED"
+        }
+      },
+      "method": [
+        {
+          "name": "modify-proxy",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaostoxi.proxy.actions",
+            "func": "modify_proxy",
+            "arguments": {
+              "proxy_name": "${proxy_name}",
+              "listen_address": "${listen_address}",
+              "upstream_address": "${upstream_address}",
+              "enabled": "${enabled}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

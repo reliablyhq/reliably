@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "name": "list_clusters",
+    "labels": [
+      "AWS",
+      "EKS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": []
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "List EKS clusters available to the authenticated account",
+      "contributions": {},
+      "description": "List EKS clusters available to the authenticated account",
+      "tags": [
+        "AWS",
+        "EKS"
+      ],
+      "configuration": {},
+      "method": [
+        {
+          "name": "list-clusters",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.eks.probes",
+            "func": "list_clusters",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  }
+}

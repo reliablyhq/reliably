@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "disable_rule",
+    "labels": [
+      "AWS",
+      "CloudWatch"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Rule Name",
+          "key": "rule_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Disables a CloudWatch rule",
+      "contributions": {},
+      "description": "Disables a CloudWatch rule",
+      "tags": [
+        "AWS",
+        "CloudWatch"
+      ],
+      "configuration": {
+        "rule_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_RULE_NAME",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "disable-rule",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.cloudwatch.actions",
+            "func": "disable_rule",
+            "arguments": {
+              "rule_name": "${rule_name}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

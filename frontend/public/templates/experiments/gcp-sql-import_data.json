@@ -1,0 +1,174 @@
+{
+  "metadata": {
+    "name": "import_data",
+    "labels": [
+      "Google Cloud",
+      "SQL"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Instance Id",
+          "key": "instance_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Storage Uri",
+          "key": "storage_uri",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Database",
+          "key": "database",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Project Id",
+          "key": "project_id",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "File Type",
+          "key": "file_type",
+          "help": "",
+          "placeholder": "",
+          "default": "\"sql\"",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Import User",
+          "key": "import_user",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Table",
+          "key": "table",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Columns",
+          "key": "columns",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Wait Until Complete",
+          "key": "wait_until_complete",
+          "help": "",
+          "placeholder": "",
+          "default": "true",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "Google Cloud",
+        "SQL"
+      ],
+      "configuration": {
+        "instance_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_INSTANCE_ID",
+          "default": ""
+        },
+        "storage_uri": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_STORAGE_URI",
+          "default": ""
+        },
+        "database": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DATABASE",
+          "default": ""
+        },
+        "project_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PROJECT_ID"
+        },
+        "file_type": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILE_TYPE",
+          "default": "\"sql\""
+        },
+        "import_user": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_IMPORT_USER"
+        },
+        "table": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TABLE"
+        },
+        "columns": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_COLUMNS"
+        },
+        "wait_until_complete": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_WAIT_UNTIL_COMPLETE",
+          "default": "true"
+        }
+      },
+      "method": [
+        {
+          "name": "import-data",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosgcp.sql.actions",
+            "func": "import_data",
+            "arguments": {
+              "instance_id": "${instance_id}",
+              "storage_uri": "${storage_uri}",
+              "database": "${database}",
+              "project_id": "${project_id}",
+              "file_type": "${file_type}",
+              "import_user": "${import_user}",
+              "table": "${table}",
+              "columns": "${columns}",
+              "wait_until_complete": "${wait_until_complete}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

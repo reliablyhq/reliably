@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "name": "pods_in_conditions",
+    "labels": [
+      "Kubernetes",
+      "Pod"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Label Selector",
+          "key": "label_selector",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Conditions",
+          "key": "conditions",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Ns",
+          "key": "ns",
+          "help": "",
+          "placeholder": "",
+          "default": "\"default\"",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Lookup a pod by label_selector in the namespace ns.",
+      "contributions": {},
+      "description": "Lookup a pod by label_selector in the namespace ns.",
+      "tags": [
+        "Kubernetes",
+        "Pod"
+      ],
+      "configuration": {
+        "label_selector": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_LABEL_SELECTOR",
+          "default": ""
+        },
+        "conditions": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CONDITIONS",
+          "default": ""
+        },
+        "ns": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NS",
+          "default": "\"default\""
+        }
+      },
+      "method": [
+        {
+          "name": "pods-in-conditions",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.pod.probes",
+            "func": "pods_in_conditions",
+            "arguments": {
+              "label_selector": "${label_selector}",
+              "conditions": "${conditions}",
+              "ns": "${ns}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

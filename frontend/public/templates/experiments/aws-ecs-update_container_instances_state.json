@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "name": "update_container_instances_state",
+    "labels": [
+      "AWS",
+      "ECS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster",
+          "key": "cluster",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Container Instances",
+          "key": "container_instances",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Status",
+          "key": "status",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Modify the status of an ACTIVE ECS container instance",
+      "contributions": {},
+      "description": "Modify the status of an ACTIVE ECS container instance",
+      "tags": [
+        "AWS",
+        "ECS"
+      ],
+      "configuration": {
+        "cluster": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER",
+          "default": ""
+        },
+        "container_instances": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CONTAINER_INSTANCES",
+          "default": ""
+        },
+        "status": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_STATUS",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "update-container-instances-state",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ecs.actions",
+            "func": "update_container_instances_state",
+            "arguments": {
+              "cluster": "${cluster}",
+              "container_instances": "${container_instances}",
+              "status": "${status}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

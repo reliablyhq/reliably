@@ -1,0 +1,72 @@
+{
+  "metadata": {
+    "name": "domains_should_not_expire_in",
+    "labels": [
+      "Gandi",
+      "Domains"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Value",
+          "key": "value",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "When",
+          "key": "when",
+          "help": "",
+          "placeholder": "",
+          "default": "\"1 month\"",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "Gandi",
+        "Domains"
+      ],
+      "configuration": {
+        "value": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_VALUE"
+        },
+        "when": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_WHEN",
+          "default": "\"1 month\""
+        }
+      },
+      "method": [
+        {
+          "name": "domains-should-not-expire-in",
+          "type": "tolerance",
+          "provider": {
+            "type": "python",
+            "module": "chaosgandi.domains.tolerances",
+            "func": "domains_should_not_expire_in",
+            "arguments": {
+              "value": "${value}",
+              "when": "${when}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "untag_resource",
+    "labels": [
+      "AWS",
+      "ECS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Tag Keys",
+          "key": "tag_keys",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Resource Arn",
+          "key": "resource_arn",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Removes the given tags from the provided resource",
+      "contributions": {},
+      "description": "Removes the given tags from the provided resource",
+      "tags": [
+        "AWS",
+        "ECS"
+      ],
+      "configuration": {
+        "tag_keys": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TAG_KEYS",
+          "default": ""
+        },
+        "resource_arn": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_RESOURCE_ARN",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "untag-resource",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ecs.actions",
+            "func": "untag_resource",
+            "arguments": {
+              "tag_keys": "${tag_keys}",
+              "resource_arn": "${resource_arn}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

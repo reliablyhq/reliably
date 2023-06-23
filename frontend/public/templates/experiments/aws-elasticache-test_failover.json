@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "test_failover",
+    "labels": [
+      "AWS",
+      "ElastiCache"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Replication Group Id",
+          "key": "replication_group_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Node Group Id",
+          "key": "node_group_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "AWS",
+        "ElastiCache"
+      ],
+      "configuration": {
+        "replication_group_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_REPLICATION_GROUP_ID",
+          "default": ""
+        },
+        "node_group_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NODE_GROUP_ID",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "test-failover",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.elasticache.actions",
+            "func": "test_failover",
+            "arguments": {
+              "replication_group_id": "${replication_group_id}",
+              "node_group_id": "${node_group_id}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

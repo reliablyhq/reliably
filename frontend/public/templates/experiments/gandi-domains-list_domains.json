@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "name": "list_domains",
+    "labels": [
+      "Gandi",
+      "Domains"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Fqdn Filter",
+          "key": "fqdn_filter",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Tld Filter",
+          "key": "tld_filter",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "Gandi",
+        "Domains"
+      ],
+      "configuration": {
+        "fqdn_filter": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FQDN_FILTER"
+        },
+        "tld_filter": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TLD_FILTER"
+        }
+      },
+      "method": [
+        {
+          "name": "list-domains",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosgandi.domains.probes",
+            "func": "list_domains",
+            "arguments": {
+              "fqdn_filter": "${fqdn_filter}",
+              "tld_filter": "${tld_filter}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

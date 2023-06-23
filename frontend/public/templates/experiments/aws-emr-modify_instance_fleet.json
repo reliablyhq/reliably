@@ -1,0 +1,101 @@
+{
+  "metadata": {
+    "name": "modify_instance_fleet",
+    "labels": [
+      "AWS",
+      "EMR"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster Id",
+          "key": "cluster_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Fleet Id",
+          "key": "fleet_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "On Demand Capacity",
+          "key": "on_demand_capacity",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Spot Capacity",
+          "key": "spot_capacity",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Modify the on-demand and spot capacities for an instance fleet",
+      "contributions": {},
+      "description": "Modify the on-demand and spot capacities for an instance fleet",
+      "tags": [
+        "AWS",
+        "EMR"
+      ],
+      "configuration": {
+        "cluster_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER_ID",
+          "default": ""
+        },
+        "fleet_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FLEET_ID",
+          "default": ""
+        },
+        "on_demand_capacity": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ON_DEMAND_CAPACITY"
+        },
+        "spot_capacity": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SPOT_CAPACITY"
+        }
+      },
+      "method": [
+        {
+          "name": "modify-instance-fleet",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.emr.actions",
+            "func": "modify_instance_fleet",
+            "arguments": {
+              "cluster_id": "${cluster_id}",
+              "fleet_id": "${fleet_id}",
+              "on_demand_capacity": "${on_demand_capacity}",
+              "spot_capacity": "${spot_capacity}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

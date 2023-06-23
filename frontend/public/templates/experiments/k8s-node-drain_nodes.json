@@ -1,0 +1,143 @@
+{
+  "metadata": {
+    "name": "drain_nodes",
+    "labels": [
+      "Kubernetes",
+      "Node"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Name",
+          "key": "name",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Label Selector",
+          "key": "label_selector",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Delete Pods With Local Storage",
+          "key": "delete_pods_with_local_storage",
+          "help": "",
+          "placeholder": "",
+          "default": "false",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "title": "Timeout",
+          "key": "timeout",
+          "help": "",
+          "placeholder": "",
+          "default": "120",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Count",
+          "key": "count",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Pod Label Selector",
+          "key": "pod_label_selector",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Pod Namespace",
+          "key": "pod_namespace",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "Kubernetes",
+        "Node"
+      ],
+      "configuration": {
+        "name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NAME"
+        },
+        "label_selector": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_LABEL_SELECTOR"
+        },
+        "delete_pods_with_local_storage": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DELETE_PODS_WITH_LOCAL_STORAGE",
+          "default": "false"
+        },
+        "timeout": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TIMEOUT",
+          "default": "120"
+        },
+        "count": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_COUNT"
+        },
+        "pod_label_selector": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_POD_LABEL_SELECTOR"
+        },
+        "pod_namespace": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_POD_NAMESPACE"
+        }
+      },
+      "method": [
+        {
+          "name": "drain-nodes",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.node.actions",
+            "func": "drain_nodes",
+            "arguments": {
+              "name": "${name}",
+              "label_selector": "${label_selector}",
+              "delete_pods_with_local_storage": "${delete_pods_with_local_storage}",
+              "timeout": "${timeout}",
+              "count": "${count}",
+              "pod_label_selector": "${pod_label_selector}",
+              "pod_namespace": "${pod_namespace}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

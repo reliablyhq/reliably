@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "name": "instance_status",
+    "labels": [
+      "AWS",
+      "RDS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Instance Id",
+          "key": "instance_id",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Filters",
+          "key": "filters",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Returns the selected instance's status",
+      "contributions": {},
+      "description": "Returns the selected instance's status",
+      "tags": [
+        "AWS",
+        "RDS"
+      ],
+      "configuration": {
+        "instance_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_INSTANCE_ID"
+        },
+        "filters": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILTERS"
+        }
+      },
+      "method": [
+        {
+          "name": "instance-status",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.rds.probes",
+            "func": "instance_status",
+            "arguments": {
+              "instance_id": "${instance_id}",
+              "filters": "${filters}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

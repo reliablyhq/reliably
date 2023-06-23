@@ -1,0 +1,86 @@
+{
+  "metadata": {
+    "name": "query",
+    "labels": [
+      "Prometheus",
+      "Prometheus"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Query",
+          "key": "query",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "When",
+          "key": "when",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Timeout",
+          "key": "timeout",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "Prometheus",
+        "Prometheus"
+      ],
+      "configuration": {
+        "query": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_QUERY",
+          "default": ""
+        },
+        "when": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_WHEN"
+        },
+        "timeout": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TIMEOUT"
+        }
+      },
+      "method": [
+        {
+          "name": "query",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosprometheus.prometheus.probes",
+            "func": "query",
+            "arguments": {
+              "query": "${query}",
+              "when": "${when}",
+              "timeout": "${timeout}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

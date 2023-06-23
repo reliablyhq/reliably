@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "list_nameservers",
+    "labels": [
+      "Gandi",
+      "Domains"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Domain",
+          "key": "domain",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "Gandi",
+        "Domains"
+      ],
+      "configuration": {
+        "domain": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DOMAIN",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "list-nameservers",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosgandi.domains.probes",
+            "func": "list_nameservers",
+            "arguments": {
+              "domain": "${domain}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

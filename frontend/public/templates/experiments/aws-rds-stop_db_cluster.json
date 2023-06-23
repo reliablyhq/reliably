@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "stop_db_cluster",
+    "labels": [
+      "AWS",
+      "RDS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Db Cluster Identifier",
+          "key": "db_cluster_identifier",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Stop a RDS Cluster",
+      "contributions": {},
+      "description": "Stop a RDS Cluster",
+      "tags": [
+        "AWS",
+        "RDS"
+      ],
+      "configuration": {
+        "db_cluster_identifier": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DB_CLUSTER_IDENTIFIER",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "stop-db-cluster",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.rds.actions",
+            "func": "stop_db_cluster",
+            "arguments": {
+              "db_cluster_identifier": "${db_cluster_identifier}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

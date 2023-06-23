@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "bucket_exists",
+    "labels": [
+      "AWS",
+      "S3"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Bucket Name",
+          "key": "bucket_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Validate that a bucket exists",
+      "contributions": {},
+      "description": "Validate that a bucket exists",
+      "tags": [
+        "AWS",
+        "S3"
+      ],
+      "configuration": {
+        "bucket_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_BUCKET_NAME",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "bucket-exists",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.s3.probes",
+            "func": "bucket_exists",
+            "arguments": {
+              "bucket_name": "${bucket_name}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "metadata": {
+    "name": "fail_az",
+    "labels": [
+      "AWS AZ",
+      "Machine"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Az",
+          "key": "az",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Dry Run",
+          "key": "dry_run",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "title": "Replication Groups",
+          "key": "replication_groups",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Tags",
+          "key": "tags",
+          "help": "",
+          "placeholder": "",
+          "default": "[{default_tags}]",
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Forces a failover for elasticache",
+      "contributions": {},
+      "description": "Forces a failover for elasticache",
+      "tags": [
+        "AWS AZ",
+        "Machine"
+      ],
+      "configuration": {
+        "az": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_AZ",
+          "default": ""
+        },
+        "dry_run": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DRY_RUN",
+          "default": ""
+        },
+        "replication_groups": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_REPLICATION_GROUPS",
+          "default": ""
+        },
+        "tags": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TAGS",
+          "default": "[{default_tags}]"
+        }
+      },
+      "method": [
+        {
+          "name": "fail-az",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "azchaosaws.elasticache.actions",
+            "func": "fail_az",
+            "arguments": {
+              "az": "${az}",
+              "dry_run": "${dry_run}",
+              "replication_groups": "${replication_groups}",
+              "tags": "${tags}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

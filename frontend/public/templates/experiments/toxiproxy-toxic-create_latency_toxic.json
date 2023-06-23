@@ -1,0 +1,103 @@
+{
+  "metadata": {
+    "name": "create_latency_toxic",
+    "labels": [
+      "ToxiProxy",
+      "Proxy"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "For Proxy",
+          "key": "for_proxy",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Toxic Name",
+          "key": "toxic_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Latency",
+          "key": "latency",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Jitter",
+          "key": "jitter",
+          "help": "",
+          "placeholder": "",
+          "default": "0",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "ToxiProxy",
+        "Proxy"
+      ],
+      "configuration": {
+        "for_proxy": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FOR_PROXY",
+          "default": ""
+        },
+        "toxic_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TOXIC_NAME",
+          "default": ""
+        },
+        "latency": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_LATENCY",
+          "default": ""
+        },
+        "jitter": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_JITTER",
+          "default": "0"
+        }
+      },
+      "method": [
+        {
+          "name": "create-latency-toxic",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaostoxi.toxic.actions",
+            "func": "create_latency_toxic",
+            "arguments": {
+              "for_proxy": "${for_proxy}",
+              "toxic_name": "${toxic_name}",
+              "latency": "${latency}",
+              "jitter": "${jitter}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "name": "update_container_instances_state",
+    "labels": [
+      "AWS",
+      "ECS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster",
+          "key": "cluster",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Service",
+          "key": "service",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Desired Count",
+          "key": "desired_count",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Set the number of desired tasks for an ECS service",
+      "contributions": {},
+      "description": "Set the number of desired tasks for an ECS service",
+      "tags": [
+        "AWS",
+        "ECS"
+      ],
+      "configuration": {
+        "cluster": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER",
+          "default": ""
+        },
+        "service": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SERVICE",
+          "default": ""
+        },
+        "desired_count": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DESIRED_COUNT",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "update-container-instances-state",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ecs.actions",
+            "func": "update_container_instances_state",
+            "arguments": {
+              "cluster": "${cluster}",
+              "service": "${service}",
+              "desired_count": "${desired_count}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

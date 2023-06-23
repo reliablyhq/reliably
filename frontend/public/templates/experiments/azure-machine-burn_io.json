@@ -1,0 +1,87 @@
+{
+  "metadata": {
+    "name": "burn_io",
+    "labels": [
+      "Azure",
+      "Machine"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Filter",
+          "key": "filter",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Duration",
+          "key": "duration",
+          "help": "",
+          "placeholder": "",
+          "default": "60",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Timeout",
+          "key": "timeout",
+          "help": "",
+          "placeholder": "",
+          "default": "60",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Increases the Disk I/O operations per second of the virtual machine",
+      "contributions": {},
+      "description": "Increases the Disk I/O operations per second of the virtual machine",
+      "tags": [
+        "Azure",
+        "Machine"
+      ],
+      "configuration": {
+        "filter": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILTER"
+        },
+        "duration": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DURATION",
+          "default": "60"
+        },
+        "timeout": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TIMEOUT",
+          "default": "60"
+        }
+      },
+      "method": [
+        {
+          "name": "burn-io",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosazure.machine.actions",
+            "func": "burn_io",
+            "arguments": {
+              "filter": "${filter}",
+              "duration": "${duration}",
+              "timeout": "${timeout}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

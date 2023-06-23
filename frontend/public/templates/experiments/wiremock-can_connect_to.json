@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "can_connect_to",
+    "labels": [
+      "WireMock",
+      "Wiremock"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Host",
+          "key": "host",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Port",
+          "key": "port",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Test a connection to a host/port",
+      "contributions": {},
+      "description": "Test a connection to a host/port",
+      "tags": [
+        "WireMock",
+        "Wiremock"
+      ],
+      "configuration": {
+        "host": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_HOST",
+          "default": ""
+        },
+        "port": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PORT",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "can-connect-to",
+          "type": "utils",
+          "provider": {
+            "type": "python",
+            "module": "chaoswm.wiremock.utils",
+            "func": "can_connect_to",
+            "arguments": {
+              "host": "${host}",
+              "port": "${port}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "metadata": {
+    "name": "delete_service",
+    "labels": [
+      "AWS",
+      "ECS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Service",
+          "key": "service",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Cluster",
+          "key": "cluster",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Service Pattern",
+          "key": "service_pattern",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Delete an ECS service",
+      "contributions": {},
+      "description": "Delete an ECS service",
+      "tags": [
+        "AWS",
+        "ECS"
+      ],
+      "configuration": {
+        "service": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SERVICE"
+        },
+        "cluster": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER"
+        },
+        "service_pattern": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SERVICE_PATTERN"
+        }
+      },
+      "method": [
+        {
+          "name": "delete-service",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ecs.actions",
+            "func": "delete_service",
+            "arguments": {
+              "service": "${service}",
+              "cluster": "${cluster}",
+              "service_pattern": "${service_pattern}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "metadata": {
+    "name": "delete_replication_groups",
+    "labels": [
+      "AWS",
+      "ElastiCache"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Group Ids",
+          "key": "group_ids",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Final Snapshot Id",
+          "key": "final_snapshot_id",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Retain Primary Cluster",
+          "key": "retain_primary_cluster",
+          "help": "",
+          "placeholder": "",
+          "default": "true",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Deletes one or more replication groups and creates a final snapshot",
+      "contributions": {},
+      "description": "Deletes one or more replication groups and creates a final snapshot",
+      "tags": [
+        "AWS",
+        "ElastiCache"
+      ],
+      "configuration": {
+        "group_ids": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_GROUP_IDS",
+          "default": ""
+        },
+        "final_snapshot_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FINAL_SNAPSHOT_ID"
+        },
+        "retain_primary_cluster": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_RETAIN_PRIMARY_CLUSTER",
+          "default": "true"
+        }
+      },
+      "method": [
+        {
+          "name": "delete-replication-groups",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.elasticache.actions",
+            "func": "delete_replication_groups",
+            "arguments": {
+              "group_ids": "${group_ids}",
+              "final_snapshot_id": "${final_snapshot_id}",
+              "retain_primary_cluster": "${retain_primary_cluster}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

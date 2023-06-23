@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "start_chaos",
+    "labels": [
+      "Service Fabric",
+      "Cluster"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Parameters",
+          "key": "parameters",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Timeout",
+          "key": "timeout",
+          "help": "",
+          "placeholder": "",
+          "default": "60",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Start Chaos in your cluster",
+      "contributions": {},
+      "description": "Start Chaos in your cluster",
+      "tags": [
+        "Service Fabric",
+        "Cluster"
+      ],
+      "configuration": {
+        "parameters": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PARAMETERS",
+          "default": ""
+        },
+        "timeout": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TIMEOUT",
+          "default": "60"
+        }
+      },
+      "method": [
+        {
+          "name": "start-chaos",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosservicefabric.cluster.actions",
+            "func": "start_chaos",
+            "arguments": {
+              "parameters": "${parameters}",
+              "timeout": "${timeout}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "global_fixed_delay",
+    "labels": [
+      "WireMock",
+      "Wiremock"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Fixeddelay",
+          "key": "fixedDelay",
+          "help": "",
+          "placeholder": "",
+          "default": "0",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Adds a fixed delay to all mappings",
+      "contributions": {},
+      "description": "Adds a fixed delay to all mappings",
+      "tags": [
+        "WireMock",
+        "Wiremock"
+      ],
+      "configuration": {
+        "fixedDelay": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FIXEDDELAY",
+          "default": "0"
+        }
+      },
+      "method": [
+        {
+          "name": "global-fixed-delay",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaoswm.wiremock.actions",
+            "func": "global_fixed_delay",
+            "arguments": {
+              "fixedDelay": "${fixedDelay}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

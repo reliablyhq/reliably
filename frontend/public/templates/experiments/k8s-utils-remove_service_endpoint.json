@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "remove_service_endpoint",
+    "labels": [
+      "Kubernetes",
+      "Utils"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Name",
+          "key": "name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Ns",
+          "key": "ns",
+          "help": "",
+          "placeholder": "",
+          "default": "\"default\"",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Remove the service endpoint that sits in front of microservices",
+      "contributions": {},
+      "description": "Remove the service endpoint that sits in front of microservices",
+      "tags": [
+        "Kubernetes",
+        "Utils"
+      ],
+      "configuration": {
+        "name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NAME",
+          "default": ""
+        },
+        "ns": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NS",
+          "default": "\"default\""
+        }
+      },
+      "method": [
+        {
+          "name": "remove-service-endpoint",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.utils.actions",
+            "func": "remove_service_endpoint",
+            "arguments": {
+              "name": "${name}",
+              "ns": "${ns}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

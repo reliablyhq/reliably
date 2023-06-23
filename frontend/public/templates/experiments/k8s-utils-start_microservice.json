@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "start_microservice",
+    "labels": [
+      "Kubernetes",
+      "Utils"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Spec Path",
+          "key": "spec_path",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Ns",
+          "key": "ns",
+          "help": "",
+          "placeholder": "",
+          "default": "\"default\"",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Start a microservice",
+      "contributions": {},
+      "description": "Start a microservice",
+      "tags": [
+        "Kubernetes",
+        "Utils"
+      ],
+      "configuration": {
+        "spec_path": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SPEC_PATH",
+          "default": ""
+        },
+        "ns": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NS",
+          "default": "\"default\""
+        }
+      },
+      "method": [
+        {
+          "name": "start-microservice",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.utils.actions",
+            "func": "start_microservice",
+            "arguments": {
+              "spec_path": "${spec_path}",
+              "ns": "${ns}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

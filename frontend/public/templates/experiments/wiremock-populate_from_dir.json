@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "populate_from_dir",
+    "labels": [
+      "WireMock",
+      "Wiremock"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Dir",
+          "key": "dir",
+          "help": "",
+          "placeholder": "",
+          "default": "\".\"",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Adds all mappings found in the passed folder",
+      "contributions": {},
+      "description": "Adds all mappings found in the passed folder",
+      "tags": [
+        "WireMock",
+        "Wiremock"
+      ],
+      "configuration": {
+        "dir": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DIR",
+          "default": "\".\""
+        }
+      },
+      "method": [
+        {
+          "name": "populate-from-dir",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaoswm.wiremock.actions",
+            "func": "populate_from_dir",
+            "arguments": {
+              "dir": "${dir}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

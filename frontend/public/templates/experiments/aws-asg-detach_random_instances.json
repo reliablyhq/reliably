@@ -1,0 +1,114 @@
+{
+  "metadata": {
+    "name": "detach_random_instances",
+    "labels": [
+      "AWS",
+      "ASG"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Asg Names",
+          "key": "asg_names",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Tags",
+          "key": "tags",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Instance Count",
+          "key": "instance_count",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Instance Percent",
+          "key": "instance_percent",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Decrement Capacity",
+          "key": "decrement_capacity",
+          "help": "",
+          "placeholder": "",
+          "default": "false",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Detaches one or more random instances from an autoscaling group",
+      "contributions": {},
+      "description": "Detaches one or more random instances from an autoscaling group",
+      "tags": [
+        "AWS",
+        "ASG"
+      ],
+      "configuration": {
+        "asg_names": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ASG_NAMES"
+        },
+        "tags": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TAGS"
+        },
+        "instance_count": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_INSTANCE_COUNT"
+        },
+        "instance_percent": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_INSTANCE_PERCENT"
+        },
+        "decrement_capacity": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DECREMENT_CAPACITY",
+          "default": "false"
+        }
+      },
+      "method": [
+        {
+          "name": "detach-random-instances",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.asg.actions",
+            "func": "detach_random_instances",
+            "arguments": {
+              "asg_names": "${asg_names}",
+              "tags": "${tags}",
+              "instance_count": "${instance_count}",
+              "instance_percent": "${instance_percent}",
+              "decrement_capacity": "${decrement_capacity}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

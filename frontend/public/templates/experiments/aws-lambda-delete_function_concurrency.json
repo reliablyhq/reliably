@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "delete_function_concurrency",
+    "labels": [
+      "AWS",
+      "Lambda"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Function Name",
+          "key": "function_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Removes concurrency limit applied to the specified Lambda",
+      "contributions": {},
+      "description": "Removes concurrency limit applied to the specified Lambda",
+      "tags": [
+        "AWS",
+        "Lambda"
+      ],
+      "configuration": {
+        "function_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FUNCTION_NAME",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "delete-function-concurrency",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.awslambda.actions",
+            "func": "delete_function_concurrency",
+            "arguments": {
+              "function_name": "${function_name}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

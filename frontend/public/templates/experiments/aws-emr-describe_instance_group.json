@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "describe_instance_fleet",
+    "labels": [
+      "AWS",
+      "EMR"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster Id",
+          "key": "cluster_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Group Id",
+          "key": "group_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Describe a single EMR instance group",
+      "contributions": {},
+      "description": "Describe a single EMR instance group",
+      "tags": [
+        "AWS",
+        "EMR"
+      ],
+      "configuration": {
+        "cluster_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER_ID",
+          "default": ""
+        },
+        "group_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_GROUP_ID",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "describe-instance-fleet",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.emr.probes",
+            "func": "describe_instance_fleet",
+            "arguments": {
+              "cluster_id": "${cluster_id}",
+              "group_id": "${group_id}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

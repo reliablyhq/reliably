@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "get_cache_node_status",
+    "labels": [
+      "AWS",
+      "ElastiCache"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster Id",
+          "key": "cluster_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Returns the status of the given cache cluster",
+      "contributions": {},
+      "description": "Returns the status of the given cache cluster",
+      "tags": [
+        "AWS",
+        "ElastiCache"
+      ],
+      "configuration": {
+        "cluster_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER_ID",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "get-cache-node-status",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.elasticache.probes",
+            "func": "get_cache_node_status",
+            "arguments": {
+              "cluster_id": "${cluster_id}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

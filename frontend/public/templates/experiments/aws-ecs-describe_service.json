@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "describe_service",
+    "labels": [
+      "AWS",
+      "ECS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster",
+          "key": "cluster",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Service",
+          "key": "service",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Returns AWS response describing the specified cluster service",
+      "contributions": {},
+      "description": "Returns AWS response describing the specified cluster service",
+      "tags": [
+        "AWS",
+        "ECS"
+      ],
+      "configuration": {
+        "cluster": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER",
+          "default": ""
+        },
+        "service": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SERVICE",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "describe-service",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ecs.probes",
+            "func": "describe_service",
+            "arguments": {
+              "cluster": "${cluster}",
+              "service": "${service}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

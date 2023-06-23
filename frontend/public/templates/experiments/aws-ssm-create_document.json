@@ -1,0 +1,115 @@
+{
+  "metadata": {
+    "name": "create_document",
+    "labels": [
+      "AWS",
+      "SSM"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Path Content",
+          "key": "path_content",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Name",
+          "key": "name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Version Name",
+          "key": "version_name",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Document Type",
+          "key": "document_type",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Document Format",
+          "key": "document_format",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Creates a Systems Manager (SSM) document",
+      "contributions": {},
+      "description": "Creates a Systems Manager (SSM) document",
+      "tags": [
+        "AWS",
+        "SSM"
+      ],
+      "configuration": {
+        "path_content": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PATH_CONTENT",
+          "default": ""
+        },
+        "name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NAME",
+          "default": ""
+        },
+        "version_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_VERSION_NAME"
+        },
+        "document_type": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DOCUMENT_TYPE"
+        },
+        "document_format": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DOCUMENT_FORMAT"
+        }
+      },
+      "method": [
+        {
+          "name": "create-document",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ssm.actions",
+            "func": "create_document",
+            "arguments": {
+              "path_content": "${path_content}",
+              "name": "${name}",
+              "version_name": "${version_name}",
+              "document_type": "${document_type}",
+              "document_format": "${document_format}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

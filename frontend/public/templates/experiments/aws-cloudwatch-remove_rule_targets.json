@@ -1,0 +1,72 @@
+{
+  "metadata": {
+    "name": "remove_rule_targets",
+    "labels": [
+      "AWS",
+      "CloudWatch"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Rule Name",
+          "key": "rule_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Target Ids",
+          "key": "target_ids",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Removes CloudWatch rule targets",
+      "contributions": {},
+      "description": "Removes CloudWatch rule targets",
+      "tags": [
+        "AWS",
+        "CloudWatch"
+      ],
+      "configuration": {
+        "rule_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_RULE_NAME",
+          "default": ""
+        },
+        "target_ids": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TARGET_IDS"
+        }
+      },
+      "method": [
+        {
+          "name": "remove-rule-targets",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.cloudwatch.actions",
+            "func": "remove_rule_targets",
+            "arguments": {
+              "rule_name": "${rule_name}",
+              "target_ids": "${target_ids}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "metadata": {
+    "name": "stress_endpoint",
+    "labels": [
+      "k6",
+      "k6"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Endpoint",
+          "key": "endpoint",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Vus",
+          "key": "vus",
+          "help": "",
+          "placeholder": "",
+          "default": "1",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Duration",
+          "key": "duration",
+          "help": "",
+          "placeholder": "",
+          "default": "\"1s\"",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Stress a single endpoint with a configurable amount of VUs",
+      "contributions": {},
+      "description": "Stress a single endpoint with a configurable amount of VUs",
+      "tags": [
+        "k6",
+        "k6"
+      ],
+      "configuration": {
+        "endpoint": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ENDPOINT"
+        },
+        "vus": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_VUS",
+          "default": "1"
+        },
+        "duration": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DURATION",
+          "default": "\"1s\""
+        }
+      },
+      "method": [
+        {
+          "name": "stress-endpoint",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosk6.k6.actions",
+            "func": "stress_endpoint",
+            "arguments": {
+              "endpoint": "${endpoint}",
+              "vus": "${vus}",
+              "duration": "${duration}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

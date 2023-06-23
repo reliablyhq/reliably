@@ -1,0 +1,57 @@
+{
+  "metadata": {
+    "name": "get_nodes",
+    "labels": [
+      "Kubernetes",
+      "Node"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Label Selector",
+          "key": "label_selector",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "List Kubernetes worker nodes in your cluster",
+      "contributions": {},
+      "description": "List Kubernetes worker nodes in your cluster",
+      "tags": [
+        "Kubernetes",
+        "Node"
+      ],
+      "configuration": {
+        "label_selector": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_LABEL_SELECTOR"
+        }
+      },
+      "method": [
+        {
+          "name": "get-nodes",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.node.probes",
+            "func": "get_nodes",
+            "arguments": {
+              "label_selector": "${label_selector}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

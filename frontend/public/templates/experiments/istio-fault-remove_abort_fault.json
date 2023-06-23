@@ -1,0 +1,103 @@
+{
+  "metadata": {
+    "name": "remove_abort_fault",
+    "labels": [
+      "Istio",
+      "fault"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Virtual Service Name",
+          "key": "virtual_service_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Routes",
+          "key": "routes",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Ns",
+          "key": "ns",
+          "help": "",
+          "placeholder": "",
+          "default": "\"default\"",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Version",
+          "key": "version",
+          "help": "",
+          "placeholder": "",
+          "default": "\"networking.istio.io/v1alpha3\"",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "Istio",
+        "fault"
+      ],
+      "configuration": {
+        "virtual_service_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_VIRTUAL_SERVICE_NAME",
+          "default": ""
+        },
+        "routes": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ROUTES",
+          "default": ""
+        },
+        "ns": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NS",
+          "default": "\"default\""
+        },
+        "version": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_VERSION",
+          "default": "\"networking.istio.io/v1alpha3\""
+        }
+      },
+      "method": [
+        {
+          "name": "remove-abort-fault",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosistio.fault.actions",
+            "func": "remove_abort_fault",
+            "arguments": {
+              "virtual_service_name": "${virtual_service_name}",
+              "routes": "${routes}",
+              "ns": "${ns}",
+              "version": "${version}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

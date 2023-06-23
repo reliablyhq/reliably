@@ -1,0 +1,72 @@
+{
+  "metadata": {
+    "name": "reboot_cache_clusters",
+    "labels": [
+      "AWS",
+      "ElastiCache"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster Ids",
+          "key": "cluster_ids",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Node Ids",
+          "key": "node_ids",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Reboots one or more nodes in a cache cluster",
+      "contributions": {},
+      "description": "Reboots one or more nodes in a cache cluster",
+      "tags": [
+        "AWS",
+        "ElastiCache"
+      ],
+      "configuration": {
+        "cluster_ids": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER_IDS",
+          "default": ""
+        },
+        "node_ids": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NODE_IDS"
+        }
+      },
+      "method": [
+        {
+          "name": "reboot-cache-clusters",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.elasticache.actions",
+            "func": "reboot_cache_clusters",
+            "arguments": {
+              "cluster_ids": "${cluster_ids}",
+              "node_ids": "${node_ids}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

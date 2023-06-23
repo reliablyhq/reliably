@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "fixed_delay",
+    "labels": [
+      "WireMock",
+      "Wiremock"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Filter",
+          "key": "filter",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Fixeddelaymilliseconds",
+          "key": "fixedDelayMilliseconds",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Adds a fixed delay to a list of mappings",
+      "contributions": {},
+      "description": "Adds a fixed delay to a list of mappings",
+      "tags": [
+        "WireMock",
+        "Wiremock"
+      ],
+      "configuration": {
+        "filter": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILTER",
+          "default": ""
+        },
+        "fixedDelayMilliseconds": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FIXEDDELAYMILLISECONDS",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "fixed-delay",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaoswm.wiremock.actions",
+            "func": "fixed_delay",
+            "arguments": {
+              "filter": "${filter}",
+              "fixedDelayMilliseconds": "${fixedDelayMilliseconds}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

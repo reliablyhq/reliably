@@ -1,0 +1,103 @@
+{
+  "metadata": {
+    "name": "create_policy",
+    "labels": [
+      "AWS",
+      "IAM"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Name",
+          "key": "name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Policy",
+          "key": "policy",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Path",
+          "key": "path",
+          "help": "",
+          "placeholder": "",
+          "default": "\"/\"",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Description",
+          "key": "description",
+          "help": "",
+          "placeholder": "",
+          "default": "\"\"",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Create a new IAM policy",
+      "contributions": {},
+      "description": "Create a new IAM policy",
+      "tags": [
+        "AWS",
+        "IAM"
+      ],
+      "configuration": {
+        "name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NAME",
+          "default": ""
+        },
+        "policy": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_POLICY",
+          "default": ""
+        },
+        "path": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PATH",
+          "default": "\"/\""
+        },
+        "description": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DESCRIPTION",
+          "default": "\"\""
+        }
+      },
+      "method": [
+        {
+          "name": "create-policy",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.iam.actions",
+            "func": "create_policy",
+            "arguments": {
+              "name": "${name}",
+              "policy": "${policy}",
+              "path": "${path}",
+              "description": "${description}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

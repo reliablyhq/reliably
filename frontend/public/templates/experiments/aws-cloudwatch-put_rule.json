@@ -1,0 +1,128 @@
+{
+  "metadata": {
+    "name": "put_rule",
+    "labels": [
+      "AWS",
+      "CloudWatch"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Rule Name",
+          "key": "rule_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Schedule Expression",
+          "key": "schedule_expression",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Event Pattern",
+          "key": "event_pattern",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "State",
+          "key": "state",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Description",
+          "key": "description",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Role Arn",
+          "key": "role_arn",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Creates or updates a CloudWatch event rule",
+      "contributions": {},
+      "description": "Creates or updates a CloudWatch event rule",
+      "tags": [
+        "AWS",
+        "CloudWatch"
+      ],
+      "configuration": {
+        "rule_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_RULE_NAME",
+          "default": ""
+        },
+        "schedule_expression": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SCHEDULE_EXPRESSION"
+        },
+        "event_pattern": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_EVENT_PATTERN"
+        },
+        "state": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_STATE"
+        },
+        "description": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DESCRIPTION"
+        },
+        "role_arn": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ROLE_ARN"
+        }
+      },
+      "method": [
+        {
+          "name": "put-rule",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.cloudwatch.actions",
+            "func": "put_rule",
+            "arguments": {
+              "rule_name": "${rule_name}",
+              "schedule_expression": "${schedule_expression}",
+              "event_pattern": "${event_pattern}",
+              "state": "${state}",
+              "description": "${description}",
+              "role_arn": "${role_arn}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

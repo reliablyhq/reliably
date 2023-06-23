@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "name": "get_virtual_service",
+    "labels": [
+      "Istio",
+      "fault"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Virtual Service Name",
+          "key": "virtual_service_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Ns",
+          "key": "ns",
+          "help": "",
+          "placeholder": "",
+          "default": "\"default\"",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Version",
+          "key": "version",
+          "help": "",
+          "placeholder": "",
+          "default": "\"networking.istio.io/v1alpha3\"",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Get a virtual service identified by name",
+      "contributions": {},
+      "description": "Get a virtual service identified by name",
+      "tags": [
+        "Istio",
+        "fault"
+      ],
+      "configuration": {
+        "virtual_service_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_VIRTUAL_SERVICE_NAME",
+          "default": ""
+        },
+        "ns": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NS",
+          "default": "\"default\""
+        },
+        "version": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_VERSION",
+          "default": "\"networking.istio.io/v1alpha3\""
+        }
+      },
+      "method": [
+        {
+          "name": "get-virtual-service",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosistio.fault.probes",
+            "func": "get_virtual_service",
+            "arguments": {
+              "virtual_service_name": "${virtual_service_name}",
+              "ns": "${ns}",
+              "version": "${version}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

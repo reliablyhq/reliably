@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "count_cache_clusters_from_replication_group",
+    "labels": [
+      "AWS",
+      "ElastiCache"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Replication Group Id",
+          "key": "replication_group_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "AWS",
+        "ElastiCache"
+      ],
+      "configuration": {
+        "replication_group_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_REPLICATION_GROUP_ID",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "count-cache-clusters-from-replication-group",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.elasticache.probes",
+            "func": "count_cache_clusters_from_replication_group",
+            "arguments": {
+              "replication_group_id": "${replication_group_id}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

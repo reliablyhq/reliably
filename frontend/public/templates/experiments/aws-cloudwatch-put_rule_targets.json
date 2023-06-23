@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "put_rule_targets",
+    "labels": [
+      "AWS",
+      "CloudWatch"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Rule Name",
+          "key": "rule_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Targets",
+          "key": "targets",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Creates or updates CloudWatch event rule targets",
+      "contributions": {},
+      "description": "Creates or updates CloudWatch event rule targets",
+      "tags": [
+        "AWS",
+        "CloudWatch"
+      ],
+      "configuration": {
+        "rule_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_RULE_NAME",
+          "default": ""
+        },
+        "targets": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TARGETS",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "put-rule-targets",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.cloudwatch.actions",
+            "func": "put_rule_targets",
+            "arguments": {
+              "rule_name": "${rule_name}",
+              "targets": "${targets}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

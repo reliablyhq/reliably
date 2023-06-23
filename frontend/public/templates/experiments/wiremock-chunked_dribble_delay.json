@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "chunked_dribble_delay",
+    "labels": [
+      "WireMock",
+      "Wiremock"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Filter",
+          "key": "filter",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Chunkeddribbledelay",
+          "key": "chunkedDribbleDelay",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Adds a chunked dribble delay to a list of mappings",
+      "contributions": {},
+      "description": "Adds a chunked dribble delay to a list of mappings",
+      "tags": [
+        "WireMock",
+        "Wiremock"
+      ],
+      "configuration": {
+        "filter": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILTER",
+          "default": ""
+        },
+        "chunkedDribbleDelay": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CHUNKEDDRIBBLEDELAY",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "chunked-dribble-delay",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaoswm.wiremock.actions",
+            "func": "chunked_dribble_delay",
+            "arguments": {
+              "filter": "${filter}",
+              "chunkedDribbleDelay": "${chunkedDribbleDelay}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

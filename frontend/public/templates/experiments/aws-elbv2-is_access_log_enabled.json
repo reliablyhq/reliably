@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "is_access_log_enabled",
+    "labels": [
+      "AWS",
+      "ELBv2"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Load Balancer Arn",
+          "key": "load_balancer_arn",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Verify access logging enabled on load balancer",
+      "contributions": {},
+      "description": "Verify access logging enabled on load balancer",
+      "tags": [
+        "AWS",
+        "ELBv2"
+      ],
+      "configuration": {
+        "load_balancer_arn": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_LOAD_BALANCER_ARN",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "is-access-log-enabled",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.elbv2.probes",
+            "func": "is_access_log_enabled",
+            "arguments": {
+              "load_balancer_arn": "${load_balancer_arn}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

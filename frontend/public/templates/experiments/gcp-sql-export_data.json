@@ -1,0 +1,160 @@
+{
+  "metadata": {
+    "name": "export_data",
+    "labels": [
+      "Google Cloud",
+      "SQL"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Instance Id",
+          "key": "instance_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Storage Uri",
+          "key": "storage_uri",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Project Id",
+          "key": "project_id",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "File Type",
+          "key": "file_type",
+          "help": "",
+          "placeholder": "",
+          "default": "\"sql\"",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Databases",
+          "key": "databases",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Tables",
+          "key": "tables",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Export Schema Only",
+          "key": "export_schema_only",
+          "help": "",
+          "placeholder": "",
+          "default": "false",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "title": "Wait Until Complete",
+          "key": "wait_until_complete",
+          "help": "",
+          "placeholder": "",
+          "default": "true",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Exports data from a Cloud SQL instance to a Cloud Storage bucket",
+      "contributions": {},
+      "description": "Exports data from a Cloud SQL instance to a Cloud Storage bucket",
+      "tags": [
+        "Google Cloud",
+        "SQL"
+      ],
+      "configuration": {
+        "instance_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_INSTANCE_ID",
+          "default": ""
+        },
+        "storage_uri": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_STORAGE_URI",
+          "default": ""
+        },
+        "project_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PROJECT_ID"
+        },
+        "file_type": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILE_TYPE",
+          "default": "\"sql\""
+        },
+        "databases": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DATABASES"
+        },
+        "tables": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TABLES"
+        },
+        "export_schema_only": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_EXPORT_SCHEMA_ONLY",
+          "default": "false"
+        },
+        "wait_until_complete": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_WAIT_UNTIL_COMPLETE",
+          "default": "true"
+        }
+      },
+      "method": [
+        {
+          "name": "export-data",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosgcp.sql.actions",
+            "func": "export_data",
+            "arguments": {
+              "instance_id": "${instance_id}",
+              "storage_uri": "${storage_uri}",
+              "project_id": "${project_id}",
+              "file_type": "${file_type}",
+              "databases": "${databases}",
+              "tables": "${tables}",
+              "export_schema_only": "${export_schema_only}",
+              "wait_until_complete": "${wait_until_complete}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

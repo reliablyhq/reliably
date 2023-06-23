@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "describe_cluster",
+    "labels": [
+      "AWS",
+      "ECS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster",
+          "key": "cluster",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Returns AWS response describing the specified cluster",
+      "contributions": {},
+      "description": "Returns AWS response describing the specified cluster",
+      "tags": [
+        "AWS",
+        "ECS"
+      ],
+      "configuration": {
+        "cluster": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "describe-cluster",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ecs.probes",
+            "func": "describe_cluster",
+            "arguments": {
+              "cluster": "${cluster}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

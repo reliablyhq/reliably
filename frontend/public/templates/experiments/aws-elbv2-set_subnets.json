@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "set_subnets",
+    "labels": [
+      "AWS",
+      "ELBv2"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Load Balancer Names",
+          "key": "load_balancer_names",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Subnet Ids",
+          "key": "subnet_ids",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Changes the subnets for the specified application load balancer(s)",
+      "contributions": {},
+      "description": "Changes the subnets for the specified application load balancer(s)",
+      "tags": [
+        "AWS",
+        "ELBv2"
+      ],
+      "configuration": {
+        "load_balancer_names": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_LOAD_BALANCER_NAMES",
+          "default": ""
+        },
+        "subnet_ids": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SUBNET_IDS",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "set-subnets",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.elbv2.actions",
+            "func": "set_subnets",
+            "arguments": {
+              "load_balancer_names": "${load_balancer_names}",
+              "subnet_ids": "${subnet_ids}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "targets_health_count",
+    "labels": [
+      "AWS",
+      "ELBv2"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Tg Names",
+          "key": "tg_names",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Count of healthy/unhealthy targets per targetgroup",
+      "contributions": {},
+      "description": "Count of healthy/unhealthy targets per targetgroup",
+      "tags": [
+        "AWS",
+        "ELBv2"
+      ],
+      "configuration": {
+        "tg_names": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TG_NAMES",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "targets-health-count",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.elbv2.probes",
+            "func": "targets_health_count",
+            "arguments": {
+              "tg_names": "${tg_names}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

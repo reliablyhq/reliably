@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "deregister_target",
+    "labels": [
+      "AWS",
+      "ELBv2"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Tg Name",
+          "key": "tg_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Deregisters one random target from target group",
+      "contributions": {},
+      "description": "Deregisters one random target from target group",
+      "tags": [
+        "AWS",
+        "ELBv2"
+      ],
+      "configuration": {
+        "tg_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TG_NAME",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "deregister-target",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.elbv2.actions",
+            "func": "deregister_target",
+            "arguments": {
+              "tg_name": "${tg_name}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

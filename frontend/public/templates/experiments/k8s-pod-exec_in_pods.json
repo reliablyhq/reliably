@@ -1,0 +1,205 @@
+{
+  "metadata": {
+    "name": "exec_in_pods",
+    "labels": [
+      "Kubernetes",
+      "Pod"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cmd",
+          "key": "cmd",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Label Selector",
+          "key": "label_selector",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Name Pattern",
+          "key": "name_pattern",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "All",
+          "key": "all",
+          "help": "",
+          "placeholder": "",
+          "default": "false",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "title": "Rand",
+          "key": "rand",
+          "help": "",
+          "placeholder": "",
+          "default": "false",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "title": "Mode",
+          "key": "mode",
+          "help": "",
+          "placeholder": "",
+          "default": "\"fixed\"",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Qty",
+          "key": "qty",
+          "help": "",
+          "placeholder": "",
+          "default": "1",
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Ns",
+          "key": "ns",
+          "help": "",
+          "placeholder": "",
+          "default": "\"default\"",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Order",
+          "key": "order",
+          "help": "",
+          "placeholder": "",
+          "default": "\"alphabetic\"",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Container Name",
+          "key": "container_name",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Request Timeout",
+          "key": "request_timeout",
+          "help": "",
+          "placeholder": "",
+          "default": "60",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Execute a command in the specified pod's container",
+      "contributions": {},
+      "description": "Execute a command in the specified pod's container",
+      "tags": [
+        "Kubernetes",
+        "Pod"
+      ],
+      "configuration": {
+        "cmd": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CMD",
+          "default": ""
+        },
+        "label_selector": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_LABEL_SELECTOR"
+        },
+        "name_pattern": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NAME_PATTERN"
+        },
+        "all": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ALL",
+          "default": "false"
+        },
+        "rand": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_RAND",
+          "default": "false"
+        },
+        "mode": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_MODE",
+          "default": "\"fixed\""
+        },
+        "qty": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_QTY",
+          "default": "1"
+        },
+        "ns": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NS",
+          "default": "\"default\""
+        },
+        "order": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ORDER",
+          "default": "\"alphabetic\""
+        },
+        "container_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CONTAINER_NAME"
+        },
+        "request_timeout": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_REQUEST_TIMEOUT",
+          "default": "60"
+        }
+      },
+      "method": [
+        {
+          "name": "exec-in-pods",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.pod.actions",
+            "func": "exec_in_pods",
+            "arguments": {
+              "cmd": "${cmd}",
+              "label_selector": "${label_selector}",
+              "name_pattern": "${name_pattern}",
+              "all": "${all}",
+              "rand": "${rand}",
+              "mode": "${mode}",
+              "qty": "${qty}",
+              "ns": "${ns}",
+              "order": "${order}",
+              "container_name": "${container_name}",
+              "request_timeout": "${request_timeout}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

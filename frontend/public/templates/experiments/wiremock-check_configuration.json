@@ -1,0 +1,57 @@
+{
+  "metadata": {
+    "name": "check_configuration",
+    "labels": [
+      "WireMock",
+      "Wiremock"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "C",
+          "key": "c",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Check configuration contains valid WireMock settings",
+      "contributions": {},
+      "description": "Check configuration contains valid WireMock settings",
+      "tags": [
+        "WireMock",
+        "Wiremock"
+      ],
+      "configuration": {
+        "c": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_C"
+        }
+      },
+      "method": [
+        {
+          "name": "check-configuration",
+          "type": "utils",
+          "provider": {
+            "type": "python",
+            "module": "chaoswm.wiremock.utils",
+            "func": "check_configuration",
+            "arguments": {
+              "c": "${c}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

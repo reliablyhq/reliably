@@ -1,0 +1,85 @@
+{
+  "metadata": {
+    "name": "process_is_suspended",
+    "labels": [
+      "AWS",
+      "ASG"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Asg Names",
+          "key": "asg_names",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Tags",
+          "key": "tags",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Process Names",
+          "key": "process_names",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Determines if one or more processes on an ASG are suspended.",
+      "contributions": {},
+      "description": "Determines if one or more processes on an ASG are suspended.",
+      "tags": [
+        "AWS",
+        "ASG"
+      ],
+      "configuration": {
+        "asg_names": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ASG_NAMES"
+        },
+        "tags": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TAGS"
+        },
+        "process_names": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PROCESS_NAMES"
+        }
+      },
+      "method": [
+        {
+          "name": "process-is-suspended",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.asg.probes",
+            "func": "process_is_suspended",
+            "arguments": {
+              "asg_names": "${asg_names}",
+              "tags": "${tags}",
+              "process_names": "${process_names}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

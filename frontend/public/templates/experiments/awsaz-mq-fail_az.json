@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "name": "fail_az",
+    "labels": [
+      "AWS AZ",
+      "Route 53"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Az",
+          "key": "az",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Dry Run",
+          "key": "dry_run",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "title": "Tags",
+          "key": "tags",
+          "help": "",
+          "placeholder": "",
+          "default": "[{default_tags}]",
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "AWS AZ",
+        "Route 53"
+      ],
+      "configuration": {
+        "az": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_AZ",
+          "default": ""
+        },
+        "dry_run": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DRY_RUN",
+          "default": ""
+        },
+        "tags": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TAGS",
+          "default": "[{default_tags}]"
+        }
+      },
+      "method": [
+        {
+          "name": "fail-az",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "azchaosaws.mq.actions",
+            "func": "fail_az",
+            "arguments": {
+              "az": "${az}",
+              "dry_run": "${dry_run}",
+              "tags": "${tags}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

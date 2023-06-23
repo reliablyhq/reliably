@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "delete_nodepool",
+    "labels": [
+      "Google Cloud",
+      "GKE"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Node Pool Id",
+          "key": "node_pool_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Wait Until Complete",
+          "key": "wait_until_complete",
+          "help": "",
+          "placeholder": "",
+          "default": "true",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "Google Cloud",
+        "GKE"
+      ],
+      "configuration": {
+        "node_pool_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NODE_POOL_ID",
+          "default": ""
+        },
+        "wait_until_complete": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_WAIT_UNTIL_COMPLETE",
+          "default": "true"
+        }
+      },
+      "method": [
+        {
+          "name": "delete-nodepool",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosgcp.gke.actions",
+            "func": "delete_nodepool",
+            "arguments": {
+              "node_pool_id": "${node_pool_id}",
+              "wait_until_complete": "${wait_until_complete}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "service_is_deploying",
+    "labels": [
+      "AWS",
+      "ECS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster",
+          "key": "cluster",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Service",
+          "key": "service",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Checks to make sure there is not an in-progress deployment",
+      "contributions": {},
+      "description": "Checks to make sure there is not an in-progress deployment",
+      "tags": [
+        "AWS",
+        "ECS"
+      ],
+      "configuration": {
+        "cluster": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER",
+          "default": ""
+        },
+        "service": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SERVICE",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "service-is-deploying",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ecs.probes",
+            "func": "service_is_deploying",
+            "arguments": {
+              "cluster": "${cluster}",
+              "service": "${service}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

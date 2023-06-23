@@ -1,0 +1,101 @@
+{
+  "metadata": {
+    "name": "list_cluster_group_instances",
+    "labels": [
+      "AWS",
+      "EMR"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster Id",
+          "key": "cluster_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Group Id",
+          "key": "group_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Group Type",
+          "key": "group_type",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Instance States",
+          "key": "instance_states",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "AWS",
+        "EMR"
+      ],
+      "configuration": {
+        "cluster_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER_ID",
+          "default": ""
+        },
+        "group_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_GROUP_ID",
+          "default": ""
+        },
+        "group_type": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_GROUP_TYPE"
+        },
+        "instance_states": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_INSTANCE_STATES"
+        }
+      },
+      "method": [
+        {
+          "name": "list-cluster-group-instances",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.emr.probes",
+            "func": "list_cluster_group_instances",
+            "arguments": {
+              "cluster_id": "${cluster_id}",
+              "group_id": "${group_id}",
+              "group_type": "${group_type}",
+              "instance_states": "${instance_states}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

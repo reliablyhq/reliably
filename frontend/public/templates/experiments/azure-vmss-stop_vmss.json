@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "name": "stop_vmss",
+    "labels": [
+      "Azure",
+      "VMSS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Filter",
+          "key": "filter",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Instance Criteria",
+          "key": "instance_criteria",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Stop a virtual machine scale set instance at random",
+      "contributions": {},
+      "description": "Stop a virtual machine scale set instance at random",
+      "tags": [
+        "Azure",
+        "VMSS"
+      ],
+      "configuration": {
+        "filter": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILTER"
+        },
+        "instance_criteria": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_INSTANCE_CRITERIA"
+        }
+      },
+      "method": [
+        {
+          "name": "stop-vmss",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosazure.vmss.actions",
+            "func": "stop_vmss",
+            "arguments": {
+              "filter": "${filter}",
+              "instance_criteria": "${instance_criteria}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

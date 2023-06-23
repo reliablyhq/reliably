@@ -1,0 +1,115 @@
+{
+  "metadata": {
+    "name": "stop_random_tasks",
+    "labels": [
+      "AWS",
+      "ECS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster",
+          "key": "cluster",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Task Count",
+          "key": "task_count",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Task Percent",
+          "key": "task_percent",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "number",
+          "required": true
+        },
+        {
+          "title": "Service",
+          "key": "service",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Reason",
+          "key": "reason",
+          "help": "",
+          "placeholder": "",
+          "default": "\"Chaos Testing\"",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "AWS",
+        "ECS"
+      ],
+      "configuration": {
+        "cluster": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER",
+          "default": ""
+        },
+        "task_count": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TASK_COUNT"
+        },
+        "task_percent": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TASK_PERCENT"
+        },
+        "service": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SERVICE"
+        },
+        "reason": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_REASON",
+          "default": "\"Chaos Testing\""
+        }
+      },
+      "method": [
+        {
+          "name": "stop-random-tasks",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ecs.actions",
+            "func": "stop_random_tasks",
+            "arguments": {
+              "cluster": "${cluster}",
+              "task_count": "${task_count}",
+              "task_percent": "${task_percent}",
+              "service": "${service}",
+              "reason": "${reason}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

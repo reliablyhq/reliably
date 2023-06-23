@@ -1,0 +1,87 @@
+{
+  "metadata": {
+    "name": "object_exists",
+    "labels": [
+      "AWS",
+      "S3"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Bucket Name",
+          "key": "bucket_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Object Key",
+          "key": "object_key",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Version Id",
+          "key": "version_id",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Validate that an object exists in a S3 bucket",
+      "contributions": {},
+      "description": "Validate that an object exists in a S3 bucket",
+      "tags": [
+        "AWS",
+        "S3"
+      ],
+      "configuration": {
+        "bucket_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_BUCKET_NAME",
+          "default": ""
+        },
+        "object_key": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_OBJECT_KEY",
+          "default": ""
+        },
+        "version_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_VERSION_ID"
+        }
+      },
+      "method": [
+        {
+          "name": "object-exists",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.s3.actions",
+            "func": "object_exists",
+            "arguments": {
+              "bucket_name": "${bucket_name}",
+              "object_key": "${object_key}",
+              "version_id": "${version_id}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

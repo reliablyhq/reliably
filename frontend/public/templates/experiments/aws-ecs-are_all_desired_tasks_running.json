@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "are_all_desired_tasks_running",
+    "labels": [
+      "AWS",
+      "ECS"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster",
+          "key": "cluster",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Service",
+          "key": "service",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Checks to make sure desired and running tasks counts are equal",
+      "contributions": {},
+      "description": "Checks to make sure desired and running tasks counts are equal",
+      "tags": [
+        "AWS",
+        "ECS"
+      ],
+      "configuration": {
+        "cluster": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER",
+          "default": ""
+        },
+        "service": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SERVICE",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "are-all-desired-tasks-running",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ecs.probes",
+            "func": "are_all_desired_tasks_running",
+            "arguments": {
+              "cluster": "${cluster}",
+              "service": "${service}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

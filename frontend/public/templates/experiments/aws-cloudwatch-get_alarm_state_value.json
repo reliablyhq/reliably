@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "name": "get_alarm_state_value",
+    "labels": [
+      "AWS",
+      "CloudWatch"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Alarm Name",
+          "key": "alarm_name",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Return the state value of an alarm",
+      "contributions": {},
+      "description": "Return the state value of an alarm",
+      "tags": [
+        "AWS",
+        "CloudWatch"
+      ],
+      "configuration": {
+        "alarm_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ALARM_NAME",
+          "default": ""
+        }
+      },
+      "method": [
+        {
+          "name": "get-alarm-state-value",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.cloudwatch.probes",
+            "func": "get_alarm_state_value",
+            "arguments": {
+              "alarm_name": "${alarm_name}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

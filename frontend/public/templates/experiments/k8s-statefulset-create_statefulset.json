@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "create_statefulset",
+    "labels": [
+      "Kubernetes",
+      "Statefulset"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Spec Path",
+          "key": "spec_path",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Ns",
+          "key": "ns",
+          "help": "",
+          "placeholder": "",
+          "default": "\"default\"",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Create a statefulset",
+      "contributions": {},
+      "description": "Create a statefulset",
+      "tags": [
+        "Kubernetes",
+        "Statefulset"
+      ],
+      "configuration": {
+        "spec_path": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SPEC_PATH",
+          "default": ""
+        },
+        "ns": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NS",
+          "default": "\"default\""
+        }
+      },
+      "method": [
+        {
+          "name": "create-statefulset",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.statefulset.actions",
+            "func": "create_statefulset",
+            "arguments": {
+              "spec_path": "${spec_path}",
+              "ns": "${ns}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

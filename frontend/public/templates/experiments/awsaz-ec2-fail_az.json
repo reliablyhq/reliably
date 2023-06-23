@@ -1,0 +1,118 @@
+{
+  "metadata": {
+    "name": "fail_az",
+    "labels": [
+      "AWS AZ",
+      "WebApp"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Az",
+          "key": "az",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Dry Run",
+          "key": "dry_run",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "title": "Failure Type",
+          "key": "failure_type",
+          "help": "",
+          "placeholder": "",
+          "default": "network",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Filters",
+          "key": "filters",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "State Path",
+          "key": "state_path",
+          "help": "",
+          "placeholder": "",
+          "default": "fail_az.ec2.json",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Simulates the loss of an AZ in an AWS Region for EC2",
+      "contributions": {},
+      "description": "Simulates the loss of an AZ in an AWS Region for EC2",
+      "tags": [
+        "AWS AZ",
+        "WebApp"
+      ],
+      "configuration": {
+        "az": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_AZ",
+          "default": ""
+        },
+        "dry_run": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DRY_RUN",
+          "default": ""
+        },
+        "failure_type": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FAILURE_TYPE",
+          "default": "network"
+        },
+        "filters": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILTERS",
+          "default": ""
+        },
+        "state_path": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_STATE_PATH",
+          "default": "fail_az.ec2.json"
+        }
+      },
+      "method": [
+        {
+          "name": "fail-az",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "azchaosaws.ec2.actions",
+            "func": "fail_az",
+            "arguments": {
+              "az": "${az}",
+              "dry_run": "${dry_run}",
+              "failure_type": "${failure_type}",
+              "filters": "${filters}",
+              "state_path": "${state_path}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "describe_cache_cluster",
+    "labels": [
+      "AWS",
+      "ElastiCache"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Cluster Id",
+          "key": "cluster_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Show Node Info",
+          "key": "show_node_info",
+          "help": "",
+          "placeholder": "",
+          "default": "false",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Returns cache cluster data for given cluster",
+      "contributions": {},
+      "description": "Returns cache cluster data for given cluster",
+      "tags": [
+        "AWS",
+        "ElastiCache"
+      ],
+      "configuration": {
+        "cluster_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLUSTER_ID",
+          "default": ""
+        },
+        "show_node_info": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SHOW_NODE_INFO",
+          "default": "false"
+        }
+      },
+      "method": [
+        {
+          "name": "describe-cache-cluster",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.elasticache.probes",
+            "func": "describe_cache_cluster",
+            "arguments": {
+              "cluster_id": "${cluster_id}",
+              "show_node_info": "${show_node_info}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

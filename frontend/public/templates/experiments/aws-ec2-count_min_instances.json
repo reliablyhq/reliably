@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "name": "count_min_instances",
+    "labels": [
+      "AWS",
+      "EC2"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Filters",
+          "key": "filters",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Min Count",
+          "key": "min_count",
+          "help": "",
+          "placeholder": "",
+          "default": "0",
+          "type": "number",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "|",
+      "contributions": {},
+      "description": "|",
+      "tags": [
+        "AWS",
+        "EC2"
+      ],
+      "configuration": {
+        "filters": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILTERS",
+          "default": ""
+        },
+        "min_count": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_MIN_COUNT",
+          "default": "0"
+        }
+      },
+      "method": [
+        {
+          "name": "count-min-instances",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ec2.probes",
+            "func": "count_min_instances",
+            "arguments": {
+              "filters": "${filters}",
+              "min_count": "${min_count}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

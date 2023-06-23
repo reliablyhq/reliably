@@ -1,0 +1,85 @@
+{
+  "metadata": {
+    "name": "terminate_instances",
+    "labels": [
+      "AWS",
+      "EC2"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Instance Ids",
+          "key": "instance_ids",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Az",
+          "key": "az",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Filters",
+          "key": "filters",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Terminates multiple EC2 instances",
+      "contributions": {},
+      "description": "Terminates multiple EC2 instances",
+      "tags": [
+        "AWS",
+        "EC2"
+      ],
+      "configuration": {
+        "instance_ids": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_INSTANCE_IDS"
+        },
+        "az": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_AZ"
+        },
+        "filters": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILTERS"
+        }
+      },
+      "method": [
+        {
+          "name": "terminate-instances",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.ec2.actions",
+            "func": "terminate_instances",
+            "arguments": {
+              "instance_ids": "${instance_ids}",
+              "az": "${az}",
+              "filters": "${filters}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "metadata": {
+    "name": "start_experiment",
+    "labels": [
+      "AWS",
+      "Fault Injection Simulator"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Experiment Template Id",
+          "key": "experiment_template_id",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Client Token",
+          "key": "client_token",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Tags",
+          "key": "tags",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Starts running an experiment from the specified experiment template",
+      "contributions": {},
+      "description": "Starts running an experiment from the specified experiment template",
+      "tags": [
+        "AWS",
+        "Fault Injection Simulator"
+      ],
+      "configuration": {
+        "experiment_template_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_EXPERIMENT_TEMPLATE_ID",
+          "default": ""
+        },
+        "client_token": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_CLIENT_TOKEN"
+        },
+        "tags": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TAGS"
+        }
+      },
+      "method": [
+        {
+          "name": "start-experiment",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.fis.actions",
+            "func": "start_experiment",
+            "arguments": {
+              "experiment_template_id": "${experiment_template_id}",
+              "client_token": "${client_token}",
+              "tags": "${tags}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

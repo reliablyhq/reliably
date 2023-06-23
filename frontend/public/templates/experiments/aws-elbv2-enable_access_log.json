@@ -1,0 +1,87 @@
+{
+  "metadata": {
+    "name": "enable_access_log",
+    "labels": [
+      "AWS",
+      "ELBv2"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": [
+        {
+          "title": "Load Balancer Arn",
+          "key": "load_balancer_arn",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Enable",
+          "key": "enable",
+          "help": "",
+          "placeholder": "",
+          "default": "false",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "title": "Bucket Name",
+          "key": "bucket_name",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Enable or disable access logs of ELB",
+      "contributions": {},
+      "description": "Enable or disable access logs of ELB",
+      "tags": [
+        "AWS",
+        "ELBv2"
+      ],
+      "configuration": {
+        "load_balancer_arn": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_LOAD_BALANCER_ARN",
+          "default": ""
+        },
+        "enable": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ENABLE",
+          "default": "false"
+        },
+        "bucket_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_BUCKET_NAME"
+        }
+      },
+      "method": [
+        {
+          "name": "enable-access-log",
+          "type": "action",
+          "provider": {
+            "type": "python",
+            "module": "chaosaws.elbv2.actions",
+            "func": "enable_access_log",
+            "arguments": {
+              "load_balancer_arn": "${load_balancer_arn}",
+              "enable": "${enable}",
+              "bucket_name": "${bucket_name}"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
