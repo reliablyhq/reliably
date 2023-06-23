@@ -45,7 +45,7 @@
           id="type"
           v-model="planEnvId"
           :required="
-            targetDeployment?.type === 'reliably_cloud' ? 'required' : undefined
+            targetDeployment?.type === 'reliably_cloud' ? true : undefined
           "
         >
           <option value="">None</option>
