@@ -35,9 +35,13 @@ const statusLabel = computed<string>(() => {
   if (status.value.status === "created" || status.value.status === "creating") {
     return "Plan has not run yet";
   } else if (status.value.status === "creation error") {
-    return "Plan couldn't be scheduled";
+    return status.value.error === null
+      ? "Plan couldn't be scheduled"
+      : `Plan couldn't be scheduled: ${status.value.error}`;
   } else if (status.value.status === "deletion error") {
-    return "Plan couldn't be deleted";
+    return status.value.error === null
+      ? "Plan couldn't be deleted"
+      : `Plan couldn't be deleted: ${status.value.error}`;
   } else if (status.value.status === "error") {
     return status.value.error === null ? "error" : status.value.error;
   } else if (status.value.status === "running") {
