@@ -120,10 +120,15 @@ async def login_with_provider(request: Request, provider: str) -> None:
 
         redirect_to = request.query_params.get("redirect_to")
         plan = request.query_params.get("plan")
+        action = request.query_params.get("action")
 
         if redirect_to and plan in ("start", "scale"):
             state["redirect_to"] = redirect_to
             state["plan"] = plan
+
+        elif redirect_to and action:
+            state["redirect_to"] = redirect_to
+            state["action"] = action
 
         async with SessionLocal() as db:
             flow = await crud.create_auth_flow(db, provider, state)
