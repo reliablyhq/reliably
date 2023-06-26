@@ -402,7 +402,7 @@ function getConfKeys() {
                 dflt = dt;
               } else if (typeof dt === "number") {
                 dflt = dt.toString();
-                type = "number";
+                type = "float";
               } else if (typeof dt === "boolean") {
                 dt ? (dflt = "true") : (dflt = "false");
                 type = "boolean";
@@ -522,6 +522,12 @@ function handleEnvVarType(index: number) {
   }
 }
 
+function initiallySetEnvVarTypes() {
+  confKeys.value.forEach((k, index) => {
+    handleEnvVarType(index);
+  });
+}
+
 function unsetDefault(index: number) {
   templateFields.value[index].default = "";
 }
@@ -585,6 +591,7 @@ async function submitTemplate() {
 watch(experiment, async () => {
   experimentToJson();
   getConfKeys();
+  initiallySetEnvVarTypes();
 });
 </script>
 

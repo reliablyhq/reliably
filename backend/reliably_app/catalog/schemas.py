@@ -25,7 +25,7 @@ class CatalogItemSpecBaseSchema(BaseSchema):
     help: str
     placeholder: str
     default: Any | None
-    type: Literal["string", "number", "boolean", "object"]
+    type: Literal["string", "number", "integer", "float", "boolean", "object"]
     required: bool = False
 
 
