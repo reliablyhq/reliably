@@ -125,19 +125,13 @@ const emit = defineEmits<{
       | string[]
       | Configuration
       | EnvConfiguration
-      | null,
-    envVarType: string | null
+      | null
   ): void;
 }>();
 
 function emitConfiguration() {
   if (previewMode === undefined || previewMode.value === false) {
-    emit(
-      "updateConfiguration",
-      configuration.value.key,
-      returnedValue.value,
-      envVarType.value
-    );
+    emit("updateConfiguration", configuration.value.key, returnedValue.value);
   }
 }
 

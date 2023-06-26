@@ -415,8 +415,18 @@ function getConfKeys() {
               if ((conf[k] as EnvConfiguration).env_var_type !== undefined) {
                 const envVarType: string = (conf[k] as EnvConfiguration)
                   .env_var_type!;
-                if (envVarType === "int" || envVarType === "float") {
-                  type = "number";
+                if (envVarType === "int") {
+                  type = "integer";
+                } else if (envVarType === "float") {
+                  type = "float";
+                } else if (envVarType === "str") {
+                  type = "string";
+                } else if (envVarType === "bool") {
+                  type = "boolean";
+                } else if (envVarType === "json") {
+                  type = "object";
+                } else {
+                  type = "string";
                 }
               }
             } else {
