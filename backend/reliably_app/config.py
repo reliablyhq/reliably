@@ -1,4 +1,3 @@
-from functools import lru_cache
 from pathlib import Path
 from typing import List, Literal
 
@@ -103,10 +102,19 @@ class Settings(CommonSettings):
     FEATURE_CLOUD_DEPLOYMENT: bool = True
 
 
-@lru_cache()
+_current: Settings | None = None
+
+
 def get_settings(env_file_path: str = ".env") -> Settings:  # pragma: no cover
     """
     Read settings from the default `.env` file or from the process
     environment variables.
+
+    Only load it once, no matter the provided file path on subsequent calls.
     """
-    return Settings(_env_file=env_file_path)  # type: ignore
+    global _current
+
+    if not _current:
+        _current = Settings(_env_file=env_file_path)  # type: ignore
+
+    return _current

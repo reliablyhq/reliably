@@ -482,3 +482,267 @@ async def test_cannot_environment_if_plan_still_exists(
         headers=headers,
     )
     assert response.status_code == 400
+
+
+@pytest.mark.anyio
+async def test_update_environment_var(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.name()
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/environments",
+        headers=headers,
+        json={
+            "name": name,
+            "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
+            "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
+        },
+    )
+    assert response.status_code == 201
+    env = response.json()
+    assert "id" in env
+    assert env["org_id"] == str(authed_org.id)
+    env_id = env["id"]
+
+
+    response = await client.put(
+        f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/set",
+        headers=headers,
+        json={"var_name": "MY_VAR", "value": "hello"}
+    )
+    assert response.status_code == 200, response.json()
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/clear",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    env = response.json()
+    assert env["envvars"][0]["var_name"] == "MY_VAR"
+    assert env["envvars"][0]["value"] == "hello"
+
+
+@pytest.mark.anyio
+async def test_update_environment_secret(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.name()
+
+    with mock_gcp_calls():
+        response = await client.post(
+            f"/api/v1/organization/{str(authed_org.id)}/environments",
+            headers=headers,
+            json={
+                "name": name,
+                "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
+                "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
+            },
+        )
+        assert response.status_code == 201
+        env = response.json()
+        assert "id" in env
+        assert env["org_id"] == str(authed_org.id)
+        env_id = env["id"]
+
+        response = await client.put(
+            f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/set",
+            headers=headers,
+            json={"var_name": "SEC", "value": "boom", "key": "mykey"}
+        )
+        assert response.status_code == 200, response.json()
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/clear",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    env = response.json()
+    assert env["secrets"][0]["var_name"] == "SEC"
+    assert env["secrets"][0]["value"] == "boom"
+
+
+@pytest.mark.anyio
+async def test_update_environment_var_and_secret(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.name()
+
+    with mock_gcp_calls():
+        response = await client.post(
+            f"/api/v1/organization/{str(authed_org.id)}/environments",
+            headers=headers,
+            json={
+                "name": name,
+                "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
+                "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
+            },
+        )
+        assert response.status_code == 201
+        env = response.json()
+        assert "id" in env
+        assert env["org_id"] == str(authed_org.id)
+        env_id = env["id"]
+
+        response = await client.put(
+            f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/set",
+            headers=headers,
+            json={"var_name": "SEC", "value": "boom", "key": "mykey"}
+        )
+        assert response.status_code == 200, response.json()
+
+    response = await client.put(
+        f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/set",
+        headers=headers,
+        json={"var_name": "MY_VAR", "value": "hello"}
+    )
+    assert response.status_code == 200, response.json()
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/clear",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    env = response.json()
+    assert env["secrets"][0]["var_name"] == "SEC"
+    assert env["secrets"][0]["value"] == "boom"
+
+    assert env["envvars"][0]["var_name"] == "MY_VAR"
+    assert env["envvars"][0]["value"] == "hello"
+
+
+@pytest.mark.anyio
+async def test_remove_environment_var(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.name()
+
+    with mock_gcp_calls():
+        response = await client.post(
+            f"/api/v1/organization/{str(authed_org.id)}/environments",
+            headers=headers,
+            json={
+                "name": name,
+                "envvars": [{"var_name": "MY_VAR", "value": "hi"}, {"var_name": "YOUR_VAR", "value": "bonjour"}, {"var_name": "THEIR_VAR", "value": "hola"}],
+                "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
+            },
+        )
+        assert response.status_code == 201
+        env = response.json()
+        assert "id" in env
+        assert env["org_id"] == str(authed_org.id)
+        env_id = env["id"]
+
+        response = await client.delete(
+            f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/remove/YOUR_VAR",
+            headers=headers,
+        )
+        assert response.status_code == 200, response.json()
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/clear",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    env = response.json()
+    assert len(env["envvars"]) == 2
+    assert env["envvars"][0] == {"var_name": "MY_VAR", "value": "hi"}
+    assert env["envvars"][1] == {"var_name": "THEIR_VAR", "value": "hola"}
+
+
+@pytest.mark.anyio
+async def test_remove_environment_secret(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.name()
+
+    with mock_gcp_calls(with_delete=True):
+        response = await client.post(
+            f"/api/v1/organization/{str(authed_org.id)}/environments",
+            headers=headers,
+            json={
+                "name": name,
+                "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
+                "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}, {"var_name": "YOUR_VAR", "value": "bonjour", "key": "yourkey"}, {"var_name": "THEIR_VAR", "value": "hola", "key": "theirkey"}],
+            },
+        )
+        assert response.status_code == 201
+        env = response.json()
+        assert "id" in env
+        assert env["org_id"] == str(authed_org.id)
+        env_id = env["id"]
+
+        response = await client.delete(
+            f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/remove/yourkey",
+            headers=headers,
+        )
+        assert response.status_code == 200, response.json()
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/clear",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    env = response.json()
+    assert len(env["secrets"]) == 2
+    assert env["secrets"][0] == {"var_name": "SEC", "value": "hello", "key": "mykey"}
+    assert env["secrets"][1] == {"var_name": "THEIR_VAR", "value": "hola", "key": "theirkey"}
+
+
+@pytest.mark.anyio
+async def test_add_environment_var(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.name()
+
+    with mock_gcp_calls():
+        response = await client.post(
+            f"/api/v1/organization/{str(authed_org.id)}/environments",
+            headers=headers,
+            json={
+                "name": name,
+                "envvars": [{"var_name": "MY_VAR", "value": "hi"}, {"var_name": "THEIR_VAR", "value": "hola"}],
+                "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
+            },
+        )
+        assert response.status_code == 201
+        env = response.json()
+        assert "id" in env
+        assert env["org_id"] == str(authed_org.id)
+        env_id = env["id"]
+
+    response = await client.put(
+        f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/set",
+        headers=headers,
+        json={"var_name": "YOUR_VAR", "value": "bonjour"}
+    )
+    assert response.status_code == 200, response.json()
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/clear",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    env = response.json()
+    assert len(env["envvars"]) == 3
+    assert env["envvars"][0] == {"var_name": "MY_VAR", "value": "hi"}
+    assert env["envvars"][1] == {"var_name": "THEIR_VAR", "value": "hola"}
+    assert env["envvars"][2] == {"var_name": "YOUR_VAR", "value": "bonjour"}

@@ -2,7 +2,7 @@ from typing import List, cast
 
 import orjson
 from pydantic import UUID4
-from sqlalchemy import asc, delete, func, select
+from sqlalchemy import asc, delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from reliably_app.environment import models, schemas
@@ -92,3 +92,19 @@ async def does_environment_belong_to_org(
         .where(models.Environment.org_id == str(org_id))
     )
     return result.scalar() is not None
+
+
+async def set_environment(
+    db: AsyncSession,
+    env_id: UUID4,
+    new_env: schemas.Environment,
+) -> None:
+    await db.execute(
+        update(models.Environment)
+        .where(models.Environment.id == str(env_id))
+        .values(
+            envvars=orjson.loads(new_env.envvars.json()),
+            secrets=new_env.secrets,
+        )
+    )
+    await db.commit()
