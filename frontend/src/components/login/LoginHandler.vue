@@ -35,12 +35,15 @@ const loginSubmitHandler = async () => {
     await tryLogin(context.value);
     if (isUserLoggedIn && userToken.value) {
       if (params.has("redirect_to")) {
+        console.log("redirect detected");
         const redirect = params.get("redirect_to")!;
         if (redirect === "subscribe") {
           const plan = params.get("plan");
           location.replace(`/settings/organization/?plan=${plan}`);
         } else if (redirect === "templates") {
+          console.log("redirect templates");
           const action = params.get("action");
+          console.log("target action is", action);
           location.replace(
             `experiments/custom-templates/create/?action=${action}`
           );
