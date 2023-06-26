@@ -1,9 +1,10 @@
 import sys
-from typing import Dict, List
+from typing import Annotated, Dict, List
 
 from fastapi import (
     APIRouter,
     BackgroundTasks,
+    Body,
     Depends,
     HTTPException,
     Query,
@@ -242,5 +243,150 @@ async def delete(
         background_tasks.add_task(
             tasks.delete_environment_secrets, schemas.Environment.from_orm(env)
         )
+
+    return None
+
+
+@router.put(
+    "/{env_id}/set",
+    response_model=None,
+    status_code=status.HTTP_200_OK,
+    description="Set a new value for an environment variable",
+    tags=["Environment"],
+    summary="Set a new value for an environment variable",
+    responses={
+        status.HTTP_200_OK: {
+            "model": None,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "environment not found",
+        },
+    },
+)
+async def set_new_env_value(
+    env_id: UUID4,
+    target: Annotated[
+        schemas.EnvironmentSecretAsFile
+        | schemas.EnvironmentSecret
+        | schemas.EnvironmentVar,
+        Body(),
+    ],
+    background_tasks: BackgroundTasks,
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> JSONResponse | None:
+    if not await crud.does_environment_belong_to_org(
+        db,
+        org.id,  # type: ignore
+        env_id,  # type: ignore
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    env = await crud.get_environment(db, env_id)
+    if not env:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    current = schemas.Environment.from_orm(env)
+    modified = False
+    modified_secrets = False
+
+    if isinstance(target, schemas.EnvironmentVar):
+        for ev in current.envvars.__root__:
+            if ev.var_name == target.var_name:
+                ev.value = target.value
+                modified = True
+                break
+
+    if not modified and not isinstance(target, schemas.EnvironmentVar):
+        for sv in current.secrets.__root__:
+            if sv.key == target.key:
+                sv.value = target.value
+                modified = True
+                modified_secrets = True
+                break
+
+    # we got a new key to add into the environment
+    if not modified:
+        if isinstance(target, schemas.EnvironmentVar):
+            current.envvars.__root__.append(target)
+            modified = True
+        else:
+            current.secrets.__root__.append(target)
+            modified = True
+            modified_secrets = True
+
+    await crud.set_environment(db, env_id, current)
+
+    if modified_secrets:
+        background_tasks.add_task(
+            tasks.update_environment_secret,
+            current,
+            sv,
+        )
+
+    return None
+
+
+@router.delete(
+    "/{env_id}/remove/{key}",
+    response_model=None,
+    status_code=status.HTTP_200_OK,
+    description="Remove a key for an environment variable",
+    tags=["Environment"],
+    summary="Remove a key for an environment variable",
+    responses={
+        status.HTTP_200_OK: {
+            "model": None,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "environment not found",
+        },
+    },
+)
+async def remove_env_key(
+    env_id: UUID4,
+    key: str,
+    background_tasks: BackgroundTasks,
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> JSONResponse | None:
+    if not await crud.does_environment_belong_to_org(
+        db,
+        org.id,  # type: ignore
+        env_id,  # type: ignore
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    env = await crud.get_environment(db, env_id)
+    if not env:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    current = schemas.Environment.from_orm(env)
+    modified = False
+    modified_secrets = False
+
+    for ev in current.envvars.__root__:
+        if ev.var_name == key:
+            current.envvars.__root__.remove(ev)
+            modified = True
+            break
+
+    if not modified:
+        for sv in current.secrets.__root__:
+            if sv.key == key:
+                current.secrets.__root__.remove(sv)
+                modified = True
+                modified_secrets = True
+                break
+
+    if modified:
+        await crud.set_environment(db, env_id, current)
+
+        if modified_secrets:
+            background_tasks.add_task(
+                tasks.remove_environment_secret, current, key
+            )
 
     return None

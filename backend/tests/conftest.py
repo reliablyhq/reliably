@@ -21,7 +21,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from reliably_app import account, billing, login, organization, token
 from reliably_app.main import create_app
-from reliably_app.config import Settings
+from reliably_app.config import Settings, get_settings
 from reliably_app.database import SessionLocal
 
 pytestmark = pytest.mark.anyio
@@ -96,16 +96,18 @@ LOG_STDOUT=1
 DATABASE_URL="postgresql+asyncpg://test:secret@localhost:5432/test"
 OTEL_ENABLED=false
 CRYPTO_PROVIDER="cryptography"
-CRYPTO_CRYPTOGRAPHY_SECRET_KEY="secret"
+CRYPTO_CRYPTOGRAPHY_SECRET_KEY="15kdIS1qZax5IKes+9MIdEtLpSKio27wF5Wi3a5lCdY="
 OAUTH_GITHUB_ENABLED="true"
 OAUTH_GITHUB_CLIENT_ID="abc"
 OAUTH_GITHUB_CLIENT_SECRET="xyz"
 STRIPE_START_PLAN_ID=price_1LmFFbJI6ggorXL1zC4qiu4t
 STRIPE_SCALE_PLAN_ID=price_1LmFFbJI6ggorXL1zC4qiu4t
 STRIPE_API_KEY=""
+FEATURE_CLOUD_DEPLOYMENT="true"
 FEATURE_LOGIN_EMAIL="true"
 DEPLOYMENT_STRATEGY="gcp"
 ENVIRONMENT_STORE_STRATEGY="gcp"
+ON_PREMISE="false"
 """
 
 
@@ -123,15 +125,20 @@ def settings(envfile: str) -> Settings:
 
 
 @pytest.fixture
-def application(fix_slow_fastapi_issue: None, envfile: str) -> FastAPI:
-    return create_app(envfile)
+def application(fix_slow_fastapi_issue: None, envfile: str, settings: Settings) -> FastAPI:
+    app = create_app(envfile)
+    try:
+        app.dependency_overrides[get_settings] = lambda: settings
+        yield app
+    finally:
+        app.dependency_overrides.pop(get_settings, None)
 
 
 @pytest.fixture
 async def alembic_engine(settings: Settings):
     url = settings.DATABASE_URL
     engine = async_engine_from_config({
-        "sqlalchemy.url":url,
+        "sqlalchemy.url": url,
         "sqlalchemy.echo": False,
         "sqlalchemy.future": True
     })
