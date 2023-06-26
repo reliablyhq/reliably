@@ -29,6 +29,10 @@ jobs:
     secrets:
       RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
       GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+      TEST_STRIPE_SCALE_PLAN_ID: ${{ secrets.TEST_STRIPE_SCALE_PLAN_ID }}
+      TEST_STRIPE_START_PLAN_ID: ${{ secrets.TEST_STRIPE_START_PLAN_ID }}
+      TEST_STRIPE_API_KEY: ${{ secrets.TEST_STRIPE_API_KEY }}
+      TEST_STRIPE_WEBHOOK_SECRET: ${{ secrets.TEST_STRIPE_WEBHOOK_SECRET }}
   frontend-ci:
     uses: ./.github/workflows/shared-frontend-deploy.yaml
     with:
