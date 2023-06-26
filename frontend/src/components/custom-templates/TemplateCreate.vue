@@ -381,7 +381,7 @@ function getConfKeys() {
           } else if (typeof conf[k] === "string") {
             dflt = conf[k] as string;
           } else if (typeof conf[k] === "number") {
-            dflt = conf[k].toString();
+            dflt = conf[k] === null ? "" : conf[k]!.toString();
             type = "number";
           } else if (Array.isArray(conf[k])) {
             dflt = (conf[k] as string[]).join(", ");
@@ -407,6 +407,13 @@ function getConfKeys() {
             } else if ((conf[k] as EnvConfiguration).type === "env") {
               dflt = "";
               type = "string";
+              if ((conf[k] as EnvConfiguration).env_var_type !== undefined) {
+                const envVarType: string = (conf[k] as EnvConfiguration)
+                  .env_var_type!;
+                if (envVarType === "int" || envVarType === "float") {
+                  type = "number";
+                }
+              }
             } else {
               // Object
               dflt = JSON.stringify(conf[k]);

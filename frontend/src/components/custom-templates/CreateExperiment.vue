@@ -252,7 +252,8 @@ function updateConfiguration(
     | string[]
     | Configuration
     | EnvConfiguration
-    | null
+    | null,
+  envVarType?: string | null
 ) {
   if (experiment.value?.configuration !== undefined) {
     const target = experiment.value.configuration[key];
@@ -263,6 +264,10 @@ function updateConfiguration(
       (target as EnvConfiguration).type === "env"
     ) {
       (experiment.value.configuration[key] as EnvConfiguration).default = value;
+      if (envVarType !== null) {
+        (experiment.value.configuration[key] as EnvConfiguration).env_var_type =
+          envVarType;
+      }
     } else if (typeof value === "object") {
       experiment.value.configuration[key] = value as Configuration;
     } else {

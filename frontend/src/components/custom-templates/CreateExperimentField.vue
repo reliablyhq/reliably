@@ -125,13 +125,19 @@ const emit = defineEmits<{
       | string[]
       | Configuration
       | EnvConfiguration
-      | null
+      | null,
+    envVarType: string | null
   ): void;
 }>();
 
 function emitConfiguration() {
   if (previewMode === undefined || previewMode.value === false) {
-    emit("updateConfiguration", configuration.value.key, returnedValue.value);
+    emit(
+      "updateConfiguration",
+      configuration.value.key,
+      returnedValue.value,
+      envVarType.value
+    );
   }
 }
 
@@ -181,6 +187,16 @@ const returnedValue = computed<
       hasError.value = true;
       errorMessage.value = "Object is not valid JSON";
     }
+  }
+});
+
+const envVarType = computed<string | null>(() => {
+  if (configuration.value.type === "string") {
+    return "str";
+  } else if (configuration.value.title === "number") {
+    return "int";
+  } else {
+    return null;
   }
 });
 

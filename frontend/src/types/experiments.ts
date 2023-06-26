@@ -129,6 +129,7 @@ export interface EnvConfiguration {
   type: "env";
   key: string;
   default?: any;
+  env_var_type?: string;
 }
 
 export interface Configuration {
