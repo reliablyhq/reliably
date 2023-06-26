@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio.engine import (  # type: ignore
 )
 
 from reliably_app.config import CommonSettings
-from reliably_app.database import create_connect_args, meta
+from reliably_app.database import create_ssl_context, meta
 from reliably_app.models import import_models
 
 target_metadata = meta
@@ -30,7 +30,9 @@ def engine_config(settings: MigrationSettings) -> Dict[str, Any]:
     cfg = {}
 
     if settings.DATABASE_WITH_SSL:
-        cfg["connect_args"] = create_connect_args(settings)  # type: ignore
+        cfg["connect_args"] = {
+            "ssl": create_ssl_context(settings)  # type: ignore
+        }
 
     return cfg
 

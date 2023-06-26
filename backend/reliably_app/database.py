@@ -2,7 +2,8 @@ import logging
 import os
 import ssl
 import tempfile
-from typing import Callable, Dict
+from pathlib import Path
+from typing import Callable
 
 import orjson
 from sqlalchemy.ext.asyncio import (
@@ -18,7 +19,6 @@ from reliably_app.config import Settings
 
 __all__ = [
     "create_db_engine",
-    "create_connect_args",
     "create_ssl_context",
     "Base",
     "DictBundle",
@@ -75,37 +75,6 @@ def create_db_engine(settings: Settings) -> AsyncEngine:
     return engine
 
 
-def create_connect_args(settings: Settings) -> Dict[str, str | None]:
-    """
-    Initialize the database connection args, notably with TLS parameters
-    if enabled with `DATABASE_WITH_SSL`.
-    """
-    connect_args = {}
-    logger.info(f"Connecting to database: {settings.DATABASE_WITH_SSL}")
-    if settings.DATABASE_WITH_SSL:
-        connect_args["sslcert"] = get_or_make_file(
-            settings.DATABASE_SSL_CLIENT_CERT_FILE
-        )
-        connect_args["sslkey"] = get_or_make_file(
-            settings.DATABASE_SSL_CLIENT_KEY_FILE
-        )
-        connect_args["sslrootcert"] = get_or_make_file(
-            settings.DATABASE_SSL_SERVER_CA_FILE
-        )
-
-        connect_args["sslmode"] = "allow"
-        if connect_args["sslcert"] and not connect_args["sslrootcert"]:
-            connect_args["sslmode"] = "require"
-        if connect_args["sslcert"] and connect_args["sslrootcert"]:
-            connect_args["sslmode"] = "verify-ca"
-
-    hostaddr = settings.DATABASE_HOSTADDR
-    if hostaddr:
-        connect_args["hostaddr"] = hostaddr
-
-    return connect_args
-
-
 def create_ssl_context(settings: Settings) -> ssl.SSLContext | None:
     """
     Create a SSL context if enabled with `DATABASE_WITH_SSL`, appropriate
@@ -129,7 +98,7 @@ def create_ssl_context(settings: Settings) -> ssl.SSLContext | None:
     return ctx
 
 
-def get_or_make_file(candidate: str | None) -> str | None:
+def get_or_make_file(candidate: str | Path | None) -> str | None:
     """
     Candidate can be the path to a file or the content of the file. In that
     latter case, we create a temporary file, write the content and return
@@ -138,12 +107,16 @@ def get_or_make_file(candidate: str | None) -> str | None:
     if not candidate:
         return None
 
+    if isinstance(candidate, Path):
+        candidate = str(candidate.absolute())
+
     if not os.path.isfile(candidate):
         with tempfile.NamedTemporaryFile(delete=False) as f:
             f.write(candidate.encode("utf-8"))
             f.seek(0)
             logger.info(f"Wrote file to {f.name}")
             return f.name
+
     return candidate
 
 

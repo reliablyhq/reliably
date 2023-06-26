@@ -3,29 +3,35 @@ import json
 import os
 from base64 import b64encode
 from contextlib import contextmanager
+from datetime import datetime
 from tempfile import NamedTemporaryFile
-from typing import Dict, Tuple
+from typing import Dict, Iterator, Tuple
 from weakref import WeakKeyDictionary
 
 import alembic
 import asyncpg
+import docker
 import itsdangerous
 import pytest
+import pytest_alembic
 import respx
 from _pytest.monkeypatch import MonkeyPatch
 from authlib.oidc.core import UserInfo
 from faker import Faker
 from fastapi import FastAPI
 from httpx import AsyncClient, Response
-from sqlalchemy.ext.asyncio import async_engine_from_config
+from pytest_alembic.config import Config
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import async_engine_from_config, AsyncEngine
 
 from reliably_app import account, billing, login, organization, token
 from reliably_app.main import create_app
 from reliably_app.config import Settings, get_settings
-from reliably_app.database import SessionLocal
+from reliably_app.database import SessionLocal, meta
 
 pytestmark = pytest.mark.anyio
 FASTAPI_CLONED_TYPES_MEMO = WeakKeyDictionary()
+PORTS = iter(range(43000, 45000))
 
 
 @pytest.fixture(scope="session")
@@ -35,65 +41,74 @@ def patcher(request):
     mpatch.undo()
 
 
-# prevent slow tests https://github.com/tiangolo/fastapi/issues/4644
 @pytest.fixture(scope="session")
-def fix_slow_fastapi_issue(patcher: MonkeyPatch) -> None:
-    import fastapi.routing
-    import fastapi.utils
-
-    orig = fastapi.utils.create_cloned_field
-
-    def patch(field, *, cloned_types=None):
-        return orig(
-            field,
-            cloned_types=FASTAPI_CLONED_TYPES_MEMO
-            if cloned_types is None
-            else cloned_types,
-        )
-
-    patcher.setattr(fastapi.utils, "create_cloned_field", patch)
-    patcher.setattr(fastapi.routing, "create_cloned_field", patch)
+def db_port() -> int:
+    return 5432
 
 
-@pytest.fixture(scope="session")
-def docker_compose_command():
-    return "docker compose"
-
-
-@pytest.fixture
+@pytest.fixture(scope="session", params=[
+    pytest.param(('asyncio', {'use_uvloop': True}), id='asyncio+uvloop'),
+])
 def anyio_backend(request):
-    return "asyncio"
+    return request.param
+
+
+# Wait for the container to start
+async def check(port: int) -> None:
+    async def test_postgresql() -> None:
+        dsn = f"postgresql://test:secret@127.0.0.1:{port}/test"
+        try:
+            c = await asyncpg.connect(dsn, timeout=1)
+            await c.close()
+            return True
+        except Exception:
+            return False
+
+    count = 0
+    while count <= 10:
+        if await test_postgresql():
+            return
+        
+        await asyncio.sleep(0.3)
+        count += 1
+
+
+def _create_container(db_port: int) -> None:
+    client = docker.from_env()
+    container = client.containers.run(
+        image="postgres:14",
+        auto_remove=True,
+        environment=dict(
+            POSTGRES_PASSWORD="secret",
+            POSTGRES_USER="test",
+            POSTGRES_DB="test"
+        ),
+        name=f"test_{db_port}",
+        ports={"5432/tcp": ("127.0.0.1", db_port)},
+        detach=True,
+        remove=True,
+    )
+
+    return container
 
 
 @pytest.fixture(scope="session")
-def dependencies(docker_ip: str, docker_services) -> None:
-    async def check() -> None:
-        async def test_postgresql() -> None:
-            dsn = f"postgresql://test:secret@{docker_ip}:5432/test"
-            try:
-                c = await asyncpg.connect(dsn, timeout=1)
-                await c.close()
-                return True
-            except Exception:
-                return False
+async def dependencies(db_port: int):
+    container = await asyncio.to_thread(_create_container, db_port)
+    try:
+        async with asyncio.TaskGroup() as tg:
+            tg.create_task(check(db_port))
 
-        count = 0
-        while count <= 10:
-            if await test_postgresql():
-                return
-            
-            await asyncio.sleep(1)
-            count += 1
-    
-    loop = asyncio.get_event_loop()
-    loop.run_until_complete(check())
+        yield
+    finally:
+        await asyncio.to_thread(container.stop)
 
 
-@pytest.fixture
-def envvars() -> bytes:
-    return b"""RELIABLY_DOMAIN="example.com"
+@pytest.fixture(scope="session")
+def envvars(db_port: int) -> bytes:
+    return f"""RELIABLY_DOMAIN="example.com"
 LOG_STDOUT=1
-DATABASE_URL="postgresql+asyncpg://test:secret@localhost:5432/test"
+DATABASE_URL="postgresql+asyncpg://test:secret@localhost:{db_port}/test"
 OTEL_ENABLED=false
 CRYPTO_PROVIDER="cryptography"
 CRYPTO_CRYPTOGRAPHY_SECRET_KEY="15kdIS1qZax5IKes+9MIdEtLpSKio27wF5Wi3a5lCdY="
@@ -108,10 +123,11 @@ FEATURE_LOGIN_EMAIL="true"
 DEPLOYMENT_STRATEGY="gcp"
 ENVIRONMENT_STORE_STRATEGY="gcp"
 ON_PREMISE="false"
-"""
+STRIPE_WEBHOOK_SECRET="secret"
+""".encode("utf-8")
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def envfile(envvars: bytes) -> Settings:
     with NamedTemporaryFile() as f:
         f.write(envvars)
@@ -119,23 +135,19 @@ def envfile(envvars: bytes) -> Settings:
         yield f.name
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def settings(envfile: str) -> Settings:
     return Settings(_env_file=envfile)
 
 
-@pytest.fixture
-def application(fix_slow_fastapi_issue: None, envfile: str, settings: Settings) -> FastAPI:
+@pytest.fixture(scope="session")
+def application(envfile: str) -> FastAPI:
     app = create_app(envfile)
-    try:
-        app.dependency_overrides[get_settings] = lambda: settings
-        yield app
-    finally:
-        app.dependency_overrides.pop(get_settings, None)
+    return app
 
 
-@pytest.fixture
-async def alembic_engine(settings: Settings):
+@pytest.fixture(scope="session")
+async def alembic_engine(settings: Settings) -> Iterator[AsyncEngine]:
     url = settings.DATABASE_URL
     engine = async_engine_from_config({
         "sqlalchemy.url": url,
@@ -146,7 +158,7 @@ async def alembic_engine(settings: Settings):
     await engine.dispose()
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def alembic_config() -> alembic.config.Config:
     migrations_dir = os.path.join(os.getcwd(), "migrations")
     c = alembic.config.Config()
@@ -155,7 +167,14 @@ def alembic_config() -> alembic.config.Config:
     return c
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
+def alembic_runner(alembic_config, alembic_engine):
+    config = Config.from_raw_config(alembic_config)
+    with pytest_alembic.runner(config=config, engine=alembic_engine) as runner:
+        yield runner
+
+
+@pytest.fixture(scope="session")
 def init_db(alembic_engine, alembic_runner) -> None:
     """
     Ensures the db migration is executed on each test that requires the db
@@ -166,10 +185,18 @@ def init_db(alembic_engine, alembic_runner) -> None:
 
 
 @pytest.fixture
-def stack_ready(
+async def stack_ready(
     dependencies: None, init_db: None, application: FastAPI
 ) -> None:
     yield
+
+    async with application.db_engine.connect() as connection:
+        query = text('TRUNCATE {} RESTART IDENTITY;'.format(
+                ','.join(table.name 
+                        for table in reversed(meta.sorted_tables))))
+        await connection.execute(query)
+        await connection.commit()
+
     SessionLocal.close_all()
 
 

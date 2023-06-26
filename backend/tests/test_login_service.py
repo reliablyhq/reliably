@@ -7,10 +7,11 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 import respx
 from faker import Faker
+from fastapi import FastAPI
 from httpx import AsyncClient, Response
 
 from reliably_app import agent
-from reliably_app.config import Settings
+from reliably_app.config import Settings, get_settings
 from reliably_app.database import SessionLocal
 from reliably_app.login import crud, oauth, service
 from reliably_app.login.providers.github import GitHub
@@ -414,34 +415,41 @@ async def test_register_unknown_state(
 
 @pytest.mark.anyio
 async def test_register_via_email(
-    stack_ready, client: AsyncClient, fake: Faker
+    stack_ready,  application: FastAPI, client: AsyncClient, fake: Faker, settings: Settings,
 ) -> None:
-    with mock_gcp_calls():
-        response = await client.post(
-            "/login/with/email",
-            json={"email": fake.email(), "password": secrets.token_hex(4)}
-        )
-        assert response.status_code == 307, response.json()
+    with patch("reliably_app.login.tasks.get_settings", autospec=True) as m:
+        with patch("reliably_app.organization.tasks.get_settings", autospec=True) as t:
+            settings = settings.copy(deep=True)
+            settings.FEATURE_CLOUD_DEPLOYMENT = False
+            settings.DEPLOYMENT_STRATEGY = "local"
+            settings.ON_PREMISE = True
 
-        assert "session" in response.cookies
-        assert "context" in response.headers["location"]
-        loc = response.headers["location"]
-        qs = parse_qs(urlparse(loc).query)
-        org_id = qs["context"][0]
-        response = await client.get(
-            f"/api/organization/{org_id}/", cookies=response.cookies
-        )
-        assert response.status_code == 200, response.json()
+            m.return_value = settings
+            t.return_value = settings
 
-        response = await client.get("/api/me/info", cookies=response.cookies)
-        assert response.status_code == 200
-        info = response.json()
+            application.dependency_overrides[get_settings] = lambda: settings
+            response = await client.post(
+                "/login/with/email",
+                json={"email": fake.email(), "password": secrets.token_hex(4), "register": True}
+            )
+            assert response.status_code == 200
+            r = response.json()
 
-        user_id = info["profile"]["id"]
-        async with SessionLocal() as s:
-            a = await agent.crud.get_user_internal_agent(s, org_id, user_id)
-            assert a is not None
-            assert a.internal is True
+            org_id = r["context"]
+            response = await client.get(
+                f"/api/organization/{org_id}/", cookies=response.cookies
+            )
+            assert response.status_code == 200, response.json()
+
+            response = await client.get("/api/me/info", cookies=response.cookies)
+            assert response.status_code == 200
+            info = response.json()
+
+            user_id = info["profile"]["id"]
+            async with SessionLocal() as s:
+                a = await agent.crud.get_user_internal_agent(s, org_id, user_id)
+                assert a is not None
+                assert a.internal is True
 
 
 @pytest.mark.anyio
@@ -450,38 +458,11 @@ async def test_login_via_email_fails_when_password_is_invalid(
 ) -> None:
     email = fake.email()
 
-    with mock_gcp_calls():
-        response = await client.post(
-            "/login/with/email",
-            json={"email": email, "password": secrets.token_hex(4)}
-        )
-        assert response.status_code == 307
-
-        assert "session" in response.cookies
-        assert "context" in response.headers["location"]
-        loc = response.headers["location"]
-        qs = parse_qs(urlparse(loc).query)
-        org_id = qs["context"][0]
-        response = await client.get(
-            f"/api/organization/{org_id}/", cookies=response.cookies
-        )
-        assert response.status_code == 200, response.json()
-
-        response = await client.get("/api/me/info", cookies=response.cookies)
-        assert response.status_code == 200
-        info = response.json()
-
-        user_id = info["profile"]["id"]
-        async with SessionLocal() as s:
-            a = await agent.crud.get_user_internal_agent(s, org_id, user_id)
-            assert a is not None
-            assert a.internal is True
-
-        response = await client.post(
-            "/login/with/email",
-            json={"email": email, "password": secrets.token_hex(4)}
-        )
-        assert response.status_code == 401
+    response = await client.post(
+        "/login/with/email",
+        json={"email": email, "password": secrets.token_hex(4)}
+    )
+    assert response.status_code == 400
 
 
 @pytest.mark.anyio

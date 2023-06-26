@@ -21,6 +21,7 @@ async def test_subscription_requires_stripe_key_to_be_set(
     client: AsyncClient, authed: None, settings: Settings,
 ) -> None:
     try:
+        KEY = settings.STRIPE_API_KEY
         settings.STRIPE_API_KEY = None
         application.dependency_overrides[get_settings] = lambda: settings
 
@@ -35,8 +36,9 @@ async def test_subscription_requires_stripe_key_to_be_set(
                 "plan_name": "start"
             }
         )
-        assert response.status_code == 403
+        assert response.status_code == 503
     finally:
+        settings.STRIPE_API_KEY = KEY
         application.dependency_overrides.pop(get_settings, None)
 
 

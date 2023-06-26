@@ -28,6 +28,10 @@ def test_must_be_a_valid_log_level():
 
 
 def test_configure_logging_with_plain_formatter(settings: Settings):
+    settings.ACCESS_LOG_STDOUT = True
+    settings.LOG_LEVEL = "INFO"
+    settings.ACCESS_LOG_STDOUT = True
+
     c = _generate_logger_config(settings)
 
     assert c["disable_existing_loggers"] is False
@@ -36,17 +40,17 @@ def test_configure_logging_with_plain_formatter(settings: Settings):
     assert fmt["class"] == "reliably_app.log.HighPrecisionDateTimeFormatter"
     assert fmt["format"] == DEFAULT_FMT
 
-    assert c["handlers"]["stdout"] == {
+    assert c["handlers"]["app-stdout"] == {
         "level": logging.INFO,
         "class": "logging.StreamHandler",
         "formatter": "plain",
     }
 
     lgs = c["loggers"]
-    assert lgs[""] == {"handlers": ["stdout"], "level": logging.INFO}
+    assert lgs["reliably_app"] == {"handlers": ["app-stdout"], "level": logging.DEBUG}
 
     assert lgs["uvicorn.access"] == {
-        "handlers": ["stdout"],
+        "handlers": ["access-stdout"],
         "propagate": False,
         "level": logging.INFO,
     }
@@ -54,36 +58,29 @@ def test_configure_logging_with_plain_formatter(settings: Settings):
 
 def test_configure_logging_with_otel_enabled(settings: Settings):
     settings.OTEL_ENABLED = True
-    settings.LOG_FILE = "whataver.log"
+    settings.LOG_LEVEL = "INFO"
+    settings.ACCESS_LOG_STDOUT = False
+    settings.APPLICATION_LOG_STDOUT = False
+    settings.APPLICATION_LOG_FILE = "whataver.log"
+    settings.APPLICATION_LOG_FILE_LEVEL = "INFO"
+
     c = _generate_logger_config(settings)
 
     assert c["disable_existing_loggers"] is False
 
-    fmt = c["formatters"]["plain"]
+    fmt = c["formatters"]["plain_file"]
     assert fmt["class"] == "reliably_app.log.HighPrecisionDateTimeFormatter"
     assert fmt["format"] == DEFAULT_LOGGING_FORMAT
 
-    assert c["handlers"]["stdout"] == {
-        "level": logging.INFO,
-        "class": "logging.StreamHandler",
-        "formatter": "plain",
-    }
-
-    assert c["handlers"]["file"]["level"] == logging.INFO
-    assert c["handlers"]["file"]["class"] == "logging.handlers.TimedRotatingFileHandler"  # noqa
-    assert c["handlers"]["file"]["formatter"] == "plain"
-    assert c["handlers"]["file"]["filename"] == "whataver.log"
-    assert c["handlers"]["file"]["when"] == "W0"
-    assert c["handlers"]["file"]["backupCount"] == 4
+    assert c["handlers"]["app-file"]["level"] == logging.INFO
+    assert c["handlers"]["app-file"]["class"] == "logging.handlers.TimedRotatingFileHandler"  # noqa
+    assert c["handlers"]["app-file"]["formatter"] == "plain_file"
+    assert c["handlers"]["app-file"]["filename"] == "whataver.log"
+    assert c["handlers"]["app-file"]["when"] == "W0"
+    assert c["handlers"]["app-file"]["backupCount"] == 4
 
     lgs = c["loggers"]
-    assert lgs[""] == {"handlers": ["stdout", "file"], "level": logging.INFO}
-
-    assert lgs["uvicorn.access"] == {
-        "handlers": ["stdout", "file"],
-        "propagate": False,
-        "level": logging.INFO,
-    }
+    assert lgs["reliably_app"] == {"handlers": ["app-file"], "level": logging.DEBUG}
 
 
 def test_high_precision_timer_for_plain_formatter():

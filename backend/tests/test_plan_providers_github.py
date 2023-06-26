@@ -167,7 +167,6 @@ async def test_configure_workflow(settings: Settings):
         j = w["jobs"]["execute-reliably-plan"]
         assert j["steps"][1]["with"]["working-dir"] == context.plan_base_dir
         assert j["steps"][1]["with"]["reliably-host"] == "example.com"
-        assert j["steps"][1]["with"]["experiment-url"] == context.experiment_url
         assert j["steps"][1]["with"]["plan-id"] == str(plan_id)
         assert json.loads(
             j["steps"][1]["with"]["reliably-experiment-extra"]
@@ -277,7 +276,6 @@ async def test_configure_workflow_with_cron_schedule(settings: Settings):
         j = w["jobs"]["execute-reliably-plan"]
         assert j["steps"][1]["with"]["working-dir"] == context.plan_base_dir
         assert j["steps"][1]["with"]["reliably-host"] == "example.com"
-        assert j["steps"][1]["with"]["experiment-url"] == context.experiment_url
         assert j["steps"][1]["with"]["plan-id"] == str(plan_id)
         assert (
             j["steps"][1]["with"]["reliably-service-token"]

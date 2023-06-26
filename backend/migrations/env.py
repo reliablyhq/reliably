@@ -58,7 +58,7 @@ def do_run_migrations(connection):
 
     with context.begin_transaction():
         context.run_migrations()
-
+import traceback
 
 async def run_async_migrations_online() -> None:
     # if part of a unit test, the engine is already set
@@ -82,9 +82,15 @@ async def run_async_migrations_online() -> None:
 
     await engine.dispose()
 
+
 def run_migrations_online():
     """Run migrations in 'online' mode."""
 
-    asyncio.run(run_async_migrations_online())
+    coro = run_async_migrations_online()
+    try:
+        loop = asyncio.get_running_loop()
+        loop.run_until_complete(coro)
+    except RuntimeError:
+        asyncio.run(coro)
 
 run_migrations_online()

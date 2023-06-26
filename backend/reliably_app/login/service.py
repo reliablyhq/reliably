@@ -474,7 +474,7 @@ async def auth_with_email(
         if user is None:
             if not register:
                 logger.debug(
-                    "Email '{email}' used to login but user doesn't exist"
+                    f"Email '{email}' used to login but user doesn't exist"
                 )
                 return {"error": "Invalid user or password"}
             else:
@@ -497,7 +497,7 @@ async def auth_with_email(
             return {"error": "Invalid user or password"}
         else:
             if hasher.verify(str(user.password), password) is False:
-                logger.debug("Email '{email}' used to login but invalid pwd")
+                logger.debug(f"Email '{email}' used to login but invalid pwd")
                 return {"error": "Invalid user or password"}
 
             orgs = await organization.crud.get_user_orgs(

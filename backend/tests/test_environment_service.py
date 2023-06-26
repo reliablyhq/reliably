@@ -493,20 +493,21 @@ async def test_update_environment_var(
 
     name = fake.name()
 
-    response = await client.post(
-        f"/api/v1/organization/{str(authed_org.id)}/environments",
-        headers=headers,
-        json={
-            "name": name,
-            "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
-            "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
-        },
-    )
-    assert response.status_code == 201
-    env = response.json()
-    assert "id" in env
-    assert env["org_id"] == str(authed_org.id)
-    env_id = env["id"]
+    with mock_gcp_calls():
+        response = await client.post(
+            f"/api/v1/organization/{str(authed_org.id)}/environments",
+            headers=headers,
+            json={
+                "name": name,
+                "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
+                "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
+            },
+        )
+        assert response.status_code == 201
+        env = response.json()
+        assert "id" in env
+        assert env["org_id"] == str(authed_org.id)
+        env_id = env["id"]
 
 
     response = await client.put(
@@ -729,12 +730,12 @@ async def test_add_environment_var(
         assert env["org_id"] == str(authed_org.id)
         env_id = env["id"]
 
-    response = await client.put(
-        f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/set",
-        headers=headers,
-        json={"var_name": "YOUR_VAR", "value": "bonjour"}
-    )
-    assert response.status_code == 200, response.json()
+        response = await client.put(
+            f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/set",
+            headers=headers,
+            json={"var_name": "YOUR_VAR", "value": "bonjour"}
+        )
+        assert response.status_code == 200, response.json()
 
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/clear",

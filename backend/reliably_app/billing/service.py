@@ -60,13 +60,16 @@ async def get_checkout_session(
     settings: Settings = Depends(get_settings),
 ) -> Dict[str, str]:
     if not settings.STRIPE_API_KEY:
-        raise ValueError("Stripe API key has not been set")
+        logger.fatal("Stripe API key has not been set")
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
 
     if not settings.STRIPE_START_PLAN_ID:
-        raise ValueError("Stripe start plan id has not been set")
+        logger.fatal("Stripe start plan id has not been set")
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
 
     if not settings.STRIPE_SCALE_PLAN_ID:
-        raise ValueError("Stripe scale plan id has not been set")
+        logger.fatal("Stripe scale plan id has not been set")
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
 
     with span("subscription-checkout-session") as s:
         try:

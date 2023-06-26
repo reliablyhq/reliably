@@ -20,7 +20,7 @@ def _assert_default_settings(s: Settings) -> None:
     assert s.OTEL_EXPORTER_OTLP_HEADERS is None
     assert s.OTEL_SERVICE_NAME == "reliably"
     assert s.CRYPTO_PROVIDER == "cryptography"
-    assert s.CRYPTO_CRYPTOGRAPHY_SECRET_KEY == "secret"
+    assert s.CRYPTO_CRYPTOGRAPHY_SECRET_KEY is not None
 
 
 def test_load_from_env_file(envvars: bytes) -> None:

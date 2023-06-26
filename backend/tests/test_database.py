@@ -9,7 +9,6 @@ import trustme
 
 from reliably_app.config import Settings
 from reliably_app.database import (
-    create_connect_args,
     create_ssl_context,
     get_or_make_file,
 )
@@ -25,71 +24,6 @@ def with_fake_files() -> Tuple[str, str, str]:
         s = Path(os.path.join(d, "server.crt"))
         s.touch()
         yield c, k, s
-
-
-def test_connect_args_without_ssl(settings: Settings):
-    args = create_connect_args(settings)
-
-    assert "sslcert" not in args
-    assert "sslkey" not in args
-    assert "sslrootcert" not in args
-    assert "sslmode" not in args
-    assert "hostaddr" not in args
-
-
-def test_connect_args_without_ssl_but_with_hostaddr(settings: Settings):
-    settings.DATABASE_HOSTADDR = "localhost:5432"
-    args = create_connect_args(settings)
-
-    assert "sslcert" not in args
-    assert "sslkey" not in args
-    assert "sslrootcert" not in args
-    assert "sslmode" not in args
-    assert args["hostaddr"] == settings.DATABASE_HOSTADDR
-
-
-def test_connect_args_with_ssl_allow(settings: Settings):
-    settings.DATABASE_WITH_SSL = True
-    args = create_connect_args(settings)
-
-    assert args["sslcert"] is None
-    assert args["sslkey"] is None
-    assert args["sslrootcert"] is None
-    assert args["sslmode"] == "allow"
-
-    assert "hostaddr" not in args
-
-
-def test_connect_args_with_ssl_require(settings: Settings, with_fake_files):
-    c, k, s = with_fake_files
-    settings.DATABASE_WITH_SSL = True
-    settings.DATABASE_SSL_CLIENT_CERT_FILE = c
-    settings.DATABASE_SSL_CLIENT_KEY_FILE = k
-    args = create_connect_args(settings)
-
-    assert args["sslcert"] == c
-    assert args["sslkey"] == k
-    assert args["sslrootcert"] is None
-    assert args["sslmode"] == "require"
-
-    assert "hostaddr" not in args
-
-
-def test_connect_args_with_ssl_full(settings: Settings, with_fake_files):
-    c, k, s = with_fake_files
-    settings.DATABASE_WITH_SSL = True
-    settings.DATABASE_SSL_CLIENT_CERT_FILE = c
-    settings.DATABASE_SSL_CLIENT_KEY_FILE = k
-    settings.DATABASE_SSL_SERVER_CA_FILE = s
-
-    args = create_connect_args(settings)
-
-    assert args["sslcert"] == c
-    assert args["sslkey"] == k
-    assert args["sslrootcert"] == s
-    assert args["sslmode"] == "verify-ca"
-
-    assert "hostaddr" not in args
 
 
 def test_create_ssl_context_without_ssl(settings: Settings):
