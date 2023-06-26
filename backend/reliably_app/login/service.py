@@ -334,9 +334,14 @@ async def auth_with_provider(
         qs = {"context": str(org.id)}
         redirect_to = state_data.get("redirect_to")
         plan = state_data.get("plan")
+        action = state_data.get("action")
         if redirect_to and plan in ("start", "scale"):
             qs["redirect_to"] = redirect_to
             qs["plan"] = plan
+
+        if redirect_to and action:
+            qs["redirect_to"] = redirect_to
+            qs["action"] = action
 
         if invite_reason:
             s.set_attribute("invite_reason", invite_reason)
