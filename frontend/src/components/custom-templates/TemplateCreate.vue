@@ -522,6 +522,12 @@ function handleEnvVarType(index: number) {
   }
 }
 
+function initiallySetEnvVarTypes() {
+  confKeys.value.forEach((k, index) => {
+    handleEnvVarType(index);
+  });
+}
+
 function unsetDefault(index: number) {
   templateFields.value[index].default = "";
 }
@@ -585,6 +591,7 @@ async function submitTemplate() {
 watch(experiment, async () => {
   experimentToJson();
   getConfKeys();
+  initiallySetEnvVarTypes();
 });
 </script>
 
