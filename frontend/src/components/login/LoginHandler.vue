@@ -39,6 +39,11 @@ const loginSubmitHandler = async () => {
         if (redirect === "subscribe") {
           const plan = params.get("plan");
           location.replace(`/settings/organization/?plan=${plan}`);
+        } else if (redirect === "templates") {
+          const action = params.get("action");
+          location.replace(
+            `experiments/custom-templates/create/?action=${action}`
+          );
         }
       } else if (params.has("join")) {
         const join = params.get("join");
