@@ -64,3 +64,9 @@ jobs:
         STRIPE_START_PLAN_ID: ${{ secrets.TEST_STRIPE_START_PLAN_ID }}
         STRIPE_API_KEY: ${{ secrets.TEST_STRIPE_API_KEY }}
         STRIPE_WEBHOOK_SECRET: ${{ secrets.TEST_STRIPE_WEBHOOK_SECRET }}
+
+    - name: Test coverage report
+      uses: MishaKav/pytest-coverage-comment@main
+      with:
+        pytest-coverage-path: ./backend/coverage.xml
+        junitxml-path: ./backend/pytest.xml

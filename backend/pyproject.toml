@@ -98,7 +98,7 @@ testpaths = [
     "tests",
 ]
 norecursedirs = ".ruff_cache .pdm-build .mypy_cache dist build .venv scripts migrations docs"
-addopts = "-v -rxs --cov reliably_app --cov-report term-missing:skip-covered -p no:warnings"
+addopts = "-v -rxs --cov reliably_app --junit-xml=pytest.xml --cov-report=xml:coverage.xml --cov-report=term-missing:skip-covered -p no:warnings"
 
 [tool.pdm]
 version = { source = "scm" }
