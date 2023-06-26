@@ -402,7 +402,7 @@ function getConfKeys() {
                 dflt = dt;
               } else if (typeof dt === "number") {
                 dflt = dt.toString();
-                type = "number";
+                type = "float";
               } else if (typeof dt === "boolean") {
                 dt ? (dflt = "true") : (dflt = "false");
                 type = "boolean";
