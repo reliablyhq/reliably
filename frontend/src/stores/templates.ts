@@ -150,7 +150,7 @@ export const fetchTemplate = async (id: string) => {
 
 export const fetchActionTemplate = async (action: string) => {
   increaseLoaderCounter();
-  const url = `/catalog/actions/${action}.json`;
+  const url = `/templates/experiments/${action}.json`;
   try {
     const response = await fetch(url);
     if (response.status === 403) {
