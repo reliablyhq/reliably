@@ -49,4 +49,4 @@ jobs:
     - name: run the tests
       working-directory: ./backend
       run: |
-        echo "pass"
+        pdm run test
