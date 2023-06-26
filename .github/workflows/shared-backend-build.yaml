@@ -68,5 +68,6 @@ jobs:
     - name: Test coverage report
       uses: MishaKav/pytest-coverage-comment@main
       with:
-        pytest-coverage-path: ./backend/coverage.xml
+        pytest-xml-coverage-path: ./backend/coverage.xml
         junitxml-path: ./backend/pytest.xml
+        badge-title: Backend Coverage
