@@ -161,10 +161,10 @@ function getRedirectParameters() {
   } else if (
     p.has("redirect_to") &&
     p.get("redirect_to") === "templates" &&
-    p.has("action")
+    p.has("activity")
   ) {
-    params.value = `redirect_to=templates&action=${p.get("action")}`;
-    apiParams.value = `?redirect_to=templates&action=${p.get("action")}`;
+    params.value = `redirect_to=templates&activity=${p.get("activity")}`;
+    apiParams.value = `?redirect_to=templates&activity=${p.get("activity")}`;
   }
 }
 
