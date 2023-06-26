@@ -104,6 +104,7 @@
 <script setup lang="ts">
 import { toRefs, ref, computed, watch, onMounted } from "vue";
 
+import type { Configuration, EnvConfiguration } from "@/types/experiments";
 import type { TemplateField } from "@/types/templates";
 
 const props = defineProps<{
@@ -117,7 +118,14 @@ const emit = defineEmits<{
   (
     e: "updateConfiguration",
     key: string,
-    value: string | boolean | number | string[] | object | null
+    value:
+      | string
+      | boolean
+      | number
+      | string[]
+      | Configuration
+      | EnvConfiguration
+      | null
   ): void;
 }>();
 
@@ -138,7 +146,7 @@ function handleNoDefault() {
 }
 
 const returnedValue = computed<
-  string | boolean | number | string[] | object | null
+  string | boolean | number | string[] | Configuration | EnvConfiguration | null
 >(() => {
   hasError.value = false;
   errorMessage.value = "";
