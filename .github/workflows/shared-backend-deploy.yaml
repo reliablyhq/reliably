@@ -11,10 +11,23 @@ on:
         required: true
       RELIABLY_PROJECT_ID:
         required: true
+      TEST_STRIPE_SCALE_PLAN_ID:
+        required: true
+      TEST_STRIPE_START_PLAN_ID:
+        required: true
+      TEST_STRIPE_API_KEY:
+        required: true
+      TEST_STRIPE_WEBHOOK_SECRET:
+        required: true
 
 jobs:
   build-backend:
     uses: ./.github/workflows/shared-backend-build.yaml
+    secrets:
+      TEST_STRIPE_SCALE_PLAN_ID: ${{ secrets.TEST_STRIPE_SCALE_PLAN_ID }}
+      TEST_STRIPE_START_PLAN_ID: ${{ secrets.TEST_STRIPE_START_PLAN_ID }}
+      TEST_STRIPE_API_KEY: ${{ secrets.TEST_STRIPE_API_KEY }}
+      TEST_STRIPE_WEBHOOK_SECRET: ${{ secrets.TEST_STRIPE_WEBHOOK_SECRET }}
   publish-backend:
     uses: ./.github/workflows/shared-backend-publish.yaml
     needs:

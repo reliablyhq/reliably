@@ -63,6 +63,7 @@ on:
       REGISTRY_PUBLIC_BASE_URL:
         required: true
 
+
 jobs:
   deploy-services:
     runs-on: ubuntu-latest
