@@ -157,14 +157,14 @@ function getRedirectParameters() {
     p.has("plan")
   ) {
     params.value = `redirect_to=subscribe&plan=${p.get("plan")}`;
-    apiParams.value = `&redirect_to=subscribe&plan=${p.get("plan")}`;
+    apiParams.value = `?redirect_to=subscribe&plan=${p.get("plan")}`;
   } else if (
     p.has("redirect_to") &&
     p.get("redirect_to") === "templates" &&
     p.has("action")
   ) {
     params.value = `redirect_to=templates&action=${p.get("action")}`;
-    apiParams.value = `redirect_to=templates&action=${p.get("action")}`;
+    apiParams.value = `?redirect_to=templates&action=${p.get("action")}`;
   }
 }
 
