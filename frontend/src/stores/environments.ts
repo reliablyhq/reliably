@@ -6,6 +6,8 @@ import type {
   Environment,
   EnvironmentsApiJsonResponse,
   EnvironmentsPage,
+  Secret,
+  Var,
 } from "@/types/environments";
 import type { Notification } from "@/types/ui-types";
 
@@ -185,5 +187,36 @@ export const createEnvironment = async (environment: Environment) => {
     } finally {
       decreaseLoaderCounter();
     }
+  }
+};
+
+export const deleteEnvironmentSecretVar = async (key: string, type: "secret" | "variable", envId: string): Promise<boolean> => {
+  increaseLoaderCounter();
+  let success: boolean = true;
+  const url = `${baseApiUrl}/organization/${context.value}/environments/${envId}/remove/${key}`;
+  try {
+    const response = await fetch(url, { method: "DELETE" });
+    const n: Notification = {
+      title: `Environment ${type} deleted`,
+      message: `Environment ${type} ${key} was successfully deleted`,
+      type: "success",
+    };
+    addNotification(n);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: `Environment ${type} couldn't be deleted`,
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+    success = false;
+  } finally {
+    decreaseLoaderCounter();
+    return success;
   }
 };
