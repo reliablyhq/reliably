@@ -120,15 +120,15 @@ async def login_with_provider(request: Request, provider: str) -> None:
 
         redirect_to = request.query_params.get("redirect_to")
         plan = request.query_params.get("plan")
-        action = request.query_params.get("action")
+        activity = request.query_params.get("activity")
 
         if redirect_to and plan in ("start", "scale"):
             state["redirect_to"] = redirect_to
             state["plan"] = plan
 
-        elif redirect_to and action:
+        elif redirect_to and activity:
             state["redirect_to"] = redirect_to
-            state["action"] = action
+            state["activity"] = activity
 
         async with SessionLocal() as db:
             flow = await crud.create_auth_flow(db, provider, state)
@@ -334,14 +334,14 @@ async def auth_with_provider(
         qs = {"context": str(org.id)}
         redirect_to = state_data.get("redirect_to")
         plan = state_data.get("plan")
-        action = state_data.get("action")
+        activity = state_data.get("activity")
         if redirect_to and plan in ("start", "scale"):
             qs["redirect_to"] = redirect_to
             qs["plan"] = plan
 
-        if redirect_to and action:
+        if redirect_to and activity:
             qs["redirect_to"] = redirect_to
-            qs["action"] = action
+            qs["activity"] = activity
 
         if invite_reason:
             s.set_attribute("invite_reason", invite_reason)

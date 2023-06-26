@@ -40,9 +40,9 @@ const loginSubmitHandler = async () => {
           const plan = params.get("plan");
           location.replace(`/settings/organization/?plan=${plan}`);
         } else if (redirect === "templates") {
-          const action = params.get("action");
+          const activity = params.get("activity");
           location.replace(
-            `/experiments/custom-templates/create/?action=${action}`
+            `/experiments/custom-templates/create/?activity=${activity}`
           );
         }
       } else if (params.has("join")) {
