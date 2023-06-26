@@ -150,11 +150,13 @@
                   <select
                     :id="`type-${index}`"
                     v-model="templateFields[index].type"
+                    @blur="handleEnvVarType(index)"
                     required
                   >
                     <option value="-">Select a data type</option>
                     <option value="string">String</option>
-                    <option value="number">Number</option>
+                    <option value="integer">Integer</option>
+                    <option value="float">Float</option>
                     <option value="boolean">Boolean</option>
                     <option value="object">Object</option>
                   </select>
@@ -235,7 +237,10 @@
                   </div>
                 </div>
                 <div
-                  v-else-if="templateFields[index].type === 'number'"
+                  v-else-if="
+                    templateFields[index].type === 'integer' ||
+                    templateFields[index].type === 'float'
+                  "
                   class="inputWrapper"
                   :class="{
                     hasDisabledField: templateFields[index].no_default,
@@ -461,6 +466,49 @@ function handleObjectValues(index: number) {
     );
   } catch (e) {
     // Display error
+  }
+}
+
+function handleEnvVarType(index: number) {
+  const key = templateFields.value[index].key;
+  if (inputType.value === "experiment") {
+    const value = (experimentJson.value! as ExperimentDefinition)
+      .configuration![key];
+    if (
+      hasProp(value as Object, "type") &&
+      (value as EnvConfiguration).type === "env"
+    ) {
+      if (templateFields.value[index].type === "string") {
+        (value as EnvConfiguration).env_var_type = "str";
+      } else if (templateFields.value[index].type === "integer") {
+        (value as EnvConfiguration).env_var_type = "int";
+      } else if (templateFields.value[index].type === "float") {
+        (value as EnvConfiguration).env_var_type = "float";
+      } else if (templateFields.value[index].type === "boolean") {
+        (value as EnvConfiguration).env_var_type = "bool";
+      } else if (templateFields.value[index].type === "object") {
+        (value as EnvConfiguration).env_var_type = "json";
+      }
+    }
+  } else if (inputType.value === "template") {
+    const value = (experimentJson.value! as TemplateCreate).spec.template
+      .configuration![key];
+    if (
+      hasProp(value as Object, "type") &&
+      (value as EnvConfiguration).type === "env"
+    ) {
+      if (templateFields.value[index].type === "string") {
+        (value as EnvConfiguration).env_var_type = "str";
+      } else if (templateFields.value[index].type === "integer") {
+        (value as EnvConfiguration).env_var_type = "int";
+      } else if (templateFields.value[index].type === "float") {
+        (value as EnvConfiguration).env_var_type = "float";
+      } else if (templateFields.value[index].type === "boolean") {
+        (value as EnvConfiguration).env_var_type = "bool";
+      } else if (templateFields.value[index].type === "object") {
+        (value as EnvConfiguration).env_var_type = "json";
+      }
+    }
   }
 }
 
