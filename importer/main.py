@@ -22,9 +22,9 @@ def ctk_type_to_catalog_type(value: str) -> str:
         case "number":
             return "number"
         case "integer":
-            return "number"
+            return "integer"
         case "float":
-            return "number"
+            return "float"
         case "bool":
             return "boolean"
         case "boolean":
@@ -229,6 +229,11 @@ TEMPLATE = {
     }
 }
 
+DESCRIPTIONS = {
+    "action": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
+    "probe": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing."
+}
+
 
 @cli.command()
 def run(
@@ -255,9 +260,11 @@ def run(
         meta = md.renderer.metadata
         args = md.renderer.arguments
 
+        labels = list(set[meta["target"], meta["category"]])
+
         t = deepcopy(TEMPLATE)
         t["metadata"]["name"] = meta["name"]
-        t["metadata"]["labels"] = [meta["target"], meta["category"]]
+        t["metadata"]["labels"] = labels
 
         for arg in args:
             t["spec"]["schema"]["configuration"].append({
@@ -271,8 +278,8 @@ def run(
             })
 
         t["spec"]["template"]["title"] = meta["description"]
-        t["spec"]["template"]["description"] = meta["description"]
-        t["spec"]["template"]["tags"] = [meta["target"], meta["category"]]
+        t["spec"]["template"]["description"] = DESCRIPTIONS.get(meta["type"])
+        t["spec"]["template"]["tags"] = labels
 
         cfg = t["spec"]["template"]["configuration"]
         for arg in args:
