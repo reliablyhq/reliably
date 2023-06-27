@@ -406,7 +406,7 @@ const proceed = async () => {
   ) {
     if (planEnvId.value !== "") {
       newPlan.environment = {
-        provider: targetDeployment.value!.type,
+        provider: "reliably_cloud",
         id: planEnvId.value,
       };
     }

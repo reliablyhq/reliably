@@ -40,7 +40,7 @@ export interface PlanGitHubEnvironment {
 }
 
 export interface PlanReliablyEnvironment {
-  provider: "reliably_cloud" | "reliably_cli" | "container";
+  provider: "reliably_cloud";
   id?: string;
 }
 
