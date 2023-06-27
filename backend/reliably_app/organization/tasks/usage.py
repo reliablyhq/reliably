@@ -15,6 +15,7 @@ async def reset_resources_usage(event: asyncio.Event) -> None:
         a_month_ago = datetime.now().astimezone(tz=timezone.utc) - timedelta(
             days=30
         )
+        logger.debug(f"Checking resource usage since {a_month_ago.isoformat()}")
 
         try:
             async with SessionLocal() as db:
