@@ -23,7 +23,15 @@
       Created <TimeAgo :timestamp="env.created_date" />
     </section>
     <section class="environmentVarsWrapper">
-      <h2>Environment Secrets</h2>
+      <header>
+        <h2>Environment Secrets</h2>
+        <button
+          @click.prevent="displayAdd('secret')"
+          class="button button--creative"
+        >
+          Add a secret
+        </button>
+      </header>
       <p>
         Secrets are encrypted environment variables. They are accessible only by
         Reliably in the context of this environment.
@@ -31,7 +39,15 @@
       <EnvironmentSecrets :secrets="env.secrets" :env="id!" />
     </section>
     <section class="environmentVarsWrapper">
-      <h2>Environment Variables</h2>
+      <header>
+        <h2>Environment Variables</h2>
+        <button
+          @click.prevent="displayAdd('variable')"
+          class="button button--creative"
+        >
+          Add a variable
+        </button>
+      </header>
       <p>
         Variables are used for non-sensitive configuration data. They are
         accessible only by Reliably in the context of this environment.
@@ -47,6 +63,23 @@
       <template #title>Delete Environment</template>
       <template #content>
         <ConfirmDeleteEnvironment :id="env.id" @close="closeDelete" />
+      </template>
+    </ModalWindow>
+    <ModalWindow
+      v-if="isAddDisplayed"
+      :hasCloseButton="true"
+      :hasPadding="true"
+      @close="closeAdd"
+    >
+      <template #title>Add Environment Variable</template>
+      <template #content>
+        <AddEnvironmentSecretVar
+          :target="currentVar"
+          type="variable"
+          :env="env"
+          @close="closeEdit"
+        />
+        <div v-else>Something went wrong. Please try again.</div>
       </template>
     </ModalWindow>
   </article>
@@ -94,13 +127,21 @@ const setMetaData = () => {
 };
 
 const isDeleteDisplayed = ref<boolean>(false);
-
 const displayDelete = () => {
   isDeleteDisplayed.value = true;
 };
 const closeDelete = () => {
   isDeleteDisplayed.value = false;
 };
+
+const typeToAdd = ref<"secret" | "variable" | null>(null);
+const isAddDisplayed = ref<boolean>(false);
+function closeAdd() {
+  isAddDisplayed.value = false;
+}
+function displayAdd(type: string) {
+  isAddDisplayed.value = true;
+}
 
 onMounted(async () => {
   isLoading.value = true;
