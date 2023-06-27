@@ -43,9 +43,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Reports the number of instances currently in the ASG by their health status",
       "contributions": {},
-      "description": "|",
+      "description": "Reports the number of instances currently in the ASG by their health status",
       "tags": [
         "AWS",
         "ASG"

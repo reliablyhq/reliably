@@ -34,9 +34,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Wait until the desired number doesn't match the number of healthy instances for each of the auto-scaling groups matching tags provided",
       "contributions": {},
-      "description": "|",
+      "description": "Wait until the desired number doesn't match the number of healthy instances for each of the auto-scaling groups matching tags provided",
       "tags": [
         "AWS",
         "ASG"

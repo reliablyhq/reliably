@@ -52,9 +52,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Sets the maximum healthy count and minimum healthy percentage values for a services deployment configuration",
       "contributions": {},
-      "description": "|",
+      "description": "Sets the maximum healthy count and minimum healthy percentage values for a services deployment configuration",
       "tags": [
         "AWS",
         "ECS"

@@ -34,9 +34,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Delete node pool from the given cluster/zone of the provided project",
       "contributions": {},
-      "description": "|",
+      "description": "Delete node pool from the given cluster/zone of the provided project",
       "tags": [
         "Google Cloud",
         "GKE"

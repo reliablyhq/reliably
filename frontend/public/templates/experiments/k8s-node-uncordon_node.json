@@ -34,9 +34,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Uncordon nodes matching the given label name, so that pods can be scheduled on them again",
       "contributions": {},
-      "description": "|",
+      "description": "Uncordon nodes matching the given label name, so that pods can be scheduled on them again",
       "tags": [
         "Kubernetes",
         "Node"

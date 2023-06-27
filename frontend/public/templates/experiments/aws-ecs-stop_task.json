@@ -52,9 +52,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Stop a given ECS task instance. If no task_id is provided, a random task of the given service is stopped",
       "contributions": {},
-      "description": "|",
+      "description": "Stop a given ECS task instance. If no task_id is provided, a random task of the given service is stopped",
       "tags": [
         "AWS",
         "ECS"

@@ -43,9 +43,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Lookup a service endpoint by its name and returns an exception if it is not found or not initialized",
       "contributions": {},
-      "description": "|",
+      "description": "Lookup a service endpoint by its name and returns an exception if it is not found or not initialized",
       "tags": [
         "Kubernetes",
         "Utils"

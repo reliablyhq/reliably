@@ -25,9 +25,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Check if there is any scaling activity in progress for ASG matching tags",
       "contributions": {},
-      "description": "|",
+      "description": "Check if there is any scaling activity in progress for ASG matching tags",
       "tags": [
         "AWS",
         "ASG"

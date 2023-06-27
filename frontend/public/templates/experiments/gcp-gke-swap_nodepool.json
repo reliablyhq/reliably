@@ -61,9 +61,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Create a new nodepool, drain the old one so pods can be rescheduled on the new pool",
       "contributions": {},
-      "description": "|",
+      "description": "Create a new nodepool, drain the old one so pods can be rescheduled on the new pool",
       "tags": [
         "Google Cloud",
         "GKE"

@@ -97,9 +97,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Imports data into a Cloud SQL instance from a SQL dump or CSV file in Cloud Storage",
       "contributions": {},
-      "description": "|",
+      "description": "Imports data into a Cloud SQL instance from a SQL dump or CSV file in Cloud Storage",
       "tags": [
         "Google Cloud",
         "SQL"

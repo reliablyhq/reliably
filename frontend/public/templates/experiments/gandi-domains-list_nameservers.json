@@ -25,9 +25,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "List nameservers set for this domain and return them as a list of strings",
       "contributions": {},
-      "description": "|",
+      "description": "List nameservers set for this domain and return them as a list of strings",
       "tags": [
         "Gandi",
         "Domains"

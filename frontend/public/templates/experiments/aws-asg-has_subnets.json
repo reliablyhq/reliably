@@ -43,9 +43,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Determines if the provided autoscaling groups are in the provided subnets",
       "contributions": {},
-      "description": "|",
+      "description": "Determines if the provided autoscaling groups are in the provided subnets",
       "tags": [
         "AWS",
         "ASG"

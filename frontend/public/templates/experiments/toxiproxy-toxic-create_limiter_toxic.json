@@ -43,9 +43,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Closes connections when transmitted data after the limit, sets it up as a downstream, 100% toxicity",
       "contributions": {},
-      "description": "|",
+      "description": "Closes connections when transmitted data after the limit, sets it up as a downstream, 100% toxicity",
       "tags": [
         "ToxiProxy",
         "Proxy"

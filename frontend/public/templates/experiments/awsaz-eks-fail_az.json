@@ -3,7 +3,7 @@
     "name": "fail_az",
     "labels": [
       "AWS AZ",
-      "S3"
+      "AZ:EKS"
     ],
     "annotations": null
   },
@@ -61,12 +61,12 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Simulates the loss of an AZ in an AWS Region for EKS clusters with managed nodegroups",
       "contributions": {},
-      "description": "|",
+      "description": "Simulates the loss of an AZ in an AWS Region for EKS clusters with managed nodegroups",
       "tags": [
         "AWS AZ",
-        "S3"
+        "AZ:EKS"
       ],
       "configuration": {
         "az": {

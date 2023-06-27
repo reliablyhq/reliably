@@ -3,7 +3,7 @@
     "name": "fail_az",
     "labels": [
       "AWS AZ",
-      "Machine"
+      "AZ:ElastiCache"
     ],
     "annotations": null
   },
@@ -57,7 +57,7 @@
       "description": "Forces a failover for elasticache",
       "tags": [
         "AWS AZ",
-        "Machine"
+        "AZ:ElastiCache"
       ],
       "configuration": {
         "az": {

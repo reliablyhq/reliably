@@ -3,7 +3,7 @@
     "name": "fail_az",
     "labels": [
       "AWS AZ",
-      "Route 53"
+      "AZ:MQ"
     ],
     "annotations": null
   },
@@ -43,12 +43,12 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Forces a reboot for Amazon MQ (ActiveMQ) running brokers that have an active-standby setup",
       "contributions": {},
-      "description": "|",
+      "description": "Forces a reboot for Amazon MQ (ActiveMQ) running brokers that have an active-standby setup",
       "tags": [
         "AWS AZ",
-        "Route 53"
+        "AZ:MQ"
       ],
       "configuration": {
         "az": {

@@ -34,9 +34,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Attaches a previously detached EBS volume to its associated EC2 instance",
       "contributions": {},
-      "description": "|",
+      "description": "Attaches a previously detached EBS volume to its associated EC2 instance",
       "tags": [
         "AWS",
         "EC2"

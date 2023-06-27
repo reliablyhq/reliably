@@ -61,9 +61,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Stop a random number of tasks based on given task_count or task_percent",
       "contributions": {},
-      "description": "|",
+      "description": "Stop a random number of tasks based on given task_count or task_percent",
       "tags": [
         "AWS",
         "ECS"

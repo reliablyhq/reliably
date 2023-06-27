@@ -34,9 +34,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "List all domains or those matching the given TLD or FQDN filters and return the list as-is",
       "contributions": {},
-      "description": "|",
+      "description": "List all domains or those matching the given TLD or FQDN filters and return the list as-is",
       "tags": [
         "Gandi",
         "Domains"

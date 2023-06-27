@@ -3,7 +3,7 @@
     "name": "fail_az",
     "labels": [
       "AWS AZ",
-      "Utils"
+      "AZ:ASG"
     ],
     "annotations": null
   },
@@ -57,7 +57,7 @@
       "description": "Simulates the loss of an AZ in an AWS Region for AutoScalingGroups",
       "tags": [
         "AWS AZ",
-        "Utils"
+        "AZ:ASG"
       ],
       "configuration": {
         "az": {

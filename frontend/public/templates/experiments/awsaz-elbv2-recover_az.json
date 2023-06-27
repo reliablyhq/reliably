@@ -3,7 +3,7 @@
     "name": "recover_az",
     "labels": [
       "AWS AZ",
-      "Lambda"
+      "AZ:ELBv2"
     ],
     "annotations": null
   },
@@ -30,7 +30,7 @@
       "description": "Rolls back the ELB(s) that were affected by the fail_az action",
       "tags": [
         "AWS AZ",
-        "Lambda"
+        "AZ:ELBv2"
       ],
       "configuration": {
         "state_path": {

@@ -106,9 +106,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Gets metric data for a given metric in a given time period. This method allows for more data to be retrieved than get_metric_statistics",
       "contributions": {},
-      "description": "|",
+      "description": "Gets metric data for a given metric in a given time period. This method allows for more data to be retrieved than get_metric_statistics",
       "tags": [
         "AWS",
         "CloudWatch"

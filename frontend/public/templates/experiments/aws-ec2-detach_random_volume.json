@@ -43,9 +43,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Detaches a random (non-root) ebs volume from one or more EC2 instances",
       "contributions": {},
-      "description": "|",
+      "description": "Detaches a random (non-root) ebs volume from one or more EC2 instances",
       "tags": [
         "AWS",
         "EC2"

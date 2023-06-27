@@ -52,9 +52,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Remove abort request faults from the virtual service identified by name",
       "contributions": {},
-      "description": "|",
+      "description": "Remove abort request faults from the virtual service identified by name",
       "tags": [
         "Istio",
         "fault"

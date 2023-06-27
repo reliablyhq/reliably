@@ -52,9 +52,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Get a list of instance group instances associated to the EMR cluster",
       "contributions": {},
-      "description": "|",
+      "description": "Get a list of instance group instances associated to the EMR cluster",
       "tags": [
         "AWS",
         "EMR"

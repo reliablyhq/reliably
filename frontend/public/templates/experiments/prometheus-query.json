@@ -43,9 +43,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Run an instant query against a Prometheus server and returns its result as-is",
       "contributions": {},
-      "description": "|",
+      "description": "Run an instant query against a Prometheus server and returns its result as-is",
       "tags": [
         "Prometheus",
         "Prometheus"

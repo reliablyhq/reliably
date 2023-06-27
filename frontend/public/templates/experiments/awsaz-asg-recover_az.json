@@ -3,7 +3,7 @@
     "name": "recover_az",
     "labels": [
       "AWS AZ",
-      "k6"
+      "AZ:ASG"
     ],
     "annotations": null
   },
@@ -30,7 +30,7 @@
       "description": "Rolls back the ASGs that were affected by the fail_az action",
       "tags": [
         "AWS AZ",
-        "k6"
+        "AZ:ASG"
       ],
       "configuration": {
         "state_path": {

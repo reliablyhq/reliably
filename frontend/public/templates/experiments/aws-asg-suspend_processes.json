@@ -43,9 +43,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Suspends 1 or more processes on a list of auto-scaling groups",
       "contributions": {},
-      "description": "|",
+      "description": "Suspends 1 or more processes on a list of auto-scaling groups",
       "tags": [
         "AWS",
         "ASG"

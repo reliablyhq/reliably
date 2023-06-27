@@ -25,9 +25,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Disables the proxy, this is useful to simulate a proxied service being down",
       "contributions": {},
-      "description": "|",
+      "description": "Disables the proxy, this is useful to simulate a proxied service being down",
       "tags": [
         "ToxiProxy",
         "Proxy"

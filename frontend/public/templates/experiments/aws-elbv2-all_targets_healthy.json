@@ -25,9 +25,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Return true/false based on if all targets for listed target groups are healthy",
       "contributions": {},
-      "description": "|",
+      "description": "Return true/false based on if all targets for listed target groups are healthy",
       "tags": [
         "AWS",
         "ELBv2"

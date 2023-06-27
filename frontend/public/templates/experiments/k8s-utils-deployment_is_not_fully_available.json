@@ -52,9 +52,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Wait until the deployment gets into an intermediate state where not all expected replicas are available",
       "contributions": {},
-      "description": "|",
+      "description": "Wait until the deployment gets into an intermediate state where not all expected replicas are available",
       "tags": [
         "Kubernetes",
         "Utils"

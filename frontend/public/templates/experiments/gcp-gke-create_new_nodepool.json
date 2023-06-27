@@ -34,9 +34,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Create a new node pool in the given cluster/zone of the provided project",
       "contributions": {},
-      "description": "|",
+      "description": "Create a new node pool in the given cluster/zone of the provided project",
       "tags": [
         "Google Cloud",
         "GKE"

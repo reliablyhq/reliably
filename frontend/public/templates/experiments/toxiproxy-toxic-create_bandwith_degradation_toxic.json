@@ -43,9 +43,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Limit the bandwidth of a  downstream connection with a toxicity of 100%",
       "contributions": {},
-      "description": "|",
+      "description": "Limit the bandwidth of a  downstream connection with a toxicity of 100%",
       "tags": [
         "ToxiProxy",
         "Proxy"

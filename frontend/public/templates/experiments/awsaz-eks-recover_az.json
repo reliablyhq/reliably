@@ -3,7 +3,7 @@
     "name": "recover_az",
     "labels": [
       "AWS AZ",
-      "ECS"
+      "AZ:EKS"
     ],
     "annotations": null
   },
@@ -25,12 +25,12 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Rolls back the subnet(s), EC2 instance(s), ASG(s) that were affected by the fail_az action",
       "contributions": {},
-      "description": "|",
+      "description": "Rolls back the subnet(s), EC2 instance(s), ASG(s) that were affected by the fail_az action",
       "tags": [
         "AWS AZ",
-        "ECS"
+        "AZ:EKS"
       ],
       "configuration": {
         "state_path": {

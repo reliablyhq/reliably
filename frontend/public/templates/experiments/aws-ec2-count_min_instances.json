@@ -34,9 +34,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Returns whether the number of instances matching the filters is superior to the min_count parameter",
       "contributions": {},
-      "description": "|",
+      "description": "Returns whether the number of instances matching the filters is superior to the min_count parameter",
       "tags": [
         "AWS",
         "EC2"

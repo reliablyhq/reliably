@@ -34,9 +34,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "List event source mappings for the provided lambda function or ARN of the event source",
       "contributions": {},
-      "description": "|",
+      "description": "List event source mappings for the provided lambda function or ARN of the event source",
       "tags": [
         "AWS",
         "Lambda"

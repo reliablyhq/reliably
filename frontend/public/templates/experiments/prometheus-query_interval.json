@@ -61,9 +61,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Run a range query against a Prometheus server and returns its result as-is",
       "contributions": {},
-      "description": "|",
+      "description": "Run a range query against a Prometheus server and returns its result as-is",
       "tags": [
         "Prometheus",
         "Prometheus"

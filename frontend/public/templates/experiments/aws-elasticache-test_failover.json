@@ -34,9 +34,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Tests automatic failover on a single shard (also known as node groups)",
       "contributions": {},
-      "description": "|",
+      "description": "Tests automatic failover on a single shard (also known as node groups)",
       "tags": [
         "AWS",
         "ElastiCache"

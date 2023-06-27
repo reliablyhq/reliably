@@ -43,9 +43,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Detaches a random (non root) ebs volume from ec2 instances associated to an ASG",
       "contributions": {},
-      "description": "|",
+      "description": "Detaches a random (non root) ebs volume from ec2 instances associated to an ASG",
       "tags": [
         "AWS",
         "ASG"

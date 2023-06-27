@@ -97,9 +97,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Probe an endpoint to make sure it responds to an http request with the expected HTTP status code",
       "contributions": {},
-      "description": "|",
+      "description": "Probe an endpoint to make sure it responds to an http request with the expected HTTP status code",
       "tags": [
         "k6",
         "k6"

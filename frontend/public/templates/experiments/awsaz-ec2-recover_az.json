@@ -3,7 +3,7 @@
     "name": "recover_az",
     "labels": [
       "AWS AZ",
-      "Route 53"
+      "AZ:EC2"
     ],
     "annotations": null
   },
@@ -25,12 +25,12 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Rolls back the subnet(s) and/or EC2 instances that were affected by the fail_az action",
       "contributions": {},
-      "description": "|",
+      "description": "Rolls back the subnet(s) and/or EC2 instances that were affected by the fail_az action",
       "tags": [
         "AWS AZ",
-        "Route 53"
+        "AZ:EC2"
       ],
       "configuration": {
         "state_path": {

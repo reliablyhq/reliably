@@ -79,9 +79,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Drain nodes matching the given label or name, so that no pods are scheduled on them any longer and running pods are evicted",
       "contributions": {},
-      "description": "|",
+      "description": "Drain nodes matching the given label or name, so that no pods are scheduled on them any longer and running pods are evicted",
       "tags": [
         "Kubernetes",
         "Node"

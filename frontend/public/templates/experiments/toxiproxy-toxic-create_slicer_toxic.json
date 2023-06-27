@@ -61,9 +61,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Slices TCP data up into small bits, optionally adding a delay between each sliced \"packet\" with a toxicity of 100%",
       "contributions": {},
-      "description": "|",
+      "description": "Slices TCP data up into small bits, optionally adding a delay between each sliced \"packet\" with a toxicity of 100%",
       "tags": [
         "ToxiProxy",
         "Proxy"

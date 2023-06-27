@@ -34,9 +34,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Go through the list of Gandi domains and fails if any expires before the given date threshold as a relative time to now",
       "contributions": {},
-      "description": "|",
+      "description": "Go through the list of Gandi domains and fails if any expires before the given date threshold as a relative time to now",
       "tags": [
         "Gandi",
         "Domains"

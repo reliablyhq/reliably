@@ -70,9 +70,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Terminates one or more random healthy instances associated with an ALB",
       "contributions": {},
-      "description": "|",
+      "description": "Terminates one or more random healthy instances associated with an ALB",
       "tags": [
         "AWS",
         "ASG"

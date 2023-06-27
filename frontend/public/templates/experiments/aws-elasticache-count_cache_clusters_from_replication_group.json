@@ -25,9 +25,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Returns the number of cache clusters that are part of the given ReplicationGroupId",
       "contributions": {},
-      "description": "|",
+      "description": "Returns the number of cache clusters that are part of the given ReplicationGroupId",
       "tags": [
         "AWS",
         "ElastiCache"

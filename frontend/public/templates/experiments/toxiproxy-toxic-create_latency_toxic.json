@@ -52,9 +52,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Add a delay to all data going through the proxy using a downstream with a toxicity of 100%",
       "contributions": {},
-      "description": "|",
+      "description": "Add a delay to all data going through the proxy using a downstream with a toxicity of 100%",
       "tags": [
         "ToxiProxy",
         "Proxy"

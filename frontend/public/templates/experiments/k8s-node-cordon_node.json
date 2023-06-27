@@ -34,9 +34,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Cordon nodes matching the given label or name, so that no pods are scheduled on them any longer",
       "contributions": {},
-      "description": "|",
+      "description": "Cordon nodes matching the given label or name, so that no pods are scheduled on them any longer",
       "tags": [
         "Kubernetes",
         "Node"

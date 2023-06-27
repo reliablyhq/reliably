@@ -43,9 +43,9 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "|",
+      "title": "Resumes 1 or more suspended processes on a list of auto-scaling groups.",
       "contributions": {},
-      "description": "|",
+      "description": "Resumes 1 or more suspended processes on a list of auto-scaling groups.",
       "tags": [
         "AWS",
         "ASG"

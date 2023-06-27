@@ -3,7 +3,7 @@
     "name": "fail_az",
     "labels": [
       "AWS AZ",
-      "Machine"
+      "AZ:ELBv2"
     ],
     "annotations": null
   },
@@ -57,7 +57,7 @@
       "description": "Simulates the loss of an AZ in an AWS Region for LBs",
       "tags": [
         "AWS AZ",
-        "Machine"
+        "AZ:ELBv2"
       ],
       "configuration": {
         "az": {
