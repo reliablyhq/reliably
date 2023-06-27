@@ -11,7 +11,8 @@ from opentelemetry.instrumentation.asyncpg import AsyncPGInstrumentor
 from opentelemetry.instrumentation.fastapi import (  # type: ignore
     FastAPIInstrumentor,
 )
-from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
+
+# from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 from opentelemetry.instrumentation.logging import LoggingInstrumentor
 from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 from opentelemetry.propagate import set_global_textmap
@@ -56,7 +57,7 @@ def instrument_app(app: FastAPI) -> None:  # pragma: no cover
         enable_commenter=True,
         commenter_options={},
     )
-    HTTPXClientInstrumentor().instrument(tracer_provider=provider)
+    # HTTPXClientInstrumentor().instrument(tracer_provider=provider)
     FastAPIInstrumentor.instrument_app(
         app,
         tracer_provider=provider,
