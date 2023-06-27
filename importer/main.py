@@ -267,7 +267,7 @@ def run(
                 "placeholder": "",
                 "default": arg["default"],
                 "type": ctk_type_to_catalog_type(arg["type"]),
-                "required": False if arg["required"] == "false" else True
+                "required": False if arg["required"].lower() in ("false", "no") else True
             })
 
         t["spec"]["template"]["title"] = meta["description"]
