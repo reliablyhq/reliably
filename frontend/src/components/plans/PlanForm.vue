@@ -399,7 +399,8 @@ const proceed = async () => {
     };
   } else if (
     targetDeployment.value!.type === "reliably_cloud" ||
-    targetDeployment.value!.type === "reliably_cli"
+    targetDeployment.value!.type === "reliably_cli" ||
+    targetDeployment.value!.type === "container"
   ) {
     if (planEnvId.value !== "") {
       newPlan.environment = {
