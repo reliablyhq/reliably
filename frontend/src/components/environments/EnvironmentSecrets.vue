@@ -13,6 +13,14 @@
       <div
         class="environmentSecrets__actions tableList__cell tableList__cell--small"
       >
+        <button
+          class="button button--icon hasTooltip hasTooltip--bottom-center"
+          label="Edit"
+          aria-label="Edit"
+          @click.prevent="displayEdit(s)"
+        >
+          <EditIcon />
+        </button>
         <DeleteButton @click.prevent="displayDelete(s)" />
       </div>
     </li>
@@ -35,6 +43,24 @@
       <div v-else>Something went wrong. Please try again.</div>
     </template>
   </ModalWindow>
+  <ModalWindow
+    v-if="isEditDisplayed"
+    :hasCloseButton="true"
+    :hasPadding="true"
+    @close="closeEdit"
+  >
+    <template #title>Edit Secret</template>
+    <template #content>
+      <EditEnvironmentSecretVar
+        v-if="currentSecret !== null"
+        :target="currentSecret"
+        type="secret"
+        :env="env"
+        @close="closeEdit"
+      />
+      <div v-else>Something went wrong. Please try again.</div>
+    </template>
+  </ModalWindow>
 </template>
 
 <script setup lang="ts">
@@ -46,6 +72,7 @@ import { hasProp } from "@/utils/objects";
 import ConfirmDeleteEnvironmentSecretVar from "@/components/environments/ConfirmDeleteEnvironmentSecretVar.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
+import EditIcon from "@/components/svg/EditIcon.vue";
 
 const props = defineProps<{
   secrets: Secret[];
@@ -66,15 +93,24 @@ function pathOrEnv(s: Secret): string {
 const currentSecret = ref<Secret | null>(null);
 
 const isDeleteDisplayed = ref<boolean>(false);
-
 function closeDelete() {
   currentSecret.value = null;
   isDeleteDisplayed.value = false;
 }
-
 function displayDelete(s: Secret) {
   currentSecret.value = s;
   isDeleteDisplayed.value = true;
+}
+
+const isEditDisplayed = ref<boolean>(false);
+function closeEdit() {
+  currentSecret.value = null;
+  isEditDisplayed.value = false;
+}
+
+function displayEdit(s: Secret) {
+  currentSecret.value = s;
+  isEditDisplayed.value = true;
 }
 </script>
 
@@ -85,8 +121,19 @@ function displayDelete(s: Secret) {
   }
 
   &__actions {
+    color: var(--text-color-bright);
+    text-align: right;
+
     > * {
       visibility: hidden;
+    }
+
+    > * + * {
+      margin-left: var(--space-small);
+    }
+
+    .button {
+      color: var(--text-color-bright);
     }
   }
 
