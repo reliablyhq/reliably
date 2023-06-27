@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Dimension Value",
@@ -46,7 +46,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Dimensions",
@@ -55,7 +55,7 @@
           "placeholder": "",
           "default": null,
           "type": "object",
-          "required": true
+          "required": false
         },
         {
           "title": "Duration",
@@ -64,7 +64,7 @@
           "placeholder": "",
           "default": "60",
           "type": "number",
-          "required": true
+          "required": false
         },
         {
           "title": "Offset",
@@ -73,7 +73,7 @@
           "placeholder": "",
           "default": "0",
           "type": "number",
-          "required": true
+          "required": false
         },
         {
           "title": "Statistic",
@@ -82,7 +82,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Extended Statistic",
@@ -91,7 +91,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Unit",
@@ -100,7 +100,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         }
       ]
     },

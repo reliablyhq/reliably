@@ -28,7 +28,7 @@
           "placeholder": "",
           "default": null,
           "type": "number",
-          "required": true
+          "required": false
         },
         {
           "title": "Task Percent",
@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": null,
           "type": "number",
-          "required": true
+          "required": false
         },
         {
           "title": "Service",
@@ -46,7 +46,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Reason",
@@ -55,7 +55,7 @@
           "placeholder": "",
           "default": "\"Chaos Testing\"",
           "type": "string",
-          "required": true
+          "required": false
         }
       ]
     },

@@ -28,7 +28,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Status",
@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Mfa",
@@ -46,7 +46,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Owner",
@@ -55,7 +55,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         }
       ]
     },

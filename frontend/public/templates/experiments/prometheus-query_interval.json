@@ -46,7 +46,7 @@
           "placeholder": "",
           "default": "1",
           "type": "number",
-          "required": true
+          "required": false
         },
         {
           "title": "Timeout",
@@ -55,7 +55,7 @@
           "placeholder": "",
           "default": null,
           "type": "number",
-          "required": true
+          "required": false
         }
       ]
     },

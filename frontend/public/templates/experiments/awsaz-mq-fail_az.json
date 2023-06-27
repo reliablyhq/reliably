@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": "[{default_tags}]",
           "type": "object",
-          "required": true
+          "required": false
         }
       ]
     },

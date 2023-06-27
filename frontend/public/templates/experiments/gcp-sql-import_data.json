@@ -46,7 +46,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "File Type",
@@ -55,7 +55,7 @@
           "placeholder": "",
           "default": "\"sql\"",
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Import User",
@@ -64,7 +64,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Table",
@@ -73,7 +73,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Columns",
@@ -82,7 +82,7 @@
           "placeholder": "",
           "default": null,
           "type": "object",
-          "required": true
+          "required": false
         },
         {
           "title": "Wait Until Complete",
@@ -91,7 +91,7 @@
           "placeholder": "",
           "default": "true",
           "type": "boolean",
-          "required": true
+          "required": false
         }
       ]
     },

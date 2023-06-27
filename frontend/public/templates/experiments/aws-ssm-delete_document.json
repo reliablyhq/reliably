@@ -28,7 +28,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Force",
@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": "true",
           "type": "boolean",
-          "required": true
+          "required": false
         }
       ]
     },

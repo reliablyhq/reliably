@@ -19,7 +19,7 @@
           "placeholder": "",
           "default": "\"default\"",
           "type": "string",
-          "required": true
+          "required": false
         }
       ]
     },

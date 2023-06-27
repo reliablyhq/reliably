@@ -28,7 +28,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Upstream Address",
@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Enabled",
@@ -46,7 +46,7 @@
           "placeholder": "",
           "default": null,
           "type": "boolean",
-          "required": true
+          "required": false
         }
       ]
     },

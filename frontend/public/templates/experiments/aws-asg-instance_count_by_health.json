@@ -19,7 +19,7 @@
           "placeholder": "",
           "default": null,
           "type": "object",
-          "required": true
+          "required": false
         },
         {
           "title": "Tags",
@@ -28,7 +28,7 @@
           "placeholder": "",
           "default": null,
           "type": "object",
-          "required": true
+          "required": false
         },
         {
           "title": "Count Healthy",
@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": "true",
           "type": "boolean",
-          "required": true
+          "required": false
         }
       ]
     },

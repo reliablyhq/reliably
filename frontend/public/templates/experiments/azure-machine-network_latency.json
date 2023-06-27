@@ -19,7 +19,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Duration",
@@ -28,7 +28,7 @@
           "placeholder": "",
           "default": "60",
           "type": "number",
-          "required": true
+          "required": false
         },
         {
           "title": "Delay",
@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": "200",
           "type": "number",
-          "required": true
+          "required": false
         },
         {
           "title": "Jitter",
@@ -46,7 +46,7 @@
           "placeholder": "",
           "default": "50",
           "type": "number",
-          "required": true
+          "required": false
         },
         {
           "title": "Timeout",
@@ -55,7 +55,7 @@
           "placeholder": "",
           "default": "60",
           "type": "number",
-          "required": true
+          "required": false
         }
       ]
     },

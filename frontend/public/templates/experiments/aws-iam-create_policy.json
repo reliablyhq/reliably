@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": "\"/\"",
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Description",
@@ -46,7 +46,7 @@
           "placeholder": "",
           "default": "\"\"",
           "type": "string",
-          "required": true
+          "required": false
         }
       ]
     },

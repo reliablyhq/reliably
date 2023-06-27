@@ -19,7 +19,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Task Id",
@@ -28,7 +28,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Service",
@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Reason",
@@ -46,7 +46,7 @@
           "placeholder": "",
           "default": "\"Chaos Testing\"",
           "type": "string",
-          "required": true
+          "required": false
         }
       ]
     },

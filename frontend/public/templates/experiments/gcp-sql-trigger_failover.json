@@ -28,7 +28,7 @@
           "placeholder": "",
           "default": "true",
           "type": "boolean",
-          "required": true
+          "required": false
         },
         {
           "title": "Settings Version",
@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": null,
           "type": "number",
-          "required": true
+          "required": false
         }
       ]
     },

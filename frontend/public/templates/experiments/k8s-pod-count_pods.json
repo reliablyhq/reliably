@@ -28,7 +28,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Ns",
@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": "\"default\"",
           "type": "string",
-          "required": true
+          "required": false
         }
       ]
     },

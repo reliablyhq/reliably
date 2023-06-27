@@ -28,7 +28,7 @@
           "placeholder": "",
           "default": "300",
           "type": "object",
-          "required": true
+          "required": false
         }
       ]
     },

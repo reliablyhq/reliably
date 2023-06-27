@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": "200",
           "type": "number",
-          "required": true
+          "required": false
         },
         {
           "title": "Minimum Healthy Percent",
@@ -46,7 +46,7 @@
           "placeholder": "",
           "default": "100",
           "type": "number",
-          "required": true
+          "required": false
         }
       ]
     },

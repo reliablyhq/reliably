@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "File Type",
@@ -46,7 +46,7 @@
           "placeholder": "",
           "default": "\"sql\"",
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Databases",
@@ -55,7 +55,7 @@
           "placeholder": "",
           "default": null,
           "type": "object",
-          "required": true
+          "required": false
         },
         {
           "title": "Tables",
@@ -64,7 +64,7 @@
           "placeholder": "",
           "default": null,
           "type": "object",
-          "required": true
+          "required": false
         },
         {
           "title": "Export Schema Only",
@@ -73,7 +73,7 @@
           "placeholder": "",
           "default": "false",
           "type": "boolean",
-          "required": true
+          "required": false
         },
         {
           "title": "Wait Until Complete",
@@ -82,7 +82,7 @@
           "placeholder": "",
           "default": "true",
           "type": "boolean",
-          "required": true
+          "required": false
         }
       ]
     },

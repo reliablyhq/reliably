@@ -19,7 +19,7 @@
           "placeholder": "",
           "default": null,
           "type": "object",
-          "required": true
+          "required": false
         },
         {
           "title": "When",
@@ -28,7 +28,7 @@
           "placeholder": "",
           "default": "\"1 month\"",
           "type": "string",
-          "required": true
+          "required": false
         }
       ]
     },

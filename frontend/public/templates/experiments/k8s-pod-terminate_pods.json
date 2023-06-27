@@ -19,7 +19,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Name Pattern",
@@ -28,7 +28,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "All",
@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": "false",
           "type": "boolean",
-          "required": true
+          "required": false
         },
         {
           "title": "Rand",
@@ -46,7 +46,7 @@
           "placeholder": "",
           "default": "false",
           "type": "boolean",
-          "required": true
+          "required": false
         },
         {
           "title": "Mode",
@@ -55,7 +55,7 @@
           "placeholder": "",
           "default": "\"fixed\"",
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Qty",
@@ -64,7 +64,7 @@
           "placeholder": "",
           "default": "1",
           "type": "number",
-          "required": true
+          "required": false
         },
         {
           "title": "Grace Period",
@@ -73,7 +73,7 @@
           "placeholder": "",
           "default": "-1",
           "type": "number",
-          "required": true
+          "required": false
         },
         {
           "title": "Ns",
@@ -82,7 +82,7 @@
           "placeholder": "",
           "default": "\"default\"",
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Order",
@@ -91,7 +91,7 @@
           "placeholder": "",
           "default": "\"alphabetic\"",
           "type": "string",
-          "required": true
+          "required": false
         }
       ]
     },

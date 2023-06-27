@@ -46,7 +46,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         }
       ]
     },

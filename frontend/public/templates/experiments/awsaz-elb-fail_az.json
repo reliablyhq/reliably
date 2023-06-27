@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": "",
           "type": "object",
-          "required": true
+          "required": false
         },
         {
           "title": "Tags",
@@ -46,7 +46,7 @@
           "placeholder": "",
           "default": "[{default_tags}]",
           "type": "object",
-          "required": true
+          "required": false
         },
         {
           "title": "State Path",
@@ -55,7 +55,7 @@
           "placeholder": "",
           "default": "fail_az.elb.json",
           "type": "string",
-          "required": true
+          "required": false
         }
       ]
     },

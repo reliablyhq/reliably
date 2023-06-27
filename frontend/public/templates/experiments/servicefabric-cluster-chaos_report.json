@@ -19,7 +19,7 @@
           "placeholder": "",
           "default": "60",
           "type": "number",
-          "required": true
+          "required": false
         },
         {
           "title": "Start Time Utc",
@@ -28,7 +28,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "End Time Utc",
@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         }
       ]
     },

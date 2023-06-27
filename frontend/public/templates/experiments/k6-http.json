@@ -28,7 +28,7 @@
           "placeholder": "",
           "default": "\"GET\"",
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Status",
@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": "200",
           "type": "number",
-          "required": true
+          "required": false
         },
         {
           "title": "Body",
@@ -46,7 +46,7 @@
           "placeholder": "",
           "default": "\"\"",
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Headers",
@@ -55,7 +55,7 @@
           "placeholder": "",
           "default": "{}",
           "type": "object",
-          "required": true
+          "required": false
         },
         {
           "title": "Vus",
@@ -64,7 +64,7 @@
           "placeholder": "",
           "default": "1",
           "type": "number",
-          "required": true
+          "required": false
         },
         {
           "title": "Duration",
@@ -73,7 +73,7 @@
           "placeholder": "",
           "default": "\"\"",
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Debug",
@@ -82,7 +82,7 @@
           "placeholder": "",
           "default": "false",
           "type": "boolean",
-          "required": true
+          "required": false
         },
         {
           "title": "Timeout",
@@ -91,7 +91,7 @@
           "placeholder": "",
           "default": "1",
           "type": "number",
-          "required": true
+          "required": false
         }
       ]
     },

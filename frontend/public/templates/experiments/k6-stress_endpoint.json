@@ -19,7 +19,7 @@
           "placeholder": "",
           "default": null,
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Vus",
@@ -28,7 +28,7 @@
           "placeholder": "",
           "default": "1",
           "type": "number",
-          "required": true
+          "required": false
         },
         {
           "title": "Duration",
@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": "\"1s\"",
           "type": "string",
-          "required": true
+          "required": false
         }
       ]
     },

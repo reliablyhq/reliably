@@ -46,7 +46,7 @@
           "placeholder": "",
           "default": "\"default\"",
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Version",
@@ -55,7 +55,7 @@
           "placeholder": "",
           "default": "\"networking.istio.io/v1alpha3\"",
           "type": "string",
-          "required": true
+          "required": false
         }
       ]
     },

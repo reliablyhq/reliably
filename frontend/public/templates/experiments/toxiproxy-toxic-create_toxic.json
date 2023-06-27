@@ -46,7 +46,7 @@
           "placeholder": "",
           "default": "\"downstream\"",
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Toxicity",
@@ -55,7 +55,7 @@
           "placeholder": "",
           "default": "1.0",
           "type": "number",
-          "required": true
+          "required": false
         },
         {
           "title": "Attributes",
@@ -64,7 +64,7 @@
           "placeholder": "",
           "default": null,
           "type": "object",
-          "required": true
+          "required": false
         }
       ]
     },

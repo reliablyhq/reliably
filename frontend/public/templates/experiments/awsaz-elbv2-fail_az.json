@@ -37,7 +37,7 @@
           "placeholder": "",
           "default": "[{default_tags}]",
           "type": "object",
-          "required": true
+          "required": false
         },
         {
           "title": "State Path",
@@ -46,7 +46,7 @@
           "placeholder": "",
           "default": "fail_az.elbv2.json",
           "type": "string",
-          "required": true
+          "required": false
         }
       ]
     },

@@ -19,7 +19,7 @@
           "placeholder": "",
           "default": "fail_az.eks.json",
           "type": "string",
-          "required": true
+          "required": false
         }
       ]
     },
