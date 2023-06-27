@@ -58,7 +58,11 @@
         {{ errorMessage }}
       </p>
     </div>
-    <div v-else-if="configuration.type === 'number'">
+    <div
+      v-else-if="
+        configuration.type === 'integer' || configuration.type === 'float'
+      "
+    >
       <label :for="`preview-${index}`">
         {{ configuration.title }}
         <span v-if="configuration.required" class="required"> Required </span>
