@@ -72,7 +72,7 @@
           "help": "",
           "placeholder": "",
           "default": "300",
-          "type": "number",
+          "type": "integer",
           "required": false
         },
         {
@@ -81,7 +81,7 @@
           "help": "",
           "placeholder": "",
           "default": "60",
-          "type": "number",
+          "type": "integer",
           "required": false
         },
         {
@@ -90,7 +90,7 @@
           "help": "",
           "placeholder": "",
           "default": "0",
-          "type": "number",
+          "type": "integer",
           "required": false
         },
         {
@@ -108,7 +108,7 @@
       "version": "1.0.0",
       "title": "Gets metric data for a given metric in a given time period. This method allows for more data to be retrieved than get_metric_statistics",
       "contributions": {},
-      "description": "Gets metric data for a given metric in a given time period. This method allows for more data to be retrieved than get_metric_statistics",
+      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
         "AWS",
         "CloudWatch"

@@ -63,7 +63,7 @@
       "version": "1.0.0",
       "title": "Creates a Systems Manager (SSM) document",
       "contributions": {},
-      "description": "Creates a Systems Manager (SSM) document",
+      "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
         "AWS",
         "SSM"

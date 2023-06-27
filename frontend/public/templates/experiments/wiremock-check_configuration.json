@@ -27,7 +27,7 @@
       "version": "1.0.0",
       "title": "Check configuration contains valid WireMock settings",
       "contributions": {},
-      "description": "Check configuration contains valid WireMock settings",
+      "description": null,
       "tags": [
         "WireMock",
         "Wiremock"

@@ -45,7 +45,7 @@
           "help": "",
           "placeholder": "",
           "default": null,
-          "type": "number",
+          "type": "integer",
           "required": false
         },
         {
@@ -54,7 +54,7 @@
           "help": "",
           "placeholder": "",
           "default": null,
-          "type": "number",
+          "type": "integer",
           "required": false
         },
         {
@@ -81,7 +81,7 @@
       "version": "1.0.0",
       "title": "Delete nodes gracefully",
       "contributions": {},
-      "description": "Delete nodes gracefully",
+      "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
         "Kubernetes",
         "Node"

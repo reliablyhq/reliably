@@ -27,7 +27,7 @@
       "version": "1.0.0",
       "title": "Returns if desired number matches the number of healthy instances for each of the auto-scaling groups",
       "contributions": {},
-      "description": "Returns if desired number matches the number of healthy instances for each of the auto-scaling groups",
+      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
         "AWS",
         "ASG"

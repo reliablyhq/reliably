@@ -54,7 +54,7 @@
       "version": "1.0.0",
       "title": "Remove an association between a VPC and a private hosted zone",
       "contributions": {},
-      "description": "Remove an association between a VPC and a private hosted zone",
+      "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
         "AWS",
         "Route 53"

@@ -36,7 +36,7 @@
       "version": "1.0.0",
       "title": "Wait until the desired number doesn't match the number of healthy instances for each of the auto-scaling groups matching tags provided",
       "contributions": {},
-      "description": "Wait until the desired number doesn't match the number of healthy instances for each of the auto-scaling groups matching tags provided",
+      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
         "AWS",
         "ASG"

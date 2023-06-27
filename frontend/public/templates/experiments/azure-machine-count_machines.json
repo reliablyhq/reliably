@@ -27,7 +27,7 @@
       "version": "1.0.0",
       "title": "Return count of Azure virtual machines",
       "contributions": {},
-      "description": "Return count of Azure virtual machines",
+      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
         "Azure",
         "Machine"

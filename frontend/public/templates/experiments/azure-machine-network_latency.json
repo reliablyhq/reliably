@@ -27,7 +27,7 @@
           "help": "",
           "placeholder": "",
           "default": "60",
-          "type": "number",
+          "type": "integer",
           "required": false
         },
         {
@@ -36,7 +36,7 @@
           "help": "",
           "placeholder": "",
           "default": "200",
-          "type": "number",
+          "type": "integer",
           "required": false
         },
         {
@@ -45,7 +45,7 @@
           "help": "",
           "placeholder": "",
           "default": "50",
-          "type": "number",
+          "type": "integer",
           "required": false
         },
         {
@@ -54,7 +54,7 @@
           "help": "",
           "placeholder": "",
           "default": "60",
-          "type": "number",
+          "type": "integer",
           "required": false
         }
       ]
@@ -63,7 +63,7 @@
       "version": "1.0.0",
       "title": "Increases the response time of the virtual machine",
       "contributions": {},
-      "description": "Increases the response time of the virtual machine",
+      "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
         "Azure",
         "Machine"

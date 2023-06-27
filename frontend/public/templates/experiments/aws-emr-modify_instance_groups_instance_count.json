@@ -36,7 +36,7 @@
           "help": "",
           "placeholder": "",
           "default": "",
-          "type": "number",
+          "type": "integer",
           "required": true
         }
       ]
@@ -45,7 +45,7 @@
       "version": "1.0.0",
       "title": "Modify the number of instances in an instance group",
       "contributions": {},
-      "description": "Modify the number of instances in an instance group",
+      "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
         "AWS",
         "EMR"

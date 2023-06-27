@@ -63,7 +63,7 @@
           "help": "",
           "placeholder": "",
           "default": "60",
-          "type": "number",
+          "type": "integer",
           "required": false
         },
         {
@@ -72,7 +72,7 @@
           "help": "",
           "placeholder": "",
           "default": "0",
-          "type": "number",
+          "type": "integer",
           "required": false
         },
         {
@@ -108,7 +108,7 @@
       "version": "1.0.0",
       "title": "Get the value of a statistical calculation for a given metric",
       "contributions": {},
-      "description": "Get the value of a statistical calculation for a given metric",
+      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
         "AWS",
         "CloudWatch"

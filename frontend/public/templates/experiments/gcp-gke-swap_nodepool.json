@@ -54,7 +54,7 @@
           "help": "",
           "placeholder": "",
           "default": "120",
-          "type": "number",
+          "type": "integer",
           "required": false
         }
       ]
@@ -63,7 +63,7 @@
       "version": "1.0.0",
       "title": "Create a new nodepool, drain the old one so pods can be rescheduled on the new pool",
       "contributions": {},
-      "description": "Create a new nodepool, drain the old one so pods can be rescheduled on the new pool",
+      "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
         "Google Cloud",
         "GKE"

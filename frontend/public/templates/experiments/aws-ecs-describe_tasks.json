@@ -27,7 +27,7 @@
       "version": "1.0.0",
       "title": "Returns AWS response describing the tasks for a provided cluster",
       "contributions": {},
-      "description": "Returns AWS response describing the tasks for a provided cluster",
+      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
         "AWS",
         "ECS"

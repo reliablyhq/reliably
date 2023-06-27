@@ -27,7 +27,7 @@
       "version": "1.0.0",
       "title": "Return true/false based on if all targets for listed target groups are healthy",
       "contributions": {},
-      "description": "Return true/false based on if all targets for listed target groups are healthy",
+      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
         "AWS",
         "ELBv2"

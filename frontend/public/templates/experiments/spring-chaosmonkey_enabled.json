@@ -45,7 +45,7 @@
       "version": "1.0.0",
       "title": "Enquire whether Chaos Monkey is enabled on the specified service",
       "contributions": {},
-      "description": "Enquire whether Chaos Monkey is enabled on the specified service",
+      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
         "Spring",
         "Spring"

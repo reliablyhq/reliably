@@ -27,7 +27,7 @@
       "version": "1.0.0",
       "title": "Count of healthy/unhealthy targets per targetgroup",
       "contributions": {},
-      "description": "Count of healthy/unhealthy targets per targetgroup",
+      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
         "AWS",
         "ELBv2"

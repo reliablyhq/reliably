@@ -27,7 +27,7 @@
           "help": "",
           "placeholder": "",
           "default": "",
-          "type": "number",
+          "type": "integer",
           "required": true
         }
       ]
@@ -36,7 +36,7 @@
       "version": "1.0.0",
       "title": "Test a connection to a host/port",
       "contributions": {},
-      "description": "Test a connection to a host/port",
+      "description": null,
       "tags": [
         "WireMock",
         "Wiremock"
