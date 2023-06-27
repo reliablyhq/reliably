@@ -332,8 +332,10 @@ const populateFromParams = () => {
   }
   if (params.has("int")) {
     let ids = params.get("int")!;
-    let idsArr = ids.split(",");
-    planIntegrations.value = [...idsArr];
+    if (ids !== "") {
+      let idsArr = ids.split(",");
+      planIntegrations.value = [...idsArr];
+    }
   }
 };
 
