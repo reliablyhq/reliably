@@ -55,7 +55,10 @@ export function checkExperiment(object: Object): string {
 // There must be a title, and it must be a string
 function checkTitle(object: Object): boolean {
   if (hasProp(object, "title")) {
-    return typeof (object as ExperimentDefinition).title === "string";
+    return (
+      typeof (object as ExperimentDefinition).title === "string" &&
+      (object as ExperimentDefinition).title !== ""
+    );
   }
   return false;
 }
