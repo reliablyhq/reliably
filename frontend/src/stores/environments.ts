@@ -220,3 +220,41 @@ export const deleteEnvironmentSecretVar = async (key: string, type: "secret" | "
     return success;
   }
 };
+
+export const updateEnvironmentSecretVar = async (payload: Secret | Var, type: "secret" | "variable", envId: string): Promise<boolean> => {
+  increaseLoaderCounter();
+  let success: boolean = true;
+  const url = `${baseApiUrl}/organization/${context.value}/environments/${envId}/set`;
+  try {
+    const response = await fetch(url, { 
+      method: "PUT",
+        headers: {
+          Accept: "application/json, text/plain, */*",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+     });
+    const n: Notification = {
+      title: `Environment ${type} updated`,
+      message: `Environment ${type} was successfully updated`,
+      type: "success",
+    };
+    addNotification(n);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: `Environment ${type} couldn't be updated`,
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+    success = false;
+  } finally {
+    decreaseLoaderCounter();
+    return success;
+  }
+};

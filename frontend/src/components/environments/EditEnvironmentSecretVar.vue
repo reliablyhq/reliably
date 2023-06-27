@@ -1,9 +1,13 @@
 <template>
-  <p>Enter a new value for secret {{ type }}. This action cannot be undone.</p>
-  <p>Type 'DELETE' to proceed.</p>
+  <p>
+    Enter a new value for {{ type }}
+    <span class="jsonString jsonString--envvar">{{ displayedName }}</span
+    >. This action cannot be undone.
+  </p>
   <form class="form">
     <div class="inputWrapper">
-      <label for="confirmDelete"></label>
+      <label v-if="isSecretPath" for="newValue">File content</label>
+      <label v-else for="newValue">New value</label>
       <textarea
         v-if="isSecretPath"
         id="newValue"
@@ -27,7 +31,7 @@
         class="button button--creative"
         :disabled="newValue === ''"
       >
-        Delete
+        Save
       </button>
     </div>
   </form>
@@ -37,7 +41,7 @@
 import { toRefs, ref, computed } from "vue";
 import type { Secret, Var } from "@/types/environments";
 import {
-  deleteEnvironmentSecretVar,
+  updateEnvironmentSecretVar,
   fetchEnvironment,
 } from "@/stores/environments";
 
@@ -54,6 +58,14 @@ const isSecretPath = computed<boolean>(() => {
     return true;
   } else {
     return false;
+  }
+});
+
+const displayedName = computed<string>(() => {
+  if (isSecretPath.value) {
+    return (target.value as Secret).path!;
+  } else {
+    return target.value.var_name!;
   }
 });
 
@@ -80,8 +92,17 @@ const proceed = async () => {
         value: (target.value as Secret).value,
       };
     }
+  } else {
+    payload = {
+      var_name: (target.value as Var).var_name,
+      value: (target.value as Var).value,
+    };
   }
-  let s: boolean = await deleteEnvironmentSecretVar(key, type.value, env.value);
+  let s: boolean = await updateEnvironmentSecretVar(
+    payload,
+    type.value,
+    env.value
+  );
   if (s) {
     await fetchEnvironment(env.value);
     emit("close");

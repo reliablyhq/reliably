@@ -70,6 +70,7 @@ import type { Secret } from "@/types/environments";
 import { hasProp } from "@/utils/objects";
 
 import ConfirmDeleteEnvironmentSecretVar from "@/components/environments/ConfirmDeleteEnvironmentSecretVar.vue";
+import EditEnvironmentSecretVar from "@/components/environments/EditEnvironmentSecretVar.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import EditIcon from "@/components/svg/EditIcon.vue";
