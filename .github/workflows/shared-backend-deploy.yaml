@@ -12,13 +12,13 @@ on:
       RELIABLY_PROJECT_ID:
         required: true
       TEST_STRIPE_SCALE_PLAN_ID:
-        required: true
+        required: false
       TEST_STRIPE_START_PLAN_ID:
-        required: true
+        required: false
       TEST_STRIPE_API_KEY:
-        required: true
+        required: false
       TEST_STRIPE_WEBHOOK_SECRET:
-        required: true
+        required: false
 
 jobs:
   build-backend:
