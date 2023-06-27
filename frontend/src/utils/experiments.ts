@@ -66,7 +66,10 @@ function checkTitle(object: Object): boolean {
 // There must be a description, and it must be a string
 function checkDescription(object: Object): boolean {
   if (hasProp(object, "description")) {
-    return typeof (object as ExperimentDefinition).description === "string";
+    return (
+      typeof (object as ExperimentDefinition).description === "string" &&
+      (object as ExperimentDefinition).description !== ""
+    );
   }
   return false;
 }
