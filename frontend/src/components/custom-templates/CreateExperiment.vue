@@ -181,8 +181,8 @@ function getCurrentId() {
   let params = new URLSearchParams(location.search);
   if (params.has("id")) {
     id.value = params.get("id")!;
-  } else if (params.has("action")) {
-    action.value = params.get("action");
+  } else if (params.has("activity")) {
+    action.value = params.get("activity");
   }
 }
 
