@@ -330,6 +330,16 @@ const populateFromParams = () => {
       onPlanDeploymentChange();
     }
   }
+  if (params.has("env")) {
+    const rawEnv = params.get("env");
+    if (rawEnv !== null && rawEnv !== "null") {
+      if (rawEnv.startsWith("github-")) {
+        planEnvName.value = rawEnv.substring(7);
+      } else {
+        planEnvId.value = rawEnv;
+      }
+    }
+  }
   if (params.has("int")) {
     let ids = params.get("int")!;
     if (ids !== "") {
