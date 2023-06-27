@@ -409,9 +409,8 @@ function getConfKeys() {
               } else {
                 dflt = dt;
               }
-            } else if ((conf[k] as EnvConfiguration).type === "env") {
-              dflt = "";
-              type = "string";
+            }
+            if ((conf[k] as EnvConfiguration).type === "env") {
               if ((conf[k] as EnvConfiguration).env_var_type !== undefined) {
                 const envVarType: string = (conf[k] as EnvConfiguration)
                   .env_var_type!;
