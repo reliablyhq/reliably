@@ -2,6 +2,7 @@
   <ul class="environmentSecrets tableList">
     <li class="tableList__row tableList__row--header">
       <div class="tableList__cell">Name or Path</div>
+      <div class="tableList__cell"></div>
       <div class="tableList__cell tableList__cell--small">
         <span class="screen-reader-text">Actions</span>
       </div>
@@ -10,6 +11,7 @@
       <div class="tableList__cell jsonString jsonString--envvar">
         {{ pathOrEnv(s) }}
       </div>
+      <div class="tableList__cell jsonString jsonString--envvar">********</div>
       <div
         class="environmentSecrets__actions tableList__cell tableList__cell--small"
       >
