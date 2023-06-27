@@ -1,4 +1,3 @@
-import re
 from copy import deepcopy
 from pathlib import Path
 
@@ -8,7 +7,6 @@ import typer
 from mistune.plugins import table
 
 KEYS = ("name", "type", "default", "required")
-FM = re.compile(r'(?P<key>.*):(?P<content>.*)')
 
 cli = typer.Typer()
 
@@ -168,14 +166,14 @@ class ReliablyCatalogRenderer(mistune.BaseRenderer):
 
     def heading(self, text: str, level: int, **attrs) -> str:
         for line in text.split("\n"):
-            m = FM.match(line)
-            if m:
-                k = m.group("key")
+            params = line.split(":", 1)
+            if len(params) == 2:
+                k, v = params
                 self.current_fm_key = k
-                self.metadata[k] = m.group("content").strip()
-                self.current_fm_key = None
+                self.metadata[k] = v.strip()
             else:
-                self.metadata[self.current_fm_key] = f" {line.strip()}"
+                self.metadata[self.current_fm_key] = line.strip()
+        self.current_fm_key = None
 
         return text
 
@@ -206,8 +204,6 @@ class ReliablyCatalogRenderer(mistune.BaseRenderer):
     def block_code(self, code, info=None):
         return code
 
-
-md = mistune.create_markdown(renderer=ReliablyCatalogRenderer(), plugins=[catalog])
 
 TEMPLATE = {
     "metadata": {
@@ -249,6 +245,11 @@ def run(
     for doc in source_dir.glob("*.md"):
         print(f"Parsing {doc}")
         c = doc.read_text()
+
+        md = mistune.create_markdown(
+            renderer=ReliablyCatalogRenderer(),
+            plugins=[catalog]
+        )
         md.parse(c)
 
         meta = md.renderer.metadata
