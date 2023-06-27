@@ -110,7 +110,6 @@ function closeEdit() {
   currentSecret.value = null;
   isEditDisplayed.value = false;
 }
-
 function displayEdit(s: Secret) {
   currentSecret.value = s;
   isEditDisplayed.value = true;

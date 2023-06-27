@@ -1,13 +1,12 @@
 <template>
-  <p>
-    Enter a new value for {{ type }}
-    <span class="jsonString jsonString--envvar">{{ displayedName }}</span
-    >. This action cannot be undone.
-  </p>
   <form class="form">
     <div class="inputWrapper">
-      <label v-if="isSecretPath" for="newValue">File content</label>
-      <label v-else for="newValue">New value</label>
+      <label for="newValue"
+        >Enter a new value for {{ type }}
+        <span class="jsonString jsonString--envvar">{{
+          displayedName
+        }}</span></label
+      >
       <textarea
         v-if="isSecretPath"
         id="newValue"
@@ -23,6 +22,7 @@
         :placeholder="`New ${type} value`"
         v-model="newValue"
       />
+      <p class="inputWrapper__help">This action cannot be undone.</p>
     </div>
     <div class="inputWrapper">
       <button @click.prevent="cancel" class="button">Cancel</button>

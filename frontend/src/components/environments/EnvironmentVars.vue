@@ -15,6 +15,14 @@
       <div
         class="environmentVars__actions tableList__cell tableList__cell--small"
       >
+        <button
+          class="button button--icon hasTooltip hasTooltip--bottom-center"
+          label="Edit"
+          aria-label="Edit"
+          @click.prevent="displayEdit(v)"
+        >
+          <EditIcon />
+        </button>
         <DeleteButton @click.prevent="displayDelete(v)" />
       </div>
     </li>
@@ -37,6 +45,24 @@
       <div v-else>Something went wrong. Please try again.</div>
     </template>
   </ModalWindow>
+  <ModalWindow
+    v-if="isEditDisplayed"
+    :hasCloseButton="true"
+    :hasPadding="true"
+    @close="closeEdit"
+  >
+    <template #title>Edit Environment Variable</template>
+    <template #content>
+      <EditEnvironmentSecretVar
+        v-if="currentVar !== null"
+        :target="currentVar"
+        type="variable"
+        :env="env"
+        @close="closeEdit"
+      />
+      <div v-else>Something went wrong. Please try again.</div>
+    </template>
+  </ModalWindow>
 </template>
 
 <script setup lang="ts">
@@ -44,8 +70,10 @@ import { toRefs, ref } from "vue";
 import type { Var } from "@/types/environments";
 
 import ConfirmDeleteEnvironmentSecretVar from "@/components/environments/ConfirmDeleteEnvironmentSecretVar.vue";
+import EditEnvironmentSecretVar from "@/components/environments/EditEnvironmentSecretVar.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
+import EditIcon from "@/components/svg/EditIcon.vue";
 
 const props = defineProps<{
   vars: Var[];
@@ -56,15 +84,23 @@ const { vars, env } = toRefs(props);
 const currentVar = ref<Var | null>(null);
 
 const isDeleteDisplayed = ref<boolean>(false);
-
 function closeDelete() {
   currentVar.value = null;
   isDeleteDisplayed.value = false;
 }
-
 function displayDelete(v: Var) {
   currentVar.value = v;
   isDeleteDisplayed.value = true;
+}
+
+const isEditDisplayed = ref<boolean>(false);
+function closeEdit() {
+  currentVar.value = null;
+  isEditDisplayed.value = false;
+}
+function displayEdit(v: Var) {
+  currentVar.value = v;
+  isEditDisplayed.value = true;
 }
 </script>
 
@@ -75,8 +111,19 @@ function displayDelete(v: Var) {
   }
 
   &__actions {
+    color: var(--text-color-bright);
+    text-align: right;
+
     > * {
       visibility: hidden;
+    }
+
+    > * + * {
+      margin-left: var(--space-small);
+    }
+
+    .button {
+      color: var(--text-color-bright);
     }
   }
 
