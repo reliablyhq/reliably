@@ -23,20 +23,36 @@
       Created <TimeAgo :timestamp="env.created_date" />
     </section>
     <section class="environmentVarsWrapper">
-      <h2>Environment Secrets</h2>
+      <header>
+        <h2>Environment Secrets</h2>
+        <button
+          @click.prevent="displayAdd('secret')"
+          class="button button--creative button--small"
+        >
+          Add a secret
+        </button>
+      </header>
       <p>
         Secrets are encrypted environment variables. They are accessible only by
         Reliably in the context of this environment.
       </p>
-      <EnvironmentSecrets :secrets="env.secrets" />
+      <EnvironmentSecrets :secrets="env.secrets" :env="id!" />
     </section>
     <section class="environmentVarsWrapper">
-      <h2>Environment Variables</h2>
+      <header>
+        <h2>Environment Variables</h2>
+        <button
+          @click.prevent="displayAdd('variable')"
+          class="button button--creative button--small"
+        >
+          Add a variable
+        </button>
+      </header>
       <p>
         Variables are used for non-sensitive configuration data. They are
         accessible only by Reliably in the context of this environment.
       </p>
-      <EnvironmentVars :vars="env.envvars" />
+      <EnvironmentVars :vars="env.envvars" :env="id!" />
     </section>
     <ModalWindow
       v-if="isDeleteDisplayed"
@@ -47,6 +63,23 @@
       <template #title>Delete Environment</template>
       <template #content>
         <ConfirmDeleteEnvironment :id="env.id" @close="closeDelete" />
+      </template>
+    </ModalWindow>
+    <ModalWindow
+      v-if="isAddDisplayed"
+      :hasCloseButton="true"
+      :hasPadding="true"
+      @close="closeAdd"
+    >
+      <template #title>Add Environment {{ typeToAdd }}</template>
+      <template #content>
+        <AddEnvironmentSecretVar
+          v-if="typeToAdd !== null"
+          :type="typeToAdd"
+          :env="env.id"
+          @close="closeAdd"
+        />
+        <div v-else>Something went wrong. Please try again.</div>
       </template>
     </ModalWindow>
   </article>
@@ -66,6 +99,7 @@ import NoData from "@/components/_ui/NoData.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeleteEnvironment from "@/components/environments/ConfirmDeleteEnvironment.vue";
+import AddEnvironmentSecretVar from "@/components/environments/AddEnvironmentSecretVar.vue";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
@@ -94,13 +128,25 @@ const setMetaData = () => {
 };
 
 const isDeleteDisplayed = ref<boolean>(false);
-
 const displayDelete = () => {
   isDeleteDisplayed.value = true;
 };
 const closeDelete = () => {
   isDeleteDisplayed.value = false;
 };
+
+const typeToAdd = ref<"secret" | "variable" | null>(null);
+const isAddDisplayed = ref<boolean>(false);
+function closeAdd() {
+  typeToAdd.value = null;
+  isAddDisplayed.value = false;
+}
+function displayAdd(type: string) {
+  if (type === "secret" || type === "variable") {
+    typeToAdd.value = type;
+  }
+  isAddDisplayed.value = true;
+}
 
 onMounted(async () => {
   isLoading.value = true;
@@ -126,6 +172,11 @@ onMounted(async () => {
   }
 
   .environmentVarsWrapper {
+    header {
+      display: flex;
+      justify-content: space-between;
+    }
+
     h2 {
       margin-bottom: 0;
     }
