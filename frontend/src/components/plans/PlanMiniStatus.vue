@@ -26,6 +26,8 @@ const statusClass = computed<string>(() => {
     return "planStatus--running";
   } else if (status.value.status === "completed") {
     return "planStatus--completed";
+  } else if (status.value.status === "deleting") {
+    return "planStatus--deleting";
   } else {
     return "planStatus--unknown";
   }
@@ -48,6 +50,8 @@ const statusLabel = computed<string>(() => {
     return "Running";
   } else if (status.value.status === "completed") {
     return "Completed";
+  } else if (status.value.status === "deleting") {
+    return "Deleting";
   } else {
     return "Unknown";
   }
@@ -83,6 +87,10 @@ const statusLabel = computed<string>(() => {
 
   &--completed {
     background-color: var(--statusColor-ok);
+  }
+
+  &--deleting {
+    background-color: var(--statusColor-ko-dim);
   }
 
   &--running {
