@@ -90,9 +90,13 @@ def render_table_cell(renderer, text, align=None, head=False):
             }
 
         key = KEYS[renderer.current_argument_index]
-        renderer.current_argument[key] = text
+        renderer.current_argument[key] = text.strip()
         if key == "default" and text == "null":
             renderer.current_argument[key] = None
+        if key == "default" and text == "true":
+            renderer.current_argument[key] = True
+        if key == "default" and text == "false":
+            renderer.current_argument[key] = False
         renderer.current_argument_index += 1
         
     return ""
@@ -260,7 +264,7 @@ def run(
         meta = md.renderer.metadata
         args = md.renderer.arguments
 
-        labels = list(set[meta["target"], meta["category"]])
+        labels = list(set([meta["target"], meta["category"]]))
 
         t = deepcopy(TEMPLATE)
         t["metadata"]["name"] = meta["name"]

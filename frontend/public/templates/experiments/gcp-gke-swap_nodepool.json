@@ -35,7 +35,7 @@
           "key": "wait_until_complete",
           "help": "",
           "placeholder": "",
-          "default": "true",
+          "default": true,
           "type": "boolean",
           "required": false
         },
@@ -44,7 +44,7 @@
           "key": "delete_old_node_pool",
           "help": "",
           "placeholder": "",
-          "default": "false",
+          "default": false,
           "type": "boolean",
           "required": false
         },
@@ -82,12 +82,12 @@
         "wait_until_complete": {
           "type": "env",
           "key": "RELIABLY_PARAM_WAIT_UNTIL_COMPLETE",
-          "default": "true"
+          "default": true
         },
         "delete_old_node_pool": {
           "type": "env",
           "key": "RELIABLY_PARAM_DELETE_OLD_NODE_POOL",
-          "default": "false"
+          "default": false
         },
         "drain_timeout": {
           "type": "env",

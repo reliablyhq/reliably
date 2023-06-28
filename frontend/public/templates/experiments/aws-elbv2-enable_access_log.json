@@ -26,7 +26,7 @@
           "key": "enable",
           "help": "",
           "placeholder": "",
-          "default": "false",
+          "default": false,
           "type": "boolean",
           "required": false
         },
@@ -59,7 +59,7 @@
         "enable": {
           "type": "env",
           "key": "RELIABLY_PARAM_ENABLE",
-          "default": "false"
+          "default": false
         },
         "bucket_name": {
           "type": "env",

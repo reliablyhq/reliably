@@ -2,7 +2,6 @@
   "metadata": {
     "name": "http",
     "labels": [
-      "k6",
       "k6"
     ],
     "annotations": null
@@ -80,7 +79,7 @@
           "key": "debug",
           "help": "",
           "placeholder": "",
-          "default": "false",
+          "default": false,
           "type": "boolean",
           "required": false
         },
@@ -101,7 +100,6 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "k6",
         "k6"
       ],
       "configuration": {
@@ -143,7 +141,7 @@
         "debug": {
           "type": "env",
           "key": "RELIABLY_PARAM_DEBUG",
-          "default": "false"
+          "default": false
         },
         "timeout": {
           "type": "env",

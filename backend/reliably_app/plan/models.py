@@ -36,6 +36,7 @@ class Plan(Base):
     executions_count = Column(Integer, nullable=True, default=0)
     error = Column(String)
     definition = Column(JSONB, nullable=False)
+    last_executions_info = Column(JSONB, nullable=True)
 
 
 class Schedulable(Base):

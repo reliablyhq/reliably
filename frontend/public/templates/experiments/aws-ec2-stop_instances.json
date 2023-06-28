@@ -44,7 +44,7 @@
           "key": "force",
           "help": "",
           "placeholder": "",
-          "default": "false",
+          "default": false,
           "type": "boolean",
           "required": false
         }
@@ -75,7 +75,7 @@
         "force": {
           "type": "env",
           "key": "RELIABLY_PARAM_FORCE",
-          "default": "false"
+          "default": false
         }
       },
       "method": [

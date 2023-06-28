@@ -124,12 +124,24 @@ async def create(
         )
 
     if in_plan:
-        async with SessionLocal() as session:
-            await plan.crud.update_executions_count(
-                session,
-                org.id,  # type: ignore
-                str(exec.plan_id),  # type: ignore
-            )
+        try:
+            async with SessionLocal() as session:
+                await plan.crud.update_executions_count(
+                    session,
+                    org.id,  # type: ignore
+                    str(exec.plan_id),  # type: ignore
+                )
+
+            async with SessionLocal() as session:
+                await plan.crud.update_last_running_execution_info(
+                    session,
+                    org.id,  # type: ignore
+                    str(exec.plan_id),  # type: ignore
+                    x.id,  # type: ignore
+                    x.created_date.isoformat(),
+                )
+        except Exception:
+            logger.error("Failed to update plan stats", exc_info=True)
 
     return x
 
@@ -285,38 +297,54 @@ async def set_user_state(
                 )
 
         if state.current == "finished":
-            async with SessionLocal() as session:
-                x = await crud.get_execution(session, exec.id)  # type: ignore
-                if x:
-                    journal = cast(Dict, x.result)
-
-                    start = cast(datetime, x.created_date).replace(
-                        tzinfo=timezone.utc
+            try:
+                async with SessionLocal() as session:
+                    x = await crud.get_execution(
+                        session, exec.id  # type: ignore
                     )
-                    end = datetime.utcnow().replace(tzinfo=timezone.utc)
-                    fix_end_date(journal, end)
-                    flag_modified(x, "result")
-                    duration = math.ceil((end - start).total_seconds() / 60.0)
+                    if x:
+                        journal = cast(Dict, x.result)
 
-            async with SessionLocal() as session:
-                await organization.crud.update_consumed_minutes(
-                    session, org.id, duration  # type: ignore
+                        start = cast(datetime, x.created_date).replace(
+                            tzinfo=timezone.utc
+                        )
+                        end = datetime.utcnow().replace(tzinfo=timezone.utc)
+                        fix_end_date(journal, end)
+                        flag_modified(x, "result")
+                        duration = math.ceil(
+                            (end - start).total_seconds() / 60.0
+                        )
+
+                async with SessionLocal() as session:
+                    await organization.crud.update_consumed_minutes(
+                        session, org.id, duration  # type: ignore
+                    )
+
+                await series.crud.experiment.consume_execution(
+                    org.id,  # type: ignore
+                    exp.id,  # type: ignore
+                    exec.id,  # type: ignore
+                    exec.plan_id,  # type: ignore
+                    journal,
                 )
 
-            await series.crud.experiment.consume_execution(
-                org.id,  # type: ignore
-                exp.id,  # type: ignore
-                exec.id,  # type: ignore
-                exec.plan_id,  # type: ignore
-                journal,
-            )
+                await series.crud.org.consume_execution(
+                    org.id,  # type: ignore
+                    exp.id,  # type: ignore
+                    exec.id,  # type: ignore
+                    journal,
+                )
 
-            await series.crud.org.consume_execution(
-                org.id,  # type: ignore
-                exp.id,  # type: ignore
-                exec.id,  # type: ignore
-                journal,
-            )
+                async with SessionLocal() as session:
+                    await plan.crud.update_last_completed_execution_info(
+                        session,
+                        org.id,  # type: ignore
+                        state.plan_id,  # type: ignore
+                        exec.id,  # type: ignore
+                        state.finished_on.isoformat(),
+                    )
+            except Exception:
+                logger.error("Failed to update plan stats", exc_info=True)
 
 
 @router.get(

@@ -26,7 +26,7 @@
           "key": "wait_until_complete",
           "help": "",
           "placeholder": "",
-          "default": "true",
+          "default": true,
           "type": "boolean",
           "required": false
         }
@@ -50,7 +50,7 @@
         "wait_until_complete": {
           "type": "env",
           "key": "RELIABLY_PARAM_WAIT_UNTIL_COMPLETE",
-          "default": "true"
+          "default": true
         }
       },
       "method": [

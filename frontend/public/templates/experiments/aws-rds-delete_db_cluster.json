@@ -26,7 +26,7 @@
           "key": "skip_final_snapshot",
           "help": "",
           "placeholder": "",
-          "default": "true",
+          "default": true,
           "type": "boolean",
           "required": false
         },
@@ -59,7 +59,7 @@
         "skip_final_snapshot": {
           "type": "env",
           "key": "RELIABLY_PARAM_SKIP_FINAL_SNAPSHOT",
-          "default": "true"
+          "default": true
         },
         "db_snapshot_identifier": {
           "type": "env",

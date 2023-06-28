@@ -2,8 +2,8 @@
   "metadata": {
     "name": "terminate_pods",
     "labels": [
-      "Kubernetes",
-      "Pod"
+      "Pod",
+      "Kubernetes"
     ],
     "annotations": null
   },
@@ -35,7 +35,7 @@
           "key": "all",
           "help": "",
           "placeholder": "",
-          "default": "false",
+          "default": false,
           "type": "boolean",
           "required": false
         },
@@ -44,7 +44,7 @@
           "key": "rand",
           "help": "",
           "placeholder": "",
-          "default": "false",
+          "default": false,
           "type": "boolean",
           "required": false
         },
@@ -101,8 +101,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Kubernetes",
-        "Pod"
+        "Pod",
+        "Kubernetes"
       ],
       "configuration": {
         "label_selector": {
@@ -116,12 +116,12 @@
         "all": {
           "type": "env",
           "key": "RELIABLY_PARAM_ALL",
-          "default": "false"
+          "default": false
         },
         "rand": {
           "type": "env",
           "key": "RELIABLY_PARAM_RAND",
-          "default": "false"
+          "default": false
         },
         "mode": {
           "type": "env",

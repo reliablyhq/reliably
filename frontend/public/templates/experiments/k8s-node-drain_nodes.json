@@ -35,7 +35,7 @@
           "key": "delete_pods_with_local_storage",
           "help": "",
           "placeholder": "",
-          "default": "false",
+          "default": false,
           "type": "boolean",
           "required": false
         },
@@ -98,7 +98,7 @@
         "delete_pods_with_local_storage": {
           "type": "env",
           "key": "RELIABLY_PARAM_DELETE_PODS_WITH_LOCAL_STORAGE",
-          "default": "false"
+          "default": false
         },
         "timeout": {
           "type": "env",

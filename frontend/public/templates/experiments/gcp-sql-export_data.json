@@ -71,7 +71,7 @@
           "key": "export_schema_only",
           "help": "",
           "placeholder": "",
-          "default": "false",
+          "default": false,
           "type": "boolean",
           "required": false
         },
@@ -80,7 +80,7 @@
           "key": "wait_until_complete",
           "help": "",
           "placeholder": "",
-          "default": "true",
+          "default": true,
           "type": "boolean",
           "required": false
         }
@@ -126,12 +126,12 @@
         "export_schema_only": {
           "type": "env",
           "key": "RELIABLY_PARAM_EXPORT_SCHEMA_ONLY",
-          "default": "false"
+          "default": false
         },
         "wait_until_complete": {
           "type": "env",
           "key": "RELIABLY_PARAM_WAIT_UNTIL_COMPLETE",
-          "default": "true"
+          "default": true
         }
       },
       "method": [

@@ -2,8 +2,8 @@
   "metadata": {
     "name": "read_pod_logs",
     "labels": [
-      "Kubernetes",
-      "Pod"
+      "Pod",
+      "Kubernetes"
     ],
     "annotations": null
   },
@@ -44,7 +44,7 @@
           "key": "from_previous",
           "help": "",
           "placeholder": "",
-          "default": "false",
+          "default": false,
           "type": "boolean",
           "required": false
         },
@@ -74,8 +74,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "Kubernetes",
-        "Pod"
+        "Pod",
+        "Kubernetes"
       ],
       "configuration": {
         "name": {
@@ -94,7 +94,7 @@
         "from_previous": {
           "type": "env",
           "key": "RELIABLY_PARAM_FROM_PREVIOUS",
-          "default": "false"
+          "default": false
         },
         "label_selector": {
           "type": "env",

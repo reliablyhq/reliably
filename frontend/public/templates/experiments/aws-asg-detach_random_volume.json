@@ -2,8 +2,8 @@
   "metadata": {
     "name": "detach_random_volume",
     "labels": [
-      "AWS",
-      "ASG"
+      "ASG",
+      "AWS"
     ],
     "annotations": null
   },
@@ -35,7 +35,7 @@
           "key": "force",
           "help": "",
           "placeholder": "",
-          "default": "true",
+          "default": true,
           "type": "boolean",
           "required": false
         }
@@ -47,8 +47,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "AWS",
-        "ASG"
+        "ASG",
+        "AWS"
       ],
       "configuration": {
         "asg_names": {
@@ -62,7 +62,7 @@
         "force": {
           "type": "env",
           "key": "RELIABLY_PARAM_FORCE",
-          "default": "true"
+          "default": true
         }
       },
       "method": [

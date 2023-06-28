@@ -68,6 +68,21 @@ class PlanBase(BaseSchema):  # pragma: no cover
     experiments: List[UUID4]
 
 
+class PlanLastRunningExecutionInfo(BaseSchema):
+    id: UUID4 | None
+    timestamp: datetime | None
+
+
+class PlanLastTerminatedExecutionInfo(BaseSchema):
+    id: UUID4 | None
+    timestamp: datetime | None
+
+
+class PlanLastExecutionInfo(BaseSchema):
+    running: PlanLastRunningExecutionInfo | None
+    terminated: PlanLastTerminatedExecutionInfo | None
+
+
 class Plan(BaseSchema):
     id: UUID4
     org_id: UUID4
@@ -77,6 +92,7 @@ class Plan(BaseSchema):
     status: PlanStatus
     error: str | None
     executions_count: int | None
+    last_executions_info: PlanLastExecutionInfo | None
 
     class Config:
         orm_mode = True

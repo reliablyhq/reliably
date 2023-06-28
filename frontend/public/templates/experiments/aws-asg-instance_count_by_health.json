@@ -2,8 +2,8 @@
   "metadata": {
     "name": "instance_count_by_health",
     "labels": [
-      "AWS",
-      "ASG"
+      "ASG",
+      "AWS"
     ],
     "annotations": null
   },
@@ -35,7 +35,7 @@
           "key": "count_healthy",
           "help": "",
           "placeholder": "",
-          "default": "true",
+          "default": true,
           "type": "boolean",
           "required": false
         }
@@ -47,8 +47,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "AWS",
-        "ASG"
+        "ASG",
+        "AWS"
       ],
       "configuration": {
         "asg_names": {
@@ -62,7 +62,7 @@
         "count_healthy": {
           "type": "env",
           "key": "RELIABLY_PARAM_COUNT_HEALTHY",
-          "default": "true"
+          "default": true
         }
       },
       "method": [

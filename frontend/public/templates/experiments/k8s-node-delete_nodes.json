@@ -26,7 +26,7 @@
           "key": "all",
           "help": "",
           "placeholder": "",
-          "default": "false",
+          "default": false,
           "type": "boolean",
           "required": false
         },
@@ -35,7 +35,7 @@
           "key": "rand",
           "help": "",
           "placeholder": "",
-          "default": "false",
+          "default": false,
           "type": "boolean",
           "required": false
         },
@@ -94,12 +94,12 @@
         "all": {
           "type": "env",
           "key": "RELIABLY_PARAM_ALL",
-          "default": "false"
+          "default": false
         },
         "rand": {
           "type": "env",
           "key": "RELIABLY_PARAM_RAND",
-          "default": "false"
+          "default": false
         },
         "count": {
           "type": "env",

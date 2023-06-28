@@ -2,7 +2,6 @@
   "metadata": {
     "name": "query_interval",
     "labels": [
-      "Prometheus",
       "Prometheus"
     ],
     "annotations": null
@@ -65,7 +64,6 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "Prometheus",
         "Prometheus"
       ],
       "configuration": {

@@ -3,7 +3,17 @@ from typing import List
 
 import orjson
 from pydantic import UUID4
-from sqlalchemy import asc, delete, desc, func, select, update
+from sqlalchemy import (
+    asc,
+    cast as sa_cast,
+    delete,
+    desc,
+    func,
+    literal_column,
+    select,
+    update,
+)
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from reliably_app import execution
@@ -37,6 +47,7 @@ async def create_plan(
         definition=plan_dict,
         ref=secrets.token_hex(16),
         status=schemas.PlanStatus.creating,
+        last_executions_info={"running": None, "terminated": None},
     )
     db.add(db_env)
     await db.commit()
@@ -292,6 +303,74 @@ async def update_executions_count(
             .scalar_subquery()
         )
     )
+    await db.commit()
+
+
+async def update_last_completed_execution_info(
+    db: AsyncSession,
+    org_id: UUID4,
+    plan_id: UUID4,
+    execution_id: UUID4,
+    timestamp: str,
+) -> None:
+    await db.execute(
+        update(models.Plan)
+        .where(models.Plan.id == str(plan_id))
+        .where(models.Plan.org_id == str(org_id))
+        .values(
+            last_executions_info=select(
+                func.jsonb_set(
+                    sa_cast(models.Plan.last_executions_info, JSONB),
+                    literal_column("'{terminated}'"),
+                    sa_cast(  # type: ignore
+                        {
+                            "id": str(execution_id),  # noqa
+                            "timestamp": timestamp,  # noqa
+                        },
+                        JSONB,
+                    ),
+                )
+            )
+            .where(models.Plan.id == str(plan_id))
+            .where(models.Plan.org_id == str(org_id))
+            .scalar_subquery()
+        )
+    )
+
+    await db.commit()
+
+
+async def update_last_running_execution_info(
+    db: AsyncSession,
+    org_id: UUID4,
+    plan_id: UUID4,
+    execution_id: UUID4,
+    timestamp: str,
+) -> None:
+    await db.execute(
+        update(models.Plan)
+        .where(models.Plan.id == str(plan_id))
+        .where(models.Plan.org_id == str(org_id))
+        .values(
+            last_executions_info=select(
+                func.jsonb_set(
+                    sa_cast(models.Plan.last_executions_info, JSONB),
+                    literal_column("'{running}'"),
+                    sa_cast(  # type: ignore
+                        {
+                            "id": str(execution_id),  # noqa
+                            "timestamp": timestamp,  # noqa
+                        },
+                        JSONB,
+                    ),
+                )
+            )
+            .where(models.Plan.id == str(plan_id))
+            .where(models.Plan.org_id == str(org_id))
+            .scalar_subquery()
+        )
+    )
+
     await db.commit()
 
 

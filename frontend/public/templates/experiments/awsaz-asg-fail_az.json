@@ -26,7 +26,7 @@
           "key": "dry_run",
           "help": "",
           "placeholder": "",
-          "default": "",
+          "default": true,
           "type": "boolean",
           "required": true
         },
@@ -35,7 +35,7 @@
           "key": "tags",
           "help": "",
           "placeholder": "",
-          "default": "[{default_tags}]",
+          "default": "[{\"Key\": \"AZ_FAILURE\", \"Value\": \"True\"}]",
           "type": "object",
           "required": false
         },
@@ -68,12 +68,12 @@
         "dry_run": {
           "type": "env",
           "key": "RELIABLY_PARAM_DRY_RUN",
-          "default": ""
+          "default": true
         },
         "tags": {
           "type": "env",
           "key": "RELIABLY_PARAM_TAGS",
-          "default": "[{default_tags}]"
+          "default": "[{\"Key\": \"AZ_FAILURE\", \"Value\": \"True\"}]"
         },
         "state_path": {
           "type": "env",
