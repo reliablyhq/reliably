@@ -75,11 +75,7 @@
               >{{ shortenUuid(p.definition.environment.id!) }}</a
             >
           </dd>
-          <dd
-            v-else
-          >
-            -
-          </dd>
+          <dd v-else>-</dd>
         </div>
         <div class="planDetails__item">
           <dt>Deployment</dt>
@@ -323,6 +319,14 @@ const closeDelete = () => {
   isDeleteDisplayed.value = false;
 };
 
+let refreshInterval: ReturnType<typeof setInterval>;
+async function refreshPlan(): Promise<void> {
+  await getPlan();
+  if (computedStatus.value.status === "finished") {
+    clearInterval(refreshInterval);
+  }
+}
+
 onMounted(async () => {
   isLoading.value = true;
   getCurrentId();
@@ -332,6 +336,8 @@ onMounted(async () => {
   await buildIntegrationsList();
   await buildExperimentsList();
   isLoading.value = false;
+
+  refreshInterval = setInterval(refreshPlan, 10000);
 });
 </script>
 
