@@ -46,7 +46,7 @@ async def create_plan(
 
 async def get_plan(
     db: AsyncSession,
-    plan_id: UUID4,
+    plan_id: UUID4 | str,
     status: schemas.PlanStatus | None = schemas.PlanStatus.deleted,
 ) -> models.Plan | None:
     q = select(models.Plan).where(models.Plan.id == str(plan_id))
@@ -118,7 +118,7 @@ async def does_plan_belong_to_org(
 
 async def set_status(
     db: AsyncSession,
-    plan_id: UUID4,
+    plan_id: UUID4 | str,
     status: schemas.PlanStatus,
     error: str | None = None,
 ) -> None:

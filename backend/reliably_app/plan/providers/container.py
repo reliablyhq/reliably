@@ -4,11 +4,12 @@ from typing import Dict, List, cast
 
 import docker
 from docker.errors import NotFound
+from docker.models.containers import Container
 
 from reliably_app import agent, deployment, environment, integration, job, token
 from reliably_app.config import get_settings
 from reliably_app.database import SessionLocal
-from reliably_app.plan import schemas
+from reliably_app.plan import crud, schemas
 from reliably_app.plan.errors import PlanFailedError
 
 __all__ = ["delete_plan", "execute_plan"]
@@ -24,6 +25,8 @@ async def execute_plan(
     org_id: str,
     user_id: str,
 ) -> None:
+    from reliably_app.background import add_background_async_task
+
     logger.info(f"Executing plan {str(plan.id)} locally")
 
     if plan.definition.schedule.type == "cron":
@@ -57,7 +60,7 @@ async def execute_plan(
 
     token = await create_agent_token(str(plan.id), org_id, user_id)
 
-    await asyncio.to_thread(
+    container_id = await asyncio.to_thread(
         run_container,
         plan,
         cast(
@@ -69,6 +72,11 @@ async def execute_plan(
         org_id,
         user_id,
         token,
+    )
+
+    plan_id = str(plan.id)
+    add_background_async_task(
+        supervise_container(container_id, plan_id), name=f"Supervisor-{plan_id}"
     )
 
 
@@ -109,7 +117,7 @@ def run_container(
     org_id: str,
     user_id: str,
     token: str,
-) -> None:
+) -> str:
     settings = get_settings()
 
     name = str(plan.id)
@@ -174,6 +182,8 @@ def run_container(
 
     logger.info(f"Created Docker container [ID: {c.id}]")
 
+    return c.id
+
 
 def stop_and_remove_container(
     plan: schemas.Plan,
@@ -217,3 +227,66 @@ async def create_agent_token(plan_id: str, org_id: str, user_id: str) -> str:
             )
 
         return agt_token.token.decode("utf-8")
+
+
+def get_container(container_id: str) -> Container | None:
+    client = docker.from_env()
+    try:
+        return client.containers.get(container_id)
+    except NotFound:
+        return None
+
+
+async def supervise_container(container_id: str, plan_id: str) -> None:
+    wait_for = 3
+    while True:
+        async with SessionLocal() as db:
+            pl = await crud.get_plan(db, plan_id)
+
+        if not pl:
+            return None
+
+        p = schemas.Plan.from_orm(pl)
+        if p.status in (
+            schemas.PlanStatus.creation_error,
+            schemas.PlanStatus.running,
+            schemas.PlanStatus.completed,
+            schemas.PlanStatus.running_error,
+        ):
+            # we properly started the container, even if the plan fails
+            # the correct status will be recorded for the plan
+            return None
+
+        logger.debug(f"Checking on container {container_id} for plan {plan_id}")
+        ct = await asyncio.to_thread(get_container, container_id=container_id)
+
+        if pl and not ct:
+            logger.debug(
+                f"Container {container_id} is gone but plan "
+                f"{plan_id} still exists"
+            )
+            return None
+
+        if not ct:
+            return None
+
+        if p and ct.status == "exited":
+            if p.status in (
+                schemas.PlanStatus.creating,
+                schemas.PlanStatus.created,
+            ):
+                logger.warning(
+                    f"Container {container_id} exited before "
+                    f"plan {plan_id} started"
+                )
+                async with SessionLocal() as db:
+                    await crud.set_status(
+                        db,
+                        plan_id,
+                        schemas.PlanStatus.creation_error,
+                        error="Container exited abnormally",
+                    )
+                return None
+
+        await asyncio.sleep(wait_for)
+        wait_for += 3
