@@ -107,6 +107,10 @@ function displayEdit(v: Var) {
   currentVar.value = v;
   isEditDisplayed.value = true;
 }
+
+function refreshEnvironment() {
+  emit("refresh-environment");
+}
 </script>
 
 <style lang="scss">

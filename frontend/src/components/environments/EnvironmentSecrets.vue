@@ -119,6 +119,10 @@ function displayEdit(s: Secret) {
   currentSecret.value = s;
   isEditDisplayed.value = true;
 }
+
+function refreshEnvironment() {
+  emit("refresh-environment");
+}
 </script>
 
 <style lang="scss">
