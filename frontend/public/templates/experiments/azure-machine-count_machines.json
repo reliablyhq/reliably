@@ -35,7 +35,8 @@
       "configuration": {
         "filter": {
           "type": "env",
-          "key": "RELIABLY_PARAM_FILTER"
+          "key": "RELIABLY_PARAM_FILTER",
+          "env_var_type": "str"
         }
       },
       "method": [

@@ -2,8 +2,8 @@
   "metadata": {
     "name": "get_metric_statistics",
     "labels": [
-      "AWS",
-      "CloudWatch"
+      "CloudWatch",
+      "AWS"
     ],
     "annotations": null
   },
@@ -110,53 +110,63 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "AWS",
-        "CloudWatch"
+        "CloudWatch",
+        "AWS"
       ],
       "configuration": {
         "namespace": {
           "type": "env",
           "key": "RELIABLY_PARAM_NAMESPACE",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "metric_name": {
           "type": "env",
           "key": "RELIABLY_PARAM_METRIC_NAME",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "dimension_name": {
           "type": "env",
-          "key": "RELIABLY_PARAM_DIMENSION_NAME"
+          "key": "RELIABLY_PARAM_DIMENSION_NAME",
+          "env_var_type": "str"
         },
         "dimension_value": {
           "type": "env",
-          "key": "RELIABLY_PARAM_DIMENSION_VALUE"
+          "key": "RELIABLY_PARAM_DIMENSION_VALUE",
+          "env_var_type": "str"
         },
         "dimensions": {
           "type": "env",
-          "key": "RELIABLY_PARAM_DIMENSIONS"
+          "key": "RELIABLY_PARAM_DIMENSIONS",
+          "env_var_type": "json"
         },
         "duration": {
           "type": "env",
           "key": "RELIABLY_PARAM_DURATION",
-          "default": 60
+          "default": 60,
+          "env_var_type": "integer"
         },
         "offset": {
           "type": "env",
           "key": "RELIABLY_PARAM_OFFSET",
-          "default": 0
+          "default": 0,
+          "env_var_type": "integer"
         },
         "statistic": {
           "type": "env",
-          "key": "RELIABLY_PARAM_STATISTIC"
+          "key": "RELIABLY_PARAM_STATISTIC",
+          "env_var_type": "str"
         },
         "extended_statistic": {
           "type": "env",
-          "key": "RELIABLY_PARAM_EXTENDED_STATISTIC"
+          "key": "RELIABLY_PARAM_EXTENDED_STATISTIC",
+          "env_var_type": "str"
         },
         "unit": {
           "type": "env",
-          "key": "RELIABLY_PARAM_UNIT"
+          "key": "RELIABLY_PARAM_UNIT",
+          "env_var_type": "str"
         }
       },
       "method": [

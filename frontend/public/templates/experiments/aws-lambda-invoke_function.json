@@ -2,8 +2,8 @@
   "metadata": {
     "name": "invoke_function",
     "labels": [
-      "AWS",
-      "Lambda"
+      "Lambda",
+      "AWS"
     ],
     "annotations": null
   },
@@ -65,31 +65,36 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "AWS",
-        "Lambda"
+        "Lambda",
+        "AWS"
       ],
       "configuration": {
         "function_name": {
           "type": "env",
           "key": "RELIABLY_PARAM_FUNCTION_NAME",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "function_arguments": {
           "type": "env",
-          "key": "RELIABLY_PARAM_FUNCTION_ARGUMENTS"
+          "key": "RELIABLY_PARAM_FUNCTION_ARGUMENTS",
+          "env_var_type": "json"
         },
         "invocation_type": {
           "type": "env",
           "key": "RELIABLY_PARAM_INVOCATION_TYPE",
-          "default": "RequestResponse"
+          "default": "RequestResponse",
+          "env_var_type": "str"
         },
         "client_context": {
           "type": "env",
-          "key": "RELIABLY_PARAM_CLIENT_CONTEXT"
+          "key": "RELIABLY_PARAM_CLIENT_CONTEXT",
+          "env_var_type": "json"
         },
         "qualifier": {
           "type": "env",
-          "key": "RELIABLY_PARAM_QUALIFIER"
+          "key": "RELIABLY_PARAM_QUALIFIER",
+          "env_var_type": "str"
         }
       },
       "method": [

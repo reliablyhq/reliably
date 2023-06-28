@@ -44,11 +44,13 @@
       "configuration": {
         "meta": {
           "type": "env",
-          "key": "RELIABLY_PARAM_META"
+          "key": "RELIABLY_PARAM_META",
+          "env_var_type": "json"
         },
         "spec": {
           "type": "env",
-          "key": "RELIABLY_PARAM_SPEC"
+          "key": "RELIABLY_PARAM_SPEC",
+          "env_var_type": "json"
         }
       },
       "method": [

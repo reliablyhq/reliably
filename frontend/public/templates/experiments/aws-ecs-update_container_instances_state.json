@@ -54,17 +54,20 @@
         "cluster": {
           "type": "env",
           "key": "RELIABLY_PARAM_CLUSTER",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "container_instances": {
           "type": "env",
           "key": "RELIABLY_PARAM_CONTAINER_INSTANCES",
-          "default": ""
+          "default": "",
+          "env_var_type": "json"
         },
         "status": {
           "type": "env",
           "key": "RELIABLY_PARAM_STATUS",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         }
       },
       "method": [

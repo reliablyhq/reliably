@@ -45,12 +45,14 @@
         "cluster": {
           "type": "env",
           "key": "RELIABLY_PARAM_CLUSTER",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "service": {
           "type": "env",
           "key": "RELIABLY_PARAM_SERVICE",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         }
       },
       "method": [

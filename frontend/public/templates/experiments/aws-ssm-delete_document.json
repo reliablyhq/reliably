@@ -54,16 +54,19 @@
         "name": {
           "type": "env",
           "key": "RELIABLY_PARAM_NAME",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "version_name": {
           "type": "env",
-          "key": "RELIABLY_PARAM_VERSION_NAME"
+          "key": "RELIABLY_PARAM_VERSION_NAME",
+          "env_var_type": "str"
         },
         "force": {
           "type": "env",
           "key": "RELIABLY_PARAM_FORCE",
-          "default": true
+          "default": true,
+          "env_var_type": "bool"
         }
       },
       "method": [

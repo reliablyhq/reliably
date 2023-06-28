@@ -2,8 +2,8 @@
   "metadata": {
     "name": "modify_instance_fleet",
     "labels": [
-      "EMR",
-      "AWS"
+      "AWS",
+      "EMR"
     ],
     "annotations": null
   },
@@ -56,27 +56,31 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "EMR",
-        "AWS"
+        "AWS",
+        "EMR"
       ],
       "configuration": {
         "cluster_id": {
           "type": "env",
           "key": "RELIABLY_PARAM_CLUSTER_ID",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "fleet_id": {
           "type": "env",
           "key": "RELIABLY_PARAM_FLEET_ID",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "on_demand_capacity": {
           "type": "env",
-          "key": "RELIABLY_PARAM_ON_DEMAND_CAPACITY"
+          "key": "RELIABLY_PARAM_ON_DEMAND_CAPACITY",
+          "env_var_type": "integer"
         },
         "spot_capacity": {
           "type": "env",
-          "key": "RELIABLY_PARAM_SPOT_CAPACITY"
+          "key": "RELIABLY_PARAM_SPOT_CAPACITY",
+          "env_var_type": "integer"
         }
       },
       "method": [

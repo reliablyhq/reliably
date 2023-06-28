@@ -36,7 +36,8 @@
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "default"
+          "default": "default",
+          "env_var_type": "str"
         }
       },
       "method": [

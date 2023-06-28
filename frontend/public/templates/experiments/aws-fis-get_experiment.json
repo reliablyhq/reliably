@@ -36,7 +36,8 @@
         "experiment_id": {
           "type": "env",
           "key": "RELIABLY_PARAM_EXPERIMENT_ID",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         }
       },
       "method": [

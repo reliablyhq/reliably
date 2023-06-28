@@ -89,33 +89,40 @@
       "configuration": {
         "label_selector": {
           "type": "env",
-          "key": "RELIABLY_PARAM_LABEL_SELECTOR"
+          "key": "RELIABLY_PARAM_LABEL_SELECTOR",
+          "env_var_type": "str"
         },
         "all": {
           "type": "env",
           "key": "RELIABLY_PARAM_ALL",
-          "default": false
+          "default": false,
+          "env_var_type": "bool"
         },
         "rand": {
           "type": "env",
           "key": "RELIABLY_PARAM_RAND",
-          "default": false
+          "default": false,
+          "env_var_type": "bool"
         },
         "count": {
           "type": "env",
-          "key": "RELIABLY_PARAM_COUNT"
+          "key": "RELIABLY_PARAM_COUNT",
+          "env_var_type": "integer"
         },
         "grace_period_seconds": {
           "type": "env",
-          "key": "RELIABLY_PARAM_GRACE_PERIOD_SECONDS"
+          "key": "RELIABLY_PARAM_GRACE_PERIOD_SECONDS",
+          "env_var_type": "integer"
         },
         "pod_label_selector": {
           "type": "env",
-          "key": "RELIABLY_PARAM_POD_LABEL_SELECTOR"
+          "key": "RELIABLY_PARAM_POD_LABEL_SELECTOR",
+          "env_var_type": "str"
         },
         "pod_namespace": {
           "type": "env",
-          "key": "RELIABLY_PARAM_POD_NAMESPACE"
+          "key": "RELIABLY_PARAM_POD_NAMESPACE",
+          "env_var_type": "str"
         }
       },
       "method": [

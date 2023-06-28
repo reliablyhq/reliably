@@ -81,31 +81,37 @@
         "virtual_service_name": {
           "type": "env",
           "key": "RELIABLY_PARAM_VIRTUAL_SERVICE_NAME",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "http_status": {
           "type": "env",
           "key": "RELIABLY_PARAM_HTTP_STATUS",
-          "default": ""
+          "default": "",
+          "env_var_type": "integer"
         },
         "routes": {
           "type": "env",
           "key": "RELIABLY_PARAM_ROUTES",
-          "default": ""
+          "default": "",
+          "env_var_type": "json"
         },
         "percentage": {
           "type": "env",
-          "key": "RELIABLY_PARAM_PERCENTAGE"
+          "key": "RELIABLY_PARAM_PERCENTAGE",
+          "env_var_type": "float"
         },
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "default"
+          "default": "default",
+          "env_var_type": "str"
         },
         "version": {
           "type": "env",
           "key": "RELIABLY_PARAM_VERSION",
-          "default": "networking.istio.io/v1alpha3"
+          "default": "networking.istio.io/v1alpha3",
+          "env_var_type": "str"
         }
       },
       "method": [

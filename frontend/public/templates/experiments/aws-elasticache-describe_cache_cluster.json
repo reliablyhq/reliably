@@ -2,8 +2,8 @@
   "metadata": {
     "name": "describe_cache_cluster",
     "labels": [
-      "AWS",
-      "ElastiCache"
+      "ElastiCache",
+      "AWS"
     ],
     "annotations": null
   },
@@ -38,19 +38,21 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "AWS",
-        "ElastiCache"
+        "ElastiCache",
+        "AWS"
       ],
       "configuration": {
         "cluster_id": {
           "type": "env",
           "key": "RELIABLY_PARAM_CLUSTER_ID",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "show_node_info": {
           "type": "env",
           "key": "RELIABLY_PARAM_SHOW_NODE_INFO",
-          "default": false
+          "default": false,
+          "env_var_type": "bool"
         }
       },
       "method": [

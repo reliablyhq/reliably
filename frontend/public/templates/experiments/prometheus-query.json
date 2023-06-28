@@ -52,15 +52,18 @@
         "query": {
           "type": "env",
           "key": "RELIABLY_PARAM_QUERY",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "when": {
           "type": "env",
-          "key": "RELIABLY_PARAM_WHEN"
+          "key": "RELIABLY_PARAM_WHEN",
+          "env_var_type": "str"
         },
         "timeout": {
           "type": "env",
-          "key": "RELIABLY_PARAM_TIMEOUT"
+          "key": "RELIABLY_PARAM_TIMEOUT",
+          "env_var_type": "float"
         }
       },
       "method": [

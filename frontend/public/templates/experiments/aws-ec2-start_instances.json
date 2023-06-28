@@ -2,8 +2,8 @@
   "metadata": {
     "name": "start_instances",
     "labels": [
-      "EC2",
-      "AWS"
+      "AWS",
+      "EC2"
     ],
     "annotations": null
   },
@@ -47,21 +47,24 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "EC2",
-        "AWS"
+        "AWS",
+        "EC2"
       ],
       "configuration": {
         "instance_ids": {
           "type": "env",
-          "key": "RELIABLY_PARAM_INSTANCE_IDS"
+          "key": "RELIABLY_PARAM_INSTANCE_IDS",
+          "env_var_type": "json"
         },
         "az": {
           "type": "env",
-          "key": "RELIABLY_PARAM_AZ"
+          "key": "RELIABLY_PARAM_AZ",
+          "env_var_type": "str"
         },
         "filters": {
           "type": "env",
-          "key": "RELIABLY_PARAM_FILTERS"
+          "key": "RELIABLY_PARAM_FILTERS",
+          "env_var_type": "json"
         }
       },
       "method": [

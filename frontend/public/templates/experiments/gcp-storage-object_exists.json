@@ -45,12 +45,14 @@
         "bucket_name": {
           "type": "env",
           "key": "RELIABLY_PARAM_BUCKET_NAME",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "object_name": {
           "type": "env",
           "key": "RELIABLY_PARAM_OBJECT_NAME",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         }
       },
       "method": [

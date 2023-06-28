@@ -2,8 +2,8 @@
   "metadata": {
     "name": "create_toxic",
     "labels": [
-      "Proxy",
-      "ToxiProxy"
+      "ToxiProxy",
+      "Proxy"
     ],
     "annotations": null
   },
@@ -74,38 +74,44 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Proxy",
-        "ToxiProxy"
+        "ToxiProxy",
+        "Proxy"
       ],
       "configuration": {
         "for_proxy": {
           "type": "env",
           "key": "RELIABLY_PARAM_FOR_PROXY",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "toxic_name": {
           "type": "env",
           "key": "RELIABLY_PARAM_TOXIC_NAME",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "toxic_type": {
           "type": "env",
           "key": "RELIABLY_PARAM_TOXIC_TYPE",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "stream": {
           "type": "env",
           "key": "RELIABLY_PARAM_STREAM",
-          "default": "downstream"
+          "default": "downstream",
+          "env_var_type": "str"
         },
         "toxicity": {
           "type": "env",
           "key": "RELIABLY_PARAM_TOXICITY",
-          "default": "1.0"
+          "default": "1.0",
+          "env_var_type": "float"
         },
         "attributes": {
           "type": "env",
-          "key": "RELIABLY_PARAM_ATTRIBUTES"
+          "key": "RELIABLY_PARAM_ATTRIBUTES",
+          "env_var_type": "json"
         }
       },
       "method": [

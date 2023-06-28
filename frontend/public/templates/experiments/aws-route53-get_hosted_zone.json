@@ -36,7 +36,8 @@
         "zone_id": {
           "type": "env",
           "key": "RELIABLY_PARAM_ZONE_ID",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         }
       },
       "method": [

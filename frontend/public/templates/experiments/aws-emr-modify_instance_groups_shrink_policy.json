@@ -2,8 +2,8 @@
   "metadata": {
     "name": "modify_instance_groups_shrink_policy",
     "labels": [
-      "EMR",
-      "AWS"
+      "AWS",
+      "EMR"
     ],
     "annotations": null
   },
@@ -74,35 +74,41 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "EMR",
-        "AWS"
+        "AWS",
+        "EMR"
       ],
       "configuration": {
         "cluster_id": {
           "type": "env",
           "key": "RELIABLY_PARAM_CLUSTER_ID",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "group_id": {
           "type": "env",
           "key": "RELIABLY_PARAM_GROUP_ID",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "decommission_timeout": {
           "type": "env",
-          "key": "RELIABLY_PARAM_DECOMMISSION_TIMEOUT"
+          "key": "RELIABLY_PARAM_DECOMMISSION_TIMEOUT",
+          "env_var_type": "integer"
         },
         "terminate_instances": {
           "type": "env",
-          "key": "RELIABLY_PARAM_TERMINATE_INSTANCES"
+          "key": "RELIABLY_PARAM_TERMINATE_INSTANCES",
+          "env_var_type": "json"
         },
         "protect_instances": {
           "type": "env",
-          "key": "RELIABLY_PARAM_PROTECT_INSTANCES"
+          "key": "RELIABLY_PARAM_PROTECT_INSTANCES",
+          "env_var_type": "json"
         },
         "termination_timeout": {
           "type": "env",
-          "key": "RELIABLY_PARAM_TERMINATION_TIMEOUT"
+          "key": "RELIABLY_PARAM_TERMINATION_TIMEOUT",
+          "env_var_type": "integer"
         }
       },
       "method": [

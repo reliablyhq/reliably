@@ -53,16 +53,19 @@
       "configuration": {
         "name": {
           "type": "env",
-          "key": "RELIABLY_PARAM_NAME"
+          "key": "RELIABLY_PARAM_NAME",
+          "env_var_type": "str"
         },
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "default"
+          "default": "default",
+          "env_var_type": "str"
         },
         "label_selector": {
           "type": "env",
-          "key": "RELIABLY_PARAM_LABEL_SELECTOR"
+          "key": "RELIABLY_PARAM_LABEL_SELECTOR",
+          "env_var_type": "str"
         }
       },
       "method": [

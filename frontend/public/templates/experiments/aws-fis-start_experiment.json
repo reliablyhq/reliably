@@ -54,15 +54,18 @@
         "experiment_template_id": {
           "type": "env",
           "key": "RELIABLY_PARAM_EXPERIMENT_TEMPLATE_ID",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "client_token": {
           "type": "env",
-          "key": "RELIABLY_PARAM_CLIENT_TOKEN"
+          "key": "RELIABLY_PARAM_CLIENT_TOKEN",
+          "env_var_type": "str"
         },
         "tags": {
           "type": "env",
-          "key": "RELIABLY_PARAM_TAGS"
+          "key": "RELIABLY_PARAM_TAGS",
+          "env_var_type": "json"
         }
       },
       "method": [

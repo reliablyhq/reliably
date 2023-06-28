@@ -63,22 +63,26 @@
         "cluster": {
           "type": "env",
           "key": "RELIABLY_PARAM_CLUSTER",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "service": {
           "type": "env",
           "key": "RELIABLY_PARAM_SERVICE",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "maximum_percent": {
           "type": "env",
           "key": "RELIABLY_PARAM_MAXIMUM_PERCENT",
-          "default": 200
+          "default": 200,
+          "env_var_type": "integer"
         },
         "minimum_healthy_percent": {
           "type": "env",
           "key": "RELIABLY_PARAM_MINIMUM_HEALTHY_PERCENT",
-          "default": 100
+          "default": 100,
+          "env_var_type": "integer"
         }
       },
       "method": [

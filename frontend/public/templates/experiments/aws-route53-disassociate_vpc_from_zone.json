@@ -63,21 +63,25 @@
         "zone_id": {
           "type": "env",
           "key": "RELIABLY_PARAM_ZONE_ID",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "vpc_id": {
           "type": "env",
           "key": "RELIABLY_PARAM_VPC_ID",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "vpc_region": {
           "type": "env",
           "key": "RELIABLY_PARAM_VPC_REGION",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "comment": {
           "type": "env",
-          "key": "RELIABLY_PARAM_COMMENT"
+          "key": "RELIABLY_PARAM_COMMENT",
+          "env_var_type": "str"
         }
       },
       "method": [

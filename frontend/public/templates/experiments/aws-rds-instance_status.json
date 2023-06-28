@@ -2,8 +2,8 @@
   "metadata": {
     "name": "instance_status",
     "labels": [
-      "AWS",
-      "RDS"
+      "RDS",
+      "AWS"
     ],
     "annotations": null
   },
@@ -38,17 +38,19 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "AWS",
-        "RDS"
+        "RDS",
+        "AWS"
       ],
       "configuration": {
         "instance_id": {
           "type": "env",
-          "key": "RELIABLY_PARAM_INSTANCE_ID"
+          "key": "RELIABLY_PARAM_INSTANCE_ID",
+          "env_var_type": "str"
         },
         "filters": {
           "type": "env",
-          "key": "RELIABLY_PARAM_FILTERS"
+          "key": "RELIABLY_PARAM_FILTERS",
+          "env_var_type": "json"
         }
       },
       "method": [

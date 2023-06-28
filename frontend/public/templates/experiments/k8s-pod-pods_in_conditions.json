@@ -54,17 +54,20 @@
         "label_selector": {
           "type": "env",
           "key": "RELIABLY_PARAM_LABEL_SELECTOR",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "conditions": {
           "type": "env",
           "key": "RELIABLY_PARAM_CONDITIONS",
-          "default": ""
+          "default": "",
+          "env_var_type": "json"
         },
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "default"
+          "default": "default",
+          "env_var_type": "str"
         }
       },
       "method": [

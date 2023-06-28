@@ -2,8 +2,8 @@
   "metadata": {
     "name": "fail_az",
     "labels": [
-      "AZ:MQ",
-      "AWS AZ"
+      "AWS AZ",
+      "AZ:MQ"
     ],
     "annotations": null
   },
@@ -47,24 +47,27 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "AZ:MQ",
-        "AWS AZ"
+        "AWS AZ",
+        "AZ:MQ"
       ],
       "configuration": {
         "az": {
           "type": "env",
           "key": "RELIABLY_PARAM_AZ",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "dry_run": {
           "type": "env",
           "key": "RELIABLY_PARAM_DRY_RUN",
-          "default": true
+          "default": true,
+          "env_var_type": "bool"
         },
         "tags": {
           "type": "env",
           "key": "RELIABLY_PARAM_TAGS",
-          "default": "[{\"AZ_FAILURE\": \"True\"}]"
+          "default": "[{\"AZ_FAILURE\": \"True\"}]",
+          "env_var_type": "json"
         }
       },
       "method": [

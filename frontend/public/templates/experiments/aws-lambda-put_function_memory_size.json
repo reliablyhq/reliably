@@ -2,8 +2,8 @@
   "metadata": {
     "name": "put_function_memory_size",
     "labels": [
-      "AWS",
-      "Lambda"
+      "Lambda",
+      "AWS"
     ],
     "annotations": null
   },
@@ -38,19 +38,21 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "AWS",
-        "Lambda"
+        "Lambda",
+        "AWS"
       ],
       "configuration": {
         "function_name": {
           "type": "env",
           "key": "RELIABLY_PARAM_FUNCTION_NAME",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "memory_size": {
           "type": "env",
           "key": "RELIABLY_PARAM_MEMORY_SIZE",
-          "default": ""
+          "default": "",
+          "env_var_type": "integer"
         }
       },
       "method": [

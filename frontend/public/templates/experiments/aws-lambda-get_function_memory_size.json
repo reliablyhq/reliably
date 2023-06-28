@@ -2,8 +2,8 @@
   "metadata": {
     "name": "get_function_memory_size",
     "labels": [
-      "AWS",
-      "Lambda"
+      "Lambda",
+      "AWS"
     ],
     "annotations": null
   },
@@ -38,18 +38,20 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "AWS",
-        "Lambda"
+        "Lambda",
+        "AWS"
       ],
       "configuration": {
         "function_name": {
           "type": "env",
           "key": "RELIABLY_PARAM_FUNCTION_NAME",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "qualifier": {
           "type": "env",
-          "key": "RELIABLY_PARAM_QUALIFIER"
+          "key": "RELIABLY_PARAM_QUALIFIER",
+          "env_var_type": "str"
         }
       },
       "method": [

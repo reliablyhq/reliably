@@ -106,47 +106,56 @@
         "endpoint": {
           "type": "env",
           "key": "RELIABLY_PARAM_ENDPOINT",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "method": {
           "type": "env",
           "key": "RELIABLY_PARAM_METHOD",
-          "default": "GET"
+          "default": "GET",
+          "env_var_type": "str"
         },
         "status": {
           "type": "env",
           "key": "RELIABLY_PARAM_STATUS",
-          "default": 200
+          "default": 200,
+          "env_var_type": "integer"
         },
         "body": {
           "type": "env",
           "key": "RELIABLY_PARAM_BODY",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "headers": {
           "type": "env",
           "key": "RELIABLY_PARAM_HEADERS",
-          "default": "{}"
+          "default": "{}",
+          "env_var_type": "json"
         },
         "vus": {
           "type": "env",
           "key": "RELIABLY_PARAM_VUS",
-          "default": 1
+          "default": 1,
+          "env_var_type": "integer"
         },
         "duration": {
           "type": "env",
           "key": "RELIABLY_PARAM_DURATION",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "debug": {
           "type": "env",
           "key": "RELIABLY_PARAM_DEBUG",
-          "default": false
+          "default": false,
+          "env_var_type": "bool"
         },
         "timeout": {
           "type": "env",
           "key": "RELIABLY_PARAM_TIMEOUT",
-          "default": 1
+          "default": 1,
+          "env_var_type": "integer"
         }
       },
       "method": [

@@ -52,15 +52,18 @@
         "base_url": {
           "type": "env",
           "key": "RELIABLY_PARAM_BASE_URL",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "headers": {
           "type": "env",
-          "key": "RELIABLY_PARAM_HEADERS"
+          "key": "RELIABLY_PARAM_HEADERS",
+          "env_var_type": "json"
         },
         "timeout": {
           "type": "env",
-          "key": "RELIABLY_PARAM_TIMEOUT"
+          "key": "RELIABLY_PARAM_TIMEOUT",
+          "env_var_type": "float"
         }
       },
       "method": [

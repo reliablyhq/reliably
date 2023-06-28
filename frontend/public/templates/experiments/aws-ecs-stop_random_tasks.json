@@ -72,24 +72,29 @@
         "cluster": {
           "type": "env",
           "key": "RELIABLY_PARAM_CLUSTER",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "task_count": {
           "type": "env",
-          "key": "RELIABLY_PARAM_TASK_COUNT"
+          "key": "RELIABLY_PARAM_TASK_COUNT",
+          "env_var_type": "integer"
         },
         "task_percent": {
           "type": "env",
-          "key": "RELIABLY_PARAM_TASK_PERCENT"
+          "key": "RELIABLY_PARAM_TASK_PERCENT",
+          "env_var_type": "integer"
         },
         "service": {
           "type": "env",
-          "key": "RELIABLY_PARAM_SERVICE"
+          "key": "RELIABLY_PARAM_SERVICE",
+          "env_var_type": "str"
         },
         "reason": {
           "type": "env",
           "key": "RELIABLY_PARAM_REASON",
-          "default": "Chaos Testing"
+          "default": "Chaos Testing",
+          "env_var_type": "str"
         }
       },
       "method": [

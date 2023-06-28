@@ -2,8 +2,8 @@
   "metadata": {
     "name": "describe_instance_fleet",
     "labels": [
-      "EMR",
-      "AWS"
+      "AWS",
+      "EMR"
     ],
     "annotations": null
   },
@@ -38,19 +38,21 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "EMR",
-        "AWS"
+        "AWS",
+        "EMR"
       ],
       "configuration": {
         "cluster_id": {
           "type": "env",
           "key": "RELIABLY_PARAM_CLUSTER_ID",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "fleet_id": {
           "type": "env",
           "key": "RELIABLY_PARAM_FLEET_ID",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         }
       },
       "method": [

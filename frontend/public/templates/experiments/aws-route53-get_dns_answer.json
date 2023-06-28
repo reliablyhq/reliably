@@ -54,17 +54,20 @@
         "zone_id": {
           "type": "env",
           "key": "RELIABLY_PARAM_ZONE_ID",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "record_name": {
           "type": "env",
           "key": "RELIABLY_PARAM_RECORD_NAME",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "record_type": {
           "type": "env",
           "key": "RELIABLY_PARAM_RECORD_TYPE",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         }
       },
       "method": [

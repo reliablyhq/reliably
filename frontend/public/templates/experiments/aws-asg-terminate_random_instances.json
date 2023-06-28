@@ -2,8 +2,8 @@
   "metadata": {
     "name": "terminate_random_instances",
     "labels": [
-      "AWS",
-      "ASG"
+      "ASG",
+      "AWS"
     ],
     "annotations": null
   },
@@ -65,29 +65,34 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "AWS",
-        "ASG"
+        "ASG",
+        "AWS"
       ],
       "configuration": {
         "asg_names": {
           "type": "env",
-          "key": "RELIABLY_PARAM_ASG_NAMES"
+          "key": "RELIABLY_PARAM_ASG_NAMES",
+          "env_var_type": "json"
         },
         "tags": {
           "type": "env",
-          "key": "RELIABLY_PARAM_TAGS"
+          "key": "RELIABLY_PARAM_TAGS",
+          "env_var_type": "json"
         },
         "instance_count": {
           "type": "env",
-          "key": "RELIABLY_PARAM_INSTANCE_COUNT"
+          "key": "RELIABLY_PARAM_INSTANCE_COUNT",
+          "env_var_type": "integer"
         },
         "instance_percent": {
           "type": "env",
-          "key": "RELIABLY_PARAM_INSTANCE_PERCENT"
+          "key": "RELIABLY_PARAM_INSTANCE_PERCENT",
+          "env_var_type": "integer"
         },
         "az": {
           "type": "env",
-          "key": "RELIABLY_PARAM_AZ"
+          "key": "RELIABLY_PARAM_AZ",
+          "env_var_type": "str"
         }
       },
       "method": [

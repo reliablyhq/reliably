@@ -36,7 +36,8 @@
         "state_path": {
           "type": "env",
           "key": "RELIABLY_PARAM_STATE_PATH",
-          "default": "fail_az.elb.json"
+          "default": "fail_az.elb.json",
+          "env_var_type": "str"
         }
       },
       "method": [

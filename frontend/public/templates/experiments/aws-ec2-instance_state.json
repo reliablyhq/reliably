@@ -2,8 +2,8 @@
   "metadata": {
     "name": "instance_state",
     "labels": [
-      "EC2",
-      "AWS"
+      "AWS",
+      "EC2"
     ],
     "annotations": null
   },
@@ -47,22 +47,25 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "EC2",
-        "AWS"
+        "AWS",
+        "EC2"
       ],
       "configuration": {
         "state": {
           "type": "env",
           "key": "RELIABLY_PARAM_STATE",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "instance_ids": {
           "type": "env",
-          "key": "RELIABLY_PARAM_INSTANCE_IDS"
+          "key": "RELIABLY_PARAM_INSTANCE_IDS",
+          "env_var_type": "json"
         },
         "filters": {
           "type": "env",
-          "key": "RELIABLY_PARAM_FILTERS"
+          "key": "RELIABLY_PARAM_FILTERS",
+          "env_var_type": "json"
         }
       },
       "method": [

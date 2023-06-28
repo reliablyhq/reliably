@@ -126,49 +126,60 @@
         "name": {
           "type": "env",
           "key": "RELIABLY_PARAM_NAME",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "value": {
           "type": "env",
           "key": "RELIABLY_PARAM_VALUE",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "description": {
           "type": "env",
-          "key": "RELIABLY_PARAM_DESCRIPTION"
+          "key": "RELIABLY_PARAM_DESCRIPTION",
+          "env_var_type": "str"
         },
         "type": {
           "type": "env",
-          "key": "RELIABLY_PARAM_TYPE"
+          "key": "RELIABLY_PARAM_TYPE",
+          "env_var_type": "str"
         },
         "key_id": {
           "type": "env",
-          "key": "RELIABLY_PARAM_KEY_ID"
+          "key": "RELIABLY_PARAM_KEY_ID",
+          "env_var_type": "str"
         },
         "overwrite": {
           "type": "env",
           "key": "RELIABLY_PARAM_OVERWRITE",
-          "default": false
+          "default": false,
+          "env_var_type": "bool"
         },
         "allowed_pattern": {
           "type": "env",
-          "key": "RELIABLY_PARAM_ALLOWED_PATTERN"
+          "key": "RELIABLY_PARAM_ALLOWED_PATTERN",
+          "env_var_type": "str"
         },
         "tags": {
           "type": "env",
-          "key": "RELIABLY_PARAM_TAGS"
+          "key": "RELIABLY_PARAM_TAGS",
+          "env_var_type": "json"
         },
         "tier": {
           "type": "env",
-          "key": "RELIABLY_PARAM_TIER"
+          "key": "RELIABLY_PARAM_TIER",
+          "env_var_type": "str"
         },
         "policies": {
           "type": "env",
-          "key": "RELIABLY_PARAM_POLICIES"
+          "key": "RELIABLY_PARAM_POLICIES",
+          "env_var_type": "str"
         },
         "data_type": {
           "type": "env",
-          "key": "RELIABLY_PARAM_DATA_TYPE"
+          "key": "RELIABLY_PARAM_DATA_TYPE",
+          "env_var_type": "str"
         }
       },
       "method": [

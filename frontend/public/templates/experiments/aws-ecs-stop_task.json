@@ -62,20 +62,24 @@
       "configuration": {
         "cluster": {
           "type": "env",
-          "key": "RELIABLY_PARAM_CLUSTER"
+          "key": "RELIABLY_PARAM_CLUSTER",
+          "env_var_type": "str"
         },
         "task_id": {
           "type": "env",
-          "key": "RELIABLY_PARAM_TASK_ID"
+          "key": "RELIABLY_PARAM_TASK_ID",
+          "env_var_type": "str"
         },
         "service": {
           "type": "env",
-          "key": "RELIABLY_PARAM_SERVICE"
+          "key": "RELIABLY_PARAM_SERVICE",
+          "env_var_type": "str"
         },
         "reason": {
           "type": "env",
           "key": "RELIABLY_PARAM_REASON",
-          "default": "Chaos Testing"
+          "default": "Chaos Testing",
+          "env_var_type": "str"
         }
       },
       "method": [

@@ -2,8 +2,8 @@
   "metadata": {
     "name": "domains_should_not_expire_in",
     "labels": [
-      "Domains",
-      "Gandi"
+      "Gandi",
+      "Domains"
     ],
     "annotations": null
   },
@@ -38,18 +38,20 @@
       "contributions": {},
       "description": null,
       "tags": [
-        "Domains",
-        "Gandi"
+        "Gandi",
+        "Domains"
       ],
       "configuration": {
         "value": {
           "type": "env",
-          "key": "RELIABLY_PARAM_VALUE"
+          "key": "RELIABLY_PARAM_VALUE",
+          "env_var_type": "json"
         },
         "when": {
           "type": "env",
           "key": "RELIABLY_PARAM_WHEN",
-          "default": "1 month"
+          "default": "1 month",
+          "env_var_type": "str"
         }
       },
       "method": [

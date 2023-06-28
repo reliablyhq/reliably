@@ -71,27 +71,32 @@
       "configuration": {
         "filter": {
           "type": "env",
-          "key": "RELIABLY_PARAM_FILTER"
+          "key": "RELIABLY_PARAM_FILTER",
+          "env_var_type": "str"
         },
         "duration": {
           "type": "env",
           "key": "RELIABLY_PARAM_DURATION",
-          "default": 60
+          "default": 60,
+          "env_var_type": "integer"
         },
         "delay": {
           "type": "env",
           "key": "RELIABLY_PARAM_DELAY",
-          "default": 200
+          "default": 200,
+          "env_var_type": "integer"
         },
         "jitter": {
           "type": "env",
           "key": "RELIABLY_PARAM_JITTER",
-          "default": 50
+          "default": 50,
+          "env_var_type": "integer"
         },
         "timeout": {
           "type": "env",
           "key": "RELIABLY_PARAM_TIMEOUT",
-          "default": 60
+          "default": 60,
+          "env_var_type": "integer"
         }
       },
       "method": [

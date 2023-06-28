@@ -126,54 +126,65 @@
         "cmd": {
           "type": "env",
           "key": "RELIABLY_PARAM_CMD",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "label_selector": {
           "type": "env",
-          "key": "RELIABLY_PARAM_LABEL_SELECTOR"
+          "key": "RELIABLY_PARAM_LABEL_SELECTOR",
+          "env_var_type": "str"
         },
         "name_pattern": {
           "type": "env",
-          "key": "RELIABLY_PARAM_NAME_PATTERN"
+          "key": "RELIABLY_PARAM_NAME_PATTERN",
+          "env_var_type": "str"
         },
         "all": {
           "type": "env",
           "key": "RELIABLY_PARAM_ALL",
-          "default": false
+          "default": false,
+          "env_var_type": "bool"
         },
         "rand": {
           "type": "env",
           "key": "RELIABLY_PARAM_RAND",
-          "default": false
+          "default": false,
+          "env_var_type": "bool"
         },
         "mode": {
           "type": "env",
           "key": "RELIABLY_PARAM_MODE",
-          "default": "fixed"
+          "default": "fixed",
+          "env_var_type": "str"
         },
         "qty": {
           "type": "env",
           "key": "RELIABLY_PARAM_QTY",
-          "default": 1
+          "default": 1,
+          "env_var_type": "integer"
         },
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "default"
+          "default": "default",
+          "env_var_type": "str"
         },
         "order": {
           "type": "env",
           "key": "RELIABLY_PARAM_ORDER",
-          "default": "alphabetic"
+          "default": "alphabetic",
+          "env_var_type": "str"
         },
         "container_name": {
           "type": "env",
-          "key": "RELIABLY_PARAM_CONTAINER_NAME"
+          "key": "RELIABLY_PARAM_CONTAINER_NAME",
+          "env_var_type": "str"
         },
         "request_timeout": {
           "type": "env",
           "key": "RELIABLY_PARAM_REQUEST_TIMEOUT",
-          "default": 60
+          "default": 60,
+          "env_var_type": "integer"
         }
       },
       "method": [

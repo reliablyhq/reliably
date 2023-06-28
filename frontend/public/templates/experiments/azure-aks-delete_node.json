@@ -2,8 +2,8 @@
   "metadata": {
     "name": "delete_node",
     "labels": [
-      "Azure",
-      "AKS"
+      "AKS",
+      "Azure"
     ],
     "annotations": null
   },
@@ -29,13 +29,14 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Azure",
-        "AKS"
+        "AKS",
+        "Azure"
       ],
       "configuration": {
         "filter": {
           "type": "env",
-          "key": "RELIABLY_PARAM_FILTER"
+          "key": "RELIABLY_PARAM_FILTER",
+          "env_var_type": "str"
         }
       },
       "method": [

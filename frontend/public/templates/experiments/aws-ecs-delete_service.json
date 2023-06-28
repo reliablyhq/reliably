@@ -53,15 +53,18 @@
       "configuration": {
         "service": {
           "type": "env",
-          "key": "RELIABLY_PARAM_SERVICE"
+          "key": "RELIABLY_PARAM_SERVICE",
+          "env_var_type": "str"
         },
         "cluster": {
           "type": "env",
-          "key": "RELIABLY_PARAM_CLUSTER"
+          "key": "RELIABLY_PARAM_CLUSTER",
+          "env_var_type": "str"
         },
         "service_pattern": {
           "type": "env",
-          "key": "RELIABLY_PARAM_SERVICE_PATTERN"
+          "key": "RELIABLY_PARAM_SERVICE_PATTERN",
+          "env_var_type": "str"
         }
       },
       "method": [

@@ -2,8 +2,8 @@
   "metadata": {
     "name": "put_rule_targets",
     "labels": [
-      "AWS",
-      "CloudWatch"
+      "CloudWatch",
+      "AWS"
     ],
     "annotations": null
   },
@@ -38,19 +38,21 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "AWS",
-        "CloudWatch"
+        "CloudWatch",
+        "AWS"
       ],
       "configuration": {
         "rule_name": {
           "type": "env",
           "key": "RELIABLY_PARAM_RULE_NAME",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "targets": {
           "type": "env",
           "key": "RELIABLY_PARAM_TARGETS",
-          "default": ""
+          "default": "",
+          "env_var_type": "json"
         }
       },
       "method": [

@@ -72,27 +72,32 @@
         "old_node_pool_id": {
           "type": "env",
           "key": "RELIABLY_PARAM_OLD_NODE_POOL_ID",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "new_nodepool_body": {
           "type": "env",
           "key": "RELIABLY_PARAM_NEW_NODEPOOL_BODY",
-          "default": ""
+          "default": "",
+          "env_var_type": "json"
         },
         "wait_until_complete": {
           "type": "env",
           "key": "RELIABLY_PARAM_WAIT_UNTIL_COMPLETE",
-          "default": true
+          "default": true,
+          "env_var_type": "bool"
         },
         "delete_old_node_pool": {
           "type": "env",
           "key": "RELIABLY_PARAM_DELETE_OLD_NODE_POOL",
-          "default": false
+          "default": false,
+          "env_var_type": "bool"
         },
         "drain_timeout": {
           "type": "env",
           "key": "RELIABLY_PARAM_DRAIN_TIMEOUT",
-          "default": 120
+          "default": 120,
+          "env_var_type": "integer"
         }
       },
       "method": [

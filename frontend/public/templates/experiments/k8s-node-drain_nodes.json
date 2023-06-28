@@ -89,33 +89,40 @@
       "configuration": {
         "name": {
           "type": "env",
-          "key": "RELIABLY_PARAM_NAME"
+          "key": "RELIABLY_PARAM_NAME",
+          "env_var_type": "str"
         },
         "label_selector": {
           "type": "env",
-          "key": "RELIABLY_PARAM_LABEL_SELECTOR"
+          "key": "RELIABLY_PARAM_LABEL_SELECTOR",
+          "env_var_type": "str"
         },
         "delete_pods_with_local_storage": {
           "type": "env",
           "key": "RELIABLY_PARAM_DELETE_PODS_WITH_LOCAL_STORAGE",
-          "default": false
+          "default": false,
+          "env_var_type": "bool"
         },
         "timeout": {
           "type": "env",
           "key": "RELIABLY_PARAM_TIMEOUT",
-          "default": 120
+          "default": 120,
+          "env_var_type": "integer"
         },
         "count": {
           "type": "env",
-          "key": "RELIABLY_PARAM_COUNT"
+          "key": "RELIABLY_PARAM_COUNT",
+          "env_var_type": "integer"
         },
         "pod_label_selector": {
           "type": "env",
-          "key": "RELIABLY_PARAM_POD_LABEL_SELECTOR"
+          "key": "RELIABLY_PARAM_POD_LABEL_SELECTOR",
+          "env_var_type": "str"
         },
         "pod_namespace": {
           "type": "env",
-          "key": "RELIABLY_PARAM_POD_NAMESPACE"
+          "key": "RELIABLY_PARAM_POD_NAMESPACE",
+          "env_var_type": "str"
         }
       },
       "method": [

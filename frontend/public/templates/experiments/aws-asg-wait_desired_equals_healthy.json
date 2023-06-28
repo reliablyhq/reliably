@@ -2,8 +2,8 @@
   "metadata": {
     "name": "wait_desired_equals_healthy",
     "labels": [
-      "AWS",
-      "ASG"
+      "ASG",
+      "AWS"
     ],
     "annotations": null
   },
@@ -38,19 +38,21 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "AWS",
-        "ASG"
+        "ASG",
+        "AWS"
       ],
       "configuration": {
         "asg_names": {
           "type": "env",
           "key": "RELIABLY_PARAM_ASG_NAMES",
-          "default": ""
+          "default": "",
+          "env_var_type": "json"
         },
         "timeout": {
           "type": "env",
           "key": "RELIABLY_PARAM_TIMEOUT",
-          "default": 300
+          "default": 300,
+          "env_var_type": "json"
         }
       },
       "method": [

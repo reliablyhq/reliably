@@ -35,7 +35,8 @@
       "configuration": {
         "label_selector": {
           "type": "env",
-          "key": "RELIABLY_PARAM_LABEL_SELECTOR"
+          "key": "RELIABLY_PARAM_LABEL_SELECTOR",
+          "env_var_type": "str"
         }
       },
       "method": [

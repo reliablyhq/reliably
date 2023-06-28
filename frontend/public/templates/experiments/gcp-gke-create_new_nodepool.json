@@ -45,12 +45,14 @@
         "body": {
           "type": "env",
           "key": "RELIABLY_PARAM_BODY",
-          "default": ""
+          "default": "",
+          "env_var_type": "json"
         },
         "wait_until_complete": {
           "type": "env",
           "key": "RELIABLY_PARAM_WAIT_UNTIL_COMPLETE",
-          "default": true
+          "default": true,
+          "env_var_type": "bool"
         }
       },
       "method": [

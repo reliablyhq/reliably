@@ -72,26 +72,31 @@
         "az": {
           "type": "env",
           "key": "RELIABLY_PARAM_AZ",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "dry_run": {
           "type": "env",
           "key": "RELIABLY_PARAM_DRY_RUN",
-          "default": true
+          "default": true,
+          "env_var_type": "bool"
         },
         "failure_type": {
           "type": "env",
           "key": "RELIABLY_PARAM_FAILURE_TYPE",
-          "default": "network"
+          "default": "network",
+          "env_var_type": "str"
         },
         "filters": {
           "type": "env",
-          "key": "RELIABLY_PARAM_FILTERS"
+          "key": "RELIABLY_PARAM_FILTERS",
+          "env_var_type": "json"
         },
         "state_path": {
           "type": "env",
           "key": "RELIABLY_PARAM_STATE_PATH",
-          "default": "fail_az.ec2.json"
+          "default": "fail_az.ec2.json",
+          "env_var_type": "str"
         }
       },
       "method": [

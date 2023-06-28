@@ -2,8 +2,8 @@
   "metadata": {
     "name": "list_event_source_mapping",
     "labels": [
-      "AWS",
-      "Lambda"
+      "Lambda",
+      "AWS"
     ],
     "annotations": null
   },
@@ -38,17 +38,19 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "AWS",
-        "Lambda"
+        "Lambda",
+        "AWS"
       ],
       "configuration": {
         "source_arn": {
           "type": "env",
-          "key": "RELIABLY_PARAM_SOURCE_ARN"
+          "key": "RELIABLY_PARAM_SOURCE_ARN",
+          "env_var_type": "str"
         },
         "function_name": {
           "type": "env",
-          "key": "RELIABLY_PARAM_FUNCTION_NAME"
+          "key": "RELIABLY_PARAM_FUNCTION_NAME",
+          "env_var_type": "str"
         }
       },
       "method": [

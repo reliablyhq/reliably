@@ -99,35 +99,43 @@
         "document_name": {
           "type": "env",
           "key": "RELIABLY_PARAM_DOCUMENT_NAME",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "targets": {
           "type": "env",
-          "key": "RELIABLY_PARAM_TARGETS"
+          "key": "RELIABLY_PARAM_TARGETS",
+          "env_var_type": "json"
         },
         "document_version": {
           "type": "env",
-          "key": "RELIABLY_PARAM_DOCUMENT_VERSION"
+          "key": "RELIABLY_PARAM_DOCUMENT_VERSION",
+          "env_var_type": "str"
         },
         "parameters": {
           "type": "env",
-          "key": "RELIABLY_PARAM_PARAMETERS"
+          "key": "RELIABLY_PARAM_PARAMETERS",
+          "env_var_type": "json"
         },
         "timeout_seconds": {
           "type": "env",
-          "key": "RELIABLY_PARAM_TIMEOUT_SECONDS"
+          "key": "RELIABLY_PARAM_TIMEOUT_SECONDS",
+          "env_var_type": "integer"
         },
         "max_concurrency": {
           "type": "env",
-          "key": "RELIABLY_PARAM_MAX_CONCURRENCY"
+          "key": "RELIABLY_PARAM_MAX_CONCURRENCY",
+          "env_var_type": "str"
         },
         "max_errors": {
           "type": "env",
-          "key": "RELIABLY_PARAM_MAX_ERRORS"
+          "key": "RELIABLY_PARAM_MAX_ERRORS",
+          "env_var_type": "str"
         },
         "region": {
           "type": "env",
-          "key": "RELIABLY_PARAM_REGION"
+          "key": "RELIABLY_PARAM_REGION",
+          "env_var_type": "str"
         }
       },
       "method": [

@@ -51,17 +51,20 @@
       "configuration": {
         "endpoint": {
           "type": "env",
-          "key": "RELIABLY_PARAM_ENDPOINT"
+          "key": "RELIABLY_PARAM_ENDPOINT",
+          "env_var_type": "str"
         },
         "vus": {
           "type": "env",
           "key": "RELIABLY_PARAM_VUS",
-          "default": 1
+          "default": 1,
+          "env_var_type": "integer"
         },
         "duration": {
           "type": "env",
           "key": "RELIABLY_PARAM_DURATION",
-          "default": "1s"
+          "default": "1s",
+          "env_var_type": "str"
         }
       },
       "method": [

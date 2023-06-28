@@ -45,12 +45,14 @@
         "node_pool_id": {
           "type": "env",
           "key": "RELIABLY_PARAM_NODE_POOL_ID",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "wait_until_complete": {
           "type": "env",
           "key": "RELIABLY_PARAM_WAIT_UNTIL_COMPLETE",
-          "default": true
+          "default": true,
+          "env_var_type": "bool"
         }
       },
       "method": [

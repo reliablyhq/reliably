@@ -72,23 +72,28 @@
         "bucket_name": {
           "type": "env",
           "key": "RELIABLY_PARAM_BUCKET_NAME",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "mfa_delete": {
           "type": "env",
-          "key": "RELIABLY_PARAM_MFA_DELETE"
+          "key": "RELIABLY_PARAM_MFA_DELETE",
+          "env_var_type": "str"
         },
         "status": {
           "type": "env",
-          "key": "RELIABLY_PARAM_STATUS"
+          "key": "RELIABLY_PARAM_STATUS",
+          "env_var_type": "str"
         },
         "mfa": {
           "type": "env",
-          "key": "RELIABLY_PARAM_MFA"
+          "key": "RELIABLY_PARAM_MFA",
+          "env_var_type": "str"
         },
         "owner": {
           "type": "env",
-          "key": "RELIABLY_PARAM_OWNER"
+          "key": "RELIABLY_PARAM_OWNER",
+          "env_var_type": "str"
         }
       },
       "method": [

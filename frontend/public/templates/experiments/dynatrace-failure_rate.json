@@ -52,17 +52,20 @@
         "entity": {
           "type": "env",
           "key": "RELIABLY_PARAM_ENTITY",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "relative_time": {
           "type": "env",
           "key": "RELIABLY_PARAM_RELATIVE_TIME",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "failed_percentage": {
           "type": "env",
           "key": "RELIABLY_PARAM_FAILED_PERCENTAGE",
-          "default": ""
+          "default": "",
+          "env_var_type": "integer"
         }
       },
       "method": [

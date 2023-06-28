@@ -54,16 +54,19 @@
         "bucket_name": {
           "type": "env",
           "key": "RELIABLY_PARAM_BUCKET_NAME",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "object_key": {
           "type": "env",
           "key": "RELIABLY_PARAM_OBJECT_KEY",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "version_id": {
           "type": "env",
-          "key": "RELIABLY_PARAM_VERSION_ID"
+          "key": "RELIABLY_PARAM_VERSION_ID",
+          "env_var_type": "str"
         }
       },
       "method": [

@@ -45,12 +45,14 @@
         "tag_keys": {
           "type": "env",
           "key": "RELIABLY_PARAM_TAG_KEYS",
-          "default": ""
+          "default": "",
+          "env_var_type": "json"
         },
         "resource_arn": {
           "type": "env",
           "key": "RELIABLY_PARAM_RESOURCE_ARN",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         }
       },
       "method": [

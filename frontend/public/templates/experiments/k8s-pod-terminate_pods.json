@@ -22,15 +22,6 @@
           "required": true
         },
         {
-          "title": "Name Pattern",
-          "key": "name_pattern",
-          "help": "",
-          "placeholder": "",
-          "default": null,
-          "type": "string",
-          "required": false
-        },
-        {
           "title": "All",
           "key": "all",
           "help": "",
@@ -107,46 +98,50 @@
       "configuration": {
         "label_selector": {
           "type": "env",
-          "key": "RELIABLY_PARAM_LABEL_SELECTOR"
-        },
-        "name_pattern": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_NAME_PATTERN"
+          "key": "RELIABLY_PARAM_LABEL_SELECTOR",
+          "env_var_type": "str"
         },
         "all": {
           "type": "env",
           "key": "RELIABLY_PARAM_ALL",
-          "default": false
+          "default": false,
+          "env_var_type": "bool"
         },
         "rand": {
           "type": "env",
           "key": "RELIABLY_PARAM_RAND",
-          "default": false
+          "default": false,
+          "env_var_type": "bool"
         },
         "mode": {
           "type": "env",
           "key": "RELIABLY_PARAM_MODE",
-          "default": "fixed"
+          "default": "fixed",
+          "env_var_type": "str"
         },
         "qty": {
           "type": "env",
           "key": "RELIABLY_PARAM_QTY",
-          "default": 1
+          "default": 1,
+          "env_var_type": "integer"
         },
         "grace_period": {
           "type": "env",
           "key": "RELIABLY_PARAM_GRACE_PERIOD",
-          "default": -1
+          "default": -1,
+          "env_var_type": "integer"
         },
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "default"
+          "default": "default",
+          "env_var_type": "str"
         },
         "order": {
           "type": "env",
           "key": "RELIABLY_PARAM_ORDER",
-          "default": "alphabetic"
+          "default": "alphabetic",
+          "env_var_type": "str"
         }
       },
       "method": [
@@ -159,7 +154,6 @@
             "func": "terminate_pods",
             "arguments": {
               "label_selector": "${label_selector}",
-              "name_pattern": "${name_pattern}",
               "all": "${all}",
               "rand": "${rand}",
               "mode": "${mode}",

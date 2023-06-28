@@ -45,12 +45,14 @@
         "spec_path": {
           "type": "env",
           "key": "RELIABLY_PARAM_SPEC_PATH",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "default"
+          "default": "default",
+          "env_var_type": "str"
         }
       },
       "method": [

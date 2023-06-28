@@ -54,17 +54,20 @@
         "virtual_service_name": {
           "type": "env",
           "key": "RELIABLY_PARAM_VIRTUAL_SERVICE_NAME",
-          "default": ""
+          "default": "",
+          "env_var_type": "str"
         },
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "default"
+          "default": "default",
+          "env_var_type": "str"
         },
         "version": {
           "type": "env",
           "key": "RELIABLY_PARAM_VERSION",
-          "default": "networking.istio.io/v1alpha3"
+          "default": "networking.istio.io/v1alpha3",
+          "env_var_type": "str"
         }
       },
       "method": [
