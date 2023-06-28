@@ -2,8 +2,8 @@
   "metadata": {
     "name": "invoke_function",
     "labels": [
-      "Lambda",
-      "AWS"
+      "AWS",
+      "Lambda"
     ],
     "annotations": null
   },
@@ -35,7 +35,7 @@
           "key": "invocation_type",
           "help": "",
           "placeholder": "",
-          "default": "\"RequestResponse\"",
+          "default": "RequestResponse",
           "type": "string",
           "required": false
         },
@@ -65,8 +65,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Lambda",
-        "AWS"
+        "AWS",
+        "Lambda"
       ],
       "configuration": {
         "function_name": {
@@ -81,7 +81,7 @@
         "invocation_type": {
           "type": "env",
           "key": "RELIABLY_PARAM_INVOCATION_TYPE",
-          "default": "\"RequestResponse\""
+          "default": "RequestResponse"
         },
         "client_context": {
           "type": "env",

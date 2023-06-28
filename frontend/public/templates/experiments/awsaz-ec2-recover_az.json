@@ -2,8 +2,8 @@
   "metadata": {
     "name": "recover_az",
     "labels": [
-      "AZ:EC2",
-      "AWS AZ"
+      "AWS AZ",
+      "AZ:EC2"
     ],
     "annotations": null
   },
@@ -29,8 +29,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "AZ:EC2",
-        "AWS AZ"
+        "AWS AZ",
+        "AZ:EC2"
       ],
       "configuration": {
         "state_path": {

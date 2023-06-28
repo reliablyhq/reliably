@@ -35,7 +35,7 @@
           "key": "path",
           "help": "",
           "placeholder": "",
-          "default": "\"/\"",
+          "default": "/",
           "type": "string",
           "required": false
         },
@@ -44,7 +44,7 @@
           "key": "description",
           "help": "",
           "placeholder": "",
-          "default": "\"\"",
+          "default": "",
           "type": "string",
           "required": false
         }
@@ -73,12 +73,12 @@
         "path": {
           "type": "env",
           "key": "RELIABLY_PARAM_PATH",
-          "default": "\"/\""
+          "default": "/"
         },
         "description": {
           "type": "env",
           "key": "RELIABLY_PARAM_DESCRIPTION",
-          "default": "\"\""
+          "default": ""
         }
       },
       "method": [

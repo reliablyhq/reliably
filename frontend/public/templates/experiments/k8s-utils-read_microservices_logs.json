@@ -35,7 +35,7 @@
           "key": "ns",
           "help": "",
           "placeholder": "",
-          "default": "\"default\"",
+          "default": "default",
           "type": "string",
           "required": false
         },
@@ -53,7 +53,7 @@
           "key": "label_selector",
           "help": "",
           "placeholder": "",
-          "default": "\"name in ({name})\"",
+          "default": "name in ({name})",
           "type": "string",
           "required": false
         },
@@ -89,7 +89,7 @@
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "\"default\""
+          "default": "default"
         },
         "from_previous": {
           "type": "env",
@@ -99,7 +99,7 @@
         "label_selector": {
           "type": "env",
           "key": "RELIABLY_PARAM_LABEL_SELECTOR",
-          "default": "\"name in ({name})\""
+          "default": "name in ({name})"
         },
         "container_name": {
           "type": "env",

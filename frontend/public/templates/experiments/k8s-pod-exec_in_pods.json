@@ -62,7 +62,7 @@
           "key": "mode",
           "help": "",
           "placeholder": "",
-          "default": "\"fixed\"",
+          "default": "fixed",
           "type": "string",
           "required": false
         },
@@ -80,7 +80,7 @@
           "key": "ns",
           "help": "",
           "placeholder": "",
-          "default": "\"default\"",
+          "default": "default",
           "type": "string",
           "required": false
         },
@@ -89,7 +89,7 @@
           "key": "order",
           "help": "",
           "placeholder": "",
-          "default": "\"alphabetic\"",
+          "default": "alphabetic",
           "type": "string",
           "required": false
         },
@@ -149,7 +149,7 @@
         "mode": {
           "type": "env",
           "key": "RELIABLY_PARAM_MODE",
-          "default": "\"fixed\""
+          "default": "fixed"
         },
         "qty": {
           "type": "env",
@@ -159,12 +159,12 @@
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "\"default\""
+          "default": "default"
         },
         "order": {
           "type": "env",
           "key": "RELIABLY_PARAM_ORDER",
-          "default": "\"alphabetic\""
+          "default": "alphabetic"
         },
         "container_name": {
           "type": "env",

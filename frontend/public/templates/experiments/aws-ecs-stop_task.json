@@ -44,7 +44,7 @@
           "key": "reason",
           "help": "",
           "placeholder": "",
-          "default": "\"Chaos Testing\"",
+          "default": "Chaos Testing",
           "type": "string",
           "required": false
         }
@@ -75,7 +75,7 @@
         "reason": {
           "type": "env",
           "key": "RELIABLY_PARAM_REASON",
-          "default": "\"Chaos Testing\""
+          "default": "Chaos Testing"
         }
       },
       "method": [

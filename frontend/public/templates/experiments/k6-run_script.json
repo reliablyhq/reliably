@@ -34,7 +34,7 @@
           "key": "duration",
           "help": "",
           "placeholder": "",
-          "default": "\"1s\"",
+          "default": "1s",
           "type": "string",
           "required": false
         }
@@ -61,7 +61,7 @@
         "duration": {
           "type": "env",
           "key": "RELIABLY_PARAM_DURATION",
-          "default": "\"1s\""
+          "default": "1s"
         }
       },
       "method": [

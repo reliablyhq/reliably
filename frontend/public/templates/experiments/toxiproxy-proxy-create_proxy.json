@@ -44,7 +44,7 @@
           "key": "listen_host",
           "help": "",
           "placeholder": "",
-          "default": "\"0.0.0.0\"",
+          "default": "0.0.0.0",
           "type": "string",
           "required": false
         },
@@ -96,7 +96,7 @@
         "listen_host": {
           "type": "env",
           "key": "RELIABLY_PARAM_LISTEN_HOST",
-          "default": "\"0.0.0.0\""
+          "default": "0.0.0.0"
         },
         "listen_port": {
           "type": "env",

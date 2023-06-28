@@ -44,7 +44,7 @@
           "key": "stream",
           "help": "",
           "placeholder": "",
-          "default": "\"downstream\"",
+          "default": "downstream",
           "type": "string",
           "required": false
         },
@@ -96,7 +96,7 @@
         "stream": {
           "type": "env",
           "key": "RELIABLY_PARAM_STREAM",
-          "default": "\"downstream\""
+          "default": "downstream"
         },
         "toxicity": {
           "type": "env",
