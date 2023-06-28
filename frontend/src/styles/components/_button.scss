@@ -39,6 +39,22 @@
     outline-offset: 0.1rem;
   }
 
+  &__loader {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    display: block;
+
+    opacity: 0;
+
+    transform: translate(-50%, -50%);
+
+    svg {
+      height: 3.6rem;
+    }
+  }
+
   &--primary {
     &,
     &:visited {
@@ -250,6 +266,14 @@
       &::after {
         opacity: 0;
       }
+    }
+  }
+
+  &--waiting {
+    color: transparent !important;
+
+    .button__loader {
+      opacity: 1;
     }
   }
 }

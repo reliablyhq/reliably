@@ -200,8 +200,12 @@
           @click.prevent="proceed"
           :disabled="isSubmitDisabled"
           class="button button--primary"
+          :class="{ 'button--waiting': isSubmitButtonInWaitMode }"
         >
           Create environment
+          <span class="button__loader">
+            <ButtonLoader />
+          </span>
         </button>
       </div>
     </fieldset>
@@ -217,6 +221,7 @@ import { hasProp } from "@/utils/objects";
 
 import PlusIcon from "@/components/svg/PlusIcon.vue";
 import MinusIcon from "@/components/svg/MinusIcon.vue";
+import ButtonLoader from "@/components/svg/ButtonLoader.vue";
 
 const environmentName = ref<string>("");
 
@@ -290,8 +295,9 @@ const removeSecret = (index: number) => {
   envSecretsTypes.value.splice(index, 1);
 };
 
+const isSubmitButtonInWaitMode = ref<boolean>(false);
 const isSubmitDisabled = computed<boolean>(() => {
-  if (environmentName.value === "") {
+  if (environmentName.value === "" || isSubmitButtonInWaitMode.value) {
     return true;
   } else {
     return false;
@@ -331,6 +337,7 @@ function filterSecrets() {
 }
 
 const proceed = async () => {
+  isSubmitButtonInWaitMode.value = true;
   await filterVars();
   await filterSecrets();
   if (environmentTemplate.value === "aws") {
@@ -350,7 +357,8 @@ const proceed = async () => {
     envvars: envVars.value,
     secrets: envSecrets.value,
   };
-  // await createEnvironment(environment);
+  await createEnvironment(environment);
+  isSubmitButtonInWaitMode.value = false;
 };
 
 onMounted(() => {
