@@ -1,35 +1,66 @@
 <template>
   <form class="form">
-    <div class="inputWrapper">
-      <label for="newValue"
-        >Enter a new value for {{ type }}
-        <span class="jsonString jsonString--envvar">{{
-          displayedName
-        }}</span></label
-      >
-      <textarea
-        v-if="isSecretPath"
-        id="newValue"
-        name="newValue"
-        :placeholder="`Paste new file content`"
-        v-model="newValue"
-      />
-      <input
-        v-else
-        type="text"
-        id="newValue"
-        name="newValue"
-        :placeholder="`New ${type} value`"
-        v-model="newValue"
-      />
-      <p class="inputWrapper__help">This action cannot be undone.</p>
-    </div>
+    <template v-if="type === 'variable'">
+      <div class="inputWrapper">
+        <label for="varName">Name</label>
+        <input type="text" id="varName" name="varName" v-model="varName" />
+      </div>
+      <div class="inputWrapper">
+        <label for="varName">Value</label>
+        <input type="text" id="varValue" name="varValue" v-model="varValue" />
+      </div>
+    </template>
+    <template v-else-if="type === 'secret'">
+      <div class="inputWrapper">
+        <label :for="secretType">Type</label>
+        <select v-model="secretType" :id="secretType" :name="secretType">
+          <option value="var">Variable</option>
+          <option value="path">Path</option>
+        </select>
+      </div>
+      <div v-if="secretType === 'var'" class="inputWrapper">
+        <label for="secretName">Name</label>
+        <input
+          type="text"
+          id="secretName"
+          name="secretName"
+          v-model="secretNamePath"
+        />
+      </div>
+      <div v-if="secretType === 'path'" class="inputWrapper">
+        <label for="secretPath">Path</label>
+        <input
+          type="text"
+          id="secretPath"
+          name="secretPath"
+          v-model="secretNamePath"
+        />
+      </div>
+      <div v-if="secretType === 'var'" class="inputWrapper">
+        <label for="secretVarValue">Value</label>
+        <input
+          type="text"
+          id="secretVarValue"
+          name="secretVarValue"
+          v-model="secretValue"
+        />
+      </div>
+      <div v-else-if="secretType === 'path'" class="inputWrapper">
+        <label for="secretPathValue">Value</label>
+        <textarea
+          id="secretPathValue"
+          name="secretPathValue"
+          placeholder="Paste file content"
+          v-model="secretValue"
+        />
+      </div>
+    </template>
     <div class="inputWrapper">
       <button @click.prevent="cancel" class="button">Cancel</button>
       <button
         @click.prevent="proceed"
         class="button button--creative"
-        :disabled="newValue === ''"
+        :disabled="varValue === '' && secretValue === ''"
       >
         Save
       </button>
@@ -38,7 +69,8 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, computed } from "vue";
+import { toRefs, ref } from "vue";
+import { generateKey } from "@/utils/strings";
 import type { Secret, Var } from "@/types/environments";
 import {
   updateEnvironmentSecretVar,
@@ -46,28 +78,10 @@ import {
 } from "@/stores/environments";
 
 const props = defineProps<{
-  target: Secret | Var;
   type: "secret" | "variable";
   env: string;
 }>();
-const { target, type, env } = toRefs(props);
-
-const newValue = ref<string>("");
-const isSecretPath = computed<boolean>(() => {
-  if (type.value === "secret" && (target.value as Secret).path !== undefined) {
-    return true;
-  } else {
-    return false;
-  }
-});
-
-const displayedName = computed<string>(() => {
-  if (isSecretPath.value) {
-    return (target.value as Secret).path!;
-  } else {
-    return target.value.var_name!;
-  }
-});
+const { type, env } = toRefs(props);
 
 const emit = defineEmits<{
   (e: "close"): void;
@@ -76,26 +90,33 @@ const cancel = () => {
   emit("close");
 };
 
+const varName = ref<string>("");
+const varValue = ref<string>("");
+
+const secretType = ref<"var" | "path">("var");
+const secretNamePath = ref<string>("");
+const secretValue = ref<string>("");
+
 const proceed = async () => {
   let payload: Secret | Var | null = null;
   if (type.value === "secret") {
-    if (isSecretPath) {
+    if (secretType.value === "var") {
       payload = {
-        key: (target.value as Secret).key,
-        path: (target.value as Secret).path,
-        value: (target.value as Secret).value,
+        key: generateKey(32),
+        var_name: secretNamePath.value,
+        value: secretValue.value,
       };
     } else {
       payload = {
-        key: (target.value as Secret).key,
-        var_name: (target.value as Secret).var_name,
-        value: (target.value as Secret).value,
+        key: generateKey(32),
+        path: secretNamePath.value,
+        value: secretValue.value,
       };
     }
   } else {
     payload = {
-      var_name: (target.value as Var).var_name,
-      value: (target.value as Var).value,
+      var_name: varName.value,
+      value: varValue.value,
     };
   }
   let s: boolean = await updateEnvironmentSecretVar(

@@ -27,7 +27,7 @@
         <h2>Environment Secrets</h2>
         <button
           @click.prevent="displayAdd('secret')"
-          class="button button--creative"
+          class="button button--creative button--small"
         >
           Add a secret
         </button>
@@ -43,7 +43,7 @@
         <h2>Environment Variables</h2>
         <button
           @click.prevent="displayAdd('variable')"
-          class="button button--creative"
+          class="button button--creative button--small"
         >
           Add a variable
         </button>
@@ -71,13 +71,13 @@
       :hasPadding="true"
       @close="closeAdd"
     >
-      <template #title>Add Environment Variable</template>
+      <template #title>Add Environment {{ typeToAdd }}</template>
       <template #content>
         <AddEnvironmentSecretVar
-          :target="currentVar"
-          type="variable"
-          :env="env"
-          @close="closeEdit"
+          v-if="typeToAdd !== null"
+          :type="typeToAdd"
+          :env="env.id"
+          @close="closeAdd"
         />
         <div v-else>Something went wrong. Please try again.</div>
       </template>
@@ -99,6 +99,7 @@ import NoData from "@/components/_ui/NoData.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeleteEnvironment from "@/components/environments/ConfirmDeleteEnvironment.vue";
+import AddEnvironmentSecretVar from "@/components/environments/AddEnvironmentSecretVar.vue";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
@@ -137,9 +138,13 @@ const closeDelete = () => {
 const typeToAdd = ref<"secret" | "variable" | null>(null);
 const isAddDisplayed = ref<boolean>(false);
 function closeAdd() {
+  typeToAdd.value = null;
   isAddDisplayed.value = false;
 }
 function displayAdd(type: string) {
+  if (type === "secret" || type === "variable") {
+    typeToAdd.value = type;
+  }
   isAddDisplayed.value = true;
 }
 
@@ -167,6 +172,11 @@ onMounted(async () => {
   }
 
   .environmentVarsWrapper {
+    header {
+      display: flex;
+      justify-content: space-between;
+    }
+
     h2 {
       margin-bottom: 0;
     }

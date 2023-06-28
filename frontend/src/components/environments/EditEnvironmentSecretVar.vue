@@ -22,7 +22,6 @@
         :placeholder="`New ${type} value`"
         v-model="newValue"
       />
-      <p class="inputWrapper__help">This action cannot be undone.</p>
     </div>
     <div class="inputWrapper">
       <button @click.prevent="cancel" class="button">Cancel</button>

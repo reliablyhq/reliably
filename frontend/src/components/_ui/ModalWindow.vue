@@ -127,6 +127,10 @@ onUnmounted(() => {
 
     background-color: var(--modal-header-background);
 
+    h2 {
+      text-transform: capitalize;
+    }
+
     button {
       position: absolute;
       top: 1.6rem;
