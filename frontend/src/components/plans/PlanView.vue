@@ -75,6 +75,11 @@
               >{{ shortenUuid(p.definition.environment.id!) }}</a
             >
           </dd>
+          <dd
+            v-else
+          >
+            -
+          </dd>
         </div>
         <div class="planDetails__item">
           <dt>Deployment</dt>
