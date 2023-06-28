@@ -116,6 +116,9 @@ async def schedule_plan(
 async def delete_plan(plan: schemas.Plan, org_id: str) -> None:
     attrs = {"plan_id": str(plan.id), "org_id": org_id}
     with span("plan-delete-schedule", attributes=attrs):
+        async with SessionLocal() as db:
+            await crud.set_status(db, plan.id, schemas.PlanStatus.deleting)
+
         try:
             dep = await get_deployment_from_plan(plan)
         except deployment.errors.DeploymentNotFoundError:
