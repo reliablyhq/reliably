@@ -378,7 +378,7 @@ function getConfKeys() {
       const keys: string[] = Object.keys(conf);
       keys.forEach((k) => {
         if (k !== "reliably_url") {
-          let dflt: string = "";
+          let dflt: string | number | boolean = "";
           let type: string = "string";
           let noDefault: boolean = false;
           if (conf[k] === null) {
@@ -386,8 +386,8 @@ function getConfKeys() {
           } else if (typeof conf[k] === "string") {
             dflt = conf[k] as string;
           } else if (typeof conf[k] === "number") {
-            dflt = conf[k] === null ? "" : conf[k]!.toString();
-            type = "number";
+            dflt = conf[k] === null ? "" : (conf[k]! as string);
+            type = "float";
           } else if (Array.isArray(conf[k])) {
             dflt = (conf[k] as string[]).join(", ");
             type = "object";
@@ -401,7 +401,7 @@ function getConfKeys() {
               } else if (typeof dt === "string") {
                 dflt = dt;
               } else if (typeof dt === "number") {
-                dflt = dt.toString();
+                dflt = dt;
                 type = "float";
               } else if (typeof dt === "boolean") {
                 dt ? (dflt = "true") : (dflt = "false");
