@@ -36,7 +36,11 @@
         Secrets are encrypted environment variables. They are accessible only by
         Reliably in the context of this environment.
       </p>
-      <EnvironmentSecrets :secrets="env.secrets" :env="id!" />
+      <EnvironmentSecrets
+        :secrets="env.secrets"
+        :env="id!"
+        @refresh-environment="getEnvironment"
+      />
     </section>
     <section class="environmentVarsWrapper">
       <header>
@@ -52,7 +56,11 @@
         Variables are used for non-sensitive configuration data. They are
         accessible only by Reliably in the context of this environment.
       </p>
-      <EnvironmentVars :vars="env.envvars" :env="id!" />
+      <EnvironmentVars
+        :vars="env.envvars"
+        :env="id!"
+        @refresh-environment="getEnvironment"
+      />
     </section>
     <ModalWindow
       v-if="isDeleteDisplayed"

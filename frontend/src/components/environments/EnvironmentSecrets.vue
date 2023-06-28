@@ -59,6 +59,7 @@
         type="secret"
         :env="env"
         @close="closeEdit"
+        @refresh-environment="refreshEnvironment"
       />
       <div v-else>Something went wrong. Please try again.</div>
     </template>
@@ -82,6 +83,10 @@ const props = defineProps<{
   env: string;
 }>();
 const { secrets, env } = toRefs(props);
+
+const emit = defineEmits<{
+  (e: "refresh-environment"): void;
+}>();
 
 function pathOrEnv(s: Secret): string {
   if (hasProp(s, "path")) {

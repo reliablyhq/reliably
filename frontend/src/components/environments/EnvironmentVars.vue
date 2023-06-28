@@ -59,6 +59,7 @@
         type="variable"
         :env="env"
         @close="closeEdit"
+        @refresh-environment="refreshEnvironment"
       />
       <div v-else>Something went wrong. Please try again.</div>
     </template>
@@ -80,6 +81,10 @@ const props = defineProps<{
   env: string;
 }>();
 const { vars, env } = toRefs(props);
+
+const emit = defineEmits<{
+  (e: "refresh-environment"): void;
+}>();
 
 const currentVar = ref<Var | null>(null);
 

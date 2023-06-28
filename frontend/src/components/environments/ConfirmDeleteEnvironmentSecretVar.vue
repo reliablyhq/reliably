@@ -43,6 +43,7 @@ const confirmation = ref<string>("");
 
 const emit = defineEmits<{
   (e: "close"): void;
+  (e: "refresh-environment"): void;
 }>();
 const cancel = () => {
   emit("close");
@@ -57,7 +58,7 @@ const proceed = async () => {
   }
   let s: boolean = await deleteEnvironmentSecretVar(key, type.value, env.value);
   if (s) {
-    await fetchEnvironment(env.value);
+    emit("refresh-environment");
     emit("close");
   } else {
     emit("close");
