@@ -79,7 +79,7 @@ const cancel = () => {
 const proceed = async () => {
   let payload: Secret | Var | null = null;
   if (type.value === "secret") {
-    if (isSecretPath) {
+    if (isSecretPath.value) {
       payload = {
         key: (target.value as Secret).key,
         path: (target.value as Secret).path,
