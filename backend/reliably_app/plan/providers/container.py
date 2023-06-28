@@ -268,7 +268,7 @@ async def supervise_container(
             # we properly started the container, even if the plan fails
             # the correct status will be recorded for the plan
             logger.debug(
-                f"Plan {plan_id} started normally, stopping suprvision "
+                f"Plan {plan_id} started normally, stopping supervision "
                 f"of container {short_ct_id}"
             )
             return None
