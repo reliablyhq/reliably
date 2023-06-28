@@ -41,6 +41,7 @@
         type="variable"
         :env="env"
         @close="closeDelete"
+        @refresh-environment="refreshEnvironment"
       />
       <div v-else>Something went wrong. Please try again.</div>
     </template>

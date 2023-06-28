@@ -39,10 +39,7 @@
 <script setup lang="ts">
 import { toRefs, ref, computed } from "vue";
 import type { Secret, Var } from "@/types/environments";
-import {
-  updateEnvironmentSecretVar,
-  fetchEnvironment,
-} from "@/stores/environments";
+import { updateEnvironmentSecretVar } from "@/stores/environments";
 
 const props = defineProps<{
   target: Secret | Var;
