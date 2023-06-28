@@ -70,6 +70,7 @@ const displayedName = computed<string>(() => {
 
 const emit = defineEmits<{
   (e: "close"): void;
+  (e: "refresh-environment"): void;
 }>();
 const cancel = () => {
   emit("close");
@@ -103,7 +104,7 @@ const proceed = async () => {
     env.value
   );
   if (s) {
-    await fetchEnvironment(env.value);
+    emit("refresh-environment");
     emit("close");
   } else {
     emit("close");
