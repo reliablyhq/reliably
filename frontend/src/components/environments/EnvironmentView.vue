@@ -78,6 +78,7 @@
           :type="typeToAdd"
           :env="env.id"
           @close="closeAdd"
+          @refresh-environment="getEnvironment"
         />
         <div v-else>Something went wrong. Please try again.</div>
       </template>
