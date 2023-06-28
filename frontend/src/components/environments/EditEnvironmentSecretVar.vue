@@ -82,19 +82,19 @@ const proceed = async () => {
       payload = {
         key: (target.value as Secret).key,
         path: (target.value as Secret).path,
-        value: (target.value as Secret).value,
+        value: newValue.value,
       };
     } else {
       payload = {
         key: (target.value as Secret).key,
         var_name: (target.value as Secret).var_name,
-        value: (target.value as Secret).value,
+        value: newValue.value,
       };
     }
   } else {
     payload = {
       var_name: (target.value as Var).var_name,
-      value: (target.value as Var).value,
+      value: newValue.value,
     };
   }
   let s: boolean = await updateEnvironmentSecretVar(
