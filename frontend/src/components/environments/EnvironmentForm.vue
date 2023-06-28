@@ -110,85 +110,87 @@
           class="environmentSecrets__item"
           :key="index"
         >
-          <div class="environmentSecrets__type">
-            <label :for="`secretType-${index}`">Type</label>
-            <select
-              v-model="envSecretsTypes[index]"
-              :id="`secretType-${index}`"
-              :name="`secretType-${index}`"
-              @change="onSecretTypeChange(index)"
+          <template v-if="!isSecretHidden(s)">
+            <div class="environmentSecrets__type">
+              <label :for="`secretType-${index}`">Type</label>
+              <select
+                v-model="envSecretsTypes[index]"
+                :id="`secretType-${index}`"
+                :name="`secretType-${index}`"
+                @change="onSecretTypeChange(index)"
+              >
+                <option value="var">Variable</option>
+                <option value="path">Path</option>
+              </select>
+            </div>
+            <div
+              v-if="envSecretsTypes[index] === 'path'"
+              class="environmentSecrets__path"
             >
-              <option value="var">Variable</option>
-              <option value="path">Path</option>
-            </select>
-          </div>
-          <div
-            v-if="envSecretsTypes[index] === 'path'"
-            class="environmentSecrets__path"
-          >
-            <label :for="`secretPath-${index}`">Path</label>
-            <input
-              :id="`secretPath-${index}`"
-              :name="`secretPath-${index}`"
-              type="text"
-              v-model="envSecrets[index].path"
-              autocomplete="off"
-            />
-          </div>
-          <div v-else class="environmentSecrets__name">
-            <label :for="`secretName-${index}`">Name</label>
-            <input
-              :id="`secretName-${index}`"
-              :name="`secretName-${index}`"
-              type="text"
-              v-model="envSecrets[index].var_name"
-              autocomplete="off"
-            />
-          </div>
-          <div
-            v-if="envSecretsTypes[index] === 'var'"
-            class="environmentSecrets__value environmentSecrets__value--var"
-          >
-            <label :for="`secretValue-${index}`">Value</label>
-            <input
-              :id="`secretValue-${index}`"
-              :name="`secretValue-${index}`"
-              type="text"
-              v-model="envSecrets[index].value"
-              autocomplete="off"
-            />
-          </div>
-          <div
-            v-else-if="envSecretsTypes[index] === 'path'"
-            class="environmentSecrets__value environmentSecrets__value--path"
-          >
-            <label :for="`secretValue-${index}`">Value</label>
-            <textarea
-              :id="`secretValue-${index}`"
-              :name="`secretValue-${index}`"
-              v-model="envSecrets[index].value"
-              placeholder="Paste file content"
-              autocomplete="off"
-            ></textarea>
-          </div>
-          <div class="environmentSecrets__buttons">
-            <button
-              class="envVarButton"
-              :class="{ 'envVarButton--hidden': hideRemoveSecret }"
-              @click.prevent="removeSecret(index)"
+              <label :for="`secretPath-${index}`">Path</label>
+              <input
+                :id="`secretPath-${index}`"
+                :name="`secretPath-${index}`"
+                type="text"
+                v-model="envSecrets[index].path"
+                autocomplete="off"
+              />
+            </div>
+            <div v-else class="environmentSecrets__name">
+              <label :for="`secretName-${index}`">Name</label>
+              <input
+                :id="`secretName-${index}`"
+                :name="`secretName-${index}`"
+                type="text"
+                v-model="envSecrets[index].var_name"
+                autocomplete="off"
+              />
+            </div>
+            <div
+              v-if="envSecretsTypes[index] === 'var'"
+              class="environmentSecrets__value environmentSecrets__value--var"
             >
-              <span class="screen-reader-text">Remove this secret</span>
-              <MinusIcon />
-            </button>
-            <button
-              class="envVarButton"
-              v-if="index === envSecrets.length - 1"
-              @click.prevent="addSecret"
+              <label :for="`secretValue-${index}`">Value</label>
+              <input
+                :id="`secretValue-${index}`"
+                :name="`secretValue-${index}`"
+                type="text"
+                v-model="envSecrets[index].value"
+                autocomplete="off"
+              />
+            </div>
+            <div
+              v-else-if="envSecretsTypes[index] === 'path'"
+              class="environmentSecrets__value environmentSecrets__value--path"
             >
-              <span class="screen-reader-text">Add a secret</span>
-              <PlusIcon />
-            </button>
-          </div>
+              <label :for="`secretValue-${index}`">Value</label>
+              <textarea
+                :id="`secretValue-${index}`"
+                :name="`secretValue-${index}`"
+                v-model="envSecrets[index].value"
+                placeholder="Paste file content"
+                autocomplete="off"
+              ></textarea>
+            </div>
+            <div class="environmentSecrets__buttons">
+              <button
+                class="envVarButton"
+                :class="{ 'envVarButton--hidden': hideRemoveSecret }"
+                @click.prevent="removeSecret(index)"
+              >
+                <span class="screen-reader-text">Remove this secret</span>
+                <MinusIcon />
+              </button>
+              <button
+                class="envVarButton"
+                v-if="index === envSecrets.length - 1"
+                @click.prevent="addSecret"
+              >
+                <span class="screen-reader-text">Add a secret</span>
+                <PlusIcon />
+              </button>
+            </div>
+          </template>
         </div>
       </div>
     </fieldset>
@@ -296,6 +298,20 @@ const isSubmitDisabled = computed<boolean>(() => {
   }
 });
 
+function isSecretHidden(s: Secret) {
+  if (
+    s.var_name !== undefined &&
+    (s.var_name === "AWS_ACCESS_KEY_ID" ||
+      s.var_name === "AWS_SECRET_ACCESS_KEY")
+  ) {
+    // Custom secrets for AWS environment should be hidden
+    // from the edition fields
+    return true;
+  } else {
+    return false;
+  }
+}
+
 function filterVars() {
   envVars.value = envVars.value.filter((v) => {
     return v.value !== "" && v.var_name !== "";
@@ -334,7 +350,7 @@ const proceed = async () => {
     envvars: envVars.value,
     secrets: envSecrets.value,
   };
-  await createEnvironment(environment);
+  // await createEnvironment(environment);
 };
 
 onMounted(() => {
