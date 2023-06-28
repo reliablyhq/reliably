@@ -25,7 +25,7 @@ async def execute_plan(
     org_id: str,
     user_id: str,
 ) -> None:
-    from reliably_app.background import add_background_async_task
+    from reliably_app.background import add_background_async_task, event
 
     logger.info(f"Executing plan {str(plan.id)} locally")
 
@@ -76,7 +76,8 @@ async def execute_plan(
 
     plan_id = str(plan.id)
     add_background_async_task(
-        supervise_container(container_id, plan_id), name=f"Supervisor-{plan_id}"
+        supervise_container(event, container_id, plan_id),
+        name=f"Supervisor-{plan_id}",
     )
 
 
@@ -237,9 +238,20 @@ def get_container(container_id: str) -> Container | None:
         return None
 
 
-async def supervise_container(container_id: str, plan_id: str) -> None:
+async def supervise_container(
+    event: asyncio.Event, container_id: str, plan_id: str
+) -> None:
+    short_ct_id = container_id[:12]
+
+    logger.debug(
+        f"Started supervision of container {short_ct_id} for plan {plan_id}"
+    )
+
     wait_for = 3
-    while True:
+    while not event.is_set():
+        await asyncio.sleep(wait_for)
+        wait_for += 3
+
         async with SessionLocal() as db:
             pl = await crud.get_plan(db, plan_id)
 
@@ -255,14 +267,18 @@ async def supervise_container(container_id: str, plan_id: str) -> None:
         ):
             # we properly started the container, even if the plan fails
             # the correct status will be recorded for the plan
+            logger.debug(
+                f"Plan {plan_id} started normally, stopping suprvision "
+                f"of container {short_ct_id}"
+            )
             return None
 
-        logger.debug(f"Checking on container {container_id} for plan {plan_id}")
+        logger.debug(f"Checking on container {short_ct_id} for plan {plan_id}")
         ct = await asyncio.to_thread(get_container, container_id=container_id)
 
         if pl and not ct:
             logger.debug(
-                f"Container {container_id} is gone but plan "
+                f"Container {short_ct_id} is gone but plan "
                 f"{plan_id} still exists"
             )
             return None
@@ -276,7 +292,7 @@ async def supervise_container(container_id: str, plan_id: str) -> None:
                 schemas.PlanStatus.created,
             ):
                 logger.warning(
-                    f"Container {container_id} exited before "
+                    f"Container {short_ct_id} exited before "
                     f"plan {plan_id} started"
                 )
                 async with SessionLocal() as db:
@@ -284,9 +300,6 @@ async def supervise_container(container_id: str, plan_id: str) -> None:
                         db,
                         plan_id,
                         schemas.PlanStatus.creation_error,
-                        error="Container exited abnormally",
+                        error=f"Container '{short_ct_id}' exited abnormally",
                     )
                 return None
-
-        await asyncio.sleep(wait_for)
-        wait_for += 3
