@@ -241,3 +241,4 @@ backend/reliably_app/www
 readme.pdf
 mdpdf.log
 .pdm-build/
+pytest.xml
