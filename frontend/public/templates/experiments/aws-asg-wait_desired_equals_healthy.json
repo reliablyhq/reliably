@@ -26,7 +26,7 @@
           "key": "timeout",
           "help": "",
           "placeholder": "",
-          "default": "300",
+          "default": 300,
           "type": "object",
           "required": false
         }
@@ -50,7 +50,7 @@
         "timeout": {
           "type": "env",
           "key": "RELIABLY_PARAM_TIMEOUT",
-          "default": "300"
+          "default": 300
         }
       },
       "method": [

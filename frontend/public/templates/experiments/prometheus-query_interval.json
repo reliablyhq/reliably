@@ -43,7 +43,7 @@
           "key": "step",
           "help": "",
           "placeholder": "",
-          "default": "1",
+          "default": 1,
           "type": "integer",
           "required": false
         },
@@ -85,7 +85,7 @@
         "step": {
           "type": "env",
           "key": "RELIABLY_PARAM_STEP",
-          "default": "1"
+          "default": 1
         },
         "timeout": {
           "type": "env",

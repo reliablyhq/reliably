@@ -2,8 +2,8 @@
   "metadata": {
     "name": "burn_io",
     "labels": [
-      "Machine",
-      "Azure"
+      "Azure",
+      "Machine"
     ],
     "annotations": null
   },
@@ -26,7 +26,7 @@
           "key": "duration",
           "help": "",
           "placeholder": "",
-          "default": "60",
+          "default": 60,
           "type": "integer",
           "required": false
         },
@@ -35,7 +35,7 @@
           "key": "timeout",
           "help": "",
           "placeholder": "",
-          "default": "60",
+          "default": 60,
           "type": "integer",
           "required": false
         }
@@ -47,8 +47,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Machine",
-        "Azure"
+        "Azure",
+        "Machine"
       ],
       "configuration": {
         "filter": {
@@ -58,12 +58,12 @@
         "duration": {
           "type": "env",
           "key": "RELIABLY_PARAM_DURATION",
-          "default": "60"
+          "default": 60
         },
         "timeout": {
           "type": "env",
           "key": "RELIABLY_PARAM_TIMEOUT",
-          "default": "60"
+          "default": 60
         }
       },
       "method": [

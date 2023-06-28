@@ -2,8 +2,8 @@
   "metadata": {
     "name": "get_metric_statistics",
     "labels": [
-      "CloudWatch",
-      "AWS"
+      "AWS",
+      "CloudWatch"
     ],
     "annotations": null
   },
@@ -62,7 +62,7 @@
           "key": "duration",
           "help": "",
           "placeholder": "",
-          "default": "60",
+          "default": 60,
           "type": "integer",
           "required": false
         },
@@ -71,7 +71,7 @@
           "key": "offset",
           "help": "",
           "placeholder": "",
-          "default": "0",
+          "default": 0,
           "type": "integer",
           "required": false
         },
@@ -110,8 +110,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "CloudWatch",
-        "AWS"
+        "AWS",
+        "CloudWatch"
       ],
       "configuration": {
         "namespace": {
@@ -139,12 +139,12 @@
         "duration": {
           "type": "env",
           "key": "RELIABLY_PARAM_DURATION",
-          "default": "60"
+          "default": 60
         },
         "offset": {
           "type": "env",
           "key": "RELIABLY_PARAM_OFFSET",
-          "default": "0"
+          "default": 0
         },
         "statistic": {
           "type": "env",

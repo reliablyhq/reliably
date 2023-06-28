@@ -1,3 +1,4 @@
+import json
 from copy import deepcopy
 from pathlib import Path
 
@@ -91,12 +92,22 @@ def render_table_cell(renderer, text, align=None, head=False):
 
         key = KEYS[renderer.current_argument_index]
         renderer.current_argument[key] = text.strip()
-        if key == "default" and text == "null":
-            renderer.current_argument[key] = None
-        if key == "default" and text == "true":
-            renderer.current_argument[key] = True
-        if key == "default" and text == "false":
-            renderer.current_argument[key] = False
+        if key == "default":
+            if text == "null":
+                renderer.current_argument[key] = None
+            elif text == "true":
+                renderer.current_argument[key] = True
+            elif text == "false":
+                renderer.current_argument[key] = False
+            elif text == "false":
+                renderer.current_argument[key] = False
+            elif text and renderer.current_argument["type"] == "integer":
+                renderer.current_argument[key] = int(text)
+            elif text and renderer.current_argument["type"] == "float":
+                renderer.current_argument[key] = float(text)
+            elif text and renderer.current_argument["type"] == "object":
+                renderer.current_argument[key] = json.loads(text)
+
         renderer.current_argument_index += 1
         
     return ""

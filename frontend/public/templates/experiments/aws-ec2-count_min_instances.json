@@ -2,8 +2,8 @@
   "metadata": {
     "name": "count_min_instances",
     "labels": [
-      "AWS",
-      "EC2"
+      "EC2",
+      "AWS"
     ],
     "annotations": null
   },
@@ -26,7 +26,7 @@
           "key": "min_count",
           "help": "",
           "placeholder": "",
-          "default": "0",
+          "default": 0,
           "type": "integer",
           "required": false
         }
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "AWS",
-        "EC2"
+        "EC2",
+        "AWS"
       ],
       "configuration": {
         "filters": {
@@ -50,7 +50,7 @@
         "min_count": {
           "type": "env",
           "key": "RELIABLY_PARAM_MIN_COUNT",
-          "default": "0"
+          "default": 0
         }
       },
       "method": [

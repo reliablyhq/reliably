@@ -2,8 +2,8 @@
   "metadata": {
     "name": "terminate_pods",
     "labels": [
-      "Pod",
-      "Kubernetes"
+      "Kubernetes",
+      "Pod"
     ],
     "annotations": null
   },
@@ -62,7 +62,7 @@
           "key": "qty",
           "help": "",
           "placeholder": "",
-          "default": "1",
+          "default": 1,
           "type": "integer",
           "required": false
         },
@@ -71,7 +71,7 @@
           "key": "grace_period",
           "help": "",
           "placeholder": "",
-          "default": "-1",
+          "default": -1,
           "type": "integer",
           "required": false
         },
@@ -101,8 +101,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Pod",
-        "Kubernetes"
+        "Kubernetes",
+        "Pod"
       ],
       "configuration": {
         "label_selector": {
@@ -131,12 +131,12 @@
         "qty": {
           "type": "env",
           "key": "RELIABLY_PARAM_QTY",
-          "default": "1"
+          "default": 1
         },
         "grace_period": {
           "type": "env",
           "key": "RELIABLY_PARAM_GRACE_PERIOD",
-          "default": "-1"
+          "default": -1
         },
         "ns": {
           "type": "env",

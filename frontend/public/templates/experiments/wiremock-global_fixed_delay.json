@@ -2,8 +2,8 @@
   "metadata": {
     "name": "global_fixed_delay",
     "labels": [
-      "Wiremock",
-      "WireMock"
+      "WireMock",
+      "Wiremock"
     ],
     "annotations": null
   },
@@ -17,7 +17,7 @@
           "key": "fixedDelay",
           "help": "",
           "placeholder": "",
-          "default": "0",
+          "default": 0,
           "type": "integer",
           "required": false
         }
@@ -29,14 +29,14 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Wiremock",
-        "WireMock"
+        "WireMock",
+        "Wiremock"
       ],
       "configuration": {
         "fixedDelay": {
           "type": "env",
           "key": "RELIABLY_PARAM_FIXEDDELAY",
-          "default": "0"
+          "default": 0
         }
       },
       "method": [

@@ -34,7 +34,7 @@
           "key": "status",
           "help": "",
           "placeholder": "",
-          "default": "200",
+          "default": 200,
           "type": "integer",
           "required": false
         },
@@ -61,7 +61,7 @@
           "key": "vus",
           "help": "",
           "placeholder": "",
-          "default": "1",
+          "default": 1,
           "type": "integer",
           "required": false
         },
@@ -88,7 +88,7 @@
           "key": "timeout",
           "help": "",
           "placeholder": "",
-          "default": "1",
+          "default": 1,
           "type": "integer",
           "required": false
         }
@@ -116,7 +116,7 @@
         "status": {
           "type": "env",
           "key": "RELIABLY_PARAM_STATUS",
-          "default": "200"
+          "default": 200
         },
         "body": {
           "type": "env",
@@ -131,7 +131,7 @@
         "vus": {
           "type": "env",
           "key": "RELIABLY_PARAM_VUS",
-          "default": "1"
+          "default": 1
         },
         "duration": {
           "type": "env",
@@ -146,7 +146,7 @@
         "timeout": {
           "type": "env",
           "key": "RELIABLY_PARAM_TIMEOUT",
-          "default": "1"
+          "default": 1
         }
       },
       "method": [

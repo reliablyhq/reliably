@@ -17,7 +17,7 @@
           "key": "timeout",
           "help": "",
           "placeholder": "",
-          "default": "60",
+          "default": 60,
           "type": "integer",
           "required": false
         },
@@ -54,7 +54,7 @@
         "timeout": {
           "type": "env",
           "key": "RELIABLY_PARAM_TIMEOUT",
-          "default": "60"
+          "default": 60
         },
         "start_time_utc": {
           "type": "env",

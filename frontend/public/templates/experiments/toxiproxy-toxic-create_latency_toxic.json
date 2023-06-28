@@ -44,7 +44,7 @@
           "key": "jitter",
           "help": "",
           "placeholder": "",
-          "default": "0",
+          "default": 0,
           "type": "integer",
           "required": false
         }
@@ -78,7 +78,7 @@
         "jitter": {
           "type": "env",
           "key": "RELIABLY_PARAM_JITTER",
-          "default": "0"
+          "default": 0
         }
       },
       "method": [
