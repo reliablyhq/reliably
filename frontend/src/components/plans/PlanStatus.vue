@@ -13,8 +13,10 @@ const props = defineProps<{
 const { status } = toRefs(props);
 
 const statusClass = computed<string>(() => {
-  if (status.value.status === "created" || status.value.status === "creating") {
-    return "planStatus--created";
+  if (status.value.status === "creating") {
+    return "planStatus--creating";
+  } else if (status.value.status === "created") {
+    return "planStatus--scheduled";
   } else if (
     status.value.status === "creation error" ||
     status.value.status === "deletion error"
@@ -34,8 +36,10 @@ const statusClass = computed<string>(() => {
 });
 
 const statusLabel = computed<string>(() => {
-  if (status.value.status === "created" || status.value.status === "creating") {
-    return "Not run yet";
+  if (status.value.status === "creating") {
+    return "Not Run Yet";
+  } else if (status.value.status === "created") {
+    return "Scheduled";
   } else if (status.value.status === "creation error") {
     return status.value.error === null
       ? "Plan couldn't be scheduled"
@@ -71,9 +75,14 @@ const statusLabel = computed<string>(() => {
   text-align: center;
   text-transform: capitalize;
 
-  &--created,
+  &--creating,
   &--unknown {
     background-color: var(--statusColor-never);
+  }
+
+  &--scheduled {
+    background-color: var(--statusColor-warning-dim);
+    color: var(--text-color-bright);
   }
 
   &--warning {
