@@ -158,7 +158,10 @@ const returnedValue = computed<
     return internalValue.value;
   } else if (configuration.value.type === "string") {
     return internalValue.value;
-  } else if (configuration.value.type === "number") {
+  } else if (
+    configuration.value.type === "integer" ||
+    configuration.value.type === "float"
+  ) {
     const n: number = parseFloat(internalValue.value!);
     if (isNaN(n)) {
       hasError.value = true;
