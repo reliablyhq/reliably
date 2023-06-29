@@ -138,7 +138,10 @@
   >
     <template #title>Experiment Definition</template>
     <template #content>
-      <JsonViewer :json="JSON.stringify(experiment, null, 2)" />
+      <JsonViewer
+        :json="JSON.stringify(experiment, null, 2)"
+        :force-wrap="true"
+      />
     </template>
   </ModalWindow>
 </template>

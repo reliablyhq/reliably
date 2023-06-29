@@ -110,7 +110,10 @@
     >
       <template #title>Template</template>
       <template #content>
-        <JsonViewer :json="JSON.stringify(templateExport, null, 2)" />
+        <JsonViewer
+          :json="JSON.stringify(templateExport, null, 2)"
+          :force-wrap="true"
+        />
       </template>
     </ModalWindow>
     <ModalWindow
@@ -123,6 +126,7 @@
       <template #content>
         <JsonViewer
           :json="JSON.stringify(temp.manifest.spec.template, null, 2)"
+          :force-wrap="true"
         />
       </template>
     </ModalWindow>
@@ -168,7 +172,7 @@ async function getTemplate() {
     templateExport.value = {
       metadata: {
         id: temp.value.id,
-        org_id: temp.value.org_id,
+        org_id: temp.value.org_id || "",
         name: temp.value.manifest.metadata.name,
         labels: temp.value.manifest.metadata.labels as string[],
         annotations: temp.value.manifest.metadata.annotations as

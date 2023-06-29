@@ -1,5 +1,11 @@
 <template>
-  <div class="jsonViewer" :class="{ 'jsonViewer--noPadding': noPadding }">
+  <div
+    class="jsonViewer"
+    :class="{
+      'jsonViewer--noPadding': noPadding,
+      'jsonViewer--wrap': forceWrap,
+    }"
+  >
     <div class="jsonViewer__switcher">
       <button
         class="jsonViewerSwitch"
@@ -57,6 +63,7 @@ import ClipboardIcon from "@/components/svg/ClipboardIcon.vue";
 const props = defineProps<{
   json: string;
   noPadding?: boolean;
+  forceWrap?: boolean;
 }>();
 const { json } = toRefs(props);
 
@@ -187,6 +194,12 @@ onMounted(async () => {
   &:hover {
     .clipboard {
       visibility: visible;
+    }
+  }
+
+  &--wrap {
+    .shiki {
+      white-space: pre-wrap;
     }
   }
 }
