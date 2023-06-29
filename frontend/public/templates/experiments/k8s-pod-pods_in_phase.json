@@ -13,29 +13,29 @@
     "schema": {
       "configuration": [
         {
-          "title": "Label Selector",
-          "key": "label_selector",
-          "help": null,
+          "title": "Namespace",
+          "key": "ns",
+          "help": "",
           "placeholder": "",
-          "default": "",
+          "default": "&quot;default&quot;",
           "type": "string",
           "required": true
         },
         {
-          "title": "Phase",
-          "key": "phase",
-          "help": null,
+          "title": "Label Selector",
+          "key": "label_selector",
+          "help": "Selectors to target the appropriate pods",
           "placeholder": "",
-          "default": "&quot;Running&quot;",
+          "default": null,
           "type": "string",
-          "required": false
+          "required": true
         },
         {
-          "title": "Ns",
-          "key": "ns",
-          "help": null,
+          "title": "Pod Phase",
+          "key": "phase",
+          "help": "Pod phase as defined by Kubernetes",
           "placeholder": "",
-          "default": "&quot;default&quot;",
+          "default": "&quot;Running&quot;",
           "type": "string",
           "required": false
         }
@@ -51,22 +51,21 @@
         "Pod"
       ],
       "configuration": {
+        "ns": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NS",
+          "default": "&quot;default&quot;",
+          "env_var_type": "str"
+        },
         "label_selector": {
           "type": "env",
           "key": "RELIABLY_PARAM_LABEL_SELECTOR",
-          "default": "",
           "env_var_type": "str"
         },
         "phase": {
           "type": "env",
           "key": "RELIABLY_PARAM_PHASE",
           "default": "&quot;Running&quot;",
-          "env_var_type": "str"
-        },
-        "ns": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_NS",
-          "default": "&quot;default&quot;",
           "env_var_type": "str"
         }
       },
@@ -79,9 +78,9 @@
             "module": "chaosk8s.pod.probes",
             "func": "pods_in_phase",
             "arguments": {
+              "ns": "${ns}",
               "label_selector": "${label_selector}",
-              "phase": "${phase}",
-              "ns": "${ns}"
+              "phase": "${phase}"
             }
           }
         }

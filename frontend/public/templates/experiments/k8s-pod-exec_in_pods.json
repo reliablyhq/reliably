@@ -11,107 +11,7 @@
     "provider": "chaostoolkit",
     "type": "experiment",
     "schema": {
-      "configuration": [
-        {
-          "title": "Cmd",
-          "key": "cmd",
-          "help": null,
-          "placeholder": "",
-          "default": "",
-          "type": "string",
-          "required": true
-        },
-        {
-          "title": "Label Selector",
-          "key": "label_selector",
-          "help": null,
-          "placeholder": "",
-          "default": null,
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "Name Pattern",
-          "key": "name_pattern",
-          "help": null,
-          "placeholder": "",
-          "default": null,
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "All",
-          "key": "all",
-          "help": null,
-          "placeholder": "",
-          "default": false,
-          "type": "boolean",
-          "required": false
-        },
-        {
-          "title": "Rand",
-          "key": "rand",
-          "help": null,
-          "placeholder": "",
-          "default": false,
-          "type": "boolean",
-          "required": false
-        },
-        {
-          "title": "Mode",
-          "key": "mode",
-          "help": null,
-          "placeholder": "",
-          "default": "&quot;fixed&quot;",
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "Qty",
-          "key": "qty",
-          "help": null,
-          "placeholder": "",
-          "default": 1,
-          "type": "integer",
-          "required": false
-        },
-        {
-          "title": "Ns",
-          "key": "ns",
-          "help": null,
-          "placeholder": "",
-          "default": "&quot;default&quot;",
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "Order",
-          "key": "order",
-          "help": null,
-          "placeholder": "",
-          "default": "&quot;alphabetic&quot;",
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "Container Name",
-          "key": "container_name",
-          "help": null,
-          "placeholder": "",
-          "default": null,
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "Request Timeout",
-          "key": "request_timeout",
-          "help": null,
-          "placeholder": "",
-          "default": 60,
-          "type": "integer",
-          "required": false
-        }
-      ]
+      "configuration": []
     },
     "template": {
       "version": "1.0.0",
@@ -122,71 +22,7 @@
         "Kubernetes",
         "Pod"
       ],
-      "configuration": {
-        "cmd": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_CMD",
-          "default": "",
-          "env_var_type": "str"
-        },
-        "label_selector": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_LABEL_SELECTOR",
-          "env_var_type": "str"
-        },
-        "name_pattern": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_NAME_PATTERN",
-          "env_var_type": "str"
-        },
-        "all": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_ALL",
-          "default": false,
-          "env_var_type": "bool"
-        },
-        "rand": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_RAND",
-          "default": false,
-          "env_var_type": "bool"
-        },
-        "mode": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_MODE",
-          "default": "&quot;fixed&quot;",
-          "env_var_type": "str"
-        },
-        "qty": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_QTY",
-          "default": 1,
-          "env_var_type": "integer"
-        },
-        "ns": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_NS",
-          "default": "&quot;default&quot;",
-          "env_var_type": "str"
-        },
-        "order": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_ORDER",
-          "default": "&quot;alphabetic&quot;",
-          "env_var_type": "str"
-        },
-        "container_name": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_CONTAINER_NAME",
-          "env_var_type": "str"
-        },
-        "request_timeout": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_REQUEST_TIMEOUT",
-          "default": 60,
-          "env_var_type": "integer"
-        }
-      },
+      "configuration": {},
       "method": [
         {
           "name": "exec-in-pods",
@@ -195,19 +31,7 @@
             "type": "python",
             "module": "chaosk8s.pod.actions",
             "func": "exec_in_pods",
-            "arguments": {
-              "cmd": "${cmd}",
-              "label_selector": "${label_selector}",
-              "name_pattern": "${name_pattern}",
-              "all": "${all}",
-              "rand": "${rand}",
-              "mode": "${mode}",
-              "qty": "${qty}",
-              "ns": "${ns}",
-              "order": "${order}",
-              "container_name": "${container_name}",
-              "request_timeout": "${request_timeout}"
-            }
+            "arguments": {}
           }
         }
       ]

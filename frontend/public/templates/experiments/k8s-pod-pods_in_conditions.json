@@ -11,35 +11,7 @@
     "provider": "chaostoolkit",
     "type": "experiment",
     "schema": {
-      "configuration": [
-        {
-          "title": "Label Selector",
-          "key": "label_selector",
-          "help": null,
-          "placeholder": "",
-          "default": "",
-          "type": "string",
-          "required": true
-        },
-        {
-          "title": "Conditions",
-          "key": "conditions",
-          "help": null,
-          "placeholder": "",
-          "default": "",
-          "type": "object",
-          "required": true
-        },
-        {
-          "title": "Ns",
-          "key": "ns",
-          "help": null,
-          "placeholder": "",
-          "default": "&quot;default&quot;",
-          "type": "string",
-          "required": false
-        }
-      ]
+      "configuration": []
     },
     "template": {
       "version": "1.0.0",
@@ -50,26 +22,7 @@
         "Kubernetes",
         "Pod"
       ],
-      "configuration": {
-        "label_selector": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_LABEL_SELECTOR",
-          "default": "",
-          "env_var_type": "str"
-        },
-        "conditions": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_CONDITIONS",
-          "default": "",
-          "env_var_type": "json"
-        },
-        "ns": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_NS",
-          "default": "&quot;default&quot;",
-          "env_var_type": "str"
-        }
-      },
+      "configuration": {},
       "method": [
         {
           "name": "pods-in-conditions",
@@ -78,11 +31,7 @@
             "type": "python",
             "module": "chaosk8s.pod.probes",
             "func": "pods_in_conditions",
-            "arguments": {
-              "label_selector": "${label_selector}",
-              "conditions": "${conditions}",
-              "ns": "${ns}"
-            }
+            "arguments": {}
           }
         }
       ]

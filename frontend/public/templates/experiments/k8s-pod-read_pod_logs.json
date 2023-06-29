@@ -13,54 +13,45 @@
     "schema": {
       "configuration": [
         {
-          "title": "Name",
-          "key": "name",
-          "help": null,
+          "title": "Namespace",
+          "key": "ns",
+          "help": "",
           "placeholder": "",
-          "default": null,
+          "default": "&quot;default&quot;",
           "type": "string",
-          "required": false
+          "required": true
         },
         {
-          "title": "Last",
+          "title": "Label selector",
+          "key": "label_selector",
+          "help": "Selectors to target the appropriate pods",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Period",
           "key": "last",
-          "help": null,
+          "help": "Either a number of seconds to read back or a string representing a period such 10 minutes",
           "placeholder": "",
           "default": null,
           "type": "object",
           "required": false
         },
         {
-          "title": "Ns",
-          "key": "ns",
-          "help": null,
-          "placeholder": "",
-          "default": "&quot;default&quot;",
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "From Previous",
+          "title": "Read from Previous Pod",
           "key": "from_previous",
-          "help": null,
+          "help": "Read the logs from the previous incarnation of the pod",
           "placeholder": "",
           "default": false,
           "type": "boolean",
           "required": false
         },
         {
-          "title": "Label Selector",
-          "key": "label_selector",
-          "help": null,
-          "placeholder": "",
-          "default": "&quot;name in ({name})&quot;",
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "Container Name",
+          "title": "Name of the Container",
           "key": "container_name",
-          "help": null,
+          "help": "When a pod is made of several containers, specify the name of the container to read from",
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -78,9 +69,16 @@
         "Pod"
       ],
       "configuration": {
-        "name": {
+        "ns": {
           "type": "env",
-          "key": "RELIABLY_PARAM_NAME",
+          "key": "RELIABLY_PARAM_NS",
+          "default": "&quot;default&quot;",
+          "env_var_type": "str"
+        },
+        "label_selector": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_LABEL_SELECTOR",
+          "default": "",
           "env_var_type": "str"
         },
         "last": {
@@ -88,23 +86,11 @@
           "key": "RELIABLY_PARAM_LAST",
           "env_var_type": "json"
         },
-        "ns": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_NS",
-          "default": "&quot;default&quot;",
-          "env_var_type": "str"
-        },
         "from_previous": {
           "type": "env",
           "key": "RELIABLY_PARAM_FROM_PREVIOUS",
           "default": false,
           "env_var_type": "bool"
-        },
-        "label_selector": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_LABEL_SELECTOR",
-          "default": "&quot;name in ({name})&quot;",
-          "env_var_type": "str"
         },
         "container_name": {
           "type": "env",
@@ -121,11 +107,10 @@
             "module": "chaosk8s.pod.probes",
             "func": "read_pod_logs",
             "arguments": {
-              "name": "${name}",
-              "last": "${last}",
               "ns": "${ns}",
-              "from_previous": "${from_previous}",
               "label_selector": "${label_selector}",
+              "last": "${last}",
+              "from_previous": "${from_previous}",
               "container_name": "${container_name}"
             }
           }

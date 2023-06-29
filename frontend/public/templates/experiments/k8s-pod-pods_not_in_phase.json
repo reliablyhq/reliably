@@ -11,35 +11,7 @@
     "provider": "chaostoolkit",
     "type": "experiment",
     "schema": {
-      "configuration": [
-        {
-          "title": "Label Selector",
-          "key": "label_selector",
-          "help": null,
-          "placeholder": "",
-          "default": "",
-          "type": "string",
-          "required": true
-        },
-        {
-          "title": "Phase",
-          "key": "phase",
-          "help": null,
-          "placeholder": "",
-          "default": "&quot;Running&quot;",
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "Ns",
-          "key": "ns",
-          "help": null,
-          "placeholder": "",
-          "default": "&quot;default&quot;",
-          "type": "string",
-          "required": false
-        }
-      ]
+      "configuration": []
     },
     "template": {
       "version": "1.0.0",
@@ -50,26 +22,7 @@
         "Kubernetes",
         "Pod"
       ],
-      "configuration": {
-        "label_selector": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_LABEL_SELECTOR",
-          "default": "",
-          "env_var_type": "str"
-        },
-        "phase": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_PHASE",
-          "default": "&quot;Running&quot;",
-          "env_var_type": "str"
-        },
-        "ns": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_NS",
-          "default": "&quot;default&quot;",
-          "env_var_type": "str"
-        }
-      },
+      "configuration": {},
       "method": [
         {
           "name": "pods-not-in-phase",
@@ -78,11 +31,7 @@
             "type": "python",
             "module": "chaosk8s.pod.probes",
             "func": "pods_not_in_phase",
-            "arguments": {
-              "label_selector": "${label_selector}",
-              "phase": "${phase}",
-              "ns": "${ns}"
-            }
+            "arguments": {}
           }
         }
       ]
