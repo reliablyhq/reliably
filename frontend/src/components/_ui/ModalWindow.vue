@@ -180,7 +180,7 @@ onUnmounted(() => {
 
   &--unlimited {
     .modal__wrapper {
-      max-width: none;
+      max-width: 90vw;
     }
   }
 }
