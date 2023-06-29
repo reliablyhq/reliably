@@ -13,21 +13,21 @@
     "schema": {
       "configuration": [
         {
-          "title": "Asg Names",
-          "key": "asg_names",
-          "help": null,
+          "title": "ASG Tags",
+          "key": "tags",
+          "help": "List of AWS tags for to identify ASG by tags instead of by names",
           "placeholder": "",
-          "default": "",
+          "default": null,
           "type": "object",
-          "required": true
+          "required": false
         },
         {
           "title": "Timeout",
           "key": "timeout",
-          "help": null,
+          "help": "Timeout in seconds for the operation",
           "placeholder": "",
-          "default": 300,
-          "type": "object",
+          "default": 300.0,
+          "type": "float",
           "required": false
         }
       ]
@@ -42,17 +42,16 @@
         "ASG"
       ],
       "configuration": {
-        "asg_names": {
+        "tags": {
           "type": "env",
-          "key": "RELIABLY_PARAM_ASG_NAMES",
-          "default": "",
+          "key": "RELIABLY_PARAM_TAGS",
           "env_var_type": "json"
         },
         "timeout": {
           "type": "env",
           "key": "RELIABLY_PARAM_TIMEOUT",
-          "default": 300,
-          "env_var_type": "json"
+          "default": 300.0,
+          "env_var_type": "float"
         }
       },
       "method": [
@@ -64,7 +63,7 @@
             "module": "chaosaws.asg.probes",
             "func": "wait_desired_equals_healthy",
             "arguments": {
-              "asg_names": "${asg_names}",
+              "tags": "${tags}",
               "timeout": "${timeout}"
             }
           }

@@ -13,45 +13,45 @@
     "schema": {
       "configuration": [
         {
-          "title": "Asg Names",
+          "title": "ASG Names",
           "key": "asg_names",
-          "help": null,
+          "help": "One or many ASG names as a JSON encoded list",
           "placeholder": "",
           "default": null,
           "type": "object",
           "required": false
         },
         {
-          "title": "Tags",
+          "title": "ASG Tags",
           "key": "tags",
-          "help": null,
+          "help": "List of AWS tags for to identify ASG by tags instead of by names",
           "placeholder": "",
           "default": null,
           "type": "object",
           "required": false
         },
         {
-          "title": "Instance Count",
+          "title": "Number of Instances to Deatch",
           "key": "instance_count",
-          "help": null,
+          "help": "The amount of instances to stop, or set the percentage below",
           "placeholder": "",
           "default": null,
           "type": "integer",
           "required": false
         },
         {
-          "title": "Instance Percent",
+          "title": "Percentage of Instances to Deatch",
           "key": "instance_percent",
-          "help": null,
+          "help": "The percentage of instances to stop, or set the number above or the availability zone below",
           "placeholder": "",
           "default": null,
           "type": "integer",
           "required": false
         },
         {
-          "title": "Az",
+          "title": "Availability-Zone",
           "key": "az",
-          "help": null,
+          "help": "Specificy the availability zone to select ASG from",
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -60,7 +60,7 @@
         {
           "title": "Force",
           "key": "force",
-          "help": null,
+          "help": "Force stopping the instances",
           "placeholder": "",
           "default": false,
           "type": "boolean",

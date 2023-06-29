@@ -15,7 +15,7 @@
         {
           "title": "Rule Name",
           "key": "rule_name",
-          "help": null,
+          "help": "Name of the rule to disable",
           "placeholder": "",
           "default": "",
           "type": "string",

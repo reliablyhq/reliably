@@ -13,9 +13,9 @@
     "schema": {
       "configuration": [
         {
-          "title": "Alarm Name",
+          "title": "Alarma Name",
           "key": "alarm_name",
-          "help": null,
+          "help": "Name of the alarm to retrieve the state for",
           "placeholder": "",
           "default": "",
           "type": "string",
