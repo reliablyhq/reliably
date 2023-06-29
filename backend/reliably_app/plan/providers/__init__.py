@@ -163,18 +163,21 @@ async def delete_plan(plan: schemas.Plan, org_id: str) -> None:
                 case "noop":  # noqa
                     await noop.delete_plan(plan, dep)
         except errors.PlanFailedError as e:
+            logger.error(
+                f"Failed to delete plan '{plan.id}'", exc_info=True
+            )
             async with SessionLocal() as db:
                 await crud.set_status(
                     db,
                     plan.id,
-                    schemas.PlanStatus.deletion_error,
+                    schemas.PlanStatus.deleted,
                     error=e.message,
                 )
             raise
         except Exception as x:
             m = str(x)
             logger.error(
-                f"Failed to create plan '{plan.id}': {m}", exc_info=True
+                f"Failed to delete plan '{plan.id}': {m}", exc_info=True
             )
 
             if dep.definition.type == "reliably_cloud":
@@ -185,7 +188,7 @@ async def delete_plan(plan: schemas.Plan, org_id: str) -> None:
                 await crud.set_status(
                     db,
                     plan.id,
-                    schemas.PlanStatus.deletion_error,
+                    schemas.PlanStatus.deleted,
                     error=f"failed to delete plan '{plan.id}': {m}",
                 )
             raise
