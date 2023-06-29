@@ -23,6 +23,7 @@
         "Proxy"
       ],
       "configuration": {},
+      "extensions": [],
       "method": [
         {
           "name": "reset",

@@ -2,8 +2,8 @@
   "metadata": {
     "name": "get_wm_params",
     "labels": [
-      "Wiremock",
-      "WireMock"
+      "WireMock",
+      "Wiremock"
     ],
     "annotations": null
   },
@@ -29,8 +29,8 @@
       "contributions": {},
       "description": null,
       "tags": [
-        "Wiremock",
-        "WireMock"
+        "WireMock",
+        "Wiremock"
       ],
       "configuration": {
         "c": {
@@ -40,6 +40,7 @@
           "env_var_type": "json"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "get-wm-params",

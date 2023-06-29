@@ -83,6 +83,7 @@
           "env_var_type": "json"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "list-cluster-fleet-instances",

@@ -2,8 +2,8 @@
   "metadata": {
     "name": "check_configuration",
     "labels": [
-      "Wiremock",
-      "WireMock"
+      "WireMock",
+      "Wiremock"
     ],
     "annotations": null
   },
@@ -29,8 +29,8 @@
       "contributions": {},
       "description": null,
       "tags": [
-        "Wiremock",
-        "WireMock"
+        "WireMock",
+        "Wiremock"
       ],
       "configuration": {
         "c": {
@@ -39,6 +39,7 @@
           "env_var_type": "json"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "check-configuration",

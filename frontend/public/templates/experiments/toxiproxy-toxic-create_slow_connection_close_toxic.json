@@ -70,6 +70,7 @@
           "env_var_type": "int"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "create-slow-connection-close-toxic",

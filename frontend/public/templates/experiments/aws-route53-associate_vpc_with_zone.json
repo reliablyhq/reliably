@@ -84,6 +84,7 @@
           "env_var_type": "str"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "associate-vpc-with-zone",

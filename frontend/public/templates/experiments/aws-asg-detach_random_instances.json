@@ -96,6 +96,7 @@
           "env_var_type": "bool"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "detach-random-instances",

@@ -66,6 +66,7 @@
           "env_var_type": "float"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "enable-chaosmonkey",

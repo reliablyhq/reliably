@@ -83,6 +83,7 @@
           "env_var_type": "bool"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "stop-instance",

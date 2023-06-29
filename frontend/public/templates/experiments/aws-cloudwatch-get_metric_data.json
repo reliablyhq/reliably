@@ -23,6 +23,7 @@
         "AWS"
       ],
       "configuration": {},
+      "extensions": [],
       "method": [
         {
           "name": "get-metric-data",

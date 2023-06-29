@@ -39,6 +39,7 @@
           "env_var_type": "json"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "describe-instances",

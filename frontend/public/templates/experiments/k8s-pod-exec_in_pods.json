@@ -173,6 +173,7 @@
           "env_var_type": "int"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "exec-in-pods",

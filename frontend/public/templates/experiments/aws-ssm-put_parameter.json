@@ -182,6 +182,7 @@
           "env_var_type": "str"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "put-parameter",

@@ -2,8 +2,8 @@
   "metadata": {
     "name": "recover_az",
     "labels": [
-      "AZ:ASG",
-      "AWS AZ"
+      "AWS AZ",
+      "AZ:ASG"
     ],
     "annotations": null
   },
@@ -29,8 +29,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "AZ:ASG",
-        "AWS AZ"
+        "AWS AZ",
+        "AZ:ASG"
       ],
       "configuration": {
         "state_path": {
@@ -40,6 +40,7 @@
           "env_var_type": "str"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "recover-az",

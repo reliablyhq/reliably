@@ -68,6 +68,7 @@
           "env_var_type": "str"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "instance-state",

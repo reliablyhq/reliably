@@ -54,6 +54,7 @@
           "env_var_type": "int"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "count-min-instances",

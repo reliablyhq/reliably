@@ -54,6 +54,7 @@
           "env_var_type": "str"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "get-function-timeout",

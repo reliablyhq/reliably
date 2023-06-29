@@ -100,6 +100,7 @@
           "env_var_type": "int"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "create-slicer-toxic",

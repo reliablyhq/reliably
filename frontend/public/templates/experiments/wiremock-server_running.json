@@ -2,8 +2,8 @@
   "metadata": {
     "name": "server_running",
     "labels": [
-      "Wiremock",
-      "WireMock"
+      "WireMock",
+      "Wiremock"
     ],
     "annotations": null
   },
@@ -29,8 +29,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "Wiremock",
-        "WireMock"
+        "WireMock",
+        "Wiremock"
       ],
       "configuration": {
         "c": {
@@ -39,6 +39,7 @@
           "env_var_type": "json"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "server-running",

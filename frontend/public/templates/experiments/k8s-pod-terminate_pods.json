@@ -144,6 +144,17 @@
           "env_var_type": "int"
         }
       },
+      "extensions": [
+        {
+          "name": "chatgpt",
+          "messages": [
+            {
+              "role": "user",
+              "content": "How to limit the blast radius of a restarting Kubernetes pod?"
+            }
+          ]
+        }
+      ],
       "method": [
         {
           "name": "terminate-pods",

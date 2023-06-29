@@ -83,6 +83,7 @@
           "env_var_type": "int"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "modify-instance-fleet",

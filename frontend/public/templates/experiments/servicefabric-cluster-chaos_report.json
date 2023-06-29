@@ -2,8 +2,8 @@
   "metadata": {
     "name": "chaos_report",
     "labels": [
-      "Service Fabric",
-      "Cluster"
+      "Cluster",
+      "Service Fabric"
     ],
     "annotations": null
   },
@@ -47,8 +47,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "Service Fabric",
-        "Cluster"
+        "Cluster",
+        "Service Fabric"
       ],
       "configuration": {
         "timeout": {
@@ -68,6 +68,7 @@
           "env_var_type": "str"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "chaos-report",

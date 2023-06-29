@@ -55,6 +55,7 @@
           "env_var_type": "bool"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "create-new-nodepool",

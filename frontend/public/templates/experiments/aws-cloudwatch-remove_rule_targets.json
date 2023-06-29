@@ -54,6 +54,7 @@
           "env_var_type": "json"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "remove-rule-targets",

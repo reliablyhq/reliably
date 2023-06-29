@@ -81,6 +81,7 @@
           "env_var_type": "float"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "change-assaults-configuration",

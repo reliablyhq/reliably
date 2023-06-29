@@ -97,6 +97,7 @@
           "env_var_type": "float"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "query-interval",

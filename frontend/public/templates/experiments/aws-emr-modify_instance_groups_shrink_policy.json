@@ -111,6 +111,7 @@
           "env_var_type": "int"
         }
       },
+      "extensions": [],
       "method": [
         {
           "name": "modify-instance-groups-shrink-policy",

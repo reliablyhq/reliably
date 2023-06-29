@@ -23,6 +23,7 @@
         "Google Cloud"
       ],
       "configuration": {},
+      "extensions": [],
       "method": [
         {
           "name": "list-instances",
