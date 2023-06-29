@@ -6,8 +6,9 @@ import mistune
 import orjson
 import typer
 from mistune.plugins import table
+from mistune.util import safe_entity
 
-KEYS = ("name", "type", "default", "required")
+KEYS = ("name", "type", "default", "required", "title", "description")
 
 cli = typer.Typer()
 
@@ -34,6 +35,28 @@ def ctk_type_to_catalog_type(value: str) -> str:
             return "string"
     
     return "object"
+
+
+def catalog_type_to_env_var_type(value: str) -> str | None:
+    match value:
+        case "object":
+            return "json"
+        case "number":
+            return "float"
+        case "integer":
+            return "int"
+        case "int":
+            return "int"
+        case "float":
+            return "float"
+        case "bool":
+            return "bool"
+        case "boolean":
+            return "bool"
+        case "string":
+            return "str"
+
+    return None
 
 
 def catalog(md: mistune.Markdown) -> None:
@@ -73,6 +96,8 @@ def render_table_row(renderer, text):
         "type": None,
         "default": None,
         "required": False,
+        "title": None,
+        "description": None,
     }
     return ""
 
@@ -88,10 +113,12 @@ def render_table_cell(renderer, text, align=None, head=False):
                 "type": None,
                 "default": None,
                 "required": False,
+                "title": None,
+                "description": None,
             }
 
         key = KEYS[renderer.current_argument_index]
-        renderer.current_argument[key] = text.strip()
+        renderer.current_argument[key] = text.strip().strip('"')
         if key == "default":
             if text == "null":
                 renderer.current_argument[key] = None
@@ -107,6 +134,8 @@ def render_table_cell(renderer, text, align=None, head=False):
                 renderer.current_argument[key] = float(text)
             elif text and renderer.current_argument["type"] == "object":
                 renderer.current_argument[key] = json.loads(text)
+            elif not text and renderer.current_argument["type"] == "object":
+                renderer.current_argument[key] = None
 
         renderer.current_argument_index += 1
         
@@ -282,13 +311,15 @@ def run(
         t["metadata"]["labels"] = labels
 
         for arg in args:
+            ctk_type = ctk_type_to_catalog_type(arg["type"])
+            title = arg["title"] if arg["title"] is not None else arg["name"].replace("_", " ").title()
             t["spec"]["schema"]["configuration"].append({
-                "title": arg["name"].replace("_", " ").title(),
+                "title": title,
                 "key": arg["name"],
-                "help": "",
-                "placeholder": "",
+                "help": arg.get("description", ""),
+                "placeholder": arg.get("placeholder", ""),
                 "default": arg["default"],
-                "type": ctk_type_to_catalog_type(arg["type"]),
+                "type": ctk_type,
                 "required": False if arg["required"].lower() in ("false", "no") else True
             })
 
@@ -299,12 +330,17 @@ def run(
         cfg = t["spec"]["template"]["configuration"]
         for arg in args:
             arg_name = arg['name']
+            ctk_type = ctk_type_to_catalog_type(arg["type"])
+            evt = catalog_type_to_env_var_type(ctk_type)
             cfg[arg_name] = {
                 "type": "env",
-                "key": f"RELIABLY_PARAM_{arg_name.upper()}"
+                "key": f"RELIABLY_PARAM_{arg_name.upper()}",
             }
             if arg["default"] is not None:
                 cfg[arg_name]["default"] = arg["default"]
+
+            if evt is not None:
+                cfg[arg_name]["env_var_type"] = evt
 
         t["spec"]["template"]["method"].append({
             "name": meta["name"].replace("_", "-"),
