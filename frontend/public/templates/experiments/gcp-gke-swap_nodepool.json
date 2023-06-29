@@ -2,8 +2,8 @@
   "metadata": {
     "name": "swap_nodepool",
     "labels": [
-      "Google Cloud",
-      "GKE"
+      "GKE",
+      "Google Cloud"
     ],
     "annotations": null
   },
@@ -65,8 +65,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Google Cloud",
-        "GKE"
+        "GKE",
+        "Google Cloud"
       ],
       "configuration": {
         "old_node_pool_id": {
@@ -97,7 +97,7 @@
           "type": "env",
           "key": "RELIABLY_PARAM_DRAIN_TIMEOUT",
           "default": 120,
-          "env_var_type": "integer"
+          "env_var_type": "int"
         }
       },
       "method": [

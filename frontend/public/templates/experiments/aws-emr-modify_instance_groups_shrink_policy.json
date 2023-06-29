@@ -93,7 +93,7 @@
         "decommission_timeout": {
           "type": "env",
           "key": "RELIABLY_PARAM_DECOMMISSION_TIMEOUT",
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "terminate_instances": {
           "type": "env",
@@ -108,7 +108,7 @@
         "termination_timeout": {
           "type": "env",
           "key": "RELIABLY_PARAM_TERMINATION_TIMEOUT",
-          "env_var_type": "integer"
+          "env_var_type": "int"
         }
       },
       "method": [

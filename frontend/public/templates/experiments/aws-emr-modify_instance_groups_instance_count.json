@@ -67,7 +67,7 @@
           "type": "env",
           "key": "RELIABLY_PARAM_INSTANCE_COUNT",
           "default": "",
-          "env_var_type": "integer"
+          "env_var_type": "int"
         }
       },
       "method": [

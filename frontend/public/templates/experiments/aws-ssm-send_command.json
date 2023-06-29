@@ -120,7 +120,7 @@
         "timeout_seconds": {
           "type": "env",
           "key": "RELIABLY_PARAM_TIMEOUT_SECONDS",
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "max_concurrency": {
           "type": "env",

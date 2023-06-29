@@ -78,25 +78,25 @@
           "type": "env",
           "key": "RELIABLY_PARAM_DURATION",
           "default": 60,
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "delay": {
           "type": "env",
           "key": "RELIABLY_PARAM_DELAY",
           "default": 200,
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "jitter": {
           "type": "env",
           "key": "RELIABLY_PARAM_JITTER",
           "default": 50,
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "timeout": {
           "type": "env",
           "key": "RELIABLY_PARAM_TIMEOUT",
           "default": 60,
-          "env_var_type": "integer"
+          "env_var_type": "int"
         }
       },
       "method": [

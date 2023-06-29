@@ -88,7 +88,7 @@
           "type": "env",
           "key": "RELIABLY_PARAM_HTTP_STATUS",
           "default": "",
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "routes": {
           "type": "env",

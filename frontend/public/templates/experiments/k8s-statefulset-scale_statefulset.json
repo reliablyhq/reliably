@@ -61,7 +61,7 @@
           "type": "env",
           "key": "RELIABLY_PARAM_REPLICAS",
           "default": "",
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "ns": {
           "type": "env",

@@ -119,7 +119,7 @@
           "type": "env",
           "key": "RELIABLY_PARAM_STATUS",
           "default": 200,
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "body": {
           "type": "env",
@@ -137,7 +137,7 @@
           "type": "env",
           "key": "RELIABLY_PARAM_VUS",
           "default": 1,
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "duration": {
           "type": "env",
@@ -155,7 +155,7 @@
           "type": "env",
           "key": "RELIABLY_PARAM_TIMEOUT",
           "default": 1,
-          "env_var_type": "integer"
+          "env_var_type": "int"
         }
       },
       "method": [

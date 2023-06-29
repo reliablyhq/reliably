@@ -2,8 +2,8 @@
   "metadata": {
     "name": "can_connect_to",
     "labels": [
-      "Wiremock",
-      "WireMock"
+      "WireMock",
+      "Wiremock"
     ],
     "annotations": null
   },
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": null,
       "tags": [
-        "Wiremock",
-        "WireMock"
+        "WireMock",
+        "Wiremock"
       ],
       "configuration": {
         "host": {
@@ -52,7 +52,7 @@
           "type": "env",
           "key": "RELIABLY_PARAM_PORT",
           "default": "",
-          "env_var_type": "integer"
+          "env_var_type": "int"
         }
       },
       "method": [

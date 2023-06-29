@@ -69,19 +69,19 @@
           "type": "env",
           "key": "RELIABLY_PARAM_DURATION",
           "default": 120,
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "timeout": {
           "type": "env",
           "key": "RELIABLY_PARAM_TIMEOUT",
           "default": 60,
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "size": {
           "type": "env",
           "key": "RELIABLY_PARAM_SIZE",
           "default": 1000,
-          "env_var_type": "integer"
+          "env_var_type": "int"
         }
       },
       "method": [

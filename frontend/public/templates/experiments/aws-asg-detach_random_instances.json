@@ -2,8 +2,8 @@
   "metadata": {
     "name": "detach_random_instances",
     "labels": [
-      "ASG",
-      "AWS"
+      "AWS",
+      "ASG"
     ],
     "annotations": null
   },
@@ -65,8 +65,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "ASG",
-        "AWS"
+        "AWS",
+        "ASG"
       ],
       "configuration": {
         "asg_names": {
@@ -82,12 +82,12 @@
         "instance_count": {
           "type": "env",
           "key": "RELIABLY_PARAM_INSTANCE_COUNT",
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "instance_percent": {
           "type": "env",
           "key": "RELIABLY_PARAM_INSTANCE_PERCENT",
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "decrement_capacity": {
           "type": "env",

@@ -65,7 +65,7 @@
           "type": "env",
           "key": "RELIABLY_PARAM_FAILED_PERCENTAGE",
           "default": "",
-          "env_var_type": "integer"
+          "env_var_type": "int"
         }
       },
       "method": [

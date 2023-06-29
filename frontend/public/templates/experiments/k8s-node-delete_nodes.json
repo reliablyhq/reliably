@@ -107,12 +107,12 @@
         "count": {
           "type": "env",
           "key": "RELIABLY_PARAM_COUNT",
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "grace_period_seconds": {
           "type": "env",
           "key": "RELIABLY_PARAM_GRACE_PERIOD_SECONDS",
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "pod_label_selector": {
           "type": "env",

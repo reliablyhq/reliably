@@ -75,12 +75,12 @@
         "on_demand_capacity": {
           "type": "env",
           "key": "RELIABLY_PARAM_ON_DEMAND_CAPACITY",
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "spot_capacity": {
           "type": "env",
           "key": "RELIABLY_PARAM_SPOT_CAPACITY",
-          "env_var_type": "integer"
+          "env_var_type": "int"
         }
       },
       "method": [

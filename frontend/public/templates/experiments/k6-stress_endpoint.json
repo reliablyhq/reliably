@@ -58,7 +58,7 @@
           "type": "env",
           "key": "RELIABLY_PARAM_VUS",
           "default": 1,
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "duration": {
           "type": "env",

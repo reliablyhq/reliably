@@ -135,7 +135,7 @@
           "type": "env",
           "key": "RELIABLY_PARAM_QTY",
           "default": 1,
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "mode": {
           "type": "env",
@@ -170,7 +170,7 @@
           "type": "env",
           "key": "RELIABLY_PARAM_REQUEST_TIMEOUT",
           "default": 60,
-          "env_var_type": "integer"
+          "env_var_type": "int"
         }
       },
       "method": [

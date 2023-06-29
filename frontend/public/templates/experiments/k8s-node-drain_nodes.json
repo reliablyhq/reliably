@@ -108,12 +108,12 @@
           "type": "env",
           "key": "RELIABLY_PARAM_TIMEOUT",
           "default": 120,
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "count": {
           "type": "env",
           "key": "RELIABLY_PARAM_COUNT",
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "pod_label_selector": {
           "type": "env",

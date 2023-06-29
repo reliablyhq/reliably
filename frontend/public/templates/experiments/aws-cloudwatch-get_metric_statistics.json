@@ -145,13 +145,13 @@
           "type": "env",
           "key": "RELIABLY_PARAM_DURATION",
           "default": 60,
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "offset": {
           "type": "env",
           "key": "RELIABLY_PARAM_OFFSET",
           "default": 0,
-          "env_var_type": "integer"
+          "env_var_type": "int"
         },
         "statistic": {
           "type": "env",
