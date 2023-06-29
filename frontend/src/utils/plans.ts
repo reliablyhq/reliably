@@ -39,12 +39,6 @@ export function getPlanNextRun(
     const pattern = schedule.pattern;
     if (pattern === undefined) {
       return null;
-    } else if (prev !== null) {
-      dayjs.extend(customParseFormat);
-      const next = Cron(schedule.pattern!).nextRun(
-        dayjs(prev, "DD-MM-YYYY H:mm:ss").toDate()
-      );
-      return next !== null ? humanReadableTime(next, "shortest") : null;
     } else {
       const next = Cron(schedule.pattern!).nextRun();
       return next !== null ? humanReadableTime(next, "shortest") : null;
