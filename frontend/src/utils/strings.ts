@@ -60,7 +60,13 @@ export function humanReadableTime(
   format?: string,
   unix?: boolean
 ): string {
-  if (format === "short") {
+  if (format === "shortest") {
+    if (unix && typeof timestamp === "number") {
+      return dayjs.unix(timestamp).format("DD-MM-YYYY H:mm:ss");
+    } else {
+      return dayjs(timestamp).format("DD-MM-YYYY H:mm:ss");
+    }
+  } else if (format === "short") {
     if (unix && typeof timestamp === "number") {
       return dayjs.unix(timestamp).format("D MMM YYYY, H:mm:ss");
     } else {
@@ -68,7 +74,7 @@ export function humanReadableTime(
     }
   } else {
     if (unix && typeof timestamp === "number") {
-      return dayjs.unix(timestamp).format("D MMM YYYY, H:mm:ss");
+      return dayjs.unix(timestamp).format("D MMMM YYYY, H:mm:ss");
     } else {
       return dayjs(timestamp).format("D MMMM YYYY, H:mm:ss");
     }

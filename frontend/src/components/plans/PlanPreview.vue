@@ -45,6 +45,14 @@
     <div class="tableList__cell planPreview__runs">
       {{ plan.executions_count ? plan.executions_count.toString() : "-" }}
     </div>
+    <div class="tableList__cell planPreview__last">
+      <span>{{ lastRun[0] }}</span>
+      <span v-if="lastRun[1] !== ''">{{ lastRun[1] }}</span>
+    </div>
+    <div class="tableList__cell planPreview__next">
+      <span>{{ nextRun[0] }}</span>
+      <span v-if="nextRun[1] !== ''">{{ nextRun[1] }}</span>
+    </div>
     <div class="tableList__cell planPreview__schedule">
       {{ plan.definition.schedule.type }}
     </div>
@@ -81,6 +89,7 @@ import type {
 import type { Experiment } from "@/types/experiments";
 import type { Deployment } from "@/types/deployments";
 import { shortenUuid } from "@/utils/strings";
+import { getPlanLastRun, getPlanNextRun } from "@/utils/plans";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import GithubLogo from "@/components/svg/GithubLogo.vue";
@@ -108,6 +117,31 @@ const computedStatus = computed<{ status: string; error: null | string }>(
     };
   }
 );
+
+const lastRun = ref<[string, string]>(["-", ""]);
+const nextRun = ref<[string, string]>(["-", ""]);
+function getLastNext() {
+  const l = getPlanLastRun(plan.value!);
+  if (l !== null) {
+    const arr = l.split(" ");
+    if (arr[0] && arr[0] !== "") {
+      lastRun.value[0] = arr[0];
+    }
+    if (arr[1] && arr[1] !== "") {
+      lastRun.value[1] = arr[1];
+    }
+  }
+  const n = getPlanNextRun(plan.value?.definition.schedule, l);
+  if (n !== null) {
+    const arr = n.split(" ");
+    if (arr[0] && arr[0] !== "") {
+      nextRun.value[0] = arr[0];
+    }
+    if (arr[1] && arr[1] !== "") {
+      nextRun.value[1] = arr[1];
+    }
+  }
+}
 
 const experiments = computed<string[]>(() => {
   return plan.value.definition.experiments;
@@ -145,6 +179,7 @@ const closeDelete = () => {
 
 onMounted(async () => {
   await getExperiment();
+  getLastNext();
   await getDeployment();
 });
 </script>
@@ -192,11 +227,28 @@ onMounted(async () => {
     }
   }
 
-  &__runs {
+  &__runs,
+  &__last,
+  &__next {
     padding-right: var(--space-medium);
 
-    font-variant-numeric: tabular-nums;
     text-align: right;
+  }
+
+  &__runs {
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__last,
+  &__next {
+    span {
+      display: block;
+
+      &:last-child {
+        color: var(--text-color-dim);
+        font-size: 1.4rem;
+      }
+    }
   }
 
   .deleteButton {

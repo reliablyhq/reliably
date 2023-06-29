@@ -9,7 +9,9 @@
       <div class="tableList__cell">Plan</div>
       <div class="tableList__cell">Experiments</div>
       <div class="tableList__cell">Environment</div>
-      <div class="tableList__cell tableList__cell--right">Runs</div>
+      <div class="tableList__cell tableList__cell--right">Total Runs</div>
+      <div class="tableList__cell tableList__cell--right">Last</div>
+      <div class="tableList__cell tableList__cell--right">Next</div>
       <div class="tableList__cell">Schedule</div>
       <div class="tableList__cell">
         <span class="screen-reader-text">Actions</span>
