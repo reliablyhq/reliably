@@ -2,8 +2,8 @@
   "metadata": {
     "name": "count_min_instances",
     "labels": [
-      "AWS",
-      "EC2"
+      "EC2",
+      "AWS"
     ],
     "annotations": null
   },
@@ -13,18 +13,18 @@
     "schema": {
       "configuration": [
         {
-          "title": "Filters",
+          "title": "Instance Filters",
           "key": "filters",
-          "help": null,
+          "help": "List of key/value pairs to select instances",
           "placeholder": "",
-          "default": "",
+          "default": null,
           "type": "object",
-          "required": true
+          "required": false
         },
         {
-          "title": "Min Count",
+          "title": "Minimal Amount of Instances",
           "key": "min_count",
-          "help": null,
+          "help": "Determine if the there are at least that amount of instances",
           "placeholder": "",
           "default": 0,
           "type": "integer",
@@ -38,14 +38,13 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "AWS",
-        "EC2"
+        "EC2",
+        "AWS"
       ],
       "configuration": {
         "filters": {
           "type": "env",
           "key": "RELIABLY_PARAM_FILTERS",
-          "default": "",
           "env_var_type": "json"
         },
         "min_count": {

@@ -2,8 +2,8 @@
   "metadata": {
     "name": "domains_should_not_expire_in",
     "labels": [
-      "Domains",
-      "Gandi"
+      "Gandi",
+      "Domains"
     ],
     "annotations": null
   },
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": null,
       "tags": [
-        "Domains",
-        "Gandi"
+        "Gandi",
+        "Domains"
       ],
       "configuration": {
         "value": {

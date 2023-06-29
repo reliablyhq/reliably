@@ -2,8 +2,8 @@
   "metadata": {
     "name": "get_metric_statistics",
     "labels": [
-      "AWS",
-      "CloudWatch"
+      "CloudWatch",
+      "AWS"
     ],
     "annotations": null
   },
@@ -11,98 +11,7 @@
     "provider": "chaostoolkit",
     "type": "experiment",
     "schema": {
-      "configuration": [
-        {
-          "title": "Namespace",
-          "key": "namespace",
-          "help": null,
-          "placeholder": "",
-          "default": "",
-          "type": "string",
-          "required": true
-        },
-        {
-          "title": "Metric Name",
-          "key": "metric_name",
-          "help": null,
-          "placeholder": "",
-          "default": "",
-          "type": "string",
-          "required": true
-        },
-        {
-          "title": "Dimension Name",
-          "key": "dimension_name",
-          "help": null,
-          "placeholder": "",
-          "default": null,
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "Dimension Value",
-          "key": "dimension_value",
-          "help": null,
-          "placeholder": "",
-          "default": null,
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "Dimensions",
-          "key": "dimensions",
-          "help": null,
-          "placeholder": "",
-          "default": null,
-          "type": "object",
-          "required": false
-        },
-        {
-          "title": "Duration",
-          "key": "duration",
-          "help": null,
-          "placeholder": "",
-          "default": 60,
-          "type": "integer",
-          "required": false
-        },
-        {
-          "title": "Offset",
-          "key": "offset",
-          "help": null,
-          "placeholder": "",
-          "default": 0,
-          "type": "integer",
-          "required": false
-        },
-        {
-          "title": "Statistic",
-          "key": "statistic",
-          "help": null,
-          "placeholder": "",
-          "default": null,
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "Extended Statistic",
-          "key": "extended_statistic",
-          "help": null,
-          "placeholder": "",
-          "default": null,
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "Unit",
-          "key": "unit",
-          "help": null,
-          "placeholder": "",
-          "default": null,
-          "type": "string",
-          "required": false
-        }
-      ]
+      "configuration": []
     },
     "template": {
       "version": "1.0.0",
@@ -110,65 +19,10 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "AWS",
-        "CloudWatch"
+        "CloudWatch",
+        "AWS"
       ],
-      "configuration": {
-        "namespace": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_NAMESPACE",
-          "default": "",
-          "env_var_type": "str"
-        },
-        "metric_name": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_METRIC_NAME",
-          "default": "",
-          "env_var_type": "str"
-        },
-        "dimension_name": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_DIMENSION_NAME",
-          "env_var_type": "str"
-        },
-        "dimension_value": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_DIMENSION_VALUE",
-          "env_var_type": "str"
-        },
-        "dimensions": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_DIMENSIONS",
-          "env_var_type": "json"
-        },
-        "duration": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_DURATION",
-          "default": 60,
-          "env_var_type": "int"
-        },
-        "offset": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_OFFSET",
-          "default": 0,
-          "env_var_type": "int"
-        },
-        "statistic": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_STATISTIC",
-          "env_var_type": "str"
-        },
-        "extended_statistic": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_EXTENDED_STATISTIC",
-          "env_var_type": "str"
-        },
-        "unit": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_UNIT",
-          "env_var_type": "str"
-        }
-      },
+      "configuration": {},
       "method": [
         {
           "name": "get-metric-statistics",
@@ -177,18 +31,7 @@
             "type": "python",
             "module": "chaosaws.cloudwatch.probes",
             "func": "get_metric_statistics",
-            "arguments": {
-              "namespace": "${namespace}",
-              "metric_name": "${metric_name}",
-              "dimension_name": "${dimension_name}",
-              "dimension_value": "${dimension_value}",
-              "dimensions": "${dimensions}",
-              "duration": "${duration}",
-              "offset": "${offset}",
-              "statistic": "${statistic}",
-              "extended_statistic": "${extended_statistic}",
-              "unit": "${unit}"
-            }
+            "arguments": {}
           }
         }
       ]
