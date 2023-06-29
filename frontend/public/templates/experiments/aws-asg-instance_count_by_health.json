@@ -13,27 +13,27 @@
     "schema": {
       "configuration": [
         {
-          "title": "Asg Names",
+          "title": "ASG Names",
           "key": "asg_names",
-          "help": null,
+          "help": "One or many ASG names as a JSON encoded list",
           "placeholder": "",
           "default": null,
           "type": "object",
           "required": false
         },
         {
-          "title": "Tags",
+          "title": "ASG Tags",
           "key": "tags",
-          "help": null,
+          "help": "List of AWS tags for to identify ASG by tags instead of by names",
           "placeholder": "",
           "default": null,
           "type": "object",
           "required": false
         },
         {
-          "title": "Count Healthy",
+          "title": "Count Only Healthy",
           "key": "count_healthy",
-          "help": null,
+          "help": "Count only healthy ASG",
           "placeholder": "",
           "default": true,
           "type": "boolean",

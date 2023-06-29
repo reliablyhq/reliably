@@ -13,45 +13,45 @@
     "schema": {
       "configuration": [
         {
-          "title": "Asg Names",
+          "title": "ASG Names",
           "key": "asg_names",
-          "help": null,
+          "help": "One or many ASG names as a JSON encoded list",
           "placeholder": "",
           "default": null,
           "type": "object",
           "required": false
         },
         {
-          "title": "Tags",
+          "title": "ASG Tags",
           "key": "tags",
-          "help": null,
+          "help": "List of AWS tags for to identify ASG by tags instead of by names",
           "placeholder": "",
           "default": null,
           "type": "object",
           "required": false
         },
         {
-          "title": "Instance Count",
+          "title": "Number of Instances to Deatch",
           "key": "instance_count",
-          "help": null,
+          "help": "The amount of instances to detach, or set the percentage below",
           "placeholder": "",
           "default": null,
           "type": "integer",
           "required": false
         },
         {
-          "title": "Instance Percent",
+          "title": "Percentage of Instances to Deatch",
           "key": "instance_percent",
-          "help": null,
+          "help": "The percentage of instances to detach, or set the number above",
           "placeholder": "",
           "default": null,
           "type": "integer",
           "required": false
         },
         {
-          "title": "Decrement Capacity",
+          "title": "Decrease Capacity",
           "key": "decrement_capacity",
-          "help": null,
+          "help": "Whether to decrease the capacity of the ASG by the amount that was detached",
           "placeholder": "",
           "default": false,
           "type": "boolean",

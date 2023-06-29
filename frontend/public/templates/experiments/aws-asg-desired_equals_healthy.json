@@ -13,13 +13,13 @@
     "schema": {
       "configuration": [
         {
-          "title": "Asg Names",
+          "title": "ASG Names",
           "key": "asg_names",
-          "help": null,
+          "help": "One or many ASG names as a JSON encoded list",
           "placeholder": "",
-          "default": "",
+          "default": null,
           "type": "object",
-          "required": true
+          "required": false
         }
       ]
     },
@@ -36,7 +36,6 @@
         "asg_names": {
           "type": "env",
           "key": "RELIABLY_PARAM_ASG_NAMES",
-          "default": "",
           "env_var_type": "json"
         }
       },

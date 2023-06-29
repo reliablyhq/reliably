@@ -2,8 +2,8 @@
   "metadata": {
     "name": "stop_instance",
     "labels": [
-      "AWS",
-      "EC2"
+      "EC2",
+      "AWS"
     ],
     "annotations": null
   },
@@ -56,8 +56,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "AWS",
-        "EC2"
+        "EC2",
+        "AWS"
       ],
       "configuration": {
         "instance_id": {

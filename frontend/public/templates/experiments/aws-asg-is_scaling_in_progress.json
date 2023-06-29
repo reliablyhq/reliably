@@ -13,13 +13,13 @@
     "schema": {
       "configuration": [
         {
-          "title": "Tags",
+          "title": "ASG Tags",
           "key": "tags",
-          "help": null,
+          "help": "List of AWS tags for to identify ASG by tags instead of by names",
           "placeholder": "",
-          "default": "",
+          "default": null,
           "type": "object",
-          "required": true
+          "required": false
         }
       ]
     },
@@ -36,7 +36,6 @@
         "tags": {
           "type": "env",
           "key": "RELIABLY_PARAM_TAGS",
-          "default": "",
           "env_var_type": "json"
         }
       },

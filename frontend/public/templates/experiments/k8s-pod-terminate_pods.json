@@ -42,7 +42,7 @@
         {
           "title": "Quantity Selection Mode",
           "key": "mode",
-          "help": "Either fixed or percentage. With fixed, the quantity is used as the number of pods. With percentage terminates a volume of pods between 1 and 100.",
+          "help": "Either fixed or percentage. With fixed, the quantity is used as the number of pods. With percentage terminates a volume of pods between 1 and 100",
           "placeholder": "",
           "default": "fixed",
           "type": "string",
