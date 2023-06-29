@@ -15,7 +15,7 @@
         {
           "title": "Tg Names",
           "key": "tg_names",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "object",

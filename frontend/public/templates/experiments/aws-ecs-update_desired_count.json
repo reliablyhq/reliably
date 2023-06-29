@@ -15,7 +15,7 @@
         {
           "title": "Cluster",
           "key": "cluster",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Service",
           "key": "service",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Desired Count",
           "key": "desired_count",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "integer",

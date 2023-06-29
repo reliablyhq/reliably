@@ -15,7 +15,7 @@
         {
           "title": "Tg Name",
           "key": "tg_name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",

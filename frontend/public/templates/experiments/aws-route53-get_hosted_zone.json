@@ -15,7 +15,7 @@
         {
           "title": "Zone Id",
           "key": "zone_id",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",

@@ -15,7 +15,7 @@
         {
           "title": "Load Balancer Arn",
           "key": "load_balancer_arn",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Enable",
           "key": "enable",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": false,
           "type": "boolean",
@@ -33,7 +33,7 @@
         {
           "title": "Bucket Name",
           "key": "bucket_name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",

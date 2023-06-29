@@ -14,7 +14,7 @@
         {
           "title": "Endpoint",
           "key": "endpoint",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -23,7 +23,7 @@
         {
           "title": "Vus",
           "key": "vus",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 1,
           "type": "integer",
@@ -32,7 +32,7 @@
         {
           "title": "Duration",
           "key": "duration",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "1s",
           "type": "string",

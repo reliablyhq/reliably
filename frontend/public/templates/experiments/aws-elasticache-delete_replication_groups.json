@@ -15,7 +15,7 @@
         {
           "title": "Group Ids",
           "key": "group_ids",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "object",
@@ -24,7 +24,7 @@
         {
           "title": "Final Snapshot Id",
           "key": "final_snapshot_id",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Retain Primary Cluster",
           "key": "retain_primary_cluster",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": true,
           "type": "boolean",

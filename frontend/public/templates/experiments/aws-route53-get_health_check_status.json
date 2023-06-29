@@ -15,7 +15,7 @@
         {
           "title": "Check Id",
           "key": "check_id",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",

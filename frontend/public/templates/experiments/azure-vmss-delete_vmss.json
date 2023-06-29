@@ -15,7 +15,7 @@
         {
           "title": "Filter",
           "key": "filter",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",

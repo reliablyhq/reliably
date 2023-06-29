@@ -15,7 +15,7 @@
         {
           "title": "Load Balancer Arn",
           "key": "load_balancer_arn",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",

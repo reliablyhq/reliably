@@ -2,8 +2,8 @@
   "metadata": {
     "name": "put_parameter",
     "labels": [
-      "SSM",
-      "AWS"
+      "AWS",
+      "SSM"
     ],
     "annotations": null
   },
@@ -15,7 +15,7 @@
         {
           "title": "Name",
           "key": "name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Value",
           "key": "value",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Description",
           "key": "description",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -42,7 +42,7 @@
         {
           "title": "Type",
           "key": "type",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -51,7 +51,7 @@
         {
           "title": "Key Id",
           "key": "key_id",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -60,7 +60,7 @@
         {
           "title": "Overwrite",
           "key": "overwrite",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": false,
           "type": "boolean",
@@ -69,7 +69,7 @@
         {
           "title": "Allowed Pattern",
           "key": "allowed_pattern",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -78,7 +78,7 @@
         {
           "title": "Tags",
           "key": "tags",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "object",
@@ -87,7 +87,7 @@
         {
           "title": "Tier",
           "key": "tier",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -96,7 +96,7 @@
         {
           "title": "Policies",
           "key": "policies",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -105,7 +105,7 @@
         {
           "title": "Data Type",
           "key": "data_type",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -119,8 +119,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "SSM",
-        "AWS"
+        "AWS",
+        "SSM"
       ],
       "configuration": {
         "name": {

@@ -15,7 +15,7 @@
         {
           "title": "Arn",
           "key": "arn",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Role Name",
           "key": "role_name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",

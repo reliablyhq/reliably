@@ -13,75 +13,75 @@
     "schema": {
       "configuration": [
         {
-          "title": "Label Selector",
-          "key": "label_selector",
-          "help": "",
-          "placeholder": "",
-          "default": null,
-          "type": "string",
-          "required": true
-        },
-        {
-          "title": "All",
-          "key": "all",
-          "help": "",
-          "placeholder": "",
-          "default": false,
-          "type": "boolean",
-          "required": false
-        },
-        {
-          "title": "Rand",
-          "key": "rand",
-          "help": "",
-          "placeholder": "",
-          "default": false,
-          "type": "boolean",
-          "required": false
-        },
-        {
-          "title": "Mode",
-          "key": "mode",
-          "help": "",
-          "placeholder": "",
-          "default": "fixed",
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "Qty",
-          "key": "qty",
-          "help": "",
-          "placeholder": "",
-          "default": 1,
-          "type": "integer",
-          "required": false
-        },
-        {
-          "title": "Grace Period",
-          "key": "grace_period",
-          "help": "",
-          "placeholder": "",
-          "default": -1,
-          "type": "integer",
-          "required": false
-        },
-        {
-          "title": "Ns",
+          "title": "Namespace",
           "key": "ns",
-          "help": "",
+          "help": "meh",
           "placeholder": "",
           "default": "default",
           "type": "string",
           "required": false
         },
         {
-          "title": "Order",
+          "title": "Label Selector",
+          "key": "label_selector",
+          "help": "Selectors to target the appropriate pods",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Number of Pods to Terminate",
+          "key": "qty",
+          "help": "The number of pods to terminate",
+          "placeholder": "",
+          "default": 1,
+          "type": "integer",
+          "required": false
+        },
+        {
+          "title": "All Pods",
+          "key": "all",
+          "help": "Terminate all pods matching the selector",
+          "placeholder": "",
+          "default": false,
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "title": "Random Pod",
+          "key": "rand",
+          "help": "Terminate the number of pods defined by quantity at random within the selected pool of pods",
+          "placeholder": "",
+          "default": false,
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "title": "Label Selector",
+          "key": "mode",
+          "help": "Either fixed or percentage. With fixed, the quantity is used as the number of pods. With percentage terminates a volume of pods between 1 and 100.",
+          "placeholder": "",
+          "default": "fixed",
+          "type": "string",
+          "required": false
+        },
+        {
+          "title": "Label Selector",
           "key": "order",
-          "help": "",
+          "help": "How candidate pods are selected: alphabetic or oldest",
           "placeholder": "",
           "default": "alphabetic",
           "type": "string",
+          "required": false
+        },
+        {
+          "title": "Grace Period",
+          "key": "grace_period",
+          "help": "Grace period for pods to complete their shutdown. Leave -1 for the default behavior",
+          "placeholder": "",
+          "default": -1,
+          "type": "integer",
           "required": false
         }
       ]
@@ -96,10 +96,22 @@
         "Pod"
       ],
       "configuration": {
+        "ns": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NS",
+          "default": "default",
+          "env_var_type": "str"
+        },
         "label_selector": {
           "type": "env",
           "key": "RELIABLY_PARAM_LABEL_SELECTOR",
           "env_var_type": "str"
+        },
+        "qty": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_QTY",
+          "default": 1,
+          "env_var_type": "integer"
         },
         "all": {
           "type": "env",
@@ -119,29 +131,17 @@
           "default": "fixed",
           "env_var_type": "str"
         },
-        "qty": {
+        "order": {
           "type": "env",
-          "key": "RELIABLY_PARAM_QTY",
-          "default": 1,
-          "env_var_type": "integer"
+          "key": "RELIABLY_PARAM_ORDER",
+          "default": "alphabetic",
+          "env_var_type": "str"
         },
         "grace_period": {
           "type": "env",
           "key": "RELIABLY_PARAM_GRACE_PERIOD",
           "default": -1,
           "env_var_type": "integer"
-        },
-        "ns": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_NS",
-          "default": "default",
-          "env_var_type": "str"
-        },
-        "order": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_ORDER",
-          "default": "alphabetic",
-          "env_var_type": "str"
         }
       },
       "method": [
@@ -153,14 +153,14 @@
             "module": "chaosk8s.pod.actions",
             "func": "terminate_pods",
             "arguments": {
+              "ns": "${ns}",
               "label_selector": "${label_selector}",
+              "qty": "${qty}",
               "all": "${all}",
               "rand": "${rand}",
               "mode": "${mode}",
-              "qty": "${qty}",
-              "grace_period": "${grace_period}",
-              "ns": "${ns}",
-              "order": "${order}"
+              "order": "${order}",
+              "grace_period": "${grace_period}"
             }
           }
         }

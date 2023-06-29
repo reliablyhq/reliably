@@ -15,7 +15,7 @@
         {
           "title": "Cmd",
           "key": "cmd",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Label Selector",
           "key": "label_selector",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Name Pattern",
           "key": "name_pattern",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -42,7 +42,7 @@
         {
           "title": "All",
           "key": "all",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": false,
           "type": "boolean",
@@ -51,7 +51,7 @@
         {
           "title": "Rand",
           "key": "rand",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": false,
           "type": "boolean",
@@ -60,7 +60,7 @@
         {
           "title": "Mode",
           "key": "mode",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "fixed",
           "type": "string",
@@ -69,7 +69,7 @@
         {
           "title": "Qty",
           "key": "qty",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 1,
           "type": "integer",
@@ -78,7 +78,7 @@
         {
           "title": "Ns",
           "key": "ns",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "default",
           "type": "string",
@@ -87,7 +87,7 @@
         {
           "title": "Order",
           "key": "order",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "alphabetic",
           "type": "string",
@@ -96,7 +96,7 @@
         {
           "title": "Container Name",
           "key": "container_name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -105,7 +105,7 @@
         {
           "title": "Request Timeout",
           "key": "request_timeout",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 60,
           "type": "integer",

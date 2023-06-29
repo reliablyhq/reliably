@@ -15,7 +15,7 @@
         {
           "title": "Asg Names",
           "key": "asg_names",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "object",

@@ -15,7 +15,7 @@
         {
           "title": "Zone Id",
           "key": "zone_id",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Record Name",
           "key": "record_name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Record Type",
           "key": "record_type",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",

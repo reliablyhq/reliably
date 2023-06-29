@@ -15,7 +15,7 @@
         {
           "title": "Rule Name",
           "key": "rule_name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Schedule Expression",
           "key": "schedule_expression",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Event Pattern",
           "key": "event_pattern",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -42,7 +42,7 @@
         {
           "title": "State",
           "key": "state",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -51,7 +51,7 @@
         {
           "title": "Description",
           "key": "description",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -60,7 +60,7 @@
         {
           "title": "Role Arn",
           "key": "role_arn",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",

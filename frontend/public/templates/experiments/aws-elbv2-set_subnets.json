@@ -15,7 +15,7 @@
         {
           "title": "Load Balancer Names",
           "key": "load_balancer_names",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "object",
@@ -24,7 +24,7 @@
         {
           "title": "Subnet Ids",
           "key": "subnet_ids",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "object",

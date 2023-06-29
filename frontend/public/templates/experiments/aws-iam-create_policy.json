@@ -15,7 +15,7 @@
         {
           "title": "Name",
           "key": "name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Policy",
           "key": "policy",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "object",
@@ -33,7 +33,7 @@
         {
           "title": "Path",
           "key": "path",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "/",
           "type": "string",
@@ -42,7 +42,7 @@
         {
           "title": "Description",
           "key": "description",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",

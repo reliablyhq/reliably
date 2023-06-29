@@ -15,7 +15,7 @@
         {
           "title": "Tag Keys",
           "key": "tag_keys",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "object",
@@ -24,7 +24,7 @@
         {
           "title": "Resource Arn",
           "key": "resource_arn",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",

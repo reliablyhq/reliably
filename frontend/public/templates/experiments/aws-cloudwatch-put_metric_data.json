@@ -15,7 +15,7 @@
         {
           "title": "Namespace",
           "key": "namespace",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Metric Data",
           "key": "metric_data",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "object",

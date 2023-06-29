@@ -15,7 +15,7 @@
         {
           "title": "Az",
           "key": "az",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Dry Run",
           "key": "dry_run",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": true,
           "type": "boolean",
@@ -33,7 +33,7 @@
         {
           "title": "Lb Names",
           "key": "lb_names",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "object",
@@ -42,7 +42,7 @@
         {
           "title": "Tags",
           "key": "tags",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "[{\"Key\": \"AZ_FAILURE\", \"Value\": \"True\"}]",
           "type": "object",
@@ -51,7 +51,7 @@
         {
           "title": "State Path",
           "key": "state_path",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "fail_az.elb.json",
           "type": "string",

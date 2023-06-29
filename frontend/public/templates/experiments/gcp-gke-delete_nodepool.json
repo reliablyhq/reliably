@@ -15,7 +15,7 @@
         {
           "title": "Node Pool Id",
           "key": "node_pool_id",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Wait Until Complete",
           "key": "wait_until_complete",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": true,
           "type": "boolean",

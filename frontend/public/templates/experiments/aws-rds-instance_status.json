@@ -2,8 +2,8 @@
   "metadata": {
     "name": "instance_status",
     "labels": [
-      "RDS",
-      "AWS"
+      "AWS",
+      "RDS"
     ],
     "annotations": null
   },
@@ -15,7 +15,7 @@
         {
           "title": "Instance Id",
           "key": "instance_id",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Filters",
           "key": "filters",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "object",
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "RDS",
-        "AWS"
+        "AWS",
+        "RDS"
       ],
       "configuration": {
         "instance_id": {

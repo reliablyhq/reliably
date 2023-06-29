@@ -15,7 +15,7 @@
         {
           "title": "Asg Names",
           "key": "asg_names",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "object",
@@ -24,7 +24,7 @@
         {
           "title": "Tags",
           "key": "tags",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "object",
@@ -33,7 +33,7 @@
         {
           "title": "Instance Count",
           "key": "instance_count",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "integer",
@@ -42,7 +42,7 @@
         {
           "title": "Instance Percent",
           "key": "instance_percent",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "integer",
@@ -51,7 +51,7 @@
         {
           "title": "Decrement Capacity",
           "key": "decrement_capacity",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": false,
           "type": "boolean",

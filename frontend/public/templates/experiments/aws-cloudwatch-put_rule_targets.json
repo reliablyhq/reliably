@@ -15,7 +15,7 @@
         {
           "title": "Rule Name",
           "key": "rule_name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Targets",
           "key": "targets",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "object",

@@ -15,7 +15,7 @@
         {
           "title": "Timeout",
           "key": "timeout",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 60,
           "type": "integer",
@@ -24,7 +24,7 @@
         {
           "title": "Start Time Utc",
           "key": "start_time_utc",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "End Time Utc",
           "key": "end_time_utc",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",

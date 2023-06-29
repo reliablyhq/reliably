@@ -15,7 +15,7 @@
         {
           "title": "Mappings",
           "key": "mappings",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "object",

@@ -15,7 +15,7 @@
         {
           "title": "Arn",
           "key": "arn",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",

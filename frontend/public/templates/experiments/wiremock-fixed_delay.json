@@ -15,7 +15,7 @@
         {
           "title": "Filter",
           "key": "filter",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "object",
@@ -24,7 +24,7 @@
         {
           "title": "Fixeddelaymilliseconds",
           "key": "fixedDelayMilliseconds",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "integer",

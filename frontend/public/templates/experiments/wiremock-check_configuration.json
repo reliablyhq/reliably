@@ -15,7 +15,7 @@
         {
           "title": "C",
           "key": "c",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "object",

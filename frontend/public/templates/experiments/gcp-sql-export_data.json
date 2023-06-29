@@ -2,8 +2,8 @@
   "metadata": {
     "name": "export_data",
     "labels": [
-      "Google Cloud",
-      "SQL"
+      "SQL",
+      "Google Cloud"
     ],
     "annotations": null
   },
@@ -15,7 +15,7 @@
         {
           "title": "Instance Id",
           "key": "instance_id",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Storage Uri",
           "key": "storage_uri",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Project Id",
           "key": "project_id",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -42,7 +42,7 @@
         {
           "title": "File Type",
           "key": "file_type",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "sql",
           "type": "string",
@@ -51,7 +51,7 @@
         {
           "title": "Databases",
           "key": "databases",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "object",
@@ -60,7 +60,7 @@
         {
           "title": "Tables",
           "key": "tables",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "object",
@@ -69,7 +69,7 @@
         {
           "title": "Export Schema Only",
           "key": "export_schema_only",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": false,
           "type": "boolean",
@@ -78,7 +78,7 @@
         {
           "title": "Wait Until Complete",
           "key": "wait_until_complete",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": true,
           "type": "boolean",
@@ -92,8 +92,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Google Cloud",
-        "SQL"
+        "SQL",
+        "Google Cloud"
       ],
       "configuration": {
         "instance_id": {

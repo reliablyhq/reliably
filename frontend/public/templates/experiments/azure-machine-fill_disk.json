@@ -15,7 +15,7 @@
         {
           "title": "Filter",
           "key": "filter",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Duration",
           "key": "duration",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 120,
           "type": "integer",
@@ -33,7 +33,7 @@
         {
           "title": "Timeout",
           "key": "timeout",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 60,
           "type": "integer",
@@ -42,7 +42,7 @@
         {
           "title": "Size",
           "key": "size",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 1000,
           "type": "integer",

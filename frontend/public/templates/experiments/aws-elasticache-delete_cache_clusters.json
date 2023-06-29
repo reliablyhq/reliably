@@ -15,7 +15,7 @@
         {
           "title": "Cluster Ids",
           "key": "cluster_ids",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "object",
@@ -24,7 +24,7 @@
         {
           "title": "Final Snapshot Id",
           "key": "final_snapshot_id",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",

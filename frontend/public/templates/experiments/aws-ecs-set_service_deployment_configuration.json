@@ -15,7 +15,7 @@
         {
           "title": "Cluster",
           "key": "cluster",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Service",
           "key": "service",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Maximum Percent",
           "key": "maximum_percent",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 200,
           "type": "integer",
@@ -42,7 +42,7 @@
         {
           "title": "Minimum Healthy Percent",
           "key": "minimum_healthy_percent",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 100,
           "type": "integer",

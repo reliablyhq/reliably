@@ -15,7 +15,7 @@
         {
           "title": "Zone Id",
           "key": "zone_id",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Vpc Id",
           "key": "vpc_id",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Vpc Region",
           "key": "vpc_region",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -42,7 +42,7 @@
         {
           "title": "Comment",
           "key": "comment",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",

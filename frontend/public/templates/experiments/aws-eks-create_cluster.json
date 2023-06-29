@@ -15,7 +15,7 @@
         {
           "title": "Name",
           "key": "name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Role Arn",
           "key": "role_arn",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Vpc Config",
           "key": "vpc_config",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "object",
@@ -42,7 +42,7 @@
         {
           "title": "Version",
           "key": "version",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",

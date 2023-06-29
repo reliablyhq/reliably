@@ -15,7 +15,7 @@
         {
           "title": "Bucket Name",
           "key": "bucket_name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Mfa Delete",
           "key": "mfa_delete",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Status",
           "key": "status",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -42,7 +42,7 @@
         {
           "title": "Mfa",
           "key": "mfa",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -51,7 +51,7 @@
         {
           "title": "Owner",
           "key": "owner",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",

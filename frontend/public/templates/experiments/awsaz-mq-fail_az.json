@@ -15,7 +15,7 @@
         {
           "title": "Az",
           "key": "az",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Dry Run",
           "key": "dry_run",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": true,
           "type": "boolean",
@@ -33,7 +33,7 @@
         {
           "title": "Tags",
           "key": "tags",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "[{\"AZ_FAILURE\": \"True\"}]",
           "type": "object",

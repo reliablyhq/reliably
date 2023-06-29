@@ -15,7 +15,7 @@
         {
           "title": "Namespace",
           "key": "namespace",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Metric Name",
           "key": "metric_name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Dimension Name",
           "key": "dimension_name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -42,7 +42,7 @@
         {
           "title": "Dimension Value",
           "key": "dimension_value",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -51,7 +51,7 @@
         {
           "title": "Dimensions",
           "key": "dimensions",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "object",
@@ -60,7 +60,7 @@
         {
           "title": "Duration",
           "key": "duration",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 60,
           "type": "integer",
@@ -69,7 +69,7 @@
         {
           "title": "Offset",
           "key": "offset",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 0,
           "type": "integer",
@@ -78,7 +78,7 @@
         {
           "title": "Statistic",
           "key": "statistic",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -87,7 +87,7 @@
         {
           "title": "Extended Statistic",
           "key": "extended_statistic",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -96,7 +96,7 @@
         {
           "title": "Unit",
           "key": "unit",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",

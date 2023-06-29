@@ -15,7 +15,7 @@
         {
           "title": "Timeout",
           "key": "timeout",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 60,
           "type": "integer",

@@ -15,7 +15,7 @@
         {
           "title": "Replication Group Id",
           "key": "replication_group_id",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",

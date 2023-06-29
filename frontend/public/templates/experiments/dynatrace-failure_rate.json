@@ -14,7 +14,7 @@
         {
           "title": "Entity",
           "key": "entity",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -23,7 +23,7 @@
         {
           "title": "Relative Time",
           "key": "relative_time",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -32,7 +32,7 @@
         {
           "title": "Failed Percentage",
           "key": "failed_percentage",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "integer",

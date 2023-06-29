@@ -14,7 +14,7 @@
         {
           "title": "Base Url",
           "key": "base_url",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -23,7 +23,7 @@
         {
           "title": "Headers",
           "key": "headers",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "object",
@@ -32,7 +32,7 @@
         {
           "title": "Timeout",
           "key": "timeout",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "number",

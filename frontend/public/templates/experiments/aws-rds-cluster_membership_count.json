@@ -2,8 +2,8 @@
   "metadata": {
     "name": "cluster_membership_count",
     "labels": [
-      "RDS",
-      "AWS"
+      "AWS",
+      "RDS"
     ],
     "annotations": null
   },
@@ -15,7 +15,7 @@
         {
           "title": "Cluster Id",
           "key": "cluster_id",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -29,8 +29,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "RDS",
-        "AWS"
+        "AWS",
+        "RDS"
       ],
       "configuration": {
         "cluster_id": {

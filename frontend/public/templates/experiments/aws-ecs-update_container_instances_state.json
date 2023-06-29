@@ -15,7 +15,7 @@
         {
           "title": "Cluster",
           "key": "cluster",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Container Instances",
           "key": "container_instances",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "object",
@@ -33,7 +33,7 @@
         {
           "title": "Status",
           "key": "status",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",

@@ -2,8 +2,8 @@
   "metadata": {
     "name": "create_latency_toxic",
     "labels": [
-      "ToxiProxy",
-      "Proxy"
+      "Proxy",
+      "ToxiProxy"
     ],
     "annotations": null
   },
@@ -15,7 +15,7 @@
         {
           "title": "For Proxy",
           "key": "for_proxy",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Toxic Name",
           "key": "toxic_name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Latency",
           "key": "latency",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "integer",
@@ -42,7 +42,7 @@
         {
           "title": "Jitter",
           "key": "jitter",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 0,
           "type": "integer",
@@ -56,8 +56,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "ToxiProxy",
-        "Proxy"
+        "Proxy",
+        "ToxiProxy"
       ],
       "configuration": {
         "for_proxy": {

@@ -2,8 +2,8 @@
   "metadata": {
     "name": "get_virtual_service",
     "labels": [
-      "fault",
-      "Istio"
+      "Istio",
+      "fault"
     ],
     "annotations": null
   },
@@ -15,7 +15,7 @@
         {
           "title": "Virtual Service Name",
           "key": "virtual_service_name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Ns",
           "key": "ns",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "default",
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Version",
           "key": "version",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "networking.istio.io/v1alpha3",
           "type": "string",
@@ -47,8 +47,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "fault",
-        "Istio"
+        "Istio",
+        "fault"
       ],
       "configuration": {
         "virtual_service_name": {

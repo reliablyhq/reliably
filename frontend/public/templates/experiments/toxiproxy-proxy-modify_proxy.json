@@ -2,8 +2,8 @@
   "metadata": {
     "name": "modify_proxy",
     "labels": [
-      "ToxiProxy",
-      "Proxy"
+      "Proxy",
+      "ToxiProxy"
     ],
     "annotations": null
   },
@@ -15,7 +15,7 @@
         {
           "title": "Proxy Name",
           "key": "proxy_name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Listen Address",
           "key": "listen_address",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Upstream Address",
           "key": "upstream_address",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -42,7 +42,7 @@
         {
           "title": "Enabled",
           "key": "enabled",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "boolean",
@@ -56,8 +56,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "ToxiProxy",
-        "Proxy"
+        "Proxy",
+        "ToxiProxy"
       ],
       "configuration": {
         "proxy_name": {

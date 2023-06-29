@@ -15,7 +15,7 @@
         {
           "title": "Name",
           "key": "name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Replicas",
           "key": "replicas",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "integer",
@@ -33,7 +33,7 @@
         {
           "title": "Ns",
           "key": "ns",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "default",
           "type": "string",

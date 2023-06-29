@@ -15,7 +15,7 @@
         {
           "title": "Cluster",
           "key": "cluster",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Service",
           "key": "service",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Placement Type",
           "key": "placement_type",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -42,7 +42,7 @@
         {
           "title": "Placement Field",
           "key": "placement_field",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",

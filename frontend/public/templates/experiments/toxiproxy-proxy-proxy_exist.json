@@ -2,8 +2,8 @@
   "metadata": {
     "name": "proxy_exist",
     "labels": [
-      "ToxiProxy",
-      "Proxy"
+      "Proxy",
+      "ToxiProxy"
     ],
     "annotations": null
   },
@@ -15,7 +15,7 @@
         {
           "title": "Proxy Name",
           "key": "proxy_name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -29,8 +29,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "ToxiProxy",
-        "Proxy"
+        "Proxy",
+        "ToxiProxy"
       ],
       "configuration": {
         "proxy_name": {

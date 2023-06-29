@@ -15,7 +15,7 @@
         {
           "title": "Asg Names",
           "key": "asg_names",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "object",
@@ -24,7 +24,7 @@
         {
           "title": "Tags",
           "key": "tags",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "object",

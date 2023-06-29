@@ -15,7 +15,7 @@
         {
           "title": "Body",
           "key": "body",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "object",
@@ -24,7 +24,7 @@
         {
           "title": "Wait Until Complete",
           "key": "wait_until_complete",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": true,
           "type": "boolean",

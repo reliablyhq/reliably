@@ -14,7 +14,7 @@
         {
           "title": "Endpoint",
           "key": "endpoint",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -23,7 +23,7 @@
         {
           "title": "Method",
           "key": "method",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "GET",
           "type": "string",
@@ -32,7 +32,7 @@
         {
           "title": "Status",
           "key": "status",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 200,
           "type": "integer",
@@ -41,7 +41,7 @@
         {
           "title": "Body",
           "key": "body",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -50,7 +50,7 @@
         {
           "title": "Headers",
           "key": "headers",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "{}",
           "type": "object",
@@ -59,7 +59,7 @@
         {
           "title": "Vus",
           "key": "vus",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 1,
           "type": "integer",
@@ -68,7 +68,7 @@
         {
           "title": "Duration",
           "key": "duration",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -77,7 +77,7 @@
         {
           "title": "Debug",
           "key": "debug",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": false,
           "type": "boolean",
@@ -86,7 +86,7 @@
         {
           "title": "Timeout",
           "key": "timeout",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 1,
           "type": "integer",

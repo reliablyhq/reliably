@@ -15,7 +15,7 @@
         {
           "title": "Filter",
           "key": "filter",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Duration",
           "key": "duration",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 60,
           "type": "integer",
@@ -33,7 +33,7 @@
         {
           "title": "Delay",
           "key": "delay",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 200,
           "type": "integer",
@@ -42,7 +42,7 @@
         {
           "title": "Jitter",
           "key": "jitter",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 50,
           "type": "integer",
@@ -51,7 +51,7 @@
         {
           "title": "Timeout",
           "key": "timeout",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 60,
           "type": "integer",

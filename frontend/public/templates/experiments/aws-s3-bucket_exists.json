@@ -15,7 +15,7 @@
         {
           "title": "Bucket Name",
           "key": "bucket_name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",

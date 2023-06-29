@@ -15,7 +15,7 @@
         {
           "title": "Old Node Pool Id",
           "key": "old_node_pool_id",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "New Nodepool Body",
           "key": "new_nodepool_body",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "object",
@@ -33,7 +33,7 @@
         {
           "title": "Wait Until Complete",
           "key": "wait_until_complete",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": true,
           "type": "boolean",
@@ -42,7 +42,7 @@
         {
           "title": "Delete Old Node Pool",
           "key": "delete_old_node_pool",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": false,
           "type": "boolean",
@@ -51,7 +51,7 @@
         {
           "title": "Drain Timeout",
           "key": "drain_timeout",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 120,
           "type": "integer",

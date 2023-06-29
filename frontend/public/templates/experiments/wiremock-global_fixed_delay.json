@@ -15,7 +15,7 @@
         {
           "title": "Fixeddelay",
           "key": "fixedDelay",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 0,
           "type": "integer",

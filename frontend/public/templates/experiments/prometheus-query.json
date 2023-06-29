@@ -14,7 +14,7 @@
         {
           "title": "Query",
           "key": "query",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -23,7 +23,7 @@
         {
           "title": "When",
           "key": "when",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -32,7 +32,7 @@
         {
           "title": "Timeout",
           "key": "timeout",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "number",

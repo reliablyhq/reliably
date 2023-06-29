@@ -15,7 +15,7 @@
         {
           "title": "Name",
           "key": "name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Ns",
           "key": "ns",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "default",
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Label Selector",
           "key": "label_selector",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "name in ({name})",
           "type": "string",

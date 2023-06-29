@@ -15,7 +15,7 @@
         {
           "title": "Name",
           "key": "name",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Label Selector",
           "key": "label_selector",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Delete Pods With Local Storage",
           "key": "delete_pods_with_local_storage",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": false,
           "type": "boolean",
@@ -42,7 +42,7 @@
         {
           "title": "Timeout",
           "key": "timeout",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": 120,
           "type": "integer",
@@ -51,7 +51,7 @@
         {
           "title": "Count",
           "key": "count",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "integer",
@@ -60,7 +60,7 @@
         {
           "title": "Pod Label Selector",
           "key": "pod_label_selector",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -69,7 +69,7 @@
         {
           "title": "Pod Namespace",
           "key": "pod_namespace",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",

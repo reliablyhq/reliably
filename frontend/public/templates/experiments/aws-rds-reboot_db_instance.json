@@ -2,8 +2,8 @@
   "metadata": {
     "name": "reboot_db_instance",
     "labels": [
-      "RDS",
-      "AWS"
+      "AWS",
+      "RDS"
     ],
     "annotations": null
   },
@@ -15,7 +15,7 @@
         {
           "title": "Db Instance Identifier",
           "key": "db_instance_identifier",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Force Failover",
           "key": "force_failover",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": false,
           "type": "boolean",
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "RDS",
-        "AWS"
+        "AWS",
+        "RDS"
       ],
       "configuration": {
         "db_instance_identifier": {

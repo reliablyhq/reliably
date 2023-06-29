@@ -15,7 +15,7 @@
         {
           "title": "State Path",
           "key": "state_path",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "fail_az.elb.json",
           "type": "string",

@@ -15,7 +15,7 @@
         {
           "title": "Domain",
           "key": "domain",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "",
           "type": "string",

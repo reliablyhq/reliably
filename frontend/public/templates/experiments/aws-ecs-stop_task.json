@@ -15,7 +15,7 @@
         {
           "title": "Cluster",
           "key": "cluster",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Task Id",
           "key": "task_id",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Service",
           "key": "service",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -42,7 +42,7 @@
         {
           "title": "Reason",
           "key": "reason",
-          "help": "",
+          "help": null,
           "placeholder": "",
           "default": "Chaos Testing",
           "type": "string",
