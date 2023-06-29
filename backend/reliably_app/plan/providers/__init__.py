@@ -163,9 +163,7 @@ async def delete_plan(plan: schemas.Plan, org_id: str) -> None:
                 case "noop":  # noqa
                     await noop.delete_plan(plan, dep)
         except errors.PlanFailedError as e:
-            logger.error(
-                f"Failed to delete plan '{plan.id}'", exc_info=True
-            )
+            logger.error(f"Failed to delete plan '{plan.id}'", exc_info=True)
             async with SessionLocal() as db:
                 await crud.set_status(
                     db,
