@@ -26,7 +26,7 @@
           "key": "phase",
           "help": null,
           "placeholder": "",
-          "default": "Running",
+          "default": "&quot;Running&quot;",
           "type": "string",
           "required": false
         },
@@ -35,7 +35,7 @@
           "key": "ns",
           "help": null,
           "placeholder": "",
-          "default": "default",
+          "default": "&quot;default&quot;",
           "type": "string",
           "required": false
         }
@@ -60,13 +60,13 @@
         "phase": {
           "type": "env",
           "key": "RELIABLY_PARAM_PHASE",
-          "default": "Running",
+          "default": "&quot;Running&quot;",
           "env_var_type": "str"
         },
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "default",
+          "default": "&quot;default&quot;",
           "env_var_type": "str"
         }
       },

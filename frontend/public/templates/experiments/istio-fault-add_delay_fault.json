@@ -53,7 +53,7 @@
           "key": "ns",
           "help": null,
           "placeholder": "",
-          "default": "default",
+          "default": "&quot;default&quot;",
           "type": "string",
           "required": false
         },
@@ -62,7 +62,7 @@
           "key": "version",
           "help": null,
           "placeholder": "",
-          "default": "networking.istio.io/v1alpha3",
+          "default": "&quot;networking.istio.io/v1alpha3&quot;",
           "type": "string",
           "required": false
         }
@@ -104,13 +104,13 @@
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "default",
+          "default": "&quot;default&quot;",
           "env_var_type": "str"
         },
         "version": {
           "type": "env",
           "key": "RELIABLY_PARAM_VERSION",
-          "default": "networking.istio.io/v1alpha3",
+          "default": "&quot;networking.istio.io/v1alpha3&quot;",
           "env_var_type": "str"
         }
       },

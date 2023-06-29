@@ -2,8 +2,8 @@
   "metadata": {
     "name": "create_slicer_toxic",
     "labels": [
-      "Proxy",
-      "ToxiProxy"
+      "ToxiProxy",
+      "Proxy"
     ],
     "annotations": null
   },
@@ -61,12 +61,12 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "Slices TCP data up into small bits, optionally adding a delay between each sliced \"packet\" with a toxicity of 100%",
+      "title": "Slices TCP data up into small bits, optionally adding a delay between each sliced &quot;packet&quot; with a toxicity of 100%",
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Proxy",
-        "ToxiProxy"
+        "ToxiProxy",
+        "Proxy"
       ],
       "configuration": {
         "for_proxy": {

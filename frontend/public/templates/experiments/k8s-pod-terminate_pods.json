@@ -15,11 +15,11 @@
         {
           "title": "Namespace",
           "key": "ns",
-          "help": "meh",
+          "help": "",
           "placeholder": "",
-          "default": "default",
+          "default": "&quot;default&quot;",
           "type": "string",
-          "required": false
+          "required": true
         },
         {
           "title": "Label Selector",
@@ -40,7 +40,16 @@
           "required": false
         },
         {
-          "title": "All Pods",
+          "title": "Quantity Selection Mode",
+          "key": "mode",
+          "help": "Either fixed or percentage. With fixed, the quantity is used as the number of pods. With percentage terminates a volume of pods between 1 and 100.",
+          "placeholder": "",
+          "default": "&quot;fixed&quot;",
+          "type": "string",
+          "required": false
+        },
+        {
+          "title": "Select All Pods",
           "key": "all",
           "help": "Terminate all pods matching the selector",
           "placeholder": "",
@@ -49,7 +58,7 @@
           "required": false
         },
         {
-          "title": "Random Pod",
+          "title": "Random Selection",
           "key": "rand",
           "help": "Terminate the number of pods defined by quantity at random within the selected pool of pods",
           "placeholder": "",
@@ -59,19 +68,10 @@
         },
         {
           "title": "Label Selector",
-          "key": "mode",
-          "help": "Either fixed or percentage. With fixed, the quantity is used as the number of pods. With percentage terminates a volume of pods between 1 and 100.",
-          "placeholder": "",
-          "default": "fixed",
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "Label Selector",
           "key": "order",
           "help": "How candidate pods are selected: alphabetic or oldest",
           "placeholder": "",
-          "default": "alphabetic",
+          "default": "&quot;alphabetic&quot;",
           "type": "string",
           "required": false
         },
@@ -99,7 +99,7 @@
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "default",
+          "default": "&quot;default&quot;",
           "env_var_type": "str"
         },
         "label_selector": {
@@ -113,6 +113,12 @@
           "default": 1,
           "env_var_type": "integer"
         },
+        "mode": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_MODE",
+          "default": "&quot;fixed&quot;",
+          "env_var_type": "str"
+        },
         "all": {
           "type": "env",
           "key": "RELIABLY_PARAM_ALL",
@@ -125,16 +131,10 @@
           "default": false,
           "env_var_type": "bool"
         },
-        "mode": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_MODE",
-          "default": "fixed",
-          "env_var_type": "str"
-        },
         "order": {
           "type": "env",
           "key": "RELIABLY_PARAM_ORDER",
-          "default": "alphabetic",
+          "default": "&quot;alphabetic&quot;",
           "env_var_type": "str"
         },
         "grace_period": {
@@ -156,9 +156,9 @@
               "ns": "${ns}",
               "label_selector": "${label_selector}",
               "qty": "${qty}",
+              "mode": "${mode}",
               "all": "${all}",
               "rand": "${rand}",
-              "mode": "${mode}",
               "order": "${order}",
               "grace_period": "${grace_period}"
             }

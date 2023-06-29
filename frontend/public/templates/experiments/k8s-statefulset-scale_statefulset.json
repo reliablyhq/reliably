@@ -2,8 +2,8 @@
   "metadata": {
     "name": "scale_statefulset",
     "labels": [
-      "Kubernetes",
-      "Statefulset"
+      "Statefulset",
+      "Kubernetes"
     ],
     "annotations": null
   },
@@ -35,7 +35,7 @@
           "key": "ns",
           "help": null,
           "placeholder": "",
-          "default": "default",
+          "default": "&quot;default&quot;",
           "type": "string",
           "required": false
         }
@@ -47,8 +47,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Kubernetes",
-        "Statefulset"
+        "Statefulset",
+        "Kubernetes"
       ],
       "configuration": {
         "name": {
@@ -66,7 +66,7 @@
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "default",
+          "default": "&quot;default&quot;",
           "env_var_type": "str"
         }
       },

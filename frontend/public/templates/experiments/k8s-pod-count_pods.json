@@ -35,7 +35,7 @@
           "key": "ns",
           "help": null,
           "placeholder": "",
-          "default": "default",
+          "default": "&quot;default&quot;",
           "type": "string",
           "required": false
         }
@@ -65,7 +65,7 @@
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "default",
+          "default": "&quot;default&quot;",
           "env_var_type": "str"
         }
       },

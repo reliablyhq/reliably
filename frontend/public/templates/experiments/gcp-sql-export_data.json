@@ -44,7 +44,7 @@
           "key": "file_type",
           "help": null,
           "placeholder": "",
-          "default": "sql",
+          "default": "&quot;sql&quot;",
           "type": "string",
           "required": false
         },
@@ -116,7 +116,7 @@
         "file_type": {
           "type": "env",
           "key": "RELIABLY_PARAM_FILE_TYPE",
-          "default": "sql",
+          "default": "&quot;sql&quot;",
           "env_var_type": "str"
         },
         "databases": {

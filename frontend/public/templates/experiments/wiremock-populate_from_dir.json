@@ -17,7 +17,7 @@
           "key": "dir",
           "help": null,
           "placeholder": "",
-          "default": ".",
+          "default": "&quot;.&quot;",
           "type": "string",
           "required": false
         }
@@ -36,7 +36,7 @@
         "dir": {
           "type": "env",
           "key": "RELIABLY_PARAM_DIR",
-          "default": ".",
+          "default": "&quot;.&quot;",
           "env_var_type": "str"
         }
       },

@@ -2,8 +2,8 @@
   "metadata": {
     "name": "deployment_is_not_fully_available",
     "labels": [
-      "Kubernetes",
-      "Utils"
+      "Utils",
+      "Kubernetes"
     ],
     "annotations": null
   },
@@ -26,7 +26,7 @@
           "key": "ns",
           "help": null,
           "placeholder": "",
-          "default": "default",
+          "default": "&quot;default&quot;",
           "type": "string",
           "required": false
         },
@@ -35,7 +35,7 @@
           "key": "label_selector",
           "help": null,
           "placeholder": "",
-          "default": "name in ({name})",
+          "default": "&quot;name in ({name})&quot;",
           "type": "string",
           "required": false
         },
@@ -56,8 +56,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "Kubernetes",
-        "Utils"
+        "Utils",
+        "Kubernetes"
       ],
       "configuration": {
         "name": {
@@ -69,13 +69,13 @@
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "default",
+          "default": "&quot;default&quot;",
           "env_var_type": "str"
         },
         "label_selector": {
           "type": "env",
           "key": "RELIABLY_PARAM_LABEL_SELECTOR",
-          "default": "name in ({name})",
+          "default": "&quot;name in ({name})&quot;",
           "env_var_type": "str"
         },
         "timeout": {
