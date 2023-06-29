@@ -29,7 +29,10 @@
     </header>
     <section class="planInfo">
       <PlanStatus :status="computedStatus" />
-      Created <TimeAgo :timestamp="p.created_date!" />
+      Created <TimeAgo :timestamp="p.created_date!" /><span
+        v-if="lastRunTimestamp !== null"
+        >, last run <TimeAgo :timestamp="lastRunTimestamp"
+      /></span>
     </section>
     <section class="planDetails">
       <h2>Details</h2>
@@ -47,6 +50,10 @@
             </span>
           </dd>
           <dd v-else>{{ p.definition.schedule.type }}</dd>
+        </div>
+        <div class="planDetails__item planDetails__item--schedule">
+          <dt>Next run</dt>
+          <dd>{{ nextRun }}</dd>
         </div>
         <div class="planDetails__item">
           <dt>Via agent</dt>
@@ -156,9 +163,12 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
+import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
 import { useClipboard } from "@vueuse/core";
 import cronstrue from "cronstrue";
 import { shortenUuid } from "@/utils/strings";
+import { getPlanLastRun, getPlanNextRun } from "@/utils/plans";
 
 import type { Deployment } from "@/types/deployments";
 import type { Plan } from "@/types/plans";
@@ -230,6 +240,22 @@ const sanitizeSchedule = (s: Plan["definition"]["schedule"]): string => {
     }
   }
 };
+
+const lastRun = ref<string>("-");
+const lastRunTimestamp = ref<string | null>(null);
+const nextRun = ref<string>("-");
+function getLastNext() {
+  const l = getPlanLastRun(p.value!);
+  if (l !== null) {
+    lastRun.value = l;
+    dayjs.extend(customParseFormat);
+    lastRunTimestamp.value = dayjs(l, "DD-MM-YYYY H:mm:ss").toISOString();
+  }
+  const n = getPlanNextRun(p.value?.definition.schedule, l);
+  if (n !== null) {
+    nextRun.value = n;
+  }
+}
 
 const deploymentName = ref<string | null>(null);
 const getDeployment = async () => {
@@ -337,6 +363,7 @@ onMounted(async () => {
   getCurrentId();
   await getPlan();
   setTitleTag();
+  getLastNext();
   await getDeployment();
   await buildIntegrationsList();
   await buildExperimentsList();
@@ -370,7 +397,7 @@ onMounted(async () => {
     }
 
     &__item {
-      flex: 1;
+      flex: 1 0 auto;
 
       dt {
         color: var(--text-color-dim);
