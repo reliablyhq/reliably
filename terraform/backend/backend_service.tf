@@ -310,7 +310,8 @@ resource "google_service_account" "backend_sa" {
 
 resource "google_project_iam_member" "backend_sa" {
   depends_on = [
-    google_project_iam_custom_role.custom_secret_role
+    google_project_iam_custom_role.custom_secret_role,
+    google_project_iam_custom_role.custom_setiam_role
   ]
   for_each = toset([
     "roles/storage.objectViewer",
