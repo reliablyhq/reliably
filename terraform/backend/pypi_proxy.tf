@@ -18,7 +18,7 @@ resource "google_service_account" "proxy_sa" {
 
 resource "google_project_iam_member" "proxy_sa" {
   depends_on = [
-    google_project_iam_custom_role.custom_secret_role
+    google_project_iam_custom_role.custom_role
   ]
   for_each = toset([
     "roles/secretmanager.secretAccessor",
@@ -32,10 +32,10 @@ resource "google_project_iam_member" "proxy_sa" {
 
 resource "google_project_iam_binding" "proxy_sa_secret_role" {
   depends_on = [
-    google_project_iam_custom_role.custom_secret_role,
+    google_project_iam_custom_role.custom_role,
     google_project_iam_member.proxy_sa
   ]
-  role = google_project_iam_custom_role.custom_secret_role.name
+  role = google_project_iam_custom_role.custom_role.name
   members = [
     "serviceAccount:${google_service_account.proxy_sa.email}"
   ]
