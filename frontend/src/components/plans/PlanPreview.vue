@@ -45,6 +45,8 @@
     <div class="tableList__cell planPreview__runs">
       {{ plan.executions_count ? plan.executions_count.toString() : "-" }}
     </div>
+    <div class="tableList__cell planPreview__last">{{ lastRun }}</div>
+    <div class="tableList__cell planPreview__next">{{ nextRun }}</div>
     <div class="tableList__cell planPreview__schedule">
       {{ plan.definition.schedule.type }}
     </div>
@@ -80,7 +82,7 @@ import type {
 } from "@/types/plans";
 import type { Experiment } from "@/types/experiments";
 import type { Deployment } from "@/types/deployments";
-import { shortenUuid } from "@/utils/strings";
+import { shortenUuid, humanReadableTime } from "@/utils/strings";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import GithubLogo from "@/components/svg/GithubLogo.vue";
@@ -108,6 +110,22 @@ const computedStatus = computed<{ status: string; error: null | string }>(
     };
   }
 );
+
+const lastRun = ref<string>("-");
+const nextRun = ref<string>("-");
+function getRunInfo() {
+  if (
+    plan.value.last_executions_info !== undefined &&
+    plan.value.last_executions_info !== null
+  ) {
+    const i = plan.value.last_executions_info;
+    if (i.running !== null) {
+      lastRun.value = humanReadableTime(i.running.timestamp, "short");
+    } else if (i.terminated !== null) {
+      lastRun.value = humanReadableTime(i.terminated.timestamp, "short");
+    }
+  }
+}
 
 const experiments = computed<string[]>(() => {
   return plan.value.definition.experiments;
@@ -145,6 +163,7 @@ const closeDelete = () => {
 
 onMounted(async () => {
   await getExperiment();
+  getRunInfo();
   await getDeployment();
 });
 </script>
@@ -192,11 +211,16 @@ onMounted(async () => {
     }
   }
 
-  &__runs {
+  &__runs,
+  &__last,
+  &__next {
     padding-right: var(--space-medium);
 
-    font-variant-numeric: tabular-nums;
     text-align: right;
+  }
+
+  &__runs {
+    font-variant-numeric: tabular-nums;
   }
 
   .deleteButton {

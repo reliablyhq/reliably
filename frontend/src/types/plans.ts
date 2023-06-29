@@ -18,6 +18,7 @@ export interface Plan {
   status: string;
   error?: null | string;
   executions_count: number;
+  last_executions_info?: PlanExecutionsInfo | null;
 }
 
 export interface PlanCreate {
@@ -42,6 +43,11 @@ export interface PlanGitHubEnvironment {
 export interface PlanReliablyEnvironment {
   provider: "reliably_cloud";
   id?: string;
+}
+
+export interface PlanExecutionsInfo {
+  running: { id: string; timestamp: string } | null;
+  terminated: { id: string; timestamp: string } | null;
 }
 
 export interface PlansApiJsonResponse {
