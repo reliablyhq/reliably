@@ -343,7 +343,8 @@ resource "google_project_iam_binding" "backend_sa_secret_role" {
 resource "google_project_iam_binding" "backend_sa_iam_setter_role" {
   depends_on = [
     google_project_iam_custom_role.custom_setiam_role,
-    google_project_iam_member.backend_sa
+    google_project_iam_member.backend_sa,
+    google_project_iam_binding.backend_sa_secret_role # prevents concurrency between these two calls
   ]
   role = google_project_iam_custom_role.custom_setiam_role.name
   members = [
