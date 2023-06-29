@@ -17,7 +17,7 @@
           "key": "ns",
           "help": "",
           "placeholder": "",
-          "default": "&quot;default&quot;",
+          "default": "default",
           "type": "string",
           "required": true
         },
@@ -44,7 +44,7 @@
           "key": "mode",
           "help": "Either fixed or percentage. With fixed, the quantity is used as the number of pods. With percentage terminates a volume of pods between 1 and 100.",
           "placeholder": "",
-          "default": "&quot;fixed&quot;",
+          "default": "fixed",
           "type": "string",
           "required": false
         },
@@ -71,7 +71,7 @@
           "key": "order",
           "help": "How candidate pods are selected: alphabetic or oldest",
           "placeholder": "",
-          "default": "&quot;alphabetic&quot;",
+          "default": "alphabetic",
           "type": "string",
           "required": false
         },
@@ -99,7 +99,7 @@
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "&quot;default&quot;",
+          "default": "default",
           "env_var_type": "str"
         },
         "label_selector": {
@@ -116,7 +116,7 @@
         "mode": {
           "type": "env",
           "key": "RELIABLY_PARAM_MODE",
-          "default": "&quot;fixed&quot;",
+          "default": "fixed",
           "env_var_type": "str"
         },
         "all": {
@@ -134,7 +134,7 @@
         "order": {
           "type": "env",
           "key": "RELIABLY_PARAM_ORDER",
-          "default": "&quot;alphabetic&quot;",
+          "default": "alphabetic",
           "env_var_type": "str"
         },
         "grace_period": {

@@ -35,7 +35,7 @@
           "key": "tags",
           "help": null,
           "placeholder": "",
-          "default": "[{&quot;AZ_FAILURE&quot;: &quot;True&quot;}]",
+          "default": "[{\"AZ_FAILURE\": \"True\"}]",
           "type": "object",
           "required": false
         }
@@ -66,7 +66,7 @@
         "tags": {
           "type": "env",
           "key": "RELIABLY_PARAM_TAGS",
-          "default": "[{&quot;AZ_FAILURE&quot;: &quot;True&quot;}]",
+          "default": "[{\"AZ_FAILURE\": \"True\"}]",
           "env_var_type": "json"
         }
       },

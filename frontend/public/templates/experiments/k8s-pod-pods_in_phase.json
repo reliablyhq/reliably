@@ -17,7 +17,7 @@
           "key": "ns",
           "help": "",
           "placeholder": "",
-          "default": "&quot;default&quot;",
+          "default": "default",
           "type": "string",
           "required": true
         },
@@ -35,7 +35,7 @@
           "key": "phase",
           "help": "Pod phase as defined by Kubernetes",
           "placeholder": "",
-          "default": "&quot;Running&quot;",
+          "default": "Running",
           "type": "string",
           "required": false
         }
@@ -54,7 +54,7 @@
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "&quot;default&quot;",
+          "default": "default",
           "env_var_type": "str"
         },
         "label_selector": {
@@ -65,7 +65,7 @@
         "phase": {
           "type": "env",
           "key": "RELIABLY_PARAM_PHASE",
-          "default": "&quot;Running&quot;",
+          "default": "Running",
           "env_var_type": "str"
         }
       },

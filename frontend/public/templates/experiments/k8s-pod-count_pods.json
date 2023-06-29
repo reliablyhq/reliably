@@ -11,7 +11,35 @@
     "provider": "chaostoolkit",
     "type": "experiment",
     "schema": {
-      "configuration": []
+      "configuration": [
+        {
+          "title": "Namespace",
+          "key": "ns",
+          "help": "",
+          "placeholder": "",
+          "default": "default",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Label Selector",
+          "key": "label_selector",
+          "help": "Selectors to target the appropriate pods",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Pod Phase",
+          "key": "phase",
+          "help": "Pod phase as defined by Kubernetes. If not provided, count all pods no matter their phase",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": false
+        }
+      ]
     },
     "template": {
       "version": "1.0.0",
@@ -22,7 +50,24 @@
         "Kubernetes",
         "Pod"
       ],
-      "configuration": {},
+      "configuration": {
+        "ns": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NS",
+          "default": "default",
+          "env_var_type": "str"
+        },
+        "label_selector": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_LABEL_SELECTOR",
+          "env_var_type": "str"
+        },
+        "phase": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PHASE",
+          "env_var_type": "str"
+        }
+      },
       "method": [
         {
           "name": "count-pods",
@@ -31,7 +76,11 @@
             "type": "python",
             "module": "chaosk8s.pod.probes",
             "func": "count_pods",
-            "arguments": {}
+            "arguments": {
+              "ns": "${ns}",
+              "label_selector": "${label_selector}",
+              "phase": "${phase}"
+            }
           }
         }
       ]

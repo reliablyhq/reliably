@@ -26,7 +26,7 @@
           "key": "when",
           "help": null,
           "placeholder": "",
-          "default": "&quot;1 month&quot;",
+          "default": "1 month",
           "type": "string",
           "required": false
         }
@@ -50,7 +50,7 @@
         "when": {
           "type": "env",
           "key": "RELIABLY_PARAM_WHEN",
-          "default": "&quot;1 month&quot;",
+          "default": "1 month",
           "env_var_type": "str"
         }
       },

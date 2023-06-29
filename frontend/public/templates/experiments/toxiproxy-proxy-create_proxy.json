@@ -2,8 +2,8 @@
   "metadata": {
     "name": "create_proxy",
     "labels": [
-      "Proxy",
-      "ToxiProxy"
+      "ToxiProxy",
+      "Proxy"
     ],
     "annotations": null
   },
@@ -44,7 +44,7 @@
           "key": "listen_host",
           "help": null,
           "placeholder": "",
-          "default": "&quot;0.0.0.0&quot;",
+          "default": "0.0.0.0",
           "type": "string",
           "required": false
         },
@@ -74,8 +74,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Proxy",
-        "ToxiProxy"
+        "ToxiProxy",
+        "Proxy"
       ],
       "configuration": {
         "proxy_name": {
@@ -99,7 +99,7 @@
         "listen_host": {
           "type": "env",
           "key": "RELIABLY_PARAM_LISTEN_HOST",
-          "default": "&quot;0.0.0.0&quot;",
+          "default": "0.0.0.0",
           "env_var_type": "str"
         },
         "listen_port": {

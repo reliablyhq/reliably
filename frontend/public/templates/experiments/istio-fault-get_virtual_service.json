@@ -2,8 +2,8 @@
   "metadata": {
     "name": "get_virtual_service",
     "labels": [
-      "Istio",
-      "fault"
+      "fault",
+      "Istio"
     ],
     "annotations": null
   },
@@ -26,7 +26,7 @@
           "key": "ns",
           "help": null,
           "placeholder": "",
-          "default": "&quot;default&quot;",
+          "default": "default",
           "type": "string",
           "required": false
         },
@@ -35,7 +35,7 @@
           "key": "version",
           "help": null,
           "placeholder": "",
-          "default": "&quot;networking.istio.io/v1alpha3&quot;",
+          "default": "networking.istio.io/v1alpha3",
           "type": "string",
           "required": false
         }
@@ -47,8 +47,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "Istio",
-        "fault"
+        "fault",
+        "Istio"
       ],
       "configuration": {
         "virtual_service_name": {
@@ -60,13 +60,13 @@
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "&quot;default&quot;",
+          "default": "default",
           "env_var_type": "str"
         },
         "version": {
           "type": "env",
           "key": "RELIABLY_PARAM_VERSION",
-          "default": "&quot;networking.istio.io/v1alpha3&quot;",
+          "default": "networking.istio.io/v1alpha3",
           "env_var_type": "str"
         }
       },

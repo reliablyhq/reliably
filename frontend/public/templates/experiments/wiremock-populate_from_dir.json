@@ -2,8 +2,8 @@
   "metadata": {
     "name": "populate_from_dir",
     "labels": [
-      "WireMock",
-      "Wiremock"
+      "Wiremock",
+      "WireMock"
     ],
     "annotations": null
   },
@@ -17,7 +17,7 @@
           "key": "dir",
           "help": null,
           "placeholder": "",
-          "default": "&quot;.&quot;",
+          "default": ".",
           "type": "string",
           "required": false
         }
@@ -29,14 +29,14 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "WireMock",
-        "Wiremock"
+        "Wiremock",
+        "WireMock"
       ],
       "configuration": {
         "dir": {
           "type": "env",
           "key": "RELIABLY_PARAM_DIR",
-          "default": "&quot;.&quot;",
+          "default": ".",
           "env_var_type": "str"
         }
       },

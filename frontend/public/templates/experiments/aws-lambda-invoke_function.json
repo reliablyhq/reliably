@@ -35,7 +35,7 @@
           "key": "invocation_type",
           "help": null,
           "placeholder": "",
-          "default": "&quot;RequestResponse&quot;",
+          "default": "RequestResponse",
           "type": "string",
           "required": false
         },
@@ -83,7 +83,7 @@
         "invocation_type": {
           "type": "env",
           "key": "RELIABLY_PARAM_INVOCATION_TYPE",
-          "default": "&quot;RequestResponse&quot;",
+          "default": "RequestResponse",
           "env_var_type": "str"
         },
         "client_context": {

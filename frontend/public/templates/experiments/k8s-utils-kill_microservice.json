@@ -26,7 +26,7 @@
           "key": "ns",
           "help": null,
           "placeholder": "",
-          "default": "&quot;default&quot;",
+          "default": "default",
           "type": "string",
           "required": false
         },
@@ -35,7 +35,7 @@
           "key": "label_selector",
           "help": null,
           "placeholder": "",
-          "default": "&quot;name in ({name})&quot;",
+          "default": "name in ({name})",
           "type": "string",
           "required": false
         }
@@ -60,13 +60,13 @@
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
-          "default": "&quot;default&quot;",
+          "default": "default",
           "env_var_type": "str"
         },
         "label_selector": {
           "type": "env",
           "key": "RELIABLY_PARAM_LABEL_SELECTOR",
-          "default": "&quot;name in ({name})&quot;",
+          "default": "name in ({name})",
           "env_var_type": "str"
         }
       },
