@@ -155,7 +155,7 @@ resource "google_compute_url_map" "default" {
     default_service = module.lb-http.backend_services["pypi-proxy"].self_link
 
     path_rule {
-      paths   = ["/pypi", "/pypi/reliably-app*"]
+      paths   = ["/pypi", "/pypi/*"]
       service = module.lb-http.backend_services["pypi-proxy"].self_link
 
     }
