@@ -51,7 +51,7 @@
           </dd>
           <dd v-else>{{ p.definition.schedule.type }}</dd>
         </div>
-        <div class="planDetails__item planDetails__item--schedule">
+        <div class="planDetails__item planDetails__item">
           <dt>Next run</dt>
           <dd>{{ nextRun }}</dd>
         </div>
