@@ -243,6 +243,7 @@ onMounted(async () => {
   &__next {
     span {
       display: block;
+      white-space: nowrap;
 
       &:last-child {
         color: var(--text-color-dim);
