@@ -214,9 +214,15 @@ class ReliablyCatalogRenderer(mistune.BaseRenderer):
             if len(params) == 2:
                 k, v = params
                 self.current_fm_key = k
-                self.metadata[k] = v.strip()
+                if k == "assistant":
+                    self.metadata[k] = []
+                else:
+                    self.metadata[k] = v.strip()
             else:
-                self.metadata[self.current_fm_key] = line.strip()
+                if self.current_fm_key == "assistant":
+                    self.metadata[self.current_fm_key].append(line.strip().strip("-").strip())
+                else:
+                    self.metadata[self.current_fm_key] = line.strip()
         self.current_fm_key = None
 
         return text
@@ -268,6 +274,7 @@ TEMPLATE = {
             "description": "",
             "tags": [],
             "configuration": {},
+            "extensions": [],
             "method": []
         }
     }
@@ -326,6 +333,12 @@ def run(
         t["spec"]["template"]["title"] = meta["description"]
         t["spec"]["template"]["description"] = DESCRIPTIONS.get(meta["type"])
         t["spec"]["template"]["tags"] = labels
+
+        if "assistant" in meta:
+            t["spec"]["template"]["extensions"] = [{
+                "name": "chatgpt",
+                "messages": [{"role": "user", "content": q} for q in meta["assistant"]]
+            }]
 
         cfg = t["spec"]["template"]["configuration"]
         for arg in args:
