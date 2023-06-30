@@ -104,7 +104,7 @@
           ><code><span>reliably</span> service plan execute <span v-if="
               p.definition.environment &&
               p.definition.environment.provider === 'reliably_cloud'
-            ">--load-environment</span> <span>{{ id }}</span></code></pre>
+            ">--load-environment </span><span>{{ id }}</span></code></pre>
           <button
             class="button button--primary"
             @click.prevent="copyCliCommand"
@@ -269,7 +269,14 @@ const getDeployment = async () => {
 };
 
 const cliCommand = computed<string>(() => {
-  return `reliably service plan execute ${id.value}`;
+  if (
+    p.value!.definition.environment &&
+    p.value!.definition.environment.provider === "reliably_cloud"
+  ) {
+    return `reliably service plan execute --load-environment ${id.value}`;
+  } else {
+    return `reliably service plan execute ${id.value}`;
+  }
 });
 const { text, copy, copied, isSupported } = useClipboard();
 const copyCliCommand = () => {
