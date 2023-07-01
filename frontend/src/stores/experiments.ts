@@ -196,6 +196,8 @@ export const importExperiment = async (experiment: ExperimentImportPayload, run?
     });
     if (response.status === 403) {
       handleError403(context.value);
+    } else if (response.status === 429) {
+      throw new Error ("You've reached the limit of custom experiments allowed by your plan.")
     } else if (!response.ok) {
       throw new Error(response.statusText);
     } else {
