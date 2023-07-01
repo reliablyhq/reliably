@@ -89,7 +89,7 @@ const freshnessObject = computed(() => ({
   align-items: center;
   justify-content: center;
   height: 10rem;
-  width: 13rem;
+  width: auto;
   padding: var(--space-small) var(--space-medium);
 
   background-color: var(--scoreBackground);
@@ -110,7 +110,9 @@ const freshnessObject = computed(() => ({
 
   &__days {
     font-size: 1.4rem;
+    text-align: center;
     text-transform: uppercase;
+    white-space: nowrap;
   }
 
   &--fresh {
