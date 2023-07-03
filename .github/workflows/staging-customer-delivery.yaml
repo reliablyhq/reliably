@@ -15,6 +15,7 @@ jobs:
         include:
           - customer: "chewy"
           - customer: "reliably-onpremise"
+          - customer: "reliably-k8s"
           - customer: "ocsin"
     steps:
     - uses: actions/checkout@v3
