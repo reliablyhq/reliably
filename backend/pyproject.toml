@@ -60,6 +60,7 @@ onpremise = [
     "alembic>=1.9.0",
     "rich>=13.4.2",
     "Secweb>=1.7.2",
+    "kubernetes>=26.1.0",
 ]
 
 gcp = [
