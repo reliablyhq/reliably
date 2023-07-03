@@ -23,3 +23,6 @@ def bail_if_feature_not_enabled(
                 case "container":
                     if settings.FEATURE_CONTAINER_DEPLOYMENT is False:
                         raise HTTPException(status_code=status)
+                case "k8s_job":
+                    if settings.FEATURE_K8S_JOB_DEPLOYMENT is False:
+                        raise HTTPException(status_code=status)

@@ -100,6 +100,7 @@ class Settings(CommonSettings):
     FEATURE_LOGIN_EMAIL: bool = False
     FEATURE_CONTAINER_DEPLOYMENT: bool = False
     FEATURE_CLOUD_DEPLOYMENT: bool = True
+    FEATURE_K8S_JOB_DEPLOYMENT: bool = False
 
 
 _current: Settings | None = None

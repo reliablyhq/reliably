@@ -1,7 +1,7 @@
 import pathlib
 import tempfile
 from datetime import datetime
-from typing import Dict, List, Literal
+from typing import Any, Dict, List, Literal
 
 from pydantic import UUID4, Field, HttpUrl, SecretStr, validator
 
@@ -90,9 +90,14 @@ class DeploymentContainerDefinition(BaseSchema):
         return vols
 
 
+class DeploymentKubernetesJobDefinition(BaseSchema):
+    type: Literal["k8s_job"] = "k8s_job"
+    manifest: List[Dict[str, Any]]
+
+
 class DeploymentBase(BaseSchema):  # pragma: no cover
     name: str
-    definition: DeploymentGitHubDefinition | DeploymentReliablyCloudDefinition | DeploymentCLIDefinition | DeploymentContainerDefinition | DeploymentNoopDefinition  # noqa
+    definition: DeploymentGitHubDefinition | DeploymentReliablyCloudDefinition | DeploymentCLIDefinition | DeploymentContainerDefinition | DeploymentKubernetesJobDefinition | DeploymentNoopDefinition  # noqa
 
     class Config:
         smart_union = True

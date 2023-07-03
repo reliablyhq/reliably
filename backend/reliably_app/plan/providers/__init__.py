@@ -6,7 +6,7 @@ from reliably_app import deployment
 from reliably_app.database import SessionLocal
 from reliably_app.observability import span
 from reliably_app.plan import crud, errors, schemas
-from reliably_app.plan.providers import cli, container, github, noop, rbly
+from reliably_app.plan.providers import cli, container, github, k8s, noop, rbly
 from reliably_app.plan.providers.utils import (
     get_deployment_from_plan,
     get_environment_from_plan,
@@ -79,6 +79,17 @@ async def schedule_plan(
                     )
                 case "cli":
                     await cli.execute_plan(plan, dep)
+                case "k8s_job":
+                    try:
+                        env = await get_environment_from_plan(plan)
+                    except Exception as x:
+                        raise errors.PlanFailedError(
+                            str(plan.id),
+                            f"failed to fetch environment: {str(x)}",
+                        ) from x
+                    await k8s.execute_plan(
+                        plan, dep, env, integrations, org_id, user_id
+                    )
                 case "noop":  # noqa
                     await noop.execute_plan(plan, dep)
         except errors.PlanFailedError as x:
@@ -158,6 +169,15 @@ async def delete_plan(plan: schemas.Plan, org_id: str) -> None:
                             f"failed to fetch environment: {str(x)}",
                         ) from x
                     await container.delete_plan(plan, dep, env)
+                case "k8s_job":
+                    try:
+                        env = await get_environment_from_plan(plan)
+                    except Exception as x:
+                        raise errors.PlanFailedError(
+                            str(plan.id),
+                            f"failed to fetch environment: {str(x)}",
+                        ) from x
+                    await k8s.delete_plan(plan, dep, env)
                 case "cli":
                     await cli.delete_plan(plan, dep)
                 case "noop":  # noqa
