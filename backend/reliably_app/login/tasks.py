@@ -189,6 +189,8 @@ async def auto_join_orgs(
                     internal=True,
                 )
 
+            logger.debug(f"User {user.id} added to org {org.id}")
+
     if not main_org:
         raise ValueError("failed to locate a default organization to join")
 

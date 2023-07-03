@@ -484,6 +484,10 @@ async def auth_with_email(
                     user_info,
                     password=hasher.hash(password),
                 )
+                logger.debug(
+                    f"New account '{user.id}' in org {org.name}' {org.id}"
+                )
+
                 settings = get_settings()
                 if settings.ON_PREMISE:
                     await tasks.auto_join_orgs(
