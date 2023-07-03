@@ -456,21 +456,8 @@ async def auth_with_email(
             logger.debug(f"Invitation with {invite_hash} has expired")
             invite_reason = "expired"
 
-        user_info = UserInfo(
-            {
-                "sub": secrets.token_hex(8),
-                "name": "",
-                "email": email,
-                "preferred_username": email,
-                "profile": None,
-                "picture": "",
-                "website": None,
-                "given_name": None,
-                "family_name": None,
-            }
-        )
-
         user = await account.crud.get_user_by_email(db, email)
+        logger.debug(f"Attempt login from '{user.id if user else None}'")
         if user is None:
             if not register:
                 logger.debug(
@@ -478,6 +465,20 @@ async def auth_with_email(
                 )
                 return {"error": "Invalid user or password"}
             else:
+                user_info = UserInfo(
+                    {
+                        "sub": secrets.token_hex(8),
+                        "name": "",
+                        "email": email,
+                        "preferred_username": email,
+                        "profile": None,
+                        "picture": "",
+                        "website": None,
+                        "given_name": None,
+                        "family_name": None,
+                    }
+                )
+
                 org, user, _ = await tasks.new_org(
                     user_info.preferred_username,
                     background_tasks,
@@ -510,9 +511,7 @@ async def auth_with_email(
 
             org = orgs[0]
 
-            logger.debug(
-                f"New login '{user.id}' from [{request.client.host}]"  # type: ignore  # noqa
-            )
+            logger.debug(f"New login '{user.id}'")
 
         await tasks.user_joins_org(user, invite, invite_org)
 
@@ -538,4 +537,5 @@ async def auth_with_email(
 
         request.session["user"] = str(user.id)  # type: ignore
 
+        logger.debug(qs)
         return qs
