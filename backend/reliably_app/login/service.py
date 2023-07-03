@@ -510,6 +510,10 @@ async def auth_with_email(
 
             org = orgs[0]
 
+            logger.debug(
+                f"New login '{user.id}' from [{request.client.host}]"  # type: ignore  # noqa
+            )
+
         await tasks.user_joins_org(user, invite, invite_org)
 
         s.set_attribute("org_id", str(org.id))
