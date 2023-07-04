@@ -90,9 +90,19 @@ class DeploymentContainerDefinition(BaseSchema):
         return vols
 
 
+class DeploymentPodManifest(BaseSchema):
+    api_version: Literal["v1"] = Field("v1", alias="apiVersion")
+    kind: Literal["Pod"] = "Pod"
+    metadata: Dict[str, Any]
+    spec: Dict[str, Any]
+
+
 class DeploymentKubernetesJobDefinition(BaseSchema):
     type: Literal["k8s_job"] = "k8s_job"
-    manifest: List[Dict[str, Any]]
+    use_default_manifest: bool = True
+    image: str | None = "reliably/job"
+    namespace: str = "default"
+    manifest: DeploymentPodManifest | None
 
 
 class DeploymentBase(BaseSchema):  # pragma: no cover

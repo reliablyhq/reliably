@@ -1,24 +1,27 @@
 import asyncio
+import base64
 import logging
-from typing import Any, Dict, List, cast
+import time
+from typing import Any, Dict, List, TypeAlias, Union, cast
 
 try:
-    from kubernetes import client, config, utils
+    from kubernetes import client, config
 
     HAS_KUBERNETES = True
 except ImportError:
     HAS_KUBERNETES = False
 
 from reliably_app import agent, deployment, environment, integration, token
-from reliably_app.__version__ import __version__
 from reliably_app.config import get_settings
 from reliably_app.database import SessionLocal
-from reliably_app.plan import schemas
+from reliably_app.plan import crud, schemas
 from reliably_app.plan.errors import PlanFailedError
 
 __all__ = ["delete_plan", "execute_plan"]
 
 logger = logging.getLogger("reliably_app")
+if HAS_KUBERNETES:
+    JobType: TypeAlias = Union[client.V1Job, client.V1CronJob]
 
 
 async def execute_plan(
@@ -31,6 +34,8 @@ async def execute_plan(
 ) -> None:
     if not HAS_KUBERNETES:
         raise PlanFailedError(str(plan.id), "missing Kubernetes dependencies")
+
+    from reliably_app.background import add_background_async_task, event
 
     logger.info(f"Executing plan {str(plan.id)} locally")
 
@@ -45,7 +50,18 @@ async def execute_plan(
     )
 
     await asyncio.to_thread(
-        apply_job, d.manifest, tk, org_id, user_id, str(plan.id), pattern
+        apply_job, d, tk, org_id, user_id, str(plan.id), pattern
+    )
+
+    plan_id = str(plan.id)
+    add_background_async_task(
+        supervise_job(
+            event,
+            plan_id,
+            namespace=d.namespace,
+            is_cron=False if pattern is None else True,
+        ),
+        name=f"Supervisor-{plan_id}",
     )
 
 
@@ -64,7 +80,12 @@ async def delete_plan(
         deployment.schemas.DeploymentKubernetesJobDefinition, dep.definition
     )
 
-    await asyncio.to_thread(delete_job, d.manifest, plan_id)
+    if not d.image and not d.manifest:
+        raise PlanFailedError(
+            plan_id, "deployment is missing image or manifest"
+        )
+
+    await asyncio.to_thread(delete_job, d, plan_id)
 
 
 ###############################################################################
@@ -92,85 +113,177 @@ async def create_agent_token(plan_id: str, org_id: str, user_id: str) -> str:
         return agt_token.token.decode("utf-8")
 
 
+def load_kubernetes_config() -> None:
+    # config.load_incluster_config()
+    config.load_kube_config()
+
+
 def apply_job(
-    manifest: List[Dict[str, Any]],
+    dep: deployment.schemas.DeploymentKubernetesJobDefinition,
     tk: str,
     org_id: str,
     user_id: str,
     plan_id: str,
     pattern: str | None,
 ) -> None:
-    cronjob = get_job(manifest)
-    if not cronjob:
-        raise PlanFailedError(plan_id, "missing Job definition in manifest")
-
-    config.load_incluster_config()
-    v1 = client.BatchV1Api()
-
-    add_context(manifest, tk, org_id, user_id, plan_id)
-    add_labels(manifest, plan_id)
+    load_kubernetes_config()
+    v1 = client.ApiClient()
 
     if pattern:
-        set_schedule(cronjob, pattern)
+        job = create_cron_job(plan_id, dep)
+    else:
+        job = create_oneshot_job(plan_id, dep)
 
-    utils.create_from_yaml(v1, yaml_obects=manifest)
+    secret = create_secret(job, tk, org_id, user_id, plan_id)
+    add_labels(job, plan_id)
 
+    v1 = client.CoreV1Api()
+    try:
+        v1.create_namespaced_secret(
+            namespace=dep.namespace,
+            body=secret,
+        )
+    except client.rest.ApiException as e:
+        logger.debug(
+            f"Failed to create Kubernetes Secret: {str(e)}", exc_info=True
+        )
+        raise PlanFailedError(
+            plan_id, "Failed to create Kubernetes secret for job"
+        )
 
-def delete_job(manifest: List[Dict[str, Any]], plan_id: str) -> None:
-    cronjob = get_job(manifest)
-    if not cronjob:
-        return None
+    name = f"reliably-plan-{plan_id}"
 
-    config.load_incluster_config()
-    v1 = client.BatchV1Api()
-
-    ns = get_job_namespace(cronjob)
-
-    v1.delete_namespaced_job(
-        name=f"plan-{plan_id}",
-        namespace=ns,
-        body=client.V1DeleteOptions(
-            propagation_policy="Foreground", grace_period_seconds=5
-        ),
+    logger.debug(
+        f"Secret {name} has been created. Waiting 10s before we can use it "
+        "from the job"
     )
+    # give time for the secret to be created so it can be projected into the pod
+    # this unfortunate but I can't find a better way
+    # when we remove this, the job gets created a few times until the
+    # secret content can be projected
+    time.sleep(10)
+
+    batchv1 = client.BatchV1Api()
+    try:
+        if pattern:
+            batchv1.create_namespaced_cron_job(
+                namespace=dep.namespace, body=job
+            )
+        else:
+            batchv1.create_namespaced_job(namespace=dep.namespace, body=job)
+    except client.rest.ApiException as e:
+        logger.debug(
+            f"Failed to create Kubernetes Job: {str(e)}", exc_info=True
+        )
+        raise PlanFailedError(plan_id, "Failed to create Kubernetes job")
+
+    logger.debug(f"Job {name} has been created")
 
 
-def get_job_namespace(cronjob: Dict[str, Any]) -> str:
-    return cronjob.get("metadata", {}).get("namespace", "default")
+def delete_job(
+    dep: deployment.schemas.DeploymentKubernetesJobDefinition, plan_id: str
+) -> None:
+    load_kubernetes_config()
+
+    name = f"reliably-plan-{plan_id}"
+
+    logger.debug(f"Deleting Kubernetes job {name}")
+    batchv1 = client.BatchV1Api()
+    try:
+        batchv1.delete_namespaced_job(
+            name=name,
+            namespace=dep.namespace,
+            body=client.V1DeleteOptions(
+                propagation_policy="Foreground", grace_period_seconds=5
+            ),
+        )
+    except client.rest.ApiException as e:
+        logger.debug(
+            f"Failed to delete Kubernetes Job: {str(e)}", exc_info=True
+        )
+
+    logger.debug(f"Deleting Kubernetes secret {name}")
+    v1 = client.CoreV1Api()
+    try:
+        v1.delete_namespaced_secret(
+            name=name,
+            namespace=dep.namespace,
+            body=client.V1DeleteOptions(
+                propagation_policy="Foreground", grace_period_seconds=5
+            ),
+        )
+    except client.rest.ApiException as e:
+        logger.debug(
+            f"Failed to delete Kubernetes Secret: {str(e)}", exc_info=True
+        )
 
 
-def get_job(manifest: List[Dict[str, Any]]) -> Dict[str, Any] | None:
-    for o in manifest:
-        if (o["apiVersion"] == "batch/v1") and (o["kind"] == "CronJob"):
-            return o
+def add_labels(o: Dict[str, Any], plan_id: str) -> None:
+    md = o.setdefault("metadata", {})
+    md["name"] = f"reliably-plan-{plan_id}"
 
-    return None
+    labels = md.setdefault("labels", {})
+    labels["reliably.com/plan"] = plan_id
 
-
-def add_labels(manifest: List[Dict[str, Any]], plan_id: str) -> None:
-    for o in manifest:
-        md = o.setdefault("metadata", {})
-        md["name"] = f"plan-{plan_id}"
-
-        labels = md.setdefault("labels", {})
-        labels["reliably.com/plan"] = plan_id
-
-        labels["app.kubernetes.io/managed-by"] = "reliably"
-        labels["app.kubernetes.io/component"] = "experiment"
-        labels["app.kubernetes.io/version"] = __version__
-        labels["app.kubernetes.io/name"] = f"plan-{plan_id}"
+    labels["app.kubernetes.io/managed-by"] = "reliably"
+    labels["app.kubernetes.io/component"] = "experiment"
+    labels["app.kubernetes.io/name"] = f"plan-{plan_id}"
 
 
-def set_schedule(cronjob: Dict[str, Any], pattern: str | None) -> None:
-    cronjob["spec"]["schedule"] = pattern
-
-
-def add_context(
-    manifest: List[Dict[str, Any]],
+def create_secret(
+    job: Dict[str, Any],
     tk: str,
     org_id: str,
     user_id: str,
     plan_id: str,
+) -> Dict[str, Any]:
+    name = f"reliably-plan-{plan_id}"
+
+    toml = f"""
+[service]
+token="{tk}"
+    """.strip()
+
+    secret = {
+        "apiVersion": "v1",
+        "kind": "Secret",
+        "type": "Opaque",
+        "metadata": {
+            "name": name,
+        },
+        "data": {
+            "cfg": base64.b64encode(toml.encode("utf-8")).decode("utf-8"),
+        },
+    }
+
+    if job["kind"] == "CronJob":
+        tpl = job["spec"]["jobTemplate"]  # type: ignore
+        ct = tpl["spec"]["template"]["spec"]["containers"][0]
+        pod_spec = tpl["spec"]["template"]["spec"]
+    else:
+        ct = job["spec"]["template"]["spec"]["containers"][0]
+        pod_spec = job["spec"]["template"]["spec"]
+
+    mounts = ct.setdefault("volumeMounts", [])
+    mounts.append(
+        {
+            "name": "reliably-env",
+            "mountPath": "/home/svc/.config/reliably/config.toml",
+            "subPath": "cfg",
+            "readOnly": True,
+        }
+    )
+
+    volumes = pod_spec.setdefault("volumes", [])
+    volumes.append({"name": "reliably-env", "secret": {"secretName": name}})
+
+    add_environment_vars(pod_spec, plan_id, user_id, org_id)
+
+    return secret
+
+
+def add_environment_vars(
+    pod: Dict[str, Any], plan_id: str, user_id: str, org_id: str
 ) -> None:
     settings = get_settings()
 
@@ -191,34 +304,216 @@ def add_context(
         verify_tls = "true" if settings.CLI_RELIABLY_VERIFY_TLS else "false"
 
     variables: Dict[str, str] = {
-        "RELIABLY_SERVICE_TOKEN": tk,
         "RELIABLY_SERVICE_HOST": service_host,
-        "RELIABLY_DOMAIN": settings.RELIABLY_DOMAIN,
         "RELIABLY_HOST": host,
+        "RELIABLY_ORGANIZATION_ID": org_id,
         "RELIABLY_VERIFY_TLS": verify_tls,
         "RELIABLY_USE_HTTP": use_http,
-        "RELIABLY_ORGANIZATION_ID": org_id,
         "RELIABLY_USER_ID": user_id,
         "RELIABLY_PLAN_ID": plan_id,
+        "RELIABLY_CLI_CONFIG": "/home/svc/.config/reliably/config.toml",
     }
 
-    content = ""
+    envvars = pod["containers"][0].setdefault("env", [])
     for k, v in variables.items():
-        content = f"{content}{k}={v}\n"
+        envvars.append({"name": k, "value": v})
 
-    reliably_env = {
-        "apiVersion": "v1",
-        "kind": "Secret",
+
+def create_oneshot_job(
+    plan_id: str, dep: deployment.schemas.DeploymentKubernetesJobDefinition
+) -> Dict[str, Any]:
+    p: deployment.schemas.DeploymentPodManifest | Dict[
+        str, Any
+    ] | None = dep.manifest
+    if not dep.manifest:
+        p = get_default_pod_spec(dep.image, plan_id)  # type: ignore
+    else:
+        p = dep.manifest.dict()
+
+    spec = p["spec"]
+
+    spec["containers"][0]["args"] = [
+        "service",
+        "plan",
+        "execute",
+        "--set-status",
+        "--log-stdout",
+        "--load-environment",
+        plan_id,
+    ]
+
+    job = {
+        "apiVersion": "batch/v1",
+        "kind": "Job",
         "metadata": {
-            "name": "reliably-env",
+            "name": f"reliably-plan-{plan_id}",
+            "labels": p["metadata"].get("labels", {}),
+            "annotations": p["metadata"].get("annotations", {}),
         },
-        "data": {"reliably": content},
+        "spec": {"template": {"spec": spec}},
     }
-    manifest.insert(0, reliably_env)
 
-    cronjob = get_job(manifest)
-    tpl = cronjob["spec"]["jobTemplate"]  # type: ignore
-    ct = tpl["spec"]["template"]["spec"]["containers"][0]
+    return job
 
-    mounts = ct.setdefault("envFrom", [])
-    mounts.append({"secretRef": "reliably-env", "name": "reliably"})
+
+def create_cron_job(
+    plan_id: str, dep: deployment.schemas.DeploymentKubernetesJobDefinition
+) -> Dict[str, Any]:
+    p: deployment.schemas.DeploymentPodManifest | Dict[
+        str, Any
+    ] | None = dep.manifest
+    if not dep.manifest:
+        p = get_default_pod_spec(dep.image, plan_id)  # type: ignore
+    else:
+        p = dep.manifest.dict()
+
+    spec = p["spec"]
+
+    spec["containers"][0]["args"] = [
+        "service",
+        "plan",
+        "execute",
+        "--set-status",
+        "--log-stdout",
+        "--load-environment",
+        plan_id,
+    ]
+
+    job = {
+        "apiVersion": "batch/v1",
+        "kind": "CronJob",
+        "metadata": {
+            "name": f"reliably-plan-{plan_id}",
+            "labels": p["metadata"].get("labels", {}),
+            "annotations": p["metadata"].get("annotations", {}),
+        },
+        "spec": {"jobTemplate": {"spec": {"template": {"spec": spec}}}},
+    }
+
+    return job
+
+
+def get_default_pod_spec(image: str, plan_id: str) -> Dict[str, Any]:
+    pod = {
+        "apiVersion": "v1",
+        "kind": "Pod",
+        "metadata": {
+            "annotations": {
+                "reliably.com/default-template": "true",
+            },
+        },
+        "spec": {
+            "restartPolicy": "Never",
+            "serviceAccountName": "reliably-job",
+            "securityContext": {
+                "allowPrivilegeEscalation": False,
+                "runAsUser": 1001,
+                "runAsGroup": 1001,
+            },
+            "containers": [
+                {
+                    "name": "reliably",
+                    "image": image,
+                    "imagePullPolicy": "IfNotPresent",
+                    "resources": {
+                        "limits": {"cpu": "200m", "memory": "256Mi"},
+                        "requests": {"cpu": "200m", "memory": "256Mi"},
+                    },
+                }
+            ],
+        },
+    }
+
+    add_labels(pod, plan_id)
+
+    return pod
+
+
+def get_k8s_job(name: str, namespace: str, is_cron: bool) -> JobType | None:
+    load_kubernetes_config()
+    v1 = client.BatchV1Api()
+
+    try:
+        if is_cron:
+            return v1.read_namespaced_cron_job(
+                name=name,
+                namespace=namespace,
+            )
+        else:
+            return v1.read_namespaced_job(
+                name=name,
+                namespace=namespace,
+            )
+    except client.rest.ApiException as e:
+        logger.debug(f"Failed to get Kubernetes Job: {str(e)}", exc_info=True)
+
+    return None
+
+
+async def supervise_job(
+    event: asyncio.Event,
+    plan_id: str,
+    namespace: str,
+    is_cron: bool,
+) -> None:
+    name = f"reliably-plan-{plan_id}"
+    logger.debug(f"Started supervision of Kubernetes job for plan {plan_id}")
+
+    wait_for = 3
+    while not event.is_set():
+        await asyncio.sleep(wait_for)
+        wait_for += 3
+
+        async with SessionLocal() as db:
+            pl = await crud.get_plan(db, plan_id)
+
+        if not pl:
+            return None
+
+        p = schemas.Plan.from_orm(pl)
+        if p.status in (
+            schemas.PlanStatus.creation_error,
+            schemas.PlanStatus.running,
+            schemas.PlanStatus.completed,
+            schemas.PlanStatus.running_error,
+        ):
+            # we properly started the container, even if the plan fails
+            # the correct status will be recorded for the plan
+            logger.debug(
+                f"Plan {plan_id} started normally, stopping supervision "
+                f"of Kubernetes job {name}"
+            )
+            return None
+
+        logger.debug(f"Checking on Kubernetes job {name} for plan {plan_id}")
+        job: JobType | None = await asyncio.to_thread(
+            get_k8s_job, name=name, namespace=namespace, is_cron=is_cron
+        )
+
+        if pl and not job:
+            logger.debug(
+                f"Kubernetes Job {name} is gone but plan "
+                f"{plan_id} still exists"
+            )
+            return None
+
+        if not job:
+            return None
+
+        if p and job.status == "exited":
+            if p.status in (
+                schemas.PlanStatus.creating,
+                schemas.PlanStatus.created,
+            ):
+                logger.warning(
+                    f"Kubernetes Job {name} exited before "
+                    f"plan {plan_id} started"
+                )
+                async with SessionLocal() as db:
+                    await crud.set_status(
+                        db,
+                        plan_id,
+                        schemas.PlanStatus.creation_error,
+                        error=f"Kubernetes Job '{name}' exited abnormally",
+                    )
+                return None
