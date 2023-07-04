@@ -484,7 +484,7 @@ async def supervise_job(
             return None
 
         logger.debug(f"Checking on Kubernetes job {name} for plan {plan_id}")
-        job: JobType | None = await asyncio.to_thread(
+        job = await asyncio.to_thread(
             get_k8s_job, name=name, namespace=namespace, is_cron=is_cron
         )
 
