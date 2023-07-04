@@ -37,7 +37,7 @@ dependencies = [
     "opentelemetry-propagator-gcp>=1.4.0",
     "httpx[http2]>=0.23.3",
     "jsonpath2>=0.4.5",
-    "reliably-cli>=0.5"
+    "reliably-cli>=0.8.3"
 ]
 requires-python = ">=3.10"
 readme = "README.md"
