@@ -26,14 +26,15 @@
 
 <script setup lang="ts">
 import { toRefs, ref } from "vue";
-import { deletePlan, fetchPlans } from "@/stores/plans";
+import { deletePlan, fetchPlans, fetchRelatedPlans } from "@/stores/plans";
 
 const props = defineProps<{
   id: string; // Plan to delete
   inPlace?: boolean; // Should user stay on the same page after delete (used when deleting from a list)
   page?: number; // Current page number in the list, to re-fetch the right page of data (used when inPlace === true)
+  store?: { name: string; id: string }; // Which store should be refreshed after plan has been deleted
 }>();
-const { id, inPlace, page } = toRefs(props);
+const { id, inPlace, page, store } = toRefs(props);
 
 const confirmation = ref<string>("");
 
@@ -52,6 +53,9 @@ const proceed = async () => {
       p = page.value;
     }
     await fetchPlans(p);
+    emit("close");
+  } else if (store !== undefined && store.value !== undefined) {
+    await fetchRelatedPlans(store.value.id, store.value.name);
     emit("close");
   } else {
     window.location.replace("/plans/");
