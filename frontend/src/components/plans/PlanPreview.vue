@@ -70,6 +70,7 @@
         <ConfirmDeletePlan
           :id="plan.id"
           :in-place="true"
+          :store="store"
           :page="page"
           @close="closeDelete"
         />
@@ -106,8 +107,10 @@ import DeleteButton from "@/components/_ui/DeleteButton.vue";
 const props = defineProps<{
   plan: Plan;
   page: number;
+  store?: { name: string; id: string };
+  // Which store should be refreshed after plan has been deleted
 }>();
-const { plan, page } = toRefs(props);
+const { plan, page, store } = toRefs(props);
 
 const computedStatus = computed<{ status: string; error: null | string }>(
   () => {

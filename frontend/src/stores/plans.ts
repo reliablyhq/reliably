@@ -94,7 +94,7 @@ export const updateRelatedPlansList = action(
 // and get the plans identified by these IDs
 // @param id: the ID of the object, a string
 // @param type: a string representing the type of the object ("deployments"
-// and "plans" being correct values)
+// and "experiments" being correct values)
 export const fetchRelatedPlans = async (id: string, type: string) => {
   increaseLoaderCounter();
   let plansArr: Plan[] = []; 
