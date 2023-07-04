@@ -355,6 +355,7 @@ const closeDelete = () => {
 let refreshInterval: ReturnType<typeof setInterval>;
 async function refreshPlan(): Promise<void> {
   await getPlan();
+  getLastNext();
   if (
     computedStatus.value.status === "completed" ||
     computedStatus.value.status === "creation error" ||
