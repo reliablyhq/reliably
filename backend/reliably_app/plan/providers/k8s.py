@@ -2,7 +2,7 @@ import asyncio
 import base64
 import logging
 import time
-from typing import Any, Dict, List, TypeAlias, Union, cast
+from typing import Any, Dict, List, cast
 
 try:
     from kubernetes import client, config
@@ -20,8 +20,6 @@ from reliably_app.plan.errors import PlanFailedError
 __all__ = ["delete_plan", "execute_plan"]
 
 logger = logging.getLogger("reliably_app")
-if HAS_KUBERNETES:
-    JobType: TypeAlias = Union[client.V1Job, client.V1CronJob]
 
 
 async def execute_plan(
@@ -429,7 +427,7 @@ def get_default_pod_spec(image: str, plan_id: str) -> Dict[str, Any]:
     return pod
 
 
-def get_k8s_job(name: str, namespace: str, is_cron: bool) -> JobType | None:
+def get_k8s_job(name: str, namespace: str, is_cron: bool) -> Any:
     load_kubernetes_config()
     v1 = client.BatchV1Api()
 
