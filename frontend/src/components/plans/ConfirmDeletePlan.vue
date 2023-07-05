@@ -47,15 +47,15 @@ const cancel = () => {
 
 const proceed = async () => {
   await deletePlan(id.value);
-  if (inPlace?.value === true) {
+  if (store !== undefined && store.value !== undefined) {
+    await fetchRelatedPlans(store.value.id, store.value.name);
+    emit("close");
+  } else if (inPlace?.value === true) {
     let p: number = 1;
     if (page !== undefined && page.value) {
       p = page.value;
     }
     await fetchPlans(p);
-    emit("close");
-  } else if (store !== undefined && store.value !== undefined) {
-    await fetchRelatedPlans(store.value.id, store.value.name);
     emit("close");
   } else {
     window.location.replace("/plans/");
