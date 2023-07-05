@@ -27,7 +27,7 @@
         <PlanPreview
           v-if="plan.status !== 'deleting'"
           :plan="(plan as Plan)"
-          :store="{ name: 'relatedPlansList', id: experimentId }"
+          :store="{ name: 'experiments', id: experimentId }"
           :page="0"
           class="tableList__row"
         />
