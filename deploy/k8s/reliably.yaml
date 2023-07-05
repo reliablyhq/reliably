@@ -2,7 +2,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: reliably
+  name: reliably-app
   labels:
     app.kubernetes.io/name: reliably
 data:
@@ -99,7 +99,7 @@ data:
 kind: Deployment
 apiVersion: apps/v1
 metadata:
-  name: reliably
+  name: reliably-app
   labels:
     app.kubernetes.io/name: reliably
 spec:
@@ -109,7 +109,7 @@ spec:
       app.kubernetes.io/name: reliably
   template:
     metadata:
-      name: reliably
+      name: reliably-app
       labels:
         app.kubernetes.io/name: reliably
     spec:
@@ -152,7 +152,7 @@ spec:
       volumes:
         - name: reliably-env
           configMap:
-            name: reliably
+            name: reliably-app
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -163,7 +163,7 @@ spec:
 kind: Service
 apiVersion: v1
 metadata:
-  name: reliably
+  name: reliably-app
   labels:
     app.kubernetes.io/name: reliably
 spec:
@@ -180,7 +180,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: reliably
+  name: reliably-app
   labels:
     app.kubernetes.io/name: reliably
 spec:
@@ -191,7 +191,7 @@ spec:
           pathType: Prefix
           backend:
             service:
-              name: reliably
+              name: reliably-app
               port:
                 number: 8090
 
@@ -200,7 +200,7 @@ kind: ServiceAccount
 apiVersion: v1
 metadata:
   namespace: default
-  name: reliably
+  name: reliably-app
   labels:
     app.kubernetes.io/name: reliably
 automountServiceAccountToken: false
@@ -235,9 +235,9 @@ metadata:
   name: reliably-job
 roleRef:
   apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
+  kind: Role
   name: reliably-job
 subjects:
   - kind: ServiceAccount
     name: reliably-job
-    namespace: reliably-job
+    namespace: default
