@@ -338,6 +338,7 @@ def create_oneshot_job(
     if dep.use_default_manifest:
         p = get_default_pod_spec(dep.image, plan_id)  # type: ignore
     else:
+        logger.debug("Using Kubernetes pod manifest as provided by user")
         p = dep.parsed_manifest
 
     if not p:
@@ -376,6 +377,7 @@ def create_cron_job(
     if dep.use_default_manifest:
         p = get_default_pod_spec(dep.image, plan_id)  # type: ignore
     else:
+        logger.debug("Using Kubernetes pod manifest as provided by user")
         p = dep.parsed_manifest
 
     if not p:
