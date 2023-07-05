@@ -42,7 +42,7 @@ class CommonSettings(BaseSettings):
     STATIC_DIRECTORY: Path | None
     STATIC_MOUNT_POINT: str = "/"
 
-    DEPLOYMENT_STRATEGY: Literal["gcp", "local"] = "local"
+    DEPLOYMENT_STRATEGY: Literal["gcp", "local", "k8s"] = "local"
     ENVIRONMENT_STORE_STRATEGY: Literal["gcp", "local", "aws"] = "local"
 
 

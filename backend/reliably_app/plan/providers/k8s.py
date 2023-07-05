@@ -1,7 +1,6 @@
 import asyncio
 import base64
 import logging
-import time
 from typing import Any, Dict, List, cast
 
 try:
@@ -138,6 +137,8 @@ def apply_job(
     plan_id: str,
     pattern: str | None,
 ) -> None:
+    settings = get_settings()
+
     load_kubernetes_config(dep)
     v1 = client.ApiClient()
 
@@ -146,34 +147,36 @@ def apply_job(
     else:
         job = create_oneshot_job(plan_id, dep)
 
-    secret = create_secret(job, tk, org_id, user_id, plan_id)
-    add_labels(job, plan_id)
+    add_labels(job, plan_id, org_id)
 
-    v1 = client.CoreV1Api()
-    try:
-        v1.create_namespaced_secret(
-            namespace=dep.namespace,
-            body=secret,
-        )
-    except client.rest.ApiException as e:
-        logger.debug(
-            f"Failed to create Kubernetes Secret: {str(e)}", exc_info=True
-        )
-        raise PlanFailedError(
-            plan_id, "Failed to create Kubernetes secret for job"
-        )
+    pod_template = get_pod_template(job)
+    add_environment_vars(pod_template["spec"], plan_id, user_id, org_id, tk)
+    add_labels(pod_template, plan_id, org_id)
 
     name = f"reliably-plan-{plan_id}"
 
-    logger.debug(
-        f"Secret {name} has been created. Waiting 10s before we can use it "
-        "from the job"
-    )
-    # give time for the secret to be created so it can be projected into the pod
-    # this unfortunate but I can't find a better way
-    # when we remove this, the job gets created a few times until the
-    # secret content can be projected
-    time.sleep(10)
+    if settings.DEPLOYMENT_STRATEGY == "k8s":
+        secret = create_secret(job, tk, plan_id)
+        add_labels(secret, plan_id, org_id)
+
+        v1 = client.CoreV1Api()
+        try:
+            v1.create_namespaced_secret(
+                namespace=dep.namespace,
+                body=secret,
+            )
+        except client.rest.ApiException as e:
+            logger.debug(
+                f"Failed to create Kubernetes Secret: {str(e)}", exc_info=True
+            )
+            raise PlanFailedError(
+                plan_id, "Failed to create Kubernetes secret for job"
+            )
+
+        logger.debug(
+            f"Secret {name} has been created. Waiting 10s before we can use it "
+            "from the job"
+        )
 
     batchv1 = client.BatchV1Api()
     try:
@@ -195,6 +198,8 @@ def apply_job(
 def delete_job(
     dep: deployment.schemas.DeploymentKubernetesJobDefinition, plan_id: str
 ) -> None:
+    settings = get_settings()
+
     load_kubernetes_config(dep)
 
     name = f"reliably-plan-{plan_id}"
@@ -214,39 +219,43 @@ def delete_job(
             f"Failed to delete Kubernetes Job: {str(e)}", exc_info=True
         )
 
-    logger.debug(f"Deleting Kubernetes secret {name}")
-    v1 = client.CoreV1Api()
-    try:
-        v1.delete_namespaced_secret(
-            name=name,
-            namespace=dep.namespace,
-            body=client.V1DeleteOptions(
-                propagation_policy="Foreground", grace_period_seconds=5
-            ),
-        )
-    except client.rest.ApiException as e:
-        logger.debug(
-            f"Failed to delete Kubernetes Secret: {str(e)}", exc_info=True
-        )
+    if settings.DEPLOYMENT_STRATEGY == "k8s":
+        logger.debug(f"Deleting Kubernetes secret {name}")
+        v1 = client.CoreV1Api()
+        try:
+            v1.delete_namespaced_secret(
+                name=name,
+                namespace=dep.namespace,
+                body=client.V1DeleteOptions(
+                    propagation_policy="Foreground", grace_period_seconds=5
+                ),
+            )
+        except client.rest.ApiException as e:
+            logger.debug(
+                f"Failed to delete Kubernetes Secret: {str(e)}", exc_info=True
+            )
 
 
-def add_labels(o: Dict[str, Any], plan_id: str) -> None:
+def add_labels(o: Dict[str, Any], plan_id: str, org_id: str) -> None:
     md = o.setdefault("metadata", {})
     md["name"] = f"reliably-plan-{plan_id}"
 
     labels = md.setdefault("labels", {})
     labels["reliably.com/plan"] = plan_id
+    labels["reliably.com/org"] = org_id
 
     labels["app.kubernetes.io/managed-by"] = "reliably"
     labels["app.kubernetes.io/component"] = "experiment"
     labels["app.kubernetes.io/name"] = f"plan-{plan_id}"
 
+    annotations = md.setdefault("annotations", {})
+    annotations["reliably.com/plan"] = plan_id
+    annotations["reliably.com/org"] = org_id
+
 
 def create_secret(
     job: Dict[str, Any],
     tk: str,
-    org_id: str,
-    user_id: str,
     plan_id: str,
 ) -> Dict[str, Any]:
     name = f"reliably-plan-{plan_id}"
@@ -268,13 +277,8 @@ token="{tk}"
         },
     }
 
-    if job["kind"] == "CronJob":
-        tpl = job["spec"]["jobTemplate"]  # type: ignore
-        ct = tpl["spec"]["template"]["spec"]["containers"][0]
-        pod_spec = tpl["spec"]["template"]["spec"]
-    else:
-        ct = job["spec"]["template"]["spec"]["containers"][0]
-        pod_spec = job["spec"]["template"]["spec"]
+    pod_spec = get_pod_template(job)["spec"]
+    ct = pod_spec["containers"][0]
 
     mounts = ct.setdefault("volumeMounts", [])
     mounts.append(
@@ -289,13 +293,22 @@ token="{tk}"
     volumes = pod_spec.setdefault("volumes", [])
     volumes.append({"name": "reliably-env", "secret": {"secretName": name}})
 
-    add_environment_vars(pod_spec, plan_id, user_id, org_id)
-
     return secret
 
 
+def get_pod_template(job: Dict[str, Any]) -> Dict[str, Any]:
+    if job["kind"] == "CronJob":
+        return job["spec"]["jobTemplate"]["spec"]["template"]
+
+    return job["spec"]["template"]
+
+
 def add_environment_vars(
-    pod: Dict[str, Any], plan_id: str, user_id: str, org_id: str
+    pod: Dict[str, Any],
+    plan_id: str,
+    user_id: str,
+    org_id: str,
+    tk: str,
 ) -> None:
     settings = get_settings()
 
@@ -326,6 +339,9 @@ def add_environment_vars(
         "RELIABLY_CLI_CONFIG": "/home/svc/.config/reliably/config.toml",
     }
 
+    if settings.DEPLOYMENT_STRATEGY != "k8s":
+        variables["RELIABLY_SERVICE_TOKEN"] = tk
+
     envvars = pod["containers"][0].setdefault("env", [])
     for k, v in variables.items():
         envvars.append({"name": k, "value": v})
@@ -336,7 +352,7 @@ def create_oneshot_job(
 ) -> Dict[str, Any]:
     p: Dict[str, Any] | None
     if dep.use_default_manifest:
-        p = get_default_pod_spec(dep.image, plan_id)  # type: ignore
+        p = get_default_pod_spec(dep.image)  # type: ignore
     else:
         logger.debug("Using Kubernetes pod manifest as provided by user")
         p = dep.parsed_manifest
@@ -375,7 +391,7 @@ def create_cron_job(
 ) -> Dict[str, Any]:
     p: Dict[str, Any] | None
     if dep.use_default_manifest:
-        p = get_default_pod_spec(dep.image, plan_id)  # type: ignore
+        p = get_default_pod_spec(dep.image)  # type: ignore
     else:
         logger.debug("Using Kubernetes pod manifest as provided by user")
         p = dep.parsed_manifest
@@ -409,7 +425,7 @@ def create_cron_job(
     return job
 
 
-def get_default_pod_spec(image: str, plan_id: str) -> Dict[str, Any]:
+def get_default_pod_spec(image: str) -> Dict[str, Any]:
     pod = {
         "apiVersion": "v1",
         "kind": "Pod",
@@ -428,9 +444,9 @@ def get_default_pod_spec(image: str, plan_id: str) -> Dict[str, Any]:
             },
             "containers": [
                 {
-                    "name": "reliably",
+                    "name": "job",
                     "image": image,
-                    "imagePullPolicy": "IfNotPresent",
+                    "imagePullPolicy": "Always",
                     "resources": {
                         "limits": {"cpu": "200m", "memory": "256Mi"},
                         "requests": {"cpu": "200m", "memory": "256Mi"},
@@ -439,8 +455,6 @@ def get_default_pod_spec(image: str, plan_id: str) -> Dict[str, Any]:
             ],
         },
     }
-
-    add_labels(pod, plan_id)
 
     return pod
 
