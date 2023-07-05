@@ -334,13 +334,14 @@ def add_environment_vars(
 def create_oneshot_job(
     plan_id: str, dep: deployment.schemas.DeploymentKubernetesJobDefinition
 ) -> Dict[str, Any]:
-    p: deployment.schemas.DeploymentPodManifest | Dict[
-        str, Any
-    ] | None = dep.manifest
-    if not dep.manifest:
+    p: Dict[str, Any] | None
+    if dep.use_default_manifest:
         p = get_default_pod_spec(dep.image, plan_id)  # type: ignore
     else:
-        p = dep.manifest.dict()
+        p = dep.parsed_manifest
+
+    if not p:
+        raise PlanFailedError(plan_id, "deployment is missing a Pod manifest")
 
     spec = p["spec"]
 
@@ -371,13 +372,14 @@ def create_oneshot_job(
 def create_cron_job(
     plan_id: str, dep: deployment.schemas.DeploymentKubernetesJobDefinition
 ) -> Dict[str, Any]:
-    p: deployment.schemas.DeploymentPodManifest | Dict[
-        str, Any
-    ] | None = dep.manifest
-    if not dep.manifest:
+    p: Dict[str, Any] | None
+    if dep.use_default_manifest:
         p = get_default_pod_spec(dep.image, plan_id)  # type: ignore
     else:
-        p = dep.manifest.dict()
+        p = dep.parsed_manifest
+
+    if not p:
+        raise PlanFailedError(plan_id, "deployment is missing a Pod manifest")
 
     spec = p["spec"]
 
