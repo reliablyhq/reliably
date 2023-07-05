@@ -14,7 +14,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
 ]
 dependencies = [
-    "pydantic[dotenv]>=1.10.2",
+    "pydantic[dotenv]>=1.10.2,<2",
     "authlib>=1.2.0",
     "httpx[http2]>=0.23.1",
     "anyio>=3.6.2",
