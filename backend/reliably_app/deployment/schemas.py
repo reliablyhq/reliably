@@ -3,9 +3,10 @@ import tempfile
 from datetime import datetime
 from typing import Any, Dict, List, Literal
 
-from pydantic import UUID4, Field, HttpUrl, SecretStr, validator
+from pydantic import UUID4, Field, HttpUrl, SecretBytes, SecretStr, validator
 
 from reliably_app.config import get_settings
+from reliably_app.crypto import decrypt, encrypt
 from reliably_app.schemas import BaseSchema
 
 __all__ = ["Deployment", "DeploymentCreate", "Deployments"]
@@ -103,6 +104,33 @@ class DeploymentKubernetesJobDefinition(BaseSchema):
     image: str | None = "reliably/job"
     namespace: str = "default"
     manifest: DeploymentPodManifest | None
+    credentials: SecretBytes | None
+    use_in_cluster_credentials: bool = False
+
+    class Config:
+        json_encoders = {
+            SecretBytes: lambda v: v.get_secret_value() if v else None,
+        }
+
+    @validator("credentials")
+    def encrypt_credentials(cls, v: SecretBytes | None) -> SecretBytes | None:
+        if v is None:
+            return None
+
+        settings = get_settings()
+        return SecretBytes(
+            value=encrypt(  # type: ignore
+                v.get_secret_value().decode("utf-8"), settings
+            )
+        )
+
+    @property
+    def clear_credentials(self) -> str | None:
+        if not self.credentials:
+            return None
+
+        settings = get_settings()
+        return decrypt(self.credentials.get_secret_value(), settings)
 
 
 class DeploymentBase(BaseSchema):  # pragma: no cover

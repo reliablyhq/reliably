@@ -10,6 +10,7 @@ try:
     HAS_KUBERNETES = True
 except ImportError:
     HAS_KUBERNETES = False
+from ruamel.yaml import YAML
 
 from reliably_app import agent, deployment, environment, integration, token
 from reliably_app.config import get_settings
@@ -55,6 +56,7 @@ async def execute_plan(
     add_background_async_task(
         supervise_job(
             event,
+            d,
             plan_id,
             namespace=d.namespace,
             is_cron=False if pattern is None else True,
@@ -111,9 +113,21 @@ async def create_agent_token(plan_id: str, org_id: str, user_id: str) -> str:
         return agt_token.token.decode("utf-8")
 
 
-def load_kubernetes_config() -> None:
-    # config.load_incluster_config()
-    config.load_kube_config()
+def load_kubernetes_config(
+    dep: deployment.schemas.DeploymentKubernetesJobDefinition,
+) -> None:
+    if dep.use_in_cluster_credentials:
+        logger.debug("Loading in cluster Kubernets config")
+        config.load_incluster_config()
+    elif dep.credentials is not None:
+        logger.debug("Loading deployment Kubernetes config")
+        yaml = YAML(typ="safe")
+        creds = dep.clear_credentials
+        c = yaml.load(creds)
+        config.load_kube_config_from_dict(c)
+    else:
+        logger.debug("Loading local default Kubernetes config")
+        config.load_kube_config()
 
 
 def apply_job(
@@ -124,7 +138,7 @@ def apply_job(
     plan_id: str,
     pattern: str | None,
 ) -> None:
-    load_kubernetes_config()
+    load_kubernetes_config(dep)
     v1 = client.ApiClient()
 
     if pattern:
@@ -181,7 +195,7 @@ def apply_job(
 def delete_job(
     dep: deployment.schemas.DeploymentKubernetesJobDefinition, plan_id: str
 ) -> None:
-    load_kubernetes_config()
+    load_kubernetes_config(dep)
 
     name = f"reliably-plan-{plan_id}"
 
@@ -427,8 +441,13 @@ def get_default_pod_spec(image: str, plan_id: str) -> Dict[str, Any]:
     return pod
 
 
-def get_k8s_job(name: str, namespace: str, is_cron: bool) -> Any:
-    load_kubernetes_config()
+def get_k8s_job(
+    dep: deployment.schemas.DeploymentKubernetesJobDefinition,
+    name: str,
+    namespace: str,
+    is_cron: bool,
+) -> Any:
+    load_kubernetes_config(dep)
     v1 = client.BatchV1Api()
 
     try:
@@ -450,6 +469,7 @@ def get_k8s_job(name: str, namespace: str, is_cron: bool) -> Any:
 
 async def supervise_job(
     event: asyncio.Event,
+    dep: deployment.schemas.DeploymentKubernetesJobDefinition,
     plan_id: str,
     namespace: str,
     is_cron: bool,
@@ -485,7 +505,11 @@ async def supervise_job(
 
         logger.debug(f"Checking on Kubernetes job {name} for plan {plan_id}")
         job = await asyncio.to_thread(
-            get_k8s_job, name=name, namespace=namespace, is_cron=is_cron
+            get_k8s_job,
+            dep=dep,
+            name=name,
+            namespace=namespace,
+            is_cron=is_cron,
         )
 
         if pl and not job:
