@@ -3,7 +3,8 @@ export interface Deployment {
   definition:
     | GitHubDeploymentDefinition
     | ReliablyDeploymentDefinition
-    | ContainerDeploymentDefinition;
+    | ContainerDeploymentDefinition
+    | KubernetesDeploymentDefinition;
   id?: string;
   org_id?: string;
   created_date?: Date | string;
@@ -43,4 +44,14 @@ interface ReliablyDeploymentDefinition {
 export interface ContainerDeploymentDefinition {
   type: string;
   image: string;
+}
+
+export interface KubernetesDeploymentDefinition {
+  type: string;
+  use_default_manifest: boolean;
+  image?: string;
+  namespace: string;
+  manifest?: string;
+  credentials?: string;
+  use_in_cluster_credentials: boolean;
 }
