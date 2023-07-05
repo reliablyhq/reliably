@@ -21,7 +21,6 @@
         <label for="type">Type <span class="required">Required</span></label>
         <select name="type" id="type" v-model="definitionType" required>
           <option value="">Select deployment type</option>
-          <option v-if="supports('github')" value="github">GitHub</option>
           <option v-if="supports('cloud')" value="reliably_cloud">
             Reliably Cloud
           </option>
@@ -29,6 +28,10 @@
             Reliably CLI
           </option>
           <option v-if="supports('docker')" value="container">Docker</option>
+          <option v-if="supports('github')" value="github">GitHub</option>
+          <option v-if="supports('kubernetes')" value="kubernetes">
+            Kubernetes
+          </option>
         </select>
       </div>
       <template v-if="definitionType === 'github'">
@@ -109,6 +112,137 @@
           </p>
         </div>
       </template>
+      <template v-else-if="definitionType === 'kubernetes'">
+        <div class="inputWrapper">
+          <label for="k8sNamespace">
+            Namespace <span class="required">Required</span>
+          </label>
+          <input
+            type="string"
+            name="k8sNamespace"
+            id="k8sNamespace"
+            v-model="definitionK8sNamespace"
+            placeholder="default"
+            required
+          />
+        </div>
+        <div class="inputWrapper">
+          <label for="k8sNamespace">Image</label>
+          <input
+            type="string"
+            name="k8sImage"
+            id="k8sImage"
+            v-model="definitionK8sImage"
+            placeholder="localhost:32000/reliably/job"
+          />
+        </div>
+        <div
+          class="inputWrapper inputWrapper--tick"
+          aria-labelledby="definitionK8sDefaultManifest"
+        >
+          <label id="definitionK8sDefaultManifest">
+            Use default manifest
+          </label>
+          <div>
+            <input
+              type="radio"
+              :value="true"
+              v-model="definitionK8sUseDefaultManifest"
+              id="definitionK8sDefaultManifest-true"
+              name="definitionK8sDefaultManifest-true"
+            />
+            <label for="definitionK8sDefaultManifest-true">True</label>
+          </div>
+          <div>
+            <input
+              type="radio"
+              :value="false"
+              v-model="definitionK8sUseDefaultManifest"
+              id="definitionK8sDefaultManifest-false"
+              name="definitionK8sDefaultManifest-false"
+            />
+            <label for="definitionK8sDefaultManifest-false">False</label>
+          </div>
+        </div>
+        <div v-if="!definitionK8sUseDefaultManifest" class="inputWrapper">
+          <label for="k8sManifest">
+            Manifest <span class="required">Required</span>
+          </label>
+          <textarea
+            name="k8sManifest"
+            id="k8sManifest"
+            v-model="definitionK8sManifest"
+            required
+          />
+          <p class="inputWrapper__help">
+            If you're not using the default manifest, paste your Kubernetes
+            manifest here.
+          </p>
+        </div>
+        <div
+          v-if="kubernetes"
+          class="inputWrapper inputWrapper--tick"
+          aria-labelledby="definitionK8sInClusterCredentials"
+        >
+          <label id="definitionK8sInClusterCredentials">
+            Use in-cluster credentials
+          </label>
+          <p class="inputWrapper__help">
+            If Reliably runs in your Kubernetes cluster, you can have it use the
+            credentials from the cluster.
+          </p>
+          <div>
+            <input
+              type="radio"
+              :value="true"
+              v-model="definitionK8sUseInClusterCredentials"
+              id="definitionK8sInClusterCredentials-true"
+              name="definitionK8sInClusterCredentials-true"
+            />
+            <label for="definitionK8sInClusterCredentials-true">True</label>
+          </div>
+          <div>
+            <input
+              type="radio"
+              :value="false"
+              v-model="definitionK8sUseInClusterCredentials"
+              id="definitionK8sInClusterCredentials-false"
+              name="definitionK8sInClusterCredentials-false"
+            />
+            <label for="definitionK8sInClusterCredentials-false">False</label>
+          </div>
+        </div>
+        <div v-if="!definitionK8sUseInClusterCredentials" class="inputWrapper">
+          <template v-if="deployment === 'onprem'">
+            <label for="k8sCredentials"> Credentials </label>
+            <textarea
+              name="k8sCredentials"
+              id="k8sCredentials"
+              v-model="definitionK8sCredentials"
+            />
+            <p class="inputWrapper__help">
+              If you don't want Reliably to use in-cluster credentials, you can
+              provide credentials here. If no credentials are provided, the
+              credentials from the machine running Reliably will be used.
+            </p>
+          </template>
+          <template v-else>
+            <label for="k8sCredentials">
+              Credentials <span class="required">Required</span>
+            </label>
+            <textarea
+              name="k8sCredentials"
+              id="k8sCredentials"
+              v-model="definitionK8sCredentials"
+              required
+            />
+            <p class="inputWrapper__help">
+              If you don't want Reliably to use in-cluster credentials, you must
+              provide credentials here.
+            </p>
+          </template>
+        </div>
+      </template>
       <div class="inputWrapper">
         <button
           @click.prevent="proceed"
@@ -124,13 +258,18 @@
 
 <script setup lang="ts">
 import { toRefs, ref, computed } from "vue";
-import type { Deployment } from "@/types/deployments";
+import type {
+  Deployment,
+  KubernetesDeploymentDefinition,
+} from "@/types/deployments";
 import { createDeployment } from "@/stores/deployments";
 
 const props = defineProps<{
   supported: string[];
+  deployment: string;
+  kubernetes: boolean;
 }>();
-const { supported } = toRefs(props);
+const { supported, deployment, kubernetes } = toRefs(props);
 
 function supports(type: string): boolean {
   return supported.value.includes(type);
@@ -143,6 +282,12 @@ const definitionBranch = ref<string>("main");
 const definitionUsername = ref<string>("");
 const definitionToken = ref<string>("");
 const definitionImageName = ref<string>("");
+const definitionK8sNamespace = ref<string>("default");
+const definitionK8sImage = ref<string>("");
+const definitionK8sUseDefaultManifest = ref<boolean>(true);
+const definitionK8sManifest = ref<string>("");
+const definitionK8sUseInClusterCredentials = ref<boolean>(false);
+const definitionK8sCredentials = ref<string>("");
 
 const isSubmitDisabled = computed<boolean>(() => {
   if (definitionType.value === "") {
@@ -161,6 +306,16 @@ const isSubmitDisabled = computed<boolean>(() => {
     return deploymentName.value === "";
   } else if (definitionType.value === "reliably_cli") {
     return deploymentName.value === "";
+  } else if (definitionType.value === "kubernetes") {
+    return (
+      deploymentName.value === "" ||
+      definitionK8sNamespace.value === "" ||
+      (kubernetes.value === false &&
+        definitionK8sUseDefaultManifest.value === false &&
+        definitionK8sCredentials.value === "") ||
+      (definitionK8sUseDefaultManifest.value === false &&
+        definitionK8sManifest.value === "")
+    );
   } else {
     return true;
   }
@@ -186,6 +341,25 @@ const proceed = async () => {
       type: definitionType.value,
       image: definitionImageName.value,
     };
+  } else if (definitionType.value === "kubernetes") {
+    deployment.definition = {
+      type: "k8s_job",
+      namespace: definitionK8sNamespace.value,
+      use_default_manifest: definitionK8sUseDefaultManifest.value,
+      use_in_cluster_credentials: definitionK8sUseInClusterCredentials.value,
+    };
+    if (definitionK8sImage.value !== "") {
+      (deployment.definition as KubernetesDeploymentDefinition).image =
+        definitionK8sImage.value;
+    }
+    if (definitionK8sManifest.value !== "") {
+      (deployment.definition as KubernetesDeploymentDefinition).manifest =
+        definitionK8sManifest.value;
+    }
+    if (definitionK8sCredentials.value !== "") {
+      (deployment.definition as KubernetesDeploymentDefinition).credentials =
+        definitionK8sCredentials.value;
+    }
   }
   await createDeployment(deployment);
 };
