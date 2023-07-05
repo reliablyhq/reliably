@@ -1,3 +1,4 @@
+import base64
 import pathlib
 import tempfile
 from datetime import datetime
@@ -116,7 +117,7 @@ class DeploymentKubernetesJobDefinition(BaseSchema):
         if ev is None:
             return None
 
-        return SecretStr(value=ev.decode("utf-8"))
+        return SecretStr(value=base64.b64encode(ev).decode("utf-8"))
 
     @property
     def clear_credentials(self) -> str | None:
@@ -125,7 +126,10 @@ class DeploymentKubernetesJobDefinition(BaseSchema):
 
         settings = get_settings()
         return decrypt(
-            self.credentials.get_secret_value().encode("utf-8"), settings
+            base64.b64decode(
+                self.credentials.get_secret_value().encode("utf-8")
+            ),
+            settings,
         )
 
     @property
