@@ -107,18 +107,6 @@ class DeploymentKubernetesJobDefinition(BaseSchema):
             SecretStr: lambda v: v.get_secret_value() if v else None,
         }
 
-    @validator("credentials")
-    def encrypt_credentials(cls, v: SecretStr | None) -> SecretStr | None:
-        if v is None:
-            return None
-
-        settings = get_settings()
-        ev = encrypt(v.get_secret_value(), settings)
-        if ev is None:
-            return None
-
-        return SecretStr(value=base64.b64encode(ev).decode("utf-8"))
-
     @property
     def clear_credentials(self) -> str | None:
         if not self.credentials:
@@ -168,3 +156,13 @@ class DeploymentCreate(DeploymentBase):
 class Deployments(BaseSchema):
     count: int
     items: List[Deployment]
+
+
+def encrypt_before_storing(dep: DeploymentCreate) -> None:
+    settings = get_settings()
+
+    if dep.definition.type == "k8s_job" and dep.definition.credentials:
+        ev = encrypt(dep.definition.credentials.get_secret_value(), settings)
+        dep.definition.credentials = SecretStr(
+            value=base64.b64encode(ev).decode("utf-8")  # type: ignore
+        )

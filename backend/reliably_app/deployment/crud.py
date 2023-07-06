@@ -19,17 +19,19 @@ __all__ = [
 
 
 async def create_deployment(
-    db: AsyncSession, org_id: UUID4, env: schemas.DeploymentCreate
+    db: AsyncSession, org_id: UUID4, dep: schemas.DeploymentCreate
 ) -> models.Deployment:
-    df = orjson.loads(env.definition.json())
-    db_env = models.Deployment(name=env.name, org_id=org_id, definition=df)
+    schemas.encrypt_before_storing(dep)
+
+    df = orjson.loads(dep.definition.json())
+    db_dep = models.Deployment(name=dep.name, org_id=org_id, definition=df)
     try:
-        db.add(db_env)
+        db.add(db_dep)
         await db.commit()
     except IntegrityError:
         raise errors.DeploymentAlreadyExistsError()
 
-    return db_env
+    return db_dep
 
 
 async def count_deployments(db: AsyncSession, org_id: UUID4) -> int:

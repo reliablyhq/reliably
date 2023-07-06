@@ -1,8 +1,10 @@
 import asyncio
 import base64
 import logging
+import ssl
 from typing import Any, Dict, List, Union, cast
 
+import httpx
 from kubernetes import client, config
 from ruamel.yaml import YAML
 
@@ -103,19 +105,28 @@ async def create_agent_token(plan_id: str, org_id: str, user_id: str) -> str:
 
 def load_kubernetes_config(
     dep: deployment.schemas.DeploymentKubernetesJobDefinition,
-) -> None:
+) -> client.Configuration | None:
     if dep.use_in_cluster_credentials:
         logger.debug("Loading in cluster Kubernets config")
         config.load_incluster_config()
+        return None
     elif dep.credentials is not None:
         logger.debug("Loading deployment Kubernetes config")
         yaml = YAML(typ="safe")
         creds = dep.clear_credentials
         c = yaml.load(creds)
-        config.load_kube_config_from_dict(c)
+
+        loader = config.kube_config.KubeConfigLoader(
+            config_dict=c, config_base_path=None
+        )
+
+        cfg = client.Configuration()
+        loader.load_and_set(cfg)
+        return cfg
     else:
         logger.debug("Loading local default Kubernetes config")
         config.load_kube_config()
+        return None
 
 
 def apply_job(
@@ -128,8 +139,8 @@ def apply_job(
 ) -> None:
     settings = get_settings()
 
-    load_kubernetes_config(dep)
-    v1 = client.ApiClient()
+    cfg = load_kubernetes_config(dep)
+    api_client = client.ApiClient(configuration=cfg)
 
     if pattern:
         job = create_cron_job(plan_id, dep)
@@ -148,7 +159,7 @@ def apply_job(
         secret = create_secret(job, tk, plan_id)
         add_labels(secret, plan_id, org_id)
 
-        v1 = client.CoreV1Api()
+        v1 = client.CoreV1Api(api_client=api_client)
         try:
             v1.create_namespaced_secret(
                 namespace=dep.namespace,
@@ -167,7 +178,7 @@ def apply_job(
             "from the job"
         )
 
-    batchv1 = client.BatchV1Api()
+    batchv1 = client.BatchV1Api(api_client=api_client)
     try:
         if pattern:
             batchv1.create_namespaced_cron_job(
@@ -189,12 +200,13 @@ def delete_job(
 ) -> None:
     settings = get_settings()
 
-    load_kubernetes_config(dep)
+    cfg = load_kubernetes_config(dep)
+    k8s_client = client.ApiClient(configuration=cfg)
 
     name = f"reliably-plan-{plan_id}"
 
     logger.debug(f"Deleting Kubernetes job {name}")
-    batchv1 = client.BatchV1Api()
+    batchv1 = client.BatchV1Api(api_client=k8s_client)
     try:
         batchv1.delete_namespaced_job(
             name=name,
@@ -210,7 +222,7 @@ def delete_job(
 
     if settings.DEPLOYMENT_STRATEGY == "k8s":
         logger.debug(f"Deleting Kubernetes secret {name}")
-        v1 = client.CoreV1Api()
+        v1 = client.CoreV1Api(api_client=k8s_client)
         try:
             v1.delete_namespaced_secret(
                 name=name,
@@ -449,13 +461,12 @@ def get_default_pod_spec(image: str) -> Dict[str, Any]:
 
 
 def get_k8s_job(
-    dep: deployment.schemas.DeploymentKubernetesJobDefinition,
+    k8s_client: client.ApiClient,
     name: str,
     namespace: str,
     is_cron: bool,
 ) -> Union[client.V1CronJob, client.V1Job] | None:
-    load_kubernetes_config(dep)
-    v1 = client.BatchV1Api()
+    v1 = client.BatchV1Api(api_client=k8s_client)
 
     try:
         if is_cron:
@@ -474,6 +485,32 @@ def get_k8s_job(
     return None
 
 
+async def get_last_job_event(
+    cfg: client.Configuration, plan_id: str, namespace: str
+) -> Dict[str, Any]:
+    url = cfg.host
+    key = cfg.get_api_key_with_prefix("authorization")
+    context = ssl.create_default_context(cafile=cfg.ssl_ca_cert)
+
+    async with httpx.AsyncClient(verify=context) as h:
+        url = f"{url}/api/v1/namespaces/default/events"
+        r = await h.get(
+            url,
+            params={
+                "fieldSelector": f"involvedObject.name=reliably-plan-{plan_id}",
+                "limit": "1",
+            },
+            headers={"Authorization": key},
+        )
+
+        if r.status_code > 399:
+            logger.debug(f"failed to retrieve job {plan_id} events: {r.text}")
+
+            raise PlanFailedError(plan_id, "failed to retriebe job events")
+
+        return r.json()
+
+
 async def supervise_job(
     event: asyncio.Event,
     dep: deployment.schemas.DeploymentKubernetesJobDefinition,
@@ -483,6 +520,9 @@ async def supervise_job(
 ) -> None:
     name = f"reliably-plan-{plan_id}"
     logger.debug(f"Started supervision of Kubernetes job for plan {plan_id}")
+
+    cfg = load_kubernetes_config(dep)
+    k8s_client = client.ApiClient(configuration=cfg)
 
     wait_for = 3
     while not event.is_set():
@@ -513,7 +553,7 @@ async def supervise_job(
         logger.debug(f"Checking on Kubernetes job {name} for plan {plan_id}")
         job = await asyncio.to_thread(
             get_k8s_job,
-            dep=dep,
+            k8s_client=k8s_client,
             name=name,
             namespace=namespace,
             is_cron=is_cron,
@@ -529,20 +569,41 @@ async def supervise_job(
         if not job:
             return None
 
-        if p and job.status == "exited":
-            if p.status in (
-                schemas.PlanStatus.creating,
-                schemas.PlanStatus.created,
-            ):
-                logger.warning(
-                    f"Kubernetes Job {name} exited before "
-                    f"plan {plan_id} started"
-                )
+        job_event = await get_last_job_event(
+            cfg,
+            namespace=namespace,
+            plan_id=plan_id,
+        )
+
+        if job_event["items"] != []:
+            item = job_event["items"][0]
+            if item["reason"] == "FailedCreate":
+                logger.debug(f"Kubernetes Job {name} failed to create: {item}")
+
                 async with SessionLocal() as db:
                     await crud.set_status(
                         db,
                         plan_id,
                         schemas.PlanStatus.creation_error,
-                        error=f"Kubernetes Job '{name}' exited abnormally",
+                        error=f"Kubernetes Job '{name}' failed to create: {item['message']}",  # noqa
+                    )
+                return None
+
+        status = job.status
+
+        if p and status.failed and status.failed > 1:
+            if p.status in (
+                schemas.PlanStatus.creating,
+                schemas.PlanStatus.created,
+            ):
+                logger.warning(
+                    f"Kubernetes Job {name} is failing to start {status}"
+                )
+                async with SessionLocal() as db:
+                    await crud.set_status(
+                        db,
+                        plan_id,
+                        schemas.PlanStatus.created,
+                        error=f"Kubernetes Job '{name}' seems to have trouble to start have two attempts",  # noqa
                     )
                 return None
