@@ -37,9 +37,9 @@ const statusClass = computed<string>(() => {
 
 const statusLabel = computed<string>(() => {
   if (status.value.status === "creating") {
-    return "Not Run Yet";
+    return "Creating...";
   } else if (status.value.status === "created") {
-    return "Scheduled"; 
+    return "Scheduled";
   } else if (status.value.status === "creation error") {
     return status.value.error === null
       ? "Plan couldn't be scheduled"

@@ -1,11 +1,20 @@
 <template>
-  <span class="planStatus" :class="statusClass" :title="statusLabel">
+  <span class="planStatus" :class="statusClass">
     {{ statusLabel }}
+    <span
+      v-if="status.error"
+      class="hasTooltip hasTooltip--bottom-center"
+      :label="status.error"
+      :aria-label="status.error"
+    >
+      <AlertTriangle />
+    </span>
   </span>
 </template>
 
 <script setup lang="ts">
 import { toRefs, computed } from "vue";
+import AlertTriangle from "@/components/svg/AlertTriangle.vue";
 
 const props = defineProps<{
   status: { status: string; error: null | string };
@@ -37,9 +46,9 @@ const statusClass = computed<string>(() => {
 
 const statusLabel = computed<string>(() => {
   if (status.value.status === "creating") {
-    return "Not Run Yet";
+    return "Creating...";
   } else if (status.value.status === "created") {
-    return "Scheduled";
+    return status.value.error === null ? "Scheduled" : "Error after creation";
   } else if (status.value.status === "creation error") {
     return status.value.error === null
       ? "Plan couldn't be scheduled"
@@ -121,6 +130,12 @@ const statusLabel = computed<string>(() => {
         transform: scale(1);
       }
     }
+  }
+
+  svg {
+    height: 1.6rem;
+
+    vertical-align: -0.3rem;
   }
 }
 </style>
