@@ -61,26 +61,26 @@
         </div>
         <div class="planDetails__item planDetails__item--env">
           <dt>Environment</dt>
-          <dd
-            v-if="
-              p.definition.environment &&
-              p.definition.environment.provider === 'github'
+          <dd v-if="hasEnvironment">
+            <div
+              v-if="
+              p.definition.environment!.id
             "
-          >
-            <GithubLogo title="GitHub Environment" />
-            {{ p.definition.environment.name }}
-          </dd>
-          <dd
-            v-else-if="
-              p.definition.environment &&
-              p.definition.environment.provider === 'reliably_cloud'
-            "
-          >
-            <ReliablyLogo title="Reliably Environment" />
-            <a
-              :href="`/environments/view/?id=${p.definition.environment.id}`"
-              >{{ shortenUuid(p.definition.environment.id!) }}</a
             >
+              <ReliablyLogo title="Reliably Environment" />
+              <a
+                :href="`/environments/view/?id=${p.definition.environment!.id}`"
+                >{{ shortenUuid(p.definition.environment!.id) }}</a
+              >
+            </div>
+            <div
+              v-if="
+              p.definition.environment!.provider === 'github'
+            "
+            >
+              <GithubLogo title="GitHub Environment" />
+              {{ p.definition.environment!.name }}
+            </div>
           </dd>
           <dd v-else>-</dd>
         </div>
@@ -170,8 +170,11 @@ import cronstrue from "cronstrue";
 import { shortenUuid } from "@/utils/strings";
 import { getPlanLastRun, getPlanNextRun } from "@/utils/plans";
 
-import type { Deployment } from "@/types/deployments";
-import type { Plan } from "@/types/plans";
+import type {
+  Deployment,
+  GitHubDeploymentDefinition,
+} from "@/types/deployments";
+import type { Plan, PlanGitHubEnvironment } from "@/types/plans";
 import type { Integration } from "@/types/integrations";
 import type { Notification } from "@/types/ui-types";
 
@@ -196,6 +199,19 @@ import HelpCircle from "@/components/svg/HelpCircle.vue";
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
 const p = ref<Plan | undefined>(undefined);
+const hasEnvironment = computed<boolean>(() => {
+  if (p.value === undefined || p.value.definition === null) {
+    return false;
+  } else if (p.value.definition.environment === null) {
+    return false;
+  } else if (p.value.definition.environment.id) {
+    return true;
+  } else if ((p.value.definition.environment as PlanGitHubEnvironment).name) {
+    return true;
+  } else {
+    return false;
+  }
+});
 
 const getCurrentId = () => {
   let location = window.location;

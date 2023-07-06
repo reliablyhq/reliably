@@ -38,6 +38,7 @@ export interface PlanCreate {
 export interface PlanGitHubEnvironment {
   provider: "github";
   name?: string;
+  id?: string;
 }
 
 export interface PlanReliablyEnvironment {
