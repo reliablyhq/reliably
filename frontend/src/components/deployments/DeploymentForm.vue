@@ -127,7 +127,7 @@
           />
         </div>
         <div class="inputWrapper">
-          <label for="k8sNamespace">Image</label>
+          <label for="k8sImage">Image</label>
           <input
             type="string"
             name="k8sImage"

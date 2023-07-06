@@ -20,50 +20,85 @@
       </div>
     </header>
     <section class="deploymentInfo">
-      <span
-        class="deploymentInfo__icon"
-        title="GitHub Deployment"
-        v-if="deploy.definition.type === 'github'"
-      >
-        <GithubLogo />
-      </span>
-      <span
-        class="deploymentInfo__icon"
-        title="Reliably Deployment"
-        v-else-if="deploy.definition.type === 'reliably_cloud'"
-      >
-        <ReliablyLogo />
-      </span>
-      <span
-        class="deploymentInfo__icon"
-        title="Reliably CLI Deployment"
-        v-else-if="deploy.definition.type === 'reliably_cli'"
-      >
-        <ReliablyLogo />
-      </span>
-      <span
-        class="deploymentInfo__icon"
-        title="Docker Deployment"
-        v-else-if="deploy.definition.type === 'docker'"
-      >
-        <DockerLogo />
-      </span>
-      Created <TimeAgo :timestamp="deploy.created_date" />
-      <span v-if="deploy.definition.type === 'github'">
-        for repository {{ repository?.organization }}/<strong>{{
-          repository?.repository
-        }}</strong>
-        using environment
-        <strong>{{
-          (deploy.definition as GitHubDeploymentDefinition).name
-        }}</strong></span
-      >
-      <span v-else-if="deploy.definition.type === 'container'">
-        for image
-        <strong>{{
-          (deploy.definition as ContainerDeploymentDefinition).image
-        }}</strong>
-      </span>
+      <dl>
+        <div>
+          <dt>Type</dt>
+          <dd v-if="deploy.definition.type === 'github'">
+            <GithubLogo /> GitHub
+          </dd>
+          <dd v-else-if="deploy.definition.type === 'reliably_cloud'">
+            <ReliablyLogo /> Reliably Cloud
+          </dd>
+          <dd v-else-if="deploy.definition.type === 'reliably_cli'">
+            <ReliablyLogo /> Reliably CLI
+          </dd>
+          <dd v-else-if="deploy.definition.type === 'container'">
+            <DockerLogo /> Docker
+          </dd>
+          <dd v-else-if="deploy.definition.type === 'k8s_job'">
+            <KubernetesLogo /> Kubernetes
+          </dd>
+        </div>
+        <div v-if="deploy.definition.type === 'github'">
+          <dt>Repository</dt>
+          <dd>
+            {{ repository?.organization }}/<strong>{{
+              repository?.repository
+            }}</strong>
+          </dd>
+        </div>
+        <div v-if="deploy.definition.type === 'github'">
+          <dt>Environment</dt>
+          <dd>{{ (deploy.definition as GitHubDeploymentDefinition).name }}</dd>
+        </div>
+        <div v-if="deploy.definition.type === 'container'">
+          <dt>Image</dt>
+          <dd>
+            {{ (deploy.definition as ContainerDeploymentDefinition).image }}
+          </dd>
+        </div>
+        <div v-if="deploy.definition.type === 'k8s_job'">
+          <dt>Namespace</dt>
+          <dd>
+            {{
+              (deploy.definition as KubernetesDeploymentDefinition).namespace
+            }}
+          </dd>
+        </div>
+        <div v-if="deploy.definition.type === 'k8s_job'">
+          <dt>Image</dt>
+          <dd
+            v-if="(deploy.definition as KubernetesDeploymentDefinition).image"
+          >
+            {{ (deploy.definition as KubernetesDeploymentDefinition).image }}
+          </dd>
+          <dd v-else>-</dd>
+        </div>
+        <div v-if="deploy.definition.type === 'k8s_job'">
+          <dt>Use default manifest</dt>
+          <dd
+            v-if="(deploy.definition as KubernetesDeploymentDefinition).use_default_manifest"
+          >
+            Yes
+          </dd>
+          <dd v-else>No</dd>
+        </div>
+        <div v-if="deploy.definition.type === 'k8s_job'">
+          <dt>Use in-cluster credentials</dt>
+          <dd
+            v-if="(deploy.definition as KubernetesDeploymentDefinition).use_in_cluster_credentials"
+          >
+            Yes
+          </dd>
+          <dd v-else>No</dd>
+        </div>
+        <div>
+          <dt>Created</dt>
+          <dd>
+            <TimeAgo :timestamp="deploy.created_date" />
+          </dd>
+        </div>
+      </dl>
     </section>
     <section class="deploymentHelp">
       <a
@@ -101,6 +136,7 @@ import type {
   Deployment,
   GitHubDeploymentDefinition,
   ContainerDeploymentDefinition,
+  KubernetesDeploymentDefinition,
 } from "@/types/deployments";
 import type { Repository } from "@/types/ui-types";
 
@@ -116,6 +152,7 @@ import DeploymentPlans from "@/components/plans/DeploymentPlans.vue";
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 import ReliablyLogo from "@/components/svg/ReliablyRLogo.vue";
 import DockerLogo from "@/components/svg/DockerLogo.vue";
+import KubernetesLogo from "@/components/svg/KubernetesLogo.vue";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
