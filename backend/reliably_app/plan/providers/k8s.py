@@ -1,14 +1,9 @@
 import asyncio
 import base64
 import logging
-from typing import Any, Dict, List, cast
+from typing import Any, Dict, List, Union, cast
 
-try:
-    from kubernetes import client, config
-
-    HAS_KUBERNETES = True
-except ImportError:
-    HAS_KUBERNETES = False
+from kubernetes import client, config
 from ruamel.yaml import YAML
 
 from reliably_app import agent, deployment, environment, integration, token
@@ -30,9 +25,6 @@ async def execute_plan(
     org_id: str,
     user_id: str,
 ) -> None:
-    if not HAS_KUBERNETES:
-        raise PlanFailedError(str(plan.id), "missing Kubernetes dependencies")
-
     from reliably_app.background import add_background_async_task, event
 
     logger.info(f"Executing plan {str(plan.id)} locally")
@@ -69,9 +61,6 @@ async def delete_plan(
     dep: deployment.schemas.Deployment,
     env: environment.schemas.Environment | None,
 ) -> None:
-    if not HAS_KUBERNETES:
-        raise PlanFailedError(str(plan.id), "missing Kubernetes dependencies")
-
     plan_id = str(plan.id)
     logger.info(f"Deleting plan {plan_id} from local system")
 
@@ -464,7 +453,7 @@ def get_k8s_job(
     name: str,
     namespace: str,
     is_cron: bool,
-) -> Any:
+) -> Union[client.V1CronJob, client.V1Job] | None:
     load_kubernetes_config(dep)
     v1 = client.BatchV1Api()
 
