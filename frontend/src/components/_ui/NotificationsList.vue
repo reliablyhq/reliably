@@ -16,27 +16,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 import NotificationItem from "@/components/_ui/NotificationItem.vue";
-import {
-  notifications,
-  removeNotification,
-  clearNotifications,
-} from "@/stores/notifications";
+import { notifications, clearNotifications } from "@/stores/notifications";
 
 const notifs = useStore(notifications);
-
-// function clearNotifications() {
-//   console.log("clearing");
-//   for (let i = 0; i < notifs.value.length; i++) {
-//     console.log(i);
-//     if (notifs.value[i].id !== undefined) {
-//       console.log(notifs.value[i].id);
-//       removeNotification(notifs.value[i].id!);
-//     }
-//   }
-// }
 
 function clear() {
   clearNotifications();

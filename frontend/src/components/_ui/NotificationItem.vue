@@ -48,7 +48,6 @@ const close = () => {
   --notificationColor: var(--grey-100);
 
   max-height: 30rem;
-  // transition: all 1s ease-in-out 3s;
 
   article {
     position: relative;
@@ -83,8 +82,6 @@ const close = () => {
       display: flex;
       align-items: center;
       justify-content: center;
-      // height: 1.8rem;
-      // width: 1.8rem;
       padding: 0.1rem 0.3rem;
 
       background-color: var(--grey-400);
@@ -138,10 +135,6 @@ const close = () => {
       transition: all 0.2s ease-out;
     }
   }
-
-  // &--closed {
-  //   display: none;
-  // }
 
   &--error {
     --notificationColor: var(--red-400);
