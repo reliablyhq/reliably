@@ -32,6 +32,12 @@ variable "registry_public_base_url" {}
 variable "registry_internal_base_url" {}
 variable "proxy_image_name" {}
 
+# features
+variable "feature_enable_container_deployment" {
+  default = "0"
+}
+
+
 # taken from https://github.com/GoogleCloudPlatform/terraform-google-cloud-run/blob/main/modules/secure-cloud-run-core/variables.tf
 variable "default_rules" {
   description = "Default rule for Cloud Armor."

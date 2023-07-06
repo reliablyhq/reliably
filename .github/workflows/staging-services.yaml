@@ -59,6 +59,7 @@ jobs:
       DOMAIN: app.reliably.dev
       PROXY_DOMAIN: packages.reliably.dev
       GOOGLE_REGION: europe-west1
+      FEATURE_CONTAINER_DEPLOYMENT: 1
     secrets:
       RELIABLY_PROJECT_ID: ${{ secrets.RELIABLY_PROJECT_ID }}
       TEAM_PLAN_PRICE_ID: ${{ secrets.TEAM_PLAN_PRICE_ID }}

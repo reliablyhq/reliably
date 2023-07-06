@@ -666,6 +666,10 @@ resource "google_cloud_run_service" "backend_service" {
           value = "1"
         }
         env {
+          name  = "FEATURE_CONTAINER_DEPLOYMENT"
+          value = var.feature_enable_container_deployment
+        }
+        env {
           name  = "CRYPTO_PROVIDER"
           value = "gcloud-kms"
         }
