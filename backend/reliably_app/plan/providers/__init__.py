@@ -47,28 +47,22 @@ async def schedule_plan(
         integrations = await get_integrations_from_plan(plan)
 
         try:
+            try:
+                env = await get_environment_from_plan(plan)
+            except Exception as x:
+                raise errors.PlanFailedError(
+                    str(plan.id),
+                    f"failed to fetch environment: {str(x)}",
+                ) from x
+
             match dep.definition.type:  # noqa
                 case "github":
                     await github.execute_plan(plan, dep, org_id)
                 case "reliably_cloud":
-                    try:
-                        env = await get_environment_from_plan(plan)
-                    except Exception as x:
-                        raise errors.PlanFailedError(
-                            str(plan.id),
-                            f"failed to fetch environment: {str(x)}",
-                        ) from x
                     await rbly.execute_plan(
                         plan, dep, env, integrations, org_id, user_id, request
                     )
                 case "container":
-                    try:
-                        env = await get_environment_from_plan(plan)
-                    except Exception as x:
-                        raise errors.PlanFailedError(
-                            str(plan.id),
-                            f"failed to fetch environment: {str(x)}",
-                        ) from x
                     await container.execute_plan(
                         plan,
                         dep,
@@ -80,13 +74,6 @@ async def schedule_plan(
                 case "cli":
                     await cli.execute_plan(plan, dep)
                 case "k8s_job":
-                    try:
-                        env = await get_environment_from_plan(plan)
-                    except Exception as x:
-                        raise errors.PlanFailedError(
-                            str(plan.id),
-                            f"failed to fetch environment: {str(x)}",
-                        ) from x
                     await k8s.execute_plan(
                         plan, dep, env, integrations, org_id, user_id
                     )
@@ -148,35 +135,22 @@ async def delete_plan(plan: schemas.Plan, org_id: str) -> None:
             return None
 
         try:
+            try:
+                env = await get_environment_from_plan(plan)
+            except Exception as x:
+                raise errors.PlanFailedError(
+                    str(plan.id),
+                    f"failed to fetch environment: {str(x)}",
+                ) from x
+
             match dep.definition.type:
                 case "github":
                     await github.delete_plan(plan, dep, org_id)
                 case "reliably_cloud":
-                    try:
-                        env = await get_environment_from_plan(plan)
-                    except Exception as x:
-                        raise errors.PlanFailedError(
-                            str(plan.id),
-                            f"failed to fetch environment: {str(x)}",
-                        ) from x
                     await rbly.delete_plan(plan, dep, env)
                 case "container":
-                    try:
-                        env = await get_environment_from_plan(plan)
-                    except Exception as x:
-                        raise errors.PlanFailedError(
-                            str(plan.id),
-                            f"failed to fetch environment: {str(x)}",
-                        ) from x
                     await container.delete_plan(plan, dep, env)
                 case "k8s_job":
-                    try:
-                        env = await get_environment_from_plan(plan)
-                    except Exception as x:
-                        raise errors.PlanFailedError(
-                            str(plan.id),
-                            f"failed to fetch environment: {str(x)}",
-                        ) from x
                     await k8s.delete_plan(plan, dep, env)
                 case "cli":
                     await cli.delete_plan(plan, dep)

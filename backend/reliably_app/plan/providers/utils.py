@@ -58,9 +58,8 @@ async def get_environment_from_plan(
     if not plan.definition.environment:
         return None
 
-    if plan.definition.environment.provider == "reliably_cloud":
-        if not plan.definition.environment.id:
-            return None
+    if not plan.definition.environment.id:
+        return None
 
     async with SessionLocal() as db:
         env = await environment.crud.get_environment(

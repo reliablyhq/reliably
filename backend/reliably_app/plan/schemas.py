@@ -26,6 +26,7 @@ class PlanStatus(str, Enum):
 class PlanGitHubEnvironment(BaseSchema):
     provider: Literal["github"] = "github"
     name: str
+    id: UUID4 | None = None
 
 
 class PlanReliablyEnvironment(BaseSchema):
