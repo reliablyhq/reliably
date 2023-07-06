@@ -105,14 +105,13 @@
     </section>
     <section class="deploymentHelp">
       <a
-        href="https://reliably.com/docs"
+        href="https://reliably.com/docs/concepts/deployments/"
         rel="noopener noreferer"
         target="_blank"
       >
         Read the docs
       </a>
-      to learn how to use this deployment to securely run Chaos Toolkit
-      experiments on your environment from the web.
+      to learn how to use this deployment in your Reliably plans.
     </section>
     <section class="deploymentPlans">
       <DeploymentPlans :deploymentId="deploy.id" />
