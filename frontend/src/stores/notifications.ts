@@ -36,3 +36,12 @@ export const removeNotification = action(
     }
   }
 );
+
+export const clearNotifications = action(
+  notifications,
+  "clearNotifications",
+  (store) => {
+    store.set([]);
+    return store.get();
+  }
+);

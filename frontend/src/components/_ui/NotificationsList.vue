@@ -1,94 +1,141 @@
 <template>
-  <section class="notifications">
-    <h2 class="screen-reader-text">Notifications</h2>
-    <ul class="list-reset" :key="listRefresher">
-      <NotificationItem
-        v-for="(n, index) in notifs"
-        :key="index"
-        :n="n"
-        @update-notifications="updateNotifications"
-      />
+  <section
+    class="notifications"
+    :class="{ 'notifications--hidden': notifs.length === 0 }"
+  >
+    <h2>
+      Notifications
+      <span
+        >{{ notifs.length }} <button @click.prevent="clear">Clear</button></span
+      >
+    </h2>
+    <ul class="list-reset">
+      <NotificationItem :n="n" v-for="(n, index) in notifs" :key="index" />
     </ul>
   </section>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 import NotificationItem from "@/components/_ui/NotificationItem.vue";
-import { notifications } from "@/stores/notifications";
+import { notifications, clearNotifications } from "@/stores/notifications";
 
 const notifs = useStore(notifications);
 
-const listRefresher = ref(0);
-const updateNotifications = () => {
-  listRefresher.value++;
-};
+function clear() {
+  clearNotifications();
+}
 
 onMounted(() => {});
 </script>
 
 <style lang="scss">
+@use "../../styles/abstracts/mixins" as *;
+
 .notifications {
+  @include shadow;
+
   position: fixed;
-  bottom: var(--space-small);
-  left: calc(50% - 16rem);
+  top: 5.2rem;
+  right: var(--space-small);
+  left: unset;
   z-index: 99;
 
+  padding: var(--space-small);
+  height: auto;
   width: 32rem;
   max-width: 90vw;
 
+  background-color: white;
+  border-radius: var(--border-radius-m);
+
+  transition: transform 0.3s ease-in-out;
+
+  h2 {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0;
+
+    span {
+      position: relative;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 2.4rem;
+      width: 2.4rem;
+
+      background-color: var(--red-500);
+      border-radius: 1.2rem;
+
+      color: white;
+      font-size: 1.4rem;
+      font-weight: 400;
+      text-align: center;
+
+      transition: width 0.3s ease-in-out;
+
+      button {
+        pointer-events: none;
+
+        position: absolute;
+
+        margin-left: 0.6rem;
+
+        background-color: transparent;
+        border: none;
+        cursor: pointer;
+        opacity: 0;
+
+        color: white;
+
+        transition: all 0.1s ease-in-out 0.2s;
+      }
+    }
+  }
+
   ul {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0;
+    height: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    overflow: hidden;
 
-    transition: gap 0.3s ease-in-out;
-
-    li {
+    > li {
       position: relative;
 
       display: flex;
       align-items: flex-end;
       height: auto;
-      max-height: 0.6rem;
+      margin-top: var(--space-small);
+    }
+  }
 
-      transition: max-height 0.3s ease-in-out;
+  &--hidden {
+    transform: translateX(200%);
+  }
 
-      opacity: 0;
+  &:hover {
+    h2 {
+      span {
+        width: 7.2rem;
 
-      &:last-child {
-        opacity: 1;
-      }
+        button {
+          pointer-events: all;
 
-      &:nth-last-child(2) {
-        opacity: 1;
-        transform: scale(0.98);
-      }
+          position: relative;
 
-      &:nth-last-child(3) {
-        opacity: 1;
-        transform: scale(0.96);
-      }
+          opacity: 1;
 
-      &:nth-last-child(4) {
-        opacity: 1;
-        transform: scale(0.94);
+          transition: all 0s ease-in-out;
+        }
       }
     }
 
-    &:hover {
-      gap: var(--space-small);
-
-      transition: gap 0.3s ease-in-out 0.3s;
-      li {
-        max-height: 20rem;
-
-        opacity: 1;
-
-        transform: scale(1);
-        transition: all 0.3s ease-in-out 0.3s;
-      }
+    ul {
+      height: auto;
+      max-height: 80vh;
+      overflow-y: auto;
     }
   }
 }

@@ -15,7 +15,7 @@
       r="10"
     ></circle>
     <line
-      stroke="hsl(240, 3.7%, 15.88%)"
+      stroke="hsl(220, 27.27%, 97.84%)"
       stroke-width="3"
       x1="15"
       y1="9"
@@ -23,7 +23,7 @@
       y2="15"
     ></line>
     <line
-      stroke="hsl(240, 3.7%, 15.88%)"
+      stroke="hsl(220, 27.27%, 97.84%)"
       stroke-width="3"
       x1="9"
       y1="9"
