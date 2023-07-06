@@ -24,16 +24,8 @@
           <a href="/deployments/new/">Create your first deployment</a>.
         </p>
       </div>
-      <div
-        v-if="
-          targetDeployment?.type === 'reliably_cloud' ||
-          targetDeployment?.type === 'reliably_cli' ||
-          targetDeployment?.type === 'container' ||
-          targetDeployment?.type === 'k8s_job'
-        "
-        class="inputWrapper"
-      >
-        <label for="type"> Environment </label>
+      <div class="inputWrapper">
+        <label for="type">Reliably Environment</label>
         <select name="type" id="type" v-model="planEnvId">
           <option value="">None</option>
           <option
@@ -51,7 +43,7 @@
       </div>
       <div v-if="targetDeployment?.type === 'github'" class="inputWrapper">
         <label for="deploymentRepo">
-          Environment name <span class="required">Required</span>
+          GitHub environment name <span class="required">Required</span>
         </label>
         <input type="text" name="env" id="env" v-model="planEnvName" required />
         <p class="inputWrapper__help">
@@ -212,10 +204,8 @@ const onPlanDeploymentChange = async (): Promise<void> => {
   targetDeployment.value = deploys.value.find((d) => {
     return d.id === planDeploymentId.value;
   });
-  if (targetDeployment.value?.type !== "github") {
-    if (environmentsList.value.length === 0) {
-      await getEnvironments();
-    }
+  if (environmentsList.value.length === 0) {
+    await getEnvironments();
   }
 };
 
@@ -410,6 +400,9 @@ const proceed = async () => {
       provider: "github",
       name: planEnvName.value,
     };
+    if (planEnvId.value !== "") {
+      newPlan.environment.id = planEnvId.value;
+    }
   } else if (
     targetDeployment.value!.type === "reliably_cloud" ||
     targetDeployment.value!.type === "reliably_cli" ||
