@@ -4,15 +4,13 @@
     :class="{ 'notifications--hidden': notifs.length === 0 }"
   >
     <h2>
-      Notifications <span>{{ notifs.length }}</span>
+      Notifications
+      <span
+        >{{ notifs.length }} <button @click.prevent="clear">Clear</button></span
+      >
     </h2>
-    <ul class="list-reset" :key="listRefresher">
-      <NotificationItem
-        v-for="(n, index) in notifs"
-        :key="index"
-        :n="n"
-        @update-notifications="updateNotifications"
-      />
+    <ul class="list-reset">
+      <NotificationItem :n="n" v-for="(n, index) in notifs" :key="index" />
     </ul>
   </section>
 </template>
@@ -21,14 +19,28 @@
 import { ref, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 import NotificationItem from "@/components/_ui/NotificationItem.vue";
-import { notifications } from "@/stores/notifications";
+import {
+  notifications,
+  removeNotification,
+  clearNotifications,
+} from "@/stores/notifications";
 
 const notifs = useStore(notifications);
 
-const listRefresher = ref(0);
-const updateNotifications = () => {
-  listRefresher.value++;
-};
+// function clearNotifications() {
+//   console.log("clearing");
+//   for (let i = 0; i < notifs.value.length; i++) {
+//     console.log(i);
+//     if (notifs.value[i].id !== undefined) {
+//       console.log(notifs.value[i].id);
+//       removeNotification(notifs.value[i].id!);
+//     }
+//   }
+// }
+
+function clear() {
+  clearNotifications();
+}
 
 onMounted(() => {});
 </script>
@@ -40,7 +52,7 @@ onMounted(() => {});
   @include shadow;
 
   position: fixed;
-  top: var(--space-large);
+  top: 5.2rem;
   right: var(--space-small);
   left: unset;
   z-index: 99;
@@ -61,48 +73,56 @@ onMounted(() => {});
     margin-bottom: 0;
 
     span {
-      display: grid;
-      place-items: center;
+      position: relative;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
       height: 2.4rem;
       width: 2.4rem;
 
       background-color: var(--red-500);
-      border-radius: 50%;
+      border-radius: 1.2rem;
 
       color: white;
       font-size: 1.4rem;
       font-weight: 400;
       text-align: center;
+
+      transition: width 0.3s ease-in-out;
+
+      button {
+        pointer-events: none;
+
+        position: absolute;
+
+        margin-left: 0.6rem;
+
+        background-color: transparent;
+        border: none;
+        cursor: pointer;
+        opacity: 0;
+
+        color: white;
+
+        transition: all 0.1s ease-in-out 0.2s;
+      }
     }
   }
 
   ul {
-    // pointer-events: none;
-
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-small);
     height: 0;
-    margin-top: var(--space-small);
+    margin-top: 0;
+    margin-bottom: 0;
     overflow: hidden;
 
-    li {
+    > li {
       position: relative;
 
       display: flex;
       align-items: flex-end;
       height: auto;
-    }
-
-    &:hover {
-      li {
-        max-height: 20rem;
-
-        opacity: 1;
-
-        transform: scale(1);
-        transition: all 0.3s ease-in-out 0.3s;
-      }
+      margin-top: var(--space-small);
     }
   }
 
@@ -111,6 +131,22 @@ onMounted(() => {});
   }
 
   &:hover {
+    h2 {
+      span {
+        width: 7.2rem;
+
+        button {
+          pointer-events: all;
+
+          position: relative;
+
+          opacity: 1;
+
+          transition: all 0s ease-in-out;
+        }
+      }
+    }
+
     ul {
       height: auto;
       max-height: 80vh;

@@ -1,29 +1,17 @@
 <template>
   <li class="notification" :class="classObject">
     <article>
-      <div v-if="n.type !== undefined" class="notification__icon">
-        <NotificationError v-if="n.type === 'error'" />
-        <NotificationWarning v-if="n.type === 'warning'" />
-        <NotificationSuccess v-if="n.type === 'success'" />
-      </div>
       <div class="notification__text">
         <h3>{{ n.title }}</h3>
         <p>{{ n.message }}</p>
       </div>
-      <button @click.prevent="close">
-        <span class="screen-reader-text">Close</span>
-        <CloseIcon />
-      </button>
+      <button @click.prevent="close">Close</button>
     </article>
   </li>
 </template>
 
 <script setup lang="ts">
 import { toRefs, ref, computed } from "vue";
-import CloseIcon from "@/components/svg/CloseIcon.vue";
-import NotificationError from "@/components/svg/NotificationErrorIcon.vue";
-import NotificationWarning from "@/components/svg/NotificationWarningIcon.vue";
-import NotificationSuccess from "@/components/svg/NotificationSuccessIcon.vue";
 
 import { removeNotification } from "@/stores/notifications";
 
@@ -47,15 +35,20 @@ const classObject = computed(() => ({
 }));
 
 const close = () => {
-  removeNotification(n.value.id!);
+  isClosing.value = true;
+  setTimeout(function () {
+    removeNotification(n.value.id!);
+    isClosing.value = false;
+  }, 400);
 };
 </script>
 
 <style lang="scss" scoped>
-@use "../../styles/abstracts/mixins" as *;
 .notification {
   --notificationColor: var(--grey-100);
-  // --notificationBackground: hsla(240, 3.7%, 15.88%, 0.9);
+
+  max-height: 30rem;
+  // transition: all 1s ease-in-out 3s;
 
   article {
     position: relative;
@@ -66,16 +59,10 @@ const close = () => {
     padding: var(--space-small);
 
     // background-color: hsla(240, 3.7%, 15.88%, 0.9);
-    background: linear-gradient(
-      to right,
-      var(--notificationColor) -60%,
-      hsla(240, 3.7%, 15.88%, 0.9) 10rem
-    );
+    background: var(--grey-100);
     border-radius: var(--border-radius-s);
 
-    color: var(--grey-200);
-
-    transition: opacity 0.5s ease-in-out;
+    color: var(--text-color);
 
     h3 {
       margin-bottom: 0;
@@ -90,41 +77,39 @@ const close = () => {
 
     button {
       position: absolute;
-      top: -0.6rem;
-      left: -0.6rem;
+      bottom: 0.6rem;
+      right: 1rem;
 
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 1.8rem;
-      width: 1.8rem;
-      padding: 0;
+      // height: 1.8rem;
+      // width: 1.8rem;
+      padding: 0.1rem 0.3rem;
 
-      background-color: var(--grey-900);
-      border: 0.1rem solid var(--grey-700);
-      border-radius: 50%;
+      background-color: var(--grey-400);
+      border: none;
+      border-radius: var(--border-radius-s);
       cursor: pointer;
       opacity: 0;
       pointer-events: none;
 
-      color: var(--grey-300);
+      color: var(--text-color-bright);
 
-      transition: opacity 0.3s ease-in-out;
+      transition: all 0.1s ease-in-out;
 
-      svg {
-        height: 1.2rem;
+      &:hover {
+        background-color: var(--grey-800);
+
+        color: var(--grey-100);
       }
     }
+  }
 
-    &::after {
-      @include shadow;
-    }
-
-    &:hover {
-      button {
-        opacity: 1;
-        pointer-events: all;
-      }
+  &:hover {
+    button {
+      opacity: 1;
+      pointer-events: all;
     }
   }
 
@@ -140,16 +125,34 @@ const close = () => {
     }
   }
 
+  &--closing {
+    max-height: 1rem;
+    margin-top: 0;
+
+    transition: all 0.1s ease-in-out 0.3s;
+
+    article {
+      opacity: 0;
+
+      transform: translateX(30rem);
+      transition: all 0.2s ease-out;
+    }
+  }
+
+  // &--closed {
+  //   display: none;
+  // }
+
   &--error {
-    --notificationColor: rgb(255, 60, 88);
+    --notificationColor: var(--red-400);
   }
 
   &--success {
-    --notificationColor: var(--green-400);
+    --notificationColor: var(--green-700);
   }
 
   &--warning {
-    --notificationColor: var(--yellow-500);
+    --notificationColor: var(--yellow-700);
   }
 }
 </style>
