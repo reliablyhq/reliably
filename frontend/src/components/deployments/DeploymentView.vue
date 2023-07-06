@@ -21,7 +21,10 @@
     </header>
     <section class="deploymentInfo">
       <dl>
-        <div>
+        <div
+          class="deploymentInfo__type"
+          :class="`deploymentInfo__type--${deploy.definition.type}`"
+        >
           <dt>Type</dt>
           <dd v-if="deploy.definition.type === 'github'">
             <GithubLogo /> GitHub
@@ -214,21 +217,46 @@ onMounted(async () => {
 <style lang="scss" scoped>
 .deploymentView {
   .deploymentInfo {
-    &__icon {
-      vertical-align: -0.3rem;
-      svg {
-        height: 2.4rem;
+    dl {
+      display: flex;
+      margin: 0;
+      padding: var(--space-small);
+
+      background-color: var(--section-background);
+      border-radius: var(--border-radius-m);
+
+      > div {
+        flex: 1 0 auto;
+        padding-right: var(--space-small);
+      }
+
+      > div + div {
+        padding-left: var(--space-small);
+
+        border-left: 1px solid var(--section-separator-color);
+      }
+
+      dt {
+        color: var(--text-color-dim);
+        font-size: 1.4rem;
+        text-transform: uppercase;
+      }
+
+      dd {
+        svg {
+          height: 2.4rem;
+
+          vertical-align: -0.6rem;
+        }
       }
     }
 
-    &__creation {
-      margin-left: var(--space-small);
-
-      color: var(--text-color-dim);
-    }
-
-    &__creator {
-      font-weight: 500;
+    &__type {
+      &--k8s_job {
+        svg {
+          color: hsl(220, 72%, 53%);
+        }
+      }
     }
   }
 
