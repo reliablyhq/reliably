@@ -28,7 +28,8 @@
         v-if="
           targetDeployment?.type === 'reliably_cloud' ||
           targetDeployment?.type === 'reliably_cli' ||
-          targetDeployment?.type === 'container'
+          targetDeployment?.type === 'container' ||
+          targetDeployment?.type === 'k8s_job'
         "
         class="inputWrapper"
       >
@@ -412,7 +413,8 @@ const proceed = async () => {
   } else if (
     targetDeployment.value!.type === "reliably_cloud" ||
     targetDeployment.value!.type === "reliably_cli" ||
-    targetDeployment.value!.type === "container"
+    targetDeployment.value!.type === "container" ||
+    targetDeployment.value!.type === "k8s_job"
   ) {
     if (planEnvId.value !== "") {
       newPlan.environment = {
