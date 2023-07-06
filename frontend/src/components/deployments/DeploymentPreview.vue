@@ -27,6 +27,12 @@
       >
         <DockerLogo />
       </span>
+      <span
+        v-else-if="deployment.definition.type === 'k8s_job'"
+        title="Kubernetes Deployment"
+      >
+        <KubernetesLogo />
+      </span>
     </div>
     <div class="tableList__cell deploymentPreview__name">
       <a :href="`/deployments/view?id=${deployment.id}`">
@@ -39,7 +45,6 @@
       class="tableList__cell deploymentPreview__repo"
     >
       <a
-        
         :href="(deployment.definition as GitHubDeploymentDefinition).repo"
         target="_blank"
         rel="noreferer noopener"
@@ -49,16 +54,21 @@
         </strong>
       </a>
       <small>
-        Environment: {{ (deployment.definition as GitHubDeploymentDefinition).name }}
+        Environment:
+        {{ (deployment.definition as GitHubDeploymentDefinition).name }}
       </small>
     </div>
     <div
       v-else-if="deployment.definition.type === 'container'"
       class="tableList__cell deploymentPreview__repo"
     >
-      <strong>
-        {{ (deployment.definition as ContainerDeploymentDefinition).image }}
-      </strong>
+      {{ (deployment.definition as ContainerDeploymentDefinition).image }}
+    </div>
+    <div
+      v-else-if="deployment.definition.type === 'k8s_job'"
+      class="tableList__cell deploymentPreview__repo"
+    >
+      {{ (deployment.definition as KubernetesDeploymentDefinition).namespace }}
     </div>
     <div v-else></div>
     <div class="tableList__cell tableList__cell--small">
@@ -89,12 +99,14 @@ import type {
   Deployment,
   ContainerDeploymentDefinition,
   GitHubDeploymentDefinition,
+  KubernetesDeploymentDefinition,
 } from "@/types/deployments";
 import type { Repository } from "@/types/ui-types";
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 import ReliablyLogo from "@/components/svg/ReliablyRLogo.vue";
 import DockerLogo from "@/components/svg/DockerLogo.vue";
+import KubernetesLogo from "@/components/svg/KubernetesLogo.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
@@ -142,6 +154,10 @@ const closeDelete = () => {
   &__icon {
     svg {
       width: 2.4rem;
+    }
+
+    span[title="Kubernetes Deployment"] {
+      color: hsl(220, 72%, 53%);
     }
   }
 
