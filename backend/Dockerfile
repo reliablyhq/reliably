@@ -23,30 +23,32 @@ RUN apt-get update && \
 
 FROM ubuntu:rolling
 
+ARG DEBIAN_FRONTEND=noninteractive
+
 LABEL org.opencontainers.image.authors="Sylvain Hellegouarch <sylvain@reliably.com>"
 LABEL org.opencontainers.image.vendor="Reliably"
 LABEL org.opencontainers.image.url="https://reliably.com"
 LABEL org.opencontainers.image.source="https://gtihub.com/reliablyhq/reliably/backend/Dockerfile"
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends python3.11 libpq5 curl && \
+    groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc && \
+    apt-get install -y --no-install-recommends python3.11 libpq5 curl ca-certificates && \
+    mkdir -p /home/svc/bin && \
+    chown svc:svc /home/svc/bin && \
     curl -Lo aws-iam-authenticator https://github.com/kubernetes-sigs/aws-iam-authenticator/releases/download/v0.6.10/aws-iam-authenticator_0.6.10_linux_amd64 && \
     chmod +x ./aws-iam-authenticator && \
     chown svc:svc ./aws-iam-authenticator && \
-    apt-get remove -y curl && \
+    mv ./aws-iam-authenticator /home/svc/bin/aws-iam-authenticator && \
+    apt-get remove -y curl ca-certificates && \
     apt-get clean && \
+    apt-get autoremove -y && \
     rm -rf /var/lib/apt/lists/*
 
-RUN groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc
 COPY --from=build-venv --chown=svc:svc /home/svc/.venv /home/svc/.venv
-
 WORKDIR /home/svc
-
-RUN mkdir -p /home/svc/bin && \
-    mv ./aws-iam-authenticator /home/svc/bin/aws-iam-authenticator
-
 COPY --chown=svc:svc ./entrypoint.sh entrypoint.sh
 USER 1001
+
 ENV PATH="/home/svc/bin:/home/svc/.venv/bin:${PATH}"
 ENV PYTHONPATH="/home/svc/.venv/lib"
 ENV HOST "0.0.0.0"
