@@ -2,7 +2,8 @@ import asyncio
 import base64
 import logging
 import ssl
-from typing import Any, Dict, List, Union, cast
+from typing import Any, Dict, List, Tuple, Union, cast
+from urllib.parse import urlparse
 
 import httpx
 from kubernetes import client, config
@@ -304,6 +305,11 @@ def get_pod_template(job: Dict[str, Any]) -> Dict[str, Any]:
     return job["spec"]["template"]
 
 
+def get_endpoint_info(domain: str) -> Tuple[str, str]:
+    p = urlparse(domain)
+    return (p.scheme, p.netloc)
+
+
 def add_environment_vars(
     pod: Dict[str, Any],
     plan_id: str,
@@ -313,15 +319,15 @@ def add_environment_vars(
 ) -> None:
     settings = get_settings()
 
+    scheme, domain = get_endpoint_info(settings.RELIABLY_DOMAIN)
+    host = domain
+    service_host = f"{scheme}://{domain}"
+
     if settings.CLI_RELIABLY_SERVICE_HOST:
         service_host = settings.CLI_RELIABLY_SERVICE_HOST
-    else:
-        service_host = f"https://{settings.RELIABLY_DOMAIN}"
 
     if settings.CLI_RELIABLY_HOST:
         host = settings.CLI_RELIABLY_HOST
-    else:
-        host = settings.RELIABLY_DOMAIN
 
     use_http = "false" if service_host.startswith("https://") else "true"
     verify_tls = "false" if use_http else "true"
