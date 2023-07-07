@@ -65,6 +65,8 @@ async def register_contact(
     if not settings.ACTIVE_CAMPAIGN_KEY:
         return None
 
+    logger.info(f"Registering user {user_id} as a contact")
+
     attrs = {"id": user_id, "email": email}
     with span("ac-create-contact", attributes=attrs) as s:
         async with active_campaign() as ac:
