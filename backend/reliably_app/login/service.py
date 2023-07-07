@@ -400,8 +400,7 @@ async def auth_with(
                 logger.info(f"Registering user {uid} in contact list")
 
                 with span("register-contact", attributes={"user_id": uid}):
-                    background_tasks.add_task(
-                        campaign.register_contact,
+                    await campaign.register_contact(
                         user_id=uid,
                         email=str(user.email),
                         firstname=firstname,
