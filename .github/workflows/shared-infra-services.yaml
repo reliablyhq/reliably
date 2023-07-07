@@ -23,7 +23,7 @@ on:
         required: false
         type: string
         default: "0"
-      FEATURE_CEMAIL_LOGIN:
+      FEATURE_EMAIL_LOGIN:
         required: false
         type: string
         default: "0"
