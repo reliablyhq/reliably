@@ -36,6 +36,12 @@ variable "proxy_image_name" {}
 variable "feature_enable_container_deployment" {
   default = "0"
 }
+variable "feature_enable_k8s_deployment" {
+  default = "0"
+}
+variable "feature_enable_email_login" {
+  default = "0"
+}
 
 
 # taken from https://github.com/GoogleCloudPlatform/terraform-google-cloud-run/blob/main/modules/secure-cloud-run-core/variables.tf

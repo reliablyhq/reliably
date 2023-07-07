@@ -659,11 +659,11 @@ resource "google_cloud_run_service" "backend_service" {
         }
         env {
           name  = "FEATURE_LOGIN_EMAIL"
-          value = "1"
+          value = var.feature_enable_email_login
         }
         env {
           name  = "FEATURE_K8S_JOB_DEPLOYMENT"
-          value = "1"
+          value = var.feature_enable_k8s_deployment
         }
         env {
           name  = "FEATURE_CONTAINER_DEPLOYMENT"
