@@ -87,6 +87,7 @@ async def register_contact(
                     f"Failed to create AC contact for user '{user_id}': "
                     f"{r.status_code} => {r.text}",
                 )
+                return None
 
     contact_id = r.json()["id"]
 
