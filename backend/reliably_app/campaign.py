@@ -1,7 +1,6 @@
 import logging
 from contextlib import asynccontextmanager
-from functools import wraps
-from typing import AsyncGenerator, Callable
+from typing import AsyncGenerator
 
 import httpx
 from opentelemetry.trace.status import Status, StatusCode
@@ -29,19 +28,11 @@ async def active_campaign() -> AsyncGenerator[httpx.AsyncClient, None]:
         yield c
 
 
-def skip_if_settings_notset(f: Callable) -> Callable:
-    @wraps
-    async def wrapper(*args, **kwargs) -> None:  # type: ignore
-        settings = get_settings()
-        if not settings.ACTIVE_CAMPAIGN_KEY:
-            return None
-        return await f(*args, **kwargs)
-
-    return wrapper
-
-
-@skip_if_settings_notset
 async def register_account(org_id: str, org_name: str) -> None:
+    settings = get_settings()
+    if not settings.ACTIVE_CAMPAIGN_KEY:
+        return None
+
     attrs = {"org": org_name, "org_id": org_id}
     with span("ac-create-account", attributes=attrs) as s:
         async with active_campaign() as ac:
@@ -67,10 +58,13 @@ async def register_account(org_id: str, org_name: str) -> None:
                 )
 
 
-@skip_if_settings_notset
 async def register_contact(
     user_id: str, email: str, firstname: str, lastname: str
 ) -> None:
+    settings = get_settings()
+    if not settings.ACTIVE_CAMPAIGN_KEY:
+        return None
+
     attrs = {"id": user_id, "email": email}
     with span("ac-create-contact", attributes=attrs) as s:
         async with active_campaign() as ac:

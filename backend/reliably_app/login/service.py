@@ -391,16 +391,16 @@ async def auth_with(
             org, user, _ = await tasks.new_org(
                 user_info.preferred_username, background_tasks, user_info
             )
-            firstname = user_info.given_name or user.username
+            firstname = user_info.given_name or str(user.username)
             lastname = user_info.family_name or ""
 
             with span("register-contact", attributes={"user_id": str(user.id)}):
                 background_tasks.add_task(
                     campaign.register_contact,
-                    str(user.id),
-                    user.email,
-                    firstname,
-                    lastname,
+                    user_id=str(user.id),
+                    email=str(user.email),
+                    firstname=firstname,
+                    lastname=lastname,
                 )
         else:
             user = await account.crud.get_user_by_openid(
