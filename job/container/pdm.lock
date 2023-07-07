@@ -1401,7 +1401,7 @@ summary = "Alternative regular expression module, to replace re."
 
 [[package]]
 name = "reliably-cli"
-version = "0.8.5"
+version = "0.8.6"
 requires_python = ">=3.10"
 summary = "Reliably CLI"
 dependencies = [
@@ -3556,8 +3556,8 @@ content_hash = "sha256:f334a515c84bd4785da80d1eba74917958d29c59b5a43d56bdecb1a41
     {url = "https://files.pythonhosted.org/packages/f8/bc/01e6a5597904147d13c1a6dc16ec334b73cddb190b6b8f05fca2c0bfbe89/regex-2023.6.3-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:9edcbad1f8a407e450fbac88d89e04e0b99a08473f666a3f3de0fd292badb6aa"},
     {url = "https://files.pythonhosted.org/packages/f9/a5/703d590158a252b3e96332d7a420669b0395b7b98a2b34395af1f4f8f95f/regex-2023.6.3-cp310-cp310-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:0b49c764f88a79160fa64f9a7b425620e87c9f46095ef9c9920542ab2495c8bc"},
 ]
-"reliably-cli 0.8.5" = [
-    {url = "https://files.pythonhosted.org/packages/5b/89/a792881e1c859234ec67b714c574e5e86580d4da722d4471a26a63b2a6bf/reliably_cli-0.8.5-py3-none-any.whl", hash = "sha256:5774788c2d933621f8bb8a70d923c4f83ebedad99cf12f700d7a590924ff2403"},
+"reliably-cli 0.8.6" = [
+    {url = "https://files.pythonhosted.org/packages/c5/25/682a147a84964a6573eaf70387868fa3e042facc7e5ee775013ec3415c93/reliably_cli-0.8.6-py3-none-any.whl", hash = "sha256:8e62ee1e8ecd25c76ef4455d7fc0b96f36bc8a6fb364e1efebbb97efbd1d5eb0"},
 ]
 "requests 2.31.0" = [
     {url = "https://files.pythonhosted.org/packages/70/8e/0e2d847013cb52cd35b38c009bb167a1a26b2ce6cd6965bf26b47bc0bf44/requests-2.31.0-py3-none-any.whl", hash = "sha256:58cd2187c01e70e6e26505bca751777aa9f2ee0b7f4300988b709f44e013003f"},
