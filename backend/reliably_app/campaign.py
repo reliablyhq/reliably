@@ -89,9 +89,8 @@ async def register_contact(
                 )
                 return None
 
-    contact_id = r.json()["id"]
+    contact_id = r.json()["contact"]["id"]
 
-    settings = get_settings()
     list_id = settings.ACTIVE_CAMPAIGN_NEW_USER_LIST_ID
 
     attrs = {"id": user_id, "email": email, "contact_id": contact_id}
