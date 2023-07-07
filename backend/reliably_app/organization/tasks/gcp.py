@@ -1,3 +1,5 @@
+import asyncio
+import logging
 import secrets
 from typing import Any, Dict, List, Optional
 
@@ -14,6 +16,7 @@ from reliably_app.task import (
 )
 
 __all__ = ["create_cloud_resources"]
+logger = logging.getLogger("reliably_app")
 
 
 async def create_cloud_resources(org: models.Organization) -> None:
@@ -203,17 +206,28 @@ async def cloud_project_create_service_account(
 
             policies["version"] = 3
 
-            r = await client.post(
-                f"/v1/projects/{project_id}:setIamPolicy",
-                json={"policy": policies},
-            )
-            if r.status_code > 399:
-                s.set_status(Status(StatusCode.ERROR))
-                raise errors.CloudOrganizationCreationError(
-                    org_id,
-                    f"Failed to set updated role policies: "
-                    f"{r.status_code} => {r.json()}",
+            for i in range(5):
+                r = await client.post(
+                    f"/v1/projects/{project_id}:setIamPolicy",
+                    json={"policy": policies},
                 )
+                if r.status_code < 300:
+                    break
+
+                if r.status_code == 403:
+                    logger.warning(
+                        f"Failed to set policy on role [{i}] {r.json()}"
+                    )
+                    await asyncio.sleep(1)
+                    continue
+
+                if r.status_code > 399:
+                    s.set_status(Status(StatusCode.ERROR))
+                    raise errors.CloudOrganizationCreationError(
+                        org_id,
+                        f"Failed to set updated role policies: "
+                        f"{r.status_code} => {r.json()}",
+                    )
 
         async with SessionLocal() as db:
             await crud.set_service_account(db, org_id, sa_email)
