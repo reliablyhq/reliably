@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from reliably_app import account, hasher, organization
+from reliably_app import account, campaign, hasher, organization
 from reliably_app.config import get_settings
 from reliably_app.database import SessionLocal
 from reliably_app.dependencies.billing import must_be_within_billing_limits
@@ -391,6 +391,17 @@ async def auth_with(
             org, user, _ = await tasks.new_org(
                 user_info.preferred_username, background_tasks, user_info
             )
+            firstname = user_info.given_name or user.username
+            lastname = user_info.family_name or ""
+
+            with span("register-contact", attributes={"user_id": str(user.id)}):
+                background_tasks.add_task(
+                    campaign.register_contact,
+                    str(user.id),
+                    user.email,
+                    firstname,
+                    lastname,
+                )
         else:
             user = await account.crud.get_user_by_openid(
                 db, user_info  # type: ignore
