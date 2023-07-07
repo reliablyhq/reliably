@@ -1,0 +1,62 @@
+---
+name: enable_rule
+target: AWS
+category: CloudWatch
+type: action
+module: chaosaws.cloudwatch.actions
+description: Enables a CloudWatch rule
+layout: ../../layouts/ActivityLayout.astro
+---
+
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.cloudwatch.actions |
+| **Name**              | enable_rule |
+| **Return**              | mapping |
+
+**Usage**
+
+JSON
+```json
+{
+  "name": "enable-rule",
+  "type": "action",
+  "provider": {
+    "type": "python",
+    "module": "chaosaws.cloudwatch.actions",
+    "func": "enable_rule",
+    "arguments": {
+      "rule_name": ""
+    }
+  }
+}
+```
+
+YAML
+```yaml
+name: enable-rule
+provider:
+  arguments:
+    rule_name: ''
+  func: enable_rule
+  module: chaosaws.cloudwatch.actions
+  type: python
+type: action
+```
+
+**Arguments**
+
+| Name | Type | Default | Required |
+| --------------------- | ------------- | ------------- | ------------- |
+| **rule_name**      | string |  | Yes |
+
+**Signature**
+
+```python
+def enable_rule(rule_name: str,
+                configuration: Dict[str, Dict[str, str]] = None,
+                secrets: Dict[str, Dict[str, str]] = None) -> Dict[str, Any]:
+    pass
+
+```

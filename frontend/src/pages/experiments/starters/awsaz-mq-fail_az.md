@@ -1,0 +1,100 @@
+---
+name: fail_az
+target: AWS AZ
+category: AZ:MQ
+type: action
+module: azchaosaws.mq.actions
+description: |
+  Forces a reboot for Amazon MQ (ActiveMQ) running brokers that have an active-standby setup
+layout: ../../layouts/ActivityLayout.astro
+setup: |
+    const default_tags = '{"AZ_FAILURE": "True"}';
+---
+
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | azchaosaws.mq.actions |
+| **Name**              | fail_az |
+| **Return**              | mapping |
+
+This function forces a reboot for Amazon MQ (ActiveMQ) running brokers that have an active-standby setup (ACTIVE_STANDBY_MULTI_AZ).
+The reboot operation is asynchronous as documented in [https://docs.aws.amazon.com/amazon-mq/latest/api-reference/brokers-broker-id-reboot.html#RebootBroker](https://docs.aws.amazon.com/amazon-mq/latest/api-reference/brokers-broker-id-reboot.html#RebootBroker).
+Please ensure that your brokers are tagged with the key-value pairs provided.
+
+**Usage**
+
+JSON
+```json
+{
+  "name": "fail_az",
+  "type": "action",
+  "provider": {
+    "type": "python",
+    "module": "azchaosaws.mq.actions",
+    "func": "fail_az",
+    "arguments": {
+      "az": "",
+      "dry_run": true,
+    }
+  }
+}
+```
+
+YAML
+```yaml
+name: fail_az
+provider:
+  arguments:
+    az: ''
+    dry_run: true
+  func: fail_az
+  module: azchaosaws.mq.actions
+  type: python
+type: action
+```
+
+**Arguments**
+
+| Name | Type | Default | Required |
+| --------------------- | ------------- | ------------- | ------------- |
+| **az**      | string |  | Yes |
+| **dry_run**      | bool |  | Yes |
+| **tags**      | List[Dict[str, str]] | [{default_tags}] | No |
+
+Required:
+* az (str): An availability zone
+* dry_run (bool): The boolean flag to simulate a dry run or not. Setting to True will only run read-only operations and not make changes to resources. (Accepted values: True | False)
+
+Optional:
+* tags (List[Dict[str, str]]): A list of key-value pairs to filter the ELBv2(s) by. (Default: [{default_tags}])
+
+**Return structure**
+
+```json
+{
+  "AvailabilityZone": str,
+  "DryRun": bool,
+  "Brokers": {
+    "Success": {
+      "BrokerIds": List[str]
+    },
+    "Failed": {
+      "BrokerIds": List[str]
+    }
+  }
+}
+```
+
+**Signature**
+
+```python
+def fail_az(
+    az: str = None,
+    dry_run: bool = None,
+    tags: List[Dict[str, str]] = [{"AZ_FAILURE": "True"}],
+    configuration: Configuration = None,
+) -> Dict[str, Any]:
+    pass
+
+```

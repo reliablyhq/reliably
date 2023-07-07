@@ -1,0 +1,62 @@
+---
+name: disable_rule
+target: AWS
+category: CloudWatch
+type: action
+module: chaosaws.cloudwatch.actions
+description: Disables a CloudWatch rule
+layout: ../../layouts/ActivityLayout.astro
+---
+
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.cloudwatch.actions |
+| **Name**              | disable_rule |
+| **Return**              | mapping |
+
+**Usage**
+
+JSON
+```json
+{
+  "name": "disable-rule",
+  "type": "action",
+  "provider": {
+    "type": "python",
+    "module": "chaosaws.cloudwatch.actions",
+    "func": "disable_rule",
+    "arguments": {
+      "rule_name": ""
+    }
+  }
+}
+```
+
+YAML
+```yaml
+name: disable-rule
+provider:
+  arguments:
+    rule_name: ''
+  func: disable_rule
+  module: chaosaws.cloudwatch.actions
+  type: python
+type: action
+```
+
+**Arguments**
+
+| Name | Type | Default | Required |
+| --------------------- | ------------- | ------------- | ------------- |
+| **rule_name**      | string |  | Yes |
+
+**Signature**
+
+```python
+def disable_rule(rule_name: str,
+                 configuration: Dict[str, Dict[str, str]] = None,
+                 secrets: Dict[str, Dict[str, str]] = None) -> Dict[str, Any]:
+    pass
+
+```

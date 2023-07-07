@@ -1,0 +1,63 @@
+---
+name: targets_health_count
+target: AWS
+category: ELBv2
+type: probe
+module: chaosaws.elbv2.probes
+description: Count of healthy/unhealthy targets per targetgroup
+layout: ../../layouts/ActivityLayout.astro
+---
+
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.elbv2.probes |
+| **Name**              | targets_health_count |
+| **Return**              | mapping |
+
+**Usage**
+
+JSON
+```json
+{
+  "name": "targets-health-count",
+  "type": "probe",
+  "provider": {
+    "type": "python",
+    "module": "chaosaws.elbv2.probes",
+    "func": "targets_health_count",
+    "arguments": {
+      "tg_names": []
+    }
+  }
+}
+```
+
+YAML
+```yaml
+name: targets-health-count
+provider:
+  arguments:
+    tg_names: []
+  func: targets_health_count
+  module: chaosaws.elbv2.probes
+  type: python
+type: probe
+```
+
+**Arguments**
+
+| Name | Type | Default | Required |
+| --------------------- | ------------- | ------------- | ------------- |
+| **tg_names**      | list |  | Yes |
+
+**Signature**
+
+```python
+def targets_health_count(
+        tg_names: List[str],
+        configuration: Dict[str, Dict[str, str]] = None,
+        secrets: Dict[str, Dict[str, str]] = None) -> Dict[str, Any]:
+    pass
+
+```
