@@ -161,18 +161,17 @@ async def test_delete_deployment(
 
 @pytest.mark.anyio
 async def test_cannot_get_deployment_from_another_org(
-    client: AsyncClient, authed: None, mock_cloud_resources_creation: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
     name = fake.company()
-    with mock_cloud_resources_creation():
-        response = await client.post(
-            "/api/v1/organization", json={"name": name}, headers=headers
-        )
-        assert response.status_code == 201
-        org = response.json()
+    response = await client.post(
+        "/api/v1/organization", json={"name": name}, headers=headers
+    )
+    assert response.status_code == 201
+    org = response.json()
 
     name = fake.name()
     repo = "https://github.com/my/repo"
@@ -211,18 +210,17 @@ async def test_cannot_get_deployment_from_another_org(
 
 @pytest.mark.anyio
 async def test_cannot_delete_deployment_from_another_org(
-    client: AsyncClient, authed: None, mock_cloud_resources_creation: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
     name = fake.company()
-    with mock_cloud_resources_creation():
-        response = await client.post(
-            "/api/v1/organization", json={"name": name}, headers=headers
-        )
-        assert response.status_code == 201
-        org = response.json()
+    response = await client.post(
+        "/api/v1/organization", json={"name": name}, headers=headers
+    )
+    assert response.status_code == 201
+    org = response.json()
 
     name = fake.name()
     repo = "https://github.com/my/repo"

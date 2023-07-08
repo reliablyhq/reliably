@@ -29,28 +29,6 @@ def mock_gcp_calls(with_delete: bool = False) -> None:
             "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
         ).mock(return_value=Response(200, text="my-project"))
 
-        respx_mock.get(
-            "http://metadata.google.internal/computeMetadata/v1/project/numeric-project-id"  # noqa
-        ).mock(return_value=Response(200, text="6789"))
-
-        respx_mock.post(
-            "https://iam.googleapis.com/v1/projects/my-project/roles",
-        ).mock(return_value=Response(200, json={}))
-
-        respx_mock.post(
-            "https://iam.googleapis.com/v1/projects/my-project/serviceAccounts",  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        respx_mock.post(
-            "https://cloudresourcemanager.googleapis.com/v1/projects/my-project:getIamPolicy",  # noqa
-        ).mock(return_value=Response(200, json={
-            "bindings": []
-        }))
-
-        respx_mock.post(
-            "https://cloudresourcemanager.googleapis.com/v1/projects/my-project:setIamPolicy",  # noqa
-        ).mock(return_value=Response(200, json={}))
-
         yield respx_mock
 
 
@@ -139,12 +117,11 @@ async def test_login_with_github(
             "blog": fake.url(),
         }
         oauth.github = m
-        with mock_gcp_calls():
-            response = await client.get(
-                "/login/with/github/authorized",
-                params={"code": "xyz", "state": b64encode(state_hash.encode("utf-8")).decode('utf-8')},
-                follow_redirects=False,
-            )
+        response = await client.get(
+            "/login/with/github/authorized",
+            params={"code": "xyz", "state": b64encode(state_hash.encode("utf-8")).decode('utf-8')},
+            follow_redirects=False,
+        )
         assert response.status_code == 302
         assert "session" in response.cookies
         assert "context" in response.headers["location"]
@@ -187,12 +164,11 @@ async def test_register_with_github_creates_org_user_and_internal_agent(
             "given_name": None,
         }
         oauth.github = m
-        with mock_gcp_calls():
-            response = await client.get(
-                "/login/with/github/authorized",
-                params={"code": "xyz", "state": b64encode(state_hash.encode("utf-8")).decode('utf-8')},
-                follow_redirects=False,
-            )
+        response = await client.get(
+            "/login/with/github/authorized",
+            params={"code": "xyz", "state": b64encode(state_hash.encode("utf-8")).decode('utf-8')},
+            follow_redirects=False,
+        )
         assert response.status_code == 302
         assert "session" in response.cookies
         assert "context" in response.headers["location"]

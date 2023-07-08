@@ -9,11 +9,10 @@ from httpx import AsyncClient
 
 @pytest.mark.anyio
 async def test_experiment_generation(
-    client: AsyncClient, authed: None, mock_cloud_resources_creation: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ):
-    with mock_cloud_resources_creation():
-        org = await create_org(client, authed, fake)
-        org_id = org["id"]
+    org = await create_org(client, authed, fake)
+    org_id = org["id"]
 
     agent = await create_agent(client, authed, org_id)
     agent_id = agent["id"]

@@ -1,12 +1,11 @@
 import asyncio
 import json
 import os
+import random
 from base64 import b64encode
 from contextlib import contextmanager
-from datetime import datetime
 from tempfile import NamedTemporaryFile
 from typing import Dict, Iterator, Tuple
-from weakref import WeakKeyDictionary
 
 import alembic
 import asyncpg
@@ -30,8 +29,6 @@ from reliably_app.config import Settings, get_settings
 from reliably_app.database import SessionLocal, meta
 
 pytestmark = pytest.mark.anyio
-FASTAPI_CLONED_TYPES_MEMO = WeakKeyDictionary()
-PORTS = iter(range(43000, 45000))
 
 
 @pytest.fixture(scope="session")
@@ -43,7 +40,7 @@ def patcher(request):
 
 @pytest.fixture(scope="session")
 def db_port() -> int:
-    return 5432
+    return random.randint(5433, 5450)
 
 
 @pytest.fixture(scope="session", params=[

@@ -220,18 +220,17 @@ async def test_delete_catalog_item(
 
 @pytest.mark.anyio
 async def test_cannot_get_catalog_item_from_another_org(
-    client: AsyncClient, authed: None, mock_cloud_resources_creation: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
     name = fake.company()
-    with mock_cloud_resources_creation():
-        response = await client.post(
-            "/api/v1/organization", json={"name": name}, headers=headers
-        )
-        assert response.status_code == 201
-        org = response.json()
+    response = await client.post(
+        "/api/v1/organization", json={"name": name}, headers=headers
+    )
+    assert response.status_code == 201
+    org = response.json()
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/catalogs",
@@ -256,18 +255,17 @@ async def test_cannot_get_catalog_item_from_another_org(
 
 @pytest.mark.anyio
 async def test_cannot_delete_catalog_item_from_another_org(
-    client: AsyncClient, authed: None, mock_cloud_resources_creation: None, fake: Faker
+    client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
 
     name = fake.company()
-    with mock_cloud_resources_creation():
-        response = await client.post(
-            "/api/v1/organization", json={"name": name}, headers=headers
-        )
-        assert response.status_code == 201
-        org = response.json()
+    response = await client.post(
+        "/api/v1/organization", json={"name": name}, headers=headers
+    )
+    assert response.status_code == 201
+    org = response.json()
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/catalogs",

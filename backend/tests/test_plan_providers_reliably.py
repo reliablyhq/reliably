@@ -1,9 +1,10 @@
 import uuid
-from datetime import datetime
+from contextlib import contextmanager
 import hashlib
 import pytest
 import respx
 import ujson
+from datetime import datetime
 from httpx import Response
 from starlette.requests import Request
 
@@ -12,6 +13,27 @@ from reliably_app.database import SessionLocal
 from reliably_app.plan.errors import PlanFailedError
 from reliably_app.plan.providers import rbly
 from reliably_app.task import get_org_id_hash_prefix
+
+
+@contextmanager
+def mock_gcp_calls(with_delete: bool = False, plan_id: str = None) -> None:
+    with respx.mock() as respx_mock:
+
+        respx_mock.get(
+            "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
+        ).mock(return_value=Response(200, json={"access_token": "abc"}))
+
+        respx_mock.get(
+            "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
+        ).mock(return_value=Response(200, text="my-project"))
+
+        if with_delete:
+            respx_mock.delete(
+                f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs/plan-{plan_id}"  # noqa
+            ).mock(return_value=Response(200, json={}))
+
+
+        yield respx_mock
 
 
 @pytest.mark.anyio
@@ -100,14 +122,6 @@ async def test_reliably_execute_plan(stack_ready, application):
             "https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs?alt=json"  # noqa
         ).mock(return_value=Response(200, json={}))
 
-        respx_mock.post(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets?secretId={secret_name}",  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        respx_mock.post(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{secret_name}:addVersion",  # noqa
-        ).mock(return_value=Response(200, json={}))
-
         respx_mock.get(
             f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs/plan-{plan_id}",  # noqa
         ).mock(
@@ -150,13 +164,7 @@ async def test_reliably_execute_plan(stack_ready, application):
             ],
             org.id,
             user_id,
-            Request(
-                scope={
-                    "type": "http",
-                    "headers": [],
-                    "router": application.router,
-                }
-            ),
+            None
         )
 
 
@@ -246,14 +254,6 @@ async def test_execute_plan_with_error(stack_ready, application):
             "https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs?alt=json"  # noqa
         ).mock(return_value=Response(400, json={}))
 
-        respx_mock.post(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets?secretId={secret_name}",  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        respx_mock.post(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{secret_name}:addVersion",  # noqa
-        ).mock(return_value=Response(200, json={}))
-
         respx_mock.get(
             "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
         ).mock(return_value=Response(200, json={"access_token": "abc"}))
@@ -280,13 +280,7 @@ async def test_execute_plan_with_error(stack_ready, application):
                 ],
                 org.id,
                 user_id,
-                Request(
-                    scope={
-                        "type": "http",
-                        "headers": [],
-                        "router": application.router,
-                    }
-                ),
+                None,
             )
 
 
@@ -306,7 +300,6 @@ async def test_reliably_delete_plan(stack_ready, application):
         org = await organization.crud.create_org(db, oc)
         assert org.id is not None
     org_id = str(org.id)
-    prefix = get_org_id_hash_prefix(org_id)
 
     dc = experiment.schemas.ExperimentCreate(
         definition=ujson.dumps({"title": "hello world"})
@@ -348,23 +341,6 @@ async def test_reliably_delete_plan(stack_ready, application):
     async with SessionLocal() as db:
         agt = await agent.crud.create_user_agent(org, user_id, True)
         assert agt.id is not None
-
-
-    with respx.mock() as respx_mock:
-        respx_mock.delete(
-            f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs/plan-{plan_id}"  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        respx_mock.delete(
-            f"https://secretmanager.googleapis.com/v1/projects/my-project/secrets/{prefix}_RAT_{plan_id}"  # noqa
-        ).mock(return_value=Response(200, json={}))
-
-        respx_mock.get(
-            "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
-        ).mock(return_value=Response(200, json={"access_token": "abc"}))
-
-        respx_mock.get(
-            "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
-        ).mock(return_value=Response(200, text="my-project"))
-
+    
+    with mock_gcp_calls(with_delete=True, plan_id=str(plan_id)):
         await rbly.delete_plan(p, d, environment.schemas.Environment.from_orm(env))
