@@ -134,11 +134,7 @@ async def create_cloud_run_job(
 
     agent_token = await create_agent_token(project_id, org_id, user_id)
 
-    async with SessionLocal() as db:
-        org = await organization.crud.get_org(db, org_id)
-        if not org:
-            raise PlanFailedError(plan_id, f"organization {org_id} not found")
-        sa_email = str(org.service_account)
+    sa_email = settings.CLOUDRUN_JOB_SA
 
     logger.debug(
         f"Scheduling Reliably job in project '{project_id}' with '{sa_email}'"

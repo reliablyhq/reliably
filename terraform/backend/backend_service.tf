@@ -248,6 +248,14 @@ resource "google_secret_manager_secret_version" "activecampaign_new_users_list_v
   secret_data = var.active_campaign_new_user_list
 }
 
+resource "google_service_account" "plan_job_sa" {
+  project      = google_project.project.project_id
+  account_id   = "plan-runner"
+  display_name = "Plan Runner"
+  description  = "SA attached to plan job"
+}
+
+
 resource "random_password" "backend_sa_suffix" {
   length  = 8
   special = false
@@ -672,6 +680,10 @@ resource "google_cloud_run_service" "backend_service" {
         env {
           name  = "CRYPTO_PROVIDER"
           value = "gcloud-kms"
+        }
+        env {
+          name  = "CLOUDRUN_JOB_SA"
+          value = google_service_account.plan_job_sa.email
         }
         env {
           name  = "CRYPTO_GCLOUD_KMS_KEY_NAME"
