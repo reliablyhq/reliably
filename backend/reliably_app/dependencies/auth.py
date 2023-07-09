@@ -19,7 +19,7 @@ class APIKeySession(APIKeyBase):  # pragma: no cover
         self,
         *,
         name: str,
-    ):
+    ) -> None:
         self.name = name
 
     async def __call__(self, request: Request) -> str | None:
