@@ -2,7 +2,6 @@ from typing import Tuple
 
 from fastapi import Depends, HTTPException, Security, status
 from fastapi.security.api_key import APIKeyBase, APIKeyHeader
-from opentelemetry.trace.status import StatusCode
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
@@ -42,7 +41,7 @@ async def validate_auth(
 
     with span("validate-auth", attributes=attrs) as s:
         if not authorization and not user_id:
-            s.set_status("reason", "Missing credentials")
+            s.set_attribute("reason", "Missing credentials")
             raise HTTPException(
                 status.HTTP_401_UNAUTHORIZED,
                 detail="Missing credentials in request",
@@ -50,7 +49,7 @@ async def validate_auth(
 
         # API calls require the Authorization header
         if request.url.path.startswith("/api/v1") and not authorization:
-            s.set_status("reason", "Missing Auth header")
+            s.set_attribute("reason", "Missing Auth header")
             raise HTTPException(
                 status.HTTP_401_UNAUTHORIZED,
                 detail="Missing Authorization header in request headers",
@@ -58,7 +57,7 @@ async def validate_auth(
 
         # Web calls require a session
         if not request.url.path.startswith("/api/v1") and not user_id:
-            s.set_status("reason", "Missing session cookie")
+            s.set_attribute("reason", "Missing session cookie")
             raise HTTPException(
                 status.HTTP_401_UNAUTHORIZED,
                 detail="Missing session cookie in request headers",
@@ -67,7 +66,7 @@ async def validate_auth(
         if authorization:
             scheme, _, param = authorization.partition(" ")
             if not scheme or scheme.lower() != "bearer":
-                s.set_status("reason", "invalid auth header")
+                s.set_attribute("reason", "invalid auth header")
                 raise HTTPException(
                     status.HTTP_401_UNAUTHORIZED,
                     detail="Invalid Authorization header format",
@@ -76,14 +75,14 @@ async def validate_auth(
             try:
                 token_value = param.encode("utf-8")
             except UnicodeEncodeError:
-                s.set_status("reason", "invalid auth encoding")
+                s.set_attribute("reason", "invalid auth encoding")
                 raise HTTPException(
                     status.HTTP_401_UNAUTHORIZED,
                     detail="Invalid bearer token encoding",
                 )
 
             if len(token_value) != 32:
-                s.set_status("reason", "invalid auth length")
+                s.set_attribute("reason", "invalid auth length")
                 raise HTTPException(
                     status.HTTP_401_UNAUTHORIZED,
                     detail="Invalid bearer token length",
@@ -91,13 +90,13 @@ async def validate_auth(
 
             user_token = await token.crud.get_by_token_value(db, token_value)
             if not user_token:
-                s.set_status("reason", "invalid token")
+                s.set_attribute("reason", "invalid token")
                 raise HTTPException(
                     status.HTTP_401_UNAUTHORIZED, detail="Invalid token"
                 )
 
             if user_token.revoked:
-                s.set_status("reason", "token revoked")
+                s.set_attribute("reason", "token revoked")
                 raise HTTPException(
                     status.HTTP_401_UNAUTHORIZED,
                     detail="Token has been revoked",
@@ -128,12 +127,12 @@ async def with_user_in_org(
         if not await organization.crud.does_user_belong_to_org(
             db, org.id, user_id  # type: ignore
         ):
-            s.set_status("reason", "user not authorized in org")
+            s.set_attribute("reason", "user not authorized in org")
             raise HTTPException(status.HTTP_403_FORBIDDEN)
 
         user = await account.crud.get_user(db, user_id)
         if not user:
-            s.set_status("reason", "user not found")
+            s.set_attribute("reason", "user not found")
             raise HTTPException(status.HTTP_401_UNAUTHORIZED)
 
         return user
@@ -149,7 +148,7 @@ async def with_user(
 
         user = await account.crud.get_user(db, user_id)
         if not user:
-            s.set_status("reason", "user not found")
+            s.set_attribute("reason", "user not found")
             raise HTTPException(status.HTTP_401_UNAUTHORIZED)
 
         return user
@@ -165,7 +164,7 @@ async def with_admin_user(
 
         user = await account.crud.get_user(db, user_id)
         if not user:
-            s.set_status("reason", "user not found")
+            s.set_attribute("reason", "user not found")
             raise HTTPException(status.HTTP_401_UNAUTHORIZED)
 
         return user
