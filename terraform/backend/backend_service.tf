@@ -248,9 +248,21 @@ resource "google_secret_manager_secret_version" "activecampaign_new_users_list_v
   secret_data = var.active_campaign_new_user_list
 }
 
+resource "random_password" "plan_job_sa_suffix" {
+  length  = 8
+  special = false
+  upper   = false
+
+  // force recreating everytime
+  keepers = {
+    uuid = "${uuid()}"
+  }
+}
+
+
 resource "google_service_account" "plan_job_sa" {
   project      = data.google_project.project.number
-  account_id   = "plan-runner"
+  account_id   = "plan-runner-${random_password.plan_job_sa_suffix.result}"
   display_name = "Plan Runner"
   description  = "SA attached to plan job"
 }
