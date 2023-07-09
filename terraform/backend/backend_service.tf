@@ -249,7 +249,7 @@ resource "google_secret_manager_secret_version" "activecampaign_new_users_list_v
 }
 
 resource "google_service_account" "plan_job_sa" {
-  project      = google_project.project.project_id
+  project      = data.google_project.project.number
   account_id   = "plan-runner"
   display_name = "Plan Runner"
   description  = "SA attached to plan job"
