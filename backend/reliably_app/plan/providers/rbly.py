@@ -6,14 +6,7 @@ from typing import List, Tuple, cast
 import httpx
 from starlette.requests import Request
 
-from reliably_app import (
-    agent,
-    deployment,
-    environment,
-    integration,
-    organization,
-    token,
-)
+from reliably_app import agent, deployment, environment, integration, token
 from reliably_app.config import get_settings
 from reliably_app.database import SessionLocal
 from reliably_app.observability import span
@@ -231,7 +224,7 @@ async def create_cloud_run_job(
         if plan.definition.schedule.type != "cron":
             await asyncio.sleep(0.5)
 
-            attributes = {"plan_id": plan_id, "org_id": str(org.id)}
+            attributes = {"plan_id": plan_id, "org_id": str(org_id)}
             with span("plan-wait-to-be-ready", attributes=attributes):
                 for i in range(10):
                     r = await client.get(
