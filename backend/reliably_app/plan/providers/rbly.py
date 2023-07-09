@@ -125,7 +125,7 @@ async def create_cloud_run_job(
         logger.error("failed to lookup credentials or project_id")
         raise PlanFailedError(plan_id, "Internal Plan Error")
 
-    agent_token = await create_agent_token(project_id, org_id, user_id)
+    agent_token = await create_agent_token(plan_id, org_id, user_id)
 
     sa_email = settings.CLOUDRUN_JOB_SA
 
@@ -163,69 +163,74 @@ async def create_cloud_run_job(
         ]
 
         job_name = f"plan-{plan_id}"
-        r = await client.post(
-            f"/v1/namespaces/{project_id}/jobs",
-            params={"alt": "json"},
-            json={
-                "apiVersion": "run.googleapis.com/v1",
-                "kind": "Job",
-                "metadata": {
-                    "annotations": annotations,
-                    "labels": labels,
-                    "name": job_name,
-                    "namespace": project_id,
-                },
-                "spec": {
-                    "template": {
-                        "metadata": {
-                            "annotations": annotations,
-                            "labels": {
-                                "client.knative.dev/nonce": secrets.token_hex(8)
-                            },
-                        },
-                        "spec": {
-                            "template": {
-                                "spec": {
-                                    "serviceAccountName": sa_email,
-                                    "maxRetries": 0,
-                                    "containers": [
-                                        {
-                                            "image": dep.image,
-                                            "args": args,
-                                            "resources": {
-                                                "limits": {
-                                                    "memory": "512Mi",
-                                                    "cpu": "1.0",
-                                                }
-                                            },
-                                            "env": envs,
-                                        }
-                                    ],
-                                }
-                            }
-                        },
-                    }
-                },
-            },
-        )
-
-        if r.status_code > 399:
-            logger.error(
-                "Failed to create Reliably cloud job"
-                f"{r.status_code} => {r.json()} [PLAN: {str(plan.id)}]",
-            )
-            raise PlanFailedError(plan_id, "Internal Plan Error")
-
-        logger.info(
-            f"Plan {plan_id} created [{plan.definition.schedule.type}]: "
-            f"{r.status_code}: {r.json()}"
-        )
+        nonce = secrets.token_hex(8)
 
         attributes = {
             "plan_id": plan_id,
             "org_id": str(org_id),
             "job": job_name,
+            "nonce": nonce,
         }
+
+        with span("plan-create-job", attributes=attributes):
+            r = await client.post(
+                f"/v1/namespaces/{project_id}/jobs",
+                params={"alt": "json"},
+                json={
+                    "apiVersion": "run.googleapis.com/v1",
+                    "kind": "Job",
+                    "metadata": {
+                        "annotations": annotations,
+                        "labels": labels,
+                        "name": job_name,
+                        "namespace": project_id,
+                    },
+                    "spec": {
+                        "template": {
+                            "metadata": {
+                                "annotations": annotations,
+                                "labels": {
+                                    "client.knative.dev/nonce": nonce,
+                                },
+                            },
+                            "spec": {
+                                "template": {
+                                    "spec": {
+                                        "serviceAccountName": sa_email,
+                                        "maxRetries": 0,
+                                        "containers": [
+                                            {
+                                                "image": dep.image,
+                                                "args": args,
+                                                "resources": {
+                                                    "limits": {
+                                                        "memory": "512Mi",
+                                                        "cpu": "1.0",
+                                                    }
+                                                },
+                                                "env": envs,
+                                            }
+                                        ],
+                                    }
+                                }
+                            },
+                        }
+                    },
+                },
+            )
+
+            if r.status_code > 399:
+                logger.error(
+                    "Failed to create Reliably cloud job"
+                    f"{r.status_code} => {r.json()} [PLAN: {str(plan.id)}]",
+                )
+                raise PlanFailedError(plan_id, "Internal Plan Error")
+
+            logger.info(
+                f"Plan {plan_id} created [{plan.definition.schedule.type}]: "
+                f"{r.status_code}: {r.json()}"
+            )
+
         if plan.definition.schedule.type != "cron":
             with span("plan-wait-to-be-ready", attributes=attributes):
                 for i in range(10):
