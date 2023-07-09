@@ -221,10 +221,12 @@ async def create_cloud_run_job(
             f"{r.status_code}: {r.json()}"
         )
 
+        attributes = {
+            "plan_id": plan_id,
+            "org_id": str(org_id),
+            "job": job_name,
+        }
         if plan.definition.schedule.type != "cron":
-            await asyncio.sleep(0.5)
-
-            attributes = {"plan_id": plan_id, "org_id": str(org_id)}
             with span("plan-wait-to-be-ready", attributes=attributes):
                 for i in range(10):
                     r = await client.get(
@@ -259,19 +261,20 @@ async def create_cloud_run_job(
                     )
                     raise PlanFailedError(plan_id, "Internal Plan Error")
 
-            logger.info(f"Starting plan {plan_id}")
+            with span("plan-ready-now-running-it", attributes=attributes):
+                logger.info(f"Job created for plan {plan_id}. Running it now")
 
-            r = await client.post(
-                f"/v1/namespaces/{project_id}/jobs/{job_name}:run"
-            )
-
-            if r.status_code > 399:
-                logger.error(
-                    "Failed to execute Reliably cloud job: "
-                    f"{r.status_code} => {r.json()} "
-                    f"[PLAN: {str(plan.id)}]",
+                r = await client.post(
+                    f"/v1/namespaces/{project_id}/jobs/{job_name}:run"
                 )
-                raise PlanFailedError(plan_id, "Internal Plan Error")
+
+                if r.status_code > 399:
+                    logger.error(
+                        "Failed to execute Reliably cloud job: "
+                        f"{r.status_code} => {r.json()} "
+                        f"[PLAN: {str(plan.id)}]",
+                    )
+                    raise PlanFailedError(plan_id, "Internal Plan Error")
         else:
             job_id = f"projects/{project_id}/locations/{dep.location}/jobs/{job_name}"  # noqa
             target_url = f"{base_url}/v1/namespaces/{project_id}/jobs/{job_name}:run"  # noqa
@@ -281,28 +284,30 @@ async def create_cloud_run_job(
             pattern = plan.definition.schedule.pattern
             logger.info(f"Scheduling plan {plan_id} with pattern: {pattern}")
 
-            r = await client.post(
-                sched_url,
-                json={
-                    "name": job_id,
-                    "description": f"Schedule for plan {plan_id}",
-                    "schedule": pattern,
-                    "timeZone": "Etc/UTC",
-                    "httpTarget": {
-                        "uri": target_url,
-                        "httpMethod": "POST",
-                        "oauthToken": {"serviceAccountEmail": plan_sched},
+            attributes["pattern"] = pattern
+            with span("plan-scheduling-now", attributes=attributes):
+                r = await client.post(
+                    sched_url,
+                    json={
+                        "name": job_id,
+                        "description": f"Schedule for plan {plan_id}",
+                        "schedule": pattern,
+                        "timeZone": "Etc/UTC",
+                        "httpTarget": {
+                            "uri": target_url,
+                            "httpMethod": "POST",
+                            "oauthToken": {"serviceAccountEmail": plan_sched},
+                        },
                     },
-                },
-            )
-
-            if r.status_code > 399:
-                logger.error(
-                    "Failed to schedule Reliably job to run periodically: "
-                    f"{r.status_code} => {r.text}"
-                    f"[PLAN: {str(plan.id)}]",
                 )
-                raise PlanFailedError(plan_id, "Internal Plan Error")
+
+                if r.status_code > 399:
+                    logger.error(
+                        "Failed to schedule Reliably job to run periodically: "
+                        f"{r.status_code} => {r.text}"
+                        f"[PLAN: {str(plan.id)}]",
+                    )
+                    raise PlanFailedError(plan_id, "Internal Plan Error")
 
 
 async def create_agent_token(plan_id: str, org_id: str, user_id: str) -> str:
