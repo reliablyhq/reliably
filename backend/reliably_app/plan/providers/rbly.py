@@ -308,23 +308,33 @@ async def create_cloud_run_job(
 async def create_agent_token(plan_id: str, org_id: str, user_id: str) -> str:
     secret_name = f"SECRET_{plan_id}"
 
-    async with SessionLocal() as db:
-        agt = await agent.crud.get_user_internal_agent(
-            db, org_id, user_id  # type: ignore
-        )
-        if not agt:
-            raise PlanFailedError(
-                plan_id, "failed to lookup internal agent to run plan"
-            )
+    attrs = {
+        "plan_id": plan_id,
+        "org_id": org_id,
+        "user_id": user_id,
+    }
 
-        agt_token = await token.crud.get_by_token_name(db, secret_name)
-        if not agt_token:
-            tc = token.schemas.TokenCreate(name=secret_name)
-            agt_token = await token.crud.create_token(
-                db, org_id, agt.user_id, tc  # type: ignore
+    with span("plan-schedule-get-agent-token", attributes=attrs) as s:
+        async with SessionLocal() as db:
+            agt = await agent.crud.get_user_internal_agent(
+                db, org_id, user_id  # type: ignore
             )
+            if not agt:
+                raise PlanFailedError(
+                    plan_id, "failed to lookup internal agent to run plan"
+                )
 
-        return agt_token.token.decode("utf-8")
+            agt_token = await token.crud.get_by_token_name(db, secret_name)
+            if not agt_token:
+                with span("plan-schedule-create-agent-token", attributes=attrs):
+                    tc = token.schemas.TokenCreate(name=secret_name)
+                    agt_token = await token.crud.create_token(
+                        db, org_id, agt.user_id, tc  # type: ignore
+                    )
+
+            s.set_attribute("agent_token_id", str(agt_token.id))
+
+            return agt_token.token.decode("utf-8")
 
 
 async def delete_cloud_resources(
