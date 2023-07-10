@@ -3,7 +3,7 @@ name: verify_certificate
 target: reliability
 category: tls
 type: probe
-module: chaosreliably.activities.tls.probes
+module: chaosreliably.tls.probes
 description: Performs a range of checks on the certificate of a remote endpoint
 layout: ../../../layouts/ActivityLayout.astro
 assistant: |
@@ -12,12 +12,12 @@ block: hypothesis
 tolerance: true
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | probe               |
+|            |                                     |
+| ---------- | ----------------------------------- |
+| **Type**   | probe                               |
 | **Module** | chaosreliably.activities.dns.probes |
-| **Name**   | resolve_name        |
-| **Return** | list                 |
+| **Name**   | resolve_name                        |
+| **Return** | list                                |
 
 **Usage**
 
@@ -32,8 +32,8 @@ JSON
     "module": "chaosreliably.activities.tls.probes",
     "func": "verify_certificate",
     "arguments": {
-        "host": "",
-        "port": 443
+      "host": "",
+      "port": 443
     }
   }
 }
@@ -49,19 +49,18 @@ provider:
   module: chaosreliably.activities.tls.probes
   type: python
   arguments:
-    host: ''
+    host: ""
     port: 443
 ```
 
 **Arguments**
 
-| Name          | Type | Default | Required | Title | Description |
-| ------------- | ---- | ------- | -------- | ------- | -------- |
-| **host** | string |     | Yes       | Host | A reachable host presenting a certificate |
-| **port**      | integer | 443    | Yes       | Port | Port to connect to be served the certificate on the host |
-| **expire_after**      | string | "7d"    | No | Expires After       | Threshold below which the verification should fail because it's close to the expiry date of the certificate |
-| **alt_names** | list | null | No       | Alternative Names | List of alternative names supported by this certificate |
-
+| Name             | Type    | Default | Required | Title             | Description                                                                                                 |
+| ---------------- | ------- | ------- | -------- | ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| **host**         | string  |         | Yes      | Host              | A reachable host presenting a certificate                                                                   |
+| **port**         | integer | 443     | Yes      | Port              | Port to connect to be served the certificate on the host                                                    |
+| **expire_after** | string  | "7d"    | No       | Expires After     | Threshold below which the verification should fail because it's close to the expiry date of the certificate |
+| **alt_names**    | list    | null    | No       | Alternative Names | List of alternative names supported by this certificate                                                     |
 
 Performs a range of checks on the certificate of the remote endpoint:
 
