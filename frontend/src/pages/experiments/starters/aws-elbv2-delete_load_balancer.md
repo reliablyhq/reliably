@@ -5,19 +5,20 @@ category: ELBv2
 type: action
 module: chaosaws.elbv2.actions
 description: Deletes the provided load balancer(s)
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.elbv2.actions |
-| **Name**              | delete_load_balancer |
-| **Return**              | None |
+|            |                        |
+| ---------- | ---------------------- |
+| **Type**   | action                 |
+| **Module** | chaosaws.elbv2.actions |
+| **Name**   | delete_load_balancer   |
+| **Return** | None                   |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "delete-load-balancer",
@@ -34,6 +35,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: delete-load-balancer
 provider:
@@ -47,9 +49,9 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **load_balancer_names**      | list |  | Yes | Load Balancer Names | List of LB names |
+| Name                    | Type | Default | Required | Title               | Description      |
+| ----------------------- | ---- | ------- | -------- | ------------------- | ---------------- |
+| **load_balancer_names** | list |         | Yes      | Load Balancer Names | List of LB names |
 
 **Signature**
 

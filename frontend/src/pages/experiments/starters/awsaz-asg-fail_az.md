@@ -5,15 +5,15 @@ category: AZ:ASG
 type: action
 module: azchaosaws.asg.actions
 description: Simulates the loss of an AZ in an AWS Region for AutoScalingGroups
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | azchaosaws.asg.actions |
-| **Name**              | fail_az |
-| **Return**              | mapping |
+|            |                        |
+| ---------- | ---------------------- |
+| **Type**   | action                 |
+| **Module** | azchaosaws.asg.actions |
+| **Name**   | fail_az                |
+| **Return** | mapping                |
 
 This function simulates the loss of an AZ in an AWS Region for AutoScalingGroups by removing subnets of the AZ in the ASGs or update its min, max and desired capacity to 0 if it's only configured for scaling in a single AZ. It also suspends the process of AZ Rebalancing of the ASG.
 
@@ -22,6 +22,7 @@ Conflicts with `eks.fail_az`: ensure that ASGs that belong to EKS clusters are n
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "fail_az",
@@ -39,11 +40,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: fail_az
 provider:
   arguments:
-    az: ''
+    az: ""
     dry_run: true
   func: fail_az
   module: azchaosaws.asg.actions
@@ -53,12 +55,11 @@ type: action
 
 **Arguments**
 
-
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **az**      | string |  | Yes | Availability Zone | AZ to target |
-| **tags**      | List[Dict[str, str]] | ` [{"Key": "AZ_FAILURE", "Value": "True"}]` | No | Match only resources with these tags |
-| **dry_run**      | bool | false | No | Dry Run | Only perform a dry run for it |
+| Name        | Type                 | Default                                     | Required | Title                                | Description                   |
+| ----------- | -------------------- | ------------------------------------------- | -------- | ------------------------------------ | ----------------------------- |
+| **az**      | string               |                                             | Yes      | Availability Zone                    | AZ to target                  |
+| **tags**    | List[Dict[str, str]] | ` [{"Key": "AZ_FAILURE", "Value": "True"}]` | No       | Match only resources with these tags |
+| **dry_run** | bool                 | false                                       | No       | Dry Run                              | Only perform a dry run for it |
 
 **Return structure**
 

@@ -5,15 +5,15 @@ category: WebApp
 type: action
 module: chaosazure.webapp.actions
 description: Delete a web app at random
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosazure.vmss.actions |
-| **Name**              | stop_vmss |
-| **Return**              | None |
+|            |                         |
+| ---------- | ----------------------- |
+| **Type**   | action                  |
+| **Module** | chaosazure.vmss.actions |
+| **Name**   | stop_vmss               |
+| **Return** | None                    |
 
 **Usage**
 
@@ -44,12 +44,12 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **filter**      | string | null | No | Filter | Target filter selector |
+| Name       | Type   | Default | Required | Title  | Description            |
+| ---------- | ------ | ------- | -------- | ------ | ---------------------- |
+| **filter** | string | null    | No       | Filter | Target filter selector |
 
 If the filter is omitted all virtual machine scale sets in the subscription will be selected as potential chaos candidates.
-    
+
 Filtering example: `'where resourceGroup=="myresourcegroup" and name="myresourcename"'`
 
 **Be aware**: Deleting a web app is an invasive action. You will not be

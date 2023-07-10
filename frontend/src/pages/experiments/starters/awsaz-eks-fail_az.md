@@ -6,15 +6,15 @@ type: action
 module: azchaosaws.eks.actions
 description: |
   Simulates the loss of an AZ in an AWS Region for EKS clusters with managed nodegroups
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | azchaosaws.eks.actions |
-| **Name**              | fail_az |
-| **Return**              | mapping |
+|            |                        |
+| ---------- | ---------------------- |
+| **Type**   | action                 |
+| **Module** | azchaosaws.eks.actions |
+| **Name**   | fail_az                |
+| **Return** | mapping                |
 
 This function simulates the loss of an AZ in an AWS Region for EKS clusters with managed nodegroups. All nodegroups within the tagged clusters will be affected.
 For network failure type, it uses a blackhole network ACL with deny all traffic. For instance failure type, it stops normal instances with force; stops persistent spot instances; cancels spot requests and terminates one-time spot instances.
@@ -23,6 +23,7 @@ Ensure your target clusters are tagged. ASG(s) that are part of the managed node
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "fail_az",
@@ -40,11 +41,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: fail_az
 provider:
   arguments:
-    az: ''
+    az: ""
     dry_run: true
   func: fail_az
   module: azchaosaws.eks.actions
@@ -54,22 +56,22 @@ type: action
 
 **Arguments**
 
-
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **az**      | string |  | Yes | Availability Zone | AZ to target |
-| **tags**      | List[Dict[str, str]] | `[{"Key": "AZ_FAILURE", "Value": "True"}]` | No | Match only resources with these tags |
-| **failure_type**      | str | network | No | Failure Type | Type of failure to apply: network, instance
-| **dry_run**      | bool | false | No | Dry Run | Only perform a dry run for it |
+| Name             | Type                 | Default                                    | Required | Title                                | Description                                 |
+| ---------------- | -------------------- | ------------------------------------------ | -------- | ------------------------------------ | ------------------------------------------- |
+| **az**           | string               |                                            | Yes      | Availability Zone                    | AZ to target                                |
+| **tags**         | List[Dict[str, str]] | `[{"Key": "AZ_FAILURE", "Value": "True"}]` | No       | Match only resources with these tags |
+| **failure_type** | str                  | network                                    | No       | Failure Type                         | Type of failure to apply: network, instance |
+| **dry_run**      | bool                 | false                                      | No       | Dry Run                              | Only perform a dry run for it               |
 
 Required:
-* az (str): An availability zone
-* dry_run (bool): The boolean flag to simulate a dry run or not. Setting to True will only run read-only operations and not make changes to resources. (Accepted values: True | False)
+
+- az (str): An availability zone
+- dry_run (bool): The boolean flag to simulate a dry run or not. Setting to True will only run read-only operations and not make changes to resources. (Accepted values: True | False)
 
 Optional:
-* failure_type: The failure type to simulate. (Accepted values: "network" | "instance") (Default: "network")
-* tags: A list of key/value pair to identify the cluster(s) by. (Default: `[{"AZ_FAILURE": "True"}]`)
 
+- failure_type: The failure type to simulate. (Accepted values: "network" | "instance") (Default: "network")
+- tags: A list of key/value pair to identify the cluster(s) by. (Default: `[{"AZ_FAILURE": "True"}]`)
 
 **Return structure**
 
@@ -134,7 +136,7 @@ Optional:
       ]
     }
   ]
-}  
+}
 ```
 
 **Signature**

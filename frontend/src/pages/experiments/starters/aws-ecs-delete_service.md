@@ -5,15 +5,15 @@ category: ECS
 type: action
 module: chaosaws.ecs.actions
 description: Delete an ECS service
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.ecs.actions |
-| **Name**              | delete_service |
-| **Return**              | mapping |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.ecs.actions |
+| **Name**   | delete_service       |
+| **Return** | mapping              |
 
 Update a given ECS service by updating it to set the desired count of tasks
 to 0 then delete it. If not provided, a random one will be picked up
@@ -26,6 +26,7 @@ default cluster will be picked up.
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "delete-service",
@@ -39,6 +40,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: delete-service
 provider:
@@ -50,11 +52,11 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **service**      | string | null | No | Service | Name of the target service |
-| **cluster**      | string | null | No | Cluster | Name of the target ECS cluster |
-| **service_pattern**      | string | null | No | Service Pattern | you can set this instead of a service name |
+| Name                | Type   | Default | Required | Title           | Description                                |
+| ------------------- | ------ | ------- | -------- | --------------- | ------------------------------------------ |
+| **service**         | string | null    | No       | Service         | Name of the target service                 |
+| **cluster**         | string | null    | No       | Cluster         | Name of the target ECS cluster             |
+| **service_pattern** | string | null    | No       | Service Pattern | you can set this instead of a service name |
 
 **Signature**
 

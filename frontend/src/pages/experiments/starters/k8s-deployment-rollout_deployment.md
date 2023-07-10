@@ -4,16 +4,16 @@ target: Kubernetes
 category: Deployment
 type: action
 module: chaosk8s.deployment.probes
-description: Rollout a deployment. 
-layout: ../../../layouts/ActivityLayout.astro
+description: Rollout a deployment.
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosk8s.deployment.actions |
-| **Name**              | rollout_deployment |
-| **Return**              | None |
+|            |                             |
+| ---------- | --------------------------- |
+| **Type**   | action                      |
+| **Module** | chaosk8s.deployment.actions |
+| **Name**   | rollout_deployment          |
+| **Return** | None                        |
 
 **Usage**
 
@@ -44,11 +44,10 @@ type: action
 
 **Arguments**
 
-
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **name**      | string | | Yes | Name | Name of the deployment |
-| **ns**      | string | "default" | Yes | Namespace | |
+| Name     | Type   | Default   | Required | Title     | Description            |
+| -------- | ------ | --------- | -------- | --------- | ---------------------- |
+| **name** | string |           | Yes      | Name      | Name of the deployment |
+| **ns**   | string | "default" | Yes      | Namespace |                        |
 
 **Signature**
 

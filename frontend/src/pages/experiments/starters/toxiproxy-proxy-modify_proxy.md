@@ -5,15 +5,15 @@ category: Proxy
 type: action
 module: chaostoxi.proxy.actions
 description: Modify the configuration of a given proxy
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaostoxi.proxy.actions |
-| **Name**              | modify_proxy |
-| **Return**              | None |
+|            |                         |
+| ---------- | ----------------------- |
+| **Type**   | action                  |
+| **Module** | chaostoxi.proxy.actions |
+| **Name**   | modify_proxy            |
+| **Return** | None                    |
 
 **Usage**
 
@@ -40,7 +40,7 @@ YAML
 name: modify-proxy
 provider:
   arguments:
-    proxy_name: ''
+    proxy_name: ""
   func: modify_proxy
   module: chaostoxi.proxy.actions
   type: python
@@ -49,12 +49,12 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **proxy_name**      | string |  | Yes | Proxy Name | Name of the proxy |
-| **listen_address**      | string | null | No | Listening Address | Listening address of the proxy |
-| **upstream_address**      | string | null | No | Upstream Address | Upstream address |
-| **enabled**      | boolean | null | No | Enabled | Whether this proxy is enabled or not |
+| Name                 | Type    | Default | Required | Title             | Description                          |
+| -------------------- | ------- | ------- | -------- | ----------------- | ------------------------------------ |
+| **proxy_name**       | string  |         | Yes      | Proxy Name        | Name of the proxy                    |
+| **listen_address**   | string  | null    | No       | Listening Address | Listening address of the proxy       |
+| **upstream_address** | string  | null    | No       | Upstream Address  | Upstream address                     |
+| **enabled**          | boolean | null    | No       | Enabled           | Whether this proxy is enabled or not |
 
 Use this action to change the upstream configuration.
 Only arguments supplied result in modification of the proxy.

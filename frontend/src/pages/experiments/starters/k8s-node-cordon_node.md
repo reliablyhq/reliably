@@ -6,15 +6,15 @@ type: action
 module: chaosk8s.node.actions
 description: |
   Cordon nodes matching the given label or name, so that no pods are scheduled on them any longer
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosk8s.node.actions |
-| **Name**              | cordon_node |
-| **Return**              | None |
+|            |                       |
+| ---------- | --------------------- |
+| **Type**   | action                |
+| **Module** | chaosk8s.node.actions |
+| **Name**   | cordon_node           |
+| **Return** | None                  |
 
 **Usage**
 
@@ -45,11 +45,10 @@ type: action
 
 **Arguments**
 
-
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **name**      | string |  | No | Name | Specifiy a node name or a label selector below |
-| **label_selector**      | string | null | No | Label Selector | Selectors to target the appropriate nodes |
+| Name               | Type   | Default | Required | Title          | Description                                    |
+| ------------------ | ------ | ------- | -------- | -------------- | ---------------------------------------------- |
+| **name**           | string |         | No       | Name           | Specifiy a node name or a label selector below |
+| **label_selector** | string | null    | No       | Label Selector | Selectors to target the appropriate nodes      |
 
 **Signature**
 

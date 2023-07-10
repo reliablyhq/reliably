@@ -5,15 +5,15 @@ category: Deployment
 type: action
 module: chaosk8s.deployment.actions
 description: Create a deployment described by a deployment manifest
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosk8s.deployment.actions |
-| **Name**              | create_deployment |
-| **Return**              | None |
+|            |                             |
+| ---------- | --------------------------- |
+| **Type**   | action                      |
+| **Module** | chaosk8s.deployment.actions |
+| **Name**   | create_deployment           |
+| **Return** | None                        |
 
 **Usage**
 
@@ -40,7 +40,7 @@ YAML
 name: create-deployment
 provider:
   arguments:
-    spec_path: ''
+    spec_path: ""
   func: create_deployment
   module: chaosk8s.deployment.actions
   type: python
@@ -49,11 +49,10 @@ type: action
 
 **Arguments**
 
-
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **ns**      | string | "default" | Yes | Namespace | |
-| **spec_path**      | string | null | No | Name | Local path to the deployment manifest |
+| Name          | Type   | Default   | Required | Title     | Description                           |
+| ------------- | ------ | --------- | -------- | --------- | ------------------------------------- |
+| **ns**        | string | "default" | Yes      | Namespace |                                       |
+| **spec_path** | string | null      | No       | Name      | Local path to the deployment manifest |
 
 **Signature**
 

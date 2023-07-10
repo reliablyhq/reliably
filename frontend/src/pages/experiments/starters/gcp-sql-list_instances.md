@@ -6,15 +6,15 @@ type: probe
 module: chaosgcp.sql.probes
 description: |
   Lists Cloud SQL instances in a given project in the alphabetical order of the instance name
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosgcp.sql.probes |
-| **Name**              | list_instances |
-| **Return**              | mapping |
+|            |                     |
+| ---------- | ------------------- |
+| **Type**   | probe               |
+| **Module** | chaosgcp.sql.probes |
+| **Name**   | list_instances      |
+| **Return** | mapping             |
 
 **Usage**
 
@@ -46,8 +46,7 @@ type: probe
 **Arguments**
 
 | Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-
+| ---- | ---- | ------- | -------- | ----- | ----------- |
 
 See [https://cloud.google.com/sql/docs/postgres/admin-api/v1beta4/instances/list](https://cloud.google.com/sql/docs/postgres/admin-api/v1beta4/instances/list)
 

@@ -5,19 +5,20 @@ category: Lambda
 type: action
 module: chaosaws.awslambda.actions
 description: Sets the function timeout
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.awslambda.actions |
-| **Name**              | put_function_timeout |
-| **Return**              | mapping |
+|            |                            |
+| ---------- | -------------------------- |
+| **Type**   | action                     |
+| **Module** | chaosaws.awslambda.actions |
+| **Name**   | put_function_timeout       |
+| **Return** | mapping                    |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "put-function-timeout",
@@ -35,11 +36,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: put-function-timeout
 provider:
   arguments:
-    function_name: ''
+    function_name: ""
     timeout: 0
   func: put_function_timeout
   module: chaosaws.awslambda.actions
@@ -49,10 +51,10 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **function_name**      | string |  | Yes | Function Name | Name of the function |
-| **timeout**      | integer |  | Yes | Timeout | New timeout to set on function |
+| Name              | Type    | Default | Required | Title         | Description                    |
+| ----------------- | ------- | ------- | -------- | ------------- | ------------------------------ |
+| **function_name** | string  |         | Yes      | Function Name | Name of the function           |
+| **timeout**       | integer |         | Yes      | Timeout       | New timeout to set on function |
 
 The input timeout argument is specified in seconds.
 

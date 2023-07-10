@@ -5,19 +5,20 @@ category: Machine
 type: probe
 module: chaosazure.machine.probes
 description: Return count of Azure virtual machines
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosazure.machine.probes |
-| **Name**              | count_machines |
-| **Return**              | integer |
+|            |                           |
+| ---------- | ------------------------- |
+| **Type**   | probe                     |
+| **Module** | chaosazure.machine.probes |
+| **Name**   | count_machines            |
+| **Return** | integer                   |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "count-machines",
@@ -31,6 +32,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: count-machines
 provider:
@@ -42,9 +44,9 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **filter**      | string | null | No | Filter | Target filter selector |
+| Name       | Type   | Default | Required | Title  | Description            |
+| ---------- | ------ | ------- | -------- | ------ | ---------------------- |
+| **filter** | string | null    | No       | Filter | Target filter selector |
 
 Filtering example: `'where resourceGroup=="myresourcegroup" and name="myresourcename"'`
 

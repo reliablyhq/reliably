@@ -5,7 +5,7 @@ category: dns
 type: probe
 module: chaosreliably.activities.dns.probes
 description: Resolve a domain for a specific type from the given nameservers
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 assistant: |
   What are the reliability risks of DNS not resolving a domain?
 ---

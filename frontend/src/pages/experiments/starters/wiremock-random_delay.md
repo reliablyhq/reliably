@@ -5,15 +5,15 @@ category: Wiremock
 type: action
 module: chaoswm.wiremock.actions
 description: Adds a random delay to a list of mapppings
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaoswm.actions |
-| **Name**              | random_delay |
-| **Return**              | list |
+|            |                 |
+| ---------- | --------------- |
+| **Type**   | action          |
+| **Module** | chaoswm.actions |
+| **Name**   | random_delay    |
+| **Return** | list            |
 
 **Usage**
 
@@ -51,10 +51,10 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **filter**      | list |  | Yes | Filter | Filter to add random delay to |
-| **delayDistribution**      | object |  | Yes | Delay Distribution | How to distribute the delays across the filter results |
+| Name                  | Type   | Default | Required | Title              | Description                                            |
+| --------------------- | ------ | ------- | -------- | ------------------ | ------------------------------------------------------ |
+| **filter**            | list   |         | Yes      | Filter             | Filter to add random delay to                          |
+| **delayDistribution** | object |         | Yes      | Delay Distribution | How to distribute the delays across the filter results |
 
 **Signature**
 

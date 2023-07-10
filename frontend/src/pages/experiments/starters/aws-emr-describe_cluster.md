@@ -5,19 +5,20 @@ category: EMR
 type: probe
 module: chaosaws.emr.probes
 description: Describe a single EMR cluster
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.emr.probes |
-| **Name**              | describe_cluster |
-| **Return**              | mapping |
+|            |                     |
+| ---------- | ------------------- |
+| **Type**   | probe               |
+| **Module** | chaosaws.emr.probes |
+| **Name**   | describe_cluster    |
+| **Return** | mapping             |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "describe-cluster",
@@ -34,11 +35,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: describe-cluster
 provider:
   arguments:
-    cluster_id: ''
+    cluster_id: ""
   func: describe_cluster
   module: chaosaws.emr.probes
   type: python
@@ -47,9 +49,9 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **cluster_id**      | string |  | Yes | Cluster ID | |
+| Name           | Type   | Default | Required | Title      | Description |
+| -------------- | ------ | ------- | -------- | ---------- | ----------- |
+| **cluster_id** | string |         | Yes      | Cluster ID |             |
 
 **Signature**
 

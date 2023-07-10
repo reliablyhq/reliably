@@ -5,15 +5,15 @@ category: Wiremock
 type: utils
 module: chaoswm.wiremock.utils
 description: Test a connection to a host/port
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              |  |
-| **Module**            | chaoswm.utils |
-| **Name**              | can_connect_to |
-| **Return**              | boolean |
+|            |                |
+| ---------- | -------------- |
+| **Type**   |                |
+| **Module** | chaoswm.utils  |
+| **Name**   | can_connect_to |
+| **Return** | boolean        |
 
 **Usage**
 
@@ -41,20 +41,20 @@ YAML
 name: can-connect-to
 provider:
   arguments:
-    host: ''
+    host: ""
     port: 0
   func: can_connect_to
   module: chaoswm.utils
   type: python
-type: ''
+type: ""
 ```
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **host**      | string |  | Yes | Hostname | WireMock hostname |
-| **port**      | integer |  | Yes | Port | WireMock port |
+| Name     | Type    | Default | Required | Title    | Description       |
+| -------- | ------- | ------- | -------- | -------- | ----------------- |
+| **host** | string  |         | Yes      | Hostname | WireMock hostname |
+| **port** | integer |         | Yes      | Port     | WireMock port     |
 
 **Signature**
 

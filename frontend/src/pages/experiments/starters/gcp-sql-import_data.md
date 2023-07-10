@@ -6,15 +6,15 @@ type: action
 module: chaosgcp.sql.actions
 description: |
   Imports data into a Cloud SQL instance from a SQL dump or CSV file in Cloud Storage
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosgcp.sql.actions |
-| **Name**              | import_data |
-| **Return**              | mapping |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosgcp.sql.actions |
+| **Name**   | import_data          |
+| **Return** | mapping              |
 
 **Usage**
 
@@ -43,9 +43,9 @@ YAML
 name: import-data
 provider:
   arguments:
-    database: ''
-    instance_id: ''
-    storage_uri: ''
+    database: ""
+    instance_id: ""
+    storage_uri: ""
   func: import_data
   module: chaosgcp.sql.actions
   type: python
@@ -54,17 +54,17 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **instance_id**      | string |  | Yes | Instance ID | Cloud SQL instance identifier |
-| **storage_uri**      | string |  | Yes | Storage URI | Cloud Storage URI of the SQL/CSV dump |
-| **database**      | string |  | Yes | Database | Name of the database to import into |
-| **project_id**      | string | null | No | Project ID | Google Cloud Project identifier | 
-| **file_type**      | string | "sql" | No | Dump file type: sql, csv |
-| **import_user**      | string | null | No | Import User | Name of the user to import with |
-| **table**      | string | null | No | Table | Name of the table to import |
-| **columns**      | list | null | No | Columns | Which columns to import |
-| **wait_until_complete**      | boolean | true | No | Wait Until Complete | Wait until operation has completed |
+| Name                    | Type    | Default | Required | Title                    | Description                           |
+| ----------------------- | ------- | ------- | -------- | ------------------------ | ------------------------------------- |
+| **instance_id**         | string  |         | Yes      | Instance ID              | Cloud SQL instance identifier         |
+| **storage_uri**         | string  |         | Yes      | Storage URI              | Cloud Storage URI of the SQL/CSV dump |
+| **database**            | string  |         | Yes      | Database                 | Name of the database to import into   |
+| **project_id**          | string  | null    | No       | Project ID               | Google Cloud Project identifier       |
+| **file_type**           | string  | "sql"   | No       | Dump file type: sql, csv |
+| **import_user**         | string  | null    | No       | Import User              | Name of the user to import with       |
+| **table**               | string  | null    | No       | Table                    | Name of the table to import           |
+| **columns**             | list    | null    | No       | Columns                  | Which columns to import               |
+| **wait_until_complete** | boolean | true    | No       | Wait Until Complete      | Wait until operation has completed    |
 
 Data is imported as a SQL dump or CSV file.
 

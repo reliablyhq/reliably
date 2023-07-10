@@ -5,15 +5,15 @@ category: Deployment
 type: action
 module: chaosk8s.deployment.actions
 description: Delete a deployment
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosk8s.deployment.actions |
-| **Name**              | delete_deployment |
-| **Return**              | None |
+|            |                             |
+| ---------- | --------------------------- |
+| **Type**   | action                      |
+| **Module** | chaosk8s.deployment.actions |
+| **Name**   | delete_deployment           |
+| **Return** | None                        |
 
 **Usage**
 
@@ -44,12 +44,11 @@ type: action
 
 **Arguments**
 
-
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **ns**      | string | "default" | Yes | Namespace | |
-| **name**      | string | null | No | Name | Name of the deployment |
-| **label_selector**      | string | null | No | Label Selector | Use selectors instead of a single name |
+| Name               | Type   | Default   | Required | Title          | Description                            |
+| ------------------ | ------ | --------- | -------- | -------------- | -------------------------------------- |
+| **ns**             | string | "default" | Yes      | Namespace      |                                        |
+| **name**           | string | null      | No       | Name           | Name of the deployment                 |
+| **label_selector** | string | null      | No       | Label Selector | Use selectors instead of a single name |
 
 **Signature**
 

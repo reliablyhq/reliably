@@ -5,15 +5,15 @@ category: Node
 type: probe
 module: chaosk8s.node.probes
 description: List Kubernetes worker nodes in your cluster
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosk8s.node.probes |
-| **Name**              | get_nodes |
-| **Return**              | None |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | probe                |
+| **Module** | chaosk8s.node.probes |
+| **Name**   | get_nodes            |
+| **Return** | None                 |
 
 **Usage**
 
@@ -44,10 +44,9 @@ type: probe
 
 **Arguments**
 
-
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **label_selector**      | string | null | No | Label Selector | Selectors to target the appropriate nodes |
+| Name               | Type   | Default | Required | Title          | Description                               |
+| ------------------ | ------ | ------- | -------- | -------------- | ----------------------------------------- |
+| **label_selector** | string | null    | No       | Label Selector | Selectors to target the appropriate nodes |
 
 You may filter nodes by specifying a label selector.
 

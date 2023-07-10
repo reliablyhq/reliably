@@ -5,15 +5,15 @@ category: Proxy
 type: action
 module: chaostoxi.proxy.actions
 description: Creates a proxy to which toxics can be added
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaostoxi.proxy.actions |
-| **Name**              | create_proxy |
-| **Return**              | None |
+|            |                         |
+| ---------- | ----------------------- |
+| **Type**   | action                  |
+| **Module** | chaostoxi.proxy.actions |
+| **Name**   | create_proxy            |
+| **Return** | None                    |
 
 **Usage**
 
@@ -42,8 +42,8 @@ YAML
 name: create-proxy
 provider:
   arguments:
-    proxy_name: ''
-    upstream_host: ''
+    proxy_name: ""
+    upstream_host: ""
     upstream_port: 0
   func: create_proxy
   module: chaostoxi.proxy.actions
@@ -53,14 +53,14 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **proxy_name**      | string |  | Yes | Proxy Name | Name of the proxy to create |
-| **upstream_host**      | string |  | Yes | Upstream Host | Host of the upstream server |
-| **upstream_port**      | integer |  | Yes | Upstream Port | Port of the upstream server |
-| **listen_host**      | string | "0.0.0.0" | No | Listening Host | Host of the listening server |
-| **listen_port**      | integer | 0 | No | Listening Port | Port of the listening server |
-| **enabled**      | boolean | true | No  |Enabled | Whether this proxy is enabled or not |
+| Name              | Type    | Default   | Required | Title          | Description                          |
+| ----------------- | ------- | --------- | -------- | -------------- | ------------------------------------ |
+| **proxy_name**    | string  |           | Yes      | Proxy Name     | Name of the proxy to create          |
+| **upstream_host** | string  |           | Yes      | Upstream Host  | Host of the upstream server          |
+| **upstream_port** | integer |           | Yes      | Upstream Port  | Port of the upstream server          |
+| **listen_host**   | string  | "0.0.0.0" | No       | Listening Host | Host of the listening server         |
+| **listen_port**   | integer | 0         | No       | Listening Port | Port of the listening server         |
+| **enabled**       | boolean | true      | No       | Enabled        | Whether this proxy is enabled or not |
 
 **Signature**
 

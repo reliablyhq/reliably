@@ -5,15 +5,15 @@ category: Wiremock
 type: action
 module: chaoswm.wiremock.actions
 description: Resets the WireMock server (deletes all mappings)
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaoswm.actions |
-| **Name**              | reset |
-| **Return**              | integer |
+|            |                 |
+| ---------- | --------------- |
+| **Type**   | action          |
+| **Module** | chaoswm.actions |
+| **Name**   | reset           |
+| **Return** | integer         |
 
 **Usage**
 
@@ -45,7 +45,7 @@ type: action
 **Arguments**
 
 | Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| ---- | ---- | ------- | -------- | ----- | ----------- |
 
 **Signature**
 

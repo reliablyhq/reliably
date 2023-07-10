@@ -5,7 +5,7 @@ category: VMSS
 type: action
 module: chaosazure.vmss.actions
 description: Delete a virtual machine scale set instance at random
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
 |            |                         |
@@ -44,9 +44,9 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **filter**      | string | null | No | Filter | Target filter selector |
+| Name       | Type   | Default | Required | Title  | Description            |
+| ---------- | ------ | ------- | -------- | ------ | ---------------------- |
+| **filter** | string | null    | No       | Filter | Target filter selector |
 
 If the filter is omitted all virtual machine scale sets in the subscription will be selected as potential chaos candidates.
 

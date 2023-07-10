@@ -5,15 +5,15 @@ category: Spring
 type: probe
 module: chaosspring.spring.probes
 description: Get the current assaults configuration from the specified service
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosspring.probes |
-| **Name**              | assaults_configuration |
-| **Return**              | mapping |
+|            |                        |
+| ---------- | ---------------------- |
+| **Type**   | probe                  |
+| **Module** | chaosspring.probes     |
+| **Name**   | assaults_configuration |
+| **Return** | mapping                |
 
 **Usage**
 
@@ -40,7 +40,7 @@ YAML
 name: assaults-configuration
 provider:
   arguments:
-    base_url: ''
+    base_url: ""
   func: assaults_configuration
   module: chaosspring.probes
   type: python
@@ -49,12 +49,11 @@ type: probe
 
 **Arguments**
 
-
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **base_url**      | string |  | Yes | Base URL | URL of the Chaos Monkery service |
-| **headers**      | mapping | null | No | Headers | Headers to pass to the call |
-| **timeout**      | number | null | No | Timeout | Call must suceeed within this timeout period |
+| Name         | Type    | Default | Required | Title    | Description                                  |
+| ------------ | ------- | ------- | -------- | -------- | -------------------------------------------- |
+| **base_url** | string  |         | Yes      | Base URL | URL of the Chaos Monkery service             |
+| **headers**  | mapping | null    | No       | Headers  | Headers to pass to the call                  |
+| **timeout**  | number  | null    | No       | Timeout  | Call must suceeed within this timeout period |
 
 **Signature**
 
