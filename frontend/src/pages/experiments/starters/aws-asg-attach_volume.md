@@ -5,19 +5,20 @@ category: ASG
 type: action
 module: chaosaws.asg.actions
 description: Attaches ebs volumes that have been previously detached
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.asg.actions |
-| **Name**              | attach_volume |
-| **Return**              | list |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.asg.actions |
+| **Name**   | attach_volume        |
+| **Return** | list                 |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "attach-volume",
@@ -31,6 +32,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: attach-volume
 provider:
@@ -42,16 +44,18 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **asg_names**      | list | null | No |
-| **tags**      | list | null | No |
+| Name          | Type | Default | Required |
+| ------------- | ---- | ------- | -------- |
+| **asg_names** | list | null    | No       |
+| **tags**      | list | null    | No       |
 
 One of
-* asg_names [list]: one or more asg names
-* tags [list]: key/value pairs to identify asgs by
+
+- asg_names [list]: one or more asg names
+- tags [list]: key/value pairs to identify asgs by
 
 `tags` are expected as a list of dictionary objects:
+
 ```json
 [
   {'Key': 'TagKey1', 'Value': 'TagValue1'},
@@ -59,7 +63,6 @@ One of
   ...
 ]
 ```
-
 
 **Signature**
 

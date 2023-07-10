@@ -5,15 +5,15 @@ category: SQL
 type: action
 module: chaosgcp.sql.actions
 description: Exports data from a Cloud SQL instance to a Cloud Storage bucket
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosgcp.sql.actions |
-| **Name**              | export_data |
-| **Return**              | mapping |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosgcp.sql.actions |
+| **Name**   | export_data          |
+| **Return** | mapping              |
 
 **Usage**
 
@@ -41,8 +41,8 @@ YAML
 name: export-data
 provider:
   arguments:
-    instance_id: ''
-    storage_uri: ''
+    instance_id: ""
+    storage_uri: ""
   func: export_data
   module: chaosgcp.sql.actions
   type: python
@@ -51,16 +51,16 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **instance_id**      | string |  | Yes |
-| **storage_uri**      | string |  | Yes |
-| **project_id**      | string | null | No |
-| **file_type**      | string | "sql" | No |
-| **databases**      | list | null | No |
-| **tables**      | list | null | No |
-| **export_schema_only**      | boolean | false | No |
-| **wait_until_complete**      | boolean | true | No |
+| Name                    | Type    | Default | Required |
+| ----------------------- | ------- | ------- | -------- |
+| **instance_id**         | string  |         | Yes      |
+| **storage_uri**         | string  |         | Yes      |
+| **project_id**          | string  | null    | No       |
+| **file_type**           | string  | "sql"   | No       |
+| **databases**           | list    | null    | No       |
+| **tables**              | list    | null    | No       |
+| **export_schema_only**  | boolean | false   | No       |
+| **wait_until_complete** | boolean | true    | No       |
 
 Data is exported as a SQL dump or CSV file.
 

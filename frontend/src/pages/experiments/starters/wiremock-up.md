@@ -5,15 +5,15 @@ category: Wiremock
 type: action
 module: chaoswm.wiremock.actions
 description: Deletes all delays connected with a list of mappings
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaoswm.actions |
-| **Name**              | up |
-| **Return**              | list |
+|            |                 |
+| ---------- | --------------- |
+| **Type**   | action          |
+| **Module** | chaoswm.actions |
+| **Name**   | up              |
+| **Return** | list            |
 
 **Usage**
 
@@ -49,9 +49,9 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **filter**      | list |  | Yes |
+| Name       | Type | Default | Required |
+| ---------- | ---- | ------- | -------- |
+| **filter** | list |         | Yes      |
 
 **Signature**
 

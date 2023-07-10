@@ -5,15 +5,15 @@ category: VMSS
 type: action
 module: chaosazure.vmss.actions
 description: Restart a virtual machine scale set instance at random
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosazure.vmss.actions |
-| **Name**              | restart_vmss |
-| **Return**              | None |
+|            |                         |
+| ---------- | ----------------------- |
+| **Type**   | action                  |
+| **Module** | chaosazure.vmss.actions |
+| **Name**   | restart_vmss            |
+| **Return** | None                    |
 
 **Usage**
 

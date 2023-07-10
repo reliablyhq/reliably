@@ -6,15 +6,15 @@ type: probe
 module: chaosprometheus.prometheus.probes
 description: |
   Run a range query against a Prometheus server and returns its result as-is
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosprometheus.probes |
-| **Name**              | query_interval |
-| **Return**              | mapping |
+|            |                        |
+| ---------- | ---------------------- |
+| **Type**   | probe                  |
+| **Module** | chaosprometheus.probes |
+| **Name**   | query_interval         |
+| **Return** | mapping                |
 
 **Usage**
 
@@ -43,9 +43,9 @@ YAML
 name: query-interval
 provider:
   arguments:
-    end: ''
-    query: ''
-    start: ''
+    end: ""
+    query: ""
+    start: ""
   func: query_interval
   module: chaosprometheus.probes
   type: python
@@ -54,13 +54,13 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **query**      | string |  | Yes |
-| **start**      | string |  | Yes |
-| **end**      | string |  | Yes |
-| **step**      | integer | 1 | No |
-| **timeout**      | number | null | No |
+| Name        | Type    | Default | Required |
+| ----------- | ------- | ------- | -------- |
+| **query**   | string  |         | Yes      |
+| **start**   | string  |         | Yes      |
+| **end**     | string  |         | Yes      |
+| **step**    | integer | 1       | No       |
+| **timeout** | number  | null    | No       |
 
 **Signature**
 

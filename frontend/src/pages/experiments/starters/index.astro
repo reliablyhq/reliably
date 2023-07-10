@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import PageTitle from "@/components/_ui/PageTitle.astro";
-import ActivityCard from "@/components/activities/ActivityCard.astro";
+import ActivityCard from "@/components/starters/ActivityCard.astro";
 
 const activities = await Astro.glob("./*.md");
 
@@ -16,10 +15,15 @@ activities.sort((a, b) => {
   description="Reliably offers more than 200 actions and probes to create chaos engineering experiments in a large array of systems."
 >
   <div class="container">
-    <PageTitle center={true}>Actions and Probes</PageTitle>
+    <header class="pageHeader">
+      <div>
+        <h1 class="pageHeader__title">Starters</h1>
+      </div>
+      <div class="pageHeader__actions"></div>
+    </header>
 
     <section class="activities">
-      <div class="activitiesIntroduction block-center">
+      <div class="activitiesIntroduction">
         <p>
           This page lists all the activities available for your chaos
           engineering experiments in Reliably. There are two main types of
@@ -36,7 +40,7 @@ activities.sort((a, b) => {
       </div>
 
       <form class="activitiesFilters form">
-        <div class="input-wrapper">
+        <div class="inputWrapper">
           <label for="afTarget">Target</label>
           <select
             id="afTarget"
@@ -60,7 +64,7 @@ activities.sort((a, b) => {
             <option value="chaoswm">WireMock</option>
           </select>
         </div>
-        <div class="input-wrapper">
+        <div class="inputWrapper">
           <label for="afCategory">Service</label>
           <select
             id="afCategory"
@@ -70,7 +74,7 @@ activities.sort((a, b) => {
             <option value="">Select a target provider first</option>
           </select>
         </div>
-        <div class="input-wrapper">
+        <div class="inputWrapper">
           <label for="afType">Type</label>
           <select
             id="afType"
@@ -86,11 +90,13 @@ activities.sort((a, b) => {
         </div>
       </form>
       <ul class="list-reset" id="activitiesList">
-        {activities.map((activity) => (
-          <li>
-            <ActivityCard post={activity} />
-          </li>
-        ))}
+        {
+          activities.map((activity) => (
+            <li>
+              <ActivityCard post={activity} />
+            </li>
+          ))
+        }
       </ul>
     </section>
   </div>
@@ -452,8 +458,8 @@ activities.sort((a, b) => {
       margin-bottom: var(--space-large);
       max-width: 90rem;
 
-      color: var(--text-color-dim);
-      font-size: 2rem;
+      // color: var(--text-color-dim);
+      font-size: 1.6rem;
     }
 
     .activitiesFilters {
@@ -463,15 +469,15 @@ activities.sort((a, b) => {
       margin-bottom: var(--space-medium);
       padding: var(--space-small);
 
-      background-color: white;
+      background-color: var(--grey-100);
       border-radius: var(--border-radius-m);
 
       @media (min-width: 38rem) {
         flex-direction: row;
       }
 
-      .input-wrapper {
-        margin-top: 0;
+      .inputWrapper {
+        margin-top: 0 !important;
       }
     }
     ul {

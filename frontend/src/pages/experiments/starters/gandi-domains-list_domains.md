@@ -6,19 +6,20 @@ type: probe
 module: chaosgandi.domains.probes
 description: |
   List all domains or those matching the given TLD or FQDN filters and return the list as-is
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosgandi.domains.probes |
-| **Name**              | list_domains |
-| **Return**              | list |
+|            |                           |
+| ---------- | ------------------------- |
+| **Type**   | probe                     |
+| **Module** | chaosgandi.domains.probes |
+| **Name**   | list_domains              |
+| **Return** | list                      |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "list-domains",
@@ -32,6 +33,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: list-domains
 provider:
@@ -43,10 +45,10 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **fqdn_filter**      | string | null | No |
-| **tld_filter**      | string | null | No |
+| Name            | Type   | Default | Required |
+| --------------- | ------ | ------- | -------- |
+| **fqdn_filter** | string | null    | No       |
+| **tld_filter**  | string | null    | No       |
 
 See [https://api.gandi.net/docs/domains/#v5-domain-domains](https://api.gandi.net/docs/domains/#v5-domain-domains)
 

@@ -5,19 +5,20 @@ category: CloudWatch
 type: probe
 module: chaosaws.cloudwatch.probes
 description: Get the value of a statistical calculation for a given metric
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.cloudwatch.probes |
-| **Name**              | get_metric_statistics |
-| **Return**              | None |
+|            |                            |
+| ---------- | -------------------------- |
+| **Type**   | probe                      |
+| **Module** | chaosaws.cloudwatch.probes |
+| **Name**   | get_metric_statistics      |
+| **Return** | None                       |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "get-metric-statistics",
@@ -35,12 +36,13 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: get-metric-statistics
 provider:
   arguments:
-    metric_name: ''
-    namespace: ''
+    metric_name: ""
+    namespace: ""
   func: get_metric_statistics
   module: chaosaws.cloudwatch.probes
   type: python
@@ -49,19 +51,18 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **namespace**      | string |  | Yes |
-| **metric_name**      | string |  | Yes |
-| **dimension_name**      | string | null | No |
-| **dimension_value**      | string | null | No |
-| **dimensions**      | list | null | No |
-| **duration**      | integer | 60 | No |
-| **offset**      | integer | 0 | No |
-| **statistic**      | string | null | No |
-| **extended_statistic**      | string | null | No |
-| **unit**      | string | null | No |
-
+| Name                   | Type    | Default | Required |
+| ---------------------- | ------- | ------- | -------- |
+| **namespace**          | string  |         | Yes      |
+| **metric_name**        | string  |         | Yes      |
+| **dimension_name**     | string  | null    | No       |
+| **dimension_value**    | string  | null    | No       |
+| **dimensions**         | list    | null    | No       |
+| **duration**           | integer | 60      | No       |
+| **offset**             | integer | 0       | No       |
+| **statistic**          | string  | null    | No       |
+| **extended_statistic** | string  | null    | No       |
+| **unit**               | string  | null    | No       |
 
 The period for which the calculation will be performed is specified by a duration and an offset from the current time. Both are specified in seconds.
 

@@ -6,19 +6,20 @@ type: action
 module: chaosaws.ec2.actions
 description: |
   Detaches a random (non-root) ebs volume from one or more EC2 instances
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.ec2.actions |
-| **Name**              | detach_random_volume |
-| **Return**              | list |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.ec2.actions |
+| **Name**   | detach_random_volume |
+| **Return** | list                 |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "detach-random-volume",
@@ -32,6 +33,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: detach-random-volume
 provider:
@@ -43,15 +45,16 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **instance_ids**      | list | null | No |
-| **filters**      | list | null | No |
-| **force**      | boolean | true | No |
+| Name             | Type    | Default | Required |
+| ---------------- | ------- | ------- | -------- |
+| **instance_ids** | list    | null    | No       |
+| **filters**      | list    | null    | No       |
+| **force**        | boolean | true    | No       |
 
 One of:
-* instance_ids: a list of one or more ec2 instance ids
-* filters: a list of key/value pairs to pull ec2 instances
+
+- instance_ids: a list of one or more ec2 instance ids
+- filters: a list of key/value pairs to pull ec2 instances
 
 force: force detach volume (default: true)
 

@@ -5,15 +5,15 @@ category: Node
 type: action
 module: chaosk8s.node.actions
 description: Create one new node in the cluster
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosk8s.node.actions |
-| **Name**              | create_node |
-| **Return**              | kubernetes.client.models.v1_node.V1Node |
+|            |                                         |
+| ---------- | --------------------------------------- |
+| **Type**   | action                                  |
+| **Module** | chaosk8s.node.actions                   |
+| **Name**   | create_node                             |
+| **Return** | kubernetes.client.models.v1_node.V1Node |
 
 **Usage**
 
@@ -44,10 +44,10 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **meta**      | mapping | null | No |
-| **spec**      | mapping | null | No |
+| Name     | Type    | Default | Required |
+| -------- | ------- | ------- | -------- |
+| **meta** | mapping | null    | No       |
+| **spec** | mapping | null    | No       |
 
 Due to the way things work on certain cloud providers, you won't be able to use this meaningfully on them. For instance on GCE, this will likely fail.
 

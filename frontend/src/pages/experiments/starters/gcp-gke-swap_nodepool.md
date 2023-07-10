@@ -6,15 +6,15 @@ type: action
 module: chaosgcp.gke.actions
 description: |
   Create a new nodepool, drain the old one so pods can be rescheduled on the new pool
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosgcp.gke.nodepool.actions |
-| **Name**              | swap_nodepool |
-| **Return**              | mapping |
+|            |                               |
+| ---------- | ----------------------------- |
+| **Type**   | action                        |
+| **Module** | chaosgcp.gke.nodepool.actions |
+| **Name**   | swap_nodepool                 |
+| **Return** | mapping                       |
 
 **Usage**
 
@@ -43,7 +43,7 @@ name: swap-nodepool
 provider:
   arguments:
     new_nodepool_body: {}
-    old_node_pool_id: ''
+    old_node_pool_id: ""
   func: swap_nodepool
   module: chaosgcp.gke.nodepool.actions
   type: python
@@ -52,13 +52,13 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **old_node_pool_id**      | string |  | Yes |
-| **new_nodepool_body**      | mapping |  | Yes |
-| **wait_until_complete**      | boolean | true | No |
-| **delete_old_node_pool**      | boolean | false | No |
-| **drain_timeout**      | integer | 120 | No |
+| Name                     | Type    | Default | Required |
+| ------------------------ | ------- | ------- | -------- |
+| **old_node_pool_id**     | string  |         | Yes      |
+| **new_nodepool_body**    | mapping |         | Yes      |
+| **wait_until_complete**  | boolean | true    | No       |
+| **delete_old_node_pool** | boolean | false   | No       |
+| **drain_timeout**        | integer | 120     | No       |
 
 The old node pool is only deleted if `delete_old_node_pool` is set to
 `True`, which is not the default. Otherwise, the old node pool is left

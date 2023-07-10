@@ -6,20 +6,20 @@ type: probe
 module: chaosaws.asg.probes
 description: |
   Determines if the provided autoscaling groups are in the provided subnets
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.asg.probes |
-| **Name**              | has_subnets |
-| **Return**              | boolean |
+|            |                     |
+| ---------- | ------------------- |
+| **Type**   | probe               |
+| **Module** | chaosaws.asg.probes |
+| **Name**   | has_subnets         |
+| **Return** | boolean             |
 
 **Usage**
 
-
 JSON
+
 ```json
 {
   "name": "has-subnets",
@@ -36,6 +36,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: has-subnets
 provider:
@@ -49,11 +50,11 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **subnets**      | list |  | Yes |
-| **asg_names**      | list | null | No |
-| **tags**      | list | null | No |
+| Name          | Type | Default | Required |
+| ------------- | ---- | ------- | -------- |
+| **subnets**   | list |         | Yes      |
+| **asg_names** | list | null    | No       |
+| **tags**      | list | null    | No       |
 
 **Signature**
 

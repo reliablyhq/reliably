@@ -5,19 +5,20 @@ category: ElastiCache
 type: action
 module: chaosaws.elasticache.actions
 description: Deletes one or more cache clusters and creates a final snapshot
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.elasticache.actions |
-| **Name**              | delete_cache_clusters |
-| **Return**              | list |
+|            |                              |
+| ---------- | ---------------------------- |
+| **Type**   | action                       |
+| **Module** | chaosaws.elasticache.actions |
+| **Name**   | delete_cache_clusters        |
+| **Return** | list                         |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "delete-cache-clusters",
@@ -34,6 +35,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: delete-cache-clusters
 provider:
@@ -47,13 +49,13 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **cluster_ids**      | list |  | Yes |
-| **final_snapshot_id**      | string | null | No |
+| Name                  | Type   | Default | Required |
+| --------------------- | ------ | ------- | -------- |
+| **cluster_ids**       | list   |         | Yes      |
+| **final_snapshot_id** | string | null    | No       |
 
-* cluster_ids (list): a list of one or more cache cluster ids
-* final_snapshot_id (str): an identifier to give the final snapshot
+- cluster_ids (list): a list of one or more cache cluster ids
+- final_snapshot_id (str): an identifier to give the final snapshot
 
 **Signature**
 

@@ -5,19 +5,20 @@ category: Lambda
 type: action
 module: chaosaws.awslambda.actions
 description: Delete an event source mapping
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.awslambda.actions |
-| **Name**              | delete_event_source_mapping |
-| **Return**              | mapping |
+|            |                             |
+| ---------- | --------------------------- |
+| **Type**   | action                      |
+| **Module** | chaosaws.awslambda.actions  |
+| **Name**   | delete_event_source_mapping |
+| **Return** | mapping                     |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "delete-event-source-mapping",
@@ -34,11 +35,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: delete-event-source-mapping
 provider:
   arguments:
-    event_uuid: ''
+    event_uuid: ""
   func: delete_event_source_mapping
   module: chaosaws.awslambda.actions
   type: python
@@ -47,9 +49,9 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **event_uuid**      | string |  | Yes |
+| Name           | Type   | Default | Required |
+| -------------- | ------ | ------- | -------- |
+| **event_uuid** | string |         | Yes      |
 
 **Signature**
 

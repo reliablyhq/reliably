@@ -6,15 +6,15 @@ type: action
 module: chaosk8s.node.actions
 description: |
   Drain nodes matching the given label or name, so that no pods are scheduled on them any longer and running pods are evicted
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosk8s.node.actions |
-| **Name**              | drain_nodes |
-| **Return**              | boolean |
+|            |                       |
+| ---------- | --------------------- |
+| **Type**   | action                |
+| **Module** | chaosk8s.node.actions |
+| **Name**   | drain_nodes           |
+| **Return** | boolean               |
 
 **Usage**
 
@@ -45,15 +45,15 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **name**      | string | null | No |
-| **label_selector**      | string | null | No |
-| **delete_pods_with_local_storage**      | boolean | false | No |
-| **timeout**      | integer | 120 | No |
-| **count**      | integer | null | No |
-| **pod_label_selector**      | string | null | No |
-| **pod_namespace**      | string | null | No |
+| Name                               | Type    | Default | Required |
+| ---------------------------------- | ------- | ------- | -------- |
+| **name**                           | string  | null    | No       |
+| **label_selector**                 | string  | null    | No       |
+| **delete_pods_with_local_storage** | boolean | false   | No       |
+| **timeout**                        | integer | 120     | No       |
+| **count**                          | integer | null    | No       |
+| **pod_label_selector**             | string  | null    | No       |
+| **pod_namespace**                  | string  | null    | No       |
 
 This action does a similar job to `kubectl drain --ignore-daemonsets` or `kubectl drain --delete-local-data --ignore-daemonsets` if `delete_pods_with_local_storage` is set to `True`. There is no equivalent to the `kubectl drain --force` flag.
 

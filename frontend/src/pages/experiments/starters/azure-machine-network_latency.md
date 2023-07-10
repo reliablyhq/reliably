@@ -5,19 +5,20 @@ category: Machine
 type: action
 module: chaosazure.machine.actions
 description: Increases the response time of the virtual machine
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosazure.machine.actions |
-| **Name**              | network_latency |
-| **Return**              | None |
+|            |                            |
+| ---------- | -------------------------- |
+| **Type**   | action                     |
+| **Module** | chaosazure.machine.actions |
+| **Name**   | network_latency            |
+| **Return** | None                       |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "network-latency",
@@ -31,6 +32,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: network-latency
 provider:
@@ -42,13 +44,13 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **filter**      | string | null | No |
-| **duration**      | integer | 60 | No |
-| **delay**      | integer | 200 | No |
-| **jitter**      | integer | 50 | No |
-| **timeout**      | integer | 60 | No |
+| Name         | Type    | Default | Required |
+| ------------ | ------- | ------- | -------- |
+| **filter**   | string  | null    | No       |
+| **duration** | integer | 60      | No       |
+| **delay**    | integer | 200     | No       |
+| **jitter**   | integer | 50      | No       |
+| **timeout**  | integer | 60      | No       |
 
 filter (str, optional): Filter the virtual machines. If the filter is omitted all machines in the subscription will be selected as potential chaos candidates.
 

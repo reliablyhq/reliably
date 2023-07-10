@@ -5,19 +5,20 @@ category: EC2
 type: action
 module: chaosaws.ec2.actions
 description: Restarts one or more EC2 instances
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.ec2.actions |
-| **Name**              | restart_instances |
-| **Return**              | list |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.ec2.actions |
+| **Name**   | restart_instances    |
+| **Return** | list                 |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "restart-instances",
@@ -31,6 +32,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: restart-instances
 provider:
@@ -42,11 +44,11 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **instance_ids**      | list | null | No |
-| **az**      | string | null | No |
-| **filters**      | list | null | No |
+| Name             | Type   | Default | Required |
+| ---------------- | ------ | ------- | -------- |
+| **instance_ids** | list   | null    | No       |
+| **az**           | string | null    | No       |
+| **filters**      | list   | null    | No       |
 
 WARNING: If only an Availability Zone is provided, all instances in the
 provided AZ will be restarted.

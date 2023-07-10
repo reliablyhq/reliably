@@ -5,15 +5,15 @@ category: Utils
 type: probe
 module: chaosk8s.utils.probes
 description: Check all microservices in the system are running and available
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosk8s.probes |
-| **Name**              | all_microservices_healthy |
-| **Return**              | Tuple[Dict[str, Any], Dict[str, Any]] |
+|            |                                       |
+| ---------- | ------------------------------------- |
+| **Type**   | probe                                 |
+| **Module** | chaosk8s.probes                       |
+| **Name**   | all_microservices_healthy             |
+| **Return** | Tuple[Dict[str, Any], Dict[str, Any]] |
 
 **Usage**
 
@@ -44,9 +44,9 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **ns**      | string | "default" | No |
+| Name   | Type   | Default   | Required |
+| ------ | ------ | --------- | -------- |
+| **ns** | string | "default" | No       |
 
 Raises :exc:`chaoslib.exceptions.ActivityFailed` when the state is not as expected.
 

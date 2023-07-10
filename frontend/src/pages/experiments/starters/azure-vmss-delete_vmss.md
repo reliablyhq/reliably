@@ -5,7 +5,7 @@ category: VMSS
 type: action
 module: chaosazure.vmss.actions
 description: Delete a virtual machine scale set instance at random
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
 |            |                         |

@@ -5,19 +5,20 @@ category: RDS
 type: probe
 module: chaosaws.rds.probes
 description: Returns the selected instance's status
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.rds.probes |
-| **Name**              | instance_status |
-| **Return**              | Union[str, List[str]] |
+|            |                       |
+| ---------- | --------------------- |
+| **Type**   | probe                 |
+| **Module** | chaosaws.rds.probes   |
+| **Name**   | instance_status       |
+| **Return** | Union[str, List[str]] |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "instance-status",
@@ -31,6 +32,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: instance-status
 provider:
@@ -42,10 +44,10 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **instance_id**      | string | null | No |
-| **filters**      | list | null | No |
+| Name            | Type   | Default | Required |
+| --------------- | ------ | ------- | -------- |
+| **instance_id** | string | null    | No       |
+| **filters**     | list   | null    | No       |
 
 **Signature**
 

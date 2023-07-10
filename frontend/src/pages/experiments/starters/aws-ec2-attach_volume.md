@@ -6,19 +6,20 @@ type: action
 module: chaosaws.ec2.actions
 description: |
   Attaches a previously detached EBS volume to its associated EC2 instance
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.ec2.actions |
-| **Name**              | attach_volume |
-| **Return**              | list |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.ec2.actions |
+| **Name**   | attach_volume        |
+| **Return** | list                 |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "attach-volume",
@@ -32,6 +33,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: attach-volume
 provider:
@@ -43,17 +45,18 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **instance_ids**      | list | null | No |
-| **filters**      | list | null | No |
+| Name             | Type | Default | Required |
+| ---------------- | ---- | ------- | -------- |
+| **instance_ids** | list | null    | No       |
+| **filters**      | list | null    | No       |
 
 If neither 'instance_ids' or 'filters' are provided, all detached volumes
 will be reattached to their respective instances
 
 One of:
-* instance_ids: list: instance ids
-* filters: list: key/value pairs to pull ec2 instances
+
+- instance_ids: list: instance ids
+- filters: list: key/value pairs to pull ec2 instances
 
 **Signature**
 

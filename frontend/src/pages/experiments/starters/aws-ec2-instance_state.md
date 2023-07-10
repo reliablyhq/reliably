@@ -5,19 +5,20 @@ category: EC2
 type: probe
 module: chaosaws.ec2.probes
 description: Determines if EC2 instances match desired state
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.ec2.probes |
-| **Name**              | instance_state |
-| **Return**              | boolean |
+|            |                     |
+| ---------- | ------------------- |
+| **Type**   | probe               |
+| **Module** | chaosaws.ec2.probes |
+| **Name**   | instance_state      |
+| **Return** | boolean             |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "instance-state",
@@ -34,11 +35,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: instance-state
 provider:
   arguments:
-    state: ''
+    state: ""
   func: instance_state
   module: chaosaws.ec2.probes
   type: python
@@ -47,11 +49,11 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **state**      | string |  | Yes |
-| **instance_ids**      | list | null | No |
-| **filters**      | list | null | No |
+| Name             | Type   | Default | Required |
+| ---------------- | ------ | ------- | -------- |
+| **state**        | string |         | Yes      |
+| **instance_ids** | list   | null    | No       |
+| **filters**      | list   | null    | No       |
 
 For additional filter options, please refer to the documentation :
 [https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ec2.html#EC2.Client.describe_instances](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ec2.html#EC2.Client.describe_instances)

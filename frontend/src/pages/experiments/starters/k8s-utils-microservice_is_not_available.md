@@ -5,17 +5,17 @@ category: Utils
 type: probe
 module: chaosk8s.utils.probes
 description: Lookup pods in the specified namespace
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 setup: |
-    const name = '{name}';
+  const name = '{name}';
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosk8s.probes |
-| **Name**              | microservice_is_not_available |
-| **Return**              | boolean |
+|            |                               |
+| ---------- | ----------------------------- |
+| **Type**   | probe                         |
+| **Module** | chaosk8s.probes               |
+| **Name**   | microservice_is_not_available |
+| **Return** | boolean                       |
 
 **Usage**
 
@@ -42,7 +42,7 @@ YAML
 name: microservice-is-not-available
 provider:
   arguments:
-    name: ''
+    name: ""
   func: microservice_is_not_available
   module: chaosk8s.probes
   type: python
@@ -51,11 +51,11 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **name**      | string |  | Yes |
-| **ns**      | string | "default" | No |
-| **label_selector**      | string | "name in ({name})" | No |
+| Name               | Type   | Default            | Required |
+| ------------------ | ------ | ------------------ | -------- |
+| **name**           | string |                    | Yes      |
+| **ns**             | string | "default"          | No       |
+| **label_selector** | string | "name in ({name})" | No       |
 
 Lookup pods with a `name` label set to the given `name` in the specified `ns`.
 

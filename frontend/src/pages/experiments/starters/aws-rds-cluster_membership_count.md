@@ -5,19 +5,20 @@ category: RDS
 type: probe
 module: chaosaws.rds.probes
 description: Count the number of cluster memberships
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.rds.probes |
-| **Name**              | cluster_membership_count |
-| **Return**              | integer |
+|            |                          |
+| ---------- | ------------------------ |
+| **Type**   | probe                    |
+| **Module** | chaosaws.rds.probes      |
+| **Name**   | cluster_membership_count |
+| **Return** | integer                  |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "cluster-membership-count",
@@ -34,11 +35,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: cluster-membership-count
 provider:
   arguments:
-    cluster_id: ''
+    cluster_id: ""
   func: cluster_membership_count
   module: chaosaws.rds.probes
   type: python
@@ -47,9 +49,9 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **cluster_id**      | string |  | Yes |
+| Name           | Type   | Default | Required |
+| -------------- | ------ | ------- | -------- |
+| **cluster_id** | string |         | Yes      |
 
 **Signature**
 

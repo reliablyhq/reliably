@@ -5,19 +5,20 @@ category: Machine
 type: probe
 module: chaosazure.machine.probes
 description: Describe Azure virtual machines
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosazure.machine.probes |
-| **Name**              | describe_machines |
-| **Return**              | None |
+|            |                           |
+| ---------- | ------------------------- |
+| **Type**   | probe                     |
+| **Module** | chaosazure.machine.probes |
+| **Name**   | describe_machines         |
+| **Return** | None                      |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "describe-machines",
@@ -31,6 +32,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: describe-machines
 provider:
@@ -42,9 +44,9 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **filter**      | string | null | No |
+| Name       | Type   | Default | Required |
+| ---------- | ------ | ------- | -------- |
+| **filter** | string | null    | No       |
 
 If the filter is omitted all machines in the subscription will be selected as potential chaos candidates.
 

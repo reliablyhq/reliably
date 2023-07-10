@@ -5,19 +5,20 @@ category: EMR
 type: action
 module: chaosaws.emr.actions
 description: Modify the number of instances in an instance group
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.emr.actions |
-| **Name**              | modify_instance_fleet |
-| **Return**              | mapping |
+|            |                       |
+| ---------- | --------------------- |
+| **Type**   | action                |
+| **Module** | chaosaws.emr.actions  |
+| **Name**   | modify_instance_fleet |
+| **Return** | mapping               |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "modify-instance-groups-instance-count",
@@ -36,12 +37,13 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: modify-instance-groups-instance-count
 provider:
   arguments:
-    cluster_id: ''
-    group_id: ''
+    cluster_id: ""
+    group_id: ""
     instance_count: 0
   func: modify_instance_groups_instance_count
   module: chaosaws.emr.actions
@@ -51,15 +53,15 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **cluster_id**      | string |  | Yes |
-| **group_id**      | string |  | Yes |
-| **instance_count**      | integer |  | Yes |
+| Name               | Type    | Default | Required |
+| ------------------ | ------- | ------- | -------- |
+| **cluster_id**     | string  |         | Yes      |
+| **group_id**       | string  |         | Yes      |
+| **instance_count** | integer |         | Yes      |
 
-* cluster_id: The cluster id
-* group_id: The instance group id
-* instance_count: The target size for the instance group
+- cluster_id: The cluster id
+- group_id: The instance group id
+- instance_count: The target size for the instance group
 
 **Signature**
 

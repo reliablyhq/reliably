@@ -5,17 +5,17 @@ category: Utils
 type: action
 module: chaosk8s.utils.actions
 description: Kill a microservice
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 setup: |
-    const name = '{name}';
+  const name = '{name}';
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosk8s.actions |
-| **Name**              | kill_microservice |
-| **Return**              | None |
+|            |                   |
+| ---------- | ----------------- |
+| **Type**   | action            |
+| **Module** | chaosk8s.actions  |
+| **Name**   | kill_microservice |
+| **Return** | None              |
 
 **Usage**
 
@@ -42,7 +42,7 @@ YAML
 name: kill-microservice
 provider:
   arguments:
-    name: ''
+    name: ""
   func: kill_microservice
   module: chaosk8s.actions
   type: python
@@ -51,12 +51,11 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **name**      | string |  | Yes |
-| **ns**      | string | "default" | No |
-| **label_selector**      | string | "name in ({name})" | No |
-
+| Name               | Type   | Default            | Required |
+| ------------------ | ------ | ------------------ | -------- |
+| **name**           | string |                    | Yes      |
+| **ns**             | string | "default"          | No       |
+| **label_selector** | string | "name in ({name})" | No       |
 
 Kill a microservice by `name` in the namespace `ns`.
 

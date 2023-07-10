@@ -6,22 +6,22 @@ type: probe
 module: chaosaws.asg.probes
 description: |
   Wait until the desired number doesn't match the number of healthy instances for each of the auto-scaling groups matching tags provided
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.asg.probes |
-| **Name**              | wait_desired_not_equals_healthy_tags |
-| **Return**              | integer |
-
+|            |                                      |
+| ---------- | ------------------------------------ |
+| **Type**   | probe                                |
+| **Module** | chaosaws.asg.probes                  |
+| **Name**   | wait_desired_not_equals_healthy_tags |
+| **Return** | integer                              |
 
 Returns: Integer (number of seconds it took to wait) or `sys.maxsize` in case of timeout
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "wait-desired-not-equals-healthy-tags",
@@ -38,6 +38,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: wait-desired-not-equals-healthy-tags
 provider:
@@ -51,12 +52,13 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **tags**      | list |  | Yes |
-| **timeout**      | object | 300 | No |
+| Name        | Type   | Default | Required |
+| ----------- | ------ | ------- | -------- |
+| **tags**    | list   |         | Yes      |
+| **timeout** | object | 300     | No       |
 
 `tags` are expected as:
+
 ```json
 [{
     'Key': 'KeyName',

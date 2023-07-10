@@ -5,15 +5,15 @@ category: Wiremock
 type: action
 module: chaoswm.wiremock.actions
 description: Adds all mappings found in the passed folder
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaoswm.actions |
-| **Name**              | populate_from_dir |
-| **Return**              | list |
+|            |                   |
+| ---------- | ----------------- |
+| **Type**   | action            |
+| **Module** | chaoswm.actions   |
+| **Name**   | populate_from_dir |
+| **Return** | list              |
 
 **Usage**
 
@@ -44,9 +44,9 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **dir**      | string | "." | No |
+| Name    | Type   | Default | Required |
+| ------- | ------ | ------- | -------- |
+| **dir** | string | "."     | No       |
 
 Returns the list of ids of the mappings added
 

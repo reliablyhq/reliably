@@ -5,15 +5,15 @@ category: Spring
 type: probe
 module: chaosspring.spring.probes
 description: Enquire whether Chaos Monkey is enabled on the specified service
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosspring.probes |
-| **Name**              | chaosmonkey_enabled |
-| **Return**              | boolean |
+|            |                     |
+| ---------- | ------------------- |
+| **Type**   | probe               |
+| **Module** | chaosspring.probes  |
+| **Name**   | chaosmonkey_enabled |
+| **Return** | boolean             |
 
 **Usage**
 
@@ -40,7 +40,7 @@ YAML
 name: chaosmonkey-enabled
 provider:
   arguments:
-    base_url: ''
+    base_url: ""
   func: chaosmonkey_enabled
   module: chaosspring.probes
   type: python
@@ -49,11 +49,11 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **base_url**      | string |  | Yes |
-| **headers**      | mapping | null | No |
-| **timeout**      | number | null | No |
+| Name         | Type    | Default | Required |
+| ------------ | ------- | ------- | -------- |
+| **base_url** | string  |         | Yes      |
+| **headers**  | mapping | null    | No       |
+| **timeout**  | number  | null    | No       |
 
 **Signature**
 

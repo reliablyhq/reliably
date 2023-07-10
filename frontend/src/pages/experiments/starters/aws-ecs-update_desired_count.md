@@ -5,19 +5,20 @@ category: ECS
 type: action
 module: chaosaws.ecs.actions
 description: Set the number of desired tasks for an ECS service
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.ecs.actions |
-| **Name**              | update_desired_count |
-| **Return**              | mapping |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.ecs.actions |
+| **Name**   | update_desired_count |
+| **Return** | mapping              |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "update-desired-count",
@@ -36,13 +37,14 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: update-desired-count
 provider:
   arguments:
-    cluster: ''
+    cluster: ""
     desired_count: 0
-    service: ''
+    service: ""
   func: update_desired_count
   module: chaosaws.ecs.actions
   type: python
@@ -51,17 +53,18 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **cluster**      | string |  | Yes |
-| **service**      | string |  | Yes |
-| **desired_count**      | integer |  | Yes |
+| Name              | Type    | Default | Required |
+| ----------------- | ------- | ------- | -------- |
+| **cluster**       | string  |         | Yes      |
+| **service**       | string  |         | Yes      |
+| **desired_count** | integer |         | Yes      |
 
-* cluster: The ECS cluster name or ARN
-* service: The ECS service name
-* desired_count: The number of instantiation of the tasks to run
+- cluster: The ECS cluster name or ARN
+- service: The ECS service name
+- desired_count: The number of instantiation of the tasks to run
 
 Example
+
 ```json
 "method": {
   "type": "action",

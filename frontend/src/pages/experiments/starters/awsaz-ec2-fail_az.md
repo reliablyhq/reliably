@@ -5,17 +5,17 @@ category: AZ:EC2
 type: action
 module: azchaosaws.ec2.actions
 description: Simulates the loss of an AZ in an AWS Region for EC2
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 setup: |
-    const default_tags = '{"Key": "AZ_FAILURE", "Value": "True"}';
+  const default_tags = '{"Key": "AZ_FAILURE", "Value": "True"}';
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | azchaosaws.ec2.actions |
-| **Name**              | fail_az |
-| **Return**              | mapping |
+|            |                        |
+| ---------- | ---------------------- |
+| **Type**   | action                 |
+| **Module** | azchaosaws.ec2.actions |
+| **Name**   | fail_az                |
+| **Return** | mapping                |
 
 This function simulates the lost of an AZ in an AWS Region for EC2.
 For network failure type, it uses a blackhole network ACL with deny all traffic. For instance failure type, it stops normal instances with force; stops persistent spot instances; cancels spot requests and terminates one-time spot instances.
@@ -25,6 +25,7 @@ Instances that are not in pending or running state will still be captured and st
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "fail_az",
@@ -42,11 +43,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: fail_az
 provider:
   arguments:
-    az: ''
+    az: ""
     dry_run: true
   func: fail_az
   module: azchaosaws.ec2.actions
@@ -56,24 +58,27 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **az**      | string |  | No |
-| **dry_run**      | bool |  | Yes |
-| **failure_type**      | str | network | No |
-| **filters**      | List[Dict[str, Any]] |  | No |
-| **state_path**      | str | fail_az.ec2.json | No |
+| Name             | Type                 | Default          | Required |
+| ---------------- | -------------------- | ---------------- | -------- |
+| **az**           | string               |                  | No       |
+| **dry_run**      | bool                 |                  | Yes      |
+| **failure_type** | str                  | network          | No       |
+| **filters**      | List[Dict[str, Any]] |                  | No       |
+| **state_path**   | str                  | fail_az.ec2.json | No       |
 
 Required:
-* dry_run (bool): The boolean flag to simulate a dry run or not. Setting to True will only run read-only operations and not make changes to resources. (Accepted values: True | False)
+
+- dry_run (bool): The boolean flag to simulate a dry run or not. Setting to True will only run read-only operations and not make changes to resources. (Accepted values: True | False)
 
 At least one of:
-* az (str): An availability zone
-* filters (List[Dict[str, Any]]): A list of key/value pair to identify subnets by. Provide availability-zone filter if az is not specified.
+
+- az (str): An availability zone
+- filters (List[Dict[str, Any]]): A list of key/value pair to identify subnets by. Provide availability-zone filter if az is not specified.
 
 Optional:
-* failure_type (str): The failure type to simulate. (Accepted values: "network" | "instance") (Default: "network")
-* state_path (str): Path to generate the state data (Default: fail_az.ec2.json). This file is used for recover_az (rollback).
+
+- failure_type (str): The failure type to simulate. (Accepted values: "network" | "instance") (Default: "network")
+- state_path (str): Path to generate the state data (Default: fail_az.ec2.json). This file is used for recover_az (rollback).
 
 **Return structure**
 

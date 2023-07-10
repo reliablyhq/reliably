@@ -5,15 +5,15 @@ category: Cluster
 type: probe
 module: chaosservicefabric.cluster.probes
 description: Get Chaos report using the Service Fabric API
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosservicefabric.cluster.probes |
-| **Name**              | chaos_report |
-| **Return**              | mapping |
+|            |                                   |
+| ---------- | --------------------------------- |
+| **Type**   | probe                             |
+| **Module** | chaosservicefabric.cluster.probes |
+| **Name**   | chaos_report                      |
+| **Return** | mapping                           |
 
 **Usage**
 
@@ -44,11 +44,11 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **timeout**      | integer | 60 | No |
-| **start_time_utc**      | string | null | No |
-| **end_time_utc**      | string | null | No |
+| Name               | Type    | Default | Required |
+| ------------------ | ------- | ------- | -------- |
+| **timeout**        | integer | 60      | No       |
+| **start_time_utc** | string  | null    | No       |
+| **end_time_utc**   | string  | null    | No       |
 
 Uses the Service Fabric Chaos Parameters API: [https://docs.microsoft.com/en-us/rest/api/servicefabric/sfclient-v60-model-chaosparameters](https://docs.microsoft.com/en-us/rest/api/servicefabric/sfclient-v60-model-chaosparameters)
 

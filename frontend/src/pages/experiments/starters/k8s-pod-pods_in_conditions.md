@@ -5,15 +5,15 @@ category: Pod
 type: probe
 module: chaosk8s.pod.probes
 description: Lookup a pod by `label_selector` in the namespace `ns`.
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosk8s.pod.probes |
-| **Name**              | pods_in_conditions |
-| **Return**              | boolean |
+|            |                     |
+| ---------- | ------------------- |
+| **Type**   | probe               |
+| **Module** | chaosk8s.pod.probes |
+| **Name**   | pods_in_conditions  |
+| **Return** | boolean             |
 
 **Usage**
 
@@ -42,7 +42,7 @@ name: pods-in-conditions
 provider:
   arguments:
     conditions: []
-    label_selector: ''
+    label_selector: ""
   func: pods_in_conditions
   module: chaosk8s.pod.probes
   type: python
@@ -51,11 +51,11 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **label_selector**      | string |  | Yes |
-| **conditions**      | list |  | Yes |
-| **ns**      | string | "default" | No |
+| Name               | Type   | Default   | Required |
+| ------------------ | ------ | --------- | -------- |
+| **label_selector** | string |           | Yes      |
+| **conditions**     | list   |           | Yes      |
+| **ns**             | string | "default" | No       |
 
 Raises :exc:`chaoslib.exceptions.ActivityFailed` if one of the given conditions type/status is not as expected
 

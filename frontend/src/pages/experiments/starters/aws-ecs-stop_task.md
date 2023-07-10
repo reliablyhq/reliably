@@ -6,19 +6,20 @@ type: action
 module: chaosaws.ecs.actions
 description: |
   Stop a given ECS task instance. If no task_id is provided, a random task of the given service is stopped
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.ecs.actions |
-| **Name**              | stop_task |
-| **Return**              | mapping |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.ecs.actions |
+| **Name**   | stop_task            |
+| **Return** | mapping              |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "stop-task",
@@ -32,6 +33,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: stop-task
 provider:
@@ -43,12 +45,12 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **cluster**      | string | null | No |
-| **task_id**      | string | null | No |
-| **service**      | string | null | No |
-| **reason**      | string | "Chaos Testing" | No |
+| Name        | Type   | Default         | Required |
+| ----------- | ------ | --------------- | -------- |
+| **cluster** | string | null            | No       |
+| **task_id** | string | null            | No       |
+| **service** | string | null            | No       |
+| **reason**  | string | "Chaos Testing" | No       |
 
 **Signature**
 

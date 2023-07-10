@@ -5,19 +5,20 @@ category: RDS
 type: action
 module: chaosaws.rds.actions
 description: Forces a reboot of your DB instance
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.rds.actions |
-| **Name**              | reboot_db_instance |
-| **Return**              | mapping |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.rds.actions |
+| **Name**   | reboot_db_instance   |
+| **Return** | mapping              |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "reboot-db-instance",
@@ -34,11 +35,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: reboot-db-instance
 provider:
   arguments:
-    db_instance_identifier: ''
+    db_instance_identifier: ""
   func: reboot_db_instance
   module: chaosaws.rds.actions
   type: python
@@ -47,10 +49,10 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **db_instance_identifier**      | string |  | Yes |
-| **force_failover**      | boolean | false | No |
+| Name                       | Type    | Default | Required |
+| -------------------------- | ------- | ------- | -------- |
+| **db_instance_identifier** | string  |         | Yes      |
+| **force_failover**         | boolean | false   | No       |
 
 **Signature**
 

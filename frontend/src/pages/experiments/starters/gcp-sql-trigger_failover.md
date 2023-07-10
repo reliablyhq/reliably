@@ -5,15 +5,15 @@ category: SQL
 type: action
 module: chaosgcp.sql.actions
 description: Causes a high-availability Cloud SQL instance to failover
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosgcp.sql.actions |
-| **Name**              | trigger_failover |
-| **Return**              | mapping |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosgcp.sql.actions |
+| **Name**   | trigger_failover     |
+| **Return** | mapping              |
 
 **Usage**
 
@@ -40,7 +40,7 @@ YAML
 name: trigger-failover
 provider:
   arguments:
-    instance_id: ''
+    instance_id: ""
   func: trigger_failover
   module: chaosgcp.sql.actions
   type: python
@@ -49,15 +49,15 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **instance_id**      | string |  | Yes |
-| **wait_until_complete**      | boolean | true | No |
-| **settings_version**      | integer | null | No |
+| Name                    | Type    | Default | Required |
+| ----------------------- | ------- | ------- | -------- |
+| **instance_id**         | string  |         | Yes      |
+| **wait_until_complete** | boolean | true    | No       |
+| **settings_version**    | integer | null    | No       |
 
-* instance_id: Cloud SQL instance ID.
-* wait_until_complete: wait for the operation in progress to complete.
-* settings_version: The current settings version of this instance.
+- instance_id: Cloud SQL instance ID.
+- wait_until_complete: wait for the operation in progress to complete.
+- settings_version: The current settings version of this instance.
 
 See [https://cloud.google.com/sql/docs/postgres/admin-api/v1beta4/instances/failover](https://cloud.google.com/sql/docs/postgres/admin-api/v1beta4/instances/failover)
 

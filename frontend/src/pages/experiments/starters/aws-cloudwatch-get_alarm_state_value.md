@@ -5,15 +5,15 @@ category: CloudWatch
 type: probe
 module: chaosaws.cloudwatch.probes
 description: Return the state value of an alarm
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.cloudwatch.probes |
-| **Name**              | get_alarm_state_value |
-| **Return**              | string |
+|            |                            |
+| ---------- | -------------------------- |
+| **Type**   | probe                      |
+| **Module** | chaosaws.cloudwatch.probes |
+| **Name**   | get_alarm_state_value      |
+| **Return** | string                     |
 
 The possible alarm state values are described in the documentation
 [https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/cloudwatch.html#CloudWatch.Client.describe_alarms](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/cloudwatch.html#CloudWatch.Client.describe_alarms)
@@ -21,6 +21,7 @@ The possible alarm state values are described in the documentation
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "get-alarm-state-value",
@@ -37,11 +38,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: get-alarm-state-value
 provider:
   arguments:
-    alarm_name: ''
+    alarm_name: ""
   func: get_alarm_state_value
   module: chaosaws.cloudwatch.probes
   type: python
@@ -50,9 +52,9 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **alarm_name**      | string |  | Yes |
+| Name           | Type   | Default | Required |
+| -------------- | ------ | ------- | -------- |
+| **alarm_name** | string |         | Yes      |
 
 **Signature**
 

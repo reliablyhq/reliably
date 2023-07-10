@@ -5,19 +5,20 @@ category: ECS
 type: probe
 module: chaosaws.ecs.probes
 description: Returns AWS response describing the specified cluster
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.ecs.probes |
-| **Name**              | describe_cluster |
-| **Return**              | mapping |
+|            |                     |
+| ---------- | ------------------- |
+| **Type**   | probe               |
+| **Module** | chaosaws.ecs.probes |
+| **Name**   | describe_cluster    |
+| **Return** | mapping             |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "describe-cluster",
@@ -34,11 +35,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: describe-cluster
 provider:
   arguments:
-    cluster: ''
+    cluster: ""
   func: describe_cluster
   module: chaosaws.ecs.probes
   type: python
@@ -47,13 +49,14 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **cluster**      | string |  | Yes |
+| Name        | Type   | Default | Required |
+| ----------- | ------ | ------- | -------- |
+| **cluster** | string |         | Yes      |
 
-* cluster: The ECS cluster name or ARN or ARN
+- cluster: The ECS cluster name or ARN or ARN
 
 Probe example:
+
 ```json
 "steady-state-hypothesis": {
   "title": "MyCluster has 3 running tasks",
@@ -79,7 +82,7 @@ Probe example:
 }
 ```
 
-A full list of possible paths can be found at 
+A full list of possible paths can be found at
 [https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ecs.html#ECS.Client.describe_clusters](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ecs.html#ECS.Client.describe_clusters)
 
 **Signature**

@@ -5,19 +5,20 @@ category: ASG
 type: probe
 module: chaosaws.asg.probes
 description: Determines if one or more processes on an ASG are suspended.
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.asg.probes |
-| **Name**              | process_is_suspended |
-| **Return**              | boolean |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | probe                |
+| **Module** | chaosaws.asg.probes  |
+| **Name**   | process_is_suspended |
+| **Return** | boolean              |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "process-is-suspended",
@@ -31,6 +32,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: process-is-suspended
 provider:
@@ -42,11 +44,11 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **asg_names**      | list | null | No |
-| **tags**      | list | null | No |
-| **process_names**      | list | null | No |
+| Name              | Type | Default | Required |
+| ----------------- | ---- | ------- | -------- |
+| **asg_names**     | list | null    | No       |
+| **tags**          | list | null    | No       |
+| **process_names** | list | null    | No       |
 
 **Signature**
 

@@ -5,15 +5,15 @@ category: Wiremock
 type: utils
 module: chaoswm.wiremock.utils
 description: Check configuration contains valid WireMock settings
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              |  |
-| **Module**            | chaoswm.utils |
-| **Name**              | check_configuration |
-| **Return**              | boolean |
+|            |                     |
+| ---------- | ------------------- |
+| **Type**   |                     |
+| **Module** | chaoswm.utils       |
+| **Name**   | check_configuration |
+| **Return** | boolean             |
 
 **Usage**
 
@@ -39,14 +39,14 @@ provider:
   func: check_configuration
   module: chaoswm.utils
   type: python
-type: ''
+type: ""
 ```
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **c**      | mapping | null | No |
+| Name  | Type    | Default | Required |
+| ----- | ------- | ------- | -------- |
+| **c** | mapping | null    | No       |
 
 **Signature**
 

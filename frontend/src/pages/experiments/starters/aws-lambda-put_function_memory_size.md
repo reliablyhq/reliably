@@ -5,19 +5,20 @@ category: Lambda
 type: action
 module: chaosaws.awslambda.actions
 description: Sets the function memory size
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.awslambda.actions |
-| **Name**              | put_function_memory_size |
-| **Return**              | mapping |
+|            |                            |
+| ---------- | -------------------------- |
+| **Type**   | action                     |
+| **Module** | chaosaws.awslambda.actions |
+| **Name**   | put_function_memory_size   |
+| **Return** | mapping                    |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "put-function-memory-size",
@@ -35,11 +36,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: put-function-memory-size
 provider:
   arguments:
-    function_name: ''
+    function_name: ""
     memory_size: 0
   func: put_function_memory_size
   module: chaosaws.awslambda.actions
@@ -49,10 +51,10 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **function_name**      | string |  | Yes |
-| **memory_size**      | integer |  | Yes |
+| Name              | Type    | Default | Required |
+| ----------------- | ------- | ------- | -------- |
+| **function_name** | string  |         | Yes      |
+| **memory_size**   | integer |         | Yes      |
 
 Input memory_size argument is specified in megabytes.
 

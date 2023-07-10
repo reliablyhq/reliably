@@ -6,19 +6,20 @@ type: probe
 module: chaosaws.asg.probes
 description: |
   Reports the number of instances currently in the ASG by their health status
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.asg.probes |
-| **Name**              | instance_count_by_health |
-| **Return**              | integer |
+|            |                          |
+| ---------- | ------------------------ |
+| **Type**   | probe                    |
+| **Module** | chaosaws.asg.probes      |
+| **Name**   | instance_count_by_health |
+| **Return** | integer                  |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "instance-count-by-health",
@@ -32,6 +33,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: instance-count-by-health
 provider:
@@ -43,19 +45,21 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **asg_names**      | list | null | No |
-| **tags**      | list | null | No |
-| **count_healthy**      | boolean | true | No |
+| Name              | Type    | Default | Required |
+| ----------------- | ------- | ------- | -------- |
+| **asg_names**     | list    | null    | No       |
+| **tags**          | list    | null    | No       |
+| **count_healthy** | boolean | true    | No       |
 
 One of:
-* asg_names: a list of asg names to describe
-* tags: a list of key/value pairs to collect ASG(s)
+
+- asg_names: a list of asg names to describe
+- tags: a list of key/value pairs to collect ASG(s)
 
 count_healthy: boolean: true for healthy instance count, false for unhealthy instance count
 
 `tags` are expected as a list of dictionary objects:
+
 ```json
 [
     {'Key': 'TagKey1', 'Value': 'TagValue1'},

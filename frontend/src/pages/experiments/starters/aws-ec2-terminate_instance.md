@@ -5,19 +5,20 @@ category: EC2
 type: action
 module: chaosaws.ec2.actions
 description: Terminates a single EC2 instance
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.ec2.actions |
-| **Name**              | terminate_instance |
-| **Return**              | list |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.ec2.actions |
+| **Name**   | terminate_instance   |
+| **Return** | list                 |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "terminate-instance",
@@ -31,6 +32,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: terminate-instance
 provider:
@@ -42,11 +44,11 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **instance_id**      | string | null | No |
-| **az**      | string | null | No |
-| **filters**      | list | null | No |
+| Name            | Type   | Default | Required |
+| --------------- | ------ | ------- | -------- |
+| **instance_id** | string | null    | No       |
+| **az**          | string | null    | No       |
+| **filters**     | list   | null    | No       |
 
 An instance may be targeted by specifying it by instance-id. If only the availability zone is provided, a random instance in that AZ will be selected and terminated. For more control, please reference the available filters found: [https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ec2.html#EC2.Client.describe_instances](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ec2.html#EC2.Client.describe_instances)
 

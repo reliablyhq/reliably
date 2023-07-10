@@ -5,15 +5,15 @@ category: Spring
 type: probe
 module: chaosspring.spring.probes
 description: Get the current assaults configuration from the specified service
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosspring.probes |
-| **Name**              | assaults_configuration |
-| **Return**              | mapping |
+|            |                        |
+| ---------- | ---------------------- |
+| **Type**   | probe                  |
+| **Module** | chaosspring.probes     |
+| **Name**   | assaults_configuration |
+| **Return** | mapping                |
 
 **Usage**
 
@@ -40,7 +40,7 @@ YAML
 name: assaults-configuration
 provider:
   arguments:
-    base_url: ''
+    base_url: ""
   func: assaults_configuration
   module: chaosspring.probes
   type: python
@@ -49,11 +49,11 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **base_url**      | string |  | Yes |
-| **headers**      | mapping | null | No |
-| **timeout**      | number | null | No |
+| Name         | Type    | Default | Required |
+| ------------ | ------- | ------- | -------- |
+| **base_url** | string  |         | Yes      |
+| **headers**  | mapping | null    | No       |
+| **timeout**  | number  | null    | No       |
 
 **Signature**
 

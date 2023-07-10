@@ -5,15 +5,15 @@ category: Proxy
 type: action
 module: chaostoxi.proxy.actions
 description: Removes the proxy from the system
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaostoxi.proxy.actions |
-| **Name**              | delete_proxy |
-| **Return**              | None |
+|            |                         |
+| ---------- | ----------------------- |
+| **Type**   | action                  |
+| **Module** | chaostoxi.proxy.actions |
+| **Name**   | delete_proxy            |
+| **Return** | None                    |
 
 **Usage**
 
@@ -40,7 +40,7 @@ YAML
 name: delete-proxy
 provider:
   arguments:
-    proxy_name: ''
+    proxy_name: ""
   func: delete_proxy
   module: chaostoxi.proxy.actions
   type: python
@@ -49,9 +49,9 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **proxy_name**      | string |  | Yes |
+| Name           | Type   | Default | Required |
+| -------------- | ------ | ------- | -------- |
+| **proxy_name** | string |         | Yes      |
 
 **Signature**
 

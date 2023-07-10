@@ -6,19 +6,20 @@ type: probe
 module: chaosaws.asg.probes
 description: |
   Returns if desired number matches the number of healthy instances for each of the auto-scaling groups
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.asg.probes |
-| **Name**              | desired_equals_healthy |
-| **Return**              | boolean |
+|            |                        |
+| ---------- | ---------------------- |
+| **Type**   | probe                  |
+| **Module** | chaosaws.asg.probes    |
+| **Name**   | desired_equals_healthy |
+| **Return** | boolean                |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "desired-equals-healthy",
@@ -35,6 +36,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: desired-equals-healthy
 provider:
@@ -48,9 +50,9 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **asg_names**      | list |  | Yes |
+| Name          | Type | Default | Required |
+| ------------- | ---- | ------- | -------- |
+| **asg_names** | list |         | Yes      |
 
 **Signature**
 

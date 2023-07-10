@@ -6,19 +6,20 @@ type: probe
 module: chaosaws.asg.probes
 description: |
   Returns if desired number matches the number of healthy instances for each of the auto-scaling groups matching tags provided
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.asg.probes |
-| **Name**              | desired_equals_healthy_tags |
-| **Return**              | boolean |
+|            |                             |
+| ---------- | --------------------------- |
+| **Type**   | probe                       |
+| **Module** | chaosaws.asg.probes         |
+| **Name**   | desired_equals_healthy_tags |
+| **Return** | boolean                     |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "desired-equals-healthy-tags",
@@ -35,6 +36,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: desired-equals-healthy-tags
 provider:
@@ -48,11 +50,12 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **tags**      | list |  | Yes |
+| Name     | Type | Default | Required |
+| -------- | ---- | ------- | -------- |
+| **tags** | list |         | Yes      |
 
-`tags` are  expected as:
+`tags` are expected as:
+
 ```json
 [{
     'Key': 'KeyName',

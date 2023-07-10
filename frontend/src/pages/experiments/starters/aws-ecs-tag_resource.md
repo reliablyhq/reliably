@@ -5,19 +5,20 @@ category: ECS
 type: action
 module: chaosaws.ecs.actions
 description: Tags the provided resource(s) with provided tags
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.ecs.actions |
-| **Name**              | tag_resource |
-| **Return**              | None |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.ecs.actions |
+| **Name**   | tag_resource         |
+| **Return** | None                 |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "tag-resource",
@@ -35,11 +36,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: tag-resource
 provider:
   arguments:
-    resource_arn: ''
+    resource_arn: ""
     tags: []
   func: tag_resource
   module: chaosaws.ecs.actions
@@ -49,22 +51,23 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **tags**      | list |  | Yes |
-| **resource_arn**      | string |  | Yes |
+| Name             | Type   | Default | Required |
+| ---------------- | ------ | ------- | -------- |
+| **tags**         | list   |         | Yes      |
+| **resource_arn** | string |         | Yes      |
 
-* tags: A list of key/value pairs
-* resource_arn: The ARN of the resource to tag. Valid resources: capacity providers, tasks, services, task definitions, clusters, and container instances
+- tags: A list of key/value pairs
+- resource_arn: The ARN of the resource to tag. Valid resources: capacity providers, tasks, services, task definitions, clusters, and container instances
 
 For ECS resources, the long-form ARN must be used. See: [https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-account-settings.html#ecs-resource-arn-timeline](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-account-settings.html#ecs-resource-arn-timeline)
 
 Example
+
 ```json
 {
   "tags": [
-    {"key": "MyTagKey", "value": "MyTagValue"},
-    {"key": "MyOtherTagKey", "value": "MyOtherTagValue"}
+    { "key": "MyTagKey", "value": "MyTagValue" },
+    { "key": "MyOtherTagKey", "value": "MyOtherTagValue" }
   ],
   "resource_arn": "arn:aws:ecs:us-east-1:123456789012:cluster/name"
 }

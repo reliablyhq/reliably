@@ -6,19 +6,20 @@ type: action
 module: chaosaws.ec2.actions
 description: |
   Stop the given EC2 instances or, if none is provided, all instances of the given availability zone
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.ec2.actions |
-| **Name**              | stop_instance |
-| **Return**              | list |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.ec2.actions |
+| **Name**   | stop_instance        |
+| **Return** | list                 |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "stop-instances",
@@ -32,6 +33,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: stop-instances
 provider:
@@ -43,12 +45,12 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **instance_ids**      | list | null | No |
-| **az**      | string | null | No |
-| **filters**      | list | null | No |
-| **force**      | boolean | false | No |
+| Name             | Type    | Default | Required |
+| ---------------- | ------- | ------- | -------- |
+| **instance_ids** | list    | null    | No       |
+| **az**           | string  | null    | No       |
+| **filters**      | list    | null    | No       |
+| **force**        | boolean | false   | No       |
 
 If you need more control, you can also provide a list of filters following the documentation [https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ec2.html#EC2.Client.describe_instances](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ec2.html#EC2.Client.describe_instances)
 

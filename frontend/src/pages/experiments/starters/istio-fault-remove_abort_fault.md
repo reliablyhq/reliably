@@ -6,15 +6,15 @@ type: action
 module: chaosistio.fault.actions
 description: |
   Remove abort request faults from the virtual service identified by `name`
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosistio.fault.actions |
-| **Name**              | remove_abort_fault |
-| **Return**              | mapping |
+|            |                          |
+| ---------- | ------------------------ |
+| **Type**   | action                   |
+| **Module** | chaosistio.fault.actions |
+| **Name**   | remove_abort_fault       |
+| **Return** | mapping                  |
 
 **Usage**
 
@@ -43,7 +43,7 @@ name: remove-abort-fault
 provider:
   arguments:
     routes: []
-    virtual_service_name: ''
+    virtual_service_name: ""
   func: remove_abort_fault
   module: chaosistio.fault.actions
   type: python
@@ -52,12 +52,12 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **virtual_service_name**      | string |  | Yes |
-| **routes**      | list |  | Yes |
-| **ns**      | string | "default" | No |
-| **version**      | string | "networking.istio.io/v1alpha3" | No |
+| Name                     | Type   | Default                        | Required |
+| ------------------------ | ------ | ------------------------------ | -------- |
+| **virtual_service_name** | string |                                | Yes      |
+| **routes**               | list   |                                | Yes      |
+| **ns**                   | string | "default"                      | No       |
+| **version**              | string | "networking.istio.io/v1alpha3" | No       |
 
 See [https://istio.io/docs/reference/config/istio.networking.v1alpha3/#HTTPFaultInjection-Abort](See https://istio.io/docs/reference/config/istio.networking.v1alpha3/#HTTPFaultInjection-Abort)
 

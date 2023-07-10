@@ -6,22 +6,21 @@ type: action
 module: chaosaws.asg.actions
 description: |
   Detaches a random (non root) ebs volume from ec2 instances associated to an ASG
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.asg.actions |
-| **Name**              | detach_random_volume |
-| **Return**              | list |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.asg.actions |
+| **Name**   | detach_random_volume |
+| **Return** | list                 |
 
 **Usage**
 
-
 JSON
-```json
 
+```json
 {
   "name": "detach-random-volume",
   "type": "action",
@@ -31,12 +30,11 @@ JSON
     "func": "detach_random_volume"
   }
 }
-
 ```
 
 YAML
-```yaml
 
+```yaml
 name: detach-random-volume
 provider:
   func: detach_random_volume
@@ -45,14 +43,13 @@ provider:
 type: action
 ```
 
-
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **asg_names**      | list | null | No |
-| **tags**      | list | null | No |
-| **force**      | boolean | true | No |
+| Name          | Type    | Default | Required |
+| ------------- | ------- | ------- | -------- |
+| **asg_names** | list    | null    | No       |
+| **tags**      | list    | null    | No       |
+| **force**     | boolean | true    | No       |
 
 **Signature**
 

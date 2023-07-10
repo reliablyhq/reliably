@@ -6,15 +6,15 @@ type: action
 module: chaostoxi.toxic.actions
 description: |
   Add a delay to all data going through the proxy using a downstream with a toxicity of 100%
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaostoxi.toxic.actions |
-| **Name**              | create_latency_toxic |
-| **Return**              | mapping |
+|            |                         |
+| ---------- | ----------------------- |
+| **Type**   | action                  |
+| **Module** | chaostoxi.toxic.actions |
+| **Name**   | create_latency_toxic    |
+| **Return** | mapping                 |
 
 **Usage**
 
@@ -43,9 +43,9 @@ YAML
 name: create-latency-toxic
 provider:
   arguments:
-    for_proxy: ''
+    for_proxy: ""
     latency: 0
-    toxic_name: ''
+    toxic_name: ""
   func: create_latency_toxic
   module: chaostoxi.toxic.actions
   type: python
@@ -54,12 +54,12 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **for_proxy**      | string |  | Yes |
-| **toxic_name**      | string |  | Yes |
-| **latency**      | integer |  | Yes |
-| **jitter**      | integer | 0 | No |
+| Name           | Type    | Default | Required |
+| -------------- | ------- | ------- | -------- |
+| **for_proxy**  | string  |         | Yes      |
+| **toxic_name** | string  |         | Yes      |
+| **latency**    | integer |         | Yes      |
+| **jitter**     | integer | 0       | No       |
 
 **Signature**
 

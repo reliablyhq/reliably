@@ -5,19 +5,20 @@ category: CloudWatch
 type: action
 module: chaosaws.cloudwatch.actions
 description: Enables a CloudWatch rule
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.cloudwatch.actions |
-| **Name**              | enable_rule |
-| **Return**              | mapping |
+|            |                             |
+| ---------- | --------------------------- |
+| **Type**   | action                      |
+| **Module** | chaosaws.cloudwatch.actions |
+| **Name**   | enable_rule                 |
+| **Return** | mapping                     |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "enable-rule",
@@ -34,11 +35,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: enable-rule
 provider:
   arguments:
-    rule_name: ''
+    rule_name: ""
   func: enable_rule
   module: chaosaws.cloudwatch.actions
   type: python
@@ -47,9 +49,9 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **rule_name**      | string |  | Yes |
+| Name          | Type   | Default | Required |
+| ------------- | ------ | ------- | -------- |
+| **rule_name** | string |         | Yes      |
 
 **Signature**
 

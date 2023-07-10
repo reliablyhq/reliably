@@ -6,15 +6,15 @@ type: action
 module: chaosgcp.gke.actions
 description: |
   Delete node pool from the given cluster/zone of the provided project
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosgcp.gke.nodepool.actions |
-| **Name**              | delete_nodepool |
-| **Return**              | mapping |
+|            |                               |
+| ---------- | ----------------------------- |
+| **Type**   | action                        |
+| **Module** | chaosgcp.gke.nodepool.actions |
+| **Name**   | delete_nodepool               |
+| **Return** | mapping                       |
 
 **Usage**
 
@@ -41,7 +41,7 @@ YAML
 name: delete-nodepool
 provider:
   arguments:
-    node_pool_id: ''
+    node_pool_id: ""
   func: delete_nodepool
   module: chaosgcp.gke.nodepool.actions
   type: python
@@ -50,10 +50,10 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **node_pool_id**      | string |  | Yes |
-| **wait_until_complete**      | boolean | true | No |
+| Name                    | Type    | Default | Required |
+| ----------------------- | ------- | ------- | -------- |
+| **node_pool_id**        | string  |         | Yes      |
+| **wait_until_complete** | boolean | true    | No       |
 
 If `wait_until_complete` is set to `True` (the default), the function
 will block until the node pool is deleted. Otherwise, will return immediately

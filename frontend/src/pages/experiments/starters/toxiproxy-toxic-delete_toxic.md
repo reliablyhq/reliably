@@ -5,15 +5,15 @@ category: Proxy
 type: action
 module: chaostoxi.toxic.actions
 description: Deletes the given toxic
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaostoxi.toxic.actions |
-| **Name**              | delete_toxic |
-| **Return**              | None |
+|            |                         |
+| ---------- | ----------------------- |
+| **Type**   | action                  |
+| **Module** | chaostoxi.toxic.actions |
+| **Name**   | delete_toxic            |
+| **Return** | None                    |
 
 **Usage**
 
@@ -41,8 +41,8 @@ YAML
 name: delete-toxic
 provider:
   arguments:
-    for_proxy: ''
-    toxic_name: ''
+    for_proxy: ""
+    toxic_name: ""
   func: delete_toxic
   module: chaostoxi.toxic.actions
   type: python
@@ -51,10 +51,10 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **for_proxy**      | string |  | Yes |
-| **toxic_name**      | string |  | Yes |
+| Name           | Type   | Default | Required |
+| -------------- | ------ | ------- | -------- |
+| **for_proxy**  | string |         | Yes      |
+| **toxic_name** | string |         | Yes      |
 
 **Signature**
 

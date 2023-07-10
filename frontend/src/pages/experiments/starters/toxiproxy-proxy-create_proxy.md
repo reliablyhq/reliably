@@ -5,15 +5,15 @@ category: Proxy
 type: action
 module: chaostoxi.proxy.actions
 description: Creates a proxy to which toxics can be added
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaostoxi.proxy.actions |
-| **Name**              | create_proxy |
-| **Return**              | None |
+|            |                         |
+| ---------- | ----------------------- |
+| **Type**   | action                  |
+| **Module** | chaostoxi.proxy.actions |
+| **Name**   | create_proxy            |
+| **Return** | None                    |
 
 **Usage**
 
@@ -42,8 +42,8 @@ YAML
 name: create-proxy
 provider:
   arguments:
-    proxy_name: ''
-    upstream_host: ''
+    proxy_name: ""
+    upstream_host: ""
     upstream_port: 0
   func: create_proxy
   module: chaostoxi.proxy.actions
@@ -53,14 +53,14 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **proxy_name**      | string |  | Yes |
-| **upstream_host**      | string |  | Yes |
-| **upstream_port**      | integer |  | Yes |
-| **listen_host**      | string | "0.0.0.0" | No |
-| **listen_port**      | integer | 0 | No |
-| **enabled**      | boolean | true | No |
+| Name              | Type    | Default   | Required |
+| ----------------- | ------- | --------- | -------- |
+| **proxy_name**    | string  |           | Yes      |
+| **upstream_host** | string  |           | Yes      |
+| **upstream_port** | integer |           | Yes      |
+| **listen_host**   | string  | "0.0.0.0" | No       |
+| **listen_port**   | integer | 0         | No       |
+| **enabled**       | boolean | true      | No       |
 
 **Signature**
 

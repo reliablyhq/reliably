@@ -5,15 +5,15 @@ category: Spring
 type: action
 module: chaosspring.spring.actions
 description: Change Assaults configuration on a specific service
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosspring.actions |
-| **Name**              | change_assaults_configuration |
-| **Return**              | string |
+|            |                               |
+| ---------- | ----------------------------- |
+| **Type**   | action                        |
+| **Module** | chaosspring.actions           |
+| **Name**   | change_assaults_configuration |
+| **Return** | string                        |
 
 **Usage**
 
@@ -42,7 +42,7 @@ name: change-assaults-configuration
 provider:
   arguments:
     assaults_configuration: {}
-    base_url: ''
+    base_url: ""
   func: change_assaults_configuration
   module: chaosspring.actions
   type: python
@@ -51,12 +51,12 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **base_url**      | string |  | Yes |
-| **assaults_configuration**      | mapping |  | Yes |
-| **headers**      | mapping | null | No |
-| **timeout**      | number | null | No |
+| Name                       | Type    | Default | Required |
+| -------------------------- | ------- | ------- | -------- |
+| **base_url**               | string  |         | Yes      |
+| **assaults_configuration** | mapping |         | Yes      |
+| **headers**                | mapping | null    | No       |
+| **timeout**                | number  | null    | No       |
 
 **Signature**
 

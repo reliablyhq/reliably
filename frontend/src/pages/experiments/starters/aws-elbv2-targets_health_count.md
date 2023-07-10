@@ -5,19 +5,20 @@ category: ELBv2
 type: probe
 module: chaosaws.elbv2.probes
 description: Count of healthy/unhealthy targets per targetgroup
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.elbv2.probes |
-| **Name**              | targets_health_count |
-| **Return**              | mapping |
+|            |                       |
+| ---------- | --------------------- |
+| **Type**   | probe                 |
+| **Module** | chaosaws.elbv2.probes |
+| **Name**   | targets_health_count  |
+| **Return** | mapping               |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "targets-health-count",
@@ -34,6 +35,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: targets-health-count
 provider:
@@ -47,9 +49,9 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **tg_names**      | list |  | Yes |
+| Name         | Type | Default | Required |
+| ------------ | ---- | ------- | -------- |
+| **tg_names** | list |         | Yes      |
 
 **Signature**
 

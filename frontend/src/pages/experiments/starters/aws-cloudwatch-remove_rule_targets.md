@@ -5,19 +5,20 @@ category: CloudWatch
 type: action
 module: chaosaws.cloudwatch.actions
 description: Removes CloudWatch rule targets
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.cloudwatch.actions |
-| **Name**              | remove_rule_targets |
-| **Return**              | mapping |
+|            |                             |
+| ---------- | --------------------------- |
+| **Type**   | action                      |
+| **Module** | chaosaws.cloudwatch.actions |
+| **Name**   | remove_rule_targets         |
+| **Return** | mapping                     |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "remove-rule-targets",
@@ -34,11 +35,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: remove-rule-targets
 provider:
   arguments:
-    rule_name: ''
+    rule_name: ""
   func: remove_rule_targets
   module: chaosaws.cloudwatch.actions
   type: python
@@ -47,10 +49,10 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **rule_name**      | string |  | Yes |
-| **target_ids**      | list | null | No |
+| Name           | Type   | Default | Required |
+| -------------- | ------ | ------- | -------- |
+| **rule_name**  | string |         | Yes      |
+| **target_ids** | list   | null    | No       |
 
 If no target ids are provided all targets will be removed.
 

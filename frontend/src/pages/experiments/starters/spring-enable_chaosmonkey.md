@@ -5,15 +5,15 @@ category: Spring
 type: action
 module: chaosspring.spring.actions
 description: Enable Chaos Monkey on a specific service
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosspring.actions |
-| **Name**              | enable_chaosmonkey |
-| **Return**              | string |
+|            |                     |
+| ---------- | ------------------- |
+| **Type**   | action              |
+| **Module** | chaosspring.actions |
+| **Name**   | enable_chaosmonkey  |
+| **Return** | string              |
 
 **Usage**
 
@@ -40,7 +40,7 @@ YAML
 name: enable-chaosmonkey
 provider:
   arguments:
-    base_url: ''
+    base_url: ""
   func: enable_chaosmonkey
   module: chaosspring.actions
   type: python
@@ -49,11 +49,11 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **base_url**      | string |  | Yes |
-| **headers**      | mapping | null | No |
-| **timeout**      | number | null | No |
+| Name         | Type    | Default | Required |
+| ------------ | ------- | ------- | -------- |
+| **base_url** | string  |         | Yes      |
+| **headers**  | mapping | null    | No       |
+| **timeout**  | number  | null    | No       |
 
 **Signature**
 

@@ -5,15 +5,15 @@ category: Utils
 type: action
 module: chaosk8s.utils.actions
 description: Remove the service endpoint that sits in front of microservices
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosk8s.actions |
-| **Name**              | remove_service_endpoint |
-| **Return**              | None |
+|            |                         |
+| ---------- | ----------------------- |
+| **Type**   | action                  |
+| **Module** | chaosk8s.actions        |
+| **Name**   | remove_service_endpoint |
+| **Return** | None                    |
 
 **Usage**
 
@@ -40,7 +40,7 @@ YAML
 name: remove-service-endpoint
 provider:
   arguments:
-    name: ''
+    name: ""
   func: remove_service_endpoint
   module: chaosk8s.actions
   type: python
@@ -49,10 +49,10 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **name**      | string |  | Yes |
-| **ns**      | string | "default" | No |
+| Name     | Type   | Default   | Required |
+| -------- | ------ | --------- | -------- |
+| **name** | string |           | Yes      |
+| **ns**   | string | "default" | No       |
 
 **Signature**
 

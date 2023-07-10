@@ -5,19 +5,20 @@ category: CloudWatch
 type: action
 module: chaosaws.cloudwatch.actions
 description: Publish metric data points to CloudWatch
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.cloudwatch.actions |
-| **Name**              | put_metric_data |
-| **Return**              | None |
+|            |                             |
+| ---------- | --------------------------- |
+| **Type**   | action                      |
+| **Module** | chaosaws.cloudwatch.actions |
+| **Name**   | put_metric_data             |
+| **Return** | None                        |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "put-metric-data",
@@ -35,12 +36,13 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: put-metric-data
 provider:
   arguments:
     metric_data: []
-    namespace: ''
+    namespace: ""
   func: put_metric_data
   module: chaosaws.cloudwatch.actions
   type: python
@@ -49,11 +51,10 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **namespace**      | string |  | Yes |
-| **metric_data**      | list |  | Yes |
-
+| Name            | Type   | Default | Required |
+| --------------- | ------ | ------- | -------- |
+| **namespace**   | string |         | Yes      |
+| **metric_data** | list   |         | Yes      |
 
 Example:
 
@@ -73,7 +74,7 @@ Example:
       "StorageResolution": 60
     }
   ]
-} 
+}
 ```
 
 For additional information, consult: [https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/cloudwatch.html#CloudWatch.Client.put_metric_data](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/cloudwatch.html#CloudWatch.Client.put_metric_data)

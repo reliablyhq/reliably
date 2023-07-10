@@ -5,19 +5,20 @@ category: ECS
 type: probe
 module: chaosaws.ecs.probes
 description: Returns AWS response describing the tasks for a provided cluster
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.ecs.probes |
-| **Name**              | describe_tasks |
-| **Return**              | mapping |
+|            |                     |
+| ---------- | ------------------- |
+| **Type**   | probe               |
+| **Module** | chaosaws.ecs.probes |
+| **Name**   | describe_tasks      |
+| **Return** | mapping             |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "describe-tasks",
@@ -34,11 +35,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: describe-tasks
 provider:
   arguments:
-    cluster: ''
+    cluster: ""
   func: describe_tasks
   module: chaosaws.ecs.probes
   type: python
@@ -47,11 +49,12 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **cluster**      | string |  | Yes |
+| Name        | Type   | Default | Required |
+| ----------- | ------ | ------- | -------- |
+| **cluster** | string |         | Yes      |
 
 Probe example:
+
 ```json
 "steady-state-hypothesis": {
   "title": "MyCluster tasks are healthy",
@@ -77,7 +80,7 @@ Probe example:
 }
 ```
 
-A full list of possible paths can be found at 
+A full list of possible paths can be found at
 [https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ecs.html#ECS.Client.describe_clusters](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ecs.html#ECS.Client.describe_clusters)
 
 **Signature**

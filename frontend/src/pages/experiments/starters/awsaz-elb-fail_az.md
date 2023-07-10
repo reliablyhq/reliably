@@ -5,22 +5,22 @@ category: AZ:ELB
 type: action
 module: azchaosaws.elb.actions
 description: Simulates the loss of an AZ in an AWS Region for classic LBs
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 setup: |
-    const default_tags = '{"Key": "AZ_FAILURE", "Value": "True"}';
+  const default_tags = '{"Key": "AZ_FAILURE", "Value": "True"}';
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | azchaosaws.elb.actions |
-| **Name**              | fail_az |
-| **Return**              | mapping |
+|            |                        |
+| ---------- | ---------------------- |
+| **Type**   | action                 |
+| **Module** | azchaosaws.elb.actions |
+| **Name**   | fail_az                |
+| **Return** | mapping                |
 
 This function simulates the loss of an AZ in an AWS Region for classic LBs by detaching the LB from subnets of the 'failed' az. If LB is in a default VPC disables the 'failed' az for the LB.
 
 Notes:
-        
+
 Detaching lb from subnets:
 After a subnet is removed, all EC2 instances registered with the load balancer in the removed subnet go into the OutOfService state.
 Then, the load balancer balances the traffic among the remaining routable subnets.
@@ -31,6 +31,7 @@ There must be at least one Availability Zone registered with a load balancer at 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "fail_az",
@@ -41,18 +42,19 @@ JSON
     "func": "fail_az",
     "arguments": {
       "az": "",
-      "dry_run": true,
+      "dry_run": true
     }
   }
 }
 ```
 
 YAML
+
 ```yaml
 name: fail_az
 provider:
   arguments:
-    az: ''
+    az: ""
     dry_run: true
   func: fail_az
   module: azchaosaws.elb.actions
@@ -62,22 +64,24 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **az**      | string |  | Yes |
-| **dry_run**      | bool |  | Yes |
-| **lb_names**      | List[str] |  | No |
-| **tags**      | List[Dict[str, str]] | [{default_tags}] | No |
-| **state_path**      | str | fail_az.elb.json | No |
+| Name           | Type                 | Default          | Required |
+| -------------- | -------------------- | ---------------- | -------- |
+| **az**         | string               |                  | Yes      |
+| **dry_run**    | bool                 |                  | Yes      |
+| **lb_names**   | List[str]            |                  | No       |
+| **tags**       | List[Dict[str, str]] | [{default_tags}] | No       |
+| **state_path** | str                  | fail_az.elb.json | No       |
 
 Required:
-* az (str): An availability zone
-* dry_run (bool): The boolean flag to simulate a dry run or not. Setting to True will only run read-only operations and not make changes to resources. (Accepted values: True | False)
+
+- az (str): An availability zone
+- dry_run (bool): The boolean flag to simulate a dry run or not. Setting to True will only run read-only operations and not make changes to resources. (Accepted values: True | False)
 
 Optional:
-* lb_names (List[str]): A list of LB names
-* tags (List[Dict[str, str]]): A list of key-value pairs to filter the ELB(s) by. (Default: [{default_tags}])
-* state_path (str): Path to generate the state data (Default: fail_az.elb.json). This file is used for recover_az (rollback).
+
+- lb_names (List[str]): A list of LB names
+- tags (List[Dict[str, str]]): A list of key-value pairs to filter the ELB(s) by. (Default: [{default_tags}])
+- state_path (str): Path to generate the state data (Default: fail_az.elb.json). This file is used for recover_az (rollback).
 
 **Return structure**
 

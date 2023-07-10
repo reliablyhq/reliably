@@ -5,15 +5,15 @@ category: Statefulset
 type: action
 module: chaosk8s.statefulset.actions
 description: Remove a statefulset
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosk8s.statefulset.actions |
-| **Name**              | remove_statefulset |
-| **Return**              | None |
+|            |                              |
+| ---------- | ---------------------------- |
+| **Type**   | action                       |
+| **Module** | chaosk8s.statefulset.actions |
+| **Name**   | remove_statefulset           |
+| **Return** | None                         |
 
 **Usage**
 
@@ -44,11 +44,11 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **name**      | string | null | No |
-| **ns**      | string | "default" | No |
-| **label_selector**      | string | null | No |
+| Name               | Type   | Default   | Required |
+| ------------------ | ------ | --------- | -------- |
+| **name**           | string | null      | No       |
+| **ns**             | string | "default" | No       |
+| **label_selector** | string | null      | No       |
 
 Remove a statefulset by `name` in the namespace `ns`.
 

@@ -5,15 +5,15 @@ category: Utils
 type: action
 module: chaosk8s.utils.actions
 description: Start a microservice
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosk8s.actions |
-| **Name**              | start_microservice |
-| **Return**              | None |
+|            |                    |
+| ---------- | ------------------ |
+| **Type**   | action             |
+| **Module** | chaosk8s.actions   |
+| **Name**   | start_microservice |
+| **Return** | None               |
 
 **Usage**
 
@@ -40,7 +40,7 @@ YAML
 name: start-microservice
 provider:
   arguments:
-    spec_path: ''
+    spec_path: ""
   func: start_microservice
   module: chaosk8s.actions
   type: python
@@ -49,10 +49,10 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **spec_path**      | string |  | Yes |
-| **ns**      | string | "default" | No |
+| Name          | Type   | Default   | Required |
+| ------------- | ------ | --------- | -------- |
+| **spec_path** | string |           | Yes      |
+| **ns**        | string | "default" | No       |
 
 The microservice is described by the deployment config, which must be the
 path to the JSON or YAML representation of the deployment.

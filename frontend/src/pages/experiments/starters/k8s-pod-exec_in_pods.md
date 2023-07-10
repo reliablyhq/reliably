@@ -5,15 +5,15 @@ category: Pod
 type: action
 module: chaosk8s.pod.actions
 description: Execute a command in the specified pod's container
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosk8s.pod.actions |
-| **Name**              | exec_in_pods |
-| **Return**              | list |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosk8s.pod.actions |
+| **Name**   | exec_in_pods         |
+| **Return** | list                 |
 
 **Usage**
 
@@ -40,7 +40,7 @@ YAML
 name: exec-in-pods
 provider:
   arguments:
-    cmd: ''
+    cmd: ""
   func: exec_in_pods
   module: chaosk8s.pod.actions
   type: python
@@ -49,19 +49,19 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **cmd**      | string |  | Yes |
-| **label_selector**      | string | null | No |
-| **name_pattern**      | string | null | No |
-| **all**      | boolean | false | No |
-| **rand**      | boolean | false | No |
-| **mode**      | string | "fixed" | No |
-| **qty**      | integer | 1 | No |
-| **ns**      | string | "default" | No |
-| **order**      | string | "alphabetic" | No |
-| **container_name**      | string | null | No |
-| **request_timeout**      | integer | 60 | No |
+| Name                | Type    | Default      | Required |
+| ------------------- | ------- | ------------ | -------- |
+| **cmd**             | string  |              | Yes      |
+| **label_selector**  | string  | null         | No       |
+| **name_pattern**    | string  | null         | No       |
+| **all**             | boolean | false        | No       |
+| **rand**            | boolean | false        | No       |
+| **mode**            | string  | "fixed"      | No       |
+| **qty**             | integer | 1            | No       |
+| **ns**              | string  | "default"    | No       |
+| **order**           | string  | "alphabetic" | No       |
+| **container_name**  | string  | null         | No       |
+| **request_timeout** | integer | 60           | No       |
 
 Execute the command `cmd` in the specified pod's container.
 Select the appropriate pods by label and/or name patterns.

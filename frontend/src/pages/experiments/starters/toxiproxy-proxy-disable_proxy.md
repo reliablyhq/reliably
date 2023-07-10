@@ -6,15 +6,15 @@ type: action
 module: chaostoxi.proxy.actions
 description: |
   Disables the proxy, this is useful to simulate a proxied service being down
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaostoxi.proxy.actions |
-| **Name**              | disable_proxy |
-| **Return**              | None |
+|            |                         |
+| ---------- | ----------------------- |
+| **Type**   | action                  |
+| **Module** | chaostoxi.proxy.actions |
+| **Name**   | disable_proxy           |
+| **Return** | None                    |
 
 **Usage**
 
@@ -41,7 +41,7 @@ YAML
 name: disable-proxy
 provider:
   arguments:
-    proxy_name: ''
+    proxy_name: ""
   func: disable_proxy
   module: chaostoxi.proxy.actions
   type: python
@@ -50,9 +50,9 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **proxy_name**      | string |  | Yes |
+| Name           | Type   | Default | Required |
+| -------------- | ------ | ------- | -------- |
+| **proxy_name** | string |         | Yes      |
 
 **Signature**
 

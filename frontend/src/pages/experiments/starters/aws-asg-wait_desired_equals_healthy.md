@@ -6,22 +6,22 @@ type: probe
 module: chaosaws.asg.probes
 description: |
   Wait until the desired number matches the number of healthy instances for each auto-scaling group
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.asg.probes |
-| **Name**              | wait_desired_equals_healthy |
-| **Return**              | integer |
-
+|            |                             |
+| ---------- | --------------------------- |
+| **Type**   | probe                       |
+| **Module** | chaosaws.asg.probes         |
+| **Name**   | wait_desired_equals_healthy |
+| **Return** | integer                     |
 
 Returns: Integer (number of seconds it took to wait) or `sys.maxsize` in case of timeout
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "wait-desired-equals-healthy",
@@ -38,6 +38,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: wait-desired-equals-healthy
 provider:
@@ -51,10 +52,10 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **asg_names**      | list |  | Yes |
-| **timeout**      | object | 300 | No |
+| Name          | Type   | Default | Required |
+| ------------- | ------ | ------- | -------- |
+| **asg_names** | list   |         | Yes      |
+| **timeout**   | object | 300     | No       |
 
 **Signature**
 

@@ -5,15 +5,15 @@ category: Statefulset
 type: action
 module: chaosk8s.statefulset.actions
 description: Scale a statefulset up or down
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosk8s.statefulset.actions |
-| **Name**              | scale_statefulset |
-| **Return**              | None |
+|            |                              |
+| ---------- | ---------------------------- |
+| **Type**   | action                       |
+| **Module** | chaosk8s.statefulset.actions |
+| **Name**   | scale_statefulset            |
+| **Return** | None                         |
 
 **Usage**
 
@@ -41,7 +41,7 @@ YAML
 name: scale-statefulset
 provider:
   arguments:
-    name: ''
+    name: ""
     replicas: 0
   func: scale_statefulset
   module: chaosk8s.statefulset.actions
@@ -51,11 +51,11 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **name**      | string |  | Yes |
-| **replicas**      | integer |  | Yes |
-| **ns**      | string | "default" | No |
+| Name         | Type    | Default   | Required |
+| ------------ | ------- | --------- | -------- |
+| **name**     | string  |           | Yes      |
+| **replicas** | integer |           | Yes      |
+| **ns**       | string  | "default" | No       |
 
 The `name` is the name of the statefulset.
 

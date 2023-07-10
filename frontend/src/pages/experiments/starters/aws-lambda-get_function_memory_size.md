@@ -5,21 +5,22 @@ category: Lambda
 type: probe
 module: chaosaws.awslambda.probes
 description: Get the configured memory size of a lambda function
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.awslambda.probes |
-| **Name**              | get_function_memory_size |
-| **Return**              | integer |
+|            |                           |
+| ---------- | ------------------------- |
+| **Type**   | probe                     |
+| **Module** | chaosaws.awslambda.probes |
+| **Name**   | get_function_memory_size  |
+| **Return** | integer                   |
 
 The returned memory size is specified in megabytes.
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "get-function-memory-size",
@@ -36,11 +37,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: get-function-memory-size
 provider:
   arguments:
-    function_name: ''
+    function_name: ""
   func: get_function_memory_size
   module: chaosaws.awslambda.probes
   type: python
@@ -49,10 +51,10 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **function_name**      | string |  | Yes |
-| **qualifier**      | string | null | No |
+| Name              | Type   | Default | Required |
+| ----------------- | ------ | ------- | -------- |
+| **function_name** | string |         | Yes      |
+| **qualifier**     | string | null    | No       |
 
 **Signature**
 

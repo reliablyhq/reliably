@@ -5,15 +5,15 @@ category: Cluster
 type: action
 module: chaosservicefabric.cluster.actions
 description: Stop Chaos in your cluster
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosservicefabric.cluster.actions |
-| **Name**              | stop_chaos |
-| **Return**              | mapping |
+|            |                                    |
+| ---------- | ---------------------------------- |
+| **Type**   | action                             |
+| **Module** | chaosservicefabric.cluster.actions |
+| **Name**   | stop_chaos                         |
+| **Return** | mapping                            |
 
 **Usage**
 
@@ -44,9 +44,9 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **timeout**      | integer | 60 | No |
+| Name        | Type    | Default | Required |
+| ----------- | ------- | ------- | -------- |
+| **timeout** | integer | 60      | No       |
 
 Please see the `chaosservicefabric.fabric.auth` function help for more
 information on authenticating with the service.

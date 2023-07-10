@@ -5,19 +5,20 @@ category: EC2
 type: action
 module: chaosaws.ec2.actions
 description: Stop a single EC2 instance
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.ec2.actions |
-| **Name**              | stop_instance |
-| **Return**              | list |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.ec2.actions |
+| **Name**   | stop_instance        |
+| **Return** | list                 |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "stop-instance",
@@ -31,6 +32,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: stop-instance
 provider:
@@ -42,12 +44,12 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **instance_id**      | string | null | No |
-| **az**      | string | null | No |
-| **force**      | boolean | false | No |
-| **filters**      | list | null | No |
+| Name            | Type    | Default | Required |
+| --------------- | ------- | ------- | -------- |
+| **instance_id** | string  | null    | No       |
+| **az**          | string  | null    | No       |
+| **force**       | boolean | false   | No       |
+| **filters**     | list    | null    | No       |
 
 You may provide an instance id explicitly or, if you only specify the AZ,
 a random instance will be selected. If you need more control, you can

@@ -5,19 +5,20 @@ category: Fault Injection Simulator
 type: action
 module: chaosaws.fis.actions
 description: Starts running an experiment from the specified experiment template
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.fis.actions |
-| **Name**              | start_experiment |
-| **Return**              | mapping |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.fis.actions |
+| **Name**   | start_experiment     |
+| **Return** | mapping              |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "start-experiment",
@@ -34,11 +35,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: start-experiment
 provider:
   arguments:
-    experiment_template_id: ''
+    experiment_template_id: ""
   func: start_experiment
   module: chaosaws.fis.actions
   type: python
@@ -47,11 +49,11 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **experiment_template_id**      | string |  | Yes |
-| **client_token**      | string | null | No |
-| **tags**      | mapping | null | No |
+| Name                       | Type    | Default | Required |
+| -------------------------- | ------- | ------- | -------- |
+| **experiment_template_id** | string  |         | Yes      |
+| **client_token**           | string  | null    | No       |
+| **tags**                   | mapping | null    | No       |
 
 **Example**
 

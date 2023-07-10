@@ -5,12 +5,13 @@ category: ASG
 type: action
 module: chaosaws.asg.actions
 description: Adds/removes subnets on autoscaling groups
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "change-subnets",
@@ -27,6 +28,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: change-subnets
 provider:
@@ -38,20 +40,20 @@ provider:
 type: action
 ```
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.asg.actions |
-| **Name**              | change_subnets |
-| **Return**              | None |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.asg.actions |
+| **Name**   | change_subnets       |
+| **Return** | None                 |
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **subnets**      | list |  | Yes |
-| **asg_names**      | list | null | No |
-| **tags**      | list | null | No |
+| Name          | Type | Default | Required |
+| ------------- | ---- | ------- | -------- |
+| **subnets**   | list |         | Yes      |
+| **asg_names** | list | null    | No       |
+| **tags**      | list | null    | No       |
 
 One of
 *asg_names: a list of one or more asg names
@@ -60,6 +62,7 @@ One of
 subnets: a list of subnet IDs to associate with the ASG
 
 `tags` are expected as a list of dictionary objects:
+
 ```json
 [
   {'Key': 'TagKey1', 'Value': 'TagValue1'},

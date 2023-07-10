@@ -5,19 +5,20 @@ category: Lambda
 type: action
 module: chaosaws.awslambda.actions
 description: Toggle an event source mapping to be disabled or enabled
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.awslambda.actions |
-| **Name**              | toggle_event_source_mapping_state |
-| **Return**              | mapping |
+|            |                                   |
+| ---------- | --------------------------------- |
+| **Type**   | action                            |
+| **Module** | chaosaws.awslambda.actions        |
+| **Name**   | toggle_event_source_mapping_state |
+| **Return** | mapping                           |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "toggle-event-source-mapping-state",
@@ -35,12 +36,13 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: toggle-event-source-mapping-state
 provider:
   arguments:
     enabled: true
-    event_uuid: ''
+    event_uuid: ""
   func: toggle_event_source_mapping_state
   module: chaosaws.awslambda.actions
   type: python
@@ -49,10 +51,10 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **event_uuid**      | string |  | Yes |
-| **enabled**      | boolean |  | Yes |
+| Name           | Type    | Default | Required |
+| -------------- | ------- | ------- | -------- |
+| **event_uuid** | string  |         | Yes      |
+| **enabled**    | boolean |         | Yes      |
 
 **Signature**
 

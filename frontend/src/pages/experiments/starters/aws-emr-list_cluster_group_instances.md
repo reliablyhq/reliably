@@ -6,19 +6,20 @@ type: probe
 module: chaosaws.emr.probes
 description: |
   Get a list of instance group instances associated to the EMR cluster
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.emr.probes |
-| **Name**              | list_cluster_fleet_instances |
-| **Return**              | mapping |
+|            |                              |
+| ---------- | ---------------------------- |
+| **Type**   | probe                        |
+| **Module** | chaosaws.emr.probes          |
+| **Name**   | list_cluster_fleet_instances |
+| **Return** | mapping                      |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "list-cluster-group-instances",
@@ -36,12 +37,13 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: list-cluster-group-instances
 provider:
   arguments:
-    cluster_id: ''
-    group_id: ''
+    cluster_id: ""
+    group_id: ""
   func: list_cluster_group_instances
   module: chaosaws.emr.probes
   type: python
@@ -50,17 +52,17 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **cluster_id**      | string |  | Yes |
-| **group_id**      | string |  | Yes |
-| **group_type**      | string | null | No |
-| **instance_states**      | list | null | No |
+| Name                | Type   | Default | Required |
+| ------------------- | ------ | ------- | -------- |
+| **cluster_id**      | string |         | Yes      |
+| **group_id**        | string |         | Yes      |
+| **group_type**      | string | null    | No       |
+| **instance_states** | list   | null    | No       |
 
-* cluster_id: The cluster id
-* group_id: The instance group id
-* group_type: The instance group type
-* instance_states: A list of instance states to include
+- cluster_id: The cluster id
+- group_id: The instance group id
+- group_type: The instance group type
+- instance_states: A list of instance states to include
 
 **Signature**
 

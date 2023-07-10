@@ -1,19 +1,34 @@
 ---
-import Head from "@/components/layout/Head.astro";
-import SiteHeader from "@/components/layout/SiteHeader.astro";
-import SiteFooter from "@/components/layout/SiteFooter.astro";
-import ActivityLogo from "@/components/activities/ActivityLogo.astro";
-import ActivityCard from "@/components/activities/ActivityCard.astro";
+import Head from "@/components/astro/Head.astro";
+import SiteHeader from "@/components/_ui/SiteHeader.astro";
+import ActivityLogo from "@/components/starters/ActivityLogo.astro";
+import ActivityCard from "@/components/starters/ActivityCard.astro";
 
-const { content } = Astro.props;
-let canonical = Astro.canonicalURL;
-const image = new URL(content.thumbnail || "social.png", Astro.site);
+export interface Props {
+  content: {
+    name: string;
+    target: string;
+    category: string;
+    type: string;
+    module: string;
+    description: string;
+    astro: {
+      headers: string[];
+      source: string;
+      html: string;
+    };
+  };
+}
 
-const templateParam = canonical.pathname.split("/")[2];
+const { content } = Astro.props as Props;
+const canonical = new URL(Astro.url.href);
+const image = new URL("social.png", Astro.url.origin);
+
+const templateParam = canonical.pathname.split("/")[3];
 
 const breakableName = content.name.replaceAll("_", "_<wbr>");
 
-const relatedAll = await Astro.glob("../pages/activities/*.md");
+const relatedAll = await Astro.glob("../pages/experiments/starters/*.md");
 const relatedClose = relatedAll.filter((a) => {
   return a.frontmatter.category === content.category;
 });
@@ -83,70 +98,41 @@ if (related.length < 3) {
           <h1 set:html={breakableName}></h1>
           <p class="activity__description">{content.description}</p>
           <div class="activity__try">
+            <button class="button button--light" id="openDetails">
+              View details
+            </button>
             <a
-              href={`https://app.reliably.com/login/?redirect_to=templates&activity=${templateParam}`}
-              target="_blank"
-              rel="noreferer noopener"
-              class="button button--secondary">Try it in Reliably</a
+              href={`/experiments/custom-templates/create/?activity=${templateParam}`}
+              class="button button--creative"
             >
+              Run it now
+            </a>
           </div>
         </div>
       </header>
 
-      <div class="activity__content block-center">
-        <slot />
-      </div>
+      <details class="container" id="details">
+        <summary class="screen-reader-text">View details</summary>
+        <div class="activity__content block-center">
+          <slot />
+        </div>
+      </details>
 
       <div class="activity__related">
         <div class="container">
-          <h2 class="text-center">Related activities</h2>
+          <h2 class="text-center">Related starters</h2>
           <ul class="list-reset">
-            {related.map((activity) => (
-              <li>
-                <ActivityCard post={activity} />
-              </li>
-            ))}
+            {
+              related.map((activity) => (
+                <li>
+                  <ActivityCard post={activity} />
+                </li>
+              ))
+            }
           </ul>
         </div>
       </div>
     </main>
-    <SiteFooter />
-    <!-- Cookie Consent by TermsFeed https://www.TermsFeed.com -->
-    <script
-      type="text/javascript"
-      src="/js/cookie-consent/4.0.0/cookie-consent.js"
-      charset="UTF-8"
-    >
-    </script>
-    <script type="text/javascript" charset="UTF-8">
-      document.addEventListener("DOMContentLoaded", function () {
-        cookieconsent.run({
-          notice_banner_type: "simple",
-          consent_type: "express",
-          palette: "light",
-          language: "en",
-          page_load_consent_levels: ["strictly-necessary"],
-          notice_banner_reject_button_hide: false,
-          preferences_center_close_button_hide: true,
-          page_refresh_confirmation_buttons: true,
-          website_name: "Reliably",
-        });
-        let title = document.getElementById("cc-nb-title");
-        let text = document.getElementById("cc-nb-text");
-        let accept = document.querySelector(".cc-nb-okagree");
-        let decline = document.querySelector(".cc-nb-reject");
-        let pref = document.querySelector(".cc-nb-changep");
-        if (title !== null) {
-          title.innerHTML = "We have cookies";
-          text.innerHTML =
-            "We use cookies to analyze our website traffic, and to understand where our visitors are coming from.";
-          accept.innerHTML = "Accept";
-          decline.innerHTML = "Decline";
-          pref.innerHTML = "Preferences";
-        }
-      });
-    </script>
-    <!-- End Cookie Consent by TermsFeed https://www.TermsFeed.com -->
     <script>
       const cards = document.querySelectorAll(".activityCard");
       Array.prototype.forEach.call(cards, (card) => {
@@ -161,19 +147,25 @@ if (related.length < 3) {
           }
         };
       });
+
+      const od = document.getElementById("openDetails");
+      const details = document.getElementById("details");
+
+      od.addEventListener("click", (event) => {
+        console.log("open");
+        details.open = !details.open;
+      });
     </script>
   </body>
 </html>
 
 <style lang="scss" is:global>
   .activity {
-    padding-bottom: var(--space-large);
-
     &__header {
-      padding-top: var(--sectionPadding);
+      padding-top: var(--space-large);
       padding-bottom: var(--space-large);
 
-      background-color: var(--grey-100);
+      // background-color: var(--grey-100);
 
       h1 {
         color: var(--text-color-bright);
@@ -217,12 +209,19 @@ if (related.length < 3) {
     }
 
     &__try {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-small);
       margin-top: var(--space-medium);
+    }
+
+    details {
+      margin-bottom: var(--space-large);
     }
 
     &__content {
       max-width: 80rem;
-      padding: var(--sectionPadding) var(--space-small);
+      padding: var(--space-large) var(--space-small);
 
       > * + * {
         margin-top: var(--space-medium);
@@ -233,6 +232,7 @@ if (related.length < 3) {
         overflow-x: auto;
 
         background-color: var(--grey-100);
+        border-radius: var(--border-radius-m);
         box-shadow: none;
 
         thead {
@@ -306,15 +306,68 @@ if (related.length < 3) {
       }
 
       table {
+        margin-top: var(--space-small);
+        margin-bottom: var(--space-medium);
         width: 100%;
+
+        // border: 0.1rem solid var(--grey-700);
+
+        border-collapse: collapse;
+        box-shadow: 0 0.1rem 0.3rem rgba(0, 0, 0, 0.025),
+          0 0.2rem 0.4rem rgba(0, 0, 0, 0.05),
+          0 0.8rem 0.8rem rgba(0, 0, 0, 0.08),
+          0 0.8rem 2.4rem rgba(0, 0, 0, 0.1);
+
+        th,
+        td {
+          padding: 1rem;
+
+          vertical-align: top;
+        }
+
+        th {
+          background-color: var(--grey-300);
+
+          color: var(--text-color-bright);
+          text-align: left;
+          white-space: nowrap;
+
+          &:first-child {
+            border-top-left-radius: var(--border-radius-s);
+          }
+
+          &:last-child {
+            border-top-right-radius: var(--border-radius-s);
+          }
+        }
+
+        td {
+          border-bottom: 0.1rem solid var(--grey-400);
+        }
+
+        tr {
+          background-color: white;
+
+          &:nth-child(2n) {
+            background-color: var(--grey-100);
+          }
+
+          &:hover {
+            background-color: var(--blue-100);
+          }
+        }
       }
     }
 
     &__related {
-      padding-top: var(--sectionPadding);
-      padding-bottom: var(--sectionPadding);
+      padding-top: var(--space-large);
+      padding-bottom: var(--space-large);
 
       background-color: var(--grey-100);
+
+      > div > h2 {
+        font-size: 3.2rem;
+      }
 
       ul {
         display: grid;
@@ -323,8 +376,19 @@ if (related.length < 3) {
 
         li {
           align-self: stretch;
+
+          article {
+            background-color: white;
+          }
         }
       }
+    }
+
+    .astro-code {
+      padding: var(--space-small);
+
+      background-color: var(--grey-100) !important;
+      border-radius: var(--border-radius-m);
     }
   }
 </style>

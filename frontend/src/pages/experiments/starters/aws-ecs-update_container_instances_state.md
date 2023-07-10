@@ -5,19 +5,20 @@ category: ECS
 type: action
 module: chaosaws.ecs.actions
 description: Modify the status of an ACTIVE ECS container instance
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.ecs.actions |
-| **Name**              | update_container_instances_state |
-| **Return**              | mapping |
+|            |                                  |
+| ---------- | -------------------------------- |
+| **Type**   | action                           |
+| **Module** | chaosaws.ecs.actions             |
+| **Name**   | update_container_instances_state |
+| **Return** | mapping                          |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "update-container-instances-state",
@@ -36,13 +37,14 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: update-container-instances-state
 provider:
   arguments:
-    cluster: ''
+    cluster: ""
     container_instances: []
-    status: ''
+    status: ""
   func: update_container_instances_state
   module: chaosaws.ecs.actions
   type: python
@@ -51,15 +53,15 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **cluster**      | string |  | Yes |
-| **container_instances**      | list |  | Yes |
-| **status**      | string |  | Yes |
+| Name                    | Type   | Default | Required |
+| ----------------------- | ------ | ------- | -------- |
+| **cluster**             | string |         | Yes      |
+| **container_instances** | list   |         | Yes      |
+| **status**              | string |         | Yes      |
 
-* cluster: The ECS cluster name or ARN
-* container_instances: A list of container instance ids for ARNs
-* status: The desired instance state (Valid States: ACTIVE, DRAINING)
+- cluster: The ECS cluster name or ARN
+- container_instances: A list of container instance ids for ARNs
+- status: The desired instance state (Valid States: ACTIVE, DRAINING)
 
 **Signature**
 

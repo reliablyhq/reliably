@@ -6,19 +6,20 @@ type: probe
 module: chaosaws.elbv2.probes
 description: |
   Return true/false based on if all targets for listed target groups are healthy
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.elbv2.probes |
-| **Name**              | all_targets_healthy |
-| **Return**              | mapping |
+|            |                       |
+| ---------- | --------------------- |
+| **Type**   | probe                 |
+| **Module** | chaosaws.elbv2.probes |
+| **Name**   | all_targets_healthy   |
+| **Return** | mapping               |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "all-targets-healthy",
@@ -35,6 +36,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: all-targets-healthy
 provider:
@@ -48,9 +50,9 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **tg_names**      | list |  | Yes |
+| Name         | Type | Default | Required |
+| ------------ | ---- | ------- | -------- |
+| **tg_names** | list |         | Yes      |
 
 **Signature**
 

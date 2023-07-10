@@ -5,19 +5,20 @@ category: ECS
 type: action
 module: chaosaws.ecs.actions
 description: Removes the given tags from the provided resource
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.ecs.actions |
-| **Name**              | untag_resource |
-| **Return**              | None |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.ecs.actions |
+| **Name**   | untag_resource       |
+| **Return** | None                 |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "untag-resource",
@@ -35,11 +36,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: untag-resource
 provider:
   arguments:
-    resource_arn: ''
+    resource_arn: ""
     tag_keys: []
   func: untag_resource
   module: chaosaws.ecs.actions
@@ -49,17 +51,18 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **tag_keys**      | list |  | Yes |
-| **resource_arn**      | string |  | Yes |
+| Name             | Type   | Default | Required |
+| ---------------- | ------ | ------- | -------- |
+| **tag_keys**     | list   |         | Yes      |
+| **resource_arn** | string |         | Yes      |
 
-* tag_keys: A list of tag keys to remove
-* resource_arn: The ARN of the resource to tag. Valid resources: capacity providers, tasks, services, task definitions, clusters, and container instances
+- tag_keys: A list of tag keys to remove
+- resource_arn: The ARN of the resource to tag. Valid resources: capacity providers, tasks, services, task definitions, clusters, and container instances
 
 For ECS resources, the long-form ARN must be used. See: [https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-account-settings.html#ecs-resource-arn-timeline](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-account-settings.html#ecs-resource-arn-timeline)
 
 Example
+
 ```json
 {
   "tag_keys": ["MyTagKey", "MyOtherTagKey"],

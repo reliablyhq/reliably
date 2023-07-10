@@ -5,15 +5,15 @@ category: Wiremock
 type: action
 module: chaoswm.wiremock.actions
 description: Adds a fixed delay to a list of mappings
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaoswm.actions |
-| **Name**              | fixed_delay |
-| **Return**              | list |
+|            |                 |
+| ---------- | --------------- |
+| **Type**   | action          |
+| **Module** | chaoswm.actions |
+| **Name**   | fixed_delay     |
+| **Return** | list            |
 
 **Usage**
 
@@ -51,10 +51,10 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **filter**      | list |  | Yes |
-| **fixedDelayMilliseconds**      | integer |  | Yes |
+| Name                       | Type    | Default | Required |
+| -------------------------- | ------- | ------- | -------- |
+| **filter**                 | list    |         | Yes      |
+| **fixedDelayMilliseconds** | integer |         | Yes      |
 
 **Signature**
 

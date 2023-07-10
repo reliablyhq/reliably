@@ -5,15 +5,15 @@ category: Proxy
 type: action
 module: chaostoxi.proxy.actions
 description: Modify the configuration of a given proxy
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaostoxi.proxy.actions |
-| **Name**              | modify_proxy |
-| **Return**              | None |
+|            |                         |
+| ---------- | ----------------------- |
+| **Type**   | action                  |
+| **Module** | chaostoxi.proxy.actions |
+| **Name**   | modify_proxy            |
+| **Return** | None                    |
 
 **Usage**
 
@@ -40,7 +40,7 @@ YAML
 name: modify-proxy
 provider:
   arguments:
-    proxy_name: ''
+    proxy_name: ""
   func: modify_proxy
   module: chaostoxi.proxy.actions
   type: python
@@ -49,12 +49,12 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **proxy_name**      | string |  | Yes |
-| **listen_address**      | string | null | No |
-| **upstream_address**      | string | null | No |
-| **enabled**      | boolean | null | No |
+| Name                 | Type    | Default | Required |
+| -------------------- | ------- | ------- | -------- |
+| **proxy_name**       | string  |         | Yes      |
+| **listen_address**   | string  | null    | No       |
+| **upstream_address** | string  | null    | No       |
+| **enabled**          | boolean | null    | No       |
 
 Use this action to change the upstream configuration.
 Only arguments supplied result in modification of the proxy.

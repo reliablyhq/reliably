@@ -5,17 +5,17 @@ category: Pod
 type: probe
 module: chaosk8s.pod.probes
 description: Fetch logs for all the pods matching a name or label selector
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 setup: |
-    const name = '{name}';
+  const name = '{name}';
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosk8s.pod.probes |
-| **Name**              | read_pod_logs |
-| **Return**              | mapping |
+|            |                     |
+| ---------- | ------------------- |
+| **Type**   | probe               |
+| **Module** | chaosk8s.pod.probes |
+| **Name**   | read_pod_logs       |
+| **Return** | mapping             |
 
 **Usage**
 
@@ -46,14 +46,14 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **name**      | string | null | No |
-| **last**      | object | null | No |
-| **ns**      | string | "default" | No |
-| **from_previous**      | boolean | false | No |
-| **label_selector**      | string | "name in ({name})" | No |
-| **container_name**      | string | null | No |
+| Name               | Type    | Default            | Required |
+| ------------------ | ------- | ------------------ | -------- |
+| **name**           | string  | null               | No       |
+| **last**           | object  | null               | No       |
+| **ns**             | string  | "default"          | No       |
+| **from_previous**  | boolean | false              | No       |
+| **label_selector** | string  | "name in ({name})" | No       |
+| **container_name** | string  | null               | No       |
 
 Fetch logs for all the pods with the label `"name"` set to `name` and return a dictionary with the keys being the pod's name and the values the logs of said pod. If `name` is not provided, use only the `label_selector` instead.
 

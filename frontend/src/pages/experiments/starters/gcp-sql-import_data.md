@@ -6,15 +6,15 @@ type: action
 module: chaosgcp.sql.actions
 description: |
   Imports data into a Cloud SQL instance from a SQL dump or CSV file in Cloud Storage
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosgcp.sql.actions |
-| **Name**              | import_data |
-| **Return**              | mapping |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosgcp.sql.actions |
+| **Name**   | import_data          |
+| **Return** | mapping              |
 
 **Usage**
 
@@ -43,9 +43,9 @@ YAML
 name: import-data
 provider:
   arguments:
-    database: ''
-    instance_id: ''
-    storage_uri: ''
+    database: ""
+    instance_id: ""
+    storage_uri: ""
   func: import_data
   module: chaosgcp.sql.actions
   type: python
@@ -54,17 +54,17 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **instance_id**      | string |  | Yes |
-| **storage_uri**      | string |  | Yes |
-| **database**      | string |  | Yes |
-| **project_id**      | string | null | No |
-| **file_type**      | string | "sql" | No |
-| **import_user**      | string | null | No |
-| **table**      | string | null | No |
-| **columns**      | list | null | No |
-| **wait_until_complete**      | boolean | true | No |
+| Name                    | Type    | Default | Required |
+| ----------------------- | ------- | ------- | -------- |
+| **instance_id**         | string  |         | Yes      |
+| **storage_uri**         | string  |         | Yes      |
+| **database**            | string  |         | Yes      |
+| **project_id**          | string  | null    | No       |
+| **file_type**           | string  | "sql"   | No       |
+| **import_user**         | string  | null    | No       |
+| **table**               | string  | null    | No       |
+| **columns**             | list    | null    | No       |
+| **wait_until_complete** | boolean | true    | No       |
 
 Data is exported as a SQL dump or CSV file.
 

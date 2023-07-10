@@ -5,19 +5,20 @@ category: Route 53
 type: probe
 module: chaosaws.route53.probes
 description: Get the DNS response for the specified record name & type
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.route53.probes |
-| **Name**              | get_dns_answer |
-| **Return**              | mapping |
+|            |                         |
+| ---------- | ----------------------- |
+| **Type**   | probe                   |
+| **Module** | chaosaws.route53.probes |
+| **Name**   | get_dns_answer          |
+| **Return** | mapping                 |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "get-dns-answer",
@@ -36,13 +37,14 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: get-dns-answer
 provider:
   arguments:
-    record_name: ''
-    record_type: ''
-    zone_id: ''
+    record_name: ""
+    record_type: ""
+    zone_id: ""
   func: get_dns_answer
   module: chaosaws.route53.probes
   type: python
@@ -51,15 +53,15 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **zone_id**      | string |  | Yes |
-| **record_name**      | string |  | Yes |
-| **record_type**      | string |  | Yes |
+| Name            | Type   | Default | Required |
+| --------------- | ------ | ------- | -------- |
+| **zone_id**     | string |         | Yes      |
+| **record_name** | string |         | Yes      |
+| **record_type** | string |         | Yes      |
 
-* zone_id: The route53 zone id
-* record_name: The name of the record to get a response for
-* record_type: The type of the record set
+- zone_id: The route53 zone id
+- record_name: The name of the record to get a response for
+- record_type: The type of the record set
 
 **Signature**
 

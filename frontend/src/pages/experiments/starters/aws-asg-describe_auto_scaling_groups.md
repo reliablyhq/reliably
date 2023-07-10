@@ -5,19 +5,20 @@ category: ASG
 type: probe
 module: chaosaws.asg.probes
 description: Returns AWS descriptions for provided ASG(s)
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.asg.probes |
-| **Name**              | describe_auto_scaling_groups |
-| **Return**              | mapping |
+|            |                              |
+| ---------- | ---------------------------- |
+| **Type**   | probe                        |
+| **Module** | chaosaws.asg.probes          |
+| **Name**   | describe_auto_scaling_groups |
+| **Return** | mapping                      |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "describe-auto-scaling-groups",
@@ -31,6 +32,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: describe-auto-scaling-groups
 provider:
@@ -42,16 +44,17 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **asg_names**      | list | null | No |
-| **tags**      | list | null | No |
+| Name          | Type | Default | Required |
+| ------------- | ---- | ------- | -------- |
+| **asg_names** | list | null    | No       |
+| **tags**      | list | null    | No       |
 
 One of
 *asg_names: a list of one or more asg names
 *tags: a list of key/value pair to identify asg(s) by
 
 `tags` are expected as a list of dictionary objects:
+
 ```json
 [
   {'Key': 'TagKey1', 'Value': 'TagValue1'},

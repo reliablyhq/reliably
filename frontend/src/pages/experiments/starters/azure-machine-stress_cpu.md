@@ -5,19 +5,20 @@ category: Machine
 type: action
 module: chaosazure.machine.actions
 description: Stress CPU up to 100% at random machines
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosazure.machine.actions |
-| **Name**              | stress_cpu |
-| **Return**              | None |
+|            |                            |
+| ---------- | -------------------------- |
+| **Type**   | action                     |
+| **Module** | chaosazure.machine.actions |
+| **Name**   | stress_cpu                 |
+| **Return** | None                       |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "stress-cpu",
@@ -31,6 +32,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: stress-cpu
 provider:
@@ -42,11 +44,11 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **filter**      | string | null | No |
-| **duration**      | integer | 120 | No |
-| **timeout**      | integer | 60 | No |
+| Name         | Type    | Default | Required |
+| ------------ | ------- | ------- | -------- |
+| **filter**   | string  | null    | No       |
+| **duration** | integer | 120     | No       |
+| **timeout**  | integer | 60      | No       |
 
 filter (str, optional): Filter the virtual machines. If the filter is omitted all machines in the subscription will be selected as potential chaos candidates.
 

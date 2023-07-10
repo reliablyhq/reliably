@@ -5,19 +5,20 @@ category: EMR
 type: probe
 module: chaosaws.emr.probes
 description: Describe a single EMR instance group
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.emr.probes |
-| **Name**              | describe_instance_group |
-| **Return**              | mapping |
+|            |                         |
+| ---------- | ----------------------- |
+| **Type**   | probe                   |
+| **Module** | chaosaws.emr.probes     |
+| **Name**   | describe_instance_group |
+| **Return** | mapping                 |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "describe-instance-group",
@@ -35,12 +36,13 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: describe-instance-group
 provider:
   arguments:
-    cluster_id: ''
-    group_id: ''
+    cluster_id: ""
+    group_id: ""
   func: describe_instance_group
   module: chaosaws.emr.probes
   type: python
@@ -49,10 +51,10 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **cluster_id**      | string |  | Yes |
-| **group_id**      | string |  | Yes |
+| Name           | Type   | Default | Required |
+| -------------- | ------ | ------- | -------- |
+| **cluster_id** | string |         | Yes      |
+| **group_id**   | string |         | Yes      |
 
 **Signature**
 

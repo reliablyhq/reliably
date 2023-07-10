@@ -5,15 +5,15 @@ category: ECS
 type: action
 module: chaosaws.ecs.actions
 description: Delete an ECS service
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.ecs.actions |
-| **Name**              | delete_service |
-| **Return**              | mapping |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.ecs.actions |
+| **Name**   | delete_service       |
+| **Return** | mapping              |
 
 Update a given ECS service by updating it to set the desired count of tasks
 to 0 then delete it. If not provided, a random one will be picked up
@@ -26,6 +26,7 @@ default cluster will be picked up.
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "delete-service",
@@ -39,6 +40,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: delete-service
 provider:
@@ -50,11 +52,11 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **service**      | string | null | No |
-| **cluster**      | string | null | No |
-| **service_pattern**      | string | null | No |
+| Name                | Type   | Default | Required |
+| ------------------- | ------ | ------- | -------- |
+| **service**         | string | null    | No       |
+| **cluster**         | string | null    | No       |
+| **service_pattern** | string | null    | No       |
 
 **Signature**
 

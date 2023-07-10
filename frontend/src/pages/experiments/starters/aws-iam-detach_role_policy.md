@@ -5,19 +5,20 @@ category: IAM
 type: action
 module: chaosaws.iam.actions
 description: Detach a role from a policy
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.iam.actions |
-| **Name**              | detach_role_policy |
-| **Return**              | mapping |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.iam.actions |
+| **Name**   | detach_role_policy   |
+| **Return** | mapping              |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "detach-role-policy",
@@ -35,12 +36,13 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: detach-role-policy
 provider:
   arguments:
-    arn: ''
-    role_name: ''
+    arn: ""
+    role_name: ""
   func: detach_role_policy
   module: chaosaws.iam.actions
   type: python
@@ -49,10 +51,10 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **arn**      | string |  | Yes |
-| **role_name**      | string |  | Yes |
+| Name          | Type   | Default | Required |
+| ------------- | ------ | ------- | -------- |
+| **arn**       | string |         | Yes      |
+| **role_name** | string |         | Yes      |
 
 **Signature**
 

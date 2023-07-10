@@ -6,15 +6,15 @@ type: action
 module: chaostoxi.toxic.actions
 description: |
   Limit the bandwidth of a  downstream connection with a toxicity of 100%
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaostoxi.toxic.actions |
-| **Name**              | create_bandwith_degradation_toxic |
-| **Return**              | mapping |
+|            |                                   |
+| ---------- | --------------------------------- |
+| **Type**   | action                            |
+| **Module** | chaostoxi.toxic.actions           |
+| **Name**   | create_bandwith_degradation_toxic |
+| **Return** | mapping                           |
 
 **Usage**
 
@@ -43,9 +43,9 @@ YAML
 name: create-bandwith-degradation-toxic
 provider:
   arguments:
-    for_proxy: ''
+    for_proxy: ""
     rate: 0
-    toxic_name: ''
+    toxic_name: ""
   func: create_bandwith_degradation_toxic
   module: chaostoxi.toxic.actions
   type: python
@@ -54,11 +54,11 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **for_proxy**      | string |  | Yes |
-| **toxic_name**      | string |  | Yes |
-| **rate**      | integer |  | Yes |
+| Name           | Type    | Default | Required |
+| -------------- | ------- | ------- | -------- |
+| **for_proxy**  | string  |         | Yes      |
+| **toxic_name** | string  |         | Yes      |
+| **rate**       | integer |         | Yes      |
 
 **Signature**
 

@@ -6,16 +6,15 @@ type: action
 module: chaosaws.asg.actions
 description: |
   Suspends 1 or more processes on a list of auto-scaling groups
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.asg.actions |
-| **Name**              | suspend_processes |
-| **Return**              | mapping |
-
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.asg.actions |
+| **Name**   | suspend_processes    |
+| **Return** | mapping              |
 
 If no process is specified, all running auto-scaling
 processes will be suspended.
@@ -26,6 +25,7 @@ For a list of valid processes that can be suspended, reference:
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "suspend-processes",
@@ -39,6 +39,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: suspend-processes
 provider:
@@ -50,17 +51,19 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **asg_names**      | list | null | No |
-| **tags**      | list | null | No |
-| **process_names**      | list | null | No |
+| Name              | Type | Default | Required |
+| ----------------- | ---- | ------- | -------- |
+| **asg_names**     | list | null    | No       |
+| **tags**          | list | null    | No       |
+| **process_names** | list | null    | No       |
 
 One of:
-* asg_names: a list of one or more asg names to target
-* tags: a list of key/value pairs to identify the asgs by
+
+- asg_names: a list of one or more asg names to target
+- tags: a list of key/value pairs to identify the asgs by
 
 `tags` are expected as a list of dictionary objects:
+
 ```json
 [
     {'Key': 'TagKey1', 'Value': 'TagValue1'},

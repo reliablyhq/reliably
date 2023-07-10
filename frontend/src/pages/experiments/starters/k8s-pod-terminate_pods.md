@@ -5,15 +5,15 @@ category: Pod
 type: action
 module: chaosk8s.pod.actions
 description: Terminate a pod gracefully
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosk8s.pod.actions |
-| **Name**              | terminate_pods |
-| **Return**              | None |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosk8s.pod.actions |
+| **Name**   | terminate_pods       |
+| **Return** | None                 |
 
 **Usage**
 
@@ -44,17 +44,17 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **label_selector**      | string | null | No |
-| **name_pattern**      | string | null | No |
-| **all**      | boolean | false | No |
-| **rand**      | boolean | false | No |
-| **mode**      | string | "fixed" | No |
-| **qty**      | integer | 1 | No |
-| **grace_period**      | integer | -1 | No |
-| **ns**      | string | "default" | No |
-| **order**      | string | "alphabetic" | No |
+| Name               | Type    | Default      | Required |
+| ------------------ | ------- | ------------ | -------- |
+| **label_selector** | string  | null         | No       |
+| **name_pattern**   | string  | null         | No       |
+| **all**            | boolean | false        | No       |
+| **rand**           | boolean | false        | No       |
+| **mode**           | string  | "fixed"      | No       |
+| **qty**            | integer | 1            | No       |
+| **grace_period**   | integer | -1           | No       |
+| **ns**             | string  | "default"    | No       |
+| **order**          | string  | "alphabetic" | No       |
 
 Select the appropriate pods by label and/or name patterns. Whenever a pattern is provided for the name, all pods retrieved will be filtered out if their name does not match the given pattern.
 

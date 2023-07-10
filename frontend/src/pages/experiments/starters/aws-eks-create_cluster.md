@@ -5,19 +5,20 @@ category: EKS
 type: action
 module: chaosaws.eks.actions
 description: Create a new EKS cluster
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.eks.actions |
-| **Name**              | create_cluster |
-| **Return**              | mapping |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.eks.actions |
+| **Name**   | create_cluster       |
+| **Return** | mapping              |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "create-cluster",
@@ -36,12 +37,13 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: create-cluster
 provider:
   arguments:
-    name: ''
-    role_arn: ''
+    name: ""
+    role_arn: ""
     vpc_config: {}
   func: create_cluster
   module: chaosaws.eks.actions
@@ -51,12 +53,12 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **name**      | string |  | Yes |
-| **role_arn**      | string |  | Yes |
-| **vpc_config**      | mapping |  | Yes |
-| **version**      | string | null | No |
+| Name           | Type    | Default | Required |
+| -------------- | ------- | ------- | -------- |
+| **name**       | string  |         | Yes      |
+| **role_arn**   | string  |         | Yes      |
+| **vpc_config** | mapping |         | Yes      |
+| **version**    | string  | null    | No       |
 
 **Signature**
 

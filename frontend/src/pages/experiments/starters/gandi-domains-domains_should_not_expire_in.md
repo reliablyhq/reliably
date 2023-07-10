@@ -6,19 +6,20 @@ type: tolerance
 module: chaosgandi.domains.tolerances
 description: |
   Go through the list of Gandi domains and fails if any expires before the given date threshold as a relative time to now
-layout: ../../layouts/ActivityLayout.astro
+layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | tolerance |
-| **Module**            | chaosgandi.domains.tolerances |
-| **Name**              | domains_should_not_expire_in |
-| **Return**              | None |
+|            |                               |
+| ---------- | ----------------------------- |
+| **Type**   | tolerance                     |
+| **Module** | chaosgandi.domains.tolerances |
+| **Name**   | domains_should_not_expire_in  |
+| **Return** | None                          |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "steady-state-hypothesis": {
@@ -43,10 +44,11 @@ JSON
 ```
 
 YAML
+
 ```yaml
 steady-state-hypothesis:
   probes:
-    '...': '...'
+    "...": "..."
     tolerance:
       name: domains-should-not-expire-in
       provider:
@@ -55,15 +57,15 @@ steady-state-hypothesis:
         type: python
       type: tolerance
     type: probe
-  title: '...'
+  title: "..."
 ```
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-| **value**      | list | null | No |
-| **when**      | string | "1 month" | No |
+| Name      | Type   | Default   | Required |
+| --------- | ------ | --------- | -------- |
+| **value** | list   | null      | No       |
+| **when**  | string | "1 month" | No       |
 
 Tolerances declare the `value` argument which is automatically injected by Chaos Toolkit as the output of the probe they are evaluating.
 
