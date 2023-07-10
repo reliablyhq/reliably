@@ -30,7 +30,10 @@ const breakableName = content.name.replaceAll("_", "_<wbr>");
 
 const relatedAll = await Astro.glob("../pages/experiments/starters/*.md");
 const relatedClose = relatedAll.filter((a) => {
-  return a.frontmatter.category === content.category;
+  return (
+    a.frontmatter.category === content.category &&
+    a.frontmatter.name !== content.name
+  );
 });
 const relatedFar = relatedAll.filter((a) => {
   return (
