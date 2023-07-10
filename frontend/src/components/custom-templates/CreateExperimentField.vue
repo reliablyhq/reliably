@@ -3,6 +3,7 @@
     class="createExperimentField inputWrapper inputWrapper--wide"
     :class="{ 'inputWrapper--error': hasError }"
   >
+    {{ configuration }}
     <div v-if="configuration.type === 'boolean'">
       <label :id="`preview-${index}-label`">
         {{ configuration.title }}
@@ -231,6 +232,7 @@ function refreshInternals() {
 watch(
   configuration,
   () => {
+    handleNoDefault();
     refreshInternals();
   },
   { deep: true }
