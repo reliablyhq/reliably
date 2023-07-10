@@ -68,7 +68,9 @@ if (related.length < 3) {
   const missing = 3 - related.length;
   for (let index = 0; index < missing; index++) {
     let rand = relatedAll[Math.floor(Math.random() * relatedAll.length)];
-    related.push(rand);
+    if (rand.name !== content.name) {
+      related.push(rand);
+    }
   }
 }
 ---
