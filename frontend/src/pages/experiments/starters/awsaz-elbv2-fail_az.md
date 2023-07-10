@@ -55,7 +55,7 @@ type: action
 | Name | Type | Default | Required | Title | Description |
 | --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
 | **az**      | string |  | Yes | Availability Zone | AZ to target |
-| **tags**      | List[Dict[str, str]] | [{"Key": "AZ_FAILURE", "Value": "True"}]| No | Match only resources with these tags |
+| **tags**      | List[Dict[str, str]] | ` [{"Key": "AZ_FAILURE", "Value": "True"}]` | No | Match only resources with these tags |
 | **dry_run**      | bool | false | No | Dry Run | Only perform a dry run for it |
 
 Required:
@@ -63,7 +63,7 @@ Required:
 * dry_run (bool): The boolean flag to simulate a dry run or not. Setting to True will only run read-only operations and not make changes to resources. (Accepted values: True | False)
 
 Optional:
-* tags (List[Dict[str, str]]): A list of key-value pairs to filter the ELBv2(s) by. (Default: [{"Key": "AZ_FAILURE", "Value": "True"})
+* tags (List[Dict[str, str]]): A list of key-value pairs to filter the ELBv2(s) by. (Default: `[{"Key": "AZ_FAILURE", "Value": "True"}]`)
 
 **Return structure**
 

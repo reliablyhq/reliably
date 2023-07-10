@@ -58,7 +58,7 @@ type: action
 | Name | Type | Default | Required | Title | Description |
 | --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
 | **az**      | string |  | Yes | Availability Zone | AZ to target |
-| **tags**      | List[Dict[str, str]] | [{"Key": "AZ_FAILURE", "Value": "True"}]| No | Match only resources with these tags |
+| **tags**      | List[Dict[str, str]] | `[{"Key": "AZ_FAILURE", "Value": "True"}]` | No | Match only resources with these tags |
 | **failure_type**      | str | network | No | Failure Type | Type of failure to apply: network, instance
 | **dry_run**      | bool | false | No | Dry Run | Only perform a dry run for it |
 
@@ -68,8 +68,7 @@ Required:
 
 Optional:
 * failure_type: The failure type to simulate. (Accepted values: "network" | "instance") (Default: "network")
-* tags: A list of key/value pair to identify the cluster(s) by. (Default: [{"AZ_FAILURE": "True"}])
-* state_path (str): Path to generate the state data (Default: fail_az.eks.json). This file is used for recover_az (rollback).
+* tags: A list of key/value pair to identify the cluster(s) by. (Default: `[{"AZ_FAILURE": "True"}]`)
 
 
 **Return structure**

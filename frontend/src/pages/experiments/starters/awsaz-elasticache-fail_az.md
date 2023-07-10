@@ -59,10 +59,11 @@ type: action
 **Arguments**
 
 
+
 | Name | Type | Default | Required | Title | Description |
 | --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
 | **az**      | string |  | Yes | Availability Zone | AZ to target |
-| **tags**      | List[Dict[str, str]] | [{"Key": "AZ_FAILURE", "Value": "True"}]| No | Match only resources with these tags |
+| **tags**      | List[Dict[str, str]] | ` [{"Key": "AZ_FAILURE", "Value": "True"}]` | No | Tags | Match only resources with these tags |
 | **replication_groups**      | List[Dict[str, Any]] | null | No | Replication Groups | |
 | **dry_run**      | bool | false | No | Dry Run | Only perform a dry run for it |
 
@@ -74,8 +75,7 @@ Optional:
 * replication_groups (List[Dict[str, Any]]): List of replication groups to be tested.
   * replication_group_id (str): The ID of the replication group
   * cache_cluster_ids (List[str]): List of cache cluster IDs in the replication group to initiate failover
-* tags (List[Dict[str, str]]): A list of key-value pairs to filter the elasticache cluster(s) by. (Default: [{default_tags}])
-
+* tags (List[Dict[str, str]]): A list of key-value pairs to filter the elasticache cluster(s) by. (Default: ` [{"Key": "AZ_FAILURE", "Value": "True"}]`)
 
 **Return structure**
 

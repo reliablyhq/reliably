@@ -105,7 +105,7 @@
             "tolerance": true,
             "provider": {
               "type": "python",
-              "module": "chaosreliably.activities.tls.probes",
+              "module": "chaosreliably.tls.probes",
               "func": "verify_certificate",
               "arguments": {
                 "host": "${host}",
