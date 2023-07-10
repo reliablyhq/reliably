@@ -1,6 +1,7 @@
 import json
 from copy import deepcopy
 from pathlib import Path
+from typing import Any, Literal
 
 import mistune
 import orjson
@@ -153,6 +154,8 @@ class ReliablyCatalogRenderer(mistune.BaseRenderer):
         self.current_fm_key = None
         self.arguments = None
         self.metadata = {}
+        self.block: Literal["method", "rollbacks", "hypothesis"] = "method"
+        self.tolerance: Any = None
 
     def render_token(self, token, state):
         # backward compitable with v2
@@ -214,7 +217,12 @@ class ReliablyCatalogRenderer(mistune.BaseRenderer):
             if len(params) == 2:
                 k, v = params
                 self.current_fm_key = k
-                if k == "assistant":
+                if k == "block":
+                    self.block = v.strip()
+                elif k == "tolerance":
+                    tolerance = v.strip()
+                    self.tolerance = json.loads(tolerance)
+                elif k == "assistant":
                     self.metadata[k] = []
                 else:
                     self.metadata[k] = v.strip()
@@ -308,6 +316,7 @@ def run(
         )
         md.parse(c)
 
+        block = md.renderer.block
         meta = md.renderer.metadata
         args = md.renderer.arguments
 
@@ -355,16 +364,32 @@ def run(
             if evt is not None:
                 cfg[arg_name]["env_var_type"] = evt
 
-        t["spec"]["template"]["method"].append({
-            "name": meta["name"].replace("_", "-"),
-            "type": meta["type"],
-            "provider": {
-                "type": "python",
-                "module": meta["module"],
-                "func": meta["name"],
-                "arguments": {arg["name"]: "${"+arg['name']+"}" for arg in args}
-            }
-        })
+        if block == "method":
+            t["spec"]["template"]["method"].append({
+                "name": meta["name"].replace("_", "-"),
+                "type": meta["type"],
+                "provider": {
+                    "type": "python",
+                    "module": meta["module"],
+                    "func": meta["name"],
+                    "arguments": {arg["name"]: "${"+arg['name']+"}" for arg in args}
+                }
+            })
+        elif block == "hypothesis":
+            t["spec"]["template"]["steady-state-hypothesis"] = {}
+            t["spec"]["template"]["steady-state-hypothesis"]["title"] = "Verify the conditions of your system"
+            t["spec"]["template"]["steady-state-hypothesis"]["probes"] = []
+            t["spec"]["template"]["steady-state-hypothesis"]["probes"].append({
+                "name": meta["name"].replace("_", "-"),
+                "type": meta["type"],
+                "tolerance": md.renderer.tolerance,
+                "provider": {
+                    "type": "python",
+                    "module": meta["module"],
+                    "func": meta["name"],
+                    "arguments": {arg["name"]: "${"+arg['name']+"}" for arg in args}
+                }
+            })
 
         f = target_dir / doc.with_suffix(".json").name
         f.write_bytes(orjson.dumps(t, option=orjson.OPT_INDENT_2))
