@@ -9,12 +9,12 @@ description: |
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                         |
-| ---------- | ----------------------- |
-| **Type**   | action                  |
-| **Module** | chaostoxi.toxic.actions |
-| **Name**   | create_slicer_toxic     |
-| **Return** | mapping                 |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaostoxi.toxic.actions |
+| **Name**              | create_slicer_toxic |
+| **Return**              | mapping |
 
 **Usage**
 
@@ -47,9 +47,9 @@ provider:
   arguments:
     average_size: 0
     delay: 0
-    for_proxy: ""
+    for_proxy: ''
     size_variation: 0
-    toxic_name: ""
+    toxic_name: ''
   func: create_slicer_toxic
   module: chaostoxi.toxic.actions
   type: python
@@ -58,13 +58,13 @@ type: action
 
 **Arguments**
 
-| Name               | Type    | Default | Required |
-| ------------------ | ------- | ------- | -------- |
-| **for_proxy**      | string  |         | Yes      |
-| **toxic_name**     | string  |         | Yes      |
-| **average_size**   | integer |         | Yes      |
-| **size_variation** | integer |         | Yes      |
-| **delay**          | integer |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **for_proxy**      | string |  | Yes | Target Proxy | Proxy to add toxic to |
+| **toxic_name**      | string |  | Yes | Toxic Name | Name of the toxic to add |
+| **average_size**      | integer |  | Yes | Average Slice | Average slice of the TCP chunks |
+| **size_variation**      | integer |  | Yes | Size Variation | Variation of the slices  size |
+| **delay**      | integer |  | Yes | delay | Delay between sliced packets |
 
 **Signature**
 

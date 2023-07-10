@@ -13,27 +13,27 @@
     "schema": {
       "configuration": [
         {
-          "title": "Name",
-          "key": "name",
-          "help": null,
-          "placeholder": "",
-          "default": null,
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "Ns",
+          "title": "Namespace",
           "key": "ns",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": "default",
           "type": "string",
           "required": false
         },
         {
+          "title": "Name",
+          "key": "name",
+          "help": "Statefulset name to remove",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": false
+        },
+        {
           "title": "Label Selector",
           "key": "label_selector",
-          "help": null,
+          "help": "Use a label selector instead of a name",
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -51,15 +51,15 @@
         "Kubernetes"
       ],
       "configuration": {
-        "name": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_NAME",
-          "env_var_type": "str"
-        },
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
           "default": "default",
+          "env_var_type": "str"
+        },
+        "name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NAME",
           "env_var_type": "str"
         },
         "label_selector": {
@@ -78,8 +78,8 @@
             "module": "chaosk8s.statefulset.actions",
             "func": "remove_statefulset",
             "arguments": {
-              "name": "${name}",
               "ns": "${ns}",
+              "name": "${name}",
               "label_selector": "${label_selector}"
             }
           }

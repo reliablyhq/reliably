@@ -8,17 +8,16 @@ description: Delete the given EKS cluster
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | action               |
-| **Module** | chaosaws.eks.actions |
-| **Name**   | delete_cluster       |
-| **Return** | mapping              |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.eks.actions |
+| **Name**              | delete_cluster |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "delete-cluster",
@@ -32,7 +31,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: delete-cluster
 provider:
@@ -44,9 +42,9 @@ type: action
 
 **Arguments**
 
-| Name     | Type   | Default | Required |
-| -------- | ------ | ------- | -------- |
-| **name** | string | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **name**      | string | null | No | Cluster Name | |
 
 **Signature**
 

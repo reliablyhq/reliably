@@ -2,8 +2,8 @@
   "metadata": {
     "name": "put_function_concurrency",
     "labels": [
-      "Lambda",
-      "AWS"
+      "AWS",
+      "Lambda"
     ],
     "annotations": null
   },
@@ -15,16 +15,16 @@
         {
           "title": "Function Name",
           "key": "function_name",
-          "help": null,
+          "help": "Name of the function",
           "placeholder": "",
           "default": "",
           "type": "string",
           "required": true
         },
         {
-          "title": "Concurrent Executions",
+          "title": "Concurrency",
           "key": "concurrent_executions",
-          "help": null,
+          "help": "New execution concurrency set on the function",
           "placeholder": "",
           "default": "",
           "type": "integer",
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Lambda",
-        "AWS"
+        "AWS",
+        "Lambda"
       ],
       "configuration": {
         "function_name": {

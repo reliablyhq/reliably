@@ -13,9 +13,9 @@
     "schema": {
       "configuration": [
         {
-          "title": "Replication Group Id",
+          "title": "Replication Group ID",
           "key": "replication_group_id",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": "",
           "type": "string",

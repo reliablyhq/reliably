@@ -9,12 +9,12 @@ description: |
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                         |
-| ---------- | ----------------------- |
-| **Type**   | action                  |
-| **Module** | chaostoxi.toxic.actions |
-| **Name**   | create_latency_toxic    |
-| **Return** | mapping                 |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaostoxi.toxic.actions |
+| **Name**              | create_latency_toxic |
+| **Return**              | mapping |
 
 **Usage**
 
@@ -43,9 +43,9 @@ YAML
 name: create-latency-toxic
 provider:
   arguments:
-    for_proxy: ""
+    for_proxy: ''
     latency: 0
-    toxic_name: ""
+    toxic_name: ''
   func: create_latency_toxic
   module: chaostoxi.toxic.actions
   type: python
@@ -54,12 +54,12 @@ type: action
 
 **Arguments**
 
-| Name           | Type    | Default | Required |
-| -------------- | ------- | ------- | -------- |
-| **for_proxy**  | string  |         | Yes      |
-| **toxic_name** | string  |         | Yes      |
-| **latency**    | integer |         | Yes      |
-| **jitter**     | integer | 0       | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **for_proxy**      | string |  | Yes | Target Proxy | Proxy to add toxic to |
+| **toxic_name**      | string |  | Yes | Toxic Name | Name of the toxic to add |
+| **latency**      | integer |  | Yes | Latency | Latency to add to all connections |
+| **jitter**      | integer | 0 | No | Jitter | Jitter to add to the latency value |
 
 **Signature**
 

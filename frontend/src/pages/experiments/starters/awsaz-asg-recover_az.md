@@ -8,19 +8,18 @@ description: Rolls back the ASGs that were affected by the fail_az action
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                        |
-| ---------- | ---------------------- |
-| **Type**   | action                 |
-| **Module** | azchaosaws.asg.actions |
-| **Name**   | recover_az             |
-| **Return** | bool                   |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | azchaosaws.asg.actions |
+| **Name**              | recover_az |
+| **Return**              | bool |
 
 This function rolls back the ASGs that were affected by the fail_az action to their previous state. This function is dependent on the state data generated from fail_az.
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "recover_az",
@@ -28,13 +27,12 @@ JSON
   "provider": {
     "type": "python",
     "module": "azchaosaws.asg.actions",
-    "func": "recover_az"
+    "func": "recover_az",
   }
 }
 ```
 
 YAML
-
 ```yaml
 name: recover_az
 provider:
@@ -46,9 +44,8 @@ type: action
 
 **Arguments**
 
-| Name           | Type | Default          | Required |
-| -------------- | ---- | ---------------- | -------- |
-| **state_path** | str  | fail_az.asg.json | No       |
+| Name | Type | Default | Required |
+| --------------------- | ------------- | ------------- | ------------- |
 
 **Signature**
 

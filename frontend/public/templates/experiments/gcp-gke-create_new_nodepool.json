@@ -13,9 +13,9 @@
     "schema": {
       "configuration": [
         {
-          "title": "Body",
+          "title": "Definition",
           "key": "body",
-          "help": null,
+          "help": "Nodepool definition",
           "placeholder": "",
           "default": "",
           "type": "object",
@@ -24,7 +24,7 @@
         {
           "title": "Wait Until Complete",
           "key": "wait_until_complete",
-          "help": null,
+          "help": "Wait until operation has completed",
           "placeholder": "",
           "default": true,
           "type": "boolean",

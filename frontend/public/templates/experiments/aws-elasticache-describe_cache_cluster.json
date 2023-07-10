@@ -13,18 +13,18 @@
     "schema": {
       "configuration": [
         {
-          "title": "Cluster Id",
+          "title": "Cluster ID",
           "key": "cluster_id",
-          "help": null,
+          "help": "Cluster identifier",
           "placeholder": "",
           "default": "",
-          "type": "string",
+          "type": "object",
           "required": true
         },
         {
           "title": "Show Node Info",
           "key": "show_node_info",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": false,
           "type": "boolean",
@@ -46,7 +46,7 @@
           "type": "env",
           "key": "RELIABLY_PARAM_CLUSTER_ID",
           "default": "",
-          "env_var_type": "str"
+          "env_var_type": "json"
         },
         "show_node_info": {
           "type": "env",

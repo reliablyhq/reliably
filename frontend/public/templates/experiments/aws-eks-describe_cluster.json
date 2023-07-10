@@ -2,8 +2,8 @@
   "metadata": {
     "name": "describe_cluster",
     "labels": [
-      "EKS",
-      "AWS"
+      "AWS",
+      "EKS"
     ],
     "annotations": null
   },
@@ -13,9 +13,9 @@
     "schema": {
       "configuration": [
         {
-          "title": "Name",
+          "title": "Cluster Name",
           "key": "name",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -29,8 +29,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "EKS",
-        "AWS"
+        "AWS",
+        "EKS"
       ],
       "configuration": {
         "name": {

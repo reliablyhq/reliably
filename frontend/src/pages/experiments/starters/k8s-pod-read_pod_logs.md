@@ -7,15 +7,15 @@ module: chaosk8s.pod.probes
 description: Fetch logs for all the pods matching a name or label selector
 layout: ../../../layouts/ActivityLayout.astro
 setup: |
-  const name = '{name}';
+    const name = '{name}';
 ---
 
-|            |                     |
-| ---------- | ------------------- |
-| **Type**   | probe               |
-| **Module** | chaosk8s.pod.probes |
-| **Name**   | read_pod_logs       |
-| **Return** | mapping             |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosk8s.pod.probes |
+| **Name**              | read_pod_logs |
+| **Return**              | mapping |
 
 **Usage**
 
@@ -46,14 +46,13 @@ type: probe
 
 **Arguments**
 
-| Name               | Type    | Default            | Required |
-| ------------------ | ------- | ------------------ | -------- |
-| **name**           | string  | null               | No       |
-| **last**           | object  | null               | No       |
-| **ns**             | string  | "default"          | No       |
-| **from_previous**  | boolean | false              | No       |
-| **label_selector** | string  | "name in ({name})" | No       |
-| **container_name** | string  | null               | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **ns**      | string | "default" | Yes | Namespace | |
+| **label_selector**      | string | | Yes | Label selector | Selectors to target the appropriate pods |
+| **last**      | object | null | No | Period | Either a number of seconds to read back or a string representing a period such `10 minutes` | 
+| **from_previous**      | boolean | false | No | Read from Previous Pod | Read the logs from the previous incarnation of the pod |
+| **container_name**      | string | null | No | Name of the Container | When a pod is made of several containers, specify the name of the container to read from |
 
 Fetch logs for all the pods with the label `"name"` set to `name` and return a dictionary with the keys being the pod's name and the values the logs of said pod. If `name` is not provided, use only the `label_selector` instead.
 

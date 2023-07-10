@@ -8,17 +8,16 @@ description: Deletes a CloudWatch rule
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                             |
-| ---------- | --------------------------- |
-| **Type**   | action                      |
-| **Module** | chaosaws.cloudwatch.actions |
-| **Name**   | delete_rule                 |
-| **Return** | mapping                     |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.cloudwatch.actions |
+| **Name**              | delete_rule |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "delete-rule",
@@ -35,12 +34,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: delete-rule
 provider:
   arguments:
-    rule_name: ""
+    rule_name: ''
   func: delete_rule
   module: chaosaws.cloudwatch.actions
   type: python
@@ -49,10 +47,10 @@ type: action
 
 **Arguments**
 
-| Name          | Type    | Default | Required |
-| ------------- | ------- | ------- | -------- |
-| **rule_name** | string  |         | Yes      |
-| **force**     | boolean | false   | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **rule_name**      | string |  | Yes | Rule Name | Name of the rule to remove |
+| **force**      | boolean | false | No | Force | Remove all targets before removing the rule |
 
 All rule targets must be removed before deleting the rule.
 Set input argument force to True to force all rule targets to be deleted.

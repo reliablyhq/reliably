@@ -8,17 +8,16 @@ description: Attach a role to a policy
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | action               |
-| **Module** | chaosaws.iam.actions |
-| **Name**   | attach_role_policy   |
-| **Return** | mapping              |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.iam.actions |
+| **Name**              | attach_role_policy |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "attach-role-policy",
@@ -36,13 +35,12 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: attach-role-policy
 provider:
   arguments:
-    arn: ""
-    role_name: ""
+    arn: ''
+    role_name: ''
   func: attach_role_policy
   module: chaosaws.iam.actions
   type: python
@@ -51,10 +49,11 @@ type: action
 
 **Arguments**
 
-| Name          | Type   | Default | Required |
-| ------------- | ------ | ------- | -------- |
-| **arn**       | string |         | Yes      |
-| **role_name** | string |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **arn**      | string |  | Yes | Policy ARN | |
+| **role_name**      | string |  | Yes | Role Name | Name of the role to attach to the policy |
+
 
 **Signature**
 

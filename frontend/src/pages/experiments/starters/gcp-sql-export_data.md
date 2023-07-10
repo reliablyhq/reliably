@@ -8,12 +8,12 @@ description: Exports data from a Cloud SQL instance to a Cloud Storage bucket
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | action               |
-| **Module** | chaosgcp.sql.actions |
-| **Name**   | export_data          |
-| **Return** | mapping              |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosgcp.sql.actions |
+| **Name**              | export_data |
+| **Return**              | mapping |
 
 **Usage**
 
@@ -41,8 +41,8 @@ YAML
 name: export-data
 provider:
   arguments:
-    instance_id: ""
-    storage_uri: ""
+    instance_id: ''
+    storage_uri: ''
   func: export_data
   module: chaosgcp.sql.actions
   type: python
@@ -51,16 +51,17 @@ type: action
 
 **Arguments**
 
-| Name                    | Type    | Default | Required |
-| ----------------------- | ------- | ------- | -------- |
-| **instance_id**         | string  |         | Yes      |
-| **storage_uri**         | string  |         | Yes      |
-| **project_id**          | string  | null    | No       |
-| **file_type**           | string  | "sql"   | No       |
-| **databases**           | list    | null    | No       |
-| **tables**              | list    | null    | No       |
-| **export_schema_only**  | boolean | false   | No       |
-| **wait_until_complete** | boolean | true    | No       |
+
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **instance_id**      | string |  | Yes | Instance ID | Cloud SQL instance identifier |
+| **storage_uri**      | string |  | Yes | Storage URI | Cloud Storage URI to the SQL/CSV dump |
+| **database**      | string |  | Yes | Databases | Name of the databases to export |
+| **project_id**      | string | null | No | Project ID | Google Cloud Project identifier | 
+| **file_type**      | string | "sql" | No | Dump file type: sql, csv |
+| **table**      | string | null | No | Table | Name of the table to export |
+| **columns**      | list | null | No | Columns | Which columns to export |
+| **wait_until_complete**      | boolean | true | No | Wait Until Complete | Wait until operation has completed |
 
 Data is exported as a SQL dump or CSV file.
 

@@ -9,12 +9,12 @@ description: |
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                               |
-| ---------- | ----------------------------- |
-| **Type**   | action                        |
-| **Module** | chaosgcp.gke.nodepool.actions |
-| **Name**   | create_new_nodepool           |
-| **Return** | mapping                       |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosgcp.gke.nodepool.actions |
+| **Name**              | create_new_nodepool |
+| **Return**              | mapping |
 
 **Usage**
 
@@ -50,10 +50,10 @@ type: action
 
 **Arguments**
 
-| Name                    | Type    | Default | Required |
-| ----------------------- | ------- | ------- | -------- |
-| **body**                | mapping |         | Yes      |
-| **wait_until_complete** | boolean | true    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **body**      | mapping |  | Yes | Definition | Nodepool definition |
+| **wait_until_complete**      | boolean | true | No | Wait Until Complete | Wait until operation has completed |
 
 The node pool config must be passed a mapping to the `body` parameter and
 respect the REST API.

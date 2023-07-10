@@ -9,17 +9,16 @@ description: |
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | action               |
-| **Module** | chaosaws.ecs.actions |
-| **Name**   | stop_task            |
-| **Return** | mapping              |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.ecs.actions |
+| **Name**              | stop_task |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "stop-task",
@@ -33,7 +32,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: stop-task
 provider:
@@ -45,12 +43,13 @@ type: action
 
 **Arguments**
 
-| Name        | Type   | Default         | Required |
-| ----------- | ------ | --------------- | -------- |
-| **cluster** | string | null            | No       |
-| **task_id** | string | null            | No       |
-| **service** | string | null            | No       |
-| **reason**  | string | "Chaos Testing" | No       |
+
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **cluster**      | string |  | Yes | Cluster | Name of the target ECS cluster |
+| **service**      | string | null | No | Service | Name of the target service |
+| **task_id**      | string | null | No | Task ID | Task identifier to stop |
+| **reason**      | string | "Reliably Planned Experiment" | No | Reason why stopping the task |
 
 **Signature**
 

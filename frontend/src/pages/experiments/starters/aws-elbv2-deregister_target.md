@@ -8,17 +8,16 @@ description: Deregisters one random target from target group
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                        |
-| ---------- | ---------------------- |
-| **Type**   | action                 |
-| **Module** | chaosaws.elbv2.actions |
-| **Name**   | deregister_target      |
-| **Return** | mapping                |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.elbv2.actions |
+| **Name**              | deregister_target |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "deregister-target",
@@ -35,12 +34,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: deregister-target
 provider:
   arguments:
-    tg_name: ""
+    tg_name: ''
   func: deregister_target
   module: chaosaws.elbv2.actions
   type: python
@@ -49,9 +47,9 @@ type: action
 
 **Arguments**
 
-| Name        | Type   | Default | Required |
-| ----------- | ------ | ------- | -------- |
-| **tg_name** | string |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **tg_name**      | str |  | Yes | Target Group Name | |
 
 **Signature**
 

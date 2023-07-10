@@ -8,17 +8,16 @@ description: Increases the Disk I/O operations per second of the virtual machine
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                            |
-| ---------- | -------------------------- |
-| **Type**   | action                     |
-| **Module** | chaosazure.machine.actions |
-| **Name**   | burn_io                    |
-| **Return** | None                       |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosazure.machine.actions |
+| **Name**              | burn_io |
+| **Return**              | None |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "burn-io",
@@ -32,7 +31,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: burn-io
 provider:
@@ -44,17 +42,18 @@ type: action
 
 **Arguments**
 
-| Name         | Type    | Default | Required |
-| ------------ | ------- | ------- | -------- |
-| **filter**   | string  | null    | No       |
-| **duration** | integer | 60      | No       |
-| **timeout**  | integer | 60      | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **filter**      | string | null | No | Filter | Target filter selector |
+| **duration**      | integer | 60 | No | Duration | How long to burn the CPU for |
+| **timeout**      | integer | 60 | No | Timeout | Completion timeout |
 
 filter (str, optional): Filter the virtual machines. If the filter is omitted all machines in the subscription will be selected as potential chaos candidates.
 
 duration (int, optional): How long the burn lasts. Defaults to 60 seconds.
 
 timeout (int): Additional wait time (in seconds) for filling operation to be completed. Getting and sending data from/to Azure may take some time so it's not recommended to set this value to less than 30s. Defaults to 60 seconds.
+
 
 **Examples**
 

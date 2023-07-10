@@ -9,17 +9,16 @@ description: |
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                        |
-| ---------- | ---------------------- |
-| **Type**   | probe                  |
-| **Module** | chaosaws.asg.probes    |
-| **Name**   | desired_equals_healthy |
-| **Return** | boolean                |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.asg.probes |
+| **Name**              | desired_equals_healthy |
+| **Return**              | boolean |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "desired-equals-healthy",
@@ -36,7 +35,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: desired-equals-healthy
 provider:
@@ -50,9 +48,10 @@ type: probe
 
 **Arguments**
 
-| Name          | Type | Default | Required |
-| ------------- | ---- | ------- | -------- |
-| **asg_names** | list |         | Yes      |
+
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **asg_names**      | list | null | No | ASG Names | One or many ASG names as a JSON encoded list |
 
 **Signature**
 

@@ -2,8 +2,8 @@
   "metadata": {
     "name": "set_fault",
     "labels": [
-      "Istio",
-      "fault"
+      "fault",
+      "Istio"
     ],
     "annotations": null
   },
@@ -15,34 +15,25 @@
         {
           "title": "Virtual Service Name",
           "key": "virtual_service_name",
-          "help": null,
+          "help": "Name of the target virtual service",
           "placeholder": "",
           "default": "",
           "type": "string",
           "required": true
         },
         {
-          "title": "Routes",
-          "key": "routes",
-          "help": null,
-          "placeholder": "",
-          "default": "",
-          "type": "object",
-          "required": true
-        },
-        {
           "title": "Fault",
           "key": "fault",
-          "help": null,
+          "help": "Definition of the fault to inject",
           "placeholder": "",
           "default": "",
           "type": "object",
           "required": true
         },
         {
-          "title": "Ns",
+          "title": "Namespace",
           "key": "ns",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": "default",
           "type": "string",
@@ -51,7 +42,7 @@
         {
           "title": "Version",
           "key": "version",
-          "help": null,
+          "help": "Istio fault injection version",
           "placeholder": "",
           "default": "networking.istio.io/v1alpha3",
           "type": "string",
@@ -65,8 +56,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Istio",
-        "fault"
+        "fault",
+        "Istio"
       ],
       "configuration": {
         "virtual_service_name": {
@@ -74,12 +65,6 @@
           "key": "RELIABLY_PARAM_VIRTUAL_SERVICE_NAME",
           "default": "",
           "env_var_type": "str"
-        },
-        "routes": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_ROUTES",
-          "default": "",
-          "env_var_type": "json"
         },
         "fault": {
           "type": "env",
@@ -111,7 +96,6 @@
             "func": "set_fault",
             "arguments": {
               "virtual_service_name": "${virtual_service_name}",
-              "routes": "${routes}",
               "fault": "${fault}",
               "ns": "${ns}",
               "version": "${version}"

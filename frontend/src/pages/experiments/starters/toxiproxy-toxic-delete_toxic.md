@@ -8,12 +8,12 @@ description: Deletes the given toxic
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                         |
-| ---------- | ----------------------- |
-| **Type**   | action                  |
-| **Module** | chaostoxi.toxic.actions |
-| **Name**   | delete_toxic            |
-| **Return** | None                    |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaostoxi.toxic.actions |
+| **Name**              | delete_toxic |
+| **Return**              | None |
 
 **Usage**
 
@@ -41,8 +41,8 @@ YAML
 name: delete-toxic
 provider:
   arguments:
-    for_proxy: ""
-    toxic_name: ""
+    for_proxy: ''
+    toxic_name: ''
   func: delete_toxic
   module: chaostoxi.toxic.actions
   type: python
@@ -51,10 +51,11 @@ type: action
 
 **Arguments**
 
-| Name           | Type   | Default | Required |
-| -------------- | ------ | ------- | -------- |
-| **for_proxy**  | string |         | Yes      |
-| **toxic_name** | string |         | Yes      |
+
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **for_proxy**      | string |  | Yes | Target Proxy | Proxy to remove toxic from |
+| **toxic_name**      | string |  | Yes | Toxic Name | Name of the toxic to remove |
 
 **Signature**
 

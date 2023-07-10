@@ -14,25 +14,25 @@
         {
           "title": "Query",
           "key": "query",
-          "help": null,
+          "help": "Range query to run",
           "placeholder": "",
           "default": "",
           "type": "string",
           "required": true
         },
         {
-          "title": "Start",
+          "title": "Period Start",
           "key": "start",
-          "help": null,
+          "help": "When to start the query from. Passed as RFC 3339 or relative such as \"5 minutes ago",
           "placeholder": "",
           "default": "",
           "type": "string",
           "required": true
         },
         {
-          "title": "End",
+          "title": "Period End",
           "key": "end",
-          "help": null,
+          "help": "When to start the query from. Passed as RFC 3339 or relative such as \"2 minutes ago",
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -41,7 +41,7 @@
         {
           "title": "Step",
           "key": "step",
-          "help": null,
+          "help": "Ranque query step",
           "placeholder": "",
           "default": 1,
           "type": "integer",
@@ -50,7 +50,7 @@
         {
           "title": "Timeout",
           "key": "timeout",
-          "help": null,
+          "help": "How long to wait to fetch the results for the query",
           "placeholder": "",
           "default": null,
           "type": "number",

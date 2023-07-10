@@ -8,17 +8,16 @@ description: Increases the response time of the virtual machine
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                            |
-| ---------- | -------------------------- |
-| **Type**   | action                     |
-| **Module** | chaosazure.machine.actions |
-| **Name**   | network_latency            |
-| **Return** | None                       |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosazure.machine.actions |
+| **Name**              | network_latency |
+| **Return**              | None |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "network-latency",
@@ -32,7 +31,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: network-latency
 provider:
@@ -44,13 +42,13 @@ type: action
 
 **Arguments**
 
-| Name         | Type    | Default | Required |
-| ------------ | ------- | ------- | -------- |
-| **filter**   | string  | null    | No       |
-| **duration** | integer | 60      | No       |
-| **delay**    | integer | 200     | No       |
-| **jitter**   | integer | 50      | No       |
-| **timeout**  | integer | 60      | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **filter**      | string | null | No | Filter | Target filter selector |
+| **duration**      | integer | 60 | No | Duration | How long to apply latency for |
+| **delay**      | integer | 200 | No | Delay | Delay to add in milliseconds
+| **jitter**      | integer | 50 | No | Jitter | Extra jitter to add to the delay in milliseconds |
+| **timeout**      | integer | 60 | No | Timeout | Completion timeout |
 
 filter (str, optional): Filter the virtual machines. If the filter is omitted all machines in the subscription will be selected as potential chaos candidates.
 

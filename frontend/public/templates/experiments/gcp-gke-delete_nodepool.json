@@ -13,9 +13,9 @@
     "schema": {
       "configuration": [
         {
-          "title": "Node Pool Id",
+          "title": "Node Pool Identifier",
           "key": "node_pool_id",
-          "help": null,
+          "help": "Name of the nodepool to delete",
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Wait Until Complete",
           "key": "wait_until_complete",
-          "help": null,
+          "help": "Wait until operation has completed",
           "placeholder": "",
           "default": true,
           "type": "boolean",

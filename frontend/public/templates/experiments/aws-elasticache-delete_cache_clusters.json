@@ -13,18 +13,18 @@
     "schema": {
       "configuration": [
         {
-          "title": "Cluster Ids",
+          "title": "Cluster IDs",
           "key": "cluster_ids",
-          "help": null,
+          "help": "List of cluster identifiers",
           "placeholder": "",
           "default": "",
           "type": "object",
           "required": true
         },
         {
-          "title": "Final Snapshot Id",
+          "title": "Final Snapshot ID",
           "key": "final_snapshot_id",
-          "help": null,
+          "help": "Identifier for the final snapshot",
           "placeholder": "",
           "default": null,
           "type": "string",

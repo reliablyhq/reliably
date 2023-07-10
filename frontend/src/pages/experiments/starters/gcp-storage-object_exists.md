@@ -8,12 +8,12 @@ description: Indicates whether a file in Cloud Storage bucket exists
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                         |
-| ---------- | ----------------------- |
-| **Type**   | probe                   |
-| **Module** | chaosgcp.storage.probes |
-| **Name**   | object_exists           |
-| **Return** | boolean                 |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosgcp.storage.probes |
+| **Name**              | object_exists |
+| **Return**              | boolean |
 
 **Usage**
 
@@ -41,8 +41,8 @@ YAML
 name: object-exists
 provider:
   arguments:
-    bucket_name: ""
-    object_name: ""
+    bucket_name: ''
+    object_name: ''
   func: object_exists
   module: chaosgcp.storage.probes
   type: python
@@ -51,13 +51,13 @@ type: probe
 
 **Arguments**
 
-| Name            | Type   | Default | Required |
-| --------------- | ------ | ------- | -------- |
-| **bucket_name** | string |         | Yes      |
-| **object_name** | string |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **bucket_name**      | string |  | Yes | Bucket | Name of the bucket |
+| **object_name**      | string |  | Yes | Object | Name of the object to check in the bucket | 
 
-- bucket_name: name of the bucket
-- object_name: name of the object within the bucket as path
+* bucket_name: name of the bucket
+* object_name: name of the object within the bucket as path
 
 **Signature**
 

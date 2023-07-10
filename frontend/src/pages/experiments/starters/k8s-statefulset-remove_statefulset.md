@@ -8,12 +8,12 @@ description: Remove a statefulset
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                              |
-| ---------- | ---------------------------- |
-| **Type**   | action                       |
-| **Module** | chaosk8s.statefulset.actions |
-| **Name**   | remove_statefulset           |
-| **Return** | None                         |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosk8s.statefulset.actions |
+| **Name**              | remove_statefulset |
+| **Return**              | None |
 
 **Usage**
 
@@ -44,11 +44,11 @@ type: action
 
 **Arguments**
 
-| Name               | Type   | Default   | Required |
-| ------------------ | ------ | --------- | -------- |
-| **name**           | string | null      | No       |
-| **ns**             | string | "default" | No       |
-| **label_selector** | string | null      | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **ns**      | string | "default" | No | Namespace | |
+| **name**      | string | null | No | Name | Statefulset name to remove |
+| **label_selector**      | string | null | No | Label Selector | Use a label selector instead of a name |
 
 Remove a statefulset by `name` in the namespace `ns`.
 

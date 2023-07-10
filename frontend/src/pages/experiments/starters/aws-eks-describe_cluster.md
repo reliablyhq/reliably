@@ -8,17 +8,16 @@ description: Describe an EKS cluster
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                     |
-| ---------- | ------------------- |
-| **Type**   | probe               |
-| **Module** | chaosaws.eks.probes |
-| **Name**   | describe_cluster    |
-| **Return** | mapping             |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.eks.probes |
+| **Name**              | describe_cluster |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "describe-cluster",
@@ -35,12 +34,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: describe-cluster
 provider:
   arguments:
-    name: ""
+    name: ''
   func: describe_cluster
   module: chaosaws.eks.probes
   type: python
@@ -49,9 +47,9 @@ type: probe
 
 **Arguments**
 
-| Name     | Type   | Default | Required |
-| -------- | ------ | ------- | -------- |
-| **name** | string |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **name**      | string |  | Yes | Cluster Name | |
 
 **Signature**
 

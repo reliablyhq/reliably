@@ -13,9 +13,9 @@
     "schema": {
       "configuration": [
         {
-          "title": "Experiment Template Id",
+          "title": "Experiment Template ID",
           "key": "experiment_template_id",
-          "help": null,
+          "help": "FIS experiment template identifier",
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Client Token",
           "key": "client_token",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Tags",
           "key": "tags",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": null,
           "type": "object",

@@ -2,8 +2,8 @@
   "metadata": {
     "name": "can_connect_to",
     "labels": [
-      "WireMock",
-      "Wiremock"
+      "Wiremock",
+      "WireMock"
     ],
     "annotations": null
   },
@@ -13,9 +13,9 @@
     "schema": {
       "configuration": [
         {
-          "title": "Host",
+          "title": "Hostname",
           "key": "host",
-          "help": null,
+          "help": "WireMock hostname",
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Port",
           "key": "port",
-          "help": null,
+          "help": "WireMock port",
           "placeholder": "",
           "default": "",
           "type": "integer",
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": null,
       "tags": [
-        "WireMock",
-        "Wiremock"
+        "Wiremock",
+        "WireMock"
       ],
       "configuration": {
         "host": {

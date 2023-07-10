@@ -8,17 +8,16 @@ description: Get a policy by its ARN
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                     |
-| ---------- | ------------------- |
-| **Type**   | probe               |
-| **Module** | chaosaws.iam.probes |
-| **Name**   | get_policy          |
-| **Return** | boolean             |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.iam.probes |
+| **Name**              | get_policy |
+| **Return**              | boolean |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "get-policy",
@@ -35,12 +34,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: get-policy
 provider:
   arguments:
-    arn: ""
+    arn: ''
   func: get_policy
   module: chaosaws.iam.probes
   type: python
@@ -49,9 +47,9 @@ type: probe
 
 **Arguments**
 
-| Name    | Type   | Default | Required |
-| ------- | ------ | ------- | -------- |
-| **arn** | string |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **arn**      | string |  | Yes | Policy ARN | |
 
 **Signature**
 

@@ -8,17 +8,16 @@ description: Stops the specified experiment
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | action               |
-| **Module** | chaosaws.fis.actions |
-| **Name**   | stop_experiment      |
-| **Return** | mapping              |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.fis.actions |
+| **Name**              | stop_experiment |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "stop-experiment",
@@ -35,12 +34,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: stop-experiment
 provider:
   arguments:
-    experiment_id: ""
+    experiment_id: ''
   func: stop_experiment
   module: chaosaws.fis.actions
   type: python
@@ -49,9 +47,9 @@ type: action
 
 **Arguments**
 
-| Name              | Type   | Default | Required |
-| ----------------- | ------ | ------- | -------- |
-| **experiment_id** | string |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **experiment_id**      | string |  | Yes | Experiment ID | FIS experiment identifier |
 
 **Example**
 

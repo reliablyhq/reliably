@@ -2,8 +2,8 @@
   "metadata": {
     "name": "fail_az",
     "labels": [
-      "AZ:EKS",
-      "AWS AZ"
+      "AWS AZ",
+      "AZ:EKS"
     ],
     "annotations": null
   },
@@ -11,53 +11,7 @@
     "provider": "chaostoolkit",
     "type": "experiment",
     "schema": {
-      "configuration": [
-        {
-          "title": "Az",
-          "key": "az",
-          "help": null,
-          "placeholder": "",
-          "default": "",
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "Dry Run",
-          "key": "dry_run",
-          "help": null,
-          "placeholder": "",
-          "default": true,
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "title": "Failure Type",
-          "key": "failure_type",
-          "help": null,
-          "placeholder": "",
-          "default": "network",
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "Tags",
-          "key": "tags",
-          "help": null,
-          "placeholder": "",
-          "default": "[{\"AZ_FAILURE\": \"True\"}]",
-          "type": "object",
-          "required": false
-        },
-        {
-          "title": "State Path",
-          "key": "state_path",
-          "help": null,
-          "placeholder": "",
-          "default": "fail_az.eks.json",
-          "type": "string",
-          "required": false
-        }
-      ]
+      "configuration": []
     },
     "template": {
       "version": "1.0.0",
@@ -65,41 +19,10 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "AZ:EKS",
-        "AWS AZ"
+        "AWS AZ",
+        "AZ:EKS"
       ],
-      "configuration": {
-        "az": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_AZ",
-          "default": "",
-          "env_var_type": "str"
-        },
-        "dry_run": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_DRY_RUN",
-          "default": true,
-          "env_var_type": "bool"
-        },
-        "failure_type": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_FAILURE_TYPE",
-          "default": "network",
-          "env_var_type": "str"
-        },
-        "tags": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_TAGS",
-          "default": "[{\"AZ_FAILURE\": \"True\"}]",
-          "env_var_type": "json"
-        },
-        "state_path": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_STATE_PATH",
-          "default": "fail_az.eks.json",
-          "env_var_type": "str"
-        }
-      },
+      "configuration": {},
       "extensions": [],
       "method": [
         {
@@ -109,13 +32,7 @@
             "type": "python",
             "module": "azchaosaws.eks.actions",
             "func": "fail_az",
-            "arguments": {
-              "az": "${az}",
-              "dry_run": "${dry_run}",
-              "failure_type": "${failure_type}",
-              "tags": "${tags}",
-              "state_path": "${state_path}"
-            }
+            "arguments": {}
           }
         }
       ]

@@ -8,17 +8,16 @@ description: Terminates multiple EC2 instances
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | action               |
-| **Module** | chaosaws.ec2.actions |
-| **Name**   | terminate_instances  |
-| **Return** | list                 |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.ec2.actions |
+| **Name**              | terminate_instances |
+| **Return**              | list |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "terminate-instances",
@@ -32,7 +31,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: terminate-instances
 provider:
@@ -44,17 +42,18 @@ type: action
 
 **Arguments**
 
-| Name             | Type   | Default | Required |
-| ---------------- | ------ | ------- | -------- |
-| **instance_ids** | list   | null    | No       |
-| **az**           | string | null    | No       |
-| **filters**      | list   | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **instance_ids**      | list | null | No | Instance IDs | List of instance identifiers, or filters below |
+| **filters**      | list | null | No | Instance Filters | List of key/value pairs to select instances |
+| **az**      | string | null | No | Availability Zone | Availability zone to target. If the other fields are left empty, all instances in this AZ will be terminated |
 
 A set of instances may be targeted by providing them as the instance-ids.
 
 WARNING: If only an Availability Zone is specified, all instances in that AZ will be terminated.
 
 Additional filters may be used to narrow the scope: [https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ec2.html#EC2.Client.describe_instances](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ec2.html#EC2.Client.describe_instances)
+
 
 **Signature**
 

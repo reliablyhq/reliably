@@ -13,9 +13,9 @@
     "schema": {
       "configuration": [
         {
-          "title": "Zone Id",
+          "title": "Zone ID",
           "key": "zone_id",
-          "help": null,
+          "help": "Route53 zone",
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Record Name",
           "key": "record_name",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Record Type",
           "key": "record_type",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": "",
           "type": "string",

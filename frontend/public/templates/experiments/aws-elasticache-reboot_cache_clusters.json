@@ -13,18 +13,18 @@
     "schema": {
       "configuration": [
         {
-          "title": "Cluster Ids",
+          "title": "Cluster IDs",
           "key": "cluster_ids",
-          "help": null,
+          "help": "List of cluster identifiers",
           "placeholder": "",
           "default": "",
           "type": "object",
           "required": true
         },
         {
-          "title": "Node Ids",
+          "title": "Node IDs",
           "key": "node_ids",
-          "help": null,
+          "help": "List of node identifiers",
           "placeholder": "",
           "default": null,
           "type": "object",

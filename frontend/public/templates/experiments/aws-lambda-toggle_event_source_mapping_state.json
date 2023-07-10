@@ -2,8 +2,8 @@
   "metadata": {
     "name": "toggle_event_source_mapping_state",
     "labels": [
-      "Lambda",
-      "AWS"
+      "AWS",
+      "Lambda"
     ],
     "annotations": null
   },
@@ -13,9 +13,9 @@
     "schema": {
       "configuration": [
         {
-          "title": "Event Uuid",
+          "title": "Event UUID",
           "key": "event_uuid",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Enabled",
           "key": "enabled",
-          "help": null,
+          "help": "Whether this event source is enabled or not",
           "placeholder": "",
           "default": "",
           "type": "boolean",
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Lambda",
-        "AWS"
+        "AWS",
+        "Lambda"
       ],
       "configuration": {
         "event_uuid": {

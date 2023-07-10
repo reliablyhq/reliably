@@ -12,27 +12,18 @@
     "schema": {
       "configuration": [
         {
-          "title": "Base Url",
+          "title": "Base URL",
           "key": "base_url",
-          "help": null,
+          "help": "URL of the Chaos Monkery service",
           "placeholder": "",
           "default": "",
           "type": "string",
           "required": true
         },
         {
-          "title": "Assaults Configuration",
-          "key": "assaults_configuration",
-          "help": null,
-          "placeholder": "",
-          "default": "",
-          "type": "object",
-          "required": true
-        },
-        {
           "title": "Headers",
           "key": "headers",
-          "help": null,
+          "help": "Headers to pass to the call",
           "placeholder": "",
           "default": null,
           "type": "object",
@@ -41,11 +32,20 @@
         {
           "title": "Timeout",
           "key": "timeout",
-          "help": null,
+          "help": "Call must suceeed within this timeout period",
           "placeholder": "",
           "default": null,
           "type": "number",
           "required": false
+        },
+        {
+          "title": "Configuration",
+          "key": "assaults_configuration",
+          "help": "Assaults configuration",
+          "placeholder": "",
+          "default": "",
+          "type": "object",
+          "required": true
         }
       ]
     },
@@ -64,12 +64,6 @@
           "default": "",
           "env_var_type": "str"
         },
-        "assaults_configuration": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_ASSAULTS_CONFIGURATION",
-          "default": "",
-          "env_var_type": "json"
-        },
         "headers": {
           "type": "env",
           "key": "RELIABLY_PARAM_HEADERS",
@@ -79,6 +73,12 @@
           "type": "env",
           "key": "RELIABLY_PARAM_TIMEOUT",
           "env_var_type": "float"
+        },
+        "assaults_configuration": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ASSAULTS_CONFIGURATION",
+          "default": "",
+          "env_var_type": "json"
         }
       },
       "extensions": [],
@@ -92,9 +92,9 @@
             "func": "change_assaults_configuration",
             "arguments": {
               "base_url": "${base_url}",
-              "assaults_configuration": "${assaults_configuration}",
               "headers": "${headers}",
-              "timeout": "${timeout}"
+              "timeout": "${timeout}",
+              "assaults_configuration": "${assaults_configuration}"
             }
           }
         }

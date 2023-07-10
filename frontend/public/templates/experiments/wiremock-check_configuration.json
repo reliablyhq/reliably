@@ -2,8 +2,8 @@
   "metadata": {
     "name": "check_configuration",
     "labels": [
-      "WireMock",
-      "Wiremock"
+      "Wiremock",
+      "WireMock"
     ],
     "annotations": null
   },
@@ -13,9 +13,9 @@
     "schema": {
       "configuration": [
         {
-          "title": "C",
+          "title": "Configuration",
           "key": "c",
-          "help": null,
+          "help": "The WireMock server configuration to connect with",
           "placeholder": "",
           "default": null,
           "type": "object",
@@ -29,8 +29,8 @@
       "contributions": {},
       "description": null,
       "tags": [
-        "WireMock",
-        "Wiremock"
+        "Wiremock",
+        "WireMock"
       ],
       "configuration": {
         "c": {

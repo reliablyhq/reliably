@@ -8,12 +8,12 @@ description: Changes the subnets for the specified application load balancer(s)
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                        |
-| ---------- | ---------------------- |
-| **Type**   | action                 |
-| **Module** | chaosaws.elbv2.actions |
-| **Name**   | set_subnets            |
-| **Return** | list                   |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.elbv2.actions |
+| **Name**              | set_subnets |
+| **Return**              | list |
 
 This action will replace the existing security groups on an application
 load balancer with the specified security groups.
@@ -21,7 +21,6 @@ load balancer with the specified security groups.
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "set-subnets",
@@ -39,7 +38,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: set-subnets
 provider:
@@ -54,16 +52,15 @@ type: action
 
 **Arguments**
 
-| Name                    | Type | Default | Required |
-| ----------------------- | ---- | ------- | -------- |
-| **load_balancer_names** | list |         | Yes      |
-| **subnet_ids**          | list |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **load_balancer_names**      | list |  | Yes | Load Balancer Names | |
+| **subnet_ids**      | list |  | Yes | Subnet IDs | List of subnet identifiers | |
 
-- load_balancer_names: a list of load balancer names
-- subnet_ids: a list of subnet ids
+* load_balancer_names: a list of load balancer names
+* subnet_ids: a list of subnet ids
 
 returns
-
 ```json
 [
   {

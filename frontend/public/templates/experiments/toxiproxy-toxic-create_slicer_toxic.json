@@ -2,8 +2,8 @@
   "metadata": {
     "name": "create_slicer_toxic",
     "labels": [
-      "ToxiProxy",
-      "Proxy"
+      "Proxy",
+      "ToxiProxy"
     ],
     "annotations": null
   },
@@ -13,9 +13,9 @@
     "schema": {
       "configuration": [
         {
-          "title": "For Proxy",
+          "title": "Target Proxy",
           "key": "for_proxy",
-          "help": null,
+          "help": "Proxy to add toxic to",
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,16 +24,16 @@
         {
           "title": "Toxic Name",
           "key": "toxic_name",
-          "help": null,
+          "help": "Name of the toxic to add",
           "placeholder": "",
           "default": "",
           "type": "string",
           "required": true
         },
         {
-          "title": "Average Size",
+          "title": "Average Slice",
           "key": "average_size",
-          "help": null,
+          "help": "Average slice of the TCP chunks",
           "placeholder": "",
           "default": "",
           "type": "integer",
@@ -42,16 +42,16 @@
         {
           "title": "Size Variation",
           "key": "size_variation",
-          "help": null,
+          "help": "Variation of the slices  size",
           "placeholder": "",
           "default": "",
           "type": "integer",
           "required": true
         },
         {
-          "title": "Delay",
+          "title": "delay",
           "key": "delay",
-          "help": null,
+          "help": "Delay between sliced packets",
           "placeholder": "",
           "default": "",
           "type": "integer",
@@ -65,8 +65,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "ToxiProxy",
-        "Proxy"
+        "Proxy",
+        "ToxiProxy"
       ],
       "configuration": {
         "for_proxy": {

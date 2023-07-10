@@ -8,17 +8,16 @@ description: Gets information about the specified experiment
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                     |
-| ---------- | ------------------- |
-| **Type**   | probe               |
-| **Module** | chaosaws.fis.probes |
-| **Name**   | get_experiment      |
-| **Return** | mapping             |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.fis.probes |
+| **Name**              | get_experiment |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "get-experiment",
@@ -35,12 +34,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: get-experiment
 provider:
   arguments:
-    experiment_id: ""
+    experiment_id: ''
   func: get_experiment
   module: chaosaws.fis.probes
   type: python
@@ -49,11 +47,12 @@ type: probe
 
 **Arguments**
 
-| Name              | Type   | Default | Required |
-| ----------------- | ------ | ------- | -------- |
-| **experiment_id** | string |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **experiment_id**      | string |  | Yes | Experiment ID | FIS experiment identifier |
 
 Returns an AWSResponse representing the response from FIS upon retrieving the experiment information
+
 
 ```shell
 > get_experiment(experiment_id="EXPTUCK2dxepXgkR38")

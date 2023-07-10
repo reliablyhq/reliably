@@ -8,17 +8,16 @@ description: Set the number of desired tasks for an ECS service
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | action               |
-| **Module** | chaosaws.ecs.actions |
-| **Name**   | update_desired_count |
-| **Return** | mapping              |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.ecs.actions |
+| **Name**              | update_desired_count |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "update-desired-count",
@@ -37,14 +36,13 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: update-desired-count
 provider:
   arguments:
-    cluster: ""
+    cluster: ''
     desired_count: 0
-    service: ""
+    service: ''
   func: update_desired_count
   module: chaosaws.ecs.actions
   type: python
@@ -53,18 +51,18 @@ type: action
 
 **Arguments**
 
-| Name              | Type    | Default | Required |
-| ----------------- | ------- | ------- | -------- |
-| **cluster**       | string  |         | Yes      |
-| **service**       | string  |         | Yes      |
-| **desired_count** | integer |         | Yes      |
 
-- cluster: The ECS cluster name or ARN
-- service: The ECS service name
-- desired_count: The number of instantiation of the tasks to run
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **cluster**      | string |  | Yes | Cluster | Name of the target ECS cluster |
+| **service**      | string | null | No | Service | Name of the target service |
+| **desired_count**      | integer |  | Yes | Desired Count | Number of task instances to run |
+
+* cluster: The ECS cluster name or ARN
+* service: The ECS service name
+* desired_count: The number of instantiation of the tasks to run
 
 Example
-
 ```json
 "method": {
   "type": "action",

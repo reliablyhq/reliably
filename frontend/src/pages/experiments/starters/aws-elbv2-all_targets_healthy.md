@@ -9,17 +9,16 @@ description: |
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                       |
-| ---------- | --------------------- |
-| **Type**   | probe                 |
-| **Module** | chaosaws.elbv2.probes |
-| **Name**   | all_targets_healthy   |
-| **Return** | mapping               |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.elbv2.probes |
+| **Name**              | all_targets_healthy |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "all-targets-healthy",
@@ -36,7 +35,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: all-targets-healthy
 provider:
@@ -50,9 +48,9 @@ type: probe
 
 **Arguments**
 
-| Name         | Type | Default | Required |
-| ------------ | ---- | ------- | -------- |
-| **tg_names** | list |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **tg_names**      | list |  | Yes | Target Group Names | List of target group names |
 
 **Signature**
 

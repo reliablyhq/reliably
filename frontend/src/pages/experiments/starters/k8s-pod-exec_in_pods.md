@@ -8,12 +8,12 @@ description: Execute a command in the specified pod's container
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | action               |
-| **Module** | chaosk8s.pod.actions |
-| **Name**   | exec_in_pods         |
-| **Return** | list                 |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosk8s.pod.actions |
+| **Name**              | exec_in_pods |
+| **Return**              | list |
 
 **Usage**
 
@@ -40,7 +40,7 @@ YAML
 name: exec-in-pods
 provider:
   arguments:
-    cmd: ""
+    cmd: ''
   func: exec_in_pods
   module: chaosk8s.pod.actions
   type: python
@@ -49,19 +49,18 @@ type: action
 
 **Arguments**
 
-| Name                | Type    | Default      | Required |
-| ------------------- | ------- | ------------ | -------- |
-| **cmd**             | string  |              | Yes      |
-| **label_selector**  | string  | null         | No       |
-| **name_pattern**    | string  | null         | No       |
-| **all**             | boolean | false        | No       |
-| **rand**            | boolean | false        | No       |
-| **mode**            | string  | "fixed"      | No       |
-| **qty**             | integer | 1            | No       |
-| **ns**              | string  | "default"    | No       |
-| **order**           | string  | "alphabetic" | No       |
-| **container_name**  | string  | null         | No       |
-| **request_timeout** | integer | 60           | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **ns**      | string | "default" | Yes | Namespace | |
+| **label_selector**      | string | null | Yes | Label Selector | Selectors to target the appropriate pods |
+| **cmd**      | string |  | Yes | Command | Command to execute in the containers of the targeted pods |
+| **qty**      | integer | 1 | No | Number of Pods to Terminate | The number of pods to terminate |
+| **mode**      | string | "fixed" | No | Quantity Selection Mode | Either `fixed` or `percentage`. With `fixed`, the `quantity` is used as the number of pods. With `percentage` terminates a volume of pods between 1 and 100. |
+| **all**      | boolean | false | No | Select All Pods | Terminate all pods matching the selector |
+| **rand**      | boolean | false | No | Random Selection | Terminate the number of pods defined by `quantity` at random within the selected pool of pods |
+| **order**      | string | "alphabetic" | No | Label Selector | How candidate pods are selected: `alphabetic` or `oldest` |
+| **container_name**      | string | null | No | Name of the Container | When a pod is made of several containers, specify the name of the container to exec from |
+| **request_timeout**      | integer | 60 | No | Timeout | Timeout for the command to complete |
 
 Execute the command `cmd` in the specified pod's container.
 Select the appropriate pods by label and/or name patterns.

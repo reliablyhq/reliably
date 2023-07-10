@@ -15,7 +15,7 @@
         {
           "title": "Parameters",
           "key": "parameters",
-          "help": null,
+          "help": "Parameters to start the Chaos with",
           "placeholder": "",
           "default": "",
           "type": "object",
@@ -24,7 +24,7 @@
         {
           "title": "Timeout",
           "key": "timeout",
-          "help": null,
+          "help": "Call timeout to start the Chaos in the cluster",
           "placeholder": "",
           "default": 60,
           "type": "integer",

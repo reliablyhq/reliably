@@ -8,17 +8,16 @@ description: Sets the service's instance placement strategy
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                                |
-| ---------- | ------------------------------ |
-| **Type**   | action                         |
-| **Module** | chaosaws.ecs.actions           |
-| **Name**   | set_service_placement_strategy |
-| **Return** | mapping                        |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.ecs.actions |
+| **Name**              | set_service_placement_strategy |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "set-service-placement-strategy",
@@ -37,14 +36,13 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: set-service-placement-strategy
 provider:
   arguments:
-    cluster: ""
-    placement_type: ""
-    service: ""
+    cluster: ''
+    placement_type: ''
+    service: ''
   func: set_service_placement_strategy
   module: chaosaws.ecs.actions
   type: python
@@ -53,17 +51,18 @@ type: action
 
 **Arguments**
 
-| Name                | Type   | Default | Required |
-| ------------------- | ------ | ------- | -------- |
-| **cluster**         | string |         | Yes      |
-| **service**         | string |         | Yes      |
-| **placement_type**  | string |         | Yes      |
-| **placement_field** | string | null    | No       |
 
-- cluster: The ECS cluster name or ARN
-- service: The ECS service name
-- placement_type: The type of placement strategy to employ (random, spread, or binpack)
-- placement_field: The field to apply the strategy against (eg: "attribute:ecs.availability-zone")
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **cluster**      | string |  | Yes | Cluster | Name of the target ECS cluster |
+| **service**      | string |  | Yes | Service | Name of the target service |
+| **placement_type**      | string |  | Yes | Placement Strategy | Type of placement to employ: random, spread or binpack |
+| **placement_field**      | string | null | No | Placement Field | Field to apply the placement strategy to |
+
+* cluster: The ECS cluster name or ARN
+* service: The ECS service name
+* placement_type: The type of placement strategy to employ (random, spread, or binpack)
+* placement_field: The field to apply the strategy against (eg: "attribute:ecs.availability-zone")
 
 **Signature**
 

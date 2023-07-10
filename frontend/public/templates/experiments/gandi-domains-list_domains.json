@@ -2,8 +2,8 @@
   "metadata": {
     "name": "list_domains",
     "labels": [
-      "Gandi",
-      "Domains"
+      "Domains",
+      "Gandi"
     ],
     "annotations": null
   },
@@ -13,18 +13,18 @@
     "schema": {
       "configuration": [
         {
-          "title": "Fqdn Filter",
+          "title": "FQDN Filter",
           "key": "fqdn_filter",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": null,
           "type": "string",
           "required": false
         },
         {
-          "title": "Tld Filter",
+          "title": "TLD Filter",
           "key": "tld_filter",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "Gandi",
-        "Domains"
+        "Domains",
+        "Gandi"
       ],
       "configuration": {
         "fqdn_filter": {

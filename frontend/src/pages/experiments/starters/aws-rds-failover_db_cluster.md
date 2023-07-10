@@ -8,17 +8,16 @@ description: Forces a failover for a DB cluster
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | action               |
-| **Module** | chaosaws.rds.actions |
-| **Name**   | failover_db_cluster  |
-| **Return** | mapping              |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.rds.actions |
+| **Name**              | failover_db_cluster |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "failover-db-cluster",
@@ -35,12 +34,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: failover-db-cluster
 provider:
   arguments:
-    db_cluster_identifier: ""
+    db_cluster_identifier: ''
   func: failover_db_cluster
   module: chaosaws.rds.actions
   type: python
@@ -49,10 +47,10 @@ type: action
 
 **Arguments**
 
-| Name                              | Type   | Default | Required |
-| --------------------------------- | ------ | ------- | -------- |
-| **db_cluster_identifier**         | string |         | Yes      |
-| **target_db_instance_identifier** | string | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **db_cluster_identifier**      | string |  | Yes | DB Cluster ID | Database cluster identifier |
+| **target_db_instance_identifier**      | string | null | No | Target DB Instance ID | Target database instance identifier |
 
 **Signature**
 

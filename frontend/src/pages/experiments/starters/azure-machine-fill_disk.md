@@ -8,17 +8,16 @@ description: Fill the disk with random data
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                            |
-| ---------- | -------------------------- |
-| **Type**   | action                     |
-| **Module** | chaosazure.machine.actions |
-| **Name**   | fill_disk                  |
-| **Return** | None                       |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosazure.machine.actions |
+| **Name**              | fill_disk |
+| **Return**              | None |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "fill-disk",
@@ -32,7 +31,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: fill-disk
 provider:
@@ -44,12 +42,12 @@ type: action
 
 **Arguments**
 
-| Name         | Type    | Default | Required |
-| ------------ | ------- | ------- | -------- |
-| **filter**   | string  | null    | No       |
-| **duration** | integer | 120     | No       |
-| **timeout**  | integer | 60      | No       |
-| **size**     | integer | 1000    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **filter**      | string | null | No | Filter | Target filter selector |
+| **duration**      | integer | 120 | No | Duration | How long to fill the disk for |
+| **size**      | integer | 1000 | No | Size | File size to create in megabytes |
+| **timeout**      | integer | 60 | No | Timeout | Completion timeout |
 
 filter (str, optional): Filter the virtual machines. If the filter is omitted all machines in the subscription will be selected as potential chaos candidates.
 

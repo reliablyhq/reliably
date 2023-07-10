@@ -9,19 +9,19 @@ description: |
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                             |
-| ---------- | --------------------------- |
-| **Type**   | probe                       |
-| **Module** | chaosaws.asg.probes         |
-| **Name**   | wait_desired_equals_healthy |
-| **Return** | integer                     |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.asg.probes |
+| **Name**              | wait_desired_equals_healthy |
+| **Return**              | integer |
+
 
 Returns: Integer (number of seconds it took to wait) or `sys.maxsize` in case of timeout
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "wait-desired-equals-healthy",
@@ -38,7 +38,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: wait-desired-equals-healthy
 provider:
@@ -52,10 +51,10 @@ type: probe
 
 **Arguments**
 
-| Name          | Type   | Default | Required |
-| ------------- | ------ | ------- | -------- |
-| **asg_names** | list   |         | Yes      |
-| **timeout**   | object | 300     | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **tags**      | list | null | No | ASG Tags | List of AWS tags for to identify ASG by tags instead of by names |
+| **timeout**      | float | 300 | No | Timeout | Timeout in seconds for the operation |
 
 **Signature**
 

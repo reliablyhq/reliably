@@ -13,18 +13,18 @@
     "schema": {
       "configuration": [
         {
-          "title": "Replication Group Id",
+          "title": "Replication Group ID",
           "key": "replication_group_id",
-          "help": null,
+          "help": "Group/cluster targetted",
           "placeholder": "",
           "default": "",
           "type": "string",
           "required": true
         },
         {
-          "title": "Node Group Id",
+          "title": "Node Group ID",
           "key": "node_group_id",
-          "help": null,
+          "help": "Node group/shard within the replication group",
           "placeholder": "",
           "default": "",
           "type": "string",

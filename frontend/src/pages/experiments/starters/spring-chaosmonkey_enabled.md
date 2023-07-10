@@ -8,12 +8,12 @@ description: Enquire whether Chaos Monkey is enabled on the specified service
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                     |
-| ---------- | ------------------- |
-| **Type**   | probe               |
-| **Module** | chaosspring.probes  |
-| **Name**   | chaosmonkey_enabled |
-| **Return** | boolean             |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosspring.probes |
+| **Name**              | chaosmonkey_enabled |
+| **Return**              | boolean |
 
 **Usage**
 
@@ -40,7 +40,7 @@ YAML
 name: chaosmonkey-enabled
 provider:
   arguments:
-    base_url: ""
+    base_url: ''
   func: chaosmonkey_enabled
   module: chaosspring.probes
   type: python
@@ -49,11 +49,12 @@ type: probe
 
 **Arguments**
 
-| Name         | Type    | Default | Required |
-| ------------ | ------- | ------- | -------- |
-| **base_url** | string  |         | Yes      |
-| **headers**  | mapping | null    | No       |
-| **timeout**  | number  | null    | No       |
+
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **base_url**      | string |  | Yes | Base URL | URL of the Chaos Monkery service |
+| **headers**      | mapping | null | No | Headers | Headers to pass to the call |
+| **timeout**      | number | null | No | Timeout | Call must suceeed within this timeout period |
 
 **Signature**
 

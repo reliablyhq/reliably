@@ -8,12 +8,12 @@ description: Set a list of services down
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                 |
-| ---------- | --------------- |
-| **Type**   | action          |
-| **Module** | chaoswm.actions |
-| **Name**   | down            |
-| **Return** | list            |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaoswm.actions |
+| **Name**              | down |
+| **Return**              | list |
 
 **Usage**
 
@@ -49,9 +49,10 @@ type: action
 
 **Arguments**
 
-| Name       | Type | Default | Required |
-| ---------- | ---- | ------- | -------- |
-| **filter** | list |         | Yes      |
+
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **filter**      | list |  | Yes | Filter | Add delay matching the given filters |
 
 This action adds a chunked dribble delay to the mapping as defined in the configuration section (or action attributes).
 It returns the list of delayed mappings.

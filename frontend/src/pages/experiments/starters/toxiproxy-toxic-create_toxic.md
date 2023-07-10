@@ -8,12 +8,12 @@ description: Create any of the supported types of toxics with their attributes
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                         |
-| ---------- | ----------------------- |
-| **Type**   | action                  |
-| **Module** | chaostoxi.toxic.actions |
-| **Name**   | create_toxic            |
-| **Return** | boolean                 |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaostoxi.toxic.actions |
+| **Name**              | create_toxic |
+| **Return**              | boolean |
 
 **Usage**
 
@@ -42,9 +42,9 @@ YAML
 name: create-toxic
 provider:
   arguments:
-    for_proxy: ""
-    toxic_name: ""
-    toxic_type: ""
+    for_proxy: ''
+    toxic_name: ''
+    toxic_type: ''
   func: create_toxic
   module: chaostoxi.toxic.actions
   type: python
@@ -53,14 +53,15 @@ type: action
 
 **Arguments**
 
-| Name           | Type    | Default      | Required |
-| -------------- | ------- | ------------ | -------- |
-| **for_proxy**  | string  |              | Yes      |
-| **toxic_name** | string  |              | Yes      |
-| **toxic_type** | string  |              | Yes      |
-| **stream**     | string  | "downstream" | No       |
-| **toxicity**   | number  | 1.0          | No       |
-| **attributes** | mapping | null         | No       |
+
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **for_proxy**      | string |  | Yes | Target Proxy | Proxy to add toxic to |
+| **toxic_name**      | string |  | Yes | Toxic Name | Name of the toxic to add |
+| **toxic_type**      | string |  | Yes | Toxic Type | Type of the toxic to add |
+| **stream**      | string | "downstream" | No | Stream Direction | Direction on which the toxic should apply: downstream, upstream |
+| **toxicity**      | number | 1.0 | No | Toxicity Level | Level of toxicity (0.0 - 1.0) to apply |
+| **attributes**      | mapping | null | No | Attributes | Toxic attributes |
 
 **Signature**
 

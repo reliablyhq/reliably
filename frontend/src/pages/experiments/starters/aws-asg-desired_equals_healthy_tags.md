@@ -9,17 +9,16 @@ description: |
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                             |
-| ---------- | --------------------------- |
-| **Type**   | probe                       |
-| **Module** | chaosaws.asg.probes         |
-| **Name**   | desired_equals_healthy_tags |
-| **Return** | boolean                     |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.asg.probes |
+| **Name**              | desired_equals_healthy_tags |
+| **Return**              | boolean |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "desired-equals-healthy-tags",
@@ -36,7 +35,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: desired-equals-healthy-tags
 provider:
@@ -50,12 +48,12 @@ type: probe
 
 **Arguments**
 
-| Name     | Type | Default | Required |
-| -------- | ---- | ------- | -------- |
-| **tags** | list |         | Yes      |
 
-`tags` are expected as:
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **tags**      | list | null | No | ASG Tags | List of AWS tags for to identify ASG by tags |
 
+`tags` are  expected as:
 ```json
 [{
     'Key': 'KeyName',

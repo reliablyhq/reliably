@@ -2,8 +2,8 @@
   "metadata": {
     "name": "modify_cluster",
     "labels": [
-      "EMR",
-      "AWS"
+      "AWS",
+      "EMR"
     ],
     "annotations": null
   },
@@ -13,9 +13,9 @@
     "schema": {
       "configuration": [
         {
-          "title": "Cluster Id",
+          "title": "Cluster ID",
           "key": "cluster_id",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Concurrency",
           "key": "concurrency",
-          "help": null,
+          "help": "How many steps can be done concurrently (1 - 256)",
           "placeholder": "",
           "default": "",
           "type": "integer",
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "EMR",
-        "AWS"
+        "AWS",
+        "EMR"
       ],
       "configuration": {
         "cluster_id": {

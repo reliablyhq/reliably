@@ -8,17 +8,16 @@ description: Deletes the custom endpoint of an Aurora cluster
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                            |
-| ---------- | -------------------------- |
-| **Type**   | action                     |
-| **Module** | chaosaws.rds.actions       |
-| **Name**   | delete_db_cluster_endpoint |
-| **Return** | mapping                    |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.rds.actions |
+| **Name**              | delete_db_cluster_endpoint |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "delete-db-cluster-endpoint",
@@ -35,12 +34,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: delete-db-cluster-endpoint
 provider:
   arguments:
-    db_cluster_identifier: ""
+    db_cluster_identifier: ''
   func: delete_db_cluster_endpoint
   module: chaosaws.rds.actions
   type: python
@@ -49,9 +47,9 @@ type: action
 
 **Arguments**
 
-| Name                      | Type   | Default | Required |
-| ------------------------- | ------ | ------- | -------- |
-| **db_cluster_identifier** | string |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **db_cluster_identifier**      | string |  | Yes | DB Cluster ID | Database cluster identifier |
 
 **Signature**
 

@@ -8,17 +8,16 @@ description: Validate that a bucket exists
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                    |
-| ---------- | ------------------ |
-| **Type**   | probe              |
-| **Module** | chaosaws.s3.probes |
-| **Name**   | bucket_exists      |
-| **Return** | boolean            |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.s3.probes |
+| **Name**              | bucket_exists |
+| **Return**              | boolean |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "bucket-exists",
@@ -35,12 +34,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: bucket-exists
 provider:
   arguments:
-    bucket_name: ""
+    bucket_name: ''
   func: bucket_exists
   module: chaosaws.s3.probes
   type: python
@@ -49,9 +47,9 @@ type: probe
 
 **Arguments**
 
-| Name            | Type   | Default | Required |
-| --------------- | ------ | ------- | -------- |
-| **bucket_name** | string |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **bucket_name**      | string |  | Yes | Bucket | Name of the bucket |
 
 **Signature**
 

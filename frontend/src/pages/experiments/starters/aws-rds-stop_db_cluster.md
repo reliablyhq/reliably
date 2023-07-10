@@ -8,17 +8,16 @@ description: Stop a RDS Cluster
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | action               |
-| **Module** | chaosaws.rds.actions |
-| **Name**   | stop_db_cluster      |
-| **Return** | mapping              |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.rds.actions |
+| **Name**              | stop_db_cluster |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "stop-db-cluster",
@@ -35,12 +34,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: stop-db-cluster
 provider:
   arguments:
-    db_cluster_identifier: ""
+    db_cluster_identifier: ''
   func: stop_db_cluster
   module: chaosaws.rds.actions
   type: python
@@ -49,9 +47,9 @@ type: action
 
 **Arguments**
 
-| Name                      | Type   | Default | Required |
-| ------------------------- | ------ | ------- | -------- |
-| **db_cluster_identifier** | string |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **db_cluster_identifier**      | string |  | Yes | DB Cluster ID | Database cluster identifier |
 
 **Signature**
 

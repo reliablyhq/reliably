@@ -8,17 +8,16 @@ description: Associate a VPC with a private hosted zone
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                          |
-| ---------- | ------------------------ |
-| **Type**   | action                   |
-| **Module** | chaosaws.route53.actions |
-| **Name**   | associate_vpc_with_zone  |
-| **Return** | mapping                  |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.route53.actions |
+| **Name**              | associate_vpc_with_zone |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "associate-vpc-with-zone",
@@ -37,14 +36,13 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: associate-vpc-with-zone
 provider:
   arguments:
-    vpc_id: ""
-    vpc_region: ""
-    zone_id: ""
+    vpc_id: ''
+    vpc_region: ''
+    zone_id: ''
   func: associate_vpc_with_zone
   module: chaosaws.route53.actions
   type: python
@@ -53,17 +51,17 @@ type: action
 
 **Arguments**
 
-| Name           | Type   | Default | Required |
-| -------------- | ------ | ------- | -------- |
-| **zone_id**    | string |         | Yes      |
-| **vpc_id**     | string |         | Yes      |
-| **vpc_region** | string |         | Yes      |
-| **comment**    | string | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **zone_id**      | string |  | Yes | Zone ID | Route53 zone |
+| **vpc_id**      | string |  | Yes | VPC ID | |
+| **vpc_region**      | string |  | Yes | Region | VPC region |
+| **comment**      | string | null | No | Comment | A comment for the operation's audit |
 
-- zone_id: The hosted zone id
-- vpc_id: The id of the vpc
-- vpc_region: The region of the vpc
-- comment: a comment regarding the request
+* zone_id: The hosted zone id
+* vpc_id: The id of the vpc
+* vpc_region: The region of the vpc
+* comment: a comment regarding the request
 
 **Signature**
 

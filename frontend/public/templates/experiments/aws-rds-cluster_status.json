@@ -2,8 +2,8 @@
   "metadata": {
     "name": "cluster_status",
     "labels": [
-      "RDS",
-      "AWS"
+      "AWS",
+      "RDS"
     ],
     "annotations": null
   },
@@ -13,9 +13,9 @@
     "schema": {
       "configuration": [
         {
-          "title": "Cluster Id",
+          "title": "DB Cluster ID",
           "key": "cluster_id",
-          "help": null,
+          "help": "Database cluster identifier",
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Filters",
           "key": "filters",
-          "help": null,
+          "help": "List of filters instead of a single identifier",
           "placeholder": "",
           "default": null,
           "type": "object",
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "RDS",
-        "AWS"
+        "AWS",
+        "RDS"
       ],
       "configuration": {
         "cluster_id": {

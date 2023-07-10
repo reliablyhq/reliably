@@ -2,8 +2,8 @@
   "metadata": {
     "name": "list_cluster_group_instances",
     "labels": [
-      "EMR",
-      "AWS"
+      "AWS",
+      "EMR"
     ],
     "annotations": null
   },
@@ -13,18 +13,18 @@
     "schema": {
       "configuration": [
         {
-          "title": "Cluster Id",
+          "title": "Cluster ID",
           "key": "cluster_id",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": "",
           "type": "string",
           "required": true
         },
         {
-          "title": "Group Id",
+          "title": "Group ID",
           "key": "group_id",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -33,16 +33,16 @@
         {
           "title": "Group Type",
           "key": "group_type",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": null,
           "type": "string",
           "required": false
         },
         {
-          "title": "Instance States",
+          "title": "States",
           "key": "instance_states",
-          "help": null,
+          "help": "List of instance states to retrieve",
           "placeholder": "",
           "default": null,
           "type": "object",
@@ -56,8 +56,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "EMR",
-        "AWS"
+        "AWS",
+        "EMR"
       ],
       "configuration": {
         "cluster_id": {

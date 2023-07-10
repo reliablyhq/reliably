@@ -13,31 +13,31 @@
     "schema": {
       "configuration": [
         {
+          "title": "Namespace",
+          "key": "ns",
+          "help": "",
+          "placeholder": "",
+          "default": "default",
+          "type": "string",
+          "required": true
+        },
+        {
           "title": "Name",
           "key": "name",
-          "help": null,
+          "help": "Statefulset name to scale",
           "placeholder": "",
           "default": "",
           "type": "string",
           "required": true
         },
         {
-          "title": "Replicas",
+          "title": "Desired Quantity",
           "key": "replicas",
-          "help": null,
+          "help": "Scale to this number of replicas",
           "placeholder": "",
           "default": "",
           "type": "integer",
           "required": true
-        },
-        {
-          "title": "Ns",
-          "key": "ns",
-          "help": null,
-          "placeholder": "",
-          "default": "default",
-          "type": "string",
-          "required": false
         }
       ]
     },
@@ -51,6 +51,12 @@
         "Kubernetes"
       ],
       "configuration": {
+        "ns": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_NS",
+          "default": "default",
+          "env_var_type": "str"
+        },
         "name": {
           "type": "env",
           "key": "RELIABLY_PARAM_NAME",
@@ -62,12 +68,6 @@
           "key": "RELIABLY_PARAM_REPLICAS",
           "default": "",
           "env_var_type": "int"
-        },
-        "ns": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_NS",
-          "default": "default",
-          "env_var_type": "str"
         }
       },
       "extensions": [],
@@ -80,9 +80,9 @@
             "module": "chaosk8s.statefulset.actions",
             "func": "scale_statefulset",
             "arguments": {
+              "ns": "${ns}",
               "name": "${name}",
-              "replicas": "${replicas}",
-              "ns": "${ns}"
+              "replicas": "${replicas}"
             }
           }
         }

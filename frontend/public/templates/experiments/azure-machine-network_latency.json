@@ -15,7 +15,7 @@
         {
           "title": "Filter",
           "key": "filter",
-          "help": null,
+          "help": "Target filter selector",
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -24,34 +24,7 @@
         {
           "title": "Duration",
           "key": "duration",
-          "help": null,
-          "placeholder": "",
-          "default": 60,
-          "type": "integer",
-          "required": false
-        },
-        {
-          "title": "Delay",
-          "key": "delay",
-          "help": null,
-          "placeholder": "",
-          "default": 200,
-          "type": "integer",
-          "required": false
-        },
-        {
-          "title": "Jitter",
-          "key": "jitter",
-          "help": null,
-          "placeholder": "",
-          "default": 50,
-          "type": "integer",
-          "required": false
-        },
-        {
-          "title": "Timeout",
-          "key": "timeout",
-          "help": null,
+          "help": "How long to apply latency for",
           "placeholder": "",
           "default": 60,
           "type": "integer",
@@ -79,24 +52,6 @@
           "key": "RELIABLY_PARAM_DURATION",
           "default": 60,
           "env_var_type": "int"
-        },
-        "delay": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_DELAY",
-          "default": 200,
-          "env_var_type": "int"
-        },
-        "jitter": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_JITTER",
-          "default": 50,
-          "env_var_type": "int"
-        },
-        "timeout": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_TIMEOUT",
-          "default": 60,
-          "env_var_type": "int"
         }
       },
       "extensions": [],
@@ -110,10 +65,7 @@
             "func": "network_latency",
             "arguments": {
               "filter": "${filter}",
-              "duration": "${duration}",
-              "delay": "${delay}",
-              "jitter": "${jitter}",
-              "timeout": "${timeout}"
+              "duration": "${duration}"
             }
           }
         }

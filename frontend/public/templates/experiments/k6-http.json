@@ -14,7 +14,7 @@
         {
           "title": "Endpoint",
           "key": "endpoint",
-          "help": null,
+          "help": "Target endpoint",
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -23,7 +23,7 @@
         {
           "title": "Method",
           "key": "method",
-          "help": null,
+          "help": "HTTP method to apply",
           "placeholder": "",
           "default": "GET",
           "type": "string",
@@ -32,7 +32,7 @@
         {
           "title": "Status",
           "key": "status",
-          "help": null,
+          "help": "Expected HTTP status code",
           "placeholder": "",
           "default": 200,
           "type": "integer",
@@ -41,7 +41,7 @@
         {
           "title": "Body",
           "key": "body",
-          "help": null,
+          "help": "HTTP request body to send",
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -50,16 +50,16 @@
         {
           "title": "Headers",
           "key": "headers",
-          "help": null,
+          "help": "HTTP request headers",
           "placeholder": "",
-          "default": "{}",
+          "default": null,
           "type": "object",
           "required": false
         },
         {
-          "title": "Vus",
+          "title": "VUs",
           "key": "vus",
-          "help": null,
+          "help": "Number of virtual users",
           "placeholder": "",
           "default": 1,
           "type": "integer",
@@ -68,7 +68,7 @@
         {
           "title": "Duration",
           "key": "duration",
-          "help": null,
+          "help": "How long to run the test for",
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -77,7 +77,7 @@
         {
           "title": "Debug",
           "key": "debug",
-          "help": null,
+          "help": "Run the test with the debug flag set",
           "placeholder": "",
           "default": false,
           "type": "boolean",
@@ -86,7 +86,7 @@
         {
           "title": "Timeout",
           "key": "timeout",
-          "help": null,
+          "help": "HTTP requests timeout",
           "placeholder": "",
           "default": 1,
           "type": "integer",
@@ -130,7 +130,6 @@
         "headers": {
           "type": "env",
           "key": "RELIABLY_PARAM_HEADERS",
-          "default": "{}",
           "env_var_type": "json"
         },
         "vus": {

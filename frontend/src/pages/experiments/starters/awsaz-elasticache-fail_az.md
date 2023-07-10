@@ -6,16 +6,14 @@ type: action
 module: azchaosaws.elasticache.actions
 description: Forces a failover for elasticache
 layout: ../../../layouts/ActivityLayout.astro
-setup: |
-  const default_tags = '{"Key": "AZ_FAILURE", "Value": "True"}';
 ---
 
-|            |                                |
-| ---------- | ------------------------------ |
-| **Type**   | action                         |
-| **Module** | azchaosaws.elasticache.actions |
-| **Name**   | fail_az                        |
-| **Return** | mapping                        |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | azchaosaws.elasticache.actions |
+| **Name**              | fail_az |
+| **Return**              | mapping |
 
 This function forces a failover for elasticache. If it runs in cluster mode, it forces failover for every primary node specified (max up to 5 in every 24hours).
 If it runs in non-cluster mode, it forces failover if the primary node is in the target AZ.
@@ -29,7 +27,6 @@ Note: You will need to provide the replicationgroupdids for clusters where Clust
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "fail_az",
@@ -40,19 +37,18 @@ JSON
     "func": "fail_az",
     "arguments": {
       "az": "",
-      "dry_run": true
+      "dry_run": true,
     }
   }
 }
 ```
 
 YAML
-
 ```yaml
 name: fail_az
 provider:
   arguments:
-    az: ""
+    az: ''
     dry_run: true
   func: fail_az
   module: azchaosaws.elasticache.actions
@@ -62,24 +58,24 @@ type: action
 
 **Arguments**
 
-| Name                   | Type                 | Default          | Required |
-| ---------------------- | -------------------- | ---------------- | -------- |
-| **az**                 | string               |                  | No       |
-| **dry_run**            | bool                 |                  | Yes      |
-| **replication_groups** | List[Dict[str, Any]] |                  | No       |
-| **tags**               | List[Dict[str, str]] | [{default_tags}] | No       |
+
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **az**      | string |  | Yes | Availability Zone | AZ to target |
+| **tags**      | List[Dict[str, str]] | [{"Key": "AZ_FAILURE", "Value": "True"}]| No | Match only resources with these tags |
+| **replication_groups**      | List[Dict[str, Any]] | null | No | Replication Groups | |
+| **dry_run**      | bool | false | No | Dry Run | Only perform a dry run for it |
 
 Required:
-
-- az (str): An availability zone
-- dry_run (bool): The boolean flag to simulate a dry run or not. Setting to True will only run read-only operations and not make changes to resources. (Accepted values: True | False)
+* az (str): An availability zone
+* dry_run (bool): The boolean flag to simulate a dry run or not. Setting to True will only run read-only operations and not make changes to resources. (Accepted values: True | False)
 
 Optional:
+* replication_groups (List[Dict[str, Any]]): List of replication groups to be tested.
+  * replication_group_id (str): The ID of the replication group
+  * cache_cluster_ids (List[str]): List of cache cluster IDs in the replication group to initiate failover
+* tags (List[Dict[str, str]]): A list of key-value pairs to filter the elasticache cluster(s) by. (Default: [{default_tags}])
 
-- replication_groups (List[Dict[str, Any]]): List of replication groups to be tested.
-  - replication_group_id (str): The ID of the replication group
-  - cache_cluster_ids (List[str]): List of cache cluster IDs in the replication group to initiate failover
-- tags (List[Dict[str, str]]): A list of key-value pairs to filter the elasticache cluster(s) by. (Default: [{default_tags}])
 
 **Return structure**
 
@@ -108,7 +104,7 @@ Optional:
         ...
       ]
     }
-}
+} 
 ```
 
 **Signature**

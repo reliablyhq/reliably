@@ -8,12 +8,12 @@ description: Start Chaos in your cluster
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                                    |
-| ---------- | ---------------------------------- |
-| **Type**   | action                             |
-| **Module** | chaosservicefabric.cluster.actions |
-| **Name**   | start_chaos                        |
-| **Return** | mapping                            |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosservicefabric.cluster.actions |
+| **Name**              | start_chaos |
+| **Return**              | mapping |
 
 **Usage**
 
@@ -49,10 +49,10 @@ type: action
 
 **Arguments**
 
-| Name           | Type    | Default | Required |
-| -------------- | ------- | ------- | -------- |
-| **parameters** | mapping |         | Yes      |
-| **timeout**    | integer | 60      | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **parameters**      | mapping |  | Yes | Parameters | Parameters to start the Chaos with |
+| **timeout**      | integer | 60 | No | Timeout | Call timeout to start the Chaos in the cluster |
 
 The `parameters` argument is a mapping of keys as declared in the Service Fabric API: [https://docs.microsoft.com/en-us/rest/api/servicefabric/sfclient-v60-model-chaosparameters](https://docs.microsoft.com/en-us/rest/api/servicefabric/sfclient-v60-model-chaosparameters)
 

@@ -9,17 +9,16 @@ description: |
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                                             |
-| ---------- | ------------------------------------------- |
-| **Type**   | probe                                       |
-| **Module** | chaosaws.elasticache.probes                 |
-| **Name**   | count_cache_clusters_from_replication_group |
-| **Return** | integer                                     |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.elasticache.probes |
+| **Name**              | count_cache_clusters_from_replication_group |
+| **Return**              | integer |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "count-cache-clusters-from-replication-group",
@@ -36,12 +35,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: count-cache-clusters-from-replication-group
 provider:
   arguments:
-    replication_group_id: ""
+    replication_group_id: ''
   func: count_cache_clusters_from_replication_group
   module: chaosaws.elasticache.probes
   type: python
@@ -50,9 +48,9 @@ type: probe
 
 **Arguments**
 
-| Name                     | Type   | Default | Required |
-| ------------------------ | ------ | ------- | -------- |
-| **replication_group_id** | string |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **replication_group_id**      | string |  | Yes | Replication Group ID | |
 
 **Signature**
 

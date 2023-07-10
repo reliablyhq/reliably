@@ -11,17 +11,7 @@
     "provider": "chaostoolkit",
     "type": "experiment",
     "schema": {
-      "configuration": [
-        {
-          "title": "State Path",
-          "key": "state_path",
-          "help": null,
-          "placeholder": "",
-          "default": "fail_az.asg.json",
-          "type": "string",
-          "required": false
-        }
-      ]
+      "configuration": []
     },
     "template": {
       "version": "1.0.0",
@@ -32,14 +22,7 @@
         "AWS AZ",
         "AZ:ASG"
       ],
-      "configuration": {
-        "state_path": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_STATE_PATH",
-          "default": "fail_az.asg.json",
-          "env_var_type": "str"
-        }
-      },
+      "configuration": {},
       "extensions": [],
       "method": [
         {
@@ -49,9 +32,7 @@
             "type": "python",
             "module": "azchaosaws.asg.actions",
             "func": "recover_az",
-            "arguments": {
-              "state_path": "${state_path}"
-            }
+            "arguments": {}
           }
         }
       ]

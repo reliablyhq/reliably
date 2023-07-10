@@ -8,17 +8,16 @@ description: Deletes a Systems Manager (SSM) document
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | action               |
-| **Module** | chaosaws.ssm.actions |
-| **Name**   | delete_document      |
-| **Return** | mapping              |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.ssm.actions |
+| **Name**              | delete_document |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "delete-document",
@@ -35,12 +34,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: delete-document
 provider:
   arguments:
-    name: ""
+    name: ''
   func: delete_document
   module: chaosaws.ssm.actions
   type: python
@@ -49,18 +47,18 @@ type: action
 
 **Arguments**
 
-| Name             | Type    | Default | Required |
-| ---------------- | ------- | ------- | -------- |
-| **name**         | string  |         | Yes      |
-| **version_name** | string  | null    | No       |
-| **force**        | boolean | true    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **name**      | string |  | Yes | Document Name | |
+| **version_name**      | string | null | No | Version Name | |
+| **force**      | boolean | true | No | Force | |
 
 An SSM document defines the actions that SSM performs on your managed instances.
 
 More information about SSM documents:
+* [https://docs.aws.amazon.com/systems-manager/latest/userguide/sysman-ssm-docs.html](https://docs.aws.amazon.com/systems-manager/latest/userguide/sysman-ssm-docs.html)
+* [https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ssm.html#SSM.Client.create_document](https://docs.aws.amazon.com/systems-manager/latest/userguide/sysman-ssm-docs.html)
 
-- [https://docs.aws.amazon.com/systems-manager/latest/userguide/sysman-ssm-docs.html](https://docs.aws.amazon.com/systems-manager/latest/userguide/sysman-ssm-docs.html)
-- [https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ssm.html#SSM.Client.create_document](https://docs.aws.amazon.com/systems-manager/latest/userguide/sysman-ssm-docs.html)
 
 **Signature**
 

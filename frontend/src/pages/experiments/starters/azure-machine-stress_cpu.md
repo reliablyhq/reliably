@@ -8,17 +8,16 @@ description: Stress CPU up to 100% at random machines
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                            |
-| ---------- | -------------------------- |
-| **Type**   | action                     |
-| **Module** | chaosazure.machine.actions |
-| **Name**   | stress_cpu                 |
-| **Return** | None                       |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosazure.machine.actions |
+| **Name**              | stress_cpu |
+| **Return**              | None |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "stress-cpu",
@@ -32,7 +31,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: stress-cpu
 provider:
@@ -44,11 +42,11 @@ type: action
 
 **Arguments**
 
-| Name         | Type    | Default | Required |
-| ------------ | ------- | ------- | -------- |
-| **filter**   | string  | null    | No       |
-| **duration** | integer | 120     | No       |
-| **timeout**  | integer | 60      | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **filter**      | string | null | No | Filter | Target filter selector |
+| **duration**      | integer | 120 | No | Duration | How long to stress the machine for |
+| **timeout**      | integer | 60 | No | Timeout | Completion timeout |
 
 filter (str, optional): Filter the virtual machines. If the filter is omitted all machines in the subscription will be selected as potential chaos candidates.
 

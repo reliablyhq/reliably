@@ -8,17 +8,16 @@ description: Toggles versioning on a S3 bucket
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                     |
-| ---------- | ------------------- |
-| **Type**   | action              |
-| **Module** | chaosaws.s3.actions |
-| **Name**   | toggle_versioning   |
-| **Return** | null                |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.s3.actions |
+| **Name**              | toggle_versioning |
+| **Return**              | null |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "toggle-versioning",
@@ -35,12 +34,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: toggle-versioning
 provider:
   arguments:
-    bucket_name: ""
+    bucket_name: ''
   func: toggle_versioning
   module: chaosaws.s3.actions
   type: python
@@ -49,19 +47,19 @@ type: action
 
 **Arguments**
 
-| Name            | Type   | Default | Required |
-| --------------- | ------ | ------- | -------- |
-| **bucket_name** | string |         | Yes      |
-| **mfa_delete**  | string | null    | No       |
-| **status**      | string | null    | No       |
-| **mfa**         | string | null    | No       |
-| **owner**       | string | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **bucket_name**      | string |  | Yes | Bucket | Name of the bucket |
+| **status**      | string | null | No | Status | Bucket status: Enabled, Suspended |
+| **owner**      | string | null | No | Owner | Account ID of the bucket owner |
+| **mfa**      | string | null | No | MFA Serial | Serial number and value from device in the form "SN Code" |
+| **mfa_delete**      | string | null | No | Whether the MFA deletion is enabled on the bucket |
 
-- bucket_name: The S3 bucket name
-- status: "Enabled" to turn on versioning, "Suspended" to disable
-- mfa: The authentication device serial number, a space, and the value from the device (optional)
-- mfa_delete: Specifies if MFA delete is enabled in the bucket versioning (optional)
-- owner: The account ID of the expected bucket owner (optional)
+* bucket_name: The S3 bucket name
+* status: "Enabled" to turn on versioning, "Suspended" to disable
+* mfa: The authentication device serial number, a space, and the value from the device (optional)
+* mfa_delete: Specifies if MFA delete is enabled in the bucket versioning (optional)
+* owner: The account ID of the expected bucket owner (optional)
 
 If the "status" parameter is not provided, the bucket will be scanned to
 determine if versioning is enabled. If it is enabled, it will be suspended.

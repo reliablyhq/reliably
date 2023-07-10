@@ -13,36 +13,27 @@
     "schema": {
       "configuration": [
         {
-          "title": "Old Node Pool Id",
+          "title": "Current Node Pool Identifier",
           "key": "old_node_pool_id",
-          "help": null,
+          "help": "Name of the current nodepool to swap from",
           "placeholder": "",
           "default": "",
           "type": "string",
           "required": true
         },
         {
-          "title": "New Nodepool Body",
+          "title": "New Node Pool Identifier",
           "key": "new_nodepool_body",
-          "help": null,
+          "help": "Name of the new nodepool",
           "placeholder": "",
           "default": "",
           "type": "object",
           "required": true
         },
         {
-          "title": "Wait Until Complete",
-          "key": "wait_until_complete",
-          "help": null,
-          "placeholder": "",
-          "default": true,
-          "type": "boolean",
-          "required": false
-        },
-        {
-          "title": "Delete Old Node Pool",
+          "title": "Delete Current Node Pool",
           "key": "delete_old_node_pool",
-          "help": null,
+          "help": "Whether to also delete the current nodepool",
           "placeholder": "",
           "default": false,
           "type": "boolean",
@@ -51,10 +42,19 @@
         {
           "title": "Drain Timeout",
           "key": "drain_timeout",
-          "help": null,
+          "help": "Time allowed to drain the nodes",
           "placeholder": "",
           "default": 120,
           "type": "integer",
+          "required": false
+        },
+        {
+          "title": "Wait Until Complete",
+          "key": "wait_until_complete",
+          "help": "Wait until operation has completed",
+          "placeholder": "",
+          "default": true,
+          "type": "boolean",
           "required": false
         }
       ]
@@ -81,12 +81,6 @@
           "default": "",
           "env_var_type": "json"
         },
-        "wait_until_complete": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_WAIT_UNTIL_COMPLETE",
-          "default": true,
-          "env_var_type": "bool"
-        },
         "delete_old_node_pool": {
           "type": "env",
           "key": "RELIABLY_PARAM_DELETE_OLD_NODE_POOL",
@@ -98,6 +92,12 @@
           "key": "RELIABLY_PARAM_DRAIN_TIMEOUT",
           "default": 120,
           "env_var_type": "int"
+        },
+        "wait_until_complete": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_WAIT_UNTIL_COMPLETE",
+          "default": true,
+          "env_var_type": "bool"
         }
       },
       "extensions": [],
@@ -112,9 +112,9 @@
             "arguments": {
               "old_node_pool_id": "${old_node_pool_id}",
               "new_nodepool_body": "${new_nodepool_body}",
-              "wait_until_complete": "${wait_until_complete}",
               "delete_old_node_pool": "${delete_old_node_pool}",
-              "drain_timeout": "${drain_timeout}"
+              "drain_timeout": "${drain_timeout}",
+              "wait_until_complete": "${wait_until_complete}"
             }
           }
         }

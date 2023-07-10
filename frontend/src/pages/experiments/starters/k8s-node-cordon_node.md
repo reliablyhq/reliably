@@ -9,12 +9,12 @@ description: |
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                       |
-| ---------- | --------------------- |
-| **Type**   | action                |
-| **Module** | chaosk8s.node.actions |
-| **Name**   | cordon_node           |
-| **Return** | None                  |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosk8s.node.actions |
+| **Name**              | cordon_node |
+| **Return**              | None |
 
 **Usage**
 
@@ -45,10 +45,11 @@ type: action
 
 **Arguments**
 
-| Name               | Type   | Default | Required |
-| ------------------ | ------ | ------- | -------- |
-| **name**           | string | null    | No       |
-| **label_selector** | string | null    | No       |
+
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **name**      | string |  | No | Name | Specifiy a node name or a label selector below |
+| **label_selector**      | string | null | No | Label Selector | Selectors to target the appropriate nodes |
 
 **Signature**
 

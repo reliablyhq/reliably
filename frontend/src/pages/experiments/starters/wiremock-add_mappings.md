@@ -8,12 +8,12 @@ description: Adds more mappings to wiremock
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                 |
-| ---------- | --------------- |
-| **Type**   | action          |
-| **Module** | chaoswm.actions |
-| **Name**   | add_mappings    |
-| **Return** | list            |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaoswm.actions |
+| **Name**              | add_mappings |
+| **Return**              | list |
 
 **Usage**
 
@@ -49,9 +49,10 @@ type: action
 
 **Arguments**
 
-| Name         | Type | Default | Required |
-| ------------ | ---- | ------- | -------- |
-| **mappings** | list |         | Yes      |
+
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **mappings**      | list |  | Yes | Mappings | Add new mappings |
 
 Returns the list of IDs of the added mappings.
 

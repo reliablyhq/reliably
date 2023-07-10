@@ -15,7 +15,7 @@
         {
           "title": "Timeout",
           "key": "timeout",
-          "help": null,
+          "help": "Call timeout to stop the Chaos running in the cluster",
           "placeholder": "",
           "default": 60,
           "type": "integer",

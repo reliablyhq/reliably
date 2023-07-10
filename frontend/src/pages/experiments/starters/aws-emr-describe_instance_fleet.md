@@ -8,17 +8,16 @@ description: Describe a single EMR instance fleet
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                         |
-| ---------- | ----------------------- |
-| **Type**   | probe                   |
-| **Module** | chaosaws.emr.probes     |
-| **Name**   | describe_instance_fleet |
-| **Return** | mapping                 |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.emr.probes |
+| **Name**              | describe_instance_fleet |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "describe-instance-fleet",
@@ -36,13 +35,12 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: describe-instance-fleet
 provider:
   arguments:
-    cluster_id: ""
-    fleet_id: ""
+    cluster_id: ''
+    fleet_id: ''
   func: describe_instance_fleet
   module: chaosaws.emr.probes
   type: python
@@ -51,10 +49,10 @@ type: probe
 
 **Arguments**
 
-| Name           | Type   | Default | Required |
-| -------------- | ------ | ------- | -------- |
-| **cluster_id** | string |         | Yes      |
-| **fleet_id**   | string |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **cluster_id**      | string |  | Yes | Cluster ID | |
+| **fleet_id**      | string |  | Yes | Fleet ID | |
 
 **Signature**
 

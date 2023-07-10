@@ -8,17 +8,16 @@ description: Creates or updates a CloudWatch event rule
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                             |
-| ---------- | --------------------------- |
-| **Type**   | action                      |
-| **Module** | chaosaws.cloudwatch.actions |
-| **Name**   | put_rule                    |
-| **Return** | mapping                     |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.cloudwatch.actions |
+| **Name**              | put_rule |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "put-rule",
@@ -35,12 +34,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: put-rule
 provider:
   arguments:
-    rule_name: ""
+    rule_name: ''
   func: put_rule
   module: chaosaws.cloudwatch.actions
   type: python
@@ -49,14 +47,14 @@ type: action
 
 **Arguments**
 
-| Name                    | Type   | Default | Required |
-| ----------------------- | ------ | ------- | -------- |
-| **rule_name**           | string |         | Yes      |
-| **schedule_expression** | string | null    | No       |
-| **event_pattern**       | string | null    | No       |
-| **state**               | string | null    | No       |
-| **description**         | string | null    | No       |
-| **role_arn**            | string | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **rule_name**      | string |  | Yes | Rule Name | Name of the rule to remove |
+| **schedule_expression**      | string | null | No | Schedule Expression | |
+| **event_pattern**      | string | null | No | Event Pattern | |
+| **state**      | string | null | No | State | |
+| **description**      | string | null | No | Description | |
+| **role_arn**      | string | null | No | Role ARN | |
 
 Please refer to [https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/events.html#CloudWatchEvents.Client.put_rule](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/events.html#CloudWatchEvents.Client.put_rule) for details on input arguments.
 

@@ -8,17 +8,16 @@ description: Starts one or more EC2 instances
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | action               |
-| **Module** | chaosaws.ec2.actions |
-| **Name**   | start_instances      |
-| **Return** | list                 |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.ec2.actions |
+| **Name**              | start_instances |
+| **Return**              | list |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "start-instances",
@@ -32,7 +31,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: start-instances
 provider:
@@ -44,11 +42,11 @@ type: action
 
 **Arguments**
 
-| Name             | Type   | Default | Required |
-| ---------------- | ------ | ------- | -------- |
-| **instance_ids** | list   | null    | No       |
-| **az**           | string | null    | No       |
-| **filters**      | list   | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **instance_ids**      | list | null | No | Instance IDs | List of instance identifiers, or filters below |
+| **filters**      | list | null | No | Instance Filters | List of key/value pairs to select instances |
+| **az**      | string | null | No | Availability Zone | Availability zone to target. If the other fields are left empty, all instances in this AZ will be started |
 
 WARNING: If only an Availability Zone is provided, all instances in the
 provided AZ will be started.

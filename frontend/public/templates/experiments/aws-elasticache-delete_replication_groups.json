@@ -13,18 +13,18 @@
     "schema": {
       "configuration": [
         {
-          "title": "Group Ids",
+          "title": "Group IDs",
           "key": "group_ids",
-          "help": null,
+          "help": "List of replication group identifiers",
           "placeholder": "",
           "default": "",
           "type": "object",
           "required": true
         },
         {
-          "title": "Final Snapshot Id",
+          "title": "Final Snapshot ID",
           "key": "final_snapshot_id",
-          "help": null,
+          "help": "Identifier to give to the final snapshot",
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -33,7 +33,7 @@
         {
           "title": "Retain Primary Cluster",
           "key": "retain_primary_cluster",
-          "help": null,
+          "help": "Whether to delete only replicas and not the primary",
           "placeholder": "",
           "default": true,
           "type": "boolean",

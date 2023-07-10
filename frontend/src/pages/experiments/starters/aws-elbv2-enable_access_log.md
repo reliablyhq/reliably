@@ -8,17 +8,16 @@ description: Enable or disable access logs of ELB
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                        |
-| ---------- | ---------------------- |
-| **Type**   | action                 |
-| **Module** | chaosaws.elbv2.actions |
-| **Name**   | enable_access_log      |
-| **Return** | boolean                |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.elbv2.actions |
+| **Name**              | enable_access_log |
+| **Return**              | boolean |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "enable-access-log",
@@ -35,12 +34,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: enable-access-log
 provider:
   arguments:
-    load_balancer_arn: ""
+    load_balancer_arn: ''
   func: enable_access_log
   module: chaosaws.elbv2.actions
   type: python
@@ -49,11 +47,11 @@ type: action
 
 **Arguments**
 
-| Name                  | Type    | Default | Required |
-| --------------------- | ------- | ------- | -------- |
-| **load_balancer_arn** | string  |         | Yes      |
-| **enable**            | boolean | false   | No       |
-| **bucket_name**       | string  | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **load_balancer_arn**      | list |  | Yes | Load Balancer ARN | |
+| **enable**      | boolean | false | No | Enable | |
+| **bucket_name**      | string | null | No | Bucket Name | Bucket to store the logs to |
 
 **Signature**
 

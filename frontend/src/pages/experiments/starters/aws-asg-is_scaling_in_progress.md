@@ -9,17 +9,16 @@ description: |
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                        |
-| ---------- | ---------------------- |
-| **Type**   | probe                  |
-| **Module** | chaosaws.asg.probes    |
-| **Name**   | is_scaling_in_progress |
-| **Return** | boolean                |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.asg.probes |
+| **Name**              | is_scaling_in_progress |
+| **Return**              | boolean |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "is-scaling-in-progress",
@@ -36,7 +35,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: is-scaling-in-progress
 provider:
@@ -50,9 +48,9 @@ type: probe
 
 **Arguments**
 
-| Name     | Type | Default | Required |
-| -------- | ---- | ------- | -------- |
-| **tags** | list |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **tags**      | list | null | No | ASG Tags | List of AWS tags for to identify ASG by tags instead of by names |
 
 **Signature**
 

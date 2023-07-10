@@ -8,12 +8,12 @@ description: Calculate WireMock parameters
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                                 |
-| ---------- | ------------------------------- |
-| **Type**   |                                 |
-| **Module** | chaoswm.utils                   |
-| **Name**   | get_wm_params                   |
-| **Return** | Union[Dict[str, Any], NoneType] |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              |  |
+| **Module**            | chaoswm.utils |
+| **Name**              | get_wm_params |
+| **Return**              | Union[Dict[str, Any], NoneType] |
 
 **Usage**
 
@@ -44,14 +44,15 @@ provider:
   func: get_wm_params
   module: chaoswm.utils
   type: python
-type: ""
+type: ''
 ```
 
 **Arguments**
 
-| Name  | Type    | Default | Required |
-| ----- | ------- | ------- | -------- |
-| **c** | mapping |         | Yes      |
+
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **c**      | mapping | null | No | Configuration | Server configuration |
 
 **Signature**
 

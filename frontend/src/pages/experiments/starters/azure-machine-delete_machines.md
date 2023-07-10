@@ -8,17 +8,16 @@ description: Delete virtual machines at random
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                            |
-| ---------- | -------------------------- |
-| **Type**   | action                     |
-| **Module** | chaosazure.machine.actions |
-| **Name**   | delete_machines            |
-| **Return** | None                       |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosazure.machine.actions |
+| **Name**              | delete_machines |
+| **Return**              | None |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "delete-machines",
@@ -32,7 +31,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: delete-machines
 provider:
@@ -44,9 +42,9 @@ type: action
 
 **Arguments**
 
-| Name       | Type   | Default | Required |
-| ---------- | ------ | ------- | -------- |
-| **filter** | string | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **filter**      | string | null | No | Filter | Target filter selector |
 
 If the filter is omitted all machines in the subscription will be selected as potential chaos candidates.
 
@@ -65,7 +63,7 @@ Some calling examples. Deep dive into the filter syntax: [https://docs.microsoft
 ```
 
 ```shell
-# Delete two machines at random from the group 'rg'
+# Delete two machines at random from the group 'rg' 
 > delete_machines("where resourceGroup=='rg' | sample 2", c, s)
 ```
 

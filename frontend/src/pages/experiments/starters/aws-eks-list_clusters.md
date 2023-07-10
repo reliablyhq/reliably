@@ -8,17 +8,16 @@ description: List EKS clusters available to the authenticated account
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                     |
-| ---------- | ------------------- |
-| **Type**   | probe               |
-| **Module** | chaosaws.eks.probes |
-| **Name**   | list_clusters       |
-| **Return** | mapping             |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.eks.probes |
+| **Name**              | list_clusters |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "list-clusters",
@@ -32,7 +31,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: list-clusters
 provider:
@@ -44,8 +42,8 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| ---- | ---- | ------- | -------- |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
 
 **Signature**
 

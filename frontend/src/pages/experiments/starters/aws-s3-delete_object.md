@@ -8,17 +8,16 @@ description: Delete an object in a S3 bucket
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                     |
-| ---------- | ------------------- |
-| **Type**   | action              |
-| **Module** | chaosaws.s3.actions |
-| **Name**   | delete_object       |
-| **Return** | None                |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.s3.actions |
+| **Name**              | delete_object |
+| **Return**              | None |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "delete-object",
@@ -36,13 +35,12 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: delete-object
 provider:
   arguments:
-    bucket_name: ""
-    object_key: ""
+    bucket_name: ''
+    object_key: ''
   func: delete_object
   module: chaosaws.s3.actions
   type: python
@@ -51,15 +49,15 @@ type: action
 
 **Arguments**
 
-| Name            | Type   | Default | Required |
-| --------------- | ------ | ------- | -------- |
-| **bucket_name** | string |         | Yes      |
-| **object_key**  | string |         | Yes      |
-| **version_id**  | string | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **bucket_name**      | string |  | Yes | Bucket | Name of the bucket |
+| **object_key**      | string |  | Yes | Object Key | Key of the object to delete from the bucket |
+| **version_id**      | string | null | No | Version | Version identifier of the object |
 
-- bucket_name: the S3 bucket name
-- object_key: the path to the object
-- version_id: the version id of the object (optional)
+* bucket_name: the S3 bucket name
+* object_key: the path to the object
+* version_id: the version id of the object (optional)
 
 **Signature**
 

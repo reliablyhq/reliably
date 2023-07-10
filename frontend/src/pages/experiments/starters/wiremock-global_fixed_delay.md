@@ -8,12 +8,12 @@ description: Adds a fixed delay to all mappings
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                    |
-| ---------- | ------------------ |
-| **Type**   | action             |
-| **Module** | chaoswm.actions    |
-| **Name**   | global_fixed_delay |
-| **Return** | integer            |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaoswm.actions |
+| **Name**              | global_fixed_delay |
+| **Return**              | integer |
 
 **Usage**
 
@@ -44,9 +44,9 @@ type: action
 
 **Arguments**
 
-| Name           | Type    | Default | Required |
-| -------------- | ------- | ------- | -------- |
-| **fixedDelay** | integer | 0       | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **fixedDelay**      | integer | 0 | No | Fixed Delay | Delay to apply globally |
 
 **Signature**
 

@@ -11,53 +11,7 @@
     "provider": "chaostoolkit",
     "type": "experiment",
     "schema": {
-      "configuration": [
-        {
-          "title": "Az",
-          "key": "az",
-          "help": null,
-          "placeholder": "",
-          "default": "",
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "Dry Run",
-          "key": "dry_run",
-          "help": null,
-          "placeholder": "",
-          "default": true,
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "title": "Failure Type",
-          "key": "failure_type",
-          "help": null,
-          "placeholder": "",
-          "default": "network",
-          "type": "string",
-          "required": false
-        },
-        {
-          "title": "Filters",
-          "key": "filters",
-          "help": null,
-          "placeholder": "",
-          "default": null,
-          "type": "object",
-          "required": false
-        },
-        {
-          "title": "State Path",
-          "key": "state_path",
-          "help": null,
-          "placeholder": "",
-          "default": "fail_az.ec2.json",
-          "type": "string",
-          "required": false
-        }
-      ]
+      "configuration": []
     },
     "template": {
       "version": "1.0.0",
@@ -68,37 +22,7 @@
         "AZ:EC2",
         "AWS AZ"
       ],
-      "configuration": {
-        "az": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_AZ",
-          "default": "",
-          "env_var_type": "str"
-        },
-        "dry_run": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_DRY_RUN",
-          "default": true,
-          "env_var_type": "bool"
-        },
-        "failure_type": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_FAILURE_TYPE",
-          "default": "network",
-          "env_var_type": "str"
-        },
-        "filters": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_FILTERS",
-          "env_var_type": "json"
-        },
-        "state_path": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_STATE_PATH",
-          "default": "fail_az.ec2.json",
-          "env_var_type": "str"
-        }
-      },
+      "configuration": {},
       "extensions": [],
       "method": [
         {
@@ -108,13 +32,7 @@
             "type": "python",
             "module": "azchaosaws.ec2.actions",
             "func": "fail_az",
-            "arguments": {
-              "az": "${az}",
-              "dry_run": "${dry_run}",
-              "failure_type": "${failure_type}",
-              "filters": "${filters}",
-              "state_path": "${state_path}"
-            }
+            "arguments": {}
           }
         }
       ]

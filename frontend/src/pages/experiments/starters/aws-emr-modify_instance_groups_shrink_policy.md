@@ -8,17 +8,16 @@ description: Modify an instance groups shrink operations
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                                      |
-| ---------- | ------------------------------------ |
-| **Type**   | action                               |
-| **Module** | chaosaws.emr.actions                 |
-| **Name**   | modify_instance_groups_shrink_policy |
-| **Return** | mapping                              |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.emr.actions |
+| **Name**              | modify_instance_groups_shrink_policy |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "modify-instance-groups-shrink-policy",
@@ -36,13 +35,12 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: modify-instance-groups-shrink-policy
 provider:
   arguments:
-    cluster_id: ""
-    group_id: ""
+    cluster_id: ''
+    group_id: ''
   func: modify_instance_groups_shrink_policy
   module: chaosaws.emr.actions
   type: python
@@ -51,21 +49,21 @@ type: action
 
 **Arguments**
 
-| Name                     | Type    | Default | Required |
-| ------------------------ | ------- | ------- | -------- |
-| **cluster_id**           | string  |         | Yes      |
-| **group_id**             | string  |         | Yes      |
-| **decommission_timeout** | integer | null    | No       |
-| **terminate_instances**  | list    | null    | No       |
-| **protect_instances**    | list    | null    | No       |
-| **termination_timeout**  | integer | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **cluster_id**      | string |  | Yes | Cluster ID | |
+| **group_id**      | string |  | Yes | Group ID | |
+| **decommission_timeout**      | integer | null | No | Decomission Timeout | |
+| **terminate_instances**      | list | null | No | Instances to Terminate | |
+| **protect_instances**      | list | null | No | Instances to Protect | |
+| **termination_timeout**      | integer | null | No | Termination Timeout | |
 
-- cluster_id: The cluster id
-- group_id: The instance group id
-- decommission_timeout: Timeout for decommissioning an instance
-- terminate_instances: Instance id list to terminate when shrinking
-- protect_instances: Instance id list to protect when shrinking
-- termination_timeout: Override for list of instances to terminate
+* cluster_id: The cluster id
+* group_id: The instance group id
+* decommission_timeout: Timeout for decommissioning an instance
+* terminate_instances: Instance id list to terminate when shrinking
+* protect_instances: Instance id list to protect when shrinking
+* termination_timeout: Override for list of instances to terminate
 
 **Signature**
 

@@ -8,17 +8,16 @@ description: Delete a node at random from a managed Azure Kubernetes Service
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                        |
-| ---------- | ---------------------- |
-| **Type**   | action                 |
-| **Module** | chaosazure.aks.actions |
-| **Name**   | delete_node            |
-| **Return** | None                   |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosazure.aks.actions |
+| **Name**              | delete_node |
+| **Return**              | None |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "delete-node",
@@ -32,7 +31,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: delete-node
 provider:
@@ -44,9 +42,9 @@ type: action
 
 **Arguments**
 
-| Name       | Type   | Default | Required |
-| ---------- | ------ | ------- | -------- |
-| **filter** | string | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **filter**      | string | null | No | Filter | Target filter selector |
 
 **Be aware**: Deleting a node is an invasive action. You will not be able
 to recover the node once you deleted it.

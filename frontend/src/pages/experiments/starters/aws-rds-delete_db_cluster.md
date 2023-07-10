@@ -8,17 +8,16 @@ description: Deletes an Aurora DB cluster
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | action               |
-| **Module** | chaosaws.rds.actions |
-| **Name**   | delete_db_cluster    |
-| **Return** | mapping              |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.rds.actions |
+| **Name**              | delete_db_cluster |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "delete-db-cluster",
@@ -35,12 +34,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: delete-db-cluster
 provider:
   arguments:
-    db_cluster_identifier: ""
+    db_cluster_identifier: ''
   func: delete_db_cluster
   module: chaosaws.rds.actions
   type: python
@@ -49,15 +47,15 @@ type: action
 
 **Arguments**
 
-| Name                       | Type    | Default | Required |
-| -------------------------- | ------- | ------- | -------- |
-| **db_cluster_identifier**  | string  |         | Yes      |
-| **skip_final_snapshot**    | boolean | true    | No       |
-| **db_snapshot_identifier** | string  | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **db_cluster_identifier**      | string |  | Yes | DB Cluster ID | Database cluster identifier |
+| **skip_final_snapshot**      | boolean | true | No | Skip Final Snapshot | Whether the final snapshot of the database should be skipped |
+| **delete_automated_backups**      | boolean | true | No | Delete Automated Backups | Whether to delete the existing automated backups |
 
-- db_cluster_identifier: the identifier of the cluster to delete
-- skip_final_snapshot: boolean (true): determines whether or not to perform a final snapshot of the cluster before deletion
-- db_snapshot_identifier: the identifier to give the final rds snapshot
+* db_cluster_identifier: the identifier of the cluster to delete
+* skip_final_snapshot: boolean (true): determines whether or not to perform a final snapshot of the cluster before deletion
+* db_snapshot_identifier: the identifier to give the final rds snapshot
 
 **Signature**
 

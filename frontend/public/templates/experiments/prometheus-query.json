@@ -14,16 +14,16 @@
         {
           "title": "Query",
           "key": "query",
-          "help": null,
+          "help": "Instant query to run",
           "placeholder": "",
           "default": "",
           "type": "string",
           "required": true
         },
         {
-          "title": "When",
+          "title": "Period Start",
           "key": "when",
-          "help": null,
+          "help": "When to start the query from. Passed as RFC 3339 or relative such as \"5 minutes ago",
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -32,7 +32,7 @@
         {
           "title": "Timeout",
           "key": "timeout",
-          "help": null,
+          "help": "How long to wait to fetch the results for the query",
           "placeholder": "",
           "default": null,
           "type": "number",

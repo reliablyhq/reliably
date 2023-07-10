@@ -13,27 +13,27 @@
     "schema": {
       "configuration": [
         {
-          "title": "Zone Id",
+          "title": "Zone ID",
           "key": "zone_id",
-          "help": null,
+          "help": "Route53 zone",
           "placeholder": "",
           "default": "",
           "type": "string",
           "required": true
         },
         {
-          "title": "Vpc Id",
+          "title": "VPC ID",
           "key": "vpc_id",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": "",
           "type": "string",
           "required": true
         },
         {
-          "title": "Vpc Region",
+          "title": "Region",
           "key": "vpc_region",
-          "help": null,
+          "help": "VPC region",
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -42,7 +42,7 @@
         {
           "title": "Comment",
           "key": "comment",
-          "help": null,
+          "help": "A comment for the operation's audit",
           "placeholder": "",
           "default": null,
           "type": "string",

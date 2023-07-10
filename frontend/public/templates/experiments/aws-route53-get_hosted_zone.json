@@ -13,9 +13,9 @@
     "schema": {
       "configuration": [
         {
-          "title": "Zone Id",
+          "title": "Zone ID",
           "key": "zone_id",
-          "help": null,
+          "help": "Route53 zone",
           "placeholder": "",
           "default": "",
           "type": "string",

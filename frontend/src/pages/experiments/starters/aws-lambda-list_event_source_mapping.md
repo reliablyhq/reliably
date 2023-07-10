@@ -9,17 +9,16 @@ description: |
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                           |
-| ---------- | ------------------------- |
-| **Type**   | probe                     |
-| **Module** | chaosaws.awslambda.probes |
-| **Name**   | list_event_source_mapping |
-| **Return** | mapping                   |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.awslambda.probes |
+| **Name**              | list_event_source_mapping |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "list-event-source-mapping",
@@ -33,7 +32,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: list-event-source-mapping
 provider:
@@ -45,10 +43,10 @@ type: probe
 
 **Arguments**
 
-| Name              | Type   | Default | Required |
-| ----------------- | ------ | ------- | -------- |
-| **source_arn**    | string | null    | No       |
-| **function_name** | string | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **source_arn**      | string | null | No | Source | ARN of the event source |
+| **function_name**      | string | null | No | Function Name | |
 
 **Signature**
 

@@ -2,8 +2,8 @@
   "metadata": {
     "name": "get_wm_params",
     "labels": [
-      "WireMock",
-      "Wiremock"
+      "Wiremock",
+      "WireMock"
     ],
     "annotations": null
   },
@@ -13,13 +13,13 @@
     "schema": {
       "configuration": [
         {
-          "title": "C",
+          "title": "Configuration",
           "key": "c",
-          "help": null,
+          "help": "Server configuration",
           "placeholder": "",
-          "default": "",
+          "default": null,
           "type": "object",
-          "required": true
+          "required": false
         }
       ]
     },
@@ -29,14 +29,13 @@
       "contributions": {},
       "description": null,
       "tags": [
-        "WireMock",
-        "Wiremock"
+        "Wiremock",
+        "WireMock"
       ],
       "configuration": {
         "c": {
           "type": "env",
           "key": "RELIABLY_PARAM_C",
-          "default": "",
           "env_var_type": "json"
         }
       },

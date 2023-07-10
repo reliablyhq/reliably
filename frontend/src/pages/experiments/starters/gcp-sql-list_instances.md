@@ -9,12 +9,12 @@ description: |
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                     |
-| ---------- | ------------------- |
-| **Type**   | probe               |
-| **Module** | chaosgcp.sql.probes |
-| **Name**   | list_instances      |
-| **Return** | mapping             |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosgcp.sql.probes |
+| **Name**              | list_instances |
+| **Return**              | mapping |
 
 **Usage**
 
@@ -45,8 +45,9 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| ---- | ---- | ------- | -------- |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+
 
 See [https://cloud.google.com/sql/docs/postgres/admin-api/v1beta4/instances/list](https://cloud.google.com/sql/docs/postgres/admin-api/v1beta4/instances/list)
 

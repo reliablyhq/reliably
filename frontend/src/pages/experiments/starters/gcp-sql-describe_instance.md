@@ -8,12 +8,12 @@ description: Displays configuration and metadata about a Cloud SQL instance
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                     |
-| ---------- | ------------------- |
-| **Type**   | probe               |
-| **Module** | chaosgcp.sql.probes |
-| **Name**   | describe_instance   |
-| **Return** | mapping             |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosgcp.sql.probes |
+| **Name**              | describe_instance |
+| **Return**              | mapping |
 
 **Usage**
 
@@ -40,7 +40,7 @@ YAML
 name: describe-instance
 provider:
   arguments:
-    instance_id: ""
+    instance_id: ''
   func: describe_instance
   module: chaosgcp.sql.probes
   type: python
@@ -49,9 +49,9 @@ type: probe
 
 **Arguments**
 
-| Name            | Type   | Default | Required |
-| --------------- | ------ | ------- | -------- |
-| **instance_id** | string |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **instance_id**      | string |  | Yes | Instance ID | Cloud SQL instance identifier |
 
 Information such as instance name, IP address, region, the CA certificate
 and configuration settings will be displayed.

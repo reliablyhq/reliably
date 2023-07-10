@@ -15,7 +15,7 @@
         {
           "title": "Filter",
           "key": "filter",
-          "help": null,
+          "help": "Target filter selector",
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -24,27 +24,27 @@
         {
           "title": "Duration",
           "key": "duration",
-          "help": null,
+          "help": "How long to fill the disk for",
           "placeholder": "",
           "default": 120,
           "type": "integer",
           "required": false
         },
         {
-          "title": "Timeout",
-          "key": "timeout",
-          "help": null,
+          "title": "Size",
+          "key": "size",
+          "help": "File size to create in megabytes",
           "placeholder": "",
-          "default": 60,
+          "default": 1000,
           "type": "integer",
           "required": false
         },
         {
-          "title": "Size",
-          "key": "size",
-          "help": null,
+          "title": "Timeout",
+          "key": "timeout",
+          "help": "Completion timeout",
           "placeholder": "",
-          "default": 1000,
+          "default": 60,
           "type": "integer",
           "required": false
         }
@@ -71,16 +71,16 @@
           "default": 120,
           "env_var_type": "int"
         },
-        "timeout": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_TIMEOUT",
-          "default": 60,
-          "env_var_type": "int"
-        },
         "size": {
           "type": "env",
           "key": "RELIABLY_PARAM_SIZE",
           "default": 1000,
+          "env_var_type": "int"
+        },
+        "timeout": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TIMEOUT",
+          "default": 60,
           "env_var_type": "int"
         }
       },
@@ -96,8 +96,8 @@
             "arguments": {
               "filter": "${filter}",
               "duration": "${duration}",
-              "timeout": "${timeout}",
-              "size": "${size}"
+              "size": "${size}",
+              "timeout": "${timeout}"
             }
           }
         }

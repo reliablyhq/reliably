@@ -2,8 +2,8 @@
   "metadata": {
     "name": "get_function_concurrency",
     "labels": [
-      "Lambda",
-      "AWS"
+      "AWS",
+      "Lambda"
     ],
     "annotations": null
   },
@@ -15,7 +15,7 @@
         {
           "title": "Function Name",
           "key": "function_name",
-          "help": null,
+          "help": "Name of the function",
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -29,8 +29,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "Lambda",
-        "AWS"
+        "AWS",
+        "Lambda"
       ],
       "configuration": {
         "function_name": {

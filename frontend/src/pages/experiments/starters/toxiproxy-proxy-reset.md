@@ -8,12 +8,12 @@ description: Enable all proxies and remove all active toxics
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                         |
-| ---------- | ----------------------- |
-| **Type**   | action                  |
-| **Module** | chaostoxi.proxy.actions |
-| **Name**   | reset                   |
-| **Return** | None                    |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaostoxi.proxy.actions |
+| **Name**              | reset |
+| **Return**              | None |
 
 **Usage**
 
@@ -44,8 +44,8 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required |
-| ---- | ---- | ------- | -------- |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
 
 **Signature**
 

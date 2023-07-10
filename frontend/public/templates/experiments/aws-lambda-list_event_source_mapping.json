@@ -2,8 +2,8 @@
   "metadata": {
     "name": "list_event_source_mapping",
     "labels": [
-      "Lambda",
-      "AWS"
+      "AWS",
+      "Lambda"
     ],
     "annotations": null
   },
@@ -13,9 +13,9 @@
     "schema": {
       "configuration": [
         {
-          "title": "Source Arn",
+          "title": "Source",
           "key": "source_arn",
-          "help": null,
+          "help": "ARN of the event source",
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Function Name",
           "key": "function_name",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "Lambda",
-        "AWS"
+        "AWS",
+        "Lambda"
       ],
       "configuration": {
         "source_arn": {

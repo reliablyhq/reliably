@@ -15,25 +15,25 @@
         {
           "title": "Timeout",
           "key": "timeout",
-          "help": null,
+          "help": "Call timeout to get report for the Chaos in the cluster",
           "placeholder": "",
           "default": 60,
           "type": "integer",
           "required": false
         },
         {
-          "title": "Start Time Utc",
+          "title": "Period Start",
           "key": "start_time_utc",
-          "help": null,
+          "help": "Report period start date (UTC)",
           "placeholder": "",
           "default": null,
           "type": "string",
           "required": false
         },
         {
-          "title": "End Time Utc",
+          "title": "Period Stop",
           "key": "end_time_utc",
-          "help": null,
+          "help": "Report period stop date (UTC)",
           "placeholder": "",
           "default": null,
           "type": "string",

@@ -9,12 +9,12 @@ description: |
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                        |
-| ---------- | ---------------------- |
-| **Type**   | probe                  |
-| **Module** | chaosprometheus.probes |
-| **Name**   | query                  |
-| **Return** | mapping                |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosprometheus.probes |
+| **Name**              | query |
+| **Return**              | mapping |
 
 **Usage**
 
@@ -41,7 +41,7 @@ YAML
 name: query
 provider:
   arguments:
-    query: ""
+    query: ''
   func: query
   module: chaosprometheus.probes
   type: python
@@ -50,11 +50,11 @@ type: probe
 
 **Arguments**
 
-| Name        | Type   | Default | Required |
-| ----------- | ------ | ------- | -------- |
-| **query**   | string |         | Yes      |
-| **when**    | string | null    | No       |
-| **timeout** | number | null    | No       |
+| Name          | Type | Default | Required | Title | Description |
+| ------------- | ---- | ------- | -------- | ------- | -------- |
+| **query**      | string |  | Yes | Query | Instant query to run |
+| **when**      | string | null | No | Period Start | When to start the query from. Passed as RFC 3339 or relative such as "5 minutes ago" |
+| **timeout**      | number | null | No | Timeout | How long to wait to fetch the results for the query |
 
 **Signature**
 

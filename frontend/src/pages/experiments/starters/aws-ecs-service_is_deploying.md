@@ -8,17 +8,17 @@ description: Checks to make sure there is not an in-progress deployment
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | probe                |
-| **Module** | chaosaws.ecs.probes  |
-| **Name**   | service_is_deploying |
-| **Return** | boolean              |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.ecs.probes |
+| **Name**              | service_is_deploying |
+| **Return**              | boolean |
+
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "service-is-deploying",
@@ -36,13 +36,12 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: service-is-deploying
 provider:
   arguments:
-    cluster: ""
-    service: ""
+    cluster: ''
+    service: ''
   func: service_is_deploying
   module: chaosaws.ecs.probes
   type: python
@@ -51,10 +50,11 @@ type: probe
 
 **Arguments**
 
-| Name        | Type   | Default | Required |
-| ----------- | ------ | ------- | -------- |
-| **cluster** | string |         | Yes      |
-| **service** | string |         | Yes      |
+
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **cluster**      | string |  | Yes | Cluster | Name of the target ECS cluster |
+| **service**      | string |  | Yes | Service | Name of the target service |
 
 **Signature**
 

@@ -9,18 +9,19 @@ description: |
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | action               |
-| **Module** | chaosaws.asg.actions |
-| **Name**   | detach_random_volume |
-| **Return** | list                 |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.asg.actions |
+| **Name**              | detach_random_volume |
+| **Return**              | list |
 
 **Usage**
 
-JSON
 
+JSON
 ```json
+
 {
   "name": "detach-random-volume",
   "type": "action",
@@ -30,11 +31,12 @@ JSON
     "func": "detach_random_volume"
   }
 }
+
 ```
 
 YAML
-
 ```yaml
+
 name: detach-random-volume
 provider:
   func: detach_random_volume
@@ -43,13 +45,14 @@ provider:
 type: action
 ```
 
+
 **Arguments**
 
-| Name          | Type    | Default | Required |
-| ------------- | ------- | ------- | -------- |
-| **asg_names** | list    | null    | No       |
-| **tags**      | list    | null    | No       |
-| **force**     | boolean | true    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **asg_names**      | list | null | No | ASG Names | One or many ASG names as a JSON encoded list |
+| **tags**      | list | null | No | ASG Tags | List of AWS tags for to identify ASG by tags instead of by names |
+| **force**      | boolean | true | No | Force | Force the operation |
 
 **Signature**
 

@@ -13,22 +13,22 @@
     "schema": {
       "configuration": [
         {
-          "title": "Spec Path",
-          "key": "spec_path",
-          "help": null,
-          "placeholder": "",
-          "default": "",
-          "type": "string",
-          "required": true
-        },
-        {
-          "title": "Ns",
+          "title": "Namespace",
           "key": "ns",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": "default",
           "type": "string",
           "required": false
+        },
+        {
+          "title": "Specification",
+          "key": "spec_path",
+          "help": "Local path to an Service JSON/YAML manifest",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
         }
       ]
     },
@@ -42,16 +42,16 @@
         "Service"
       ],
       "configuration": {
-        "spec_path": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_SPEC_PATH",
-          "default": "",
-          "env_var_type": "str"
-        },
         "ns": {
           "type": "env",
           "key": "RELIABLY_PARAM_NS",
           "default": "default",
+          "env_var_type": "str"
+        },
+        "spec_path": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SPEC_PATH",
+          "default": "",
           "env_var_type": "str"
         }
       },
@@ -65,8 +65,8 @@
             "module": "chaosk8s.service.actions",
             "func": "create_service_endpoint",
             "arguments": {
-              "spec_path": "${spec_path}",
-              "ns": "${ns}"
+              "ns": "${ns}",
+              "spec_path": "${spec_path}"
             }
           }
         }

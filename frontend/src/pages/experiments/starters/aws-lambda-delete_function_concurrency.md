@@ -8,17 +8,16 @@ description: Removes concurrency limit applied to the specified Lambda
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                             |
-| ---------- | --------------------------- |
-| **Type**   | action                      |
-| **Module** | chaosaws.awslambda.actions  |
-| **Name**   | delete_function_concurrency |
-| **Return** | mapping                     |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.awslambda.actions |
+| **Name**              | delete_function_concurrency |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "delete-function-concurrency",
@@ -35,12 +34,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: delete-function-concurrency
 provider:
   arguments:
-    function_name: ""
+    function_name: ''
   func: delete_function_concurrency
   module: chaosaws.awslambda.actions
   type: python
@@ -49,9 +47,9 @@ type: action
 
 **Arguments**
 
-| Name              | Type   | Default | Required |
-| ----------------- | ------ | ------- | -------- |
-| **function_name** | string |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **function_name**      | string |  | Yes | Function Name | Name of the function |
 
 **Signature**
 

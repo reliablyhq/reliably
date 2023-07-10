@@ -9,12 +9,12 @@ description: |
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                        |
-| ---------- | ---------------------- |
-| **Type**   | action                 |
-| **Module** | azchaosaws.ec2.actions |
-| **Name**   | recover_az             |
-| **Return** | bool                   |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | azchaosaws.ec2.actions |
+| **Name**              | recover_az |
+| **Return**              | bool |
 
 This function rolls back the subnet(s) and/or EC2 instances that were affected by the fail_az action to their previous state.
 This function is dependent on the state data generated from fail_az. Note that instances that are in terminated state will not be 'rolled' back.
@@ -22,7 +22,6 @@ This function is dependent on the state data generated from fail_az. Note that i
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "recover_az",
@@ -30,13 +29,12 @@ JSON
   "provider": {
     "type": "python",
     "module": "azchaosaws.ec2.actions",
-    "func": "recover_az"
+    "func": "recover_az",
   }
 }
 ```
 
 YAML
-
 ```yaml
 name: recover_az
 provider:
@@ -48,9 +46,8 @@ type: action
 
 **Arguments**
 
-| Name           | Type | Default          | Required |
-| -------------- | ---- | ---------------- | -------- |
-| **state_path** | str  | fail_az.ec2.json | No       |
+| Name | Type | Default | Required |
+| --------------------- | ------------- | ------------- | ------------- |
 
 **Signature**
 

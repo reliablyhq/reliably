@@ -8,17 +8,16 @@ description: Pull information regarding a specific zone id
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                         |
-| ---------- | ----------------------- |
-| **Type**   | probe                   |
-| **Module** | chaosaws.route53.probes |
-| **Name**   | get_hosted_zone         |
-| **Return** | mapping                 |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.route53.probes |
+| **Name**              | get_hosted_zone |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "get-hosted-zone",
@@ -35,12 +34,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: get-hosted-zone
 provider:
   arguments:
-    zone_id: ""
+    zone_id: ''
   func: get_hosted_zone
   module: chaosaws.route53.probes
   type: python
@@ -49,9 +47,9 @@ type: probe
 
 **Arguments**
 
-| Name        | Type   | Default | Required |
-| ----------- | ------ | ------- | -------- |
-| **zone_id** | string |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **zone_id**      | string |  | Yes | Zone ID | Route53 zone |
 
 **Signature**
 

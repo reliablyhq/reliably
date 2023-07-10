@@ -2,8 +2,8 @@
   "metadata": {
     "name": "describe_instance_fleet",
     "labels": [
-      "EMR",
-      "AWS"
+      "AWS",
+      "EMR"
     ],
     "annotations": null
   },
@@ -13,18 +13,18 @@
     "schema": {
       "configuration": [
         {
-          "title": "Cluster Id",
+          "title": "Cluster ID",
           "key": "cluster_id",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": "",
           "type": "string",
           "required": true
         },
         {
-          "title": "Fleet Id",
+          "title": "Fleet ID",
           "key": "fleet_id",
-          "help": null,
+          "help": "",
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "EMR",
-        "AWS"
+        "AWS",
+        "EMR"
       ],
       "configuration": {
         "cluster_id": {

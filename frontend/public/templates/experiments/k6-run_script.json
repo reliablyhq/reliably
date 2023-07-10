@@ -12,27 +12,27 @@
     "schema": {
       "configuration": [
         {
-          "title": "Scriptpath",
+          "title": "Script",
           "key": "scriptPath",
-          "help": null,
+          "help": "Local path to the k6 script to run",
           "placeholder": "",
           "default": null,
           "type": "string",
           "required": false
         },
         {
-          "title": "Vus",
+          "title": "VUs",
           "key": "vus",
-          "help": null,
+          "help": "Number of virtual users to run",
           "placeholder": "",
           "default": 1,
           "type": "integer",
           "required": false
         },
         {
-          "title": "Duration",
+          "title": "Script",
           "key": "duration",
-          "help": null,
+          "help": "How long to run the script for",
           "placeholder": "",
           "default": "1s",
           "type": "string",

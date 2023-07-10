@@ -8,19 +8,18 @@ description: Get the configured timeout of a lambda function
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                           |
-| ---------- | ------------------------- |
-| **Type**   | probe                     |
-| **Module** | chaosaws.awslambda.probes |
-| **Name**   | get_function_timeout      |
-| **Return** | integer                   |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.awslambda.probes |
+| **Name**              | get_function_timeout |
+| **Return**              | integer |
 
 The returned timeout is specified in number of seconds.
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "get-function-timeout",
@@ -37,12 +36,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: get-function-timeout
 provider:
   arguments:
-    function_name: ""
+    function_name: ''
   func: get_function_timeout
   module: chaosaws.awslambda.probes
   type: python
@@ -51,10 +49,10 @@ type: probe
 
 **Arguments**
 
-| Name              | Type   | Default | Required |
-| ----------------- | ------ | ------- | -------- |
-| **function_name** | string |         | Yes      |
-| **qualifier**     | string | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **function_name**      | string |  | Yes | Function Name | Name of the function |
+| **qualifier**      | string | null | No | Qualifier | |
 
 **Signature**
 

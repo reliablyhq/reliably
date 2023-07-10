@@ -8,12 +8,12 @@ description: Validates the failure rate of a specific service
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                       |
-| ---------- | --------------------- |
-| **Type**   | probe                 |
-| **Module** | chaosdynatrace.probes |
-| **Name**   | failure_rate          |
-| **Return** | boolean               |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosdynatrace.probes |
+| **Name**              | failure_rate |
+| **Return**              | boolean |
 
 **Usage**
 
@@ -42,9 +42,9 @@ YAML
 name: failure-rate
 provider:
   arguments:
-    entity: ""
+    entity: ''
     failed_percentage: 0
-    relative_time: ""
+    relative_time: ''
   func: failure_rate
   module: chaosdynatrace.probes
   type: python
@@ -53,11 +53,11 @@ type: probe
 
 **Arguments**
 
-| Name                  | Type    | Default | Required |
-| --------------------- | ------- | ------- | -------- |
-| **entity**            | string  |         | Yes      |
-| **relative_time**     | string  |         | Yes      |
-| **failed_percentage** | integer |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **entity**      | string |  | Yes | Service | Name of the service | |
+| **relative_time**      | string |  | Yes | Relative Time | |
+| **failed_percentage**      | integer |  | Yes | Expected Failed Percentage | |
 
 Returns true if the failure rate is less than the expected failure rate
 

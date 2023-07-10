@@ -8,17 +8,16 @@ description: Attaches ebs volumes that have been previously detached
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | action               |
-| **Module** | chaosaws.asg.actions |
-| **Name**   | attach_volume        |
-| **Return** | list                 |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.asg.actions |
+| **Name**              | attach_volume |
+| **Return**              | list |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "attach-volume",
@@ -32,7 +31,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: attach-volume
 provider:
@@ -44,18 +42,16 @@ type: action
 
 **Arguments**
 
-| Name          | Type | Default | Required |
-| ------------- | ---- | ------- | -------- |
-| **asg_names** | list | null    | No       |
-| **tags**      | list | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **asg_names**      | list | null | No | ASG Names | One or many ASG names as a JSON encoded list |
+| **tags**      | list | null | No | ASG Tags | List of AWS tags for to identify ASG by tags instead of by names |
 
 One of
-
-- asg_names [list]: one or more asg names
-- tags [list]: key/value pairs to identify asgs by
+* asg_names [list]: one or more asg names
+* tags [list]: key/value pairs to identify asgs by
 
 `tags` are expected as a list of dictionary objects:
-
 ```json
 [
   {'Key': 'TagKey1', 'Value': 'TagValue1'},
@@ -63,6 +59,7 @@ One of
   ...
 ]
 ```
+
 
 **Signature**
 

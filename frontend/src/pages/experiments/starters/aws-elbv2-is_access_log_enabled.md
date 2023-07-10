@@ -8,17 +8,16 @@ description: Verify access logging enabled on load balancer
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                       |
-| ---------- | --------------------- |
-| **Type**   | probe                 |
-| **Module** | chaosaws.elbv2.probes |
-| **Name**   | is_access_log_enabled |
-| **Return** | mapping               |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.elbv2.probes |
+| **Name**              | is_access_log_enabled |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "is-access-log-enabled",
@@ -35,12 +34,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: is-access-log-enabled
 provider:
   arguments:
-    load_balancer_arn: ""
+    load_balancer_arn: ''
   func: is_access_log_enabled
   module: chaosaws.elbv2.probes
   type: python
@@ -49,9 +47,9 @@ type: probe
 
 **Arguments**
 
-| Name                  | Type   | Default | Required |
-| --------------------- | ------ | ------- | -------- |
-| **load_balancer_arn** | string |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **load_balancer_arn**      | list |  | Yes | Load Balancer ARN | |
 
 **Signature**
 

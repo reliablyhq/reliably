@@ -13,9 +13,9 @@
     "schema": {
       "configuration": [
         {
-          "title": "Check Id",
+          "title": "Health Check ID",
           "key": "check_id",
-          "help": null,
+          "help": "Identifier of a health check",
           "placeholder": "",
           "default": "",
           "type": "string",

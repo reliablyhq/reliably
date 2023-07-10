@@ -8,12 +8,12 @@ description: Stop a web app at random
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                           |
-| ---------- | ------------------------- |
-| **Type**   | action                    |
-| **Module** | chaosazure.webapp.actions |
-| **Name**   | stop_webapp               |
-| **Return** | None                      |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosazure.webapp.actions |
+| **Name**              | stop_webapp |
+| **Return**              | None |
 
 **Usage**
 
@@ -44,12 +44,12 @@ type: action
 
 **Arguments**
 
-| Name       | Type   | Default | Required |
-| ---------- | ------ | ------- | -------- |
-| **filter** | string | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **filter**      | string | null | No | Filter | Target filter selector |
 
 If the filter is omitted all virtual machine scale sets in the subscription will be selected as potential chaos candidates.
-
+    
 Filtering example: `'where resourceGroup=="myresourcegroup" and name="myresourcename"'`
 
 **Signature**

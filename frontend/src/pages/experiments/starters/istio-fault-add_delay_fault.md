@@ -8,12 +8,12 @@ description: Add delay to the virtual service identified by `name`
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                          |
-| ---------- | ------------------------ |
-| **Type**   | action                   |
-| **Module** | chaosistio.fault.actions |
-| **Name**   | add_delay_fault          |
-| **Return** | mapping                  |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosistio.fault.actions |
+| **Name**              | add_delay_fault |
+| **Return**              | mapping |
 
 **Usage**
 
@@ -42,9 +42,9 @@ YAML
 name: add-delay-fault
 provider:
   arguments:
-    fixed_delay: ""
+    fixed_delay: ''
     routes: []
-    virtual_service_name: ""
+    virtual_service_name: ''
   func: add_delay_fault
   module: chaosistio.fault.actions
   type: python
@@ -53,14 +53,14 @@ type: action
 
 **Arguments**
 
-| Name                     | Type   | Default                        | Required |
-| ------------------------ | ------ | ------------------------------ | -------- |
-| **virtual_service_name** | string |                                | Yes      |
-| **fixed_delay**          | string |                                | Yes      |
-| **routes**               | list   |                                | Yes      |
-| **percentage**           | number | null                           | No       |
-| **ns**                   | string | "default"                      | No       |
-| **version**              | string | "networking.istio.io/v1alpha3" | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **virtual_service_name**      | string |  | Yes | Virtual Service Name | Name of the target virtual service |
+| **ns**      | string | "default" | No | Namespace | |
+| **version**      | string | "networking.istio.io/v1alpha3" | No | Version | Istio fault injection version |
+| **fixed_delay**      | string |  | Yes | Fixed Delay | Delay to set on each route |
+| **routes**      | list |  | Yes | Routes | List of impacted routes |
+| **percentage**      | number | null | No | Percentage of requests impacted by the fault |
 
 See [https://istio.io/docs/reference/config/istio.networking.v1alpha3/#HTTPFaultInjection-Delay](https://istio.io/docs/reference/config/istio.networking.v1alpha3/#HTTPFaultInjection-Delay)
 

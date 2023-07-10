@@ -8,12 +8,12 @@ description: Create a statefulset
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                              |
-| ---------- | ---------------------------- |
-| **Type**   | action                       |
-| **Module** | chaosk8s.statefulset.actions |
-| **Name**   | create_statefulset           |
-| **Return** | None                         |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosk8s.statefulset.actions |
+| **Name**              | create_statefulset |
+| **Return**              | None |
 
 **Usage**
 
@@ -40,7 +40,7 @@ YAML
 name: create-statefulset
 provider:
   arguments:
-    spec_path: ""
+    spec_path: ''
   func: create_statefulset
   module: chaosk8s.statefulset.actions
   type: python
@@ -49,10 +49,10 @@ type: action
 
 **Arguments**
 
-| Name          | Type   | Default   | Required |
-| ------------- | ------ | --------- | -------- |
-| **spec_path** | string |           | Yes      |
-| **ns**        | string | "default" | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **ns**      | string | "default" | No | Namespace | |
+| **spec_path**      | string |  | Yes | Specification | Local path to a Statefulset JSON/YAML manifest |
 
 Creates a statefulset described by the service config, which must be the path to the JSON or YAML representation of the statefulset.
 

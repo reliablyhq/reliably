@@ -8,12 +8,12 @@ description: Set fault injection on the virtual service identified by `name`
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                          |
-| ---------- | ------------------------ |
-| **Type**   | action                   |
-| **Module** | chaosistio.fault.actions |
-| **Name**   | set_fault                |
-| **Return** | mapping                  |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosistio.fault.actions |
+| **Name**              | set_fault |
+| **Return**              | mapping |
 
 **Usage**
 
@@ -44,7 +44,7 @@ provider:
   arguments:
     fault: {}
     routes: []
-    virtual_service_name: ""
+    virtual_service_name: ''
   func: set_fault
   module: chaosistio.fault.actions
   type: python
@@ -53,13 +53,12 @@ type: action
 
 **Arguments**
 
-| Name                     | Type    | Default                        | Required |
-| ------------------------ | ------- | ------------------------------ | -------- |
-| **virtual_service_name** | string  |                                | Yes      |
-| **routes**               | list    |                                | Yes      |
-| **fault**                | mapping |                                | Yes      |
-| **ns**                   | string  | "default"                      | No       |
-| **version**              | string  | "networking.istio.io/v1alpha3" | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **virtual_service_name**      | string |  | Yes | Virtual Service Name | Name of the target virtual service |
+| **fault**      | mapping |  | Yes | Fault | Definition of the fault to inject |
+| **ns**      | string | "default" | No | Namespace | |
+| **version**      | string | "networking.istio.io/v1alpha3" | No | Version | Istio fault injection version |
 
 The `fault` argument must be the object passed as the `spec` property
 of a virtual service resource.

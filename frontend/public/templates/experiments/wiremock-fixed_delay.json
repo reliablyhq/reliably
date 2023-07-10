@@ -2,8 +2,8 @@
   "metadata": {
     "name": "fixed_delay",
     "labels": [
-      "WireMock",
-      "Wiremock"
+      "Wiremock",
+      "WireMock"
     ],
     "annotations": null
   },
@@ -15,20 +15,20 @@
         {
           "title": "Filter",
           "key": "filter",
-          "help": null,
+          "help": "Filter to add fixed delay to",
           "placeholder": "",
           "default": "",
           "type": "object",
           "required": true
         },
         {
-          "title": "Fixeddelaymilliseconds",
-          "key": "fixedDelayMilliseconds",
-          "help": null,
+          "title": "Fixed Delay",
+          "key": "fixedDelay",
+          "help": "Delay to apply to the matching filter",
           "placeholder": "",
-          "default": "",
+          "default": 0,
           "type": "integer",
-          "required": true
+          "required": false
         }
       ]
     },
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "WireMock",
-        "Wiremock"
+        "Wiremock",
+        "WireMock"
       ],
       "configuration": {
         "filter": {
@@ -48,10 +48,10 @@
           "default": "",
           "env_var_type": "json"
         },
-        "fixedDelayMilliseconds": {
+        "fixedDelay": {
           "type": "env",
-          "key": "RELIABLY_PARAM_FIXEDDELAYMILLISECONDS",
-          "default": "",
+          "key": "RELIABLY_PARAM_FIXEDDELAY",
+          "default": 0,
           "env_var_type": "int"
         }
       },
@@ -66,7 +66,7 @@
             "func": "fixed_delay",
             "arguments": {
               "filter": "${filter}",
-              "fixedDelayMilliseconds": "${fixedDelayMilliseconds}"
+              "fixedDelay": "${fixedDelay}"
             }
           }
         }

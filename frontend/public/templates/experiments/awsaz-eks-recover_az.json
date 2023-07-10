@@ -2,8 +2,8 @@
   "metadata": {
     "name": "recover_az",
     "labels": [
-      "AZ:EKS",
-      "AWS AZ"
+      "AWS AZ",
+      "AZ:EKS"
     ],
     "annotations": null
   },
@@ -11,17 +11,7 @@
     "provider": "chaostoolkit",
     "type": "experiment",
     "schema": {
-      "configuration": [
-        {
-          "title": "State Path",
-          "key": "state_path",
-          "help": null,
-          "placeholder": "",
-          "default": "fail_az.eks.json",
-          "type": "string",
-          "required": false
-        }
-      ]
+      "configuration": []
     },
     "template": {
       "version": "1.0.0",
@@ -29,17 +19,10 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "AZ:EKS",
-        "AWS AZ"
+        "AWS AZ",
+        "AZ:EKS"
       ],
-      "configuration": {
-        "state_path": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_STATE_PATH",
-          "default": "fail_az.eks.json",
-          "env_var_type": "str"
-        }
-      },
+      "configuration": {},
       "extensions": [],
       "method": [
         {
@@ -49,9 +32,7 @@
             "type": "python",
             "module": "azchaosaws.eks.actions",
             "func": "recover_az",
-            "arguments": {
-              "state_path": "${state_path}"
-            }
+            "arguments": {}
           }
         }
       ]

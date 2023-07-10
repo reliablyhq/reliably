@@ -13,9 +13,9 @@
     "schema": {
       "configuration": [
         {
-          "title": "Experiment Id",
+          "title": "Experiment ID",
           "key": "experiment_id",
-          "help": null,
+          "help": "FIS experiment identifier",
           "placeholder": "",
           "default": "",
           "type": "string",

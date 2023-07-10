@@ -15,7 +15,7 @@
         {
           "title": "Filter",
           "key": "filter",
-          "help": null,
+          "help": "Target filter selector",
           "placeholder": "",
           "default": null,
           "type": "string",
@@ -24,7 +24,7 @@
         {
           "title": "Duration",
           "key": "duration",
-          "help": null,
+          "help": "How long to stress the machine for",
           "placeholder": "",
           "default": 120,
           "type": "integer",
@@ -33,7 +33,7 @@
         {
           "title": "Timeout",
           "key": "timeout",
-          "help": null,
+          "help": "Completion timeout",
           "placeholder": "",
           "default": 60,
           "type": "integer",

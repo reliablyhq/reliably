@@ -8,17 +8,16 @@ description: Return count of instances matching the specified filters
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                     |
-| ---------- | ------------------- |
-| **Type**   | probe               |
-| **Module** | chaosaws.ec2.probes |
-| **Name**   | count_instances     |
-| **Return** | integer             |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.ec2.probes |
+| **Name**              | count_instances |
+| **Return**              | integer |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "count-instances",
@@ -35,7 +34,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: count-instances
 provider:
@@ -49,9 +47,9 @@ type: probe
 
 **Arguments**
 
-| Name        | Type | Default | Required |
-| ----------- | ---- | ------- | -------- |
-| **filters** | list |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **filters**      | list | null | No | Instance Filters | List of key/value pairs to select instances |
 
 Please refer to [https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ec2/client/describe_instances.html#](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ec2/client/describe_instances.html#) for details on filters.
 

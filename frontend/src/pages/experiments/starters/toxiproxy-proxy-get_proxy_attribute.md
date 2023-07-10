@@ -8,12 +8,12 @@ description: Returns an attribute of a specified proxy
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                         |
-| ---------- | ----------------------- |
-| **Type**   | action                  |
-| **Module** | chaostoxi.proxy.actions |
-| **Name**   | enable_proxy            |
-| **Return** | str                     |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaostoxi.proxy.actions |
+| **Name**              | enable_proxy |
+| **Return**              | str |
 
 **Usage**
 
@@ -41,8 +41,8 @@ YAML
 name: get-proxy-attribute
 provider:
   arguments:
-    attribute: ""
-    proxy_name: ""
+    attribute: ''
+    proxy_name: ''
   func: get_proxy_attribute
   module: chaostoxi.proxy.probes
   type: python
@@ -51,10 +51,10 @@ type: probe
 
 **Arguments**
 
-| Name           | Type   | Default | Required |
-| -------------- | ------ | ------- | -------- |
-| **proxy_name** | string |         | Yes      |
-| **attribute**  | string |         | Yes      |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **proxy_name**      | string |  | Yes | Proxy Name | Name of the proxy |
+| **attribute**      | string |  | Yes | Attribute | Name of the attribute to fetch a value for |
 
 **Signature**
 

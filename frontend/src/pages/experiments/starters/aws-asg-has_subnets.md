@@ -9,17 +9,17 @@ description: |
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                     |
-| ---------- | ------------------- |
-| **Type**   | probe               |
-| **Module** | chaosaws.asg.probes |
-| **Name**   | has_subnets         |
-| **Return** | boolean             |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.asg.probes |
+| **Name**              | has_subnets |
+| **Return**              | boolean |
 
 **Usage**
 
-JSON
 
+JSON
 ```json
 {
   "name": "has-subnets",
@@ -36,7 +36,6 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: has-subnets
 provider:
@@ -50,11 +49,11 @@ type: probe
 
 **Arguments**
 
-| Name          | Type | Default | Required |
-| ------------- | ---- | ------- | -------- |
-| **subnets**   | list |         | Yes      |
-| **asg_names** | list | null    | No       |
-| **tags**      | list | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **asg_names**      | list | null | No | ASG Names | One or many ASG names as a JSON encoded list |
+| **tags**      | list | null | No | ASG Tags | List of AWS tags for to identify ASG by tags instead of by names |
+| **subnets**      | list |  | Yes | Subnet IDs | List of subnets to check for |
 
 **Signature**
 

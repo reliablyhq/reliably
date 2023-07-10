@@ -8,17 +8,16 @@ description: Create a new IAM policy
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | action               |
-| **Module** | chaosaws.iam.actions |
-| **Name**   | create_policy        |
-| **Return** | mapping              |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | action |
+| **Module**            | chaosaws.iam.actions |
+| **Name**              | create_policy |
+| **Return**              | mapping |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "create-policy",
@@ -36,12 +35,11 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: create-policy
 provider:
   arguments:
-    name: ""
+    name: ''
     policy: {}
   func: create_policy
   module: chaosaws.iam.actions
@@ -51,12 +49,12 @@ type: action
 
 **Arguments**
 
-| Name            | Type    | Default | Required |
-| --------------- | ------- | ------- | -------- |
-| **name**        | string  |         | Yes      |
-| **policy**      | mapping |         | Yes      |
-| **path**        | string  | "/"     | No       |
-| **description** | string  | ""      | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **name**      | string |  | Yes | Policy Name | |
+| **policy**      | mapping |  | Yes | Definition |  |
+| **path**      | string | "/" | No | Path | |
+| **description**      | string | "" | No | Description | |
 
 **Signature**
 

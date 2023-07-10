@@ -12,9 +12,9 @@
     "schema": {
       "configuration": [
         {
-          "title": "Base Url",
+          "title": "Base URL",
           "key": "base_url",
-          "help": null,
+          "help": "URL of the Chaos Monkery service",
           "placeholder": "",
           "default": "",
           "type": "string",
@@ -23,7 +23,7 @@
         {
           "title": "Headers",
           "key": "headers",
-          "help": null,
+          "help": "Headers to pass to the call",
           "placeholder": "",
           "default": null,
           "type": "object",
@@ -32,7 +32,7 @@
         {
           "title": "Timeout",
           "key": "timeout",
-          "help": null,
+          "help": "Call must suceeed within this timeout period",
           "placeholder": "",
           "default": null,
           "type": "number",

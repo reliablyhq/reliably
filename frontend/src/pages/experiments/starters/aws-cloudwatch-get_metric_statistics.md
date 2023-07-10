@@ -8,17 +8,16 @@ description: Get the value of a statistical calculation for a given metric
 layout: ../../../layouts/ActivityLayout.astro
 ---
 
-|            |                            |
-| ---------- | -------------------------- |
-| **Type**   | probe                      |
-| **Module** | chaosaws.cloudwatch.probes |
-| **Name**   | get_metric_statistics      |
-| **Return** | None                       |
+|                       |               |
+| --------------------- | ------------- |
+| **Type**              | probe |
+| **Module**            | chaosaws.cloudwatch.probes |
+| **Name**              | get_metric_statistics |
+| **Return**              | None |
 
 **Usage**
 
 JSON
-
 ```json
 {
   "name": "get-metric-statistics",
@@ -36,13 +35,12 @@ JSON
 ```
 
 YAML
-
 ```yaml
 name: get-metric-statistics
 provider:
   arguments:
-    metric_name: ""
-    namespace: ""
+    metric_name: ''
+    namespace: ''
   func: get_metric_statistics
   module: chaosaws.cloudwatch.probes
   type: python
@@ -51,18 +49,21 @@ type: probe
 
 **Arguments**
 
-| Name                   | Type    | Default | Required |
-| ---------------------- | ------- | ------- | -------- |
-| **namespace**          | string  |         | Yes      |
-| **metric_name**        | string  |         | Yes      |
-| **dimension_name**     | string  | null    | No       |
-| **dimension_value**    | string  | null    | No       |
-| **dimensions**         | list    | null    | No       |
-| **duration**           | integer | 60      | No       |
-| **offset**             | integer | 0       | No       |
-| **statistic**          | string  | null    | No       |
-| **extended_statistic** | string  | null    | No       |
-| **unit**               | string  | null    | No       |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **namespace**      | string |  | Yes | Namespace | AWS Cloud Watch namespace |
+| **metric_name**      | string |  | Yes | Metric Name | Name of the metric to fetch data for |
+| **dimension_name**      | string | null | No | Dimension Name | Name of a dimension of the metric, or use dimensions below |
+| **dimension_value**      | string | null | No | Dimension Value | Value for the dimension name above when set |
+| **dimensions**      | list | null | No | List of dimension objects to fetch data for, when not using a single dimension above |
+| **statistic**      | string | null | No | Statistic | Type of data to return: Average, Sum, Minimum, Maximum, SampleCount |
+| **extended_statistic**      | string | null | No | Extended Statistic | |
+| **unit**      | string | null | No | Unit Type | The unit type of the data to collect |
+| **duration**      | integer | 300 | No | Duration | How far back should we start from the offset in seconds |
+| **offset**      | integer | 0 | No | Offset | When do we start looking back in seconds from now |
+| **period**      | integer | 60 | No | Period | The window for which pull data points |
+
+
 
 The period for which the calculation will be performed is specified by a duration and an offset from the current time. Both are specified in seconds.
 
