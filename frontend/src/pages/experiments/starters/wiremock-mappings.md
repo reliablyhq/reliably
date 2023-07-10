@@ -5,15 +5,15 @@ category: Wiremock
 type: probe
 module: chaoswm.wiremock.probes
 description: Return a list of all mappings
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaoswm.probes |
-| **Name**              | mappings |
-| **Return**              | list |
+|            |                |
+| ---------- | -------------- |
+| **Type**   | probe          |
+| **Module** | chaoswm.probes |
+| **Name**   | mappings       |
+| **Return** | list           |
 
 **Usage**
 
@@ -44,9 +44,9 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **c**      | mapping | null | No | Configuration | Server configuration |
+| Name  | Type    | Default | Required | Title         | Description          |
+| ----- | ------- | ------- | -------- | ------------- | -------------------- |
+| **c** | mapping | null    | No       | Configuration | Server configuration |
 
 **Signature**
 

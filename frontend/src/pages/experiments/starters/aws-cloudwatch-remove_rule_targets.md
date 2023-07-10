@@ -5,19 +5,20 @@ category: CloudWatch
 type: action
 module: chaosaws.cloudwatch.actions
 description: Removes CloudWatch rule targets
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.cloudwatch.actions |
-| **Name**              | remove_rule_targets |
-| **Return**              | mapping |
+|            |                             |
+| ---------- | --------------------------- |
+| **Type**   | action                      |
+| **Module** | chaosaws.cloudwatch.actions |
+| **Name**   | remove_rule_targets         |
+| **Return** | mapping                     |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "remove-rule-targets",
@@ -34,11 +35,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: remove-rule-targets
 provider:
   arguments:
-    rule_name: ''
+    rule_name: ""
   func: remove_rule_targets
   module: chaosaws.cloudwatch.actions
   type: python
@@ -47,10 +49,10 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **rule_name**      | string |  | Yes | Rule Name | Name of the rule to remove |
-| **target_ids**      | list | null | No | Target Identifies | List of target to remove |
+| Name           | Type   | Default | Required | Title             | Description                |
+| -------------- | ------ | ------- | -------- | ----------------- | -------------------------- |
+| **rule_name**  | string |         | Yes      | Rule Name         | Name of the rule to remove |
+| **target_ids** | list   | null    | No       | Target Identifies | List of target to remove   |
 
 If no target ids are provided all targets will be removed.
 

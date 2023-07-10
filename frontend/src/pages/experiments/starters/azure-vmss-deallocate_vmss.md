@@ -5,19 +5,20 @@ category: VMSS
 type: action
 module: chaosazure.vmss.actions
 description: Deallocate a virtual machine scale set instance at random
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosazure.vmss.actions |
-| **Name**              | deallocate_vmss |
-| **Return**              | None |
+|            |                         |
+| ---------- | ----------------------- |
+| **Type**   | action                  |
+| **Module** | chaosazure.vmss.actions |
+| **Name**   | deallocate_vmss         |
+| **Return** | None                    |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "deallocate-vmss",
@@ -31,6 +32,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: deallocate-vmss
 provider:
@@ -42,9 +44,9 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **filter**      | string | null | No | Filter | Target filter selector |
+| Name       | Type   | Default | Required | Title  | Description            |
+| ---------- | ------ | ------- | -------- | ------ | ---------------------- |
+| **filter** | string | null    | No       | Filter | Target filter selector |
 
 If the filter is omitted all virtual machine scale sets in the subscription will be selected as potential chaos candidates.
 

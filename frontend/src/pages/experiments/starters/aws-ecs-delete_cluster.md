@@ -5,19 +5,20 @@ category: ECS
 type: action
 module: chaosaws.ecs.actions
 description: Delete an ECS cluster
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.ecs.actions |
-| **Name**              | delete_cluster |
-| **Return**              | mapping |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.ecs.actions |
+| **Name**   | delete_cluster       |
+| **Return** | mapping              |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "delete-cluster",
@@ -34,11 +35,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: delete-cluster
 provider:
   arguments:
-    cluster: ''
+    cluster: ""
   func: delete_cluster
   module: chaosaws.ecs.actions
   type: python
@@ -47,9 +49,9 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **cluster**      | string |  | Yes | Cluster | Name of the target ECS cluster |
+| Name        | Type   | Default | Required | Title   | Description                    |
+| ----------- | ------ | ------- | -------- | ------- | ------------------------------ |
+| **cluster** | string |         | Yes      | Cluster | Name of the target ECS cluster |
 
 cluster: The ECS cluster name or ARN
 

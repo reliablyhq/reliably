@@ -5,21 +5,22 @@ category: Lambda
 type: action
 module: chaosaws.awslambda.actions
 description: Invokes Lambda
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.awslambda.actions |
-| **Name**              | invoke_function |
-| **Return**              | mapping |
+|            |                            |
+| ---------- | -------------------------- |
+| **Type**   | action                     |
+| **Module** | chaosaws.awslambda.actions |
+| **Name**   | invoke_function            |
+| **Return** | mapping                    |
 
 More information about request arguments are available in the documentation [https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/lambda.html#Lambda.Client.invoke](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/lambda.html#Lambda.Client.invoke)
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "invoke-function",
@@ -36,11 +37,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: invoke-function
 provider:
   arguments:
-    function_name: ''
+    function_name: ""
   func: invoke_function
   module: chaosaws.awslambda.actions
   type: python
@@ -49,13 +51,13 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **function_name**      | string |  | Yes | Function Name | Name of the function |
-| **function_arguments**      | mapping | null | No | Arguments | Function arguments as an object |
-| **invocation_type**      | string | "RequestResponse" | No | Invocation Type | Type of invocation of the function: RequestResponse |
-| **client_context**      | mapping | null | No | Client Context | Payload to pass as client context |
-| **qualifier**      | string | null | No | Qualifier | |
+| Name                   | Type    | Default           | Required | Title           | Description                                         |
+| ---------------------- | ------- | ----------------- | -------- | --------------- | --------------------------------------------------- |
+| **function_name**      | string  |                   | Yes      | Function Name   | Name of the function                                |
+| **function_arguments** | mapping | null              | No       | Arguments       | Function arguments as an object                     |
+| **invocation_type**    | string  | "RequestResponse" | No       | Invocation Type | Type of invocation of the function: RequestResponse |
+| **client_context**     | mapping | null              | No       | Client Context  | Payload to pass as client context                   |
+| **qualifier**          | string  | null              | No       | Qualifier       |                                                     |
 
 **Signature**
 

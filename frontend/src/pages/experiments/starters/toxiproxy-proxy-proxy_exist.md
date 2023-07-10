@@ -5,15 +5,15 @@ category: Proxy
 type: probe
 module: chaostoxi.proxy.probes
 description: Verifies if a given proxy exists
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaostoxi.proxy.actions |
-| **Name**              | modify_proxy |
-| **Return**              | bool |
+|            |                         |
+| ---------- | ----------------------- |
+| **Type**   | action                  |
+| **Module** | chaostoxi.proxy.actions |
+| **Name**   | modify_proxy            |
+| **Return** | bool                    |
 
 **Usage**
 
@@ -40,7 +40,7 @@ YAML
 name: proxy-exist
 provider:
   arguments:
-    proxy_name: ''
+    proxy_name: ""
   func: proxy_exist
   module: chaostoxi.proxy.probes
   type: python
@@ -49,9 +49,9 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **proxy_name**      | string |  | Yes | Proxy Name | Name of the proxy to verify's availability |
+| Name           | Type   | Default | Required | Title      | Description                                |
+| -------------- | ------ | ------- | -------- | ---------- | ------------------------------------------ |
+| **proxy_name** | string |         | Yes      | Proxy Name | Name of the proxy to verify's availability |
 
 **Signature**
 

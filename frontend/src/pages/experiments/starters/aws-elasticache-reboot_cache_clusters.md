@@ -5,19 +5,20 @@ category: ElastiCache
 type: action
 module: chaosaws.elasticache.actions
 description: Reboots one or more nodes in a cache cluster
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.elasticache.actions |
-| **Name**              | reboot_cache_clusters |
-| **Return**              | list |
+|            |                              |
+| ---------- | ---------------------------- |
+| **Type**   | action                       |
+| **Module** | chaosaws.elasticache.actions |
+| **Name**   | reboot_cache_clusters        |
+| **Return** | list                         |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "reboot-cache-clusters",
@@ -34,6 +35,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: reboot-cache-clusters
 provider:
@@ -47,14 +49,13 @@ type: action
 
 **Arguments**
 
+| Name            | Type | Default | Required | Title       | Description                 |
+| --------------- | ---- | ------- | -------- | ----------- | --------------------------- |
+| **cluster_ids** | list |         | Yes      | Cluster IDs | List of cluster identifiers |
+| **node_ids**    | list | null    | No       | Node IDs    | List of node identifiers    |
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **cluster_ids**      | list |  | Yes | Cluster IDs | List of cluster identifiers |
-| **node_ids**      | list | null | No | Node IDs | List of node identifiers |
-
-* cluster_ids (list): a list of one or more cache cluster ids.
-* node_ids (list): a list of one or more node ids in to the cluster. If no node ids are supplied, all nodes in the cluster will be rebooted.
+- cluster_ids (list): a list of one or more cache cluster ids.
+- node_ids (list): a list of one or more node ids in to the cluster. If no node ids are supplied, all nodes in the cluster will be rebooted.
 
 **Signature**
 

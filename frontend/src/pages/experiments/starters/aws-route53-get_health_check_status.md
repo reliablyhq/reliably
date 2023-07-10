@@ -5,19 +5,20 @@ category: Route 53
 type: probe
 module: chaosaws.route53.probes
 description: Get the status of the specified health check
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.route53.probes |
-| **Name**              | get_health_check_status |
-| **Return**              | mapping |
+|            |                         |
+| ---------- | ----------------------- |
+| **Type**   | probe                   |
+| **Module** | chaosaws.route53.probes |
+| **Name**   | get_health_check_status |
+| **Return** | mapping                 |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "get-health-check-status",
@@ -34,11 +35,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: get-health-check-status
 provider:
   arguments:
-    check_id: ''
+    check_id: ""
   func: get_health_check_status
   module: chaosaws.route53.probes
   type: python
@@ -47,11 +49,11 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **check_id**      | string |  | Yes | Health Check ID | Identifier of a health check |
+| Name         | Type   | Default | Required | Title           | Description                  |
+| ------------ | ------ | ------- | -------- | --------------- | ---------------------------- |
+| **check_id** | string |         | Yes      | Health Check ID | Identifier of a health check |
 
-* check_id: The health check id
+- check_id: The health check id
 
 **Signature**
 

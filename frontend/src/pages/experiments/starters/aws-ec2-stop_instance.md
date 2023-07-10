@@ -5,19 +5,20 @@ category: EC2
 type: action
 module: chaosaws.ec2.actions
 description: Stop a single EC2 instance
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.ec2.actions |
-| **Name**              | stop_instance |
-| **Return**              | list |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosaws.ec2.actions |
+| **Name**   | stop_instance        |
+| **Return** | list                 |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "stop-instance",
@@ -31,6 +32,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: stop-instance
 provider:
@@ -42,12 +44,12 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **instance_id**      | lstringst | | No | Instance ID | Instance identifier, or filters below |
-| **filters**      | list | null | No | Instance Filters | List of key/value pairs to select an instance |
-| **az**      | string | null | No | Availability Zone | Availability zone to target. If the other fields are left empty, a random instance will be stopped in that AZ |
-| **force**      | boolean | false | No | Force | Force the operation |
+| Name            | Type      | Default | Required | Title             | Description                                                                                                   |
+| --------------- | --------- | ------- | -------- | ----------------- | ------------------------------------------------------------------------------------------------------------- |
+| **instance_id** | lstringst |         | No       | Instance ID       | Instance identifier, or filters below                                                                         |
+| **filters**     | list      | null    | No       | Instance Filters  | List of key/value pairs to select an instance                                                                 |
+| **az**          | string    | null    | No       | Availability Zone | Availability zone to target. If the other fields are left empty, a random instance will be stopped in that AZ |
+| **force**       | boolean   | false   | No       | Force             | Force the operation                                                                                           |
 
 You may provide an instance id explicitly or, if you only specify the AZ,
 a random instance will be selected. If you need more control, you can

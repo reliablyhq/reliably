@@ -5,19 +5,20 @@ category: RDS
 type: probe
 module: chaosaws.rds.probes
 description: Returns the cluster status
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.rds.probes |
-| **Name**              | cluster_status |
-| **Return**              | Union[str, List[str]] |
+|            |                       |
+| ---------- | --------------------- |
+| **Type**   | probe                 |
+| **Module** | chaosaws.rds.probes   |
+| **Name**   | cluster_status        |
+| **Return** | Union[str, List[str]] |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "cluster-status",
@@ -31,6 +32,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: cluster-status
 provider:
@@ -42,10 +44,10 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **cluster_id**      | string | null | No | DB Cluster ID | Database cluster identifier |
-| **filters**      | list | null | No | Filters | List of filters instead of a single identifier |
+| Name           | Type   | Default | Required | Title         | Description                                    |
+| -------------- | ------ | ------- | -------- | ------------- | ---------------------------------------------- |
+| **cluster_id** | string | null    | No       | DB Cluster ID | Database cluster identifier                    |
+| **filters**    | list   | null    | No       | Filters       | List of filters instead of a single identifier |
 
 **Signature**
 

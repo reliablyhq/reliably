@@ -5,15 +5,15 @@ category: ELBv2
 type: action
 module: chaosaws.elbv2.actions
 description: Changes the security groups for the specified load balancer(s)
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.elbv2.actions |
-| **Name**              | set_security_groups |
-| **Return**              | list |
+|            |                        |
+| ---------- | ---------------------- |
+| **Type**   | action                 |
+| **Module** | chaosaws.elbv2.actions |
+| **Name**   | set_security_groups    |
+| **Return** | list                   |
 
 This action will replace the existing security groups on an application
 load balancer with the specified security groups.
@@ -21,6 +21,7 @@ load balancer with the specified security groups.
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "set-security-groups",
@@ -38,6 +39,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: set-security-groups
 provider:
@@ -52,15 +54,16 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **load_balancer_names**      | list |  | Yes | Load Balancer Names | |
-| **security_group_ids**      | list |  | Yes | Security Group IDs | List of security group identifiers |
+| Name                    | Type | Default | Required | Title               | Description                        |
+| ----------------------- | ---- | ------- | -------- | ------------------- | ---------------------------------- |
+| **load_balancer_names** | list |         | Yes      | Load Balancer Names |                                    |
+| **security_group_ids**  | list |         | Yes      | Security Group IDs  | List of security group identifiers |
 
-* load_balancer_names: a list of load balancer names
-* security_group_ids: a list of security group ids
+- load_balancer_names: a list of load balancer names
+- security_group_ids: a list of security group ids
 
 returns
+
 ```json
 [
   {

@@ -6,19 +6,20 @@ type: probe
 module: chaosaws.ec2.probes
 description: |
   Returns whether the number of instances matching the filters is superior to the min_count parameter
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.ec2.probes |
-| **Name**              | count_min_instances |
-| **Return**              | boolean |
+|            |                     |
+| ---------- | ------------------- |
+| **Type**   | probe               |
+| **Module** | chaosaws.ec2.probes |
+| **Name**   | count_min_instances |
+| **Return** | boolean             |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "count-min-instances",
@@ -35,6 +36,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: count-min-instances
 provider:
@@ -48,10 +50,10 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **filters**      | list | null | No | Instance Filters | List of key/value pairs to select instances |
-| **min_count**      | integer | 0 | No | Minimal Amount of Instances | Determine if the there are at least that amount of instances |
+| Name          | Type    | Default | Required | Title                       | Description                                                  |
+| ------------- | ------- | ------- | -------- | --------------------------- | ------------------------------------------------------------ |
+| **filters**   | list    | null    | No       | Instance Filters            | List of key/value pairs to select instances                  |
+| **min_count** | integer | 0       | No       | Minimal Amount of Instances | Determine if the there are at least that amount of instances |
 
 **Signature**
 

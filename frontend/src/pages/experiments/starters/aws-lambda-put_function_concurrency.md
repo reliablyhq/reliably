@@ -5,19 +5,20 @@ category: Lambda
 type: action
 module: chaosaws.awslambda.actions
 description: Throttles Lambda by setting reserved concurrency amount
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.awslambda.actions |
-| **Name**              | put_function_concurrency |
-| **Return**              | mapping |
+|            |                            |
+| ---------- | -------------------------- |
+| **Type**   | action                     |
+| **Module** | chaosaws.awslambda.actions |
+| **Name**   | put_function_concurrency   |
+| **Return** | mapping                    |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "put-function-concurrency",
@@ -35,12 +36,13 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: put-function-concurrency
 provider:
   arguments:
     concurrent_executions: 0
-    function_name: ''
+    function_name: ""
   func: put_function_concurrency
   module: chaosaws.awslambda.actions
   type: python
@@ -49,10 +51,10 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **function_name**      | string |  | Yes | Function Name | Name of the function |
-| **concurrent_executions**      | integer |  | Yes | Concurrency | New execution concurrency set on the function | 
+| Name                      | Type    | Default | Required | Title         | Description                                   |
+| ------------------------- | ------- | ------- | -------- | ------------- | --------------------------------------------- |
+| **function_name**         | string  |         | Yes      | Function Name | Name of the function                          |
+| **concurrent_executions** | integer |         | Yes      | Concurrency   | New execution concurrency set on the function |
 
 **Signature**
 

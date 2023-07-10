@@ -5,19 +5,20 @@ category: CloudWatch
 type: action
 module: chaosaws.cloudwatch.actions
 description: Disables a CloudWatch rule
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.cloudwatch.actions |
-| **Name**              | disable_rule |
-| **Return**              | mapping |
+|            |                             |
+| ---------- | --------------------------- |
+| **Type**   | action                      |
+| **Module** | chaosaws.cloudwatch.actions |
+| **Name**   | disable_rule                |
+| **Return** | mapping                     |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "disable-rule",
@@ -34,11 +35,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: disable-rule
 provider:
   arguments:
-    rule_name: ''
+    rule_name: ""
   func: disable_rule
   module: chaosaws.cloudwatch.actions
   type: python
@@ -47,10 +49,9 @@ type: action
 
 **Arguments**
 
-
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **rule_name**      | string |  | Yes | Rule Name | Name of the rule to disable |
+| Name          | Type   | Default | Required | Title     | Description                 |
+| ------------- | ------ | ------- | -------- | --------- | --------------------------- |
+| **rule_name** | string |         | Yes      | Rule Name | Name of the rule to disable |
 
 **Signature**
 

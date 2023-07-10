@@ -5,7 +5,7 @@ category: tls
 type: probe
 module: chaosreliably.tls.probes
 description: Performs a range of checks on the certificate of a remote endpoint
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 assistant: |
   What are the reliability risks of an expired TLS certificate?
 block: hypothesis

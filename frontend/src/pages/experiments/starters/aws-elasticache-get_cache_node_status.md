@@ -5,19 +5,20 @@ category: ElastiCache
 type: probe
 module: chaosaws.elasticache.probes
 description: Returns the status of the given cache cluster
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.elasticache.probes |
-| **Name**              | get_cache_node_status |
-| **Return**              | string |
+|            |                             |
+| ---------- | --------------------------- |
+| **Type**   | probe                       |
+| **Module** | chaosaws.elasticache.probes |
+| **Name**   | get_cache_node_status       |
+| **Return** | string                      |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "get-cache-node-status",
@@ -34,11 +35,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: get-cache-node-status
 provider:
   arguments:
-    cluster_id: ''
+    cluster_id: ""
   func: get_cache_node_status
   module: chaosaws.elasticache.probes
   type: python
@@ -47,11 +49,12 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **cluster_id**      | list |  | Yes | Cluster ID | Cluster identifier |
+| Name           | Type | Default | Required | Title      | Description        |
+| -------------- | ---- | ------- | -------- | ---------- | ------------------ |
+| **cluster_id** | list |         | Yes      | Cluster ID | Cluster identifier |
 
 example
+
 ```json
 {
   "type": "probe",

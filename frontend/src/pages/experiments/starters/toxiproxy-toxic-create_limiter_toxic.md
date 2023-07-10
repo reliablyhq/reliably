@@ -6,15 +6,15 @@ type: action
 module: chaostoxi.toxic.actions
 description: |
   Closes connections when transmitted data after the limit, sets it up as a downstream, 100% toxicity
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaostoxi.toxic.actions |
-| **Name**              | create_limiter_toxic |
-| **Return**              | mapping |
+|            |                         |
+| ---------- | ----------------------- |
+| **Type**   | action                  |
+| **Module** | chaostoxi.toxic.actions |
+| **Name**   | create_limiter_toxic    |
+| **Return** | mapping                 |
 
 **Usage**
 
@@ -44,8 +44,8 @@ name: create-limiter-toxic
 provider:
   arguments:
     bytes_limit: 0
-    for_proxy: ''
-    toxic_name: ''
+    for_proxy: ""
+    toxic_name: ""
   func: create_limiter_toxic
   module: chaostoxi.toxic.actions
   type: python
@@ -54,11 +54,11 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **for_proxy**      | string |  | Yes | Target Proxy | Proxy to add toxic to |
-| **toxic_name**      | string |  | Yes | Toxic Name | Name of the toxic to add |
-| **bytes_limit**      | integer |  | Yes | Limit at which the connection should be closed |
+| Name            | Type    | Default | Required | Title                                          | Description              |
+| --------------- | ------- | ------- | -------- | ---------------------------------------------- | ------------------------ |
+| **for_proxy**   | string  |         | Yes      | Target Proxy                                   | Proxy to add toxic to    |
+| **toxic_name**  | string  |         | Yes      | Toxic Name                                     | Name of the toxic to add |
+| **bytes_limit** | integer |         | Yes      | Limit at which the connection should be closed |
 
 **Signature**
 

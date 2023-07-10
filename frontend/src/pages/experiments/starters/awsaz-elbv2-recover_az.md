@@ -5,21 +5,22 @@ category: AZ:ELBv2
 type: action
 module: azchaosaws.elbv2.actions
 description: Rolls back the ELB(s) that were affected by the fail_az action
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | azchaosaws.elbv2.actions |
-| **Name**              | recover_az |
-| **Return**              | bool |
+|            |                          |
+| ---------- | ------------------------ |
+| **Type**   | action                   |
+| **Module** | azchaosaws.elbv2.actions |
+| **Name**   | recover_az               |
+| **Return** | bool                     |
 
 This function rolls back the ELBv2(s) that were affected by the fail_az action to their previous state. This function is dependent on the state data generated from fail_az.
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "recover_az",
@@ -27,12 +28,13 @@ JSON
   "provider": {
     "type": "python",
     "module": "azchaosaws.elbv2.actions",
-    "func": "recover_az",
+    "func": "recover_az"
   }
 }
 ```
 
 YAML
+
 ```yaml
 name: recover_az
 provider:
@@ -45,8 +47,7 @@ type: action
 **Arguments**
 
 | Name | Type | Default | Required |
-| --------------------- | ------------- | ------------- | ------------- |
-
+| ---- | ---- | ------- | -------- |
 
 **Signature**
 

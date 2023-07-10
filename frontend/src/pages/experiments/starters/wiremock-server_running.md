@@ -5,15 +5,15 @@ category: Wiremock
 type: probe
 module: chaoswm.wiremock.probes
 description: Tells if the WireMock server is running
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaoswm.probes |
-| **Name**              | server_running |
-| **Return**              | integer |
+|            |                |
+| ---------- | -------------- |
+| **Type**   | probe          |
+| **Module** | chaoswm.probes |
+| **Name**   | server_running |
+| **Return** | integer        |
 
 **Usage**
 
@@ -44,9 +44,9 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **c**      | mapping | null | No | Configuration | The WireMock server configuration |
+| Name  | Type    | Default | Required | Title         | Description                       |
+| ----- | ------- | ------- | -------- | ------------- | --------------------------------- |
+| **c** | mapping | null    | No       | Configuration | The WireMock server configuration |
 
 Returns 1 if the WireMock server is running, 0 if it isn't.
 

@@ -6,15 +6,15 @@ type: action
 module: chaostoxi.toxic.actions
 description: |
   Slices TCP data up into small bits, optionally adding a delay between each sliced "packet" with a toxicity of 100%
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaostoxi.toxic.actions |
-| **Name**              | create_slicer_toxic |
-| **Return**              | mapping |
+|            |                         |
+| ---------- | ----------------------- |
+| **Type**   | action                  |
+| **Module** | chaostoxi.toxic.actions |
+| **Name**   | create_slicer_toxic     |
+| **Return** | mapping                 |
 
 **Usage**
 
@@ -47,9 +47,9 @@ provider:
   arguments:
     average_size: 0
     delay: 0
-    for_proxy: ''
+    for_proxy: ""
     size_variation: 0
-    toxic_name: ''
+    toxic_name: ""
   func: create_slicer_toxic
   module: chaostoxi.toxic.actions
   type: python
@@ -58,13 +58,13 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **for_proxy**      | string |  | Yes | Target Proxy | Proxy to add toxic to |
-| **toxic_name**      | string |  | Yes | Toxic Name | Name of the toxic to add |
-| **average_size**      | integer |  | Yes | Average Slice | Average slice of the TCP chunks |
-| **size_variation**      | integer |  | Yes | Size Variation | Variation of the slices  size |
-| **delay**      | integer |  | Yes | delay | Delay between sliced packets |
+| Name               | Type    | Default | Required | Title          | Description                     |
+| ------------------ | ------- | ------- | -------- | -------------- | ------------------------------- |
+| **for_proxy**      | string  |         | Yes      | Target Proxy   | Proxy to add toxic to           |
+| **toxic_name**     | string  |         | Yes      | Toxic Name     | Name of the toxic to add        |
+| **average_size**   | integer |         | Yes      | Average Slice  | Average slice of the TCP chunks |
+| **size_variation** | integer |         | Yes      | Size Variation | Variation of the slices size    |
+| **delay**          | integer |         | Yes      | delay          | Delay between sliced packets    |
 
 **Signature**
 

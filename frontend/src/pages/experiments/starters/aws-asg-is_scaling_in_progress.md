@@ -6,19 +6,20 @@ type: probe
 module: chaosaws.asg.probes
 description: |
   Check if there is any scaling activity in progress for ASG matching tags
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.asg.probes |
-| **Name**              | is_scaling_in_progress |
-| **Return**              | boolean |
+|            |                        |
+| ---------- | ---------------------- |
+| **Type**   | probe                  |
+| **Module** | chaosaws.asg.probes    |
+| **Name**   | is_scaling_in_progress |
+| **Return** | boolean                |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "is-scaling-in-progress",
@@ -35,6 +36,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: is-scaling-in-progress
 provider:
@@ -48,9 +50,9 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **tags**      | list | null | No | ASG Tags | List of AWS tags for to identify ASG by tags instead of by names |
+| Name     | Type | Default | Required | Title    | Description                                                      |
+| -------- | ---- | ------- | -------- | -------- | ---------------------------------------------------------------- |
+| **tags** | list | null    | No       | ASG Tags | List of AWS tags for to identify ASG by tags instead of by names |
 
 **Signature**
 

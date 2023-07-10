@@ -5,19 +5,20 @@ category: ElastiCache
 type: probe
 module: chaosaws.elasticache.probes
 description: Returns the number of cache nodes associated to the cluster
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.elasticache.probes |
-| **Name**              | get_cache_node_count |
-| **Return**              | integer |
+|            |                             |
+| ---------- | --------------------------- |
+| **Type**   | probe                       |
+| **Module** | chaosaws.elasticache.probes |
+| **Name**   | get_cache_node_count        |
+| **Return** | integer                     |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "get-cache-node-count",
@@ -34,11 +35,12 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: get-cache-node-count
 provider:
   arguments:
-    cluster_id: ''
+    cluster_id: ""
   func: get_cache_node_count
   module: chaosaws.elasticache.probes
   type: python
@@ -47,11 +49,12 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **cluster_id**      | list |  | Yes | Cluster ID | Cluster identifier |
+| Name           | Type | Default | Required | Title      | Description        |
+| -------------- | ---- | ------- | -------- | ---------- | ------------------ |
+| **cluster_id** | list |         | Yes      | Cluster ID | Cluster identifier |
 
 example
+
 ```json
 {
   "type": "probe",

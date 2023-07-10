@@ -5,19 +5,20 @@ category: ECS
 type: action
 module: chaosaws.ecs.actions
 description: Deregister an ECS container
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosaws.ecs.actions |
-| **Name**              | deregister_container_instance |
-| **Return**              | mapping |
+|            |                               |
+| ---------- | ----------------------------- |
+| **Type**   | action                        |
+| **Module** | chaosaws.ecs.actions          |
+| **Name**   | deregister_container_instance |
+| **Return** | mapping                       |
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "deregister-container-instance",
@@ -35,12 +36,13 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: deregister-container-instance
 provider:
   arguments:
-    cluster: ''
-    instance_id: ''
+    cluster: ""
+    instance_id: ""
   func: deregister_container_instance
   module: chaosaws.ecs.actions
   type: python
@@ -49,16 +51,15 @@ type: action
 
 **Arguments**
 
+| Name            | Type    | Default | Required | Title                                      | Description                           |
+| --------------- | ------- | ------- | -------- | ------------------------------------------ | ------------------------------------- |
+| **cluster**     | string  |         | Yes      | Cluster                                    | Name of the target ECS cluster or ARN |
+| **instance_id** | string  |         | Yes      | Instance ID / ARN                          | Instance identifier or ARN            |
+| **force**       | boolean | false   | No       | Force unregistering the container instance |
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **cluster**      | string |  | Yes | Cluster | Name of the target ECS cluster or ARN |
-| **instance_id**      | string |  | Yes | Instance ID / ARN | Instance identifier or ARN |
-| **force**      | boolean | false | No | Force unregistering the container instance |
-
-* cluster: The ECS cluster name or ARN or ARN
-* instance_id: The container instance id or ARN
-* force: Force deregistration of the container instance
+- cluster: The ECS cluster name or ARN or ARN
+- instance_id: The container instance id or ARN
+- force: Force deregistration of the container instance
 
 Warning: If using "force", any task not deleted before deregistration
 will remain orphaned

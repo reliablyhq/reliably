@@ -5,15 +5,15 @@ category: Node
 type: action
 module: chaosk8s.node.actions
 description: Create one new node in the cluster
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosk8s.node.actions |
-| **Name**              | create_node |
-| **Return**              | kubernetes.client.models.v1_node.V1Node |
+|            |                                         |
+| ---------- | --------------------------------------- |
+| **Type**   | action                                  |
+| **Module** | chaosk8s.node.actions                   |
+| **Name**   | create_node                             |
+| **Return** | kubernetes.client.models.v1_node.V1Node |
 
 **Usage**
 
@@ -44,10 +44,10 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **meta**      | mapping | null | No | Metadata | The metadata payload for the new node |
-| **spec**      | mapping | null | No | Specification | The specification payload for the new node |
+| Name     | Type    | Default | Required | Title         | Description                                |
+| -------- | ------- | ------- | -------- | ------------- | ------------------------------------------ |
+| **meta** | mapping | null    | No       | Metadata      | The metadata payload for the new node      |
+| **spec** | mapping | null    | No       | Specification | The specification payload for the new node |
 
 Due to the way things work on certain cloud providers, you won't be able to use this meaningfully on them. For instance on GCE, this will likely fail.
 

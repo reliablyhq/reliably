@@ -6,22 +6,22 @@ type: probe
 module: chaosaws.asg.probes
 description: |
   Wait until the desired number matches the number of healthy instances for each auto-scaling group
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosaws.asg.probes |
-| **Name**              | wait_desired_equals_healthy |
-| **Return**              | integer |
-
+|            |                             |
+| ---------- | --------------------------- |
+| **Type**   | probe                       |
+| **Module** | chaosaws.asg.probes         |
+| **Name**   | wait_desired_equals_healthy |
+| **Return** | integer                     |
 
 Returns: Integer (number of seconds it took to wait) or `sys.maxsize` in case of timeout
 
 **Usage**
 
 JSON
+
 ```json
 {
   "name": "wait-desired-equals-healthy",
@@ -38,6 +38,7 @@ JSON
 ```
 
 YAML
+
 ```yaml
 name: wait-desired-equals-healthy
 provider:
@@ -51,10 +52,10 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **tags**      | list | null | No | ASG Tags | List of AWS tags for to identify ASG by tags instead of by names |
-| **timeout**      | float | 300 | No | Timeout | Timeout in seconds for the operation |
+| Name        | Type  | Default | Required | Title    | Description                                                      |
+| ----------- | ----- | ------- | -------- | -------- | ---------------------------------------------------------------- |
+| **tags**    | list  | null    | No       | ASG Tags | List of AWS tags for to identify ASG by tags instead of by names |
+| **timeout** | float | 300     | No       | Timeout  | Timeout in seconds for the operation                             |
 
 **Signature**
 

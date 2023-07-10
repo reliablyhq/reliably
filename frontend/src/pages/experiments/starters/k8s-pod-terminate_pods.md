@@ -5,17 +5,17 @@ category: Pod
 type: action
 module: chaosk8s.pod.actions
 description: Terminate a pod gracefully
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 assistant: |
   How to limit the blast radius of a restarting Kubernetes pod?
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosk8s.pod.actions |
-| **Name**              | terminate_pods |
-| **Return**              | None |
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosk8s.pod.actions |
+| **Name**   | terminate_pods       |
+| **Return** | None                 |
 
 **Usage**
 
@@ -46,16 +46,16 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **ns**      | string | "default" | Yes | Namespace | |
-| **label_selector**      | string | null | Yes | Label Selector | Selectors to target the appropriate pods |
-| **qty**      | integer | 1 | No | Number of Pods to Terminate | The number of pods to terminate |
-| **mode**      | string | "fixed" | No | Quantity Selection Mode | Either `fixed` or `percentage`. With `fixed`, the `quantity` is used as the number of pods. With `percentage` terminates a volume of pods between 1 and 100 |
-| **all**      | boolean | false | No | Select All Pods | Terminate all pods matching the selector |
-| **rand**      | boolean | false | No | Random Selection | Terminate the number of pods defined by `quantity` at random within the selected pool of pods |
-| **order**      | string | "alphabetic" | No | Label Selector | How candidate pods are selected: `alphabetic` or `oldest` |
-| **grace_period**      | integer | -1 | No | Grace Period | Grace period for pods to complete their shutdown. Leave `-1` for the default behavior |
+| Name               | Type    | Default      | Required | Title                       | Description                                                                                                                                                 |
+| ------------------ | ------- | ------------ | -------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ns**             | string  | "default"    | Yes      | Namespace                   |                                                                                                                                                             |
+| **label_selector** | string  | null         | Yes      | Label Selector              | Selectors to target the appropriate pods                                                                                                                    |
+| **qty**            | integer | 1            | No       | Number of Pods to Terminate | The number of pods to terminate                                                                                                                             |
+| **mode**           | string  | "fixed"      | No       | Quantity Selection Mode     | Either `fixed` or `percentage`. With `fixed`, the `quantity` is used as the number of pods. With `percentage` terminates a volume of pods between 1 and 100 |
+| **all**            | boolean | false        | No       | Select All Pods             | Terminate all pods matching the selector                                                                                                                    |
+| **rand**           | boolean | false        | No       | Random Selection            | Terminate the number of pods defined by `quantity` at random within the selected pool of pods                                                               |
+| **order**          | string  | "alphabetic" | No       | Label Selector              | How candidate pods are selected: `alphabetic` or `oldest`                                                                                                   |
+| **grace_period**   | integer | -1           | No       | Grace Period                | Grace period for pods to complete their shutdown. Leave `-1` for the default behavior                                                                       |
 
 Select the appropriate pods by label and/or name patterns. Whenever a pattern is provided for the name, all pods retrieved will be filtered out if their name does not match the given pattern.
 

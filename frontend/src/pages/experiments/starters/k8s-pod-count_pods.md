@@ -5,15 +5,15 @@ category: Pod
 type: probe
 module: chaosk8s.pod.probes
 description: Count the number of pods matching the given selector
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | probe |
-| **Module**            | chaosk8s.pod.probes |
-| **Name**              | count_pods |
-| **Return**              | integer |
+|            |                     |
+| ---------- | ------------------- |
+| **Type**   | probe               |
+| **Module** | chaosk8s.pod.probes |
+| **Name**   | count_pods          |
+| **Return** | integer             |
 
 **Usage**
 
@@ -40,7 +40,7 @@ YAML
 name: count-pods
 provider:
   arguments:
-    label_selector: ''
+    label_selector: ""
   func: count_pods
   module: chaosk8s.pod.probes
   type: python
@@ -49,11 +49,11 @@ type: probe
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **ns**      | string | "default" | Yes | Namespace | |
-| **label_selector**      | string | null | Yes | Label Selector | Selectors to target the appropriate pods |
-| **phase**      | string | null | No | Pod Phase | Pod phase as defined by Kubernetes. If not provided, count all pods no matter their phase |
+| Name               | Type   | Default   | Required | Title          | Description                                                                               |
+| ------------------ | ------ | --------- | -------- | -------------- | ----------------------------------------------------------------------------------------- |
+| **ns**             | string | "default" | Yes      | Namespace      |                                                                                           |
+| **label_selector** | string | null      | Yes      | Label Selector | Selectors to target the appropriate pods                                                  |
+| **phase**          | string | null      | No       | Pod Phase      | Pod phase as defined by Kubernetes. If not provided, count all pods no matter their phase |
 
 **Signature**
 

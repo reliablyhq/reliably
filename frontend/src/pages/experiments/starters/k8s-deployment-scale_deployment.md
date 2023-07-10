@@ -4,16 +4,16 @@ target: Kubernetes
 category: Deployment
 type: action
 module: chaosk8s.deployment.probes
-description: Rollout a deployment. 
-layout: ../../../layouts/ActivityLayout.astro
+description: Rollout a deployment.
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosk8s.deployment.actions |
-| **Name**              | scale_deployment |
-| **Return**              | None |
+|            |                             |
+| ---------- | --------------------------- |
+| **Type**   | action                      |
+| **Module** | chaosk8s.deployment.actions |
+| **Name**   | scale_deployment            |
+| **Return** | None                        |
 
 **Usage**
 
@@ -41,7 +41,7 @@ YAML
 name: scale-deployment
 provider:
   arguments:
-    name: ''
+    name: ""
     replicas: 0
   func: scale_deployment
   module: chaosk8s.deployment.actions
@@ -51,12 +51,11 @@ type: action
 
 **Arguments**
 
-
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **name**      | string | | Yes | Name | Name of the deployment |
-| **ns**      | string | "default" | Yes | Namespace | |
-| **replicas**      | integer | | Yes | Name | Desired number of replicas |
+| Name         | Type    | Default   | Required | Title     | Description                |
+| ------------ | ------- | --------- | -------- | --------- | -------------------------- |
+| **name**     | string  |           | Yes      | Name      | Name of the deployment     |
+| **ns**       | string  | "default" | Yes      | Namespace |                            |
+| **replicas** | integer |           | Yes      | Name      | Desired number of replicas |
 
 **Signature**
 

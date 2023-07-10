@@ -6,15 +6,15 @@ type: action
 module: chaosk8s.node.actions
 description: |
   Uncordon nodes matching the given label name, so that pods can be scheduled on them again
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosk8s.node.actions |
-| **Name**              | uncordon_node |
-| **Return**              | None |
+|            |                       |
+| ---------- | --------------------- |
+| **Type**   | action                |
+| **Module** | chaosk8s.node.actions |
+| **Name**   | uncordon_node         |
+| **Return** | None                  |
 
 **Usage**
 
@@ -45,10 +45,10 @@ type: action
 
 **Arguments**
 
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **name**      | string |  | No | Name | Specifiy a node name or a label selector below |
-| **label_selector**      | string | null | No | Label Selector | Selectors to target the appropriate nodes |
+| Name               | Type   | Default | Required | Title          | Description                                    |
+| ------------------ | ------ | ------- | -------- | -------------- | ---------------------------------------------- |
+| **name**           | string |         | No       | Name           | Specifiy a node name or a label selector below |
+| **label_selector** | string | null    | No       | Label Selector | Selectors to target the appropriate nodes      |
 
 **Signature**
 

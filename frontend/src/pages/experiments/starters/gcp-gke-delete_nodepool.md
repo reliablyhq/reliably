@@ -6,15 +6,15 @@ type: action
 module: chaosgcp.gke.actions
 description: |
   Delete node pool from the given cluster/zone of the provided project
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosgcp.gke.nodepool.actions |
-| **Name**              | delete_nodepool |
-| **Return**              | mapping |
+|            |                               |
+| ---------- | ----------------------------- |
+| **Type**   | action                        |
+| **Module** | chaosgcp.gke.nodepool.actions |
+| **Name**   | delete_nodepool               |
+| **Return** | mapping                       |
 
 **Usage**
 
@@ -41,7 +41,7 @@ YAML
 name: delete-nodepool
 provider:
   arguments:
-    node_pool_id: ''
+    node_pool_id: ""
   func: delete_nodepool
   module: chaosgcp.gke.nodepool.actions
   type: python
@@ -50,11 +50,10 @@ type: action
 
 **Arguments**
 
-
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **node_pool_id**      | string |  | Yes | Node Pool Identifier | Name of the nodepool to delete |
-| **wait_until_complete**      | boolean | true | No | Wait Until Complete | Wait until operation has completed |
+| Name                    | Type    | Default | Required | Title                | Description                        |
+| ----------------------- | ------- | ------- | -------- | -------------------- | ---------------------------------- |
+| **node_pool_id**        | string  |         | Yes      | Node Pool Identifier | Name of the nodepool to delete     |
+| **wait_until_complete** | boolean | true    | No       | Wait Until Complete  | Wait until operation has completed |
 
 If `wait_until_complete` is set to `True` (the default), the function
 will block until the node pool is deleted. Otherwise, will return immediately

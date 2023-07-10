@@ -5,15 +5,15 @@ category: Spring
 type: action
 module: chaosspring.spring.actions
 description: Change Assaults configuration on a specific service
-layout: ../../../layouts/ActivityLayout.astro
+layout: src/layouts/ActivityLayout.astro
 ---
 
-|                       |               |
-| --------------------- | ------------- |
-| **Type**              | action |
-| **Module**            | chaosspring.actions |
-| **Name**              | change_assaults_configuration |
-| **Return**              | string |
+|            |                               |
+| ---------- | ----------------------------- |
+| **Type**   | action                        |
+| **Module** | chaosspring.actions           |
+| **Name**   | change_assaults_configuration |
+| **Return** | string                        |
 
 **Usage**
 
@@ -42,7 +42,7 @@ name: change-assaults-configuration
 provider:
   arguments:
     assaults_configuration: {}
-    base_url: ''
+    base_url: ""
   func: change_assaults_configuration
   module: chaosspring.actions
   type: python
@@ -51,13 +51,12 @@ type: action
 
 **Arguments**
 
-
-| Name | Type | Default | Required | Title | Description |
-| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| **base_url**      | string |  | Yes | Base URL | URL of the Chaos Monkery service |
-| **headers**      | mapping | null | No | Headers | Headers to pass to the call |
-| **timeout**      | number | null | No | Timeout | Call must suceeed within this timeout period |
-| **assaults_configuration**      | mapping |  | Yes | Configuration | Assaults configuration |
+| Name                       | Type    | Default | Required | Title         | Description                                  |
+| -------------------------- | ------- | ------- | -------- | ------------- | -------------------------------------------- |
+| **base_url**               | string  |         | Yes      | Base URL      | URL of the Chaos Monkery service             |
+| **headers**                | mapping | null    | No       | Headers       | Headers to pass to the call                  |
+| **timeout**                | number  | null    | No       | Timeout       | Call must suceeed within this timeout period |
+| **assaults_configuration** | mapping |         | Yes      | Configuration | Assaults configuration                       |
 
 **Signature**
 
