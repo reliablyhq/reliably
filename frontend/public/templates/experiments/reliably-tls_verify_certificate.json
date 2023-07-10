@@ -44,7 +44,7 @@
           "key": "alt_names",
           "help": "List of alternative names supported by this certificate",
           "placeholder": "",
-          "default": "",
+          "default": null,
           "type": "object",
           "required": false
         }
@@ -81,7 +81,6 @@
         "alt_names": {
           "type": "env",
           "key": "RELIABLY_PARAM_ALT_NAMES",
-          "default": "",
           "env_var_type": "json"
         }
       },

@@ -60,7 +60,7 @@ provider:
 | **host** | string |     | Yes       | Host | A reachable host presenting a certificate |
 | **port**      | integer | 443    | Yes       | Port | Port to connect to be served the certificate on the host |
 | **expire_after**      | string | "7d"    | No | Expires After       | Threshold below which the verification should fail because it's close to the expiry date of the certificate |
-| **alt_names** | list |     | No       | Alternative Names | List of alternative names supported by this certificate |
+| **alt_names** | list | null | No       | Alternative Names | List of alternative names supported by this certificate |
 
 
 Performs a range of checks on the certificate of the remote endpoint:
