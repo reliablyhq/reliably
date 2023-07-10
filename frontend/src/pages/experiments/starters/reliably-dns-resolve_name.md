@@ -3,7 +3,7 @@ name: resolve_name
 target: reliability
 category: dns
 type: probe
-module: chaosreliably.dns.probes
+module: chaosreliably.activities.dns.probes
 description: Resolve a domain for a specific type from the given nameservers
 layout: ../../../layouts/ActivityLayout.astro
 assistant: |
@@ -54,7 +54,7 @@ provider:
 | Name             | Type   | Default     | Required | Title        | Description                                  |
 | ---------------- | ------ | ----------- | -------- | ------------ | -------------------------------------------- |
 | **domain**       | string |             | Yes      | Domain       | FQDN to read information from                |
-| **nameservers**  | list   | [“8.8.8.8”] | No       | Nameservers  | List of nameservers to query for this domain |
+| **nameservers**  | list   | ["8.8.8.8"] | No       | Nameservers  | List of nameservers to query for this domain |
 | **resolve_type** | string | "A"         | No       | Resolve Type | Type to resolve for this domain              |
 
 **Signature**

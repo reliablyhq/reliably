@@ -2,8 +2,8 @@
   "metadata": {
     "name": "resolve_name",
     "labels": [
-      "reliability",
-      "dns"
+      "dns",
+      "reliability"
     ],
     "annotations": null
   },
@@ -26,7 +26,7 @@
           "key": "nameservers",
           "help": "List of nameservers to query for this domain",
           "placeholder": "",
-          "default": "[“8.8.8.8”]",
+          "default": "[\"8.8.8.8\"]",
           "type": "object",
           "required": false
         },
@@ -47,8 +47,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "reliability",
-        "dns"
+        "dns",
+        "reliability"
       ],
       "configuration": {
         "domain": {
@@ -60,7 +60,7 @@
         "nameservers": {
           "type": "env",
           "key": "RELIABLY_PARAM_NAMESERVERS",
-          "default": "[“8.8.8.8”]",
+          "default": "[\"8.8.8.8\"]",
           "env_var_type": "json"
         },
         "resolve_type": {
@@ -87,7 +87,7 @@
           "type": "probe",
           "provider": {
             "type": "python",
-            "module": "chaosreliably.dns.probes",
+            "module": "chaosreliably.activities.dns.probes",
             "func": "resolve_name",
             "arguments": {
               "domain": "${domain}",
