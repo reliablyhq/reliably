@@ -33,7 +33,10 @@ const relatedClose = relatedAll.filter((a) => {
   return a.frontmatter.category === content.category;
 });
 const relatedFar = relatedAll.filter((a) => {
-  return a.frontmatter.target === content.target;
+  return (
+    a.frontmatter.target === content.target &&
+    a.frontmatter.name !== content.name
+  );
 });
 let related: typeof relatedAll = [];
 
