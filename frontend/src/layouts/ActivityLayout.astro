@@ -30,10 +30,16 @@ const breakableName = content.name.replaceAll("_", "_<wbr>");
 
 const relatedAll = await Astro.glob("../pages/experiments/starters/*.md");
 const relatedClose = relatedAll.filter((a) => {
-  return a.frontmatter.category === content.category;
+  return (
+    a.frontmatter.category === content.category &&
+    a.frontmatter.name !== content.name
+  );
 });
 const relatedFar = relatedAll.filter((a) => {
-  return a.frontmatter.target === content.target;
+  return (
+    a.frontmatter.target === content.target &&
+    a.frontmatter.name !== content.name
+  );
 });
 let related: typeof relatedAll = [];
 
@@ -62,7 +68,9 @@ if (related.length < 3) {
   const missing = 3 - related.length;
   for (let index = 0; index < missing; index++) {
     let rand = relatedAll[Math.floor(Math.random() * relatedAll.length)];
-    related.push(rand);
+    if (rand.name !== content.name) {
+      related.push(rand);
+    }
   }
 }
 ---
