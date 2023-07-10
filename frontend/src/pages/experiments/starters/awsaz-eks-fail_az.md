@@ -1,0 +1,159 @@
+---
+name: fail_az
+target: AWS AZ
+category: AZ:EKS
+type: action
+module: azchaosaws.eks.actions
+description: |
+  Simulates the loss of an AZ in an AWS Region for EKS clusters with managed nodegroups
+layout: ../../../layouts/ActivityLayout.astro
+setup: |
+  const default_tags = '{"AZ_FAILURE": "True"}';
+---
+
+|            |                        |
+| ---------- | ---------------------- |
+| **Type**   | action                 |
+| **Module** | azchaosaws.eks.actions |
+| **Name**   | fail_az                |
+| **Return** | mapping                |
+
+This function simulates the loss of an AZ in an AWS Region for EKS clusters with managed nodegroups. All nodegroups within the tagged clusters will be affected.
+For network failure type, it uses a blackhole network ACL with deny all traffic. For instance failure type, it stops normal instances with force; stops persistent spot instances; cancels spot requests and terminates one-time spot instances.
+Ensure your target clusters are tagged. ASG(s) that are part of the managed node groups will also be impacted.
+
+**Usage**
+
+JSON
+
+```json
+{
+  "name": "fail_az",
+  "type": "action",
+  "provider": {
+    "type": "python",
+    "module": "azchaosaws.eks.actions",
+    "func": "fail_az",
+    "arguments": {
+      "az": "",
+      "dry_run": true
+    }
+  }
+}
+```
+
+YAML
+
+```yaml
+name: fail_az
+provider:
+  arguments:
+    az: ""
+    dry_run: true
+  func: fail_az
+  module: azchaosaws.eks.actions
+  type: python
+type: action
+```
+
+**Arguments**
+
+| Name             | Type                 | Default          | Required |
+| ---------------- | -------------------- | ---------------- | -------- |
+| **az**           | string               |                  | No       |
+| **dry_run**      | bool                 |                  | Yes      |
+| **failure_type** | str                  | network          | No       |
+| **tags**         | List[Dict[str, str]] | [{default_tags}] | No       |
+| **state_path**   | str                  | fail_az.eks.json | No       |
+
+Required:
+
+- az (str): An availability zone
+- dry_run (bool): The boolean flag to simulate a dry run or not. Setting to True will only run read-only operations and not make changes to resources. (Accepted values: True | False)
+
+Optional:
+
+- failure_type: The failure type to simulate. (Accepted values: "network" | "instance") (Default: "network")
+- tags: A list of key/value pair to identify the cluster(s) by. (Default: [{default_tags}])
+- state_path (str): Path to generate the state data (Default: fail_az.eks.json). This file is used for recover_az (rollback).
+
+**Return structure**
+
+```json
+{
+  "AvailabilityZone": str,
+  "DryRun": bool,
+  "Clusters": [
+    {
+      "ClusterName": str,
+      "NodeGroups": [
+        {
+          "NodeGroupName": str,
+          "AutoScalingGroups": [
+            {
+              "AutoScalingGroupName": str,
+              "Before": {
+                "SubnetIds": List[str],
+                "AZRebalance": bool,
+                "MinSize": int,
+                "MaxSize": int,
+                "DesiredCapacity": int
+              },
+              "After": {
+                "SubnetIds": List[str],
+                "AZRebalance": bool,
+                "MinSize": int,
+                "MaxSize": int,
+                "DesiredCapacity": int
+              }
+            }
+          ],
+          "Subnets": [
+            {
+              "SubnetId": str,
+              "VpcId": str,
+              "Before": {
+                "NetworkAclId": str,
+                "NetworkAclAssociationId": str
+              },
+              "After": {
+                "NetworkAclId": str,
+                "NetworkAclAssociationId": str
+              }
+            },
+            ...
+          ],
+          "Instances": [
+            {
+              "InstanceId": str,
+              "Before": {
+                "State": 'pending'|'running'
+              },
+              "After": {
+                "State": 'stopping'|'stopped'
+              }
+            },
+            ...
+          ]
+        }
+        ...
+      ]
+    }
+  ]
+}
+```
+
+**Signature**
+
+```python
+def fail_az(
+    az: str = None,
+    dry_run: bool = None,
+    failure_type: str = "network",
+    tags: List[Dict[str, str]] = [{"AZ_FAILURE": "True"}],
+    state_path: str = "fail_az.{}.json".format(__package__.split(".", 1)[1]),
+    configuration: Configuration = None,
+) -> Dict[str, Any]:
+    pass
+
+```

@@ -1,0 +1,82 @@
+---
+name: toggle_versioning
+target: AWS
+category: S3
+type: action
+module: chaosaws.s3.actions
+description: Toggles versioning on a S3 bucket
+layout: ../../../layouts/ActivityLayout.astro
+---
+
+|            |                     |
+| ---------- | ------------------- |
+| **Type**   | action              |
+| **Module** | chaosaws.s3.actions |
+| **Name**   | toggle_versioning   |
+| **Return** | null                |
+
+**Usage**
+
+JSON
+
+```json
+{
+  "name": "toggle-versioning",
+  "type": "action",
+  "provider": {
+    "type": "python",
+    "module": "chaosaws.s3.actions",
+    "func": "toggle_versioning",
+    "arguments": {
+      "bucket_name": ""
+    }
+  }
+}
+```
+
+YAML
+
+```yaml
+name: toggle-versioning
+provider:
+  arguments:
+    bucket_name: ""
+  func: toggle_versioning
+  module: chaosaws.s3.actions
+  type: python
+type: action
+```
+
+**Arguments**
+
+| Name            | Type   | Default | Required |
+| --------------- | ------ | ------- | -------- |
+| **bucket_name** | string |         | Yes      |
+| **mfa_delete**  | string | null    | No       |
+| **status**      | string | null    | No       |
+| **mfa**         | string | null    | No       |
+| **owner**       | string | null    | No       |
+
+- bucket_name: The S3 bucket name
+- status: "Enabled" to turn on versioning, "Suspended" to disable
+- mfa: The authentication device serial number, a space, and the value from the device (optional)
+- mfa_delete: Specifies if MFA delete is enabled in the bucket versioning (optional)
+- owner: The account ID of the expected bucket owner (optional)
+
+If the "status" parameter is not provided, the bucket will be scanned to
+determine if versioning is enabled. If it is enabled, it will be suspended.
+If it is suspended it will be enabled using basic values unless MFA is provided.
+
+**Signature**
+
+```python
+def toggle_versioning(bucket_name: str,
+                      mfa_delete: str = None,
+                      status: str = None,
+                      mfa: str = None,
+                      owner: str = None,
+                      configuration: Dict[str, Dict[str, str]] = None,
+                      secrets: Dict[str, Dict[str, str]] = None) -> None:
+    pass
+
+```

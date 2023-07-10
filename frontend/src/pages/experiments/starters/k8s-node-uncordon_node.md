@@ -1,0 +1,60 @@
+---
+name: uncordon_node
+target: Kubernetes
+category: Node
+type: action
+module: chaosk8s.node.actions
+description: |
+  Uncordon nodes matching the given label name, so that pods can be scheduled on them again
+layout: ../../../layouts/ActivityLayout.astro
+---
+
+|            |                       |
+| ---------- | --------------------- |
+| **Type**   | action                |
+| **Module** | chaosk8s.node.actions |
+| **Name**   | uncordon_node         |
+| **Return** | None                  |
+
+**Usage**
+
+JSON
+
+```json
+{
+  "name": "uncordon-node",
+  "type": "action",
+  "provider": {
+    "type": "python",
+    "module": "chaosk8s.node.actions",
+    "func": "uncordon_node"
+  }
+}
+```
+
+YAML
+
+```yaml
+name: uncordon-node
+provider:
+  func: uncordon_node
+  module: chaosk8s.node.actions
+  type: python
+type: action
+```
+
+**Arguments**
+
+| Name               | Type   | Default | Required |
+| ------------------ | ------ | ------- | -------- |
+| **name**           | string | null    | No       |
+| **label_selector** | string | null    | No       |
+
+**Signature**
+
+```python
+def uncordon_node(name: str = None,
+                  label_selector: str = None,
+                  secrets: Dict[str, Dict[str, str]] = None):
+    pass
+```
