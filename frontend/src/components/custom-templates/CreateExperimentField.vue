@@ -166,14 +166,18 @@ const returnedValue = computed<
     configuration.value.type === "integer" ||
     configuration.value.type === "float"
   ) {
-    const n: number = parseFloat(internalValue.value!);
-    if (isNaN(n)) {
-      hasError.value = true;
-      errorMessage.value = "Value must be a number";
+    if (internalValue.value === null || internalValue.value === "") {
+      return null;
     } else {
-      hasError.value = false;
-      errorMessage.value = "";
-      return n;
+      const n: number = parseFloat(internalValue.value);
+      if (isNaN(n)) {
+        hasError.value = true;
+        errorMessage.value = "Value must be a number";
+      } else {
+        hasError.value = false;
+        errorMessage.value = "";
+        return n;
+      }
     }
   } else if (configuration.value.type === "boolean") {
     if (internalValue.value === "false") {
