@@ -248,6 +248,7 @@ function saveDescription() {
 
 function updateConfiguration(
   key: string,
+  type: string,
   value:
     | string
     | boolean
@@ -269,7 +270,24 @@ function updateConfiguration(
     } else if (typeof value === "object") {
       experiment.value.configuration[key] = value as Configuration;
     } else {
-      experiment.value.configuration[key] = value;
+      let evt: string = "";
+      if (type === "string") {
+        evt = "str";
+      } else if (type === "integer") {
+        evt = "int";
+      } else if (type === "float") {
+        evt = "float";
+      } else if (type === "boolean") {
+        evt = "bool";
+      } else if (type === "object") {
+        evt = "json";
+      }
+      experiment.value.configuration[key] = {
+        key: key.toUpperCase(),
+        type: "env",
+        env_var_type: evt,
+        default: value,
+      };
     }
   }
 }

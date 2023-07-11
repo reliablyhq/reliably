@@ -122,6 +122,7 @@ const emit = defineEmits<{
   (
     e: "updateConfiguration",
     key: string,
+    type: string,
     value:
       | string
       | boolean
@@ -135,7 +136,12 @@ const emit = defineEmits<{
 
 function emitConfiguration() {
   if (previewMode === undefined || previewMode.value === false) {
-    emit("updateConfiguration", configuration.value.key, returnedValue.value);
+    emit(
+      "updateConfiguration",
+      configuration.value.key,
+      configuration.value.type,
+      returnedValue.value
+    );
   }
 }
 
