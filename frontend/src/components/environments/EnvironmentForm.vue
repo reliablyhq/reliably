@@ -13,52 +13,86 @@
           required
         />
       </div>
-      <div class="inputWrapper">
-        <label for="environmentTemplate"> Environment template </label>
-        <select
-          v-model="environmentTemplate"
-          name="environmentTemplate"
-          id="environmentTemplate"
-        >
-          <option value="">None</option>
-          <option value="aws">AWS</option>
-        </select>
+    </fieldset>
+    <fieldset>
+      <legend>Add environment templates</legend>
+      <div class="inputWrapper inputWrapper--tick">
+        <div>
+          <input
+            type="checkbox"
+            v-model="hasCustomAWS"
+            name="environmentTemplateAWS"
+            id="environmentTemplateAWS"
+          />
+          <label for="environmentTemplateAWS">AWS</label>
+        </div>
+      </div>
+      <div class="inputWrapper inputWrapper--tick">
+        <div>
+          <input
+            type="checkbox"
+            v-model="hasCustomGCP"
+            name="environmentTemplateGCP"
+            id="environmentTemplateGCP"
+          />
+          <label for="environmentTemplateGCP">Google Cloud</label>
+        </div>
+      </div>
+      <div class="inputWrapper inputWrapper--tick">
+        <div>
+          <input
+            type="checkbox"
+            v-model="hasCustomAzure"
+            name="environmentTemplateAzure"
+            id="environmentTemplateAzure"
+          />
+          <label for="environmentTemplateAzure">Azure</label>
+        </div>
+      </div>
+      <div class="inputWrapper inputWrapper--tick">
+        <div>
+          <input
+            type="checkbox"
+            v-model="hasCustomKubernetes"
+            name="environmentTemplateKubernetes"
+            id="environmentTemplateKubernetes"
+          />
+          <label for="environmentTemplateKubernetes">Kubernetes</label>
+        </div>
       </div>
     </fieldset>
-    <fieldset v-if="environmentTemplate !== ''">
-      <template v-if="environmentTemplate === 'aws'">
-        <legend>AWS Vars and Secrets</legend>
-        <div class="inputWrapper">
-          <label for="awsKey" class="flex">
-            <span class="jsonString">AWS_ACCESS_KEY_ID</span>
-            <span class="required">Required </span>
-            <span class="secret flex-right">Secret</span>
-          </label>
-          <input
-            type="text"
-            name="awsKey"
-            id="awsKey"
-            v-model="var_AwsAccessKeyId"
-            autocomplete="off"
-            required
-          />
-        </div>
-        <div class="inputWrapper">
-          <label for="awsSecret" class="flex">
-            <span class="jsonString">AWS_SECRET_ACCESS_KEY</span>
-            <span class="required">Required</span>
-            <span class="secret flex-right">Secret</span>
-          </label>
-          <input
-            type="text"
-            name="awsSecret"
-            id="awsSecret"
-            v-model="secret_AwsSecretAccessKey"
-            autocomplete="off"
-            required
-          />
-        </div>
-      </template>
+    <fieldset v-if="hasCustomAWS">
+      <legend>AWS Vars and Secrets</legend>
+      <div class="inputWrapper">
+        <label for="awsKey" class="flex">
+          <span class="jsonString">AWS_ACCESS_KEY_ID</span>
+          <span class="required">Required </span>
+          <span class="secret flex-right">Secret</span>
+        </label>
+        <input
+          type="text"
+          name="awsKey"
+          id="awsKey"
+          v-model="var_AwsAccessKeyId"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <div class="inputWrapper">
+        <label for="awsSecret" class="flex">
+          <span class="jsonString">AWS_SECRET_ACCESS_KEY</span>
+          <span class="required">Required</span>
+          <span class="secret flex-right">Secret</span>
+        </label>
+        <input
+          type="text"
+          name="awsSecret"
+          id="awsSecret"
+          v-model="secret_AwsSecretAccessKey"
+          autocomplete="off"
+          required
+        />
+      </div>
     </fieldset>
     <fieldset class="environmentVars">
       <legend>Environment Variables</legend>
@@ -225,7 +259,19 @@ import ButtonLoader from "@/components/svg/ButtonLoader.vue";
 
 const environmentName = ref<string>("");
 
-const environmentTemplate = ref<string>("");
+// const environmentTemplate = ref<string>("");
+const hasCustomAWS = ref<boolean>(false);
+const hasCustomGCP = ref<boolean>(false);
+const hasCustomAzure = ref<boolean>(false);
+const hasCustomKubernetes = ref<boolean>(false);
+// const hasCustomTemplates = computed<boolean>(() => {
+//   return (
+//     hasCustomAWS.value ||
+//     hasCustomGCP.value ||
+//     hasCustomAzure.value ||
+//     hasCustomKubernetes.value
+//   );
+// });
 
 function getSetTemplate() {
   let location = window.location;
