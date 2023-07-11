@@ -11,7 +11,26 @@
     "provider": "chaostoolkit",
     "type": "experiment",
     "schema": {
-      "configuration": []
+      "configuration": [
+        {
+          "title": "Availability Zone",
+          "key": "az",
+          "help": "AZ to target",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Tags",
+          "key": "tags",
+          "help": "Match only resources with these tags",
+          "placeholder": "",
+          "default": "[{\"Key\": \"AZ_FAILURE\", \"Value\": \"True\"}]",
+          "type": "object",
+          "required": false
+        }
+      ]
     },
     "template": {
       "version": "1.0.0",
@@ -22,7 +41,20 @@
         "AWS AZ",
         "AZ:EKS"
       ],
-      "configuration": {},
+      "configuration": {
+        "az": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_AZ",
+          "default": "",
+          "env_var_type": "str"
+        },
+        "tags": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TAGS",
+          "default": "[{\"Key\": \"AZ_FAILURE\", \"Value\": \"True\"}]",
+          "env_var_type": "json"
+        }
+      },
       "extensions": [],
       "method": [
         {
@@ -32,7 +64,10 @@
             "type": "python",
             "module": "azchaosaws.eks.actions",
             "func": "fail_az",
-            "arguments": {}
+            "arguments": {
+              "az": "${az}",
+              "tags": "${tags}"
+            }
           }
         }
       ]

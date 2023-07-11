@@ -101,10 +101,11 @@ def render_table_row(renderer, text):
         "title": None,
         "description": None,
     }
+
     return ""
 
 
-def render_table_cell(renderer, text, align=None, head=False):
+def render_table_cell(renderer: 'ReliablyCatalogRenderer', text: str, align: Any = None, head: bool = False):
     if renderer.arguments is None:
         return ""
 
