@@ -2,8 +2,8 @@
   "metadata": {
     "name": "object_exists",
     "labels": [
-      "Storage",
-      "Google Cloud"
+      "Google Cloud",
+      "Storage"
     ],
     "annotations": null
   },
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "Storage",
-        "Google Cloud"
+        "Google Cloud",
+        "Storage"
       ],
       "configuration": {
         "bucket_name": {
