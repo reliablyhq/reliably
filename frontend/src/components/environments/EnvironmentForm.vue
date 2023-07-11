@@ -16,7 +16,7 @@
     </fieldset>
     <fieldset>
       <legend>Add environment templates</legend>
-      <div class="inputWrapper inputWrapper--tick">
+      <div class="templatesSelector">
         <div>
           <input
             type="checkbox"
@@ -24,10 +24,11 @@
             name="environmentTemplateAWS"
             id="environmentTemplateAWS"
           />
-          <label for="environmentTemplateAWS">AWS</label>
+          <label for="environmentTemplateAWS" title="AWS">
+            <span class="screen-reader-text">AWS</span>
+            <AwsLogo />
+          </label>
         </div>
-      </div>
-      <div class="inputWrapper inputWrapper--tick">
         <div>
           <input
             type="checkbox"
@@ -35,10 +36,11 @@
             name="environmentTemplateGCP"
             id="environmentTemplateGCP"
           />
-          <label for="environmentTemplateGCP">Google Cloud</label>
+          <label for="environmentTemplateGCP" title="Google Cloud">
+            <span class="screen-reader-text">Google Cloud</span>
+            <GoogleCloudLogo />
+          </label>
         </div>
-      </div>
-      <div class="inputWrapper inputWrapper--tick">
         <div>
           <input
             type="checkbox"
@@ -46,10 +48,11 @@
             name="environmentTemplateAzure"
             id="environmentTemplateAzure"
           />
-          <label for="environmentTemplateAzure">Azure</label>
+          <label for="environmentTemplateAzure" title="Azure">
+            <span class="screen-reader-text">Azure</span>
+            <AzureLogo />
+          </label>
         </div>
-      </div>
-      <div class="inputWrapper inputWrapper--tick">
         <div>
           <input
             type="checkbox"
@@ -57,7 +60,10 @@
             name="environmentTemplateKubernetes"
             id="environmentTemplateKubernetes"
           />
-          <label for="environmentTemplateKubernetes">Kubernetes</label>
+          <label for="environmentTemplateKubernetes" title="Kubernetes">
+            <span class="screen-reader-text">Kubernetes</span>
+            <KubernetesLogo />
+          </label>
         </div>
       </div>
     </fieldset>
@@ -385,6 +391,10 @@ import { hasProp } from "@/utils/objects";
 import PlusIcon from "@/components/svg/PlusIcon.vue";
 import MinusIcon from "@/components/svg/MinusIcon.vue";
 import ButtonLoader from "@/components/svg/ButtonLoader.vue";
+import AwsLogo from "@/components/svg/AwsLogo.vue";
+import AzureLogo from "@/components/svg/AzureLogo.vue";
+import GoogleCloudLogo from "@/components/svg/GoogleCloudLogo.vue";
+import KubernetesLogo from "@/components/svg/KubernetesLogoBlue.vue";
 
 const environmentName = ref<string>("");
 
@@ -615,6 +625,49 @@ onMounted(() => {
   border-radius: var(--border-radius-m);
 
   color: var(--text-color-bright);
+
+  .templatesSelector {
+    display: flex;
+    // justify-content: space-between;
+    gap: var(--space-medium);
+
+    > div {
+      position: relative;
+
+      input {
+        position: absolute;
+
+        height: 0;
+        width: 0;
+
+        opacity: 0;
+      }
+
+      label {
+        display: grid;
+        place-content: center;
+        height: 6rem;
+        width: 6rem;
+
+        background-color: transparent;
+        border-radius: var(--border-radius-m);
+
+        transition: background-color 0.2s ease-in-out;
+
+        &:hover {
+          background-color: var(--grey-200);
+        }
+
+        svg {
+          width: 3.6rem;
+        }
+      }
+
+      input:checked + label {
+        outline: 0.2rem solid var(--pink-500);
+      }
+    }
+  }
 
   .environmentVars {
     &__labels {
