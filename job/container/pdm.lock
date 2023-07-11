@@ -345,7 +345,7 @@ dependencies = [
 
 [[package]]
 name = "chaostoolkit-azure"
-version = "0.15.3"
+version = "0.15.4"
 requires_python = ">=3.7"
 summary = "Chaos Toolkit Extension for Microsoft Azure"
 dependencies = [
@@ -2357,9 +2357,9 @@ content_hash = "sha256:d9fb8c80dbc9143651a41d4b7adea43fba4c61a30055adb7034b4e7e7
     {url = "https://files.pythonhosted.org/packages/bb/04/7b50b21046ab01a61fbceef9ce486d65587173cde4d18c5872a628085181/chaostoolkit_aws-0.23.4-py3-none-any.whl", hash = "sha256:535247a3e5f6b2a6dfe2cba7bd6c1b751a68d0d3494f9f5ccb37f4082b8de663"},
     {url = "https://files.pythonhosted.org/packages/e7/61/1be5879fe38df8c961cb8829c90deb355bf6d7b7cf002e211a1c9b0fbaa2/chaostoolkit-aws-0.23.4.tar.gz", hash = "sha256:bf3fa17ee7c375c71db397d7d8799987ef6f473269dbe454af2da13cdc30c008"},
 ]
-"chaostoolkit-azure 0.15.3" = [
-    {url = "https://files.pythonhosted.org/packages/07/84/dff5ce6f2ef388a11c509ba328893869d0f291d8c0643e3fcb30217c08a4/chaostoolkit_azure-0.15.3-py3-none-any.whl", hash = "sha256:b7fa16f15af6471660cabf8efd0cc314fbf124b9e9da9d2aa615b92d14578279"},
-    {url = "https://files.pythonhosted.org/packages/c1/de/5ebd3341d4df8818fc045d92a2cbab09bbf64d920b94e378681efa6fde41/chaostoolkit-azure-0.15.3.tar.gz", hash = "sha256:f6c5c838bb4bf82eca0ba0d7954e37550833804c66ab944fa7159893aaeda96a"},
+"chaostoolkit-azure 0.15.4" = [
+    {url = "https://files.pythonhosted.org/packages/53/54/74d5406697a92dd97ba023d680ef405f03a773f93dd7815ab6869b8ae540/chaostoolkit_azure-0.15.4-py3-none-any.whl", hash = "sha256:0f1ab9d8e7f1f18d73e002d80d0768c45c1eeec0884f4101cd3402aa0b0f4e8a"},
+    {url = "https://files.pythonhosted.org/packages/9d/18/5da177333ded4cc5834623da16c8f6c33fe3c2acdb35ec9fd6d39728ae0b/chaostoolkit-azure-0.15.4.tar.gz", hash = "sha256:1475fa6d19c94352d655c2d5fc77a86a0e5a465b8ee6769acd768f29059d2134"},
 ]
 "chaostoolkit-dynatrace 0.2.0" = [
     {url = "https://files.pythonhosted.org/packages/4a/b4/72945851faa96f8df3f9f8fa336448b060e021f66c5264b6974495572cab/chaostoolkit_dynatrace-0.2.0-py2.py3-none-any.whl", hash = "sha256:5f8462c3e798b1fa8079bb502779d2bb27e0ed6086c80d9e12bc2331cdb73bf2"},
