@@ -100,7 +100,7 @@
         <label for="gcpCredentials" class="flex">
           <span class="jsonString">GCP_APPLICATION_CREDENTIALS</span>
           <span class="required">Required </span>
-          <span class="secret flex-right">Secret</span>
+          <span class="envvar flex-right">Variable</span>
         </label>
         <input
           type="text"
@@ -122,6 +122,39 @@
           id="gcpConfigFile"
           placeholder="Paste file content here"
           v-model="secret_GcpSecretConfigFile"
+          autocomplete="off"
+          required
+        ></textarea>
+      </div>
+    </fieldset>
+    <fieldset v-if="hasCustomKubernetes">
+      <legend>Kubernetes Vars and Secrets</legend>
+      <div class="inputWrapper">
+        <label for="kubeConfig" class="flex">
+          <span class="jsonString">KUBECONFIG</span>
+          <span class="required">Required </span>
+          <span class="envvar flex-right">Variable</span>
+        </label>
+        <input
+          type="text"
+          name="kubeConfig"
+          id="kubeConfig"
+          v-model="var_kubeConfig"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <div class="inputWrapper">
+        <label for="kubeConfigFile" class="flex">
+          <span class="jsonString">/tmp/kubeconfig</span>
+          <span class="required">Required</span>
+          <span class="secret flex-right">Secret</span>
+        </label>
+        <textarea
+          name="kubeConfigFile"
+          id="kubeConfigFile"
+          placeholder="Paste file content here"
+          v-model="secret_kubeSecretConfigFile"
           autocomplete="off"
           required
         ></textarea>
@@ -322,6 +355,10 @@ const secret_AwsSecretAccessKey = ref<string>("");
 const var_GcpCredentials = ref<string>("/tmp/config");
 const secret_GcpSecretConfigFile = ref<string>("");
 
+// Special variables and secrets: Kubernetes
+const var_kubeConfig = ref<string>("/tmp/kubeconfig");
+const secret_kubeSecretConfigFile = ref<string>("");
+
 // Environment Variables
 const envVars = ref<Var[]>([{ var_name: "", value: "" }]);
 
@@ -443,6 +480,17 @@ const proceed = async () => {
     envSecrets.value.push({
       path: "/tmp/kubeconfig",
       value: secret_GcpSecretConfigFile.value,
+      key: generateKey(32),
+    });
+  }
+  if (hasCustomKubernetes.value === true) {
+    envVars.value.push({
+      var_name: "KUBECONFIG",
+      value: var_kubeConfig.value,
+    });
+    envSecrets.value.push({
+      path: "/tmp/kubeconfig",
+      value: secret_kubeSecretConfigFile.value,
       key: generateKey(32),
     });
   }
