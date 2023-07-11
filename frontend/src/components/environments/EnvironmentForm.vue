@@ -423,7 +423,7 @@ const proceed = async () => {
   isSubmitButtonInWaitMode.value = true;
   await filterVars();
   await filterSecrets();
-  if (environmentTemplate.value === "aws") {
+  if (hasCustomAWS.value === true) {
     envSecrets.value.push({
       var_name: "AWS_ACCESS_KEY_ID",
       value: var_AwsAccessKeyId.value,
@@ -432,6 +432,17 @@ const proceed = async () => {
     envSecrets.value.push({
       var_name: "AWS_SECRET_ACCESS_KEY",
       value: secret_AwsSecretAccessKey.value,
+      key: generateKey(32),
+    });
+  }
+  if (hasCustomGCP.value === true) {
+    envVars.value.push({
+      var_name: "GCP_APPLICATION_CREDENTIALS",
+      value: var_GcpCredentials.value,
+    });
+    envSecrets.value.push({
+      path: "/tmp/kubeconfig",
+      value: secret_GcpSecretConfigFile.value,
       key: generateKey(32),
     });
   }
