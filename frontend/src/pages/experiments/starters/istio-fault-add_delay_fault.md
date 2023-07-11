@@ -60,7 +60,7 @@ type: action
 | **version**              | string | "networking.istio.io/v1alpha3" | No       | Version                                      | Istio fault injection version      |
 | **fixed_delay**          | string |                                | Yes      | Fixed Delay                                  | Delay to set on each route         |
 | **routes**               | list   |                                | Yes      | Routes                                       | List of impacted routes            |
-| **percentage**           | number | null                           | No       | Percentage of requests impacted by the fault |
+| **percentage**           | number | null                           | No       | Volume | Percentage of requests impacted by the fault |
 
 See [https://istio.io/docs/reference/config/istio.networking.v1alpha3/#HTTPFaultInjection-Delay](https://istio.io/docs/reference/config/istio.networking.v1alpha3/#HTTPFaultInjection-Delay)
 

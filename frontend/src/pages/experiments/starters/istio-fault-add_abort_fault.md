@@ -59,7 +59,7 @@ type: action
 | **ns**                   | string  | "default"                      | No       | Namespace                                    |                                    |
 | **version**              | string  | "networking.istio.io/v1alpha3" | No       | Version                                      | Istio fault injection version      |
 | **http_status**          | integer |                                | Yes      | Status                                       | HTTP status to set on responses    |
-| **percentage**           | number  | null                           | No       | Percentage of requests impacted by the fault |
+| **percentage**           | number  | null                           | No       | Volume | Percentage of requests impacted by the fault |
 
 See [https://istio.io/docs/reference/config/istio.networking.v1alpha3/#HTTPFaultInjection-Abort](https://istio.io/docs/reference/config/istio.networking.v1alpha3/#HTTPFaultInjection-Abort)
 
