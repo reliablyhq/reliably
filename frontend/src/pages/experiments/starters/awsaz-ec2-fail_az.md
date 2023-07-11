@@ -58,14 +58,6 @@ type: action
 
 **Arguments**
 
-<<<<<<< Updated upstream
-| Name             | Type                 | Default                                     | Required | Title                                | Description                                 |
-| ---------------- | -------------------- | ------------------------------------------- | -------- | ------------------------------------ | ------------------------------------------- |
-| **az**           | string               |                                             | Yes      | Availability Zone                    | AZ to target                                |
-| **tags**         | List[Dict[str, str]] | ` [{"Key": "AZ_FAILURE", "Value": "True"}]` | No       | Match only resources with these tags |
-| **failure_type** | str                  | network                                     | No       | Failure Type                         | Type of failure to apply: network, instance |
-| **dry_run**      | bool                 | false                                       | No       | Dry Run                              | Only perform a dry run for it               |
-=======
 
 | Name | Type | Default | Required | Title | Description |
 | --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
@@ -73,7 +65,6 @@ type: action
 | **tags**      | List[Dict[str, str]] | [{default_tags}] | No | Match only resources with these tags |
 | **failure_type**      | str | network | No | Failure Type | Type of failure to apply: network, instance
 | **dry_run**      | bool | false | No | Dry Run | Only perform a dry run for it |
->>>>>>> Stashed changes
 
 Required:
 
