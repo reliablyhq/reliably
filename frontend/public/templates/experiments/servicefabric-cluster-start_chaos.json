@@ -17,7 +17,7 @@
           "key": "parameters",
           "help": "Parameters to start the Chaos with",
           "placeholder": "",
-          "default": "",
+          "default": null,
           "type": "object",
           "required": true
         },
@@ -45,7 +45,6 @@
         "parameters": {
           "type": "env",
           "key": "RELIABLY_PARAM_PARAMETERS",
-          "default": "",
           "env_var_type": "json"
         },
         "timeout": {

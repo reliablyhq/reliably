@@ -2,8 +2,8 @@
   "metadata": {
     "name": "create_cluster",
     "labels": [
-      "AWS",
-      "EKS"
+      "EKS",
+      "AWS"
     ],
     "annotations": null
   },
@@ -35,7 +35,7 @@
           "key": "vpc_config",
           "help": "",
           "placeholder": "",
-          "default": "",
+          "default": null,
           "type": "object",
           "required": true
         },
@@ -56,8 +56,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "AWS",
-        "EKS"
+        "EKS",
+        "AWS"
       ],
       "configuration": {
         "name": {
@@ -75,7 +75,6 @@
         "vpc_config": {
           "type": "env",
           "key": "RELIABLY_PARAM_VPC_CONFIG",
-          "default": "",
           "env_var_type": "json"
         },
         "version": {

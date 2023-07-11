@@ -17,7 +17,7 @@
           "key": "body",
           "help": "Nodepool definition",
           "placeholder": "",
-          "default": "",
+          "default": null,
           "type": "object",
           "required": true
         },
@@ -45,7 +45,6 @@
         "body": {
           "type": "env",
           "key": "RELIABLY_PARAM_BODY",
-          "default": "",
           "env_var_type": "json"
         },
         "wait_until_complete": {

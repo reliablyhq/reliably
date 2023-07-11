@@ -35,7 +35,7 @@
           "key": "conditions",
           "help": "List of conditions as defined by Kubernetes",
           "placeholder": "",
-          "default": "",
+          "default": null,
           "type": "object",
           "required": true
         }
@@ -65,7 +65,6 @@
         "conditions": {
           "type": "env",
           "key": "RELIABLY_PARAM_CONDITIONS",
-          "default": "",
           "env_var_type": "json"
         }
       },

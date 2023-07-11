@@ -43,7 +43,7 @@
           "key": "assaults_configuration",
           "help": "Assaults configuration",
           "placeholder": "",
-          "default": "",
+          "default": null,
           "type": "object",
           "required": true
         }
@@ -77,7 +77,6 @@
         "assaults_configuration": {
           "type": "env",
           "key": "RELIABLY_PARAM_ASSAULTS_CONFIGURATION",
-          "default": "",
           "env_var_type": "json"
         }
       },

@@ -6,6 +6,8 @@ type: action
 module: azchaosaws.elb.actions
 description: Simulates the loss of an AZ in an AWS Region for classic LBs
 layout: src/layouts/ActivityLayout.astro
+setup: |
+    const default_tags = '{"Key": "AZ_FAILURE", "Value": "True"}';
 ---
 
 |            |                        |
@@ -62,12 +64,13 @@ type: action
 
 **Arguments**
 
-| Name         | Type                 | Default                                    | Required | Title                                | Description                               |
-| ------------ | -------------------- | ------------------------------------------ | -------- | ------------------------------------ | ----------------------------------------- |
-| **az**       | string               |                                            | Yes      | Availability Zone                    | AZ to target                              |
-| **tags**     | List[Dict[str, str]] | `[{"Key": "AZ_FAILURE", "Value": "True"}]` | No       | Match only resources with these tags |
-| **lb_names** | List[str]            | null                                       | No       | Load-Balancer Names                  | Name of the LB to target rather than tags |
-| **dry_run**  | bool                 | false                                      | No       | Dry Run                              | Only perform a dry run for it             |
+
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **az**      | string |  | Yes | Availability Zone | AZ to target |
+| **tags**      | List[Dict[str, str]] | [{default_tags}] |  No | Match only resources with these tags |
+| **lb_names**      | List[str] | null | No | Load-Balancer Names | Name of the LB to target rather than tags |
+| **dry_run**      | bool | false | No | Dry Run | Only perform a dry run for it |
 
 Required:
 

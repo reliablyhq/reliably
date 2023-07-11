@@ -26,7 +26,7 @@
           "key": "tags",
           "help": "Match only resources with these tags",
           "placeholder": "",
-          "default": "[{&quot;Key&quot;: &quot;AZ_FAILURE&quot;, &quot;Value&quot;: &quot;True&quot;}]",
+          "default": "[{\"Key\": \"AZ_FAILURE\", \"Value\": \"True\"}]",
           "type": "object",
           "required": false
         },
@@ -69,7 +69,7 @@
         "tags": {
           "type": "env",
           "key": "RELIABLY_PARAM_TAGS",
-          "default": "[{&quot;Key&quot;: &quot;AZ_FAILURE&quot;, &quot;Value&quot;: &quot;True&quot;}]",
+          "default": "[{\"Key\": \"AZ_FAILURE\", \"Value\": \"True\"}]",
           "env_var_type": "json"
         },
         "replication_groups": {

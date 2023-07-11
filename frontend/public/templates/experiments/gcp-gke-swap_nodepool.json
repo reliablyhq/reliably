@@ -26,7 +26,7 @@
           "key": "new_nodepool_body",
           "help": "Name of the new nodepool",
           "placeholder": "",
-          "default": "",
+          "default": null,
           "type": "object",
           "required": true
         },
@@ -78,7 +78,6 @@
         "new_nodepool_body": {
           "type": "env",
           "key": "RELIABLY_PARAM_NEW_NODEPOOL_BODY",
-          "default": "",
           "env_var_type": "json"
         },
         "delete_old_node_pool": {

@@ -2,8 +2,8 @@
   "metadata": {
     "name": "targets_health_count",
     "labels": [
-      "AWS",
-      "ELBv2"
+      "ELBv2",
+      "AWS"
     ],
     "annotations": null
   },
@@ -17,7 +17,7 @@
           "key": "tg_names",
           "help": "List of target group names",
           "placeholder": "",
-          "default": "",
+          "default": null,
           "type": "object",
           "required": true
         }
@@ -29,14 +29,13 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "AWS",
-        "ELBv2"
+        "ELBv2",
+        "AWS"
       ],
       "configuration": {
         "tg_names": {
           "type": "env",
           "key": "RELIABLY_PARAM_TG_NAMES",
-          "default": "",
           "env_var_type": "json"
         }
       },

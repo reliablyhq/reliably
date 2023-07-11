@@ -29,6 +29,33 @@
           "default": 60,
           "type": "integer",
           "required": false
+        },
+        {
+          "title": "Delay",
+          "key": "delay",
+          "help": "Delay to add in milliseconds",
+          "placeholder": "",
+          "default": 200,
+          "type": "integer",
+          "required": false
+        },
+        {
+          "title": "Jitter",
+          "key": "jitter",
+          "help": "Extra jitter to add to the delay in milliseconds",
+          "placeholder": "",
+          "default": 50,
+          "type": "integer",
+          "required": false
+        },
+        {
+          "title": "Timeout",
+          "key": "timeout",
+          "help": "Completion timeout",
+          "placeholder": "",
+          "default": 60,
+          "type": "integer",
+          "required": false
         }
       ]
     },
@@ -52,6 +79,24 @@
           "key": "RELIABLY_PARAM_DURATION",
           "default": 60,
           "env_var_type": "int"
+        },
+        "delay": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DELAY",
+          "default": 200,
+          "env_var_type": "int"
+        },
+        "jitter": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_JITTER",
+          "default": 50,
+          "env_var_type": "int"
+        },
+        "timeout": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TIMEOUT",
+          "default": 60,
+          "env_var_type": "int"
         }
       },
       "extensions": [],
@@ -65,7 +110,10 @@
             "func": "network_latency",
             "arguments": {
               "filter": "${filter}",
-              "duration": "${duration}"
+              "duration": "${duration}",
+              "delay": "${delay}",
+              "jitter": "${jitter}",
+              "timeout": "${timeout}"
             }
           }
         }

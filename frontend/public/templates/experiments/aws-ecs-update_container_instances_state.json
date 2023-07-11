@@ -2,8 +2,8 @@
   "metadata": {
     "name": "update_container_instances_state",
     "labels": [
-      "AWS",
-      "ECS"
+      "ECS",
+      "AWS"
     ],
     "annotations": null
   },
@@ -26,7 +26,7 @@
           "key": "container_instances",
           "help": "List of container instance ID or ARN",
           "placeholder": "",
-          "default": "",
+          "default": null,
           "type": "object",
           "required": true
         },
@@ -47,8 +47,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "AWS",
-        "ECS"
+        "ECS",
+        "AWS"
       ],
       "configuration": {
         "cluster": {
@@ -60,7 +60,6 @@
         "container_instances": {
           "type": "env",
           "key": "RELIABLY_PARAM_CONTAINER_INSTANCES",
-          "default": "",
           "env_var_type": "json"
         },
         "status": {

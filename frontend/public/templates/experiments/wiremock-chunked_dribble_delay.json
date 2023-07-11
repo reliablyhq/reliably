@@ -2,8 +2,8 @@
   "metadata": {
     "name": "chunked_dribble_delay",
     "labels": [
-      "WireMock",
-      "Wiremock"
+      "Wiremock",
+      "WireMock"
     ],
     "annotations": null
   },
@@ -17,7 +17,7 @@
           "key": "filter",
           "help": "Filter to add fixed delay to",
           "placeholder": "",
-          "default": "",
+          "default": null,
           "type": "object",
           "required": true
         },
@@ -38,14 +38,13 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "WireMock",
-        "Wiremock"
+        "Wiremock",
+        "WireMock"
       ],
       "configuration": {
         "filter": {
           "type": "env",
           "key": "RELIABLY_PARAM_FILTER",
-          "default": "",
           "env_var_type": "json"
         },
         "chunkedDribbleDelay": {

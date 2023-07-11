@@ -2,8 +2,8 @@
   "metadata": {
     "name": "can_connect_to",
     "labels": [
-      "WireMock",
-      "Wiremock"
+      "Wiremock",
+      "WireMock"
     ],
     "annotations": null
   },
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": null,
       "tags": [
-        "WireMock",
-        "Wiremock"
+        "Wiremock",
+        "WireMock"
       ],
       "configuration": {
         "host": {

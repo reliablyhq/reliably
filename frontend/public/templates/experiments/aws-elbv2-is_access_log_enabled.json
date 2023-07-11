@@ -2,8 +2,8 @@
   "metadata": {
     "name": "is_access_log_enabled",
     "labels": [
-      "AWS",
-      "ELBv2"
+      "ELBv2",
+      "AWS"
     ],
     "annotations": null
   },
@@ -17,7 +17,7 @@
           "key": "load_balancer_arn",
           "help": "",
           "placeholder": "",
-          "default": "",
+          "default": null,
           "type": "object",
           "required": true
         }
@@ -29,14 +29,13 @@
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "AWS",
-        "ELBv2"
+        "ELBv2",
+        "AWS"
       ],
       "configuration": {
         "load_balancer_arn": {
           "type": "env",
           "key": "RELIABLY_PARAM_LOAD_BALANCER_ARN",
-          "default": "",
           "env_var_type": "json"
         }
       },

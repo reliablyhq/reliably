@@ -1,4 +1,5 @@
 import json
+import re
 from copy import deepcopy
 from pathlib import Path
 from typing import Any, Literal
@@ -120,7 +121,10 @@ def render_table_cell(renderer, text, align=None, head=False):
 
         key = KEYS[renderer.current_argument_index]
         renderer.current_argument[key] = text.strip().strip('"')
-        if key == "default":
+        if key == "type":
+            renderer.current_argument[key] = ctk_type_to_catalog_type(renderer.current_argument[key])
+
+        elif key == "default":
             if text == "null":
                 renderer.current_argument[key] = None
             elif text == "true":
@@ -134,7 +138,7 @@ def render_table_cell(renderer, text, align=None, head=False):
             elif text and renderer.current_argument["type"] == "float":
                 renderer.current_argument[key] = float(text)
             elif text and renderer.current_argument["type"] == "object":
-                renderer.current_argument[key] = json.loads(text)
+                renderer.current_argument[key] = text.format(**renderer.setup)
             elif not text and renderer.current_argument["type"] == "object":
                 renderer.current_argument[key] = None
 
@@ -156,6 +160,8 @@ class ReliablyCatalogRenderer(mistune.BaseRenderer):
         self.metadata = {}
         self.block: Literal["method", "rollbacks", "hypothesis"] = "method"
         self.tolerance: Any = None
+
+        self.setup = {}
 
     def render_token(self, token, state):
         # backward compitable with v2
@@ -212,13 +218,16 @@ class ReliablyCatalogRenderer(mistune.BaseRenderer):
         return text
 
     def heading(self, text: str, level: int, **attrs) -> str:
-        for line in text.split("\n"):
-            params = line.split(":", 1)
-            if len(params) == 2:
-                k, v = params
+        lines = text.split("\n")
+        for line in lines:
+            params = re.match("^([a-z]*):(.*)$", line)
+            if params:
+                k, v = params.groups()
                 self.current_fm_key = k
                 if k == "block":
                     self.block = v.strip()
+                elif k == "setup":
+                    pass
                 elif k == "tolerance":
                     tolerance = v.strip()
                     self.tolerance = json.loads(tolerance)
@@ -227,10 +236,17 @@ class ReliablyCatalogRenderer(mistune.BaseRenderer):
                 else:
                     self.metadata[k] = v.strip()
             else:
-                if self.current_fm_key == "assistant":
+                if self.current_fm_key == "setup":
+                    line = line.strip().replace("const", "").strip()
+                    idx = line.index(" = ")
+                    name = line[:idx]
+                    value = line[idx+3:].rstrip(";").strip("'")
+                    self.setup[name] = value
+                elif self.current_fm_key == "assistant":
                     self.metadata[self.current_fm_key].append(line.strip().strip("-").strip())
                 else:
                     self.metadata[self.current_fm_key] = line.strip()
+
         self.current_fm_key = None
 
         return text
@@ -327,7 +343,7 @@ def run(
         t["metadata"]["labels"] = labels
 
         for arg in args:
-            ctk_type = ctk_type_to_catalog_type(arg["type"])
+            ctk_type = arg["type"]
             title = arg["title"] if arg["title"] is not None else arg["name"].replace("_", " ").title()
             t["spec"]["schema"]["configuration"].append({
                 "title": title,
@@ -352,7 +368,7 @@ def run(
         cfg = t["spec"]["template"]["configuration"]
         for arg in args:
             arg_name = arg['name']
-            ctk_type = ctk_type_to_catalog_type(arg["type"])
+            ctk_type = arg["type"]
             evt = catalog_type_to_env_var_type(ctk_type)
             cfg[arg_name] = {
                 "type": "env",

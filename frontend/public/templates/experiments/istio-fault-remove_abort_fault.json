@@ -26,7 +26,7 @@
           "key": "routes",
           "help": "List of impacted routes",
           "placeholder": "",
-          "default": "",
+          "default": null,
           "type": "object",
           "required": true
         },
@@ -69,7 +69,6 @@
         "routes": {
           "type": "env",
           "key": "RELIABLY_PARAM_ROUTES",
-          "default": "",
           "env_var_type": "json"
         },
         "ns": {

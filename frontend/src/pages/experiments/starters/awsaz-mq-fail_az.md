@@ -7,6 +7,8 @@ module: azchaosaws.mq.actions
 description: |
   Forces a reboot for Amazon MQ (ActiveMQ) running brokers that have an active-standby setup
 layout: src/layouts/ActivityLayout.astro
+setup: |
+    const default_tags = '{"Key": "AZ_FAILURE", "Value": "True"}';
 ---
 
 |            |                       |
@@ -56,11 +58,11 @@ type: action
 
 **Arguments**
 
-| Name        | Type                 | Default                                    | Required | Title                                | Description                   |
-| ----------- | -------------------- | ------------------------------------------ | -------- | ------------------------------------ | ----------------------------- |
-| **az**      | string               |                                            | Yes      | Availability Zone                    | AZ to target                  |
-| **tags**    | List[Dict[str, str]] | `[{"Key": "AZ_FAILURE", "Value": "True"}]` | No       | Match only resources with these tags |
-| **dry_run** | bool                 | false                                      | No       | Dry Run                              | Only perform a dry run for it |
+| Name | Type | Default | Required | Title | Description |
+| --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
+| **az**      | string |  | Yes | Availability Zone | AZ to target |
+| **tags**      | List[Dict[str, str]] | [{default_tags}] | No | Match only resources with these tags |
+| **dry_run**      | bool | false | No | Dry Run | Only perform a dry run for it |
 
 Required:
 
