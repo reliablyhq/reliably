@@ -94,6 +94,39 @@
         />
       </div>
     </fieldset>
+    <fieldset v-if="hasCustomGCP">
+      <legend>Google Cloud Vars and Secrets</legend>
+      <div class="inputWrapper">
+        <label for="gcpCredentials" class="flex">
+          <span class="jsonString">GCP_APPLICATION_CREDENTIALS</span>
+          <span class="required">Required </span>
+          <span class="secret flex-right">Secret</span>
+        </label>
+        <input
+          type="text"
+          name="gcpCredentials"
+          id="gcpCredentials"
+          v-model="var_GcpCredentials"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <div class="inputWrapper">
+        <label for="gcpConfigFile" class="flex">
+          <span class="jsonString">/tmp/kubeconfig</span>
+          <span class="required">Required</span>
+          <span class="secret flex-right">Secret</span>
+        </label>
+        <textarea
+          name="gcpConfigFile"
+          id="gcpConfigFile"
+          placeholder="Paste file content here"
+          v-model="secret_GcpSecretConfigFile"
+          autocomplete="off"
+          required
+        ></textarea>
+      </div>
+    </fieldset>
     <fieldset class="environmentVars">
       <legend>Environment Variables</legend>
       <div class="inputWrapper">
@@ -281,9 +314,13 @@ function getSetTemplate() {
   }
 }
 
-// Special variables and secrets
+// Special variables and secrets: AWS
 const var_AwsAccessKeyId = ref<string>("");
 const secret_AwsSecretAccessKey = ref<string>("");
+
+// Special variables and secrets: GCP
+const var_GcpCredentials = ref<string>("/tmp/config");
+const secret_GcpSecretConfigFile = ref<string>("");
 
 // Environment Variables
 const envVars = ref<Var[]>([{ var_name: "", value: "" }]);
