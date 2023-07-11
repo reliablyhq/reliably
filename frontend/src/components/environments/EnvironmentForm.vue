@@ -127,6 +127,69 @@
         ></textarea>
       </div>
     </fieldset>
+    <fieldset v-if="hasCustomAzure">
+      <legend>Azure Cloud Vars and Secrets</legend>
+      <div class="inputWrapper">
+        <label for="azureClientId" class="flex">
+          <span class="jsonString">AZURE_CLIENT_ID</span>
+          <span class="required">Required </span>
+          <span class="secret flex-right">Secret</span>
+        </label>
+        <input
+          type="text"
+          name="azureClientId"
+          id="azureClientId"
+          v-model="secret_azureClientId"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <div class="inputWrapper">
+        <label for="azureClientSecret" class="flex">
+          <span class="jsonString">AZURE_CLIENT_SECRET</span>
+          <span class="required">Required </span>
+          <span class="secret flex-right">Secret</span>
+        </label>
+        <input
+          type="text"
+          name="azureClientSecret"
+          id="azureClientSecret"
+          v-model="secret_azureClientSecret"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <div class="inputWrapper">
+        <label for="azureTenantId" class="flex">
+          <span class="jsonString">AZURE_TENANT_ID</span>
+          <span class="required">Required </span>
+          <span class="secret flex-right">Secret</span>
+        </label>
+        <input
+          type="text"
+          name="azureTenantId"
+          id="azureTenantId"
+          v-model="secret_azureTenantId"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <div class="inputWrapper">
+        <label for="azureSubscriptionId" class="flex">
+          <span class="jsonString">AZURE_SUBSCRIPTION_ID</span>
+          <span class="required">Required</span>
+          <span class="envvar flex-right">Variable</span>
+        </label>
+        <input
+          type="text"
+          name="azureSubscriptionId"
+          id="azureSubscriptionId"
+          v-model="var_azureSubscriptionId"
+          autocomplete="off"
+          required
+        />
+      </div>
+    </fieldset>
     <fieldset v-if="hasCustomKubernetes">
       <legend>Kubernetes Vars and Secrets</legend>
       <div class="inputWrapper">
@@ -355,6 +418,12 @@ const secret_AwsSecretAccessKey = ref<string>("");
 const var_GcpCredentials = ref<string>("/tmp/config");
 const secret_GcpSecretConfigFile = ref<string>("");
 
+// Special variables and secrets: Azure
+const secret_azureClientId = ref<string>("");
+const secret_azureClientSecret = ref<string>("");
+const secret_azureTenantId = ref<string>("");
+const var_azureSubscriptionId = ref<string>("");
+
 // Special variables and secrets: Kubernetes
 const var_kubeConfig = ref<string>("/tmp/kubeconfig");
 const secret_kubeSecretConfigFile = ref<string>("");
@@ -481,6 +550,27 @@ const proceed = async () => {
       path: "/tmp/kubeconfig",
       value: secret_GcpSecretConfigFile.value,
       key: generateKey(32),
+    });
+  }
+  if (hasCustomAzure.value === true) {
+    envSecrets.value.push({
+      var_name: "AZURE_CLIENT_ID",
+      value: secret_azureClientId.value,
+      key: generateKey(32),
+    });
+    envSecrets.value.push({
+      var_name: "AZURE_CLIENT_SECRET",
+      value: secret_azureClientSecret.value,
+      key: generateKey(32),
+    });
+    envSecrets.value.push({
+      var_name: "AZURE_TENANT_ID",
+      value: secret_azureTenantId.value,
+      key: generateKey(32),
+    });
+    envVars.value.push({
+      var_name: "AZURE_SUBSCRIPTION_ID",
+      value: var_azureSubscriptionId.value,
     });
   }
   if (hasCustomKubernetes.value === true) {
