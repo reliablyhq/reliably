@@ -398,25 +398,26 @@ import KubernetesLogo from "@/components/svg/KubernetesLogoBlue.vue";
 
 const environmentName = ref<string>("");
 
-// const environmentTemplate = ref<string>("");
 const hasCustomAWS = ref<boolean>(false);
 const hasCustomGCP = ref<boolean>(false);
 const hasCustomAzure = ref<boolean>(false);
 const hasCustomKubernetes = ref<boolean>(false);
-// const hasCustomTemplates = computed<boolean>(() => {
-//   return (
-//     hasCustomAWS.value ||
-//     hasCustomGCP.value ||
-//     hasCustomAzure.value ||
-//     hasCustomKubernetes.value
-//   );
-// });
 
 function getSetTemplate() {
+  // I'm not sure any page redirects here using those paramters...
   let location = window.location;
   let params = new URLSearchParams(location.search);
   if (params.has("template")) {
-    environmentTemplate.value = params.get("template") || "";
+    const t = params.get("template");
+    if (t === "aws") {
+      hasCustomAWS.value === true;
+    } else if (t === "gcp") {
+      hasCustomGCP.value === true;
+    } else if (t === "azure") {
+      hasCustomAzure.value === true;
+    } else if (t === "kubernetes") {
+      hasCustomKubernetes.value === true;
+    }
   }
 }
 
