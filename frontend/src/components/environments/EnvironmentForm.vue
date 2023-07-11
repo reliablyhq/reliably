@@ -73,7 +73,7 @@
           type="text"
           name="awsKey"
           id="awsKey"
-          v-model="var_AwsAccessKeyId"
+          v-model="secret_AwsAccessKeyId"
           autocomplete="off"
           required
         />
@@ -411,7 +411,7 @@ function getSetTemplate() {
 }
 
 // Special variables and secrets: AWS
-const var_AwsAccessKeyId = ref<string>("");
+const secret_AwsAccessKeyId = ref<string>("");
 const secret_AwsSecretAccessKey = ref<string>("");
 
 // Special variables and secrets: GCP
@@ -532,7 +532,7 @@ const proceed = async () => {
   if (hasCustomAWS.value === true) {
     envSecrets.value.push({
       var_name: "AWS_ACCESS_KEY_ID",
-      value: var_AwsAccessKeyId.value,
+      value: secret_AwsAccessKeyId.value,
       key: generateKey(32),
     });
     envSecrets.value.push({
