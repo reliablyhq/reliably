@@ -1,6 +1,3 @@
-[tool]
-[tool.pdm]
-
 [project]
 name = "reliablyjob"
 version = "0.1.0"
@@ -37,7 +34,8 @@ dependencies = [
     "opentelemetry-propagator-gcp>=1.4.0",
     "httpx[http2]>=0.23.3",
     "jsonpath2>=0.4.5",
-    "reliably-cli>=0.8.3"
+    "reliably-cli>=0.8.3",
+    "chaostoolkit-azure>=0.12.0",
 ]
 requires-python = ">=3.10"
 readme = "README.md"
