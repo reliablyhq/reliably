@@ -168,9 +168,7 @@
                       type="checkbox"
                       v-model="templateFields[index].no_default"
                     />
-                    <label :for="`no-default-${index}-true`"
-                      >No default value</label
-                    >
+                    <label :for="`no-default-${index}`">No default value</label>
                   </div>
                   <p class="inputWrapper__help">
                     Explicitly set no default value. This is different from
