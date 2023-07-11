@@ -225,6 +225,8 @@ function refreshInternals() {
         );
       }
     }
+  } else {
+    internalValue.value = null;
   }
 }
 
