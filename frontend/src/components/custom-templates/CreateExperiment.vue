@@ -260,15 +260,11 @@ function updateConfiguration(
 ) {
   if (experiment.value?.configuration !== undefined) {
     const target = experiment.value.configuration[key];
-    if (target === null) {
-      experiment.value.configuration[key] = value;
-    } else if (
+    if (
       hasProp(target as object, "type") &&
       (target as EnvConfiguration).type === "env"
     ) {
       (experiment.value.configuration[key] as EnvConfiguration).default = value;
-    } else if (typeof value === "object") {
-      experiment.value.configuration[key] = value as Configuration;
     } else {
       let evt: string = "";
       if (type === "string") {
