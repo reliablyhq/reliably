@@ -15,7 +15,7 @@
       </div>
     </fieldset>
     <fieldset>
-      <legend>Add environment templates</legend>
+      <legend>Add environment from template</legend>
       <div class="templatesSelector">
         <div>
           <input
