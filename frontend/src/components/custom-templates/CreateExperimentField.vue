@@ -18,6 +18,7 @@
             value="true"
             v-model="internalValue"
             :id="`preview-${index}-true`"
+            :required="configuration.required"
             @blur="emitConfiguration"
           />
           <label :for="`preview-${index}-true`">True</label>
@@ -130,7 +131,9 @@ const emit = defineEmits<{
       | string[]
       | Configuration
       | EnvConfiguration
-      | null
+      | null,
+    index: number,
+    newStatus: boolean
   ): void;
 }>();
 
@@ -140,7 +143,11 @@ function emitConfiguration() {
       "updateConfiguration",
       configuration.value.key,
       configuration.value.type,
-      returnedValue.value
+      returnedValue.value,
+      index.value,
+      configuration.value.required
+        ? returnedValue.value !== null && returnedValue.value !== ""
+        : true
     );
   }
 }
