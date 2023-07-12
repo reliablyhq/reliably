@@ -111,6 +111,7 @@
           <button
             @click.prevent="createExperiment"
             class="button button--primary"
+            :disabled="isSubmitDisabled"
           >
             Save experiment
           </button>
@@ -122,7 +123,6 @@
           class="button button--icon experimentFromTemplate__view hasTooltip hasTooltip--center-left"
           aria-label="View Experiment"
           label="View Experiment"
-          data-v-e47d8ff6=""
         >
           {&nbsp;}
         </button>
@@ -147,7 +147,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 import { useStore } from "@nanostores/vue";
 
 import type {
@@ -256,7 +256,9 @@ function updateConfiguration(
     | string[]
     | Configuration
     | EnvConfiguration
-    | null
+    | null,
+  index: number,
+  newStatus: boolean
 ) {
   if (experiment.value?.configuration !== undefined) {
     const target = experiment.value.configuration[key];
@@ -286,6 +288,7 @@ function updateConfiguration(
       };
     }
   }
+  requiredFieldsStatus.value[index] = newStatus;
 }
 
 const contributions = ref<Contributions>({
@@ -309,6 +312,27 @@ function getExperimentTags() {
   }
 }
 
+const requiredFieldsStatus = ref<boolean[]>([]);
+function setRequiredFieldStatus() {
+  temp.value?.manifest.spec.schema.configuration.forEach((field) => {
+    if (field.required) {
+      if (field.default !== null && field.default !== "") {
+        requiredFieldsStatus.value.push(true);
+      } else {
+        requiredFieldsStatus.value.push(false);
+      }
+    } else {
+      requiredFieldsStatus.value.push(true);
+    }
+  });
+}
+const isSubmitDisabled = computed<boolean>(() => {
+  let allGood = requiredFieldsStatus.value.every((s) => {
+    return s;
+  });
+  return !allGood;
+});
+
 async function createExperiment() {
   if (experiment.value !== null) {
     experiment.value.contributions = contributions.value;
@@ -329,6 +353,7 @@ onMounted(async () => {
   isLoading.value = true;
   getCurrentId();
   await getTemplate();
+  setRequiredFieldStatus();
   setMetaData();
   getExperimentFromTemplate();
   getExperimentTitle();
