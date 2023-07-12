@@ -7,6 +7,8 @@ export function formatDeploymentType(t: string): string {
     return "[Reliably CLI]";
   } else if (t === "container") {
     return "[Docker]";
+  } else if (t === "k8s_job") {
+    return "[Kubernetes]";
   } else {
     return `[${t}]`;
   }
