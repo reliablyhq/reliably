@@ -119,7 +119,7 @@
       </div>
       <div class="inputWrapper">
         <label for="gcpConfigFile" class="flex">
-          <span class="jsonString">/tmp/kubeconfig</span>
+          <span class="jsonString">{{ var_GcpCredentials }}</span>
           <span class="required">Required</span>
           <span class="secret flex-right">Secret</span>
         </label>
@@ -139,28 +139,13 @@
         <label for="azureClientId" class="flex">
           <span class="jsonString">AZURE_CLIENT_ID</span>
           <span class="required">Required </span>
-          <span class="secret flex-right">Secret</span>
+          <span class="envvar flex-right">Variable</span>
         </label>
         <input
           type="text"
           name="azureClientId"
           id="azureClientId"
-          v-model="secret_azureClientId"
-          autocomplete="off"
-          required
-        />
-      </div>
-      <div class="inputWrapper">
-        <label for="azureClientSecret" class="flex">
-          <span class="jsonString">AZURE_CLIENT_SECRET</span>
-          <span class="required">Required </span>
-          <span class="secret flex-right">Secret</span>
-        </label>
-        <input
-          type="text"
-          name="azureClientSecret"
-          id="azureClientSecret"
-          v-model="secret_azureClientSecret"
+          v-model="var_azureClientId"
           autocomplete="off"
           required
         />
@@ -169,13 +154,13 @@
         <label for="azureTenantId" class="flex">
           <span class="jsonString">AZURE_TENANT_ID</span>
           <span class="required">Required </span>
-          <span class="secret flex-right">Secret</span>
+          <span class="envvar flex-right">Variable</span>
         </label>
         <input
           type="text"
           name="azureTenantId"
           id="azureTenantId"
-          v-model="secret_azureTenantId"
+          v-model="var_azureTenantId"
           autocomplete="off"
           required
         />
@@ -191,6 +176,21 @@
           name="azureSubscriptionId"
           id="azureSubscriptionId"
           v-model="var_azureSubscriptionId"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <div class="inputWrapper">
+        <label for="azureClientSecret" class="flex">
+          <span class="jsonString">AZURE_CLIENT_SECRET</span>
+          <span class="required">Required </span>
+          <span class="secret flex-right">Secret</span>
+        </label>
+        <input
+          type="text"
+          name="azureClientSecret"
+          id="azureClientSecret"
+          v-model="secret_azureClientSecret"
           autocomplete="off"
           required
         />
@@ -215,7 +215,7 @@
       </div>
       <div class="inputWrapper">
         <label for="kubeConfigFile" class="flex">
-          <span class="jsonString">/tmp/kubeconfig</span>
+          <span class="jsonString">{{ var_kubeConfig }}</span>
           <span class="required">Required</span>
           <span class="secret flex-right">Secret</span>
         </label>
@@ -430,10 +430,10 @@ const var_GcpCredentials = ref<string>("/tmp/config");
 const secret_GcpSecretConfigFile = ref<string>("");
 
 // Special variables and secrets: Azure
-const secret_azureClientId = ref<string>("");
-const secret_azureClientSecret = ref<string>("");
-const secret_azureTenantId = ref<string>("");
+const var_azureClientId = ref<string>("");
+const var_azureTenantId = ref<string>("");
 const var_azureSubscriptionId = ref<string>("");
+const secret_azureClientSecret = ref<string>("");
 
 // Special variables and secrets: Kubernetes
 const var_kubeConfig = ref<string>("/tmp/kubeconfig");
@@ -558,30 +558,28 @@ const proceed = async () => {
       value: var_GcpCredentials.value,
     });
     envSecrets.value.push({
-      path: "/tmp/kubeconfig",
+      path: var_GcpCredentials.value,
       value: secret_GcpSecretConfigFile.value,
       key: generateKey(32),
     });
   }
   if (hasCustomAzure.value === true) {
-    envSecrets.value.push({
+    envVars.value.push({
       var_name: "AZURE_CLIENT_ID",
-      value: secret_azureClientId.value,
-      key: generateKey(32),
+      value: var_azureClientId.value,
+    });
+    envVars.value.push({
+      var_name: "AZURE_TENANT_ID",
+      value: var_azureTenantId.value,
+    });
+    envVars.value.push({
+      var_name: "AZURE_SUBSCRIPTION_ID",
+      value: var_azureSubscriptionId.value,
     });
     envSecrets.value.push({
       var_name: "AZURE_CLIENT_SECRET",
       value: secret_azureClientSecret.value,
       key: generateKey(32),
-    });
-    envSecrets.value.push({
-      var_name: "AZURE_TENANT_ID",
-      value: secret_azureTenantId.value,
-      key: generateKey(32),
-    });
-    envVars.value.push({
-      var_name: "AZURE_SUBSCRIPTION_ID",
-      value: var_azureSubscriptionId.value,
     });
   }
   if (hasCustomKubernetes.value === true) {
@@ -590,7 +588,7 @@ const proceed = async () => {
       value: var_kubeConfig.value,
     });
     envSecrets.value.push({
-      path: "/tmp/kubeconfig",
+      path: var_kubeConfig.value,
       value: secret_kubeSecretConfigFile.value,
       key: generateKey(32),
     });
