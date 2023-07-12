@@ -25,10 +25,11 @@ import type { Notification } from "@/types/ui-types";
 import dayjs from "dayjs";
 
 /* c8 ignore start */
-const baseApiUrl: string = import.meta.env === undefined
-  ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
-  : import.meta.env.PUBLIC_API_URL;
-const useMockApi = 
+const baseApiUrl: string =
+  import.meta.env === undefined
+    ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
+    : import.meta.env.PUBLIC_API_URL;
+const useMockApi =
   baseApiUrl === "https://62ff903e9350a1e548e1952e.mockapi.io/api";
 
 const cfExpUrl: string = useMockApi
@@ -301,7 +302,10 @@ export const loadContributionsData = async () => {
     contributionsForRadar.get();
   /* c8 ignore start */
   // I'll find out how to test this later ;)
-  if (currentContributions.state === "loading") {
+  if (
+    currentContributions.state === "loading" ||
+    currentContributions.state === "ready"
+  ) {
     // Do nothing.
     // All components expecting data will be updated when stats are ready
     decreaseLoaderCounter();
