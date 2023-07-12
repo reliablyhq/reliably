@@ -13,52 +13,221 @@
           required
         />
       </div>
-      <div class="inputWrapper">
-        <label for="environmentTemplate"> Environment template </label>
-        <select
-          v-model="environmentTemplate"
-          name="environmentTemplate"
-          id="environmentTemplate"
-        >
-          <option value="">None</option>
-          <option value="aws">AWS</option>
-        </select>
+    </fieldset>
+    <fieldset>
+      <legend>Add environment from template</legend>
+      <div class="templatesSelector">
+        <div>
+          <input
+            type="checkbox"
+            v-model="hasCustomAWS"
+            name="environmentTemplateAWS"
+            id="environmentTemplateAWS"
+          />
+          <label for="environmentTemplateAWS" title="AWS">
+            <span class="screen-reader-text">AWS</span>
+            <AwsLogo />
+          </label>
+        </div>
+        <div>
+          <input
+            type="checkbox"
+            v-model="hasCustomGCP"
+            name="environmentTemplateGCP"
+            id="environmentTemplateGCP"
+          />
+          <label for="environmentTemplateGCP" title="Google Cloud">
+            <span class="screen-reader-text">Google Cloud</span>
+            <GoogleCloudLogo />
+          </label>
+        </div>
+        <div>
+          <input
+            type="checkbox"
+            v-model="hasCustomAzure"
+            name="environmentTemplateAzure"
+            id="environmentTemplateAzure"
+          />
+          <label for="environmentTemplateAzure" title="Azure">
+            <span class="screen-reader-text">Azure</span>
+            <AzureLogo />
+          </label>
+        </div>
+        <div>
+          <input
+            type="checkbox"
+            v-model="hasCustomKubernetes"
+            name="environmentTemplateKubernetes"
+            id="environmentTemplateKubernetes"
+          />
+          <label for="environmentTemplateKubernetes" title="Kubernetes">
+            <span class="screen-reader-text">Kubernetes</span>
+            <KubernetesLogo />
+          </label>
+        </div>
       </div>
     </fieldset>
-    <fieldset v-if="environmentTemplate !== ''">
-      <template v-if="environmentTemplate === 'aws'">
-        <legend>AWS Vars and Secrets</legend>
-        <div class="inputWrapper">
-          <label for="awsKey" class="flex">
-            <span class="jsonString">AWS_ACCESS_KEY_ID</span>
-            <span class="required">Required </span>
-            <span class="secret flex-right">Secret</span>
-          </label>
-          <input
-            type="text"
-            name="awsKey"
-            id="awsKey"
-            v-model="var_AwsAccessKeyId"
-            autocomplete="off"
-            required
-          />
-        </div>
-        <div class="inputWrapper">
-          <label for="awsSecret" class="flex">
-            <span class="jsonString">AWS_SECRET_ACCESS_KEY</span>
-            <span class="required">Required</span>
-            <span class="secret flex-right">Secret</span>
-          </label>
-          <input
-            type="text"
-            name="awsSecret"
-            id="awsSecret"
-            v-model="secret_AwsSecretAccessKey"
-            autocomplete="off"
-            required
-          />
-        </div>
-      </template>
+    <fieldset v-if="hasCustomAWS">
+      <legend>AWS Vars and Secrets</legend>
+      <div class="inputWrapper">
+        <label for="awsKey" class="flex">
+          <span class="jsonString">AWS_ACCESS_KEY_ID</span>
+          <span class="required">Required </span>
+          <span class="secret flex-right">Secret</span>
+        </label>
+        <input
+          type="text"
+          name="awsKey"
+          id="awsKey"
+          v-model="secret_AwsAccessKeyId"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <div class="inputWrapper">
+        <label for="awsSecret" class="flex">
+          <span class="jsonString">AWS_SECRET_ACCESS_KEY</span>
+          <span class="required">Required</span>
+          <span class="secret flex-right">Secret</span>
+        </label>
+        <input
+          type="text"
+          name="awsSecret"
+          id="awsSecret"
+          v-model="secret_AwsSecretAccessKey"
+          autocomplete="off"
+          required
+        />
+      </div>
+    </fieldset>
+    <fieldset v-if="hasCustomGCP">
+      <legend>Google Cloud Vars and Secrets</legend>
+      <div class="inputWrapper">
+        <label for="gcpCredentials" class="flex">
+          <span class="jsonString">GCP_APPLICATION_CREDENTIALS</span>
+          <span class="required">Required </span>
+          <span class="envvar flex-right">Variable</span>
+        </label>
+        <input
+          type="text"
+          name="gcpCredentials"
+          id="gcpCredentials"
+          v-model="var_GcpCredentials"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <div class="inputWrapper">
+        <label for="gcpConfigFile" class="flex">
+          <span class="jsonString">{{ var_GcpCredentials }}</span>
+          <span class="required">Required</span>
+          <span class="secret flex-right">Secret</span>
+        </label>
+        <textarea
+          name="gcpConfigFile"
+          id="gcpConfigFile"
+          placeholder="Paste file content here"
+          v-model="secret_GcpSecretConfigFile"
+          autocomplete="off"
+          required
+        ></textarea>
+      </div>
+    </fieldset>
+    <fieldset v-if="hasCustomAzure">
+      <legend>Azure Cloud Vars and Secrets</legend>
+      <div class="inputWrapper">
+        <label for="azureClientId" class="flex">
+          <span class="jsonString">AZURE_CLIENT_ID</span>
+          <span class="required">Required </span>
+          <span class="envvar flex-right">Variable</span>
+        </label>
+        <input
+          type="text"
+          name="azureClientId"
+          id="azureClientId"
+          v-model="var_azureClientId"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <div class="inputWrapper">
+        <label for="azureTenantId" class="flex">
+          <span class="jsonString">AZURE_TENANT_ID</span>
+          <span class="required">Required </span>
+          <span class="envvar flex-right">Variable</span>
+        </label>
+        <input
+          type="text"
+          name="azureTenantId"
+          id="azureTenantId"
+          v-model="var_azureTenantId"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <div class="inputWrapper">
+        <label for="azureSubscriptionId" class="flex">
+          <span class="jsonString">AZURE_SUBSCRIPTION_ID</span>
+          <span class="required">Required</span>
+          <span class="envvar flex-right">Variable</span>
+        </label>
+        <input
+          type="text"
+          name="azureSubscriptionId"
+          id="azureSubscriptionId"
+          v-model="var_azureSubscriptionId"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <div class="inputWrapper">
+        <label for="azureClientSecret" class="flex">
+          <span class="jsonString">AZURE_CLIENT_SECRET</span>
+          <span class="required">Required </span>
+          <span class="secret flex-right">Secret</span>
+        </label>
+        <input
+          type="text"
+          name="azureClientSecret"
+          id="azureClientSecret"
+          v-model="secret_azureClientSecret"
+          autocomplete="off"
+          required
+        />
+      </div>
+    </fieldset>
+    <fieldset v-if="hasCustomKubernetes">
+      <legend>Kubernetes Vars and Secrets</legend>
+      <div class="inputWrapper">
+        <label for="kubeConfig" class="flex">
+          <span class="jsonString">KUBECONFIG</span>
+          <span class="required">Required </span>
+          <span class="envvar flex-right">Variable</span>
+        </label>
+        <input
+          type="text"
+          name="kubeConfig"
+          id="kubeConfig"
+          v-model="var_kubeConfig"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <div class="inputWrapper">
+        <label for="kubeConfigFile" class="flex">
+          <span class="jsonString">{{ var_kubeConfig }}</span>
+          <span class="required">Required</span>
+          <span class="secret flex-right">Secret</span>
+        </label>
+        <textarea
+          name="kubeConfigFile"
+          id="kubeConfigFile"
+          placeholder="Paste file content here"
+          v-model="secret_kubeSecretConfigFile"
+          autocomplete="off"
+          required
+        ></textarea>
+      </div>
     </fieldset>
     <fieldset class="environmentVars">
       <legend>Environment Variables</legend>
@@ -222,22 +391,53 @@ import { hasProp } from "@/utils/objects";
 import PlusIcon from "@/components/svg/PlusIcon.vue";
 import MinusIcon from "@/components/svg/MinusIcon.vue";
 import ButtonLoader from "@/components/svg/ButtonLoader.vue";
+import AwsLogo from "@/components/svg/AwsLogo.vue";
+import AzureLogo from "@/components/svg/AzureLogo.vue";
+import GoogleCloudLogo from "@/components/svg/GoogleCloudLogo.vue";
+import KubernetesLogo from "@/components/svg/KubernetesLogoBlue.vue";
 
 const environmentName = ref<string>("");
 
-const environmentTemplate = ref<string>("");
+const hasCustomAWS = ref<boolean>(false);
+const hasCustomGCP = ref<boolean>(false);
+const hasCustomAzure = ref<boolean>(false);
+const hasCustomKubernetes = ref<boolean>(false);
 
 function getSetTemplate() {
+  // I'm not sure any page redirects here using those paramters...
   let location = window.location;
   let params = new URLSearchParams(location.search);
   if (params.has("template")) {
-    environmentTemplate.value = params.get("template") || "";
+    const t = params.get("template");
+    if (t === "aws") {
+      hasCustomAWS.value === true;
+    } else if (t === "gcp") {
+      hasCustomGCP.value === true;
+    } else if (t === "azure") {
+      hasCustomAzure.value === true;
+    } else if (t === "kubernetes") {
+      hasCustomKubernetes.value === true;
+    }
   }
 }
 
-// Special variables and secrets
-const var_AwsAccessKeyId = ref<string>("");
+// Special variables and secrets: AWS
+const secret_AwsAccessKeyId = ref<string>("");
 const secret_AwsSecretAccessKey = ref<string>("");
+
+// Special variables and secrets: GCP
+const var_GcpCredentials = ref<string>("/tmp/config");
+const secret_GcpSecretConfigFile = ref<string>("");
+
+// Special variables and secrets: Azure
+const var_azureClientId = ref<string>("");
+const var_azureTenantId = ref<string>("");
+const var_azureSubscriptionId = ref<string>("");
+const secret_azureClientSecret = ref<string>("");
+
+// Special variables and secrets: Kubernetes
+const var_kubeConfig = ref<string>("/tmp/kubeconfig");
+const secret_kubeSecretConfigFile = ref<string>("");
 
 // Environment Variables
 const envVars = ref<Var[]>([{ var_name: "", value: "" }]);
@@ -340,15 +540,56 @@ const proceed = async () => {
   isSubmitButtonInWaitMode.value = true;
   await filterVars();
   await filterSecrets();
-  if (environmentTemplate.value === "aws") {
+  if (hasCustomAWS.value === true) {
     envSecrets.value.push({
       var_name: "AWS_ACCESS_KEY_ID",
-      value: var_AwsAccessKeyId.value,
+      value: secret_AwsAccessKeyId.value,
       key: generateKey(32),
     });
     envSecrets.value.push({
       var_name: "AWS_SECRET_ACCESS_KEY",
       value: secret_AwsSecretAccessKey.value,
+      key: generateKey(32),
+    });
+  }
+  if (hasCustomGCP.value === true) {
+    envVars.value.push({
+      var_name: "GCP_APPLICATION_CREDENTIALS",
+      value: var_GcpCredentials.value,
+    });
+    envSecrets.value.push({
+      path: var_GcpCredentials.value,
+      value: secret_GcpSecretConfigFile.value,
+      key: generateKey(32),
+    });
+  }
+  if (hasCustomAzure.value === true) {
+    envVars.value.push({
+      var_name: "AZURE_CLIENT_ID",
+      value: var_azureClientId.value,
+    });
+    envVars.value.push({
+      var_name: "AZURE_TENANT_ID",
+      value: var_azureTenantId.value,
+    });
+    envVars.value.push({
+      var_name: "AZURE_SUBSCRIPTION_ID",
+      value: var_azureSubscriptionId.value,
+    });
+    envSecrets.value.push({
+      var_name: "AZURE_CLIENT_SECRET",
+      value: secret_azureClientSecret.value,
+      key: generateKey(32),
+    });
+  }
+  if (hasCustomKubernetes.value === true) {
+    envVars.value.push({
+      var_name: "KUBECONFIG",
+      value: var_kubeConfig.value,
+    });
+    envSecrets.value.push({
+      path: var_kubeConfig.value,
+      value: secret_kubeSecretConfigFile.value,
       key: generateKey(32),
     });
   }
@@ -383,6 +624,50 @@ onMounted(() => {
   border-radius: var(--border-radius-m);
 
   color: var(--text-color-bright);
+
+  .templatesSelector {
+    display: flex;
+    // justify-content: space-between;
+    gap: var(--space-medium);
+
+    > div {
+      position: relative;
+
+      input {
+        position: absolute;
+
+        height: 0;
+        width: 0;
+
+        opacity: 0;
+      }
+
+      label {
+        display: grid;
+        place-content: center;
+        height: 6rem;
+        width: 6rem;
+
+        background-color: transparent;
+        border-radius: var(--border-radius-m);
+        cursor: pointer;
+
+        transition: background-color 0.2s ease-in-out;
+
+        &:hover {
+          background-color: var(--grey-200);
+        }
+
+        svg {
+          width: 3.6rem;
+        }
+      }
+
+      input:checked + label {
+        outline: 0.2rem solid var(--pink-500);
+      }
+    }
+  }
 
   .environmentVars {
     &__labels {
