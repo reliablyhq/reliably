@@ -223,7 +223,10 @@ function refreshInternals() {
   ) {
     if (configuration.value.type === "string") {
       internalValue.value = configuration.value.default as string;
-    } else if (configuration.value.type === "number") {
+    } else if (
+      configuration.value.type === "float" ||
+      configuration.value.type === "integer"
+    ) {
       internalValue.value = (configuration.value.default as number).toString();
     } else if (configuration.value.type === "boolean") {
       if (configuration.value.default !== "") {
