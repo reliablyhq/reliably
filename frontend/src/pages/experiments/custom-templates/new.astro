@@ -1,9 +1,6 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import PageHeader from "@/components/_ui/PageHeader.astro";
 import TemplateCreate from "@/components/custom-templates/TemplateCreate.vue";
-import TemplateImportPaste from "@/components/custom-templates/TemplateImportPaste.vue";
-import ExperimentImportUpload from "@/components/experiments/ExperimentImportUpload.vue";
 ---
 
 <BaseLayout
@@ -11,9 +8,22 @@ import ExperimentImportUpload from "@/components/experiments/ExperimentImportUpl
   description="Create a new Reliably Custom Template"
 >
   <div class="createTemplate container">
-    <PageHeader title="New Template" />
+    <header class="pageHeader">
+      <h1 class="pageHeader__title" id="pageTitle">New Template</h1>
+    </header>
     <TemplateCreate client:load />
   </div>
+  <script>
+    let location = window.location;
+    let params = new URLSearchParams(location.search);
+    if (params.has("duplicate")) {
+      const id = params.get("duplicate");
+      if (id !== null) {
+        let title = document.getElementById("pageTitle");
+        title.innerHTML = "Duplicate Template";
+      }
+    }
+  </script>
 </BaseLayout>
 
 <style lang="scss" scoped>
