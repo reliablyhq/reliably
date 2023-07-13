@@ -1,4 +1,4 @@
-FROM ubuntu:rolling AS build-venv
+FROM ubuntu:23.10 AS build-venv
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -19,7 +19,7 @@ RUN apt-get update && \
     apt-get remove -y build-essential gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
-FROM ubuntu:rolling
+FROM ubuntu:23.10
 
 LABEL org.opencontainers.image.authors="Reliably <contact@reliably.com>"
 LABEL org.opencontainers.image.vendor="Reliably"
