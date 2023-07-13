@@ -57,7 +57,7 @@ type: probe
 | **cluster_id**      | string |         | Yes      | Cluster ID                          |             |
 | **fleet_id**        | string |         | Yes      | Fleet ID                            |             |
 | **fleet_type**      | string | null    | No       | Fleet Type                          |             |
-| **instance_states** | list   | null    | No       | List of instance states to retrieve |
+| **instance_states** | list   | null    | No       | Instance States | List of instance states to retrieve | 
 
 - cluster_id: The cluster id
 - fleet_id: The instance fleet id

@@ -2,8 +2,8 @@
   "metadata": {
     "name": "check_configuration",
     "labels": [
-      "WireMock",
-      "Wiremock"
+      "Wiremock",
+      "WireMock"
     ],
     "annotations": null
   },
@@ -29,8 +29,8 @@
       "contributions": {},
       "description": null,
       "tags": [
-        "WireMock",
-        "Wiremock"
+        "Wiremock",
+        "WireMock"
       ],
       "configuration": {
         "c": {

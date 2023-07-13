@@ -10,7 +10,35 @@
     "provider": "chaostoolkit",
     "type": "experiment",
     "schema": {
-      "configuration": []
+      "configuration": [
+        {
+          "title": "Service",
+          "key": "entity",
+          "help": "Name of the service",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Relative Time",
+          "key": "relative_time",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Expected Failed Percentage",
+          "key": "failed_percentage",
+          "help": "",
+          "placeholder": "",
+          "default": "",
+          "type": "integer",
+          "required": true
+        }
+      ]
     },
     "template": {
       "version": "1.0.0",
@@ -20,7 +48,26 @@
       "tags": [
         "Dynatrace"
       ],
-      "configuration": {},
+      "configuration": {
+        "entity": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_ENTITY",
+          "default": "",
+          "env_var_type": "str"
+        },
+        "relative_time": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_RELATIVE_TIME",
+          "default": "",
+          "env_var_type": "str"
+        },
+        "failed_percentage": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FAILED_PERCENTAGE",
+          "default": "",
+          "env_var_type": "int"
+        }
+      },
       "extensions": [],
       "method": [
         {
@@ -30,7 +77,11 @@
             "type": "python",
             "module": "chaosdynatrace.dynatrace.probes",
             "func": "failure_rate",
-            "arguments": {}
+            "arguments": {
+              "entity": "${entity}",
+              "relative_time": "${relative_time}",
+              "failed_percentage": "${failed_percentage}"
+            }
           }
         }
       ]

@@ -11,7 +11,80 @@
     "provider": "chaostoolkit",
     "type": "experiment",
     "schema": {
-      "configuration": []
+      "configuration": [
+        {
+          "title": "Instance ID",
+          "key": "instance_id",
+          "help": "Cloud SQL instance identifier",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Storage URI",
+          "key": "storage_uri",
+          "help": "Cloud Storage URI to the SQL/CSV dump",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Databases",
+          "key": "database",
+          "help": "Name of the databases to export",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
+          "title": "Project ID",
+          "key": "project_id",
+          "help": "Google Cloud Project identifier",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": false
+        },
+        {
+          "title": "Dump Type",
+          "key": "file_type",
+          "help": "Dump file type: sql, csv",
+          "placeholder": "",
+          "default": "sql",
+          "type": "string",
+          "required": false
+        },
+        {
+          "title": "Table",
+          "key": "table",
+          "help": "Name of the table to export",
+          "placeholder": "",
+          "default": null,
+          "type": "string",
+          "required": false
+        },
+        {
+          "title": "Columns",
+          "key": "columns",
+          "help": "Which columns to export",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": false
+        },
+        {
+          "title": "Wait Until Complete",
+          "key": "wait_until_complete",
+          "help": "Wait until operation has completed",
+          "placeholder": "",
+          "default": true,
+          "type": "boolean",
+          "required": false
+        }
+      ]
     },
     "template": {
       "version": "1.0.0",
@@ -22,7 +95,53 @@
         "Google Cloud",
         "SQL"
       ],
-      "configuration": {},
+      "configuration": {
+        "instance_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_INSTANCE_ID",
+          "default": "",
+          "env_var_type": "str"
+        },
+        "storage_uri": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_STORAGE_URI",
+          "default": "",
+          "env_var_type": "str"
+        },
+        "database": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_DATABASE",
+          "default": "",
+          "env_var_type": "str"
+        },
+        "project_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PROJECT_ID",
+          "env_var_type": "str"
+        },
+        "file_type": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FILE_TYPE",
+          "default": "sql",
+          "env_var_type": "str"
+        },
+        "table": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TABLE",
+          "env_var_type": "str"
+        },
+        "columns": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_COLUMNS",
+          "env_var_type": "json"
+        },
+        "wait_until_complete": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_WAIT_UNTIL_COMPLETE",
+          "default": true,
+          "env_var_type": "bool"
+        }
+      },
       "extensions": [],
       "method": [
         {
@@ -32,7 +151,16 @@
             "type": "python",
             "module": "chaosgcp.sql.actions",
             "func": "export_data",
-            "arguments": {}
+            "arguments": {
+              "instance_id": "${instance_id}",
+              "storage_uri": "${storage_uri}",
+              "database": "${database}",
+              "project_id": "${project_id}",
+              "file_type": "${file_type}",
+              "table": "${table}",
+              "columns": "${columns}",
+              "wait_until_complete": "${wait_until_complete}"
+            }
           }
         }
       ]

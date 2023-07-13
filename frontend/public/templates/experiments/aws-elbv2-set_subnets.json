@@ -2,8 +2,8 @@
   "metadata": {
     "name": "set_subnets",
     "labels": [
-      "ELBv2",
-      "AWS"
+      "AWS",
+      "ELBv2"
     ],
     "annotations": null
   },
@@ -11,7 +11,26 @@
     "provider": "chaostoolkit",
     "type": "experiment",
     "schema": {
-      "configuration": []
+      "configuration": [
+        {
+          "title": "Load Balancer Names",
+          "key": "load_balancer_names",
+          "help": "",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        },
+        {
+          "title": "Subnet IDs",
+          "key": "subnet_ids",
+          "help": "List of subnet identifiers",
+          "placeholder": "",
+          "default": null,
+          "type": "object",
+          "required": true
+        }
+      ]
     },
     "template": {
       "version": "1.0.0",
@@ -19,10 +38,21 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "ELBv2",
-        "AWS"
+        "AWS",
+        "ELBv2"
       ],
-      "configuration": {},
+      "configuration": {
+        "load_balancer_names": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_LOAD_BALANCER_NAMES",
+          "env_var_type": "json"
+        },
+        "subnet_ids": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_SUBNET_IDS",
+          "env_var_type": "json"
+        }
+      },
       "extensions": [],
       "method": [
         {
@@ -32,7 +62,10 @@
             "type": "python",
             "module": "chaosaws.elbv2.actions",
             "func": "set_subnets",
-            "arguments": {}
+            "arguments": {
+              "load_balancer_names": "${load_balancer_names}",
+              "subnet_ids": "${subnet_ids}"
+            }
           }
         }
       ]

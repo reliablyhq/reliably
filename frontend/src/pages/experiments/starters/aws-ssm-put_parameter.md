@@ -52,15 +52,15 @@ type: action
 **Arguments**
 
 | Name                | Type    | Default | Required | Title              | Description                                       |
-| ------------------- | ------- | ------- | -------- | ------------------ | ------------------------------------------------- | ------------------- |
+| ------------------- | ------- | ------- | -------- | ------------------ | ------------------------------------------------- |
 | **name**            | string  |         | Yes      | Name               | Name of the parameter to set                      |
 | **value**           | string  |         | Yes      | Calue              | Value for the parameter                           |
 | **description**     | string  | null    | No       | Description        |                                                   |
-| **type**            | string  | null    | No       | Type               | Parameter Type                                    | Type such as String |
+| **type**            | string  | null    | No       | Parameter Type     | Type such as String |
 | **key_id**          | string  | null    | No       | KMS Key ID         | KMS key identifier to encrypt the value           |
 | **overwrite**       | boolean | false   | No       | Overwrite          | If the parameter exists, should it be overwritten |
 | **allowed_pattern** | string  | null    | No       | Validation Pattern | Regex to validate the parameter value             |
-| **tags**            | list    | null    | No       | tags               |                                                   |
+| **tags**            | list    | null    | No       | Tags               |                                                   |
 | **tier**            | string  | null    | No       | Tier               | Storage class                                     |
 | **policies**        | string  | null    | No       | Policies           | Storage policies                                  |
 | **data_type**       | string  | null    | No       | Data Type          | Validation data type for String value             |

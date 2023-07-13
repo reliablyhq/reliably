@@ -55,9 +55,9 @@ type: action
 **Arguments**
 
 | Name                    | Type | Default | Required | Title               | Description                |
-| ----------------------- | ---- | ------- | -------- | ------------------- | -------------------------- | --- |
+| ----------------------- | ---- | ------- | -------- | ------------------- | -------------------------- |
 | **load_balancer_names** | list |         | Yes      | Load Balancer Names |                            |
-| **subnet_ids**          | list |         | Yes      | Subnet IDs          | List of subnet identifiers |     |
+| **subnet_ids**          | list |         | Yes      | Subnet IDs          | List of subnet identifiers |
 
 - load_balancer_names: a list of load balancer names
 - subnet_ids: a list of subnet ids

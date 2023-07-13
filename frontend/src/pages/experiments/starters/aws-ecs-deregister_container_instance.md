@@ -55,7 +55,7 @@ type: action
 | --------------- | ------- | ------- | -------- | ------------------------------------------ | ------------------------------------- |
 | **cluster**     | string  |         | Yes      | Cluster                                    | Name of the target ECS cluster or ARN |
 | **instance_id** | string  |         | Yes      | Instance ID / ARN                          | Instance identifier or ARN            |
-| **force**       | boolean | false   | No       | Force unregistering the container instance |
+| **force**       | boolean | false   | No       | Force | Force unregistering the container instance |
 
 - cluster: The ECS cluster name or ARN or ARN
 - instance_id: The container instance id or ARN

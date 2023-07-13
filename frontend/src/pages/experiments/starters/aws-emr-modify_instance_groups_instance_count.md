@@ -54,10 +54,10 @@ type: action
 **Arguments**
 
 | Name               | Type    | Default | Required | Title      | Description                        |
-| ------------------ | ------- | ------- | -------- | ---------- | ---------------------------------- | --- |
+| ------------------ | ------- | ------- | -------- | ---------- | ---------------------------------- |
 | **cluster_id**     | string  |         | Yes      | Cluster ID |                                    |
 | **group_id**       | string  |         | Yes      | Group ID   |                                    |
-| **instance_count** | integer |         | Yes      | Group Size | Target size for the instance group |     |
+| **instance_count** | integer |         | Yes      | Group Size | Target size for the instance group |
 
 - cluster_id: The cluster id
 - group_id: The instance group id

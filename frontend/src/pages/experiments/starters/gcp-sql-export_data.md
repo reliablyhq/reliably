@@ -57,7 +57,7 @@ type: action
 | **storage_uri**         | string  |         | Yes      | Storage URI              | Cloud Storage URI to the SQL/CSV dump |
 | **database**            | string  |         | Yes      | Databases                | Name of the databases to export       |
 | **project_id**          | string  | null    | No       | Project ID               | Google Cloud Project identifier       |
-| **file_type**           | string  | "sql"   | No       | Dump file type: sql, csv |
+| **file_type**           | string  | "sql"   | No       | Dump Type | Dump file type: sql, csv |
 | **table**               | string  | null    | No       | Table                    | Name of the table to export           |
 | **columns**             | list    | null    | No       | Columns                  | Which columns to export               |
 | **wait_until_complete** | boolean | true    | No       | Wait Until Complete      | Wait until operation has completed    |

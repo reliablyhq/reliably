@@ -56,7 +56,7 @@ type: action
 | **service**      | string  | null                          | No       | Service                       | Name of the target service      |
 | **task_count**   | integer | null                          | No       | Task Count                    | Number of tasks to stop         |
 | **task_percent** | integer | null                          | No       | Task Percent                  | Volume of tasks (0-100) to stop |
-| **reason**       | string  | "Reliably Planned Experiment" | No       | Reason why stopping the tasks |
+| **reason**       | string  | "Reliably Planned Experiment" | No       | Reason | Reason why stopping the tasks |
 
 - cluster: The ECS cluster name or ARN, if not provided, the
   default cluster will be picked up.

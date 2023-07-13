@@ -50,7 +50,7 @@ type: action
 | **cluster** | string |                               | Yes      | Cluster                      | Name of the target ECS cluster |
 | **service** | string | null                          | No       | Service                      | Name of the target service     |
 | **task_id** | string | null                          | No       | Task ID                      | Task identifier to stop        |
-| **reason**  | string | "Reliably Planned Experiment" | No       | Reason why stopping the task |
+| **reason**  | string | "Reliably Planned Experiment" | No       | Reason | Reason why stopping the task |
 
 **Signature**
 

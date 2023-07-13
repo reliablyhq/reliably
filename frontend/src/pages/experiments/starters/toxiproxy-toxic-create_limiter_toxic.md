@@ -58,7 +58,7 @@ type: action
 | --------------- | ------- | ------- | -------- | ---------------------------------------------- | ------------------------ |
 | **for_proxy**   | string  |         | Yes      | Target Proxy                                   | Proxy to add toxic to    |
 | **toxic_name**  | string  |         | Yes      | Toxic Name                                     | Name of the toxic to add |
-| **bytes_limit** | integer |         | Yes      | Limit at which the connection should be closed |
+| **bytes_limit** | integer |         | Yes      | Bytes Limit | Limit at which the connection should be closed |
 
 **Signature**
 

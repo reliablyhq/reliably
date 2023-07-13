@@ -54,8 +54,8 @@ type: probe
 **Arguments**
 
 | Name                  | Type    | Default | Required | Title                      | Description         |
-| --------------------- | ------- | ------- | -------- | -------------------------- | ------------------- | --- |
-| **entity**            | string  |         | Yes      | Service                    | Name of the service |     |
+| --------------------- | ------- | ------- | -------- | -------------------------- | ------------------- |
+| **entity**            | string  |         | Yes      | Service                    | Name of the service |
 | **relative_time**     | string  |         | Yes      | Relative Time              |                     |
 | **failed_percentage** | integer |         | Yes      | Expected Failed Percentage |                     |
 

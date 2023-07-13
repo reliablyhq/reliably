@@ -55,7 +55,7 @@ type: action
 | **status**      | string | null    | No       | Status                                            | Bucket status: Enabled, Suspended                         |
 | **owner**       | string | null    | No       | Owner                                             | Account ID of the bucket owner                            |
 | **mfa**         | string | null    | No       | MFA Serial                                        | Serial number and value from device in the form "SN Code" |
-| **mfa_delete**  | string | null    | No       | Whether the MFA deletion is enabled on the bucket |
+| **mfa_delete**  | string | null    | No       | MFA Delete Enabled | Whether the MFA deletion is enabled on the bucket |
 
 - bucket_name: The S3 bucket name
 - status: "Enabled" to turn on versioning, "Suspended" to disable

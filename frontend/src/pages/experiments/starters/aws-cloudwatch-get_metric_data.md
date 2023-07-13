@@ -58,7 +58,7 @@ type: probe
 | **metric_name**     | string  |         | Yes      | Metric Name                                                                          | Name of the metric to fetch data for                                |
 | **dimension_name**  | string  | null    | No       | Dimension Name                                                                       | Name of a dimension of the metric, or use dimensions below          |
 | **dimension_value** | string  | null    | No       | Dimension Value                                                                      | Value for the dimension name above when set                         |
-| **dimensions**      | list    | null    | No       | List of dimension objects to fetch data for, when not using a single dimension above |
+| **dimensions**      | list    | null    | No       | Dimensions | List of dimension objects to fetch data for, when not using a single dimension above |
 | **statistic**       | string  | null    | No       | Statistics                                                                           | Type of data to return: Average, Sum, Minimum, Maximum, SampleCount |
 | **unit**            | string  | null    | No       | Unit Type                                                                            | The unit type of the data to collect                                |
 | **duration**        | integer | 300     | No       | Duration                                                                             | How far back should we start from the offset in seconds             |
