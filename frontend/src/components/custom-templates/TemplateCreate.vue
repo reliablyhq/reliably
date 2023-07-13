@@ -386,6 +386,9 @@ function getConfKeys() {
           } else if (typeof conf[k] === "number") {
             dflt = conf[k] === null ? "" : (conf[k]! as string);
             type = "float";
+          } else if (typeof conf[k] === "boolean") {
+            dflt = conf[k] === null ? "" : (conf[k]! as string);
+            type = "boolean";
           } else if (Array.isArray(conf[k])) {
             dflt = (conf[k] as string[]).join(", ");
             type = "object";
