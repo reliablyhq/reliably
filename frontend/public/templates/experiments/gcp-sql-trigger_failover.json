@@ -35,7 +35,6 @@
           "key": "settings_version",
           "help": "Current settings version of the instance",
           "placeholder": "",
-          "default": null,
           "type": "integer",
           "required": false
         }

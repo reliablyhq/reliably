@@ -35,7 +35,6 @@
           "key": "task_count",
           "help": "Number of tasks to stop",
           "placeholder": "",
-          "default": null,
           "type": "integer",
           "required": false
         },
@@ -44,7 +43,6 @@
           "key": "task_percent",
           "help": "Volume of tasks (0-100) to stop",
           "placeholder": "",
-          "default": null,
           "type": "integer",
           "required": false
         },

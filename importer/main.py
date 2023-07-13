@@ -356,6 +356,9 @@ def run(
                 "required": False if arg["required"].lower() in ("false", "no") else True
             })
 
+            if arg["default"] is None and arg["type"] in ("float", "integer"):
+                t["spec"]["schema"]["configuration"][-1].pop("default")
+
         t["spec"]["template"]["title"] = meta["description"]
         t["spec"]["template"]["description"] = DESCRIPTIONS.get(meta["type"])
         t["spec"]["template"]["tags"] = labels

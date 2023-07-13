@@ -35,7 +35,6 @@
           "key": "instance_count",
           "help": "The amount of instances to detach, or set the percentage below",
           "placeholder": "",
-          "default": null,
           "type": "integer",
           "required": false
         },
@@ -44,7 +43,6 @@
           "key": "instance_percent",
           "help": "The percentage of instances to detach, or set the number above",
           "placeholder": "",
-          "default": null,
           "type": "integer",
           "required": false
         },

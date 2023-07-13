@@ -35,7 +35,6 @@
           "key": "decommission_timeout",
           "help": "",
           "placeholder": "",
-          "default": null,
           "type": "integer",
           "required": false
         },
@@ -62,7 +61,6 @@
           "key": "termination_timeout",
           "help": "",
           "placeholder": "",
-          "default": null,
           "type": "integer",
           "required": false
         }

@@ -35,7 +35,6 @@
           "key": "on_demand_capacity",
           "help": "",
           "placeholder": "",
-          "default": null,
           "type": "integer",
           "required": false
         },
@@ -44,7 +43,6 @@
           "key": "spot_capacity",
           "help": "",
           "placeholder": "",
-          "default": null,
           "type": "integer",
           "required": false
         }

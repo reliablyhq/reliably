@@ -2,8 +2,8 @@
   "metadata": {
     "name": "drain_nodes",
     "labels": [
-      "Kubernetes",
-      "Node"
+      "Node",
+      "Kubernetes"
     ],
     "annotations": null
   },
@@ -53,7 +53,6 @@
           "key": "count",
           "help": "The number of nodes to drain",
           "placeholder": "",
-          "default": null,
           "type": "integer",
           "required": false
         },
@@ -83,8 +82,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Kubernetes",
-        "Node"
+        "Node",
+        "Kubernetes"
       ],
       "configuration": {
         "name": {
