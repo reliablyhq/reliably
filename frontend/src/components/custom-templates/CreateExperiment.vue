@@ -267,6 +267,26 @@ function updateConfiguration(
       (target as EnvConfiguration).type === "env"
     ) {
       (experiment.value.configuration[key] as EnvConfiguration).default = value;
+      if (value !== null) {
+        (experiment.value.configuration[key] as EnvConfiguration).default =
+          value;
+      } else {
+        const evt = (experiment.value.configuration[key] as EnvConfiguration)
+          .env_var_type;
+        if (evt === "int" || evt === "float" || evt === "bool") {
+          delete (experiment.value.configuration[key] as EnvConfiguration)
+            .default;
+        } else if (evt === "str") {
+          (experiment.value.configuration[key] as EnvConfiguration).default =
+            "";
+        } else if (evt === "json") {
+          (experiment.value.configuration[key] as EnvConfiguration).default =
+            null;
+        } else {
+          delete (experiment.value.configuration[key] as EnvConfiguration)
+            .default;
+        }
+      }
     } else {
       let evt: string = "";
       if (type === "string") {
