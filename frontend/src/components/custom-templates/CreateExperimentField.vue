@@ -19,7 +19,7 @@
             v-model="internalValue"
             :id="`preview-${index}-true`"
             :required="configuration.required"
-            @blur="emitConfiguration"
+            @input="emitConfiguration"
           />
           <label :for="`preview-${index}-true`">True</label>
         </div>
@@ -29,7 +29,7 @@
             value="false"
             v-model="internalValue"
             :id="`preview-${index}-false`"
-            @blur="emitConfiguration"
+            @input="emitConfiguration"
           />
           <label :for="`preview-${index}-false`">False</label>
         </div>
@@ -50,7 +50,7 @@
         :id="`preview-${index}`"
         v-model="(internalValue as string)"
         :placeholder="configuration.placeholder"
-        @blur="emitConfiguration"
+        @input="emitConfiguration"
       />
       <p v-if="configuration.help !== ''" class="inputWrapper__help">
         {{ configuration.help }}
@@ -74,7 +74,7 @@
         :placeholder="configuration.placeholder"
         :required="configuration.required"
         v-model="internalValue"
-        @blur="emitConfiguration"
+        @input="emitConfiguration"
       />
       <p v-if="configuration.help !== ''" class="inputWrapper__help">
         {{ configuration.help }}
@@ -94,7 +94,7 @@
         :placeholder="configuration.placeholder"
         :required="configuration.required"
         v-model="internalValue"
-        @blur="emitConfiguration"
+        @input="emitConfiguration"
       />
       <p v-if="configuration.help !== ''" class="inputWrapper__help">
         {{ configuration.help }}
@@ -138,6 +138,7 @@ const emit = defineEmits<{
 }>();
 
 function emitConfiguration() {
+  console.log("emit conf");
   if (previewMode === undefined || previewMode.value === false) {
     emit(
       "updateConfiguration",
