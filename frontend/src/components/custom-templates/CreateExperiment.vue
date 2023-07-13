@@ -266,8 +266,7 @@ function updateConfiguration(
       hasProp(target as object, "type") &&
       (target as EnvConfiguration).type === "env"
     ) {
-      (experiment.value.configuration[key] as EnvConfiguration).default = value;
-      if (value !== null) {
+      if (value !== null && value !== undefined) {
         (experiment.value.configuration[key] as EnvConfiguration).default =
           value;
       } else {
@@ -300,7 +299,7 @@ function updateConfiguration(
       } else if (type === "object") {
         evt = "json";
       }
-      if (value !== null) {
+      if (value !== null && value !== undefined) {
         experiment.value.configuration[key] = {
           key: key.toUpperCase(),
           type: "env",
