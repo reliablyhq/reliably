@@ -1,7 +1,7 @@
 <template>
-  <div class="createTemplate">
-    <section class="importExperiment">
-      <h2>1. Import an experiment or template</h2>
+  <div v-if="!isLoading" class="createTemplate">
+    <section v-if="!isDuplicating" class="importExperiment">
+      <h2>Import an experiment or template</h2>
       <p>
         Import a template or an existing experiment with a
         <code>configuration</code> block. In the later case, you will be able to
@@ -44,7 +44,7 @@
         </div>
       </div>
     </section>
-    <p v-if="experiment === ''">
+    <p v-if="experiment === '' && !isDuplicating">
       Import an experiment with a <code>configuration</code> declaration.
     </p>
     <div v-else-if="inputType === 'template'">
@@ -56,7 +56,7 @@
     </div>
     <div v-else-if="hasConfiguration">
       <section class="editMetadata">
-        <h2>2. Template metadata</h2>
+        <h2>Template metadata</h2>
         <form class="form">
           <fieldset>
             <div class="inputWrapper">
@@ -95,7 +95,7 @@
       </section>
       <section class="editTemplate">
         <form class="form editTemplate__form">
-          <h2>3. Edit template</h2>
+          <h2>Edit template</h2>
           <p>
             Create the fields that will be displayed to users when creating an
             experiment from your template.
@@ -338,7 +338,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, onMounted } from "vue";
+import { useStore } from "@nanostores/vue";
 
 import TemplateImportPaste from "@/components/custom-templates/TemplateImportPaste.vue";
 import TemplateImportUpload from "@/components/custom-templates/TemplateImportUpload.vue";
@@ -353,13 +354,42 @@ import type {
 } from "@/types/experiments";
 import type { TemplateField, TemplateCreate } from "@/types/templates";
 
-import { createTemplate } from "@/stores/templates";
+import { template, fetchTemplate, createTemplate } from "@/stores/templates";
 import { hasProp } from "@/utils/objects";
 
+const isLoading = ref<boolean>(false);
+const isDuplicating = ref<boolean>(false);
 const displayedImport = ref<string>("paste");
 const experiment = ref<string>("");
 const experimentJson = ref<ExperimentDefinition | TemplateCreate | null>(null);
 const confKeys = ref<string[]>([]);
+
+async function handleDuplication() {
+  let location = window.location;
+  let params = new URLSearchParams(location.search);
+  if (params.has("duplicate")) {
+    const id = params.get("duplicate");
+    if (id !== null) {
+      isDuplicating.value = true;
+      await fetchTemplate(id);
+      const source = useStore(template);
+      setType("experiment");
+      experimentJson.value = source.value?.manifest.spec
+        .template! as ExperimentDefinition;
+      if (source.value?.manifest.spec.schema.configuration !== undefined) {
+        templateFields.value = source.value?.manifest.spec.schema
+          .configuration as TemplateField[];
+        source.value?.manifest.spec.schema.configuration.forEach((c) => {
+          confKeys.value.push(c.key);
+        });
+      }
+      templateTitle.value = source.value?.manifest.metadata.name!;
+      if (source.value?.manifest.metadata.labels !== undefined) {
+        templateLabels.value = source.value?.manifest.metadata.labels.join();
+      }
+    }
+  }
+}
 
 function experimentToJson() {
   if (experiment.value === "") {
@@ -593,10 +623,25 @@ watch(experiment, async () => {
   getConfKeys();
   initiallySetEnvVarTypes();
 });
+
+onMounted(async () => {
+  isLoading.value = true;
+  await handleDuplication();
+  isLoading.value = false;
+});
 </script>
 
 <style lang="scss" scoped>
 .createTemplate {
+  counter-reset: section;
+
+  h2 {
+    &::before {
+      counter-increment: section;
+      content: counter(section) ". ";
+    }
+  }
+
   p {
     max-width: 70ch;
   }

@@ -22,6 +22,12 @@
           Delete template
         </button>
         <a
+          :href="`/experiments/custom-templates/new/?duplicate=${temp.id}`"
+          class="button button--primary"
+        >
+          Duplicate template
+        </a>
+        <a
           :href="`/experiments/custom-templates/create/?id=${temp.id}`"
           class="button button--creative"
         >

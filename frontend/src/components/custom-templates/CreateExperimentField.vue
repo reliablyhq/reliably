@@ -138,7 +138,6 @@ const emit = defineEmits<{
 }>();
 
 function emitConfiguration() {
-  console.log("emit conf");
   if (previewMode === undefined || previewMode.value === false) {
     emit(
       "updateConfiguration",
