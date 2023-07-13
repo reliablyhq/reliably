@@ -314,7 +314,9 @@ const isSubmitDisabled = computed<boolean>(() => {
         definitionK8sUseDefaultManifest.value === false &&
         definitionK8sCredentials.value === "") ||
       (definitionK8sUseDefaultManifest.value === false &&
-        definitionK8sManifest.value === "")
+        definitionK8sManifest.value === "") ||
+      (definitionK8sUseInClusterCredentials.value === false &&
+        definitionK8sCredentials.value === "")
     );
   } else {
     return true;
