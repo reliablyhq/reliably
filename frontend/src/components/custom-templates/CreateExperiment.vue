@@ -280,12 +280,40 @@ function updateConfiguration(
       } else if (type === "object") {
         evt = "json";
       }
-      experiment.value.configuration[key] = {
-        key: key.toUpperCase(),
-        type: "env",
-        env_var_type: evt,
-        default: value,
-      };
+      if (value !== null) {
+        experiment.value.configuration[key] = {
+          key: key.toUpperCase(),
+          type: "env",
+          env_var_type: evt,
+          default: value,
+        };
+      } else if (evt === "int" || evt === "float" || evt === "bool") {
+        experiment.value.configuration[key] = {
+          key: key.toUpperCase(),
+          type: "env",
+          env_var_type: evt,
+        };
+      } else if (evt === "str") {
+        experiment.value.configuration[key] = {
+          key: key.toUpperCase(),
+          type: "env",
+          env_var_type: evt,
+          default: "",
+        };
+      } else if (evt === "json") {
+        experiment.value.configuration[key] = {
+          key: key.toUpperCase(),
+          type: "env",
+          env_var_type: evt,
+          default: null,
+        };
+      } else {
+        experiment.value.configuration[key] = {
+          key: key.toUpperCase(),
+          type: "env",
+          env_var_type: evt,
+        };
+      }
     }
   }
   requiredFieldsStatus.value[index] = newStatus;
