@@ -26,6 +26,14 @@
       >
         <EyeIcon />
       </a>
+      <a
+        :href="`/experiments/custom-templates/new/?duplicate=${template.id}`"
+        class="button button--icon hasTooltip hasTooltip--bottom-center"
+        aria-label="Duplicate"
+        label="Duplicate"
+      >
+        <CopyIcon />
+      </a>
       <DeleteButton @click.prevent="displayDelete" />
     </div>
     <ModalWindow
@@ -57,6 +65,7 @@ import TagList from "@/components/_ui/TagList.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
 import EyeIcon from "@/components/svg/EyeIcon.vue";
+import CopyIcon from "@/components/svg/CopyIcon.vue";
 
 const props = defineProps<{
   template: Template;

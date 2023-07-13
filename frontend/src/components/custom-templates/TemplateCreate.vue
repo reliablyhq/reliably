@@ -357,7 +357,7 @@ import type { TemplateField, TemplateCreate } from "@/types/templates";
 import { template, fetchTemplate, createTemplate } from "@/stores/templates";
 import { hasProp } from "@/utils/objects";
 
-const isLoading = ref<boolean>(false);
+const isLoading = ref<boolean>(true);
 const isDuplicating = ref<boolean>(false);
 const displayedImport = ref<string>("paste");
 const experiment = ref<string>("");
