@@ -222,11 +222,12 @@ async def configure_workflow(
             )
             return gh_workflow_id
         else:
+            msg = r.json()
             logger.error(
                 f"Failed to schedule plan {plan_id}: "
-                f"{r.status_code} - {r.json()}"
+                f"{r.status_code} - {msg}"
             )
-    return None
+            raise PlanFailedError(plan_id, msg.get("message", str(msg)))
 
 
 async def trigger_workflow(
@@ -256,10 +257,12 @@ async def trigger_workflow(
         if r.status_code == 204:
             logger.info(f"Plan {plan_id} triggered")
         else:
+            msg = r.json()
             logger.error(
                 f"Failed to trigger workflow {workflow_id}: "
-                f"{r.status_code} - {r.json()}"
+                f"{r.status_code} - {msg}"
             )
+            raise PlanFailedError(plan_id, msg.get("message", str(msg)))
 
 
 async def delete_workflow(plan: schemas.Plan, git: GitHubContext) -> None:
