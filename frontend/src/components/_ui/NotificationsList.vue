@@ -9,7 +9,10 @@
         >{{ notifs.length }} <button @click.prevent="clear">Clear</button></span
       >
     </h2>
-    <ul class="list-reset">
+    <ul v-if="notifs.length > 0" class="notifications__lastest list-reset">
+      <NotificationItem :n="notifs[0]" />
+    </ul>
+    <ul class="notifications__all list-reset">
       <NotificationItem :n="n" v-for="(n, index) in notifs" :key="index" />
     </ul>
   </section>
@@ -96,11 +99,6 @@ onMounted(() => {});
   }
 
   ul {
-    height: 0;
-    margin-top: 0;
-    margin-bottom: 0;
-    overflow: hidden;
-
     > li {
       position: relative;
 
@@ -109,6 +107,13 @@ onMounted(() => {});
       height: auto;
       margin-top: var(--space-small);
     }
+  }
+
+  &__all {
+    height: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    overflow: hidden;
   }
 
   &--hidden {
@@ -132,10 +137,14 @@ onMounted(() => {});
       }
     }
 
-    ul {
+    .notifications__all {
       height: auto;
       max-height: 80vh;
       overflow-y: auto;
+    }
+
+    .notifications__lastest {
+      display: none;
     }
   }
 }
