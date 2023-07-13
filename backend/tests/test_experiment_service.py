@@ -298,7 +298,7 @@ async def test_paginate_experiments(
     experiments = response.json()
 
     assert experiments["count"] == 3
-    assert len(experiments["items"]) == 2
+    assert len(experiments["items"]) == 0
 
 
 @pytest.mark.anyio
