@@ -382,9 +382,44 @@ const isSubmitDisabled = computed<boolean>(() => {
 
 async function createExperiment() {
   if (experiment.value !== null) {
+    if (action.value !== null && id.value === undefined) {
+      postProcessExperiment(experiment.value);
+    }
     experiment.value.contributions = contributions.value;
     experiment.value.tags = tags.value;
     importExperiment({ experiment: JSON.stringify(experiment.value) });
+  }
+}
+
+/*
+ * postProcessExperiment() delete the method arguments for which the
+ * configuration environment variable provides no default value.
+ * It also deletes the environment variable.
+ * This aims at preventing unwanted behaviours when Chaos Toolkit runs the
+ * experiment and expects a null value when no default is set, while maintaining
+ * the Reliably app behaviour of not setting a default value to null when none
+ * is provided.
+ * IT SHOULD ONLY BE CALLED WHEN THE TEMPLATE HAS BEEN CALLED FROM A STARTER,
+ * that is if action.value !== null and id.value === undefined
+ * (one should never go without the other).
+ */
+function postProcessExperiment(e: ExperimentDefinition) {
+  if (e.configuration !== undefined) {
+    const keys = Object.keys(e.configuration);
+    const method = e.method;
+    if (method !== undefined) {
+      const args = method[0].provider.arguments;
+      if (args !== undefined) {
+        keys.forEach((key) => {
+          if (
+            (e.configuration![key] as EnvConfiguration).default === undefined
+          ) {
+            delete (args as { [key: string]: string })[key];
+            delete e.configuration![key];
+          }
+        });
+      }
+    }
   }
 }
 
