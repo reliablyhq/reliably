@@ -33,6 +33,7 @@ RUN apt-get update && apt-get install -y curl python3.11 python3-distutils && \
     chown svc:svc ./aws-iam-authenticator && \
     mv ./aws-iam-authenticator /home/svc/aws-iam-authenticator && \
     apt-get remove -y curl && \
+    apt-get remove --auto-remove -y golang-go && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
