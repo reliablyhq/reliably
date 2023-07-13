@@ -154,17 +154,18 @@ dependencies = [
 
 [[package]]
 name = "azure-mgmt-compute"
-version = "20.0.0"
+version = "30.0.0"
+requires_python = ">=3.7"
 summary = "Microsoft Azure Compute Management Client Library for Python"
 dependencies = [
     "azure-common~=1.1",
-    "azure-mgmt-core<2.0.0,>=1.2.0",
-    "msrest>=0.6.21",
+    "azure-mgmt-core<2.0.0,>=1.3.2",
+    "isodate<1.0.0,>=0.6.1",
 ]
 
 [[package]]
 name = "azure-mgmt-containerservice"
-version = "22.0.0"
+version = "24.0.0"
 requires_python = ">=3.7"
 summary = "Microsoft Azure Container Service Management Client Library for Python"
 dependencies = [
@@ -184,7 +185,7 @@ dependencies = [
 
 [[package]]
 name = "azure-mgmt-netapp"
-version = "9.0.1"
+version = "10.0.0"
 requires_python = ">=3.7"
 summary = "Microsoft Azure NetApp Files Management Client Library for Python"
 dependencies = [
@@ -195,13 +196,13 @@ dependencies = [
 
 [[package]]
 name = "azure-mgmt-network"
-version = "21.0.1"
+version = "23.1.0"
 requires_python = ">=3.7"
 summary = "Microsoft Azure Network Management Client Library for Python"
 dependencies = [
     "azure-common~=1.1",
-    "azure-mgmt-core<2.0.0,>=1.3.1",
-    "msrest>=0.6.21",
+    "azure-mgmt-core<2.0.0,>=1.3.2",
+    "isodate<1.0.0,>=0.6.1",
 ]
 
 [[package]]
@@ -238,12 +239,13 @@ dependencies = [
 
 [[package]]
 name = "azure-mgmt-web"
-version = "3.0.0"
+version = "7.1.0"
+requires_python = ">=3.7"
 summary = "Microsoft Azure Web Apps Management Client Library for Python"
 dependencies = [
     "azure-common~=1.1",
-    "azure-mgmt-core<2.0.0,>=1.2.0",
-    "msrest>=0.6.21",
+    "azure-mgmt-core<2.0.0,>=1.3.2",
+    "isodate<1.0.0,>=0.6.1",
 ]
 
 [[package]]
@@ -345,24 +347,24 @@ dependencies = [
 
 [[package]]
 name = "chaostoolkit-azure"
-version = "0.15.4"
+version = "0.16.0"
 requires_python = ">=3.7"
 summary = "Chaos Toolkit Extension for Microsoft Azure"
 dependencies = [
-    "azure-identity~=1.6",
+    "azure-identity>=1.6",
     "azure-keyvault-secrets",
-    "azure-mgmt-compute~=20.0",
-    "azure-mgmt-containerservice~=22.0.0",
-    "azure-mgmt-netapp~=9.0.1",
-    "azure-mgmt-network~=21.0.1",
-    "azure-mgmt-rdbms~=10.1",
-    "azure-mgmt-resourcegraph~=8.0",
-    "azure-mgmt-storage~=21.0.0",
-    "azure-mgmt-web~=3.0",
+    "azure-mgmt-compute>=20.0",
+    "azure-mgmt-containerservice>=22.0",
+    "azure-mgmt-netapp>=9.0",
+    "azure-mgmt-network>=21.0.1",
+    "azure-mgmt-rdbms>=10.1",
+    "azure-mgmt-resourcegraph>=8.0",
+    "azure-mgmt-storage>=21.0.0",
+    "azure-mgmt-web>=3.0",
     "chaostoolkit-lib>=1.1.2",
     "dateparser",
     "logzero",
-    "msrestazure~=0.6",
+    "msrestazure>=0.6",
     "pg8000",
     "requests",
 ]
@@ -2131,25 +2133,25 @@ content_hash = "sha256:d9fb8c80dbc9143651a41d4b7adea43fba4c61a30055adb7034b4e7e7
     {url = "https://files.pythonhosted.org/packages/5c/a1/78ecabf98e97d600dcac1559ff64b4bc9f84eca126c0aeba859916832b0c/azure-keyvault-secrets-4.7.0.zip", hash = "sha256:77ee2534ba651a1f306c85d7b505bc3ccee8fea77450ebafafc26aec16e5445d"},
     {url = "https://files.pythonhosted.org/packages/d0/cf/92298854e657c29d31f9b028dec3ce9802467bff97c74d6c4145e9cfa96f/azure_keyvault_secrets-4.7.0-py3-none-any.whl", hash = "sha256:a16c7e6dfa9cba68892bb6fcb905bf2e2ec1f2a6dc05522b61df79621e050901"},
 ]
-"azure-mgmt-compute 20.0.0" = [
-    {url = "https://files.pythonhosted.org/packages/25/f8/f1c173961b9076052304fd58aefea6ba895c2d70fade7302267791b4251d/azure-mgmt-compute-20.0.0.zip", hash = "sha256:7920bea2e11d78fa616992813aea470a8fb50eab2e646e032e138f93d53b70e8"},
-    {url = "https://files.pythonhosted.org/packages/2d/57/1daace236fb0e67ad8a9f303e8459f34934266315ab20fe95a0ef5580e5d/azure_mgmt_compute-20.0.0-py2.py3-none-any.whl", hash = "sha256:497c16bdcc69dced0f571f3b4c62d5420a1c1a3f86d82cf4a9dd21a95b8b087b"},
+"azure-mgmt-compute 30.0.0" = [
+    {url = "https://files.pythonhosted.org/packages/62/3f/e36f431dc5e993b195931664b2fafe77b133fb3ed75fb26b66a2442c30b5/azure_mgmt_compute-30.0.0-py3-none-any.whl", hash = "sha256:004fc790f6ed70cd17a45a3c3ebc0665391c96f101ee80eb8738330a53f0d959"},
+    {url = "https://files.pythonhosted.org/packages/d8/3f/651b3ddfe3849bbdc247ea4a75a506137d1ecdfb460b70dfff81c42e5bb0/azure-mgmt-compute-30.0.0.zip", hash = "sha256:7320fbafc392770b03ed02b68760185e6094552ed98d7fd5ea77210a5a513c78"},
 ]
-"azure-mgmt-containerservice 22.0.0" = [
-    {url = "https://files.pythonhosted.org/packages/1d/b6/a20734150c45c7b8fcbcdabe0c049f8a17e35157a91859394cbfb7cc0bfe/azure_mgmt_containerservice-22.0.0-py3-none-any.whl", hash = "sha256:14a2362a4454841f323b15cd70e927f7598e6cd50a4dad6330a269035f181abc"},
-    {url = "https://files.pythonhosted.org/packages/8a/dc/d8491bbfd18dfdcbbae5d676b0725d7a0dd4be4133dd212f476e2790b4c9/azure-mgmt-containerservice-22.0.0.zip", hash = "sha256:fe71d1f35296dd569e3f6c8e4969c20ef646cb1af32bc7c09fd4bf4518018729"},
+"azure-mgmt-containerservice 24.0.0" = [
+    {url = "https://files.pythonhosted.org/packages/66/6d/580a6ef23acc9f8ed0b09131e9b5e8317a4364ca71998965a952c258c497/azure_mgmt_containerservice-24.0.0-py3-none-any.whl", hash = "sha256:c0e67b8ff994d0698598df7b9465efac6f5e74877d5f3b0ce0156a58d4e0816a"},
+    {url = "https://files.pythonhosted.org/packages/e6/2c/e0bd81c6144063d3c6c46b55afd4a245e298739e1c0cf92234c413618c1b/azure-mgmt-containerservice-24.0.0.zip", hash = "sha256:b14a772c356c7350e655fe0775a5c6483784be6004db07921c74f12ff070464f"},
 ]
 "azure-mgmt-core 1.4.0" = [
     {url = "https://files.pythonhosted.org/packages/14/95/2b2085e40f4b9de88ad256428a669583066d8ab348fc19110c7d04c3189b/azure-mgmt-core-1.4.0.zip", hash = "sha256:d195208340094f98e5a6661b781cde6f6a051e79ce317caabd8ff97030a9b3ae"},
     {url = "https://files.pythonhosted.org/packages/b1/5a/3a31578b840600dffb75f3ffb383cc4c5e8ea0d06a1085f86b17e18c3193/azure_mgmt_core-1.4.0-py3-none-any.whl", hash = "sha256:81071675f186a585555ef01816f2774d49c1c9024cb76e5720c3c0f6b337bb7d"},
 ]
-"azure-mgmt-netapp 9.0.1" = [
-    {url = "https://files.pythonhosted.org/packages/04/b6/e0765c035afdd42256af0c783cd1522496335999d0bf8bd106009dba7f54/azure_mgmt_netapp-9.0.1-py3-none-any.whl", hash = "sha256:cc613107c29281b8736526ccac01458ff16e0d4987c7a09ccf17d3b819af097f"},
-    {url = "https://files.pythonhosted.org/packages/b3/47/688c7a7d7ecea47824a3948ae89db6eb270cffbd83b0b68e6dfae2ffd5d9/azure-mgmt-netapp-9.0.1.zip", hash = "sha256:3d844c396689517ad182a5b7fa92c163e2fa1ef5355a53ef69ab457b83bb458f"},
+"azure-mgmt-netapp 10.0.0" = [
+    {url = "https://files.pythonhosted.org/packages/99/8f/cedcf117b82d38d6c872425d1accdbabdac29fe9126fd7dfea8eabf2a707/azure_mgmt_netapp-10.0.0-py3-none-any.whl", hash = "sha256:d8b0c33e40db24494e13040623abd9e858423cbde62513757831c32b8924e694"},
+    {url = "https://files.pythonhosted.org/packages/ee/bd/82e8ee14fa61db2ef53aafb8f5b31efcc7748cae851f5c0567afb1903a2d/azure-mgmt-netapp-10.0.0.zip", hash = "sha256:f7e717b18f10af976cf65630dfd76e59d72a9ba4144de7506e39fcc7acc9a321"},
 ]
-"azure-mgmt-network 21.0.1" = [
-    {url = "https://files.pythonhosted.org/packages/24/a2/6e43965ed6bd51ed0be0d5ba46dfd1be462eb5bd99f1f0c995f73606f91e/azure_mgmt_network-21.0.1-py3-none-any.whl", hash = "sha256:8723b76d65772f9a3c9a7f22ffcf05ee5617207812ba4a7c0d29a132ff2f3345"},
-    {url = "https://files.pythonhosted.org/packages/44/9c/02b7938dddf0ad3bb1f6e231d72e91ccbdb6b9bf65251e7aa04c8b0a0cb1/azure-mgmt-network-21.0.1.zip", hash = "sha256:ecf76e3e0d092b87ffdeafdbe69ab9f138ea564f88bbebf16be6892839d2732f"},
+"azure-mgmt-network 23.1.0" = [
+    {url = "https://files.pythonhosted.org/packages/56/f2/a54035018031b3f8f8fd80d08dd1284327f2438f71d96e3cb42bc7c6ed16/azure_mgmt_network-23.1.0-py3-none-any.whl", hash = "sha256:83afb63fdf7a526a4b2ee32e0a6038e9d05d4182bcaac1e0190a59152165648d"},
+    {url = "https://files.pythonhosted.org/packages/97/fe/db7cedb698a4b6e36541db499c7fe3e87d218e7068562404adee56df63a0/azure-mgmt-network-23.1.0.zip", hash = "sha256:37172699113831d7ce1bb9da35c635007c73cffc549a85a58f55542b54b12bf3"},
 ]
 "azure-mgmt-rdbms 10.1.0" = [
     {url = "https://files.pythonhosted.org/packages/51/3c/c1e03a11cf3dc2567ba947cc196d695d125d0d0e86af6731a7c067c5404a/azure-mgmt-rdbms-10.1.0.zip", hash = "sha256:a87d401c876c84734cdd4888af551e4a1461b4b328d9816af60cb8ac5979f035"},
@@ -2163,9 +2165,9 @@ content_hash = "sha256:d9fb8c80dbc9143651a41d4b7adea43fba4c61a30055adb7034b4e7e7
     {url = "https://files.pythonhosted.org/packages/6a/53/dd7f37c78faf77f15ec0acfea3094b317e7183014414ffe737c2e32e6fa7/azure_mgmt_storage-21.0.0-py3-none-any.whl", hash = "sha256:89d644c6192118b0b097deaa9c4925832d8f7ea4693d38d5fce3f0125b43a1c5"},
     {url = "https://files.pythonhosted.org/packages/83/9d/f486f601c9902bce42ea77adfa6f81895535adfb3eadc1f8522b1abbd44b/azure-mgmt-storage-21.0.0.zip", hash = "sha256:6eb13eeecf89195b2b5f47be0679e3f27888efd7bd2132eec7ebcbce75cb1377"},
 ]
-"azure-mgmt-web 3.0.0" = [
-    {url = "https://files.pythonhosted.org/packages/07/65/cf9ad633d2d039a176c6bde4c9b6530efcbf7deeb2793edbccdf5de7f0a8/azure-mgmt-web-3.0.0.zip", hash = "sha256:274239993a4705c9e1135842137d77a703f63d14ee5c1a5ee87fe1f8a471a061"},
-    {url = "https://files.pythonhosted.org/packages/72/1d/294074fc77e37593be443efd4b02355005e6160840964297d3889d4f7d8e/azure_mgmt_web-3.0.0-py2.py3-none-any.whl", hash = "sha256:5deb2fe1650722c0ac7d572cda3d3917bf06c994f86435d98a2aaec8c3a3d71e"},
+"azure-mgmt-web 7.1.0" = [
+    {url = "https://files.pythonhosted.org/packages/5c/25/0bea5bdf4979132068c0d55ada5c55ded2257f2e9de3081dde5f86f04e39/azure_mgmt_web-7.1.0-py3-none-any.whl", hash = "sha256:c617b1b6f37d8f6725c698b4443890a1a52d0258eb0ff218d4c1b29271468091"},
+    {url = "https://files.pythonhosted.org/packages/87/c5/1f1322cf8cbb8b05531c49877a753f9de03ed3caa84d14a3f9c1c32a50f2/azure-mgmt-web-7.1.0.zip", hash = "sha256:5b16cde7e30dc20466b911ffbc49a57258c7ef2958472c4dcf612ff1a012f15c"},
 ]
 "backoff 2.2.1" = [
     {url = "https://files.pythonhosted.org/packages/47/d7/5bbeb12c44d7c4f2fb5b56abce497eb5ed9f34d85701de869acedd602619/backoff-2.2.1.tar.gz", hash = "sha256:03f829f5bb1923180821643f8753b0502c3b682293992485b0eef2807afa5cba"},
@@ -2357,9 +2359,9 @@ content_hash = "sha256:d9fb8c80dbc9143651a41d4b7adea43fba4c61a30055adb7034b4e7e7
     {url = "https://files.pythonhosted.org/packages/bb/04/7b50b21046ab01a61fbceef9ce486d65587173cde4d18c5872a628085181/chaostoolkit_aws-0.23.4-py3-none-any.whl", hash = "sha256:535247a3e5f6b2a6dfe2cba7bd6c1b751a68d0d3494f9f5ccb37f4082b8de663"},
     {url = "https://files.pythonhosted.org/packages/e7/61/1be5879fe38df8c961cb8829c90deb355bf6d7b7cf002e211a1c9b0fbaa2/chaostoolkit-aws-0.23.4.tar.gz", hash = "sha256:bf3fa17ee7c375c71db397d7d8799987ef6f473269dbe454af2da13cdc30c008"},
 ]
-"chaostoolkit-azure 0.15.4" = [
-    {url = "https://files.pythonhosted.org/packages/53/54/74d5406697a92dd97ba023d680ef405f03a773f93dd7815ab6869b8ae540/chaostoolkit_azure-0.15.4-py3-none-any.whl", hash = "sha256:0f1ab9d8e7f1f18d73e002d80d0768c45c1eeec0884f4101cd3402aa0b0f4e8a"},
-    {url = "https://files.pythonhosted.org/packages/9d/18/5da177333ded4cc5834623da16c8f6c33fe3c2acdb35ec9fd6d39728ae0b/chaostoolkit-azure-0.15.4.tar.gz", hash = "sha256:1475fa6d19c94352d655c2d5fc77a86a0e5a465b8ee6769acd768f29059d2134"},
+"chaostoolkit-azure 0.16.0" = [
+    {url = "https://files.pythonhosted.org/packages/07/d0/4f7db086562c3db977252ffd41575b88d25df68e95e0fc3b315ba2fcb6a7/chaostoolkit-azure-0.16.0.tar.gz", hash = "sha256:c313906fd9cb2a806917a2ce04bfd1c65f1366da0e1d668878b369a2009444b2"},
+    {url = "https://files.pythonhosted.org/packages/ec/00/b5f87e668bd94eea20bb21824a5de4916a785f55b48eab535e8314e594fa/chaostoolkit_azure-0.16.0-py3-none-any.whl", hash = "sha256:a338537e685632c5da80bc8fa4c84a4de2b4d18a692f40a6263711e882d4bf52"},
 ]
 "chaostoolkit-dynatrace 0.2.0" = [
     {url = "https://files.pythonhosted.org/packages/4a/b4/72945851faa96f8df3f9f8fa336448b060e021f66c5264b6974495572cab/chaostoolkit_dynatrace-0.2.0-py2.py3-none-any.whl", hash = "sha256:5f8462c3e798b1fa8079bb502779d2bb27e0ed6086c80d9e12bc2331cdb73bf2"},
