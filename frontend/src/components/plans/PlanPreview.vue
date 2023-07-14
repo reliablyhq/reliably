@@ -25,7 +25,12 @@
           <GithubLogo title="GitHub Environment" />
           {{ (plan.definition.environment as PlanGitHubEnvironment).name }}
         </span>
-        <span v-if="plan.definition.environment.id !== undefined">
+        <span
+          v-if="
+            plan.definition.environment.id !== undefined &&
+            plan.definition.environment.id !== null
+          "
+        >
           <ReliablyLogo title="Reliably Environment" />
           {{
             shortenUuid(
