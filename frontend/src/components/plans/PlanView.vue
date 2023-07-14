@@ -102,7 +102,7 @@
             id="cliCommand"
             @click.prevent="copyCliCommand"
           ><code><span>reliably</span> service plan execute <span v-if="
-              p.definition.environment!.id
+              p.definition.environment && p.definition.environment.id
             ">--load-environment </span><span>{{ id }}</span></code></pre>
           <button
             class="button button--primary"
@@ -284,7 +284,7 @@ const getDeployment = async () => {
 };
 
 const cliCommand = computed<string>(() => {
-  if (p.value!.definition.environment!.id) {
+  if (p.value!.definition.environment && p.value!.definition.environment.id) {
     return `reliably service plan execute --load-environment ${id.value}`;
   } else {
     return `reliably service plan execute ${id.value}`;
