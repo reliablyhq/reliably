@@ -284,7 +284,7 @@ const getDeployment = async () => {
 };
 
 const cliCommand = computed<string>(() => {
-  if (p.value!.definition.environment!.id) {
+  if (p.value!.definition.environment && p.value!.definition.environment.id) {
     return `reliably service plan execute --load-environment ${id.value}`;
   } else {
     return `reliably service plan execute ${id.value}`;
