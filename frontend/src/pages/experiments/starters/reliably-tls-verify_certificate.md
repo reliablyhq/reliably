@@ -15,9 +15,9 @@ tolerance: true
 |            |                                     |
 | ---------- | ----------------------------------- |
 | **Type**   | probe                               |
-| **Module** | chaosreliably.activities.dns.probes |
-| **Name**   | resolve_name                        |
-| **Return** | list                                |
+| **Module** | chaosreliably.activities.tls.probes |
+| **Name**   | verify_certificate                        |
+| **Return** | bool                                |
 
 **Usage**
 
