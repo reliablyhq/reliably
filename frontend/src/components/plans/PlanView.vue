@@ -19,7 +19,7 @@
             p.definition.schedule
           )}&d=${
             p.definition.deployment.deployment_id
-          }&env=${duplicateEnvironment}&int=${planIntsIds}`"
+          }&envid=${duplicateReliablyEnv}&envgh=${duplicateGHEnv}&int=${planIntsIds}`"
           class="button button--primary"
         >
           Duplicate plan
@@ -343,13 +343,33 @@ async function buildIntegrationsList() {
   }
 }
 
-const duplicateEnvironment = computed<string>(() => {
+// const duplicateEnvironment = computed<string>(() => {
+//   if (p.value === undefined || !p.value.definition.environment) {
+//     return "null";
+//   } else if (p.value.definition.environment.provider === "github") {
+//     return `github-${p.value.definition.environment.name}`;
+//   } else if (p.value.definition.environment.provider === "reliably_cloud") {
+//     return p.value.definition.environment.id!;
+//   } else {
+//     return "null";
+//   }
+// });
+
+const duplicateGHEnv = computed<string>(() => {
   if (p.value === undefined || !p.value.definition.environment) {
     return "null";
   } else if (p.value.definition.environment.provider === "github") {
-    return `github-${p.value.definition.environment.name}`;
-  } else if (p.value.definition.environment.provider === "reliably_cloud") {
-    return p.value.definition.environment.id!;
+    return p.value.definition.environment.name!;
+  } else {
+    return "null";
+  }
+});
+
+const duplicateReliablyEnv = computed<string>(() => {
+  if (p.value === undefined || !p.value.definition.environment) {
+    return "null";
+  } else if (p.value.definition.environment.id) {
+    return p.value.definition.environment.id;
   } else {
     return "null";
   }

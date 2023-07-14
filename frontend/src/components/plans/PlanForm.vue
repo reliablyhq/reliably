@@ -321,14 +321,16 @@ const populateFromParams = () => {
       onPlanDeploymentChange();
     }
   }
-  if (params.has("env")) {
-    const rawEnv = params.get("env");
-    if (rawEnv !== null && rawEnv !== "null") {
-      if (rawEnv.startsWith("github-")) {
-        planEnvName.value = rawEnv.substring(7);
-      } else {
-        planEnvId.value = rawEnv;
-      }
+  if (params.has("envid")) {
+    const envId = params.get("envid");
+    if (envId !== null && envId !== null) {
+      planEnvId.value = envId;
+    }
+  }
+  if (params.has("envgh")) {
+    const envName = params.get("envgh");
+    if (envName !== null && envName !== "null") {
+      planEnvName.value = envName;
     }
   }
   if (params.has("int")) {
