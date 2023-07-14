@@ -102,7 +102,7 @@
             id="cliCommand"
             @click.prevent="copyCliCommand"
           ><code><span>reliably</span> service plan execute <span v-if="
-              p.definition.environment!.id
+              p.definition.environment && p.definition.environment.id
             ">--load-environment </span><span>{{ id }}</span></code></pre>
           <button
             class="button button--primary"
