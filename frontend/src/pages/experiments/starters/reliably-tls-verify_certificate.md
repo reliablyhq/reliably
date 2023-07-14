@@ -3,7 +3,7 @@ name: verify_certificate
 target: reliability
 category: tls
 type: probe
-module: chaosreliably.tls.probes
+module: chaosreliably.activities.tls.probes
 description: Performs a range of checks on the certificate of a remote endpoint
 layout: src/layouts/ActivityLayout.astro
 assistant: |
