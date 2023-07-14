@@ -406,9 +406,21 @@ async function createExperiment() {
 function postProcessExperiment(e: ExperimentDefinition) {
   if (e.configuration !== undefined) {
     const keys = Object.keys(e.configuration);
+    const ssh = e["steady-state-hypothesis"];
     const method = e.method;
-    if (method !== undefined) {
-      const args = method[0].provider.arguments;
+    const rollbacks = e.rollbacks;
+    const argsArrays = [];
+    if (ssh !== undefined && ssh.probes !== undefined && ssh.probes.length) {
+      argsArrays.push(ssh.probes[0]);
+    }
+    if (method !== undefined && method.length) {
+      argsArrays.push(method[0]);
+    }
+    if (rollbacks !== undefined && rollbacks?.length) {
+      argsArrays.push(rollbacks[0]);
+    }
+    argsArrays.forEach((arr) => {
+      const args = arr.provider.arguments;
       if (args !== undefined) {
         keys.forEach((key) => {
           if (
@@ -419,7 +431,7 @@ function postProcessExperiment(e: ExperimentDefinition) {
           }
         });
       }
-    }
+    });
   }
 }
 
