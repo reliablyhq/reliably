@@ -37,8 +37,8 @@
 
     padding: 0.4rem 0.8rem;
     height: auto;
-    width: auto;
-    max-width: 30rem;
+    width: max-content;
+    max-width: 20rem;
 
     background-color: var(--grey-900);
     border-radius: var(--border-radius-s);
