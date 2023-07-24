@@ -13,6 +13,7 @@ COPY reliably_app/ /home/svc/reliably_app
 RUN apt-get update && \
     apt-get install -y --no-install-recommends build-essential curl git libpq-dev gcc && \
     apt-get install -y python3.11 python3.11-dev python3-pip python3.11-venv && \
+    export PDM_VERSION=2.7.4 && \
     curl -sSL https://raw.githubusercontent.com/pdm-project/pdm/main/install-pdm.py | python3 - && \
     export PATH=/root/.local/bin:$PATH && \
     pdm config python.use_venv true && \
