@@ -323,7 +323,7 @@ const populateFromParams = () => {
   }
   if (params.has("envid")) {
     const envId = params.get("envid");
-    if (envId !== null && envId !== null) {
+    if (envId !== null && envId !== "null") {
       planEnvId.value = envId;
     }
   }
