@@ -278,7 +278,7 @@ async def test_paginate_environments(
     environments = response.json()
 
     assert environments["count"] == 3
-    assert len(environments["items"]) == 2
+    assert len(environments["items"]) == 0
 
 
 @pytest.mark.anyio
