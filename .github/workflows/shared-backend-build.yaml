@@ -1,6 +1,9 @@
 name: Backend Build and Test
 
 on:
+  pull_request:
+    branches:
+      - main
   workflow_call:
     secrets:
       TEST_STRIPE_SCALE_PLAN_ID:
