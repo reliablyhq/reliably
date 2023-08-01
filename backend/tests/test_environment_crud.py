@@ -23,12 +23,8 @@ async def test_get_environments_return_all_environments(stack_ready, fake: Faker
 
     e = schemas.EnvironmentCreate(
         name=name,
-        envvars=schemas.EnvironmentVars(
-            __root__=[{"var_name": "MY_VAR", "value": "hi"}]
-        ),
-        secrets=schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_SEC", "value": "hi", "key": "blah"}]
-        )
+        envvars=schemas.EnvironmentVars(root=[{"var_name": "MY_VAR", "value": "hi"}]),
+        secrets=schemas.EnvironmentSecrets(root=[{"var_name": "MY_SEC", "value": "hi", "key": "blah"}])
     )
 
     async with SessionLocal() as db:
@@ -56,10 +52,10 @@ async def test_count_environments(stack_ready, fake: Faker):
     e = schemas.EnvironmentCreate(
         name=name,
         envvars=schemas.EnvironmentVars(
-            __root__=[{"var_name": "MY_VAR", "value": "hi"}]
+            root=[{"var_name": "MY_VAR", "value": "hi"}]
         ),
         secrets=schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
+            root=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
         )
     )
 
@@ -81,10 +77,10 @@ async def test_get_environment(stack_ready, fake: Faker):
     e = schemas.EnvironmentCreate(
         name=name,
         envvars=schemas.EnvironmentVars(
-            __root__=[{"var_name": "MY_VAR", "value": "hi"}]
+            root=[{"var_name": "MY_VAR", "value": "hi"}]
         ),
         secrets=schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
+            root=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
         )
     )
 
@@ -116,10 +112,10 @@ async def test_delete_environment(stack_ready, fake: Faker):
     e = schemas.EnvironmentCreate(
         name=name,
         envvars=schemas.EnvironmentVars(
-            __root__=[{"var_name": "MY_VAR", "value": "hi"}]
+            root=[{"var_name": "MY_VAR", "value": "hi"}]
         ),
         secrets=schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
+            root=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
         )
     )
 
@@ -154,12 +150,8 @@ async def test_does_environment_belong_to_org(stack_ready, fake: Faker):
 
     e = schemas.EnvironmentCreate(
         name=name,
-        envvars=schemas.EnvironmentVars(
-            __root__=[{"var_name": "MY_VAR", "value": "hi"}]
-        ),
-        secrets=schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
-        )
+        envvars=schemas.EnvironmentVars(root=[{"var_name": "MY_VAR", "value": "hi"}]),
+        secrets=schemas.EnvironmentSecrets(root=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}])
     )
 
     async with SessionLocal() as db:

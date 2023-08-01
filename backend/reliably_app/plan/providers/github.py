@@ -98,7 +98,7 @@ def prepare_context(
     if plan.definition.schedule.type == "cron":
         gh_schedule = plan.definition.schedule.pattern
 
-    repo_parts = urlparse(gh_provider.repo)
+    repo_parts = urlparse(str(gh_provider.repo))
     gh_token = gh_provider.token
     gh_env_name = plan.definition.environment.name  # type: ignore
     gh_repo = str(repo_parts.path).strip("/")
@@ -179,7 +179,7 @@ async def configure_workflow(
                             "type": "url",
                             "provider": "github",
                             "topic": "commit",
-                            "value": git.dir_url,
+                            "value": str(git.dir_url).rstrip("/"),
                         }
                     ]
                 ).decode("utf-8")
@@ -240,7 +240,7 @@ async def trigger_workflow(
     plan_id = str(plan.id)
 
     url = (
-        f"{git.api_host}/repos/{git.repo}/actions"
+        f"{str(git.api_host).rstrip('/')}/repos/{git.repo}/actions"
         f"/workflows/{workflow_id}/dispatches"
     )
     logger.debug(f"Calling GitHub workflow at {url}")

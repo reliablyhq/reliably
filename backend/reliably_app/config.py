@@ -1,7 +1,9 @@
 from pathlib import Path
 from typing import List, Literal
 
-from pydantic import AnyUrl, BaseSettings, HttpUrl, PostgresDsn, SecretStr
+from pydantic import AnyUrl, ConfigDict, HttpUrl, PostgresDsn, SecretStr
+
+from pydantic_settings import BaseSettings
 
 __all__ = ["get_settings", "CommonSettings", "Settings"]
 
@@ -23,15 +25,15 @@ class CommonSettings(BaseSettings):
     # Database settings
     DATABASE_URL: PostgresDsn
     DATABASE_WITH_SSL: bool = False
-    DATABASE_SSL_CLIENT_CERT_FILE: str | None
-    DATABASE_SSL_CLIENT_KEY_FILE: str | None
-    DATABASE_SSL_SERVER_CA_FILE: str | None
-    DATABASE_HOSTADDR: str | None
+    DATABASE_SSL_CLIENT_CERT_FILE: str | None = None
+    DATABASE_SSL_CLIENT_KEY_FILE: str | None = None
+    DATABASE_SSL_SERVER_CA_FILE: str | None = None
+    DATABASE_HOSTADDR: str | None = None
 
     # Configs of our observability stack
     OTEL_ENABLED: bool = False
-    OTEL_EXPORTER_OTLP_ENDPOINT: AnyUrl | None
-    OTEL_EXPORTER_OTLP_HEADERS: str | None
+    OTEL_EXPORTER_OTLP_ENDPOINT: AnyUrl | None = None
+    OTEL_EXPORTER_OTLP_HEADERS: str | None = None
     OTEL_GCP_EXPORTER: bool = False
     OTEL_SERVICE_NAME: str = "reliably"
 
@@ -39,7 +41,7 @@ class CommonSettings(BaseSettings):
     ON_PREMISE_ORGANIZATIONS: List[str] = []
 
     ENABLE_STATIC_SERVING: bool = False
-    STATIC_DIRECTORY: Path | None
+    STATIC_DIRECTORY: Path | None = None
     STATIC_MOUNT_POINT: str = "/"
 
     DEPLOYMENT_STRATEGY: Literal["gcp", "local", "k8s"] = "local"
@@ -47,53 +49,54 @@ class CommonSettings(BaseSettings):
 
 
 class Settings(CommonSettings):
-    class Config:
-        env_file = ".env"
+    model_config = ConfigDict(
+        env_file = ".env",
         env_file_encoding = "utf-8"
+    )
 
     RELIABLY_DOMAIN: str
-    CLI_RELIABLY_SERVICE_HOST: str | None
-    CLI_RELIABLY_HOST: str | None
-    CLI_RELIABLY_VERIFY_TLS: bool | None
+    CLI_RELIABLY_SERVICE_HOST: str | None = None
+    CLI_RELIABLY_HOST: str | None = None
+    CLI_RELIABLY_VERIFY_TLS: bool | None = None
 
     # Crypto
     CRYPTO_PROVIDER: Literal["gcloud-kms", "cryptography", "none"]
-    CRYPTO_GCLOUD_KMS_KEY_NAME: str | None
-    CRYPTO_CRYPTOGRAPHY_SECRET_KEY: SecretStr | None
+    CRYPTO_GCLOUD_KMS_KEY_NAME: str | None = None
+    CRYPTO_CRYPTOGRAPHY_SECRET_KEY: SecretStr | None = None
 
     SESSION_SECRET_KEY: SecretStr = SecretStr("secret")
 
     # OAuth
     OAUTH_GITHUB_ENABLED: bool = False
-    OAUTH_GITHUB_CLIENT_ID: str | None
-    OAUTH_GITHUB_CLIENT_SECRET: SecretStr | None
+    OAUTH_GITHUB_CLIENT_ID: str | None = None
+    OAUTH_GITHUB_CLIENT_SECRET: SecretStr | None = None
 
     OAUTH_GOOGLE_ENABLED: bool = False
-    OAUTH_GOOGLE_CLIENT_ID: str | None
-    OAUTH_GOOGLE_CLIENT_SECRET: SecretStr | None
+    OAUTH_GOOGLE_CLIENT_ID: str | None = None
+    OAUTH_GOOGLE_CLIENT_SECRET: SecretStr | None = None
 
     OAUTH_OKTA_ENABLED: bool = False
-    OAUTH_OKTA_CLIENT_ID: str | None
-    OAUTH_OKTA_CLIENT_SECRET: SecretStr | None
-    OAUTH_OKTA_BASE_URL: HttpUrl | None
+    OAUTH_OKTA_CLIENT_ID: str | None = None
+    OAUTH_OKTA_CLIENT_SECRET: SecretStr | None = None
+    OAUTH_OKTA_BASE_URL: HttpUrl | None = None
 
     # Stripe
-    STRIPE_API_KEY: SecretStr | None
-    STRIPE_WEBHOOK_SECRET: SecretStr | None
-    TEAM_PLAN_PRICE_ID: str | None
-    STRIPE_START_PLAN_ID: SecretStr | None
-    STRIPE_SCALE_PLAN_ID: SecretStr | None
+    STRIPE_API_KEY: SecretStr | None = None
+    STRIPE_WEBHOOK_SECRET: SecretStr | None = None
+    TEAM_PLAN_PRICE_ID: str | None = None
+    STRIPE_START_PLAN_ID: SecretStr | None = None
+    STRIPE_SCALE_PLAN_ID: SecretStr | None = None
 
     # ActiveCampaign
-    ACTIVE_CAMPAIGN_URL: HttpUrl | None
-    ACTIVE_CAMPAIGN_KEY: SecretStr | None
+    ACTIVE_CAMPAIGN_URL: HttpUrl | None = None
+    ACTIVE_CAMPAIGN_KEY: SecretStr | None = None
     ACTIVE_CAMPAIGN_NEW_USER_LIST_ID: str = "0"
 
     # Reliably GCP jobs
-    CLOUDRUN_JOB_SA: str | None
-    PLAN_SCHEDULER_SA: str | None
+    CLOUDRUN_JOB_SA: str | None = None
+    PLAN_SCHEDULER_SA: str | None = None
     GCP_LOCATION: str = "europe-west1"
-    GCP_PROJECT_ID: str | None
+    GCP_PROJECT_ID: str | None = None
     JOB_CONTAINER_IMAGE: str = "reliably/job:latest"
 
     # feat flags

@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import List
 
-from pydantic import UUID4, constr
+from pydantic import ConfigDict, UUID4, constr
 
 from reliably_app import account
 from reliably_app.schemas import BaseSchema
@@ -17,20 +17,18 @@ __all__ = [
 
 
 class Organization(BaseSchema):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID4
     name: str
     created_date: datetime
 
-    class Config:
-        orm_mode = True
-
 
 class OrganizationUsers(BaseSchema):
+    model_config = ConfigDict(from_attributes=True)
+
     org: Organization
     users: List[account.schemas.User]
-
-    class Config:
-        orm_mode = True
 
 
 class OrganizationCreate(BaseSchema):

@@ -112,7 +112,7 @@ async def create(
             org_id=org.id,
             name=integ.name,
             provider=integ.provider,
-            environment=environment.schemas.Environment.from_orm(env),
+            environment=environment.schemas.Environment.model_validate(env, from_attributes=True),
         )
         await tasks.store_integration_secrets(itg)
 
@@ -260,7 +260,7 @@ async def delete(
                     intg.environment_id,  # type: ignore
                 )
                 if env:
-                    e = environment.schemas.Environment.from_orm(env)
+                    e = environment.schemas.Environment.model_validate(env, from_attributes=True)
                     full = schemas.IntegrationFull(
                         id=intg.id,
                         org_id=org.id,
@@ -297,7 +297,7 @@ async def get_control(
     integration: models.Integration = Depends(validators.valid_integration),
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, Any] | None:
-    intg = schemas.Integration.from_orm(integration)
+    intg = schemas.Integration.model_validate(integration, from_attributes=True)
     env = await environment.crud.get_environment(db, intg.environment_id)
-    e = environment.schemas.Environment.from_orm(env)
+    e = environment.schemas.Environment.model_validate(env, from_attributes=True)
     return tasks.get_control_from_integration(intg, e)

@@ -34,7 +34,7 @@ async def test_get_deployment_from_plan(stack_ready):
         p = await plan.crud.create_plan(db, org_id, base)
         assert p.id is not None
 
-    d = await utils.get_deployment_from_plan(plan.schemas.Plan.from_orm(p))
+    d = await utils.get_deployment_from_plan(plan.schemas.Plan.model_validate(p, from_attributes=True))
     assert str(d.id) == str(dep.id)
 
 
@@ -54,7 +54,7 @@ async def test_get_deployment_not_found_from_plan(stack_ready):
         assert p.id is not None
 
     with pytest.raises(deployment.errors.DeploymentNotFoundError):
-        await utils.get_deployment_from_plan(plan.schemas.Plan.from_orm(p))
+        await utils.get_deployment_from_plan(plan.schemas.Plan.model_validate(p, from_attributes=True))
 
 
 def test_get_experiment_direct_url(application):
@@ -196,7 +196,7 @@ async def test_get_environment_from_plan(stack_ready):
         p = await plan.crud.create_plan(db, org_id, base)
         assert p.id is not None
 
-    d = await utils.get_environment_from_plan(plan.schemas.Plan.from_orm(p))
+    d = await utils.get_environment_from_plan(plan.schemas.Plan.model_validate(p, from_attributes=True))
     assert str(d.id) == str(env.id)
 
 
@@ -224,7 +224,7 @@ async def test_get_environment_from_plan_may_not_be_set(stack_ready):
         p = await plan.crud.create_plan(db, org_id, base)
         assert p.id is not None
 
-    d = await utils.get_environment_from_plan(plan.schemas.Plan.from_orm(p))
+    d = await utils.get_environment_from_plan(plan.schemas.Plan.model_validate(p, from_attributes=True))
     assert d is None
 
 
@@ -253,4 +253,4 @@ async def test_get_environment_from_plan_fails_when_not_found(stack_ready):
         assert p.id is not None
 
     with pytest.raises(environment.errors.EnvironmentNotFoundError):
-        await utils.get_environment_from_plan(plan.schemas.Plan.from_orm(p))
+        await utils.get_environment_from_plan(plan.schemas.Plan.model_validate(p, from_attributes=True))

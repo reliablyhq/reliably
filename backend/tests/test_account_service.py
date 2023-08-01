@@ -36,7 +36,7 @@ async def test_get_user_returns_a_single_user(
         json={"username": username, "email": email, "openid": {"sub": "xyz"}},
         headers=headers,
     )
-    assert response.status_code == 201
+    assert response.status_code == 201, response.json()
     user = response.json()
 
     response = await client.get(f"/api/v1/user/{user['id']}", headers=headers)

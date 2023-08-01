@@ -278,7 +278,7 @@ async def set_user_state(
 
         async with SessionLocal() as session:
             await crud.set_user_state(
-                session, org.id, exec.id, state.dict()  # type: ignore
+                session, org.id, exec.id, state.model_dump()  # type: ignore
             )
 
         async with SessionLocal() as session:

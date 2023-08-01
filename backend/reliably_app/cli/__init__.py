@@ -163,7 +163,7 @@ def show(
     Show current settings
     """
     settings = get_settings()
-    for k, v in settings.dict().items():
+    for k, v in settings.model_dump().items():
         if isinstance(v, SecretStr):
             if clear_secrets:
                 v = v.get_secret_value()

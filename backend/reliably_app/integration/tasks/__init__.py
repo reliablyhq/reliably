@@ -234,7 +234,7 @@ def get_control_from_integration(
 def get_value_from_environment(
     key: str, env: environment.schemas.Environment
 ) -> str | None:
-    for v in env.envvars.__root__:
+    for v in env.envvars:
         if v.var_name == key:
             return v.value
 

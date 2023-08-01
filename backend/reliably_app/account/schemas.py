@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any, Dict, List
 
 from authlib.oidc.core import UserInfo
-from pydantic import UUID4
+from pydantic import ConfigDict, field_validator, UUID4
 
 from reliably_app.schemas import BaseSchema
 
@@ -11,20 +11,31 @@ __all__ = ["User", "UserCreate", "UserIdentifier", "Users", "UserProfile"]
 
 class UserBase(BaseSchema):  # pragma: no cover
     username: str
-    email: str | None
+    email: str | None = None
 
 
 class User(UserBase):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID4
     created_date: datetime
 
-    class Config:
-        orm_mode = True
-
 
 class UserCreate(UserBase):
-    openid: UserInfo | None
+    model_config: ConfigDict = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
+
+    openid: UserInfo | None = None
     as_agent: bool = False
+
+    @field_validator("openid", mode="before")
+    @classmethod
+    def convert_to_openid(cls, v: Dict[str, str] | None) -> UserInfo | None:
+        if v is None:
+            return None
+
+        return UserInfo(v)
 
 
 class UserIdentifier(BaseSchema):  # pragma: no cover

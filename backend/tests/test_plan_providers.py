@@ -21,7 +21,7 @@ async def test_schedule_github_plan(github: Mock, stack_ready) -> None:
         created_date=datetime.utcnow(),
         org_id=org_id,
         name="hello",
-        definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
+        definition=deployment.schemas.DeploymentGitHubDefinition.model_validate(
             dict(
                 repo="https://github.com/my/repo", name="my env", token="secret"
             )
@@ -77,7 +77,7 @@ async def test_schedule_github_plan_using_agent(
         created_date=datetime.utcnow(),
         org_id=org_id,
         name="hello",
-        definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
+        definition=deployment.schemas.DeploymentGitHubDefinition.model_validate(
             dict(
                 repo="https://github.com/my/repo", name="my env", token="secret"
             )
@@ -93,7 +93,7 @@ async def test_schedule_github_plan_using_agent(
 
     async with SessionLocal() as db:
         p = await plan.crud.create_plan(db, org_id, pc)
-        p = plan.schemas.Plan.from_orm(p)
+        p = plan.schemas.Plan.model_validate(p, from_attributes=True)
         plan_id = str(p.id)
 
     ep = AsyncMock()

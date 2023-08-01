@@ -8,7 +8,7 @@ def _assert_default_settings(s: Settings, db_port: int) -> None:
     assert s.LOG_FORMAT == "plain"
     assert s.RELIABLY_DOMAIN == "example.com"
     assert (
-        s.DATABASE_URL == f"postgresql+asyncpg://test:secret@localhost:{db_port}/test"
+        str(s.DATABASE_URL) == f"postgresql+asyncpg://test:secret@localhost:{db_port}/test"
     )
     assert s.DATABASE_WITH_SSL is False
     assert s.DATABASE_SSL_CLIENT_CERT_FILE is None

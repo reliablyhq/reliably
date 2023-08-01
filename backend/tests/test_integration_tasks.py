@@ -25,8 +25,8 @@ async def test_store_integration_secrets_requires_an_environment(stack_ready, fa
                 org_id=uuid.uuid4(),
                 name=fake.name(),
                 created_date=datetime.utcnow(),
-                envvars=environment.schemas.EnvironmentVars(__root__=[]),
-                secrets=environment.schemas.EnvironmentSecrets(__root__=[])
+                envvars=environment.schemas.EnvironmentVars(root=[]),
+                secrets=environment.schemas.EnvironmentSecrets(root=[])
             )
         )
     assert await tasks.store_integration_secrets(i) is None
@@ -45,8 +45,8 @@ async def test_store_integration_secrets(stack_ready, fake: Faker) -> None:
             org_id=uuid.uuid4(),
             name=fake.name(),
             created_date=datetime.utcnow(),
-            envvars=environment.schemas.EnvironmentVars(__root__=[]),
-            secrets=environment.schemas.EnvironmentSecrets(__root__=[{
+            envvars=environment.schemas.EnvironmentVars(root=[]),
+            secrets=environment.schemas.EnvironmentSecrets(root=[{
                 "key": "my-secret",
                 "var_name": "MY_SECRET",
                 "value": "hello"

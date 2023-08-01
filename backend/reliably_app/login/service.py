@@ -61,7 +61,7 @@ async def login_with_email(
     background_tasks: BackgroundTasks,
     email: Annotated[str, Body(min_length=3)],
     password: Annotated[str, Body(min_length=8)],
-    register: Annotated[bool, Body()] = False,
+    do_register: Annotated[bool, Body(alias="register")] = False,
     db: AsyncSession = Depends(get_db),
 ) -> JSONResponse:
     bail_if_feature_not_enabled("login-via-email")
@@ -71,7 +71,7 @@ async def login_with_email(
             request,
             email.strip(),
             password.strip(),
-            register,
+            do_register,
             background_tasks,
             db,
         )

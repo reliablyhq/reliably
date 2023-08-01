@@ -292,7 +292,7 @@ async def create_plan(
         org_id=str(billing_plan.org_id),
         active=billing_plan.active,
         subscription_id=sub_id,
-        definition=billing_plan.definition.dict(),
+        definition=billing_plan.definition.model_dump(),
     )
     db.add(db_plan)
     await db.commit()
@@ -351,7 +351,7 @@ async def switch_plan(
             org_id=str(billing_plan.org_id),
             active=billing_plan.active,
             subscription_id=sub_id,
-            definition=billing_plan.definition.dict(),
+            definition=billing_plan.definition.model_dump(),
         )
         db.add(db_plan)
         await db.commit()

@@ -92,7 +92,7 @@ async def create(
     )
 
     try:
-        await tasks.store_environment_secrets(schemas.Environment.from_orm(e))
+        await tasks.store_environment_secrets(schemas.Environment.model_validate(e, from_attributes=True))
     except errors.EnvironmentSecretCreationError:
         async with SessionLocal() as s:
             await crud.delete_environment(s, e.id)  # type: ignore
@@ -132,7 +132,7 @@ async def get(
     if not env:  # pragma: no cover
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
-    return JSONResponse(jsonable_encoder(schemas.Environment.from_orm(env)))
+    return JSONResponse(jsonable_encoder(schemas.Environment.model_validate(env, from_attributes=True)))
 
 
 @router.get(
@@ -167,7 +167,7 @@ async def get_clear(
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
     return JSONResponse(
-        jsonable_encoder(schemas.EnvironmentClear.from_orm(env))
+        jsonable_encoder(schemas.EnvironmentClear.model_validate(env, from_attributes=True))
     )
 
 
@@ -252,7 +252,7 @@ async def delete(
         await crud.delete_environment(db, env_id)
     finally:
         background_tasks.add_task(
-            tasks.delete_environment_secrets, schemas.Environment.from_orm(env)
+            tasks.delete_environment_secrets, schemas.Environment.model_validate(env, from_attributes=True)
         )
 
     return None
@@ -298,19 +298,19 @@ async def set_new_env_value(
     if not env:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
-    current = schemas.Environment.from_orm(env)
+    current = schemas.Environment.model_validate(env, from_attributes=True)
     modified = False
     modified_secrets = False
 
     if isinstance(target, schemas.EnvironmentVar):
-        for ev in current.envvars.__root__:
+        for ev in current.envvars:
             if ev.var_name == target.var_name:
                 ev.value = target.value
                 modified = True
                 break
 
     if not modified and not isinstance(target, schemas.EnvironmentVar):
-        for sv in current.secrets.__root__:
+        for sv in current.secrets:
             if sv.key == target.key:
                 sv.value = target.value
                 modified = True
@@ -320,10 +320,10 @@ async def set_new_env_value(
     # we got a new key to add into the environment
     if not modified:
         if isinstance(target, schemas.EnvironmentVar):
-            current.envvars.__root__.append(target)
+            current.envvars.root.append(target)
             modified = True
         else:
-            current.secrets.__root__.append(target)
+            current.secrets.root.append(target)
             modified = True
             modified_secrets = True
 
@@ -374,20 +374,20 @@ async def remove_env_key(
     if not env:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
-    current = schemas.Environment.from_orm(env)
+    current = schemas.Environment.model_validate(env, from_attributes=True)
     modified = False
     modified_secrets = False
 
-    for ev in current.envvars.__root__:
+    for ev in current.envvars:
         if ev.var_name == key:
-            current.envvars.__root__.remove(ev)
+            current.envvars.root.remove(ev)
             modified = True
             break
 
     if not modified:
-        for sv in current.secrets.__root__:
+        for sv in current.secrets:
             if sv.key == key:
-                current.secrets.__root__.remove(sv)
+                current.secrets.root.remove(sv)
                 modified = True
                 modified_secrets = True
                 break

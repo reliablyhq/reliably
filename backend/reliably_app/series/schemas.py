@@ -1,7 +1,7 @@
 from datetime import datetime
-from typing import Any, Dict, List, Literal, Tuple
+from typing import Any, Dict, Iterator, List, Literal, Tuple
 
-from pydantic import UUID4
+from pydantic import RootModel, UUID4
 
 from reliably_app.schemas import BaseSchema
 
@@ -13,7 +13,7 @@ class ExperimentExecutionsDurationBreakdownItem(BaseSchema):  # noqa
     data: List[float | None]
     kind: Literal["action", "probe"]
     loc: Literal["ssh-before", "ssh-after", "ssh-during", "method", "rollback"]
-    stack: str | None
+    stack: str | None = None
     status: List[str | None]
     tolerance_met: List[bool | None]
 
@@ -21,7 +21,7 @@ class ExperimentExecutionsDurationBreakdownItem(BaseSchema):  # noqa
 class ExperimentExecutionsDurationCollatedItem(BaseSchema):
     name: str
     data: List[float | None]
-    stack: str | None
+    stack: str | None = None
 
 
 class ExperimentContributionsPerOrg(BaseSchema):
@@ -43,7 +43,7 @@ class ExperimentlExecutionsDistPerOrg(BaseSchema):
 
 class ExecutionsContributionOrgDistribution(BaseSchema):
     c: Dict[str, str]
-    t: str | None
+    t: str | None = None
     x: List[Tuple[str, datetime]]
 
 
@@ -60,12 +60,18 @@ class OrgExecutionCalendarDay(BaseSchema):
     total: int = 0
 
 
-class OrgExecutionCalendar(BaseSchema):
-    __root__: Dict[str, OrgExecutionCalendarDay]
+class OrgExecutionCalendar(RootModel):
+    root: List[OrgExecutionCalendarDay]
+
+    def __iter__(self) -> Iterator[OrgExecutionCalendarDay]:
+        return iter(self.root)
+
+    def __getitem__(self, item) -> OrgExecutionCalendarDay:
+        return self.root[item]
 
 
 class ExperimentScoreTrend(BaseSchema):
-    score: float | None
+    score: float | None = None
     trend: List[tuple[UUID4, str, float]]
 
 

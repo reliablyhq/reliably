@@ -28,7 +28,7 @@ async def test_container_execute_plan(stack_ready, application):
 
         d = deployment.schemas.DeploymentCreate(
             name="hello",
-            definition=deployment.schemas.DeploymentContainerDefinition.parse_obj(  # noqa
+            definition=deployment.schemas.DeploymentContainerDefinition.model_validate(  # noqa
                 dict(
                     image="ubuntu:rolling",
                     volumes={
@@ -55,10 +55,10 @@ async def test_container_execute_plan(stack_ready, application):
         e = environment.schemas.EnvironmentCreate(
             name="my-env",
             envvars=environment.schemas.EnvironmentVars(
-                __root__=[{"var_name": "MY_VAR", "value": "hi"}]
+                root=[{"var_name": "MY_VAR", "value": "hi"}]
             ),
             secrets=environment.schemas.EnvironmentSecrets(
-                __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
+                root=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
             )
         )
         async with SessionLocal() as db:
@@ -69,7 +69,7 @@ async def test_container_execute_plan(stack_ready, application):
             name="my-integration-env",
             envvars=[],
             secrets=environment.schemas.EnvironmentSecrets(
-                __root__=[{"var_name": "MY_SEC_VAR", "value": "hey", "key": "boom"}]
+                root=[{"var_name": "MY_SEC_VAR", "value": "hey", "key": "boom"}]
             )
         )
         async with SessionLocal() as db:
@@ -110,15 +110,15 @@ async def test_container_execute_plan(stack_ready, application):
         await container.execute_plan(
             p,
             d,
-            environment.schemas.Environment.from_orm(env),
+            environment.schemas.Environment.model_validate(env, from_attributes=True),
             [
                 integration.schemas.IntegrationFull(
                     id=str(intg.id),
                     org_id=org_id,
                     name=i.name,
                     provider=i.provider,
-                    environment=environment.schemas.Environment.from_orm(
-                        envint
+                    environment=environment.schemas.Environment.model_validate(
+                        envint, from_attributes=True
                     )
                 )
             ],
@@ -135,7 +135,7 @@ async def test_container_execute_plan(stack_ready, application):
         await container.delete_plan(
             p,
             d,
-            environment.schemas.Environment.from_orm(env)
+            environment.schemas.Environment.model_validate(env, from_attributes=True)
         )
 
         with pytest.raises(NotFound):
@@ -146,7 +146,7 @@ async def test_container_execute_plan(stack_ready, application):
 async def test_execute_plan_with_error(stack_ready, application):
     d = deployment.schemas.DeploymentCreate(
         name="hello",
-        definition=deployment.schemas.DeploymentContainerDefinition.parse_obj(  # noqa
+        definition=deployment.schemas.DeploymentContainerDefinition.model_validate(  # noqa
             dict(
                 image="ub786556tu:rolling"
             )
@@ -171,10 +171,10 @@ async def test_execute_plan_with_error(stack_ready, application):
     e = environment.schemas.EnvironmentCreate(
         name="my-env",
         envvars=environment.schemas.EnvironmentVars(
-            __root__=[{"var_name": "MY_VAR", "value": "hi"}]
+            root=[{"var_name": "MY_VAR", "value": "hi"}]
         ),
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
+            root=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
         )
     )
     async with SessionLocal() as db:
@@ -185,7 +185,7 @@ async def test_execute_plan_with_error(stack_ready, application):
         name="my-integration-env",
         envvars=[],
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_SEC_VAR", "value": "hey", "key": "boom"}]
+            root=[{"var_name": "MY_SEC_VAR", "value": "hey", "key": "boom"}]
         )
     )
     async with SessionLocal() as db:
@@ -225,15 +225,16 @@ async def test_execute_plan_with_error(stack_ready, application):
         await container.execute_plan(
             p,
             d,
-            environment.schemas.Environment.from_orm(env),
+            environment.schemas.Environment.model_validate(env, from_attributes=True),
             [
                 integration.schemas.IntegrationFull(
                     id=str(intg.id),
                     org_id=org_id,
                     name=i.name,
                     provider=i.provider,
-                    environment=environment.schemas.Environment.from_orm(
-                        envint
+                    environment=environment.schemas.Environment.model_validate(
+                        envint,
+                        from_attributes=True
                     )
                 )
             ],
@@ -246,7 +247,7 @@ async def test_execute_plan_with_error(stack_ready, application):
 async def test_reliably_delete_plan(stack_ready, application):
     d = deployment.schemas.DeploymentCreate(
         name="hello",
-        definition=deployment.schemas.DeploymentContainerDefinition.parse_obj(  # noqa
+        definition=deployment.schemas.DeploymentContainerDefinition.model_validate(  # noqa
             dict(
                 image="ubuntu:rolling",
             )
@@ -271,10 +272,10 @@ async def test_reliably_delete_plan(stack_ready, application):
     e = environment.schemas.EnvironmentCreate(
         name="my-env",
         envvars=environment.schemas.EnvironmentVars(
-            __root__=[{"var_name": "MY_VAR", "value": "hi"}]
+            root=[{"var_name": "MY_VAR", "value": "hi"}]
         ),
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
+            root=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
         )
     )
     async with SessionLocal() as db:
@@ -302,4 +303,4 @@ async def test_reliably_delete_plan(stack_ready, application):
         assert agt.id is not None
 
 
-    await container.delete_plan(p, d, environment.schemas.Environment.from_orm(env))
+    await container.delete_plan(p, d, environment.schemas.Environment.model_validate(env, from_attributes=True))

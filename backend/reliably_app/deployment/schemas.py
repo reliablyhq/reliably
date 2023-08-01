@@ -4,7 +4,7 @@ import tempfile
 from datetime import datetime
 from typing import Any, Dict, List, Literal
 
-from pydantic import UUID4, Field, HttpUrl, SecretStr, validator
+from pydantic import ConfigDict, UUID4, Field, HttpUrl, SecretStr, field_validator, field_serializer
 from ruamel.yaml import YAML
 
 from reliably_app.config import get_settings
@@ -26,22 +26,25 @@ class DeploymentNoopDefinition(BaseSchema):
 
 class DeploymentGitHubDefinition(BaseSchema):
     type: Literal["github"] = "github"
-    repo: HttpUrl | None
-    token: SecretStr | None  # optional GH token when launched without agent
-    username: str | None  # optional GH username when launched without agent
+    repo: HttpUrl | None = None
+    token: SecretStr | None = None  # optional GH token when launched without agent
+    username: str | None = None # optional GH username when launched without agent
     ref: str = "main"  # optional GH branch ref when launched without agent
     base_dir: str = "plans"
 
-    class Config:
-        json_encoders = {
-            SecretStr: lambda v: v.get_secret_value() if v else None,
-        }
-
-    @validator("repo")
+    @field_validator("repo")
+    @classmethod
     def allowed_domains(cls, v: HttpUrl, **kwargs) -> HttpUrl:  # type: ignore
         if v.host not in ALLOWED_DOMAINS:
             raise ValueError("not a github.com URL")
         return v
+
+    @field_serializer("token", when_used="json")
+    def dump_token(self, v: SecretStr) -> str | None:
+        if not v:
+            return None
+
+        return v.get_secret_value()
 
 
 class DeploymentReliablyCloudSecret(BaseSchema):
@@ -61,13 +64,14 @@ class DeploymentCLIDefinition(BaseSchema):
 
 
 class DeploymentContainerVolume(BaseSchema):
-    bind: str
-    mode: Literal["ro", "rw"] = "ro"
-
-    class Config:
-        json_encoders = {
+    model_config = ConfigDict(
+        json_encoders={
             pathlib.Path: lambda v: str(v.absolute()),
         }
+    )
+
+    bind: str
+    mode: Literal["ro", "rw"] = "ro"
 
 
 class DeploymentContainerDefinition(BaseSchema):
@@ -76,7 +80,8 @@ class DeploymentContainerDefinition(BaseSchema):
     working_dir: str = tempfile.gettempdir()
     volumes: Dict[pathlib.Path, DeploymentContainerVolume] | None = None
 
-    @validator("volumes")
+    @field_validator("volumes")
+    @classmethod
     def volumes_must_exist(  # type: ignore
         cls,  # type: ignore
         v: Dict[pathlib.Path, DeploymentContainerVolume] | None,
@@ -94,18 +99,20 @@ class DeploymentContainerDefinition(BaseSchema):
 
 
 class DeploymentKubernetesJobDefinition(BaseSchema):
-    type: Literal["k8s_job"] = "k8s_job"
-    use_default_manifest: bool = True
-    image: str | None
-    namespace: str
-    manifest: str | None
-    credentials: SecretStr | None
-    use_in_cluster_credentials: bool = False
-
-    class Config:
-        json_encoders = {
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_encoders={
             SecretStr: lambda v: v.get_secret_value() if v else None,
         }
+    )
+
+    type: Literal["k8s_job"] = "k8s_job"
+    use_default_manifest: bool = True
+    image: str | None = None
+    namespace: str
+    manifest: str | None = None
+    credentials: SecretStr | None = None
+    use_in_cluster_credentials: bool = False
 
     @property
     def clear_credentials(self) -> str | None:
@@ -131,22 +138,20 @@ class DeploymentKubernetesJobDefinition(BaseSchema):
 
 class DeploymentBase(BaseSchema):  # pragma: no cover
     name: str
-    definition: DeploymentGitHubDefinition | DeploymentReliablyCloudDefinition | DeploymentCLIDefinition | DeploymentContainerDefinition | DeploymentKubernetesJobDefinition | DeploymentNoopDefinition  # noqa
-
-    class Config:
-        smart_union = True
+    definition: DeploymentGitHubDefinition | DeploymentReliablyCloudDefinition | DeploymentCLIDefinition | DeploymentContainerDefinition | DeploymentKubernetesJobDefinition | DeploymentNoopDefinition = Field(..., discriminator='type')  # noqa
 
 
 class Deployment(DeploymentBase):
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_encoders={
+            SecretStr: lambda v: v.get_secret_value() if v else None,
+        }
+    )
+
     id: UUID4
     org_id: UUID4
     created_date: datetime
-
-    class Config:
-        orm_mode = True
-        json_encoders = {
-            SecretStr: lambda v: v.get_secret_value() if v else None,
-        }
 
 
 class DeploymentCreate(DeploymentBase):
@@ -164,5 +169,5 @@ def encrypt_before_storing(dep: DeploymentCreate) -> None:
     if dep.definition.type == "k8s_job" and dep.definition.credentials:
         ev = encrypt(dep.definition.credentials.get_secret_value(), settings)
         dep.definition.credentials = SecretStr(
-            value=base64.b64encode(ev).decode("utf-8")  # type: ignore
+            secret_value=base64.b64encode(ev).decode("utf-8")  # type: ignore
         )

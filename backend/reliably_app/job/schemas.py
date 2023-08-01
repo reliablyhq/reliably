@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import List, Literal
 
-from pydantic import UUID4
+from pydantic import ConfigDict, UUID4
 
 from reliably_app.schemas import BaseSchema
 
@@ -21,18 +21,17 @@ class JobPlan(BaseSchema):
 class JobCreate(BaseSchema):
     user_id: UUID4
     pattern: str
-    next_run_date: datetime | None
+    next_run_date: datetime | None = None
     definition: JobPlan
 
 
 class Job(JobCreate):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID4
     org_id: UUID4
     claimed: bool
     created_date: datetime
-
-    class Config:
-        orm_mode = True
 
 
 class Jobs(BaseSchema):

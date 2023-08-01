@@ -516,7 +516,7 @@ async def test_get_next_schedulable(
         headers=agent_headers,
         params={"deployment_type": "whatever"},
     )
-    assert response.status_code == 422
+    assert response.status_code == 422, response.json()
 
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/plans/schedulables/next",
