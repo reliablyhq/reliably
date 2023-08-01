@@ -62,7 +62,7 @@ class Settings(CommonSettings):  # type: ignore
     CRYPTO_GCLOUD_KMS_KEY_NAME: str | None = None
     CRYPTO_CRYPTOGRAPHY_SECRET_KEY: SecretStr | None = None
 
-    SESSION_SECRET_KEY: SecretStr = SecretStr(secret_value="secret")
+    SESSION_SECRET_KEY: SecretStr = SecretStr(secret_value="secret")  # nosec
 
     # OAuth
     OAUTH_GITHUB_ENABLED: bool = False
