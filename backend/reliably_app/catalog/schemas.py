@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, Dict, List, Literal
 
-from pydantic import ConfigDict, UUID4, Field
+from pydantic import UUID4, ConfigDict, Field
 
 from reliably_app.schemas import BaseSchema
 

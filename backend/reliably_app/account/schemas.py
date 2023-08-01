@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any, Dict, List
 
 from authlib.oidc.core import UserInfo
-from pydantic import ConfigDict, field_validator, UUID4
+from pydantic import UUID4, ConfigDict, field_validator
 
 from reliably_app.schemas import BaseSchema
 
@@ -22,7 +22,7 @@ class User(UserBase):
 
 
 class UserCreate(UserBase):
-    model_config: ConfigDict = ConfigDict(
+    model_config = ConfigDict(
         arbitrary_types_allowed=True,
     )
 

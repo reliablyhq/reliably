@@ -120,7 +120,11 @@ async def get(
     if not dep:  # pragma: no cover
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
-    return JSONResponse(jsonable_encoder(schemas.Deployment.model_validate(dep, from_attributes=True)))
+    return JSONResponse(
+        jsonable_encoder(
+            schemas.Deployment.model_validate(dep, from_attributes=True)
+        )
+    )
 
 
 @router.get(

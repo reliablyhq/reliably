@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any, Dict, List
 
 import orjson
-from pydantic import ConfigDict, UUID4, Json, field_validator
+from pydantic import UUID4, ConfigDict, Json, field_validator
 
 from reliably_app.schemas import BaseSchema
 

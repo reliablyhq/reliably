@@ -30,7 +30,9 @@ async def must_be_within_billing_limits(
                 },
             )
 
-        billing_plan = billing.schemas.BillingPlan.model_validate(plan, from_attributes=True)
+        billing_plan = billing.schemas.BillingPlan.model_validate(
+            plan, from_attributes=True
+        )
         limits = billing_plan.definition.limits
 
         match resource:

@@ -76,7 +76,7 @@ def setup_exporter(settings: Settings) -> None:  # pragma: no cover
         exporter = CloudTraceSpanExporter()
         set_global_textmap(CloudTraceFormatPropagator())
     else:
-        collector_endpoint = settings.OTEL_EXPORTER_OTLP_ENDPOINT
+        collector_endpoint = str(settings.OTEL_EXPORTER_OTLP_ENDPOINT)
         if not collector_endpoint:
             return
 

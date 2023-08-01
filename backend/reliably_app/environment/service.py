@@ -92,7 +92,9 @@ async def create(
     )
 
     try:
-        await tasks.store_environment_secrets(schemas.Environment.model_validate(e, from_attributes=True))
+        await tasks.store_environment_secrets(
+            schemas.Environment.model_validate(e, from_attributes=True)
+        )
     except errors.EnvironmentSecretCreationError:
         async with SessionLocal() as s:
             await crud.delete_environment(s, e.id)  # type: ignore
@@ -132,7 +134,11 @@ async def get(
     if not env:  # pragma: no cover
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
-    return JSONResponse(jsonable_encoder(schemas.Environment.model_validate(env, from_attributes=True)))
+    return JSONResponse(
+        jsonable_encoder(
+            schemas.Environment.model_validate(env, from_attributes=True)
+        )
+    )
 
 
 @router.get(
@@ -167,7 +173,9 @@ async def get_clear(
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
     return JSONResponse(
-        jsonable_encoder(schemas.EnvironmentClear.model_validate(env, from_attributes=True))
+        jsonable_encoder(
+            schemas.EnvironmentClear.model_validate(env, from_attributes=True)
+        )
     )
 
 
@@ -252,7 +260,8 @@ async def delete(
         await crud.delete_environment(db, env_id)
     finally:
         background_tasks.add_task(
-            tasks.delete_environment_secrets, schemas.Environment.model_validate(env, from_attributes=True)
+            tasks.delete_environment_secrets,
+            schemas.Environment.model_validate(env, from_attributes=True),
         )
 
     return None
