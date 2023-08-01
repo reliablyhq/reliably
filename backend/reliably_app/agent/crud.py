@@ -150,7 +150,7 @@ async def set_state(
     q = (
         update(models.Agent)
         .where(models.Agent.id == str(agent_id))
-        .values(state=orjson.loads(state.json()))
+        .values(state=orjson.loads(state.model_dump_json()))
     )
 
     await db.execute(q)

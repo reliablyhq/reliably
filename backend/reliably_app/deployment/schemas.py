@@ -10,7 +10,6 @@ from pydantic import (
     Field,
     HttpUrl,
     SecretStr,
-    field_serializer,
     field_validator,
 )
 from ruamel.yaml import YAML
@@ -50,13 +49,6 @@ class DeploymentGitHubDefinition(BaseSchema):
         if v.host not in ALLOWED_DOMAINS:
             raise ValueError("not a github.com URL")
         return v
-
-    @field_serializer("token", when_used="json")
-    def dump_token(self, v: SecretStr) -> str | None:
-        if not v:
-            return None
-
-        return v.get_secret_value()
 
 
 class DeploymentReliablyCloudSecret(BaseSchema):
@@ -111,13 +103,6 @@ class DeploymentContainerDefinition(BaseSchema):
 
 
 class DeploymentKubernetesJobDefinition(BaseSchema):
-    model_config = ConfigDict(
-        from_attributes=True,
-        json_encoders={
-            SecretStr: lambda v: v.get_secret_value() if v else None,
-        },
-    )
-
     type: Literal["k8s_job"] = "k8s_job"
     use_default_manifest: bool = True
     image: str | None = None
@@ -165,9 +150,6 @@ class DeploymentBase(BaseSchema):  # pragma: no cover
 class Deployment(DeploymentBase):
     model_config = ConfigDict(
         from_attributes=True,
-        json_encoders={
-            SecretStr: lambda v: v.get_secret_value() if v else None,
-        },
     )
 
     id: UUID4

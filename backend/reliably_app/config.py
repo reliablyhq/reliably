@@ -21,6 +21,8 @@ class CommonSettings(BaseSettings):
     ACCESS_LOG_STDOUT: bool = True
     APPLICATION_LOG_STDOUT: bool = True
 
+    RELIABLY_DOMAIN: str
+
     # Database settings
     DATABASE_URL: PostgresDsn
     DATABASE_WITH_SSL: bool = False
@@ -46,21 +48,20 @@ class CommonSettings(BaseSettings):
     DEPLOYMENT_STRATEGY: Literal["gcp", "local", "k8s"] = "local"
     ENVIRONMENT_STORE_STRATEGY: Literal["gcp", "local", "aws"] = "local"
 
+    # Crypto
+    CRYPTO_PROVIDER: Literal["gcloud-kms", "cryptography", "none"]
+    CRYPTO_GCLOUD_KMS_KEY_NAME: str | None = None
+    CRYPTO_CRYPTOGRAPHY_SECRET_KEY: SecretStr | None = None
+
 
 class Settings(CommonSettings):  # type: ignore
     model_config = SettingsConfigDict(
         env_file=".env", env_file_encoding="utf-8"
     )
 
-    RELIABLY_DOMAIN: str
     CLI_RELIABLY_SERVICE_HOST: str | None = None
     CLI_RELIABLY_HOST: str | None = None
     CLI_RELIABLY_VERIFY_TLS: bool | None = None
-
-    # Crypto
-    CRYPTO_PROVIDER: Literal["gcloud-kms", "cryptography", "none"]
-    CRYPTO_GCLOUD_KMS_KEY_NAME: str | None = None
-    CRYPTO_CRYPTOGRAPHY_SECRET_KEY: SecretStr | None = None
 
     SESSION_SECRET_KEY: SecretStr = SecretStr(secret_value="secret")  # nosec
 

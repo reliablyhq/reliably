@@ -174,7 +174,11 @@ async def get_clear(
 
     return JSONResponse(
         jsonable_encoder(
-            schemas.EnvironmentClear.model_validate(env, from_attributes=True)
+            schemas.dump_environment_in_clear(
+                schemas.EnvironmentClear.model_validate(
+                    env, from_attributes=True
+                )
+            )
         )
     )
 

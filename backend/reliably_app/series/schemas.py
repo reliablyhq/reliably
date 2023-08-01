@@ -61,13 +61,10 @@ class OrgExecutionCalendarDay(BaseSchema):
 
 
 class OrgExecutionCalendar(RootModel):
-    root: List[OrgExecutionCalendarDay]
+    root: Dict[str, OrgExecutionCalendarDay]
 
-    def __iter__(self) -> Iterator[OrgExecutionCalendarDay]:  # type: ignore
-        return iter(self.root)
-
-    def __getitem__(self, item: int) -> OrgExecutionCalendarDay:
-        return self.root[item]
+    def __iter__(self) -> Iterator[str]:  # type: ignore
+        return iter(self.root.keys())
 
 
 class ExperimentScoreTrend(BaseSchema):

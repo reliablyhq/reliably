@@ -141,6 +141,12 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
         logger.debug(f"Serving frontend from directory {static_dir}")
 
         app.mount(
+            f"{settings.STATIC_MOUNT_POINT}templates",
+            StaticFiles(directory=static_dir / "templates", html=False),
+            name="templates",
+        )
+
+        app.mount(
             settings.STATIC_MOUNT_POINT,
             StaticFiles(directory=static_dir, html=True),
             name="public",

@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio.engine import (  # type: ignore
     async_engine_from_config,
 )
 
-from reliably_app.config import CommonSettings
+from reliably_app.config import Settings
 from reliably_app.database import create_ssl_context, meta
 from reliably_app.models import import_models
 
@@ -20,7 +20,7 @@ config.set_main_option(
 )
 
 
-class MigrationSettings(CommonSettings):
+class MigrationSettings(Settings):
     class Config:
         env_file: str = config.get_main_option("env_file")  # type: ignore
         env_file_encoding = "utf-8"

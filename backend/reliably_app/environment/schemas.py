@@ -1,15 +1,9 @@
 from datetime import datetime
 from pathlib import Path
-from typing import Iterator, List
+from typing import Any, Dict, Iterator, List
 
-from pydantic import (
-    UUID4,
-    ConfigDict,
-    RootModel,
-    SecretStr,
-    field_serializer,
-    field_validator,
-)
+import orjson
+from pydantic import UUID4, ConfigDict, RootModel, SecretStr, field_validator
 
 from reliably_app.schemas import BaseSchema
 
@@ -20,6 +14,7 @@ __all__ = [
     "EnvironmentCreate",
     "Environments",
     "EnvironmentClear",
+    "dump_environment_in_clear",
 ]
 
 
@@ -39,35 +34,15 @@ class EnvironmentVars(RootModel):
 
 
 class EnvironmentSecret(BaseSchema):
-    model_config = ConfigDict(
-        json_encoders={
-            SecretStr: lambda v: v.get_secret_value() if v else None,
-        }
-    )
-
     key: str
     var_name: str
     value: SecretStr
-
-    @field_serializer("value", when_used="json")
-    def dump_value(self, v: SecretStr) -> str | None:
-        if not v:
-            return None
-
-        return v.get_secret_value()
 
 
 class EnvironmentSecretAsFile(BaseSchema):
     key: str
     value: SecretStr
     path: str
-
-    @field_serializer("value", when_used="json")
-    def dump_value(self, v: SecretStr) -> str | None:
-        if not v:
-            return None
-
-        return v.get_secret_value()
 
     @field_validator("path")
     @classmethod
@@ -86,12 +61,6 @@ class EnvironmentSecretAsFile(BaseSchema):
 
 
 class EnvironmentSecrets(RootModel):
-    model_config = ConfigDict(
-        json_encoders={
-            SecretStr: lambda v: v.get_secret_value() if v else None,
-        }
-    )
-
     root: List[EnvironmentSecretAsFile | EnvironmentSecret]
 
     def __iter__(self) -> Iterator[EnvironmentSecretAsFile | EnvironmentSecret]:  # type: ignore  # noqa
@@ -118,11 +87,7 @@ class Environment(EnvironmentBase):
 
 
 class EnvironmentClear(Environment):
-    model_config = ConfigDict(
-        json_encoders={
-            SecretStr: lambda v: v.get_secret_value() if v else None,
-        }
-    )
+    pass
 
 
 class EnvironmentCreate(EnvironmentBase):
@@ -132,3 +97,13 @@ class EnvironmentCreate(EnvironmentBase):
 class Environments(BaseSchema):
     count: int
     items: List[Environment]
+
+
+def dump_environment_in_clear(environment: Environment) -> Dict[str, Any]:
+    dump = orjson.loads(environment.model_dump_json())
+    for s in environment.secrets:
+        sk = s.key
+        for ds in dump["secrets"]:
+            if ds["key"] == sk:
+                ds["value"] = s.value.get_secret_value()
+    return dump

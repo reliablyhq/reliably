@@ -26,7 +26,7 @@ async def create_environment(
     db_env = models.Environment(
         name=env.name,
         org_id=org_id,
-        envvars=orjson.loads(env.envvars.json()),
+        envvars=orjson.loads(env.envvars.model_dump_json()),
         secrets=env.secrets,
         used_for=used_for,
     )

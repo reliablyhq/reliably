@@ -27,7 +27,7 @@ async def create_catalog(
     db_catalog = models.Catalog(
         org_id=str(org_id),
         user_id=str(user_id) if user_id else None,
-        manifest=orjson.loads(manifest.json(by_alias=True)),
+        manifest=orjson.loads(manifest.model_dump_json(by_alias=True)),
     )
     db.add(db_catalog)
     await db.commit()
