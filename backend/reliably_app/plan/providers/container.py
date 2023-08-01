@@ -132,7 +132,7 @@ def run_container(
 
     v = {}
     if dep.volumes:
-        v = {k: v.dict() for k, v in dep.volumes.items()}
+        v = {k: v.model_dump() for k, v in dep.volumes.items()}
 
     command = [
         "service",
@@ -264,7 +264,7 @@ async def supervise_container(
         if not pl:
             return None
 
-        p = schemas.Plan.from_orm(pl)
+        p = schemas.Plan.model_validate(pl, from_attributes=True)
         if p.status in (
             schemas.PlanStatus.creation_error,
             schemas.PlanStatus.running,

@@ -49,7 +49,7 @@ async def get_deployment_from_plan(
         if not dep:  # noqa
             raise deployment.errors.DeploymentNotFoundError()
 
-        return deployment.schemas.Deployment.from_orm(dep)
+        return deployment.schemas.Deployment.model_validate(dep, from_attributes=True)
 
 
 async def get_environment_from_plan(
@@ -68,7 +68,7 @@ async def get_environment_from_plan(
         if not env:  # noqa
             raise environment.errors.EnvironmentNotFoundError()
 
-        return environment.schemas.Environment.from_orm(env)
+        return environment.schemas.Environment.model_validate(env, from_attributes=True)
 
 
 async def get_integrations_from_plan(
@@ -100,7 +100,7 @@ async def get_integrations_from_plan(
                     org_id=plan.org_id,
                     name=i.name,
                     provider=i.provider,
-                    environment=environment.schemas.Environment.from_orm(e),
+                    environment=environment.schemas.Environment.model_validate(e, from_attributes=True),
                 )
             )
 

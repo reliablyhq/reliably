@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, Dict, List, Literal
 
-from pydantic import UUID4, Field
+from pydantic import ConfigDict, UUID4, Field
 
 from reliably_app.schemas import BaseSchema
 
@@ -17,14 +17,14 @@ __all__ = [
 class CatalogItemMetadata(BaseSchema):
     name: str
     labels: List[str]
-    annotations: Dict[str, str] | None
+    annotations: Dict[str, str] | None = None
 
 
 class CatalogItemSpecBaseSchema(BaseSchema):
     title: str
     help: str
     placeholder: str
-    default: Any | None
+    default: Any | None = None
     type: Literal["string", "number", "integer", "float", "boolean", "object"]
     required: bool = False
 
@@ -38,8 +38,8 @@ class CatalogItemSpecSchemaConfiguration(CatalogItemSpecBaseSchema):
 
 
 class CatalogItemSpecSchema(BaseSchema):
-    arguments: List[CatalogItemSpecSchemaArgument] | None
-    configuration: List[CatalogItemSpecSchemaConfiguration] | None
+    arguments: List[CatalogItemSpecSchemaArgument] | None = None
+    configuration: List[CatalogItemSpecSchemaConfiguration] | None = None
 
 
 class CatalogItemSpec(BaseSchema):
@@ -59,14 +59,13 @@ class CatalogItemCreate(CatalogItemManifest):
 
 
 class CatalogItem(BaseSchema):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID4
     org_id: UUID4
-    user_id: UUID4 | None
+    user_id: UUID4 | None = None
     created_date: datetime
     manifest: CatalogItemManifest
-
-    class Config:
-        orm_mode = True
 
 
 class Catalog(BaseSchema):

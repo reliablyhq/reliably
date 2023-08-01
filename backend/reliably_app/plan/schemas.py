@@ -3,7 +3,7 @@ from enum import Enum
 from typing import List, Literal
 
 from cron_validator import CronValidator
-from pydantic import UUID4, validator
+from pydantic import ConfigDict, UUID4, field_validator
 
 from reliably_app.schemas import BaseSchema
 
@@ -31,14 +31,13 @@ class PlanGitHubEnvironment(BaseSchema):
 
 class PlanReliablyEnvironment(BaseSchema):
     provider: Literal["reliably_cloud"] = "reliably_cloud"
-    id: UUID4 | None
+    id: UUID4 | None = None
 
 
 class PlanDeployment(BaseSchema):
-    deployment_id: UUID4
+    model_config = ConfigDict(from_attributes=True)
 
-    class Config:
-        orm_mode = True
+    deployment_id: UUID4
 
 
 class PlanScheduleBase(BaseSchema):
@@ -53,7 +52,8 @@ class PlanScheduleCron(PlanScheduleBase):
     type: Literal["cron"] = "cron"
     pattern: str
 
-    @validator("pattern")
+    @field_validator("pattern")
+    @classmethod
     def ensure_valid_cron_pattern(cls, v, **kwargs) -> str:  # type: ignore
         # can also raise ValueError itself
         if not CronValidator.parse(v):
@@ -62,41 +62,40 @@ class PlanScheduleCron(PlanScheduleBase):
 
 
 class PlanBase(BaseSchema):  # pragma: no cover
-    environment: PlanGitHubEnvironment | PlanReliablyEnvironment | None
+    environment: PlanGitHubEnvironment | PlanReliablyEnvironment | None = None
     deployment: PlanDeployment
     schedule: PlanScheduleNow | PlanScheduleCron
-    integrations: List[UUID4] | None
+    integrations: List[UUID4] | None = None
     experiments: List[UUID4]
 
 
 class PlanLastRunningExecutionInfo(BaseSchema):
-    id: UUID4 | None
-    timestamp: datetime | None
+    id: UUID4 | None = None
+    timestamp: datetime | None = None
 
 
 class PlanLastTerminatedExecutionInfo(BaseSchema):
-    id: UUID4 | None
-    timestamp: datetime | None
+    id: UUID4 | None = None
+    timestamp: datetime | None = None
 
 
 class PlanLastExecutionInfo(BaseSchema):
-    running: PlanLastRunningExecutionInfo | None
-    terminated: PlanLastTerminatedExecutionInfo | None
+    running: PlanLastRunningExecutionInfo | None = None
+    terminated: PlanLastTerminatedExecutionInfo | None = None
 
 
 class Plan(BaseSchema):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID4
     org_id: UUID4
     created_date: datetime
     definition: PlanBase
     ref: str
     status: PlanStatus
-    error: str | None
-    executions_count: int | None
-    last_executions_info: PlanLastExecutionInfo | None
-
-    class Config:
-        orm_mode = True
+    error: str | None = None
+    executions_count: int | None = None
+    last_executions_info: PlanLastExecutionInfo | None = None
 
 
 class PlanCreate(PlanBase):
@@ -110,4 +109,4 @@ class Plans(BaseSchema):
 
 class PlanNewStatus(BaseSchema):
     status: PlanStatus
-    error: str | None
+    error: str | None = None

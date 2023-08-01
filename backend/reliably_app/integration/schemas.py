@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, Dict, List, Literal
 
-from pydantic import UUID4
+from pydantic import ConfigDict, UUID4
 
 from reliably_app import environment
 from reliably_app.schemas import BaseSchema
@@ -27,26 +27,24 @@ class IntegrationBase(BaseSchema):
     ]
     vendor: Literal[
         "dynatrace", "honeycomb", "gcp", "slack", "reliably", "openai"
-    ] | None
+    ] | None = None
 
 
 class Integration(IntegrationBase):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID4
     org_id: UUID4
     created_date: datetime
     environment_id: UUID4
 
-    class Config:
-        orm_mode = True
-
 
 class IntegrationFull(IntegrationBase):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID4
     org_id: UUID4
     environment: environment.schemas.Environment
-
-    class Config:
-        orm_mode = True
 
 
 class IntegrationCreate(IntegrationBase):
@@ -61,8 +59,8 @@ class Integrations(BaseSchema):
 class IntegrationControlPythonProvider(BaseSchema):
     type: Literal["python"] = "python"
     module: str
-    secrets: List[str] | None
-    arguments: Dict[str, Any] | None
+    secrets: List[str] | None = None
+    arguments: Dict[str, Any] | None = None
 
 
 class IntegrationControl(BaseSchema):

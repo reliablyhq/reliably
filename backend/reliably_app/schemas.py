@@ -11,9 +11,7 @@ def _json_dumps(*args, **kwargs) -> str:  # type: ignore[no-untyped-def]
 
 
 class BaseSchema(BaseModel):
-    class Config:
-        json_loads = orjson.loads
-        json_dumps = _json_dumps
+    pass
 
 
 class OkResponse(BaseSchema):

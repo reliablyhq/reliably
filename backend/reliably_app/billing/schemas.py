@@ -1,8 +1,8 @@
 import sys
 from datetime import datetime
-from typing import Any, Dict, List, Literal
+from typing import Any, Dict, Iterator, List, Literal
 
-from pydantic import UUID4, AnyUrl, conint, constr
+from pydantic import ConfigDict, UUID4, AnyUrl, RootModel, conint, constr
 
 from reliably_app.schemas import BaseSchema
 
@@ -26,8 +26,8 @@ class CheckoutSession(BaseSchema):
 
 class BillingCheckoutSessionCreate(BaseSchema):
     org_id: UUID4
-    provider_id: str | None
-    session: Dict[str, Any] | None
+    provider_id: str | None = None
+    session: Dict[str, Any] | None = None
 
 
 class BillingCheckoutSession(BaseSchema):
@@ -37,10 +37,10 @@ class BillingCheckoutSession(BaseSchema):
 
 class BillingSubscriptionCreate(BaseSchema):
     org_id: UUID4
-    provider_id: str | None
+    provider_id: str | None = None
     checkout_session_id: UUID4
-    period_start: datetime | None
-    period_end: datetime | None
+    period_start: datetime | None = None
+    period_end: datetime | None = None
     status: Literal[
         "incomplete",
         "incomplete_expired",
@@ -54,23 +54,28 @@ class BillingSubscriptionCreate(BaseSchema):
 
 class BillingSubscriptionCheckout(BaseSchema):
     plan_name: Literal["start", "scale"]
-    org_id: UUID4 | None
+    org_id: UUID4 | None = None
     upgrade: bool = False
     org_name: constr(  # type: ignore
         strip_whitespace=True, strict=True, min_length=3, max_length=64
-    ) | None
+    ) | None = None
 
 
 class BillingSubscription(BillingSubscriptionCreate):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID4
     created_date: datetime
 
-    class Config:
-        orm_mode = True
 
+class BillingSubscriptions(RootModel):
+    root: List[BillingSubscription]
 
-class BillingSubscriptions(BaseSchema):
-    __root__: List[BillingSubscription]
+    def __iter__(self) -> Iterator[BillingSubscription]:
+        return iter(self.root)
+
+    def __getitem__(self, item) -> BillingSubscription:
+        return self.root[item]
 
 
 class BillingInvoiceCreate(BaseSchema):
@@ -91,8 +96,14 @@ class BillingInvoice(BillingInvoiceCreate):
     created_date: datetime
 
 
-class BillingInvoices(BaseSchema):
-    __root__: List[BillingInvoice]
+class BillingInvoices(RootModel):
+    root: List[BillingInvoice]
+
+    def __iter__(self) -> Iterator[BillingInvoice]:
+        return iter(self.root)
+
+    def __getitem__(self, item) -> BillingInvoice:
+        return self.root[item]
 
 
 class BillingFreePlanExperimentFeatureLimits(BaseSchema):
@@ -198,27 +209,26 @@ class BillingPlanDefinition(BaseSchema):
 
 
 class BillingPlanCreate(BaseSchema):
-    org_id: UUID4 | None
+    org_id: UUID4 | None = None
     active: bool
-    subscription_id: UUID4 | None
+    subscription_id: UUID4 | None = None
     definition: BillingPlanDefinition
 
 
 class BillingPlan(BaseSchema):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID4
     org_id: UUID4
     active: bool
     created_date: datetime
-    ended_date: datetime | None
-    subscription_id: UUID4 | None
+    ended_date: datetime | None = None
+    subscription_id: UUID4 | None = None
     definition: BillingPlanDefinition
-
-    class Config:
-        orm_mode = True
 
 
 class BillinInfoSubscription(BaseSchema):
-    id: UUID4 | None
+    id: UUID4 | None = None
 
 
 class BillinInfoPlanRemaining(BaseSchema):
@@ -235,5 +245,5 @@ class BillinInfoPlan(BaseSchema):
 
 class BillinInfo(BaseSchema):
     org_id: UUID4
-    subscription: BillinInfoSubscription | None
+    subscription: BillinInfoSubscription | None = None
     plan: BillinInfoPlan

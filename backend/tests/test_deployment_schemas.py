@@ -27,7 +27,7 @@ def test_deployment(fake: Faker):
     assert u.name == name
     assert u.created_date == now
     assert u.definition.type == "github"
-    assert u.definition.repo == repo
+    assert str(u.definition.repo) == repo
     assert u.definition.token.get_secret_value() == token
 
 

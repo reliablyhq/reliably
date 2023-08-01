@@ -62,7 +62,7 @@ def create_db_engine(settings: Settings) -> AsyncEngine:
     """
     sslctx = create_ssl_context(settings)
     engine = create_async_engine(
-        settings.DATABASE_URL,
+        str(settings.DATABASE_URL),
         pool_pre_ping=True,
         future=True,
         echo=False,

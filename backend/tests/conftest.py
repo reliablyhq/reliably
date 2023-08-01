@@ -104,7 +104,7 @@ async def dependencies(db_port: int):
 @pytest.fixture(scope="session")
 def envvars(db_port: int) -> bytes:
     return f"""RELIABLY_DOMAIN="example.com"
-LOG_STDOUT=1
+APPLICATION_LOG_STDOUT=1
 DATABASE_URL="postgresql+asyncpg://test:secret@localhost:{db_port}/test"
 OTEL_ENABLED=false
 CRYPTO_PROVIDER="cryptography"
@@ -145,7 +145,7 @@ def application(envfile: str) -> FastAPI:
 
 @pytest.fixture(scope="session")
 async def alembic_engine(settings: Settings) -> Iterator[AsyncEngine]:
-    url = settings.DATABASE_URL
+    url = str(settings.DATABASE_URL)
     engine = async_engine_from_config({
         "sqlalchemy.url": url,
         "sqlalchemy.echo": False,

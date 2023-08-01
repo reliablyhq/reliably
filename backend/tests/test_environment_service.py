@@ -459,7 +459,7 @@ async def test_update_environment_var(
             "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
         },
     )
-    assert response.status_code == 201
+    assert response.status_code == 201, response.json()
     env = response.json()
     assert "id" in env
     assert env["org_id"] == str(authed_org.id)

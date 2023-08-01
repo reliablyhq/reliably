@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, List, Literal
 
-from pydantic import UUID4, validator
+from pydantic import ConfigDict, FieldValidationInfo, UUID4, field_validator
 
 from reliably_app.schemas import BaseSchema
 
@@ -17,15 +17,16 @@ __all__ = [
 
 class SnapshotServiceItem(BaseSchema):
     name: str
-    argument_name: str | None
+    argument_name: str | None = None
     type: Literal["string", "int", "float", "mapping", "list"] = "string"
     value: Any
 
-    @validator("value")
+    @field_validator("value")
+    @classmethod
     def ensure_value_is_properly_typed(  # type: ignore
-        cls, v, values, **kwargs
+        cls, v: Any, info: FieldValidationInfo, **kwargs
     ) -> Any:
-        value_type = values.get("type")
+        value_type = info.data.get("type")
         match value_type:  # noqa
             case "string":
                 if not isinstance(v, str):
@@ -66,6 +67,8 @@ class SnapshotCreate(BaseSchema):
 
 
 class Snapshot(BaseSchema):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID4
     org_id: UUID4
     agent_id: UUID4
@@ -73,14 +76,12 @@ class Snapshot(BaseSchema):
     created_date: datetime
     snapshot: SnapshotState
 
-    @validator("snapshot", pre=True)
+    @field_validator("snapshot", mode="before")
+    @classmethod
     def ensure_json_string(cls, v, **kwargs) -> SnapshotState:  # type: ignore
         if isinstance(v, dict):
-            v = SnapshotState.parse_obj(v)
+            v = SnapshotState.model_validate(v)
         return v
-
-    class Config:
-        orm_mode = True
 
 
 class Snapshots(BaseSchema):

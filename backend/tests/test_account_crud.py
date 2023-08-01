@@ -20,7 +20,7 @@ async def test_get_users_return_all_users(stack_ready, fake: Faker):
     email = fake.company_email()
 
     u = schemas.UserCreate(
-        username=username, email=email, openid={"sub": "xyz"}
+        username=username, email=email, openid=UserInfo({"sub": "xyz"})
     )
 
     async with SessionLocal() as db:
@@ -42,7 +42,7 @@ async def test_count_users(stack_ready, fake: Faker):
     email = fake.company_email()
 
     u = schemas.UserCreate(
-        username=username, email=email, openid={"sub": "xyz"}
+        username=username, email=email, openid=UserInfo({"sub": "xyz"})
     )
 
     async with SessionLocal() as db:
@@ -60,7 +60,7 @@ async def test_get_user(stack_ready, fake: Faker):
     email = fake.company_email()
 
     u = schemas.UserCreate(
-        username=username, email=email, openid={"sub": "xyz"}
+        username=username, email=email, openid=UserInfo({"sub": "xyz"})
     )
 
     async with SessionLocal() as db:
@@ -108,14 +108,14 @@ async def test_cannot_create_user_with_same_email(stack_ready, fake: Faker):
     email = fake.company_email()
 
     u = schemas.UserCreate(
-        username=username, email=email, openid={"sub": "xyz"}
+        username=username, email=email, openid=UserInfo({"sub": "xyz"})
     )
     async with SessionLocal() as db:
         await crud.create_user(db, u)
 
     username = fake.name()
     u = schemas.UserCreate(
-        username=username, email=email, openid={"sub": "xyz"}
+        username=username, email=email, openid=UserInfo({"sub": "xyz"})
     )
 
     try:
@@ -131,14 +131,14 @@ async def test_cannot_create_user_with_same_username(stack_ready, fake: Faker):
     email = fake.company_email()
 
     u = schemas.UserCreate(
-        username=username, email=email, openid={"sub": "xyz"}
+        username=username, email=email, openid=UserInfo({"sub": "xyz"})
     )
     async with SessionLocal() as db:
         await crud.create_user(db, u)
 
     email = fake.company_email()
     u = schemas.UserCreate(
-        username=username, email=email, openid={"sub": "xyz"}
+        username=username, email=email, openid=UserInfo({"sub": "xyz"})
     )
 
     with pytest.raises(errors.UserAlreadyExistError):

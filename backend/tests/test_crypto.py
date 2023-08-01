@@ -18,7 +18,7 @@ def test_decrypt_noop(settings: Settings) -> None:
 
 def test_encrypt_with_cryptography(settings: Settings) -> None:
     settings.CRYPTO_PROVIDER = "cryptography"
-    settings.CRYPTO_CRYPTOGRAPHY_SECRET_KEY = SecretStr(value=Fernet.generate_key().decode("utf-8"))
+    settings.CRYPTO_CRYPTOGRAPHY_SECRET_KEY = SecretStr(secret_value=Fernet.generate_key().decode("utf-8"))
     decrypt(encrypt("hello", settings), settings) == "hello"
 
 

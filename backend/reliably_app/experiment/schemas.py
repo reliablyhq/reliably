@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any, Dict, List
 
 import orjson
-from pydantic import UUID4, Json, validator
+from pydantic import ConfigDict, UUID4, Json, field_validator
 
 from reliably_app.schemas import BaseSchema
 
@@ -19,7 +19,8 @@ __all__ = [
 class ExperimentBase(BaseSchema):  # pragma: no cover
     definition: Json[Dict[str, Any]]  # type: ignore
 
-    @validator("definition", pre=True)
+    @field_validator("definition", mode="before")
+    @classmethod
     def ensure_json_string(cls, v, **kwargs) -> Json:  # type: ignore
         if isinstance(v, dict):
             v = orjson.dumps(v)
@@ -27,39 +28,38 @@ class ExperimentBase(BaseSchema):  # pragma: no cover
 
 
 class Experiment(ExperimentBase):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID4
     org_id: UUID4
-    template_id: UUID4 | None
+    template_id: UUID4 | None = None
     created_date: datetime
-    executions_count: int | None
-
-    class Config:
-        orm_mode = True
+    executions_count: int | None = None
 
 
 class ExperimentBasic(BaseSchema):
     id: str
-    template_id: UUID4 | None
+    template_id: UUID4 | None = None
     title: str
-    executions_count: int | None
+    executions_count: int | None = None
 
 
 class ExperimentSummary(BaseSchema):
     id: str
     title: str
-    created_by: str | None
+    created_by: str | None = None
     created_date: datetime
     org_id: UUID4
-    template_id: UUID4 | None
+    template_id: UUID4 | None = None
     last_statuses: List[str | None]
-    last_execution: datetime | None
-    score: float | None
-    trend: List[tuple[UUID4, str, float]] | None
-    executions_count: int | None
+    last_execution: datetime | None = None
+    score: float | None = None
+    trend: List[tuple[UUID4, str, float]] | None = None
+    executions_count: int | None = None
 
 
 class ExperimentCreate(ExperimentBase):
-    template_id: UUID4 | None
+    template_id: UUID4 | None = None
 
 
 class Experiments(BaseSchema):
@@ -80,7 +80,8 @@ class ExperimentsSummary(BaseSchema):
 class ExperimentImport(BaseSchema):
     experiment: Json[Dict[str, Any]]  # type: ignore
 
-    @validator("experiment")
+    @field_validator("experiment")
+    @classmethod
     def valid_chaostoolkit_experiment(cls, v, **kwargs) -> Json:  # type: ignore
         extensions = v.get("extensions", [])
         for extension in extensions:

@@ -40,7 +40,7 @@ def mock_gcp_calls(with_delete: bool = False, plan_id: str = None) -> None:
 async def test_reliably_execute_plan(stack_ready, application):
     d = deployment.schemas.DeploymentCreate(
         name="hello",
-        definition=deployment.schemas.DeploymentReliablyCloudDefinition.parse_obj(  # noqa
+        definition=deployment.schemas.DeploymentReliablyCloudDefinition.model_validate(  # noqa
             dict(
                 location="europe-west-1",
             )
@@ -65,10 +65,10 @@ async def test_reliably_execute_plan(stack_ready, application):
     e = environment.schemas.EnvironmentCreate(
         name="my-env",
         envvars=environment.schemas.EnvironmentVars(
-            __root__=[{"var_name": "MY_VAR", "value": "hi"}]
+            root=[{"var_name": "MY_VAR", "value": "hi"}]
         ),
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
+            root=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
         )
     )
     async with SessionLocal() as db:
@@ -79,7 +79,7 @@ async def test_reliably_execute_plan(stack_ready, application):
         name="my-integration-env",
         envvars=[],
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_SEC_VAR", "value": "hey", "key": "boom"}]
+            root=[{"var_name": "MY_SEC_VAR", "value": "hey", "key": "boom"}]
         )
     )
     async with SessionLocal() as db:
@@ -150,15 +150,16 @@ async def test_reliably_execute_plan(stack_ready, application):
         await rbly.execute_plan(
             p,
             d,
-            environment.schemas.Environment.from_orm(env),
+            environment.schemas.Environment.model_validate(env, from_attributes=True),
             [
                 integration.schemas.IntegrationFull(
                     id=str(intg.id),
                     org_id=org_id,
                     name=i.name,
                     provider=i.provider,
-                    environment=environment.schemas.Environment.from_orm(
-                        envint
+                    environment=environment.schemas.Environment.model_validate(
+                        envint,
+                        from_attributes=True
                     )
                 )
             ],
@@ -172,7 +173,7 @@ async def test_reliably_execute_plan(stack_ready, application):
 async def test_execute_plan_with_error(stack_ready, application):
     d = deployment.schemas.DeploymentCreate(
         name="hello",
-        definition=deployment.schemas.DeploymentReliablyCloudDefinition.parse_obj(  # noqa
+        definition=deployment.schemas.DeploymentReliablyCloudDefinition.model_validate(  # noqa
             dict(
                 location="europe-west-1",
             )
@@ -197,10 +198,10 @@ async def test_execute_plan_with_error(stack_ready, application):
     e = environment.schemas.EnvironmentCreate(
         name="my-env",
         envvars=environment.schemas.EnvironmentVars(
-            __root__=[{"var_name": "MY_VAR", "value": "hi"}]
+            root=[{"var_name": "MY_VAR", "value": "hi"}]
         ),
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
+            root=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
         )
     )
     async with SessionLocal() as db:
@@ -211,7 +212,7 @@ async def test_execute_plan_with_error(stack_ready, application):
         name="my-integration-env",
         envvars=[],
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_SEC_VAR", "value": "hey", "key": "boom"}]
+            root=[{"var_name": "MY_SEC_VAR", "value": "hey", "key": "boom"}]
         )
     )
     async with SessionLocal() as db:
@@ -266,15 +267,16 @@ async def test_execute_plan_with_error(stack_ready, application):
             await rbly.execute_plan(
                 p,
                 d,
-                environment.schemas.Environment.from_orm(env),
+                environment.schemas.Environment.model_validate(env, from_attributes=True),
                 [
                     integration.schemas.IntegrationFull(
                         id=str(intg.id),
                         org_id=org_id,
                         name=i.name,
                         provider=i.provider,
-                        environment=environment.schemas.Environment.from_orm(
-                            envint
+                        environment=environment.schemas.Environment.model_validate(
+                            envint,
+                            from_attributes=True
                         )
                     )
                 ],
@@ -288,7 +290,7 @@ async def test_execute_plan_with_error(stack_ready, application):
 async def test_reliably_delete_plan(stack_ready, application):
     d = deployment.schemas.DeploymentCreate(
         name="hello",
-        definition=deployment.schemas.DeploymentReliablyCloudDefinition.parse_obj(  # noqa
+        definition=deployment.schemas.DeploymentReliablyCloudDefinition.model_validate(  # noqa
             dict(
                 location="europe-west-1",
             )
@@ -312,10 +314,10 @@ async def test_reliably_delete_plan(stack_ready, application):
     e = environment.schemas.EnvironmentCreate(
         name="my-env",
         envvars=environment.schemas.EnvironmentVars(
-            __root__=[{"var_name": "MY_VAR", "value": "hi"}]
+            root=[{"var_name": "MY_VAR", "value": "hi"}]
         ),
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
+            root=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
         )
     )
     async with SessionLocal() as db:
@@ -343,4 +345,4 @@ async def test_reliably_delete_plan(stack_ready, application):
         assert agt.id is not None
     
     with mock_gcp_calls(with_delete=True, plan_id=str(plan_id)):
-        await rbly.delete_plan(p, d, environment.schemas.Environment.from_orm(env))
+        await rbly.delete_plan(p, d, environment.schemas.Environment.model_validate(env, from_attributes=True))

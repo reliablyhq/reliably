@@ -31,7 +31,7 @@ async def test_create_deployment(
             },
         },
     )
-    assert response.status_code == 201
+    assert response.status_code == 201, response.json()
     dep = response.json()
     assert "id" in dep
     assert dep["org_id"] == str(authed_org.id)

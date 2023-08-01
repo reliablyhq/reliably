@@ -2,6 +2,7 @@ import asyncio
 from logging.config import fileConfig
 
 from alembic import context
+from pydantic import ConfigDict
 from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
@@ -10,9 +11,10 @@ from reliably_app.database import create_ssl_context, meta
 from reliably_app.models import import_models
 
 class MigrationSettings(CommonSettings):
-    class Config:
-        env_file = "../migrations/.env"
+    model_config = ConfigDict(
+        env_file = "../migrations/.env",
         env_file_encoding = "utf-8"
+    )
 
 
 config = context.config

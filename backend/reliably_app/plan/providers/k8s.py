@@ -541,7 +541,7 @@ async def supervise_job(
         if not pl:
             return None
 
-        p = schemas.Plan.from_orm(pl)
+        p = schemas.Plan.model_validate(pl, from_attributes=True)
         if p.status in (
             schemas.PlanStatus.creation_error,
             schemas.PlanStatus.running,

@@ -300,8 +300,9 @@ async def get_current_subscription(
     org: organization.models.Organization = Depends(valid_org),
 ) -> schemas.BillinInfo:
     sub = await crud.get_current_subscription(db, org.id)  # type: ignore
-    p = schemas.BillingPlan.from_orm(
-        await crud.get_active_plan(db, org.id)  # type: ignore
+    p = schemas.BillingPlan.model_validate(
+        await crud.get_active_plan(db, org.id),  # type: ignore
+        from_attributes=True,
     )
     plan_name = p.definition.name
     limits = p.definition.limits

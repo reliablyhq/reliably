@@ -185,7 +185,7 @@ async def test_set_state(stack_ready, fake: Faker):
         agent = await crud.get_agent(db, agent.id)
         assert agent.state["status"] == "running"
 
-        a = schemas.Agent.from_orm(agent)
+        a = schemas.Agent.model_validate(agent, from_attributes=True)
         assert a.state.status == "running"
 
 

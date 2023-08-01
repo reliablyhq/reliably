@@ -26,7 +26,7 @@ async def test_get_integrations_return_all_integrations(stack_ready, fake: Faker
         name=name,
         envvars=[],
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_SEC", "value": "hi", "key": "blah"}]
+            root=[{"var_name": "MY_SEC", "value": "hi", "key": "blah"}]
         )
     )
 
@@ -61,7 +61,7 @@ async def test_count_integrations(stack_ready, fake: Faker):
         name=name,
         envvars=[],
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
+            root=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
         )
     )
 
@@ -93,7 +93,7 @@ async def test_get_integration(stack_ready, fake: Faker):
         name=name,
         envvars=[],
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
+            root=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
         )
     )
 
@@ -127,7 +127,7 @@ async def test_get_many_integrations(stack_ready, fake: Faker):
         name=name,
         envvars=[],
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
+            root=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
         )
     )
 
@@ -159,7 +159,7 @@ async def test_cannot_create_integration_with_same_name(stack_ready, fake: Faker
         name=name,
         envvars=[],
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
+            root=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
         )
     )
 
@@ -180,7 +180,7 @@ async def test_cannot_create_integration_with_same_name(stack_ready, fake: Faker
         name=name,
         envvars=[],
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
+            root=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
         )
     )
 
@@ -215,7 +215,7 @@ async def test_delete_integration(stack_ready, fake: Faker):
         name=name,
         envvars=[],
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
+            root=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
         )
     )
 
@@ -266,7 +266,7 @@ async def test_does_integration_belong_to_org(stack_ready, fake: Faker):
         name=name,
         envvars=[],
         secrets=environment.schemas.EnvironmentSecrets(
-            __root__=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
+            root=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
         )
     )
 

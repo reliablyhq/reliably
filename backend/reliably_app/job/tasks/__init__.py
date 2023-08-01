@@ -83,7 +83,7 @@ async def process_one(job_id: str) -> None:
         if not db_job.claimed:
             await crud.claim_job(db, job_id)
 
-        job = schemas.Job.from_orm(db_job)
+        job = schemas.Job.model_validate(db_job, from_attributes=True)
 
         await crud.schedule_next(job_id, str(db_job.pattern))
 
@@ -104,7 +104,7 @@ async def process_plan_job(job: schemas.Job) -> None:
         if not p:
             return None
 
-    task = plan.schemas.Plan.from_orm(p)
+    task = plan.schemas.Plan.model_validate(p, from_attributes=True)
 
     await schedule_plan(task, str(job.org_id), str(job.user_id), None)
 

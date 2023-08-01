@@ -27,7 +27,7 @@ async def test_prepare_context(settings: Settings):
         org_id=org_id,
         created_date=datetime.utcnow(),
         name="hello",
-        definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
+        definition=deployment.schemas.DeploymentGitHubDefinition.model_validate(
             dict(
                 repo="https://github.com/my/repo",
                 token="secret",
@@ -57,7 +57,7 @@ async def test_prepare_context(settings: Settings):
         context = github.prepare_context(p, d, org_id)
 
     assert context.token.get_secret_value() == "secret"
-    assert context.api_host == "https://api.github.com"
+    assert str(context.api_host) == "https://api.github.com/"
     assert context.repo == "my/repo"
     assert context.ref == "main"
     assert context.actor == "jane"
@@ -65,16 +65,16 @@ async def test_prepare_context(settings: Settings):
     assert context.email == "jane@users.noreply.github.com"
     assert context.env_name == "myenv"
     assert (
-        context.dir_url
+        str(context.dir_url)
         == f"https://github.com/my/repo/tree/main/plans/{str(plan_id)}"
     )  # noqa
     assert (
-        context.content_base_url
+        str(context.content_base_url)
         == "https://api.github.com/repos/my/repo/contents"
     )
     assert context.plan_base_dir == f"plans/{str(plan_id)}"
     assert (
-        context.experiment_url
+        str(context.experiment_url)
         == f"https://example.com/api/v1/organization/{org_id}/experiments/{exp_id}/raw"  # noqa: E501
     )
 
@@ -89,7 +89,7 @@ async def test_configure_workflow(settings: Settings):
         org_id=org_id,
         created_date=datetime.utcnow(),
         name="hello",
-        definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
+        definition=deployment.schemas.DeploymentGitHubDefinition.model_validate(
             dict(
                 repo="https://github.com/my/repo",
                 name="my env",
@@ -198,7 +198,7 @@ async def test_configure_workflow_with_cron_schedule(settings: Settings):
         org_id=org_id,
         created_date=datetime.utcnow(),
         name="hello",
-        definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
+        definition=deployment.schemas.DeploymentGitHubDefinition.model_validate(
             dict(
                 repo="https://github.com/my/repo",
                 name="my env",
@@ -297,7 +297,7 @@ async def test_trigger_workflow(settings: Settings):
         org_id=org_id,
         created_date=datetime.utcnow(),
         name="hello",
-        definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
+        definition=deployment.schemas.DeploymentGitHubDefinition.model_validate(
             dict(
                 repo="https://github.com/my/repo",
                 name="my env",
@@ -348,7 +348,7 @@ async def test_execute_plan(stack_ready, settings: Settings):
         org_id=org_id,
         created_date=datetime.utcnow(),
         name="hello",
-        definition=deployment.schemas.DeploymentGitHubDefinition.parse_obj(
+        definition=deployment.schemas.DeploymentGitHubDefinition.model_validate(
             dict(
                 repo="https://github.com/my/repo",
                 name="my env",
@@ -369,7 +369,7 @@ async def test_execute_plan(stack_ready, settings: Settings):
     async with SessionLocal() as db:
         pl = await plan.crud.create_plan(db, str(org_id), p)
         plan_id = str(pl.id)
-        p = plan.schemas.Plan.from_orm(pl)
+        p = plan.schemas.Plan.model_validate(pl, from_attributes=True)
 
     with respx.mock(base_url="https://api.github.com") as respx_mock:
         respx_mock.get(

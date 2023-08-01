@@ -1,8 +1,8 @@
 from datetime import datetime
 from pathlib import Path
-from typing import List
+from typing import Iterator, List
 
-from pydantic import UUID4, SecretStr, validator
+from pydantic import ConfigDict, RootModel, UUID4, SecretStr, field_validator, field_serializer
 
 from reliably_app.schemas import BaseSchema
 
@@ -21,19 +21,33 @@ class EnvironmentVar(BaseSchema):
     value: str
 
 
-class EnvironmentVars(BaseSchema):
-    __root__: List[EnvironmentVar]
+class EnvironmentVars(RootModel):
+    root: List[EnvironmentVar]
+
+    def __iter__(self) -> Iterator[EnvironmentVar]:
+        return iter(self.root)
+
+    def __getitem__(self, item) -> EnvironmentVar:
+        return self.root[item]
 
 
 class EnvironmentSecret(BaseSchema):
+    model_config = ConfigDict(
+        json_encoders = {
+            SecretStr: lambda v: v.get_secret_value() if v else None,
+        }
+    )
+
     key: str
     var_name: str
     value: SecretStr
 
-    class Config:
-        json_encoders = {
-            SecretStr: lambda v: v.get_secret_value() if v else None,
-        }
+    @field_serializer("value", when_used="json")
+    def dump_value(self, v: SecretStr) -> str | None:
+        if not v:
+            return None
+
+        return v.get_secret_value()
 
 
 class EnvironmentSecretAsFile(BaseSchema):
@@ -41,12 +55,15 @@ class EnvironmentSecretAsFile(BaseSchema):
     value: SecretStr
     path: str
 
-    class Config:
-        json_encoders = {
-            SecretStr: lambda v: v.get_secret_value() if v else None,
-        }
+    @field_serializer("value", when_used="json")
+    def dump_value(self, v: SecretStr) -> str | None:
+        if not v:
+            return None
 
-    @validator("path")
+        return v.get_secret_value()
+
+    @field_validator("path")
+    @classmethod
     def path_is_compliant(cls, v: str, **kwargs) -> str:  # type: ignore
         if not v.startswith("/"):
             raise ValueError("secret path must start with a forward slash")
@@ -61,13 +78,20 @@ class EnvironmentSecretAsFile(BaseSchema):
         return str(Path(self.path).name)
 
 
-class EnvironmentSecrets(BaseSchema):
-    __root__: List[EnvironmentSecretAsFile | EnvironmentSecret]
-
-    class Config:
+class EnvironmentSecrets(RootModel):
+    model_config = ConfigDict(
         json_encoders = {
             SecretStr: lambda v: v.get_secret_value() if v else None,
         }
+    )
+
+    root: List[EnvironmentSecretAsFile | EnvironmentSecret]
+
+    def __iter__(self) -> Iterator[EnvironmentSecretAsFile | EnvironmentSecret]:
+        return iter(self.root)
+
+    def __getitem__(self, item) -> EnvironmentSecretAsFile | EnvironmentSecret:
+        return self.root[item]
 
 
 class EnvironmentBase(BaseSchema):
@@ -77,20 +101,19 @@ class EnvironmentBase(BaseSchema):
 
 
 class Environment(EnvironmentBase):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID4
     org_id: UUID4
     created_date: datetime
 
-    class Config:
-        orm_mode = True
-
 
 class EnvironmentClear(Environment):
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(
         json_encoders = {
             SecretStr: lambda v: v.get_secret_value() if v else None,
         }
+    )
 
 
 class EnvironmentCreate(EnvironmentBase):

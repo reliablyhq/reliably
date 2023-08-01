@@ -102,7 +102,7 @@ async def create(
         p = await crud.create_plan(db, org.id, plan)  # type: ignore
         background_tasks.add_task(
             schedule_plan,
-            schemas.Plan.from_orm(p),
+            schemas.Plan.model_validate(p, from_attributes=True),
             org_id=str(org.id),
             user_id=str(user.id),
             request=request,
@@ -159,7 +159,7 @@ async def delete(
         )
         background_tasks.add_task(
             delete_plan,
-            schemas.Plan.from_orm(plan),
+            schemas.Plan.model_validate(plan, from_attributes=True),
             org_id=str(org.id),
         )
 
