@@ -38,7 +38,7 @@ async def test_create_deployment(
 
 
 @pytest.mark.anyio
-async def test_get_deployment_return_secrets_in_plaintext(
+async def test_get_deployment_return_secrets_opaqued(
     client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
@@ -71,7 +71,7 @@ async def test_get_deployment_return_secrets_in_plaintext(
         f"/api/v1/organization/{str(authed_org.id)}/deployments/{dep['id']}",
         headers=headers,
     )
-    assert response.json()["definition"]["token"] == token
+    assert response.json()["definition"]["token"] == "**********"
 
 
 @pytest.mark.anyio

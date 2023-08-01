@@ -8,7 +8,6 @@ from sqlalchemy.types import TypeDecorator
 from reliably_app.config import get_settings
 from reliably_app.crypto import decrypt, encrypt
 from reliably_app.database import Base
-from reliably_app.environment.schemas import EnvironmentSecrets
 
 __all__ = ["Environment"]
 
@@ -19,11 +18,11 @@ class EnvironmentSecretType(TypeDecorator):
     cache_ok = False
 
     def process_bind_param(  # type: ignore
-        self, value: EnvironmentSecrets, dialect: Any
+        self, value: Dict[str, Any], dialect: Any
     ) -> bytes | None:
         if value is not None:
             settings = get_settings()
-            return encrypt(value.json(), settings)
+            return encrypt(orjson.dumps(value).decode("utf-8"), settings)
 
         return None
 

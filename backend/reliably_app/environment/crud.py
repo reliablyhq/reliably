@@ -1,6 +1,5 @@
 from typing import List, cast
 
-import orjson
 from pydantic import UUID4
 from sqlalchemy import asc, delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,11 +22,12 @@ async def create_environment(
     env: schemas.EnvironmentCreate,
     used_for: str = "plan",
 ) -> models.Environment:
+    d = schemas.dump_environment_in_clear(env)
     db_env = models.Environment(
         name=env.name,
         org_id=org_id,
-        envvars=orjson.loads(env.envvars.model_dump_json()),
-        secrets=env.secrets,
+        envvars=d["envvars"],
+        secrets=d["secrets"],
         used_for=used_for,
     )
     db.add(db_env)
@@ -99,12 +99,14 @@ async def set_environment(
     env_id: UUID4,
     new_env: schemas.Environment,
 ) -> None:
+    d = schemas.dump_environment_in_clear(new_env)
+
     await db.execute(
         update(models.Environment)
         .where(models.Environment.id == str(env_id))
         .values(
-            envvars=orjson.loads(new_env.envvars.json()),
-            secrets=new_env.secrets,
+            envvars=d["envvars"],
+            secrets=d["secrets"],
         )
     )
     await db.commit()

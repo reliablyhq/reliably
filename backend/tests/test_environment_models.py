@@ -28,7 +28,7 @@ async def test_secret_type_encryption(stack_ready, settings: Settings) -> None:
         name="test",
         org_id=str(uuid.uuid4()),
         envvars=[],
-        secrets=environment.schemas.EnvironmentSecrets.model_validate(s),
+        secrets=s,
         used_for="plan",
     )
 

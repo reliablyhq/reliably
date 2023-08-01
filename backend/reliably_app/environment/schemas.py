@@ -99,11 +99,17 @@ class Environments(BaseSchema):
     items: List[Environment]
 
 
-def dump_environment_in_clear(environment: Environment) -> Dict[str, Any]:
+def dump_environment_in_clear(
+    environment: Environment | EnvironmentCreate,
+) -> Dict[str, Any]:
     dump = orjson.loads(environment.model_dump_json())
+
     for s in environment.secrets:
         sk = s.key
         for ds in dump["secrets"]:
             if ds["key"] == sk:
-                ds["value"] = s.value.get_secret_value()
+                v = s.value.get_secret_value()
+                ds["value"] = v
+                break
+
     return dump
