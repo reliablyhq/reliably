@@ -2,7 +2,14 @@ from datetime import datetime
 from pathlib import Path
 from typing import Iterator, List
 
-from pydantic import ConfigDict, RootModel, UUID4, SecretStr, field_validator, field_serializer
+from pydantic import (
+    UUID4,
+    ConfigDict,
+    RootModel,
+    SecretStr,
+    field_serializer,
+    field_validator,
+)
 
 from reliably_app.schemas import BaseSchema
 
@@ -24,16 +31,16 @@ class EnvironmentVar(BaseSchema):
 class EnvironmentVars(RootModel):
     root: List[EnvironmentVar]
 
-    def __iter__(self) -> Iterator[EnvironmentVar]:
+    def __iter__(self) -> Iterator[EnvironmentVar]:  # type: ignore
         return iter(self.root)
 
-    def __getitem__(self, item) -> EnvironmentVar:
+    def __getitem__(self, item: int) -> EnvironmentVar:
         return self.root[item]
 
 
 class EnvironmentSecret(BaseSchema):
     model_config = ConfigDict(
-        json_encoders = {
+        json_encoders={
             SecretStr: lambda v: v.get_secret_value() if v else None,
         }
     )
@@ -80,17 +87,19 @@ class EnvironmentSecretAsFile(BaseSchema):
 
 class EnvironmentSecrets(RootModel):
     model_config = ConfigDict(
-        json_encoders = {
+        json_encoders={
             SecretStr: lambda v: v.get_secret_value() if v else None,
         }
     )
 
     root: List[EnvironmentSecretAsFile | EnvironmentSecret]
 
-    def __iter__(self) -> Iterator[EnvironmentSecretAsFile | EnvironmentSecret]:
+    def __iter__(self) -> Iterator[EnvironmentSecretAsFile | EnvironmentSecret]:  # type: ignore  # noqa
         return iter(self.root)
 
-    def __getitem__(self, item) -> EnvironmentSecretAsFile | EnvironmentSecret:
+    def __getitem__(
+        self, item: int
+    ) -> EnvironmentSecretAsFile | EnvironmentSecret:  # noqa
         return self.root[item]
 
 
@@ -110,7 +119,7 @@ class Environment(EnvironmentBase):
 
 class EnvironmentClear(Environment):
     model_config = ConfigDict(
-        json_encoders = {
+        json_encoders={
             SecretStr: lambda v: v.get_secret_value() if v else None,
         }
     )

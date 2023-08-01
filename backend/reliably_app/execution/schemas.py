@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Literal
 
 import orjson
-from pydantic import ConfigDict, UUID4, Field, Json, conint, field_validator
+from pydantic import UUID4, ConfigDict, Field, Json, conint, field_validator
 
 from reliably_app.schemas import BaseSchema
 
@@ -31,7 +31,9 @@ class ExecutionFinishedState(BaseSchema):
     finished_on: datetime = Field(
         default_factory=lambda: datetime.utcnow().replace(tzinfo=timezone.utc)
     )
-    status: Literal["interrupted", "aborted", "completed", "failed"] | None = None
+    status: Literal[
+        "interrupted", "aborted", "completed", "failed"
+    ] | None = None
     deviated: bool = False
 
 

@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, Dict, Iterator, List, Literal, Tuple
 
-from pydantic import RootModel, UUID4
+from pydantic import UUID4, RootModel
 
 from reliably_app.schemas import BaseSchema
 
@@ -63,10 +63,10 @@ class OrgExecutionCalendarDay(BaseSchema):
 class OrgExecutionCalendar(RootModel):
     root: List[OrgExecutionCalendarDay]
 
-    def __iter__(self) -> Iterator[OrgExecutionCalendarDay]:
+    def __iter__(self) -> Iterator[OrgExecutionCalendarDay]:  # type: ignore
         return iter(self.root)
 
-    def __getitem__(self, item) -> OrgExecutionCalendarDay:
+    def __getitem__(self, item: int) -> OrgExecutionCalendarDay:
         return self.root[item]
 
 

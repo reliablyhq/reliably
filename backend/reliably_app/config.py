@@ -1,9 +1,8 @@
 from pathlib import Path
 from typing import List, Literal
 
-from pydantic import AnyUrl, ConfigDict, HttpUrl, PostgresDsn, SecretStr
-
-from pydantic_settings import BaseSettings
+from pydantic import AnyUrl, HttpUrl, PostgresDsn, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 __all__ = ["get_settings", "CommonSettings", "Settings"]
 
@@ -48,10 +47,9 @@ class CommonSettings(BaseSettings):
     ENVIRONMENT_STORE_STRATEGY: Literal["gcp", "local", "aws"] = "local"
 
 
-class Settings(CommonSettings):
-    model_config = ConfigDict(
-        env_file = ".env",
-        env_file_encoding = "utf-8"
+class Settings(CommonSettings):  # type: ignore
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8"
     )
 
     RELIABLY_DOMAIN: str
@@ -64,7 +62,7 @@ class Settings(CommonSettings):
     CRYPTO_GCLOUD_KMS_KEY_NAME: str | None = None
     CRYPTO_CRYPTOGRAPHY_SECRET_KEY: SecretStr | None = None
 
-    SESSION_SECRET_KEY: SecretStr = SecretStr("secret")
+    SESSION_SECRET_KEY: SecretStr = SecretStr(secret_value="secret")
 
     # OAuth
     OAUTH_GITHUB_ENABLED: bool = False

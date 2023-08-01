@@ -4,7 +4,15 @@ import tempfile
 from datetime import datetime
 from typing import Any, Dict, List, Literal
 
-from pydantic import ConfigDict, UUID4, Field, HttpUrl, SecretStr, field_validator, field_serializer
+from pydantic import (
+    UUID4,
+    ConfigDict,
+    Field,
+    HttpUrl,
+    SecretStr,
+    field_serializer,
+    field_validator,
+)
 from ruamel.yaml import YAML
 
 from reliably_app.config import get_settings
@@ -27,8 +35,12 @@ class DeploymentNoopDefinition(BaseSchema):
 class DeploymentGitHubDefinition(BaseSchema):
     type: Literal["github"] = "github"
     repo: HttpUrl | None = None
-    token: SecretStr | None = None  # optional GH token when launched without agent
-    username: str | None = None # optional GH username when launched without agent
+    token: SecretStr | None = (
+        None  # optional GH token when launched without agent
+    )
+    username: str | None = (
+        None  # optional GH username when launched without agent
+    )
     ref: str = "main"  # optional GH branch ref when launched without agent
     base_dir: str = "plans"
 
@@ -103,7 +115,7 @@ class DeploymentKubernetesJobDefinition(BaseSchema):
         from_attributes=True,
         json_encoders={
             SecretStr: lambda v: v.get_secret_value() if v else None,
-        }
+        },
     )
 
     type: Literal["k8s_job"] = "k8s_job"
@@ -138,7 +150,16 @@ class DeploymentKubernetesJobDefinition(BaseSchema):
 
 class DeploymentBase(BaseSchema):  # pragma: no cover
     name: str
-    definition: DeploymentGitHubDefinition | DeploymentReliablyCloudDefinition | DeploymentCLIDefinition | DeploymentContainerDefinition | DeploymentKubernetesJobDefinition | DeploymentNoopDefinition = Field(..., discriminator='type')  # noqa
+    definition: (
+        DeploymentGitHubDefinition
+        | DeploymentReliablyCloudDefinition
+        | DeploymentCLIDefinition
+        | DeploymentContainerDefinition
+        | DeploymentKubernetesJobDefinition
+        | DeploymentNoopDefinition
+    ) = Field(
+        ..., discriminator="type"
+    )  # noqa
 
 
 class Deployment(DeploymentBase):
@@ -146,7 +167,7 @@ class Deployment(DeploymentBase):
         from_attributes=True,
         json_encoders={
             SecretStr: lambda v: v.get_secret_value() if v else None,
-        }
+        },
     )
 
     id: UUID4

@@ -2,7 +2,7 @@ import sys
 from datetime import datetime
 from typing import Any, Dict, Iterator, List, Literal
 
-from pydantic import ConfigDict, UUID4, AnyUrl, RootModel, conint, constr
+from pydantic import UUID4, AnyUrl, ConfigDict, RootModel, conint, constr
 
 from reliably_app.schemas import BaseSchema
 
@@ -71,10 +71,10 @@ class BillingSubscription(BillingSubscriptionCreate):
 class BillingSubscriptions(RootModel):
     root: List[BillingSubscription]
 
-    def __iter__(self) -> Iterator[BillingSubscription]:
+    def __iter__(self) -> Iterator[BillingSubscription]:  # type: ignore
         return iter(self.root)
 
-    def __getitem__(self, item) -> BillingSubscription:
+    def __getitem__(self, item: int) -> BillingSubscription:
         return self.root[item]
 
 
@@ -99,10 +99,10 @@ class BillingInvoice(BillingInvoiceCreate):
 class BillingInvoices(RootModel):
     root: List[BillingInvoice]
 
-    def __iter__(self) -> Iterator[BillingInvoice]:
+    def __iter__(self) -> Iterator[BillingInvoice]:  # type: ignore
         return iter(self.root)
 
-    def __getitem__(self, item) -> BillingInvoice:
+    def __getitem__(self, item: int) -> BillingInvoice:
         return self.root[item]
 
 

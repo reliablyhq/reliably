@@ -3,7 +3,7 @@ from enum import Enum
 from typing import List, Literal
 
 from cron_validator import CronValidator
-from pydantic import ConfigDict, UUID4, field_validator
+from pydantic import UUID4, ConfigDict, field_validator
 
 from reliably_app.schemas import BaseSchema
 
