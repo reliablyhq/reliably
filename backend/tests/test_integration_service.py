@@ -120,6 +120,11 @@ async def test_get_ontegration_control_for_opentelemetry(
         "provider": {
             "type": "python",
             "module": "chaostracing.oltp",
+            "arguments": {
+                "trace_botocore": True,
+                "trace_httpx": True,
+                "trace_request": True
+            },
         },
     }
 
