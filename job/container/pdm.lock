@@ -717,7 +717,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-opentracing"
-version = "0.13.0"
+version = "0.13.1"
 requires_python = ">=3.6"
 summary = "Chaos Toolkit OpenTracing Extension"
 dependencies = [
@@ -741,8 +741,8 @@ dependencies = [
     "opentracing~=2.2",
 ]
 files = [
-    {file = "chaostoolkit-opentracing-0.13.0.tar.gz", hash = "sha256:c284d3f81b8f9a947abf3cf1f30e77be05917714f1f039f2146b5f0172e541ef"},
-    {file = "chaostoolkit_opentracing-0.13.0-py3-none-any.whl", hash = "sha256:9b1ce955f87e0de9a5ce29a7d18633e74f5b74096ad415c2cd09d4ce33c1240a"},
+    {file = "chaostoolkit-opentracing-0.13.1.tar.gz", hash = "sha256:cdbe6a0f519b11237bd50271dc2e2b3e2dfbf50ec12b2eebfdc7b6bbbf680dc6"},
+    {file = "chaostoolkit_opentracing-0.13.1-py3-none-any.whl", hash = "sha256:65ca45f6a4671b0c88a8bd9229940d2fe4e78650955d674642a57ec52216e706"},
 ]
 
 [[package]]
