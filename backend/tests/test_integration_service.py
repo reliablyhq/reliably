@@ -123,7 +123,8 @@ async def test_get_ontegration_control_for_opentelemetry(
             "arguments": {
                 "trace_botocore": True,
                 "trace_httpx": True,
-                "trace_request": True
+                "trace_request": True,
+                "trace_urllib3": True,
             },
         },
     }

@@ -72,6 +72,7 @@ def get_control_from_integration(
                         "trace_request": True,
                         "trace_httpx": True,
                         "trace_botocore": True,
+                        "trace_urllib3": True,
                     },
                 },
             }
