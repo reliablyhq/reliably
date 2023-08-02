@@ -418,22 +418,22 @@ files = [
 
 [[package]]
 name = "boto3"
-version = "1.28.17"
+version = "1.28.18"
 requires_python = ">= 3.7"
 summary = "The AWS SDK for Python"
 dependencies = [
-    "botocore<1.32.0,>=1.31.17",
+    "botocore<1.32.0,>=1.31.18",
     "jmespath<2.0.0,>=0.7.1",
     "s3transfer<0.7.0,>=0.6.0",
 ]
 files = [
-    {file = "boto3-1.28.17-py3-none-any.whl", hash = "sha256:bca0526f819e0f19c0f1e6eba3e2d1d6b6a92a45129f98c0d716e5aab6d9444b"},
-    {file = "boto3-1.28.17.tar.gz", hash = "sha256:90f7cfb5e1821af95b1fc084bc50e6c47fa3edc99f32de1a2591faa0c546bea7"},
+    {file = "boto3-1.28.18-py3-none-any.whl", hash = "sha256:f2ec3e6f173fe8d141d512ea7d90138db5a58af130773e26ce8e72bdbfd2cddc"},
+    {file = "boto3-1.28.18.tar.gz", hash = "sha256:87ecac82d2a68430c0292b7946512c8b1f01ea6971b43dc5832582fcb176c0dd"},
 ]
 
 [[package]]
 name = "botocore"
-version = "1.31.17"
+version = "1.31.18"
 requires_python = ">= 3.7"
 summary = "Low-level, data-driven core of boto 3."
 dependencies = [
@@ -442,8 +442,8 @@ dependencies = [
     "urllib3<1.27,>=1.25.4",
 ]
 files = [
-    {file = "botocore-1.31.17-py3-none-any.whl", hash = "sha256:6ac34a1d34aa3750e78b77b8596617e2bab938964694d651939dba2cbde2c12b"},
-    {file = "botocore-1.31.17.tar.gz", hash = "sha256:396459065dba4339eb4da4ec8b4e6599728eb89b7caaceea199e26f7d824a41c"},
+    {file = "botocore-1.31.18-py3-none-any.whl", hash = "sha256:909db57f5d6ca765fc9dc9dcae962a87566d0123da1d2bd5be32432493d5785e"},
+    {file = "botocore-1.31.18.tar.gz", hash = "sha256:c4c01fae2ba32c242ce62175cad719aa49415618560d6e215ed76dab91991dc5"},
 ]
 
 [[package]]
@@ -717,11 +717,11 @@ files = [
 
 [[package]]
 name = "chaostoolkit-opentracing"
-version = "0.12.0"
+version = "0.13.0"
 requires_python = ">=3.6"
 summary = "Chaos Toolkit OpenTracing Extension"
 dependencies = [
-    "chaostoolkit-lib~=1.33",
+    "chaostoolkit-lib~=1.37",
     "logzero",
     "opentelemetry-api>=1.15.0",
     "opentelemetry-exporter-gcp-trace>=1.4.0",
@@ -730,6 +730,7 @@ dependencies = [
     "opentelemetry-instrumentation-botocore>=0.36b0",
     "opentelemetry-instrumentation-httpx>=0.36b0",
     "opentelemetry-instrumentation-requests>=0.36b0",
+    "opentelemetry-instrumentation-urllib3>=0.36b0",
     "opentelemetry-propagator-aws-xray>=1.0",
     "opentelemetry-propagator-b3>=1.15.0",
     "opentelemetry-propagator-gcp>=1.4.0",
@@ -740,8 +741,8 @@ dependencies = [
     "opentracing~=2.2",
 ]
 files = [
-    {file = "chaostoolkit-opentracing-0.12.0.tar.gz", hash = "sha256:1ee2bc3a5a88ecc65c09dc1f46f1e54fe776c0a14a4a247cfc2a97ff03f96f03"},
-    {file = "chaostoolkit_opentracing-0.12.0-py3-none-any.whl", hash = "sha256:9c651544a1dd9f65e34239a9b77179f8b201c0abd4e8b87e9eb7362a6f7ec8e1"},
+    {file = "chaostoolkit-opentracing-0.13.0.tar.gz", hash = "sha256:c284d3f81b8f9a947abf3cf1f30e77be05917714f1f039f2146b5f0172e541ef"},
+    {file = "chaostoolkit_opentracing-0.13.0-py3-none-any.whl", hash = "sha256:9b1ce955f87e0de9a5ce29a7d18633e74f5b74096ad415c2cd09d4ce33c1240a"},
 ]
 
 [[package]]
@@ -2235,6 +2236,23 @@ dependencies = [
 files = [
     {file = "opentelemetry_instrumentation_requests-0.40b0-py3-none-any.whl", hash = "sha256:79b454aadce5d1566f885c66e2b8e08efbdc9ffafd079662531a096612b585de"},
     {file = "opentelemetry_instrumentation_requests-0.40b0.tar.gz", hash = "sha256:5ec1ca56fb519f2f1f4f30bd4cbed956720825ad04e0307f4e1d25074f887b06"},
+]
+
+[[package]]
+name = "opentelemetry-instrumentation-urllib3"
+version = "0.40b0"
+requires_python = ">=3.7"
+summary = "OpenTelemetry urllib3 instrumentation"
+dependencies = [
+    "opentelemetry-api~=1.12",
+    "opentelemetry-instrumentation==0.40b0",
+    "opentelemetry-semantic-conventions==0.40b0",
+    "opentelemetry-util-http==0.40b0",
+    "wrapt<2.0.0,>=1.0.0",
+]
+files = [
+    {file = "opentelemetry_instrumentation_urllib3-0.40b0-py3-none-any.whl", hash = "sha256:5e71ea80ede64083a02f92febf5b4cbf83405e29c2ed71ffa9c102cd4c1ca4d3"},
+    {file = "opentelemetry_instrumentation_urllib3-0.40b0.tar.gz", hash = "sha256:10b633781e7466cde6e3042d3642a22131867aceadd1a0e10912e08718cfa7ca"},
 ]
 
 [[package]]
