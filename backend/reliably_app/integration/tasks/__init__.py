@@ -68,6 +68,11 @@ def get_control_from_integration(
                 "provider": {
                     "type": "python",
                     "module": "chaostracing.oltp",
+                    "arguments": {
+                        "trace_request": True,
+                        "trace_httpx": True,
+                        "trace_botocore": True,
+                    },
                 },
             }
         case "chatgpt":
