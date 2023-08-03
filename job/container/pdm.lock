@@ -764,7 +764,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-reliably"
-version = "0.61.6"
+version = "0.61.8"
 requires_python = ">=3.7"
 summary = "Reliably CLI"
 dependencies = [
@@ -779,8 +779,8 @@ dependencies = [
     "slo-generator[cloud_monitoring,datadog,dynatrace,prometheus]>=2.3.4",
 ]
 files = [
-    {file = "chaostoolkit_reliably-0.61.6-py3-none-any.whl", hash = "sha256:1fedf22f9d9cb58952af915b8f3d117b403b60a25868d903b020fe9349b543a8"},
-    {file = "chaostoolkit_reliably-0.61.6.tar.gz", hash = "sha256:821a223573bcac2bf5b61bc36b371d0ae6b7e4d6a2940a2a8fd1c74a67ad050b"},
+    {file = "chaostoolkit_reliably-0.61.8-py3-none-any.whl", hash = "sha256:0ce18e86d2590a74e994c54fdbe6df2f53f53536c5eaa2d52ec576cb38da6885"},
+    {file = "chaostoolkit_reliably-0.61.8.tar.gz", hash = "sha256:917f4e3ca8aac551cfb4fde82673c66efd12091af4882d9cde1f62e9bdd3ffd9"},
 ]
 
 [[package]]
@@ -1315,7 +1315,7 @@ files = [
 
 [[package]]
 name = "google-cloud-containeranalysis"
-version = "2.12.2"
+version = "2.12.3"
 requires_python = ">=3.7"
 summary = "Google Cloud Devtools Containeranalysis API client library"
 dependencies = [
@@ -1327,8 +1327,8 @@ dependencies = [
     "protobuf!=3.20.0,!=3.20.1,!=4.21.0,!=4.21.1,!=4.21.2,!=4.21.3,!=4.21.4,!=4.21.5,<5.0.0dev,>=3.19.5",
 ]
 files = [
-    {file = "google-cloud-containeranalysis-2.12.2.tar.gz", hash = "sha256:916e19656ebfd5c9724424ab13604c36792b3bee6c1ed1b6a295223711da6f78"},
-    {file = "google_cloud_containeranalysis-2.12.2-py2.py3-none-any.whl", hash = "sha256:cb7513c282e01ab5358075b0bf2524433cb57c1c867ac5a00694841a04e86157"},
+    {file = "google-cloud-containeranalysis-2.12.3.tar.gz", hash = "sha256:9e73892d4ede18b123061b9b13baa4f51c5e404a6d74892cb432910d61935ff8"},
+    {file = "google_cloud_containeranalysis-2.12.3-py2.py3-none-any.whl", hash = "sha256:ce20e884b124492fdccc5c005cf08c41bae88b36d5d7b589043a58b56abb7259"},
 ]
 
 [[package]]
@@ -1383,7 +1383,7 @@ files = [
 
 [[package]]
 name = "google-cloud-run"
-version = "0.9.0"
+version = "0.9.1"
 requires_python = ">=3.7"
 summary = "Google Cloud Run API client library"
 dependencies = [
@@ -1394,8 +1394,8 @@ dependencies = [
     "protobuf!=3.20.0,!=3.20.1,!=4.21.0,!=4.21.1,!=4.21.2,!=4.21.3,!=4.21.4,!=4.21.5,<5.0.0dev,>=3.19.5",
 ]
 files = [
-    {file = "google-cloud-run-0.9.0.tar.gz", hash = "sha256:fa744e829bbf0e2c261e4359d1c6575004f364bf832258baba69658895920953"},
-    {file = "google_cloud_run-0.9.0-py2.py3-none-any.whl", hash = "sha256:00e31040f5038665d364dc2aa523cf98c8e39d54a4eda795a250c68d804dc10a"},
+    {file = "google-cloud-run-0.9.1.tar.gz", hash = "sha256:727b93c8d9663b7ed4dbb6678173a149152564c7d36d6a737b4024208eb20243"},
+    {file = "google_cloud_run-0.9.1-py2.py3-none-any.whl", hash = "sha256:976154a33d658fe486dfe35255f663116105f7ffe1efd8904284c3826561b3c6"},
 ]
 
 [[package]]
