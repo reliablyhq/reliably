@@ -99,6 +99,21 @@ class Environments(BaseSchema):
     items: List[Environment]
 
 
+class SimpleEnvironment(BaseSchema):
+    id: UUID4
+    name: str
+
+
+class SimpleEnvironments(RootModel):
+    root: List[SimpleEnvironment]
+
+    def __iter__(self) -> Iterator[SimpleEnvironment]:  # type: ignore
+        return iter(self.root)
+
+    def __getitem__(self, item: int) -> SimpleEnvironment:
+        return self.root[item]
+
+
 def dump_environment_in_clear(
     environment: Environment | EnvironmentCreate,
 ) -> Dict[str, Any]:

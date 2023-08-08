@@ -1,9 +1,10 @@
-from typing import List, cast
+from typing import Any, Dict, List, cast
 
 from pydantic import UUID4
 from sqlalchemy import asc, delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from reliably_app.database import DictBundle
 from reliably_app.environment import models, schemas
 
 __all__ = [
@@ -110,3 +111,20 @@ async def set_environment(
         )
     )
     await db.commit()
+
+
+async def get_simple_environments(
+    db: AsyncSession, org_id: UUID4
+) -> List[Dict[str, Any]]:
+    results = await db.execute(
+        select(
+            DictBundle(
+                "x",
+                models.Environment.id.label("id"),
+                models.Environment.name.label("name"),
+            )
+        )
+        .where(models.Environment.org_id == str(org_id))
+        .order_by(asc(models.Environment.name))
+    )
+    return results.scalars().all()

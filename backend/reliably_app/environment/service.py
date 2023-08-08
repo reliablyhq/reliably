@@ -64,6 +64,29 @@ async def index(
     return {"count": count, "items": environments}
 
 
+@router.get(
+    "/simple",
+    response_model=schemas.SimpleEnvironments,
+    status_code=status.HTTP_200_OK,
+    description="Retrieve all organization's environments",
+    tags=["Environment"],
+    summary="Retrieve all organization's environments",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.SimpleEnvironments,
+            "description": "Ok Response",
+        }
+    },
+)
+async def simple(
+    page: int | None = Query(1, ge=1, le=sys.maxsize),
+    limit: int | None = Query(10, gt=0, le=10),
+    db: AsyncSession = Depends(get_db),
+    org: organization.models.Organization = Depends(valid_org),
+) -> List[Dict[str, str]]:
+    return await crud.get_simple_environments(db, org.id)  # type: ignore
+
+
 @router.post(
     "",
     response_model=schemas.Environment,
