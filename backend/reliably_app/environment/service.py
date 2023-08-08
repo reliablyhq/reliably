@@ -414,3 +414,56 @@ async def remove_env_key(
             )
 
     return None
+
+
+@router.post(
+    "/{env_id}/clone",
+    response_model=schemas.Environment,
+    status_code=status.HTTP_201_CREATED,
+    description="Clone an environment",
+    tags=["Environment"],
+    summary="Clone an environments",
+    responses={
+        status.HTTP_201_CREATED: {
+            "content": {"application/json": {}},
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Environment was not found",
+        },
+    },
+)
+async def clone(
+    env_id: UUID4,
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> models.Environment:
+    if not await crud.does_environment_belong_to_org(
+        db, org.id, env_id  # type: ignore
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    env = await crud.get_environment(db, env_id)
+    if not env:  # pragma: no cover
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    ec = schemas.EnvironmentCreate.model_validate(
+        schemas.dump_environment_in_clear(
+            schemas.EnvironmentClear.model_validate(env, from_attributes=True)
+        )
+    )
+
+    e = await crud.create_environment(
+        db, org.id, ec, used_for="plan"  # type: ignore
+    )
+
+    try:
+        await tasks.store_environment_secrets(
+            schemas.Environment.model_validate(e, from_attributes=True)
+        )
+    except errors.EnvironmentSecretCreationError:
+        async with SessionLocal() as s:
+            await crud.delete_environment(s, e.id)  # type: ignore
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    return e

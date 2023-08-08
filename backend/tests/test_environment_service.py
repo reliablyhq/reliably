@@ -698,3 +698,38 @@ async def test_add_environment_var(
     assert env["envvars"][0] == {"var_name": "MY_VAR", "value": "hi"}
     assert env["envvars"][1] == {"var_name": "THEIR_VAR", "value": "hola"}
     assert env["envvars"][2] == {"var_name": "YOUR_VAR", "value": "bonjour"}
+
+
+@pytest.mark.anyio
+async def test_clone_environment(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.name()
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/environments",
+        headers=headers,
+        json={
+            "name": name,
+            "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
+            "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
+        },
+    )
+    assert response.status_code == 201
+    d = response.json()
+    env_id = d["id"]
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/clone",
+        headers=headers,
+    )
+    assert response.status_code == 201
+    cloned_d = response.json()
+    cloned_env_id = cloned_d["id"]
+
+    assert env_id != cloned_env_id
+    assert d["envvars"] == cloned_d["envvars"]
+    assert d["secrets"] == cloned_d["secrets"]
