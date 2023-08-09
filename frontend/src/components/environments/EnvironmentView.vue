@@ -14,6 +14,12 @@
         >
           Delete environment
         </button>
+        <button
+          class="button button--primary"
+          @click.prevent="cloneEnvironment"
+        >
+          Clone environment
+        </button>
         <a href="/environments/new/" class="button button--creative"
           >New environment</a
         >
@@ -143,6 +149,10 @@ const displayDelete = () => {
 const closeDelete = () => {
   isDeleteDisplayed.value = false;
 };
+
+function cloneEnvironment() {
+  console.log("Clone environment");
+}
 
 const typeToAdd = ref<"secret" | "variable" | null>(null);
 const isAddDisplayed = ref<boolean>(false);

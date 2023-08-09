@@ -190,6 +190,31 @@ export const createEnvironment = async (environment: Environment) => {
   }
 };
 
+export const cloneEnvironment = async (envId: string) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/environments/${envId}/clone`;
+  try {
+    const response = await fetch(url);
+    if (response.status === 403) {
+        handleError403(context.value);
+      } else if (!response.ok) {
+        throw new Error(response.statusText);
+      } else {
+        const newEnvironment: Environment = await response.json();
+        window.location.assign(`/environments/view/?id=${newEnvironment.id}`);
+      }
+  } catch (e) {
+      const n: Notification = {
+        title: "Environment couldn't be cloned",
+        message: (e as Error).message,
+        type: "error",
+      };
+      addNotification(n);
+    } finally {
+      decreaseLoaderCounter();
+    }
+}
+
 export const deleteEnvironmentSecretVar = async (key: string, type: "secret" | "variable", envId: string): Promise<boolean> => {
   increaseLoaderCounter();
   let success: boolean = true;
