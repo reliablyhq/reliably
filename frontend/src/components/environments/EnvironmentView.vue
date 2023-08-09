@@ -14,6 +14,9 @@
         >
           Delete environment
         </button>
+        <button class="button button--primary" @click.prevent="openClone">
+          Clone environment
+        </button>
         <a href="/environments/new/" class="button button--creative"
           >New environment</a
         >
@@ -74,6 +77,21 @@
       </template>
     </ModalWindow>
     <ModalWindow
+      v-if="isCloneDisplayed"
+      :hasCloseButton="true"
+      :hasPadding="true"
+      @close="closeClone"
+    >
+      <template #title>Clone Environment</template>
+      <template #content>
+        <CloneEnvironmentForm
+          :id="env.id"
+          :name="env.name"
+          @close="closeClone"
+        />
+      </template>
+    </ModalWindow>
+    <ModalWindow
       v-if="isAddDisplayed"
       :hasCloseButton="true"
       :hasPadding="true"
@@ -108,6 +126,7 @@ import NoData from "@/components/_ui/NoData.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeleteEnvironment from "@/components/environments/ConfirmDeleteEnvironment.vue";
+import CloneEnvironmentForm from "@/components/environments/CloneEnvironmentForm.vue";
 import AddEnvironmentSecretVar from "@/components/environments/AddEnvironmentSecretVar.vue";
 
 const isLoading = ref(true);
@@ -143,6 +162,14 @@ const displayDelete = () => {
 const closeDelete = () => {
   isDeleteDisplayed.value = false;
 };
+
+const isCloneDisplayed = ref<boolean>(false);
+function openClone() {
+  isCloneDisplayed.value = true;
+}
+function closeClone() {
+  isCloneDisplayed.value = false;
+}
 
 const typeToAdd = ref<"secret" | "variable" | null>(null);
 const isAddDisplayed = ref<boolean>(false);
