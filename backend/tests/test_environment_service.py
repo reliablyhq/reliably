@@ -725,12 +725,17 @@ async def test_clone_environment(
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/environments/{env_id}/clone",
         headers=headers,
+        json={
+            "name": "my new name",
+        }
     )
-    assert response.status_code == 201
+    assert response.status_code == 201, response.json()
     cloned_d = response.json()
     cloned_env_id = cloned_d["id"]
 
     assert env_id != cloned_env_id
+    assert d["name"] != cloned_d["name"]
+    assert cloned_d["name"] == "my new name"
     assert d["envvars"] == cloned_d["envvars"]
     assert d["secrets"] == cloned_d["secrets"]
 

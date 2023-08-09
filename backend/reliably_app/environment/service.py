@@ -458,6 +458,7 @@ async def remove_env_key(
 )
 async def clone(
     env_id: UUID4,
+    name: Annotated[str, Body(min_length=1, embed=True)],
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> models.Environment:
@@ -475,6 +476,8 @@ async def clone(
             schemas.EnvironmentClear.model_validate(env, from_attributes=True)
         )
     )
+
+    ec.name = name
 
     e = await crud.create_environment(
         db, org.id, ec, used_for="plan"  # type: ignore
