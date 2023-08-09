@@ -14,10 +14,7 @@
         >
           Delete environment
         </button>
-        <button
-          class="button button--primary"
-          @click.prevent="cloneCurrentEnvironment"
-        >
+        <button class="button button--primary" @click.prevent="openClone">
           Clone environment
         </button>
         <a href="/environments/new/" class="button button--creative"
@@ -80,6 +77,21 @@
       </template>
     </ModalWindow>
     <ModalWindow
+      v-if="isCloneDisplayed"
+      :hasCloseButton="true"
+      :hasPadding="true"
+      @close="closeClone"
+    >
+      <template #title>Clone Environment</template>
+      <template #content>
+        <CloneEnvironmentForm
+          :id="env.id"
+          :name="env.name"
+          @close="closeClone"
+        />
+      </template>
+    </ModalWindow>
+    <ModalWindow
       v-if="isAddDisplayed"
       :hasCloseButton="true"
       :hasPadding="true"
@@ -105,11 +117,7 @@
 import { ref, onMounted } from "vue";
 import type { Environment } from "@/types/environments";
 
-import {
-  environment,
-  fetchEnvironment,
-  cloneEnvironment,
-} from "@/stores/environments";
+import { environment, fetchEnvironment } from "@/stores/environments";
 
 import EnvironmentVars from "@/components/environments/EnvironmentVars.vue";
 import EnvironmentSecrets from "@/components/environments/EnvironmentSecrets.vue";
@@ -118,6 +126,7 @@ import NoData from "@/components/_ui/NoData.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeleteEnvironment from "@/components/environments/ConfirmDeleteEnvironment.vue";
+import CloneEnvironmentForm from "@/components/environments/CloneEnvironmentForm.vue";
 import AddEnvironmentSecretVar from "@/components/environments/AddEnvironmentSecretVar.vue";
 
 const isLoading = ref(true);
@@ -154,10 +163,12 @@ const closeDelete = () => {
   isDeleteDisplayed.value = false;
 };
 
-async function cloneCurrentEnvironment() {
-  if (id.value !== undefined) {
-    await cloneEnvironment(id.value);
-  }
+const isCloneDisplayed = ref<boolean>(false);
+function openClone() {
+  isCloneDisplayed.value = true;
+}
+function closeClone() {
+  isCloneDisplayed.value = false;
 }
 
 const typeToAdd = ref<"secret" | "variable" | null>(null);

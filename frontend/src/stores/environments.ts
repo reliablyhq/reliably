@@ -190,11 +190,18 @@ export const createEnvironment = async (environment: Environment) => {
   }
 };
 
-export const cloneEnvironment = async (envId: string) => {
+export const cloneEnvironment = async (envId: string, newName: string) => {
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/environments/${envId}/clone`;
   try {
-    const response = await fetch(url);
+    const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          Accept: "application/json, text/plain, */*",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({name: newName}),
+      });
     if (response.status === 403) {
         handleError403(context.value);
       } else if (!response.ok) {
