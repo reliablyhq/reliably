@@ -26,7 +26,13 @@ class IntegrationBase(BaseSchema):
         "chatgpt",
     ]
     vendor: Literal[
-        "dynatrace", "honeycomb", "gcp", "slack", "reliably", "openai"
+        "dynatrace",
+        "honeycomb",
+        "gcp",
+        "slack",
+        "reliably",
+        "openai",
+        "grafana",
     ] | None = None
 
 
