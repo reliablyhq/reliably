@@ -16,7 +16,7 @@
         </button>
         <button
           class="button button--primary"
-          @click.prevent="cloneEnvironment"
+          @click.prevent="cloneCurrentEnvironment"
         >
           Clone environment
         </button>
@@ -105,7 +105,11 @@
 import { ref, onMounted } from "vue";
 import type { Environment } from "@/types/environments";
 
-import { environment, fetchEnvironment } from "@/stores/environments";
+import {
+  environment,
+  fetchEnvironment,
+  cloneEnvironment,
+} from "@/stores/environments";
 
 import EnvironmentVars from "@/components/environments/EnvironmentVars.vue";
 import EnvironmentSecrets from "@/components/environments/EnvironmentSecrets.vue";
@@ -150,8 +154,10 @@ const closeDelete = () => {
   isDeleteDisplayed.value = false;
 };
 
-function cloneEnvironment() {
-  console.log("Clone environment");
+async function cloneCurrentEnvironment() {
+  if (id.value !== undefined) {
+    await cloneEnvironment(id.value);
+  }
 }
 
 const typeToAdd = ref<"secret" | "variable" | null>(null);
