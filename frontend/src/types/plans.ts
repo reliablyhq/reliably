@@ -9,6 +9,7 @@ export interface Plan {
     schedule: {
       type: string;
       pattern?: string;
+      timezone?: string;
       via_agent?: boolean;
     };
     integrations?: string[];
@@ -29,6 +30,7 @@ export interface PlanCreate {
   schedule: {
     type: string;
     pattern?: string;
+    timezone?: string;
     via_agent?: boolean;
   };
   experiments: string[];

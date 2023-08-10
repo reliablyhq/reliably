@@ -2,6 +2,7 @@ from datetime import datetime
 from enum import Enum
 from typing import List, Literal
 
+import pytz
 from cron_validator import CronValidator
 from pydantic import UUID4, ConfigDict, field_validator
 
@@ -51,6 +52,7 @@ class PlanScheduleNow(PlanScheduleBase):
 class PlanScheduleCron(PlanScheduleBase):
     type: Literal["cron"] = "cron"
     pattern: str
+    timezone: str | None = "utc"
 
     @field_validator("pattern")
     @classmethod
@@ -58,6 +60,19 @@ class PlanScheduleCron(PlanScheduleBase):
         # can also raise ValueError itself
         if not CronValidator.parse(v):
             raise ValueError("invalid cron pattern")
+        return v
+
+    @field_validator("timezone")
+    @classmethod
+    def allowed_domains(cls, v: str | None, **kwargs) -> str:  # type: ignore
+        if not v:
+            return "utc"
+
+        try:
+            pytz.timezone(v)
+        except pytz.UnknownTimeZoneError:
+            raise ValueError()
+
         return v
 
 

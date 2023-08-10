@@ -85,7 +85,7 @@ async def process_one(job_id: str) -> None:
 
         job = schemas.Job.model_validate(db_job, from_attributes=True)
 
-        await crud.schedule_next(job_id, str(db_job.pattern))
+        await crud.schedule_next(job_id, str(db_job.pattern), job.timezone)
 
     match job.definition.type:
         case "plan":
