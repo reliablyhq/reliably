@@ -2,7 +2,7 @@ import sys
 from datetime import datetime
 from typing import Any, Dict, Iterator, List, Literal
 
-from pydantic import UUID4, AnyUrl, ConfigDict, RootModel, conint, constr
+from pydantic import UUID4, AnyUrl, ConfigDict, PositiveInt, RootModel, constr
 
 from reliably_app.schemas import BaseSchema
 
@@ -16,7 +16,8 @@ __all__ = [
     "BillingInvoiceCreate",
     "BillingInvoice",
 ]
-CEILING = 1e9
+CEILING: int = int(1e9)
+MAX = int(sys.maxsize)
 
 
 class CheckoutSession(BaseSchema):
@@ -107,95 +108,95 @@ class BillingInvoices(RootModel):
 
 
 class BillingFreePlanExperimentFeatureLimits(BaseSchema):
-    custom: conint(ge=0) = 5  # type: ignore
-    total: conint(ge=0) = sys.maxsize  # type: ignore
+    custom: PositiveInt = 5
+    total: PositiveInt = MAX
 
 
 class BillingFreePlanExecutionFeatureLimits(BaseSchema):
-    concurrent: conint(ge=0) = 1  # type: ignore
-    per_execution: conint(ge=0) = 10  # type: ignore
-    monthly_minutes: conint(ge=0) = 180  # type: ignore
+    concurrent: PositiveInt = 1
+    per_execution: PositiveInt = 10
+    monthly_minutes: PositiveInt = 180
 
 
 class BillingFreePlanLimits(BaseSchema):
     name: Literal["free"] = "free"
-    members: conint(ge=0) = 1  # type: ignore
+    members: PositiveInt = 1
     experiments: BillingFreePlanExperimentFeatureLimits = (
         BillingFreePlanExperimentFeatureLimits()
     )
     executions: BillingFreePlanExecutionFeatureLimits = (
         BillingFreePlanExecutionFeatureLimits()
     )
-    retention: conint(ge=0) = 20160  # type: ignore
+    retention: PositiveInt = 20160
 
 
 class BillingStartUpPlanExperimentFeatureLimits(BaseSchema):
-    custom: conint(ge=0) = sys.maxsize  # type: ignore
-    total: conint(ge=0) = sys.maxsize  # type: ignore
+    custom: PositiveInt = MAX
+    total: PositiveInt = MAX
 
 
 class BillingStartUpPlanExecutionFeatureLimits(BaseSchema):
-    concurrent: conint(ge=0) = 5  # type: ignore
-    per_execution: conint(ge=0) = 30  # type: ignore
-    monthly_minutes: conint(ge=0) = 300  # type: ignore
+    concurrent: PositiveInt = 5
+    per_execution: PositiveInt = 30
+    monthly_minutes: PositiveInt = 300
 
 
 class BillingStartUpPlanLimits(BaseSchema):
     name: Literal["start"] = "start"
-    members: conint(ge=0) = 3  # type: ignore
+    members: PositiveInt = 3
     experiments: BillingStartUpPlanExperimentFeatureLimits = (
         BillingStartUpPlanExperimentFeatureLimits()
     )
     executions: BillingStartUpPlanExecutionFeatureLimits = (
         BillingStartUpPlanExecutionFeatureLimits()
     )
-    retention: conint(ge=0) = 120960  # type: ignore
+    retention: PositiveInt = 120960
 
 
 class BillingScaleUpPlanExperimentFeatureLimits(BaseSchema):
-    custom: conint(ge=0) = sys.maxsize  # type: ignore
-    total: conint(ge=0) = sys.maxsize  # type: ignore
+    custom: PositiveInt = MAX
+    total: PositiveInt = MAX
 
 
 class BillingScaleUpPlanExecutionFeatureLimits(BaseSchema):
-    concurrent: conint(ge=0) = sys.maxsize  # type: ignore
-    per_execution: conint(ge=0) = 60  # type: ignore
-    monthly_minutes: conint(ge=0) = sys.maxsize  # type: ignore
+    concurrent: PositiveInt = MAX
+    per_execution: PositiveInt = 60
+    monthly_minutes: PositiveInt = MAX
 
 
 class BillingScaleUpPlanLimits(BaseSchema):
     name: Literal["scale"] = "scale"
-    members: conint(ge=0) = 5  # type: ignore
+    members: PositiveInt = 5
     experiments: BillingScaleUpPlanExperimentFeatureLimits = (
         BillingScaleUpPlanExperimentFeatureLimits()
     )
     executions: BillingScaleUpPlanExecutionFeatureLimits = (
         BillingScaleUpPlanExecutionFeatureLimits()
     )
-    retention: conint(ge=0) = 525600  # type: ignore  # 12 months in minutes
+    retention: PositiveInt = 525600  # 12 months in minutes
 
 
 class BillingOnPremisePlanExperimentFeatureLimits(BaseSchema):
-    custom: conint(ge=0) = CEILING  # type: ignore
-    total: conint(ge=0) = CEILING  # type: ignore
+    custom: PositiveInt = CEILING
+    total: PositiveInt = CEILING
 
 
 class BillingOnPremisePlanExecutionFeatureLimits(BaseSchema):
-    concurrent: conint(ge=0) = CEILING  # type: ignore
-    per_execution: conint(ge=0) = CEILING  # type: ignore
-    monthly_minutes: conint(ge=0) = CEILING  # type: ignore
+    concurrent: PositiveInt = CEILING
+    per_execution: PositiveInt = CEILING
+    monthly_minutes: PositiveInt = CEILING
 
 
 class BillingOnPremisePlanLimits(BaseSchema):
     name: Literal["onpremise"] = "onpremise"
-    members: conint(ge=0) = 300  # type: ignore
+    members: PositiveInt = 300
     experiments: BillingOnPremisePlanExperimentFeatureLimits = (
         BillingOnPremisePlanExperimentFeatureLimits()
     )
     executions: BillingOnPremisePlanExecutionFeatureLimits = (
         BillingOnPremisePlanExecutionFeatureLimits()
     )
-    retention: conint(ge=0) = 52560000  # type: ignore  # 100 years in minutes
+    retention: PositiveInt = 52560000  # 100 years in minutes
 
 
 class BillingPlanDefinition(BaseSchema):

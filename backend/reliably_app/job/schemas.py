@@ -21,6 +21,7 @@ class JobPlan(BaseSchema):
 class JobCreate(BaseSchema):
     user_id: UUID4
     pattern: str
+    timezone: str | None = "utc"
     next_run_date: datetime | None = None
     definition: JobPlan
 

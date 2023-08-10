@@ -3,8 +3,9 @@ from datetime import datetime, timezone
 from typing import List, Literal, cast
 
 import orjson
+import pytz
 from croniter import croniter
-from pydantic import UUID4
+from pydantic import UUID4, AwareDatetime
 from sqlalchemy import delete, desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -31,6 +32,7 @@ async def create_job(
         user_id=str(job.user_id),
         next_run_date=job.next_run_date,
         pattern=job.pattern,
+        timezone=job.timezone,
         definition=orjson.loads(job.definition.json()),
     )
     db.add(db_job)
@@ -121,15 +123,18 @@ async def get_next_jobs(db: AsyncSession, d: datetime) -> List[UUID4]:
 
 async def enqueue_job(org_id: UUID4 | str, job: schemas.JobCreate) -> None:
     async with SessionLocal() as db:
-        logger.info("Enqueuing new job")
+        logger.debug("Enqueuing new job")
 
         if not job.next_run_date:
-            dt = get_next_run_at_datetime(job.pattern)
+            dt = get_next_run_at_datetime(job.pattern, job.timezone)
             job.next_run_date = dt
 
         db_job = await create_job(db, org_id, job)
 
-        logger.info(f"Job {str(db_job.id)} enqueued")
+        logger.info(
+            f"Job {str(db_job.id)} enqueued. Run will occur on "
+            f"{job.next_run_date.isoformat()}"
+        )
 
 
 async def remove_job(
@@ -144,16 +149,23 @@ async def remove_job(
     await db.commit()
 
 
-async def schedule_next(job_id: str, pattern: str) -> None:
-    run_at = get_next_run_at_datetime(pattern)
+async def schedule_next(job_id: str, pattern: str, tz: str | None) -> None:
+    run_at = get_next_run_at_datetime(pattern, tz)
     logger.info(f"Scheduling Job {job_id} next run at {run_at.isoformat()}")
 
     async with SessionLocal() as db:
         await run_next_at(db, job_id, run_at)
 
 
-def get_next_run_at_datetime(pattern: str) -> datetime:
-    utcnow = datetime.now().astimezone(tz=timezone.utc)
+def get_next_run_at_datetime(
+    pattern: str, tz: str | None = "utc"
+) -> AwareDatetime:
+    if not tz:
+        tzone = pytz.utc
+    else:
+        tzone = pytz.timezone(tz)  # type: ignore
+
+    utcnow = datetime.now().astimezone(tz=tzone)
     iter = croniter(pattern, utcnow, ret_type=datetime)
     run_at: datetime = next(iter)
     return run_at.replace(second=0, microsecond=0)
@@ -179,7 +191,7 @@ async def batch_schedule_next() -> None:
         jobs = results.scalars().all()
 
         for job in jobs:
-            run_at = get_next_run_at_datetime(job.pattern)
+            run_at = get_next_run_at_datetime(job.pattern, job.timezone)
             logger.info(f"Rescheduling Job {job.id} at {run_at}")
             await db.execute(
                 update(models.Job)

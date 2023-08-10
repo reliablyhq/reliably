@@ -41,6 +41,7 @@ async def execute_plan(
                     job.schemas.JobCreate(
                         user_id=user_id,
                         pattern=plan.definition.schedule.pattern,
+                        timezone=plan.definition.schedule.timezone,
                         definition=job.schemas.JobPlan(
                             type="plan",
                             plan_id=plan.id,

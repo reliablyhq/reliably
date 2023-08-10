@@ -383,6 +383,8 @@ const proceed = async () => {
     schedulePayload = {
       type: "cron",
       pattern: planSchedule.value,
+      // get client current timezone
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     };
   }
   if (planViaAgent.value) {
