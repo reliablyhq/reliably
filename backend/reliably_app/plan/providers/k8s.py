@@ -37,13 +37,21 @@ async def execute_plan(
     pattern: str | None = None
     if plan.definition.schedule.type == "cron":
         pattern = plan.definition.schedule.pattern
+        timezone = plan.definition.schedule.timezone
 
     d = cast(
         deployment.schemas.DeploymentKubernetesJobDefinition, dep.definition
     )
 
     await asyncio.to_thread(
-        apply_job, d, tk, org_id, user_id, str(plan.id), pattern
+        apply_job,
+        d,
+        tk,
+        org_id,
+        user_id,
+        str(plan.id),
+        pattern,
+        timezone,
     )
 
     plan_id = str(plan.id)
@@ -76,7 +84,8 @@ async def delete_plan(
             plan_id, "deployment is missing image or manifest"
         )
 
-    await asyncio.to_thread(delete_job, d, plan_id)
+    is_cron = plan.definition.schedule.type == "cron"
+    await asyncio.to_thread(delete_job, d, plan_id, is_cron)
 
 
 ###############################################################################
@@ -137,6 +146,7 @@ def apply_job(
     user_id: str,
     plan_id: str,
     pattern: str | None,
+    timezone: str | None,
 ) -> None:
     settings = get_settings()
 
@@ -144,7 +154,7 @@ def apply_job(
     api_client = client.ApiClient(configuration=cfg)
 
     if pattern:
-        job = create_cron_job(plan_id, dep)
+        job = create_cron_job(plan_id, dep, pattern, timezone)
     else:
         job = create_oneshot_job(plan_id, dep)
 
@@ -197,7 +207,9 @@ def apply_job(
 
 
 def delete_job(
-    dep: deployment.schemas.DeploymentKubernetesJobDefinition, plan_id: str
+    dep: deployment.schemas.DeploymentKubernetesJobDefinition,
+    plan_id: str,
+    is_cron: bool = False,
 ) -> None:
     settings = get_settings()
 
@@ -209,13 +221,22 @@ def delete_job(
     logger.debug(f"Deleting Kubernetes job {name}")
     batchv1 = client.BatchV1Api(api_client=k8s_client)
     try:
-        batchv1.delete_namespaced_job(
-            name=name,
-            namespace=dep.namespace,
-            body=client.V1DeleteOptions(
-                propagation_policy="Foreground", grace_period_seconds=5
-            ),
-        )
+        if is_cron:
+            batchv1.delete_namespaced_cron_job(
+                name=name,
+                namespace=dep.namespace,
+                body=client.V1DeleteOptions(
+                    propagation_policy="Foreground", grace_period_seconds=5
+                ),
+            )
+        else:
+            batchv1.delete_namespaced_job(
+                name=name,
+                namespace=dep.namespace,
+                body=client.V1DeleteOptions(
+                    propagation_policy="Foreground", grace_period_seconds=5
+                ),
+            )
     except client.rest.ApiException as e:
         logger.debug(
             f"Failed to delete Kubernetes Job: {str(e)}", exc_info=True
@@ -394,7 +415,10 @@ def create_oneshot_job(
 
 
 def create_cron_job(
-    plan_id: str, dep: deployment.schemas.DeploymentKubernetesJobDefinition
+    plan_id: str,
+    dep: deployment.schemas.DeploymentKubernetesJobDefinition,
+    pattern: str,
+    timezone: str | None,
 ) -> Dict[str, Any]:
     p: Dict[str, Any] | None
     if dep.use_default_manifest:
@@ -426,8 +450,14 @@ def create_cron_job(
             "labels": p["metadata"].get("labels", {}),
             "annotations": p["metadata"].get("annotations", {}),
         },
-        "spec": {"jobTemplate": {"spec": {"template": {"spec": spec}}}},
+        "spec": {
+            "schedule": pattern,
+            "jobTemplate": {"spec": {"template": {"spec": spec}}},
+        },
     }
+
+    if timezone:
+        job["spec"]["timeZone"] = timezone  # type: ignore
 
     return job
 
@@ -595,7 +625,15 @@ async def supervise_job(
                     )
                 return None
 
-        status = job.status
+        if isinstance(job, client.V1CronJob):
+            if not job.status.active:
+                continue
+
+            j = job.status.active[0]
+            job = get_k8s_job(k8s_client, j.name, j.namespace, False)
+            status = job.status
+        else:
+            status = job.status
 
         if p and status.failed and status.failed > 1:
             if p.status in (

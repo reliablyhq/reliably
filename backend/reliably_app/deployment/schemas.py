@@ -4,6 +4,7 @@ import tempfile
 from datetime import datetime
 from typing import Any, Dict, List, Literal
 
+import orjson
 from pydantic import (
     UUID4,
     ConfigDict,
@@ -166,11 +167,19 @@ class Deployments(BaseSchema):
     items: List[Deployment]
 
 
-def encrypt_before_storing(dep: DeploymentCreate) -> None:
-    settings = get_settings()
+def dump_to_dict(dep: DeploymentCreate) -> Dict[str, Any]:
+    dump = orjson.loads(dep.model_dump_json())
 
-    if dep.definition.type == "k8s_job" and dep.definition.credentials:
-        ev = encrypt(dep.definition.credentials.get_secret_value(), settings)
-        dep.definition.credentials = SecretStr(
-            secret_value=base64.b64encode(ev).decode("utf-8")  # type: ignore
-        )
+    match dep.definition.type:
+        case "k8s_job":
+            settings = get_settings()
+            c: str | None = None
+            if dep.definition.credentials:  # type: ignore
+                c = dep.definition.credentials.get_secret_value()  # type: ignore  # noqa
+                dump["definition"]["credentials"] = base64.b64encode(
+                    encrypt(c, settings)  # type: ignore
+                ).decode("utf-8")
+            else:
+                dump["definition"]["credentials"] = None
+
+    return dump
