@@ -158,7 +158,7 @@ async def schedule_next(job_id: str, pattern: str, tz: str | None) -> None:
 
 
 def get_next_run_at_datetime(
-    pattern: str, tz: str | None = "utc"
+    pattern: str, tz: str | None = "Etc/UTC"
 ) -> AwareDatetime:
     if not tz:
         tzone = pytz.utc

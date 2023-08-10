@@ -26,6 +26,6 @@ class Job(Base):
     claimed = Column(Boolean, nullable=False, index=True)
     errored = Column(Boolean, nullable=True)
     pattern = Column(String, nullable=False)
-    timezone = Column(String, nullable=True, default="utc")
+    timezone = Column(String, nullable=True, default="Etc/UTC")
     error_message = Column(String, nullable=True)
     definition = Column(JSONB, nullable=False)

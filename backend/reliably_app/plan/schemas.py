@@ -52,7 +52,7 @@ class PlanScheduleNow(PlanScheduleBase):
 class PlanScheduleCron(PlanScheduleBase):
     type: Literal["cron"] = "cron"
     pattern: str
-    timezone: str | None = "utc"
+    timezone: str | None = "Etc/UTC"
 
     @field_validator("pattern")
     @classmethod
@@ -66,7 +66,7 @@ class PlanScheduleCron(PlanScheduleBase):
     @classmethod
     def allowed_domains(cls, v: str | None, **kwargs) -> str:  # type: ignore
         if not v:
-            return "utc"
+            return "Etc/UTC"
 
         try:
             pytz.timezone(v)
