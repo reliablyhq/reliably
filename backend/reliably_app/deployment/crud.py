@@ -1,6 +1,5 @@
 from typing import List, cast
 
-import orjson
 from pydantic import UUID4
 from sqlalchemy import asc, delete, func, select
 from sqlalchemy.exc import IntegrityError
@@ -21,10 +20,10 @@ __all__ = [
 async def create_deployment(
     db: AsyncSession, org_id: UUID4, dep: schemas.DeploymentCreate
 ) -> models.Deployment:
-    schemas.encrypt_before_storing(dep)
-
-    df = orjson.loads(dep.definition.json())
-    db_dep = models.Deployment(name=dep.name, org_id=org_id, definition=df)
+    df = schemas.dump_to_dict(dep)
+    db_dep = models.Deployment(
+        name=dep.name, org_id=org_id, definition=df["definition"]
+    )
     try:
         db.add(db_dep)
         await db.commit()
