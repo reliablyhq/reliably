@@ -659,8 +659,8 @@ const buildTimeline = () => {
   }
 };
 
-watch(execution, () => {
-  console.log("execution was updated");
+watch(execution, async () => {
+  await buildTimeline();
 });
 
 onMounted(async () => {
