@@ -44,7 +44,29 @@
     </div>
     <div
       class="inputWrapper"
-      :class="{ 'inputWrapper--error': !isHeadersValid }"
+      :class="{ 'inputWrapper--error': !isUsernameValid }"
+    >
+      <label for="headers">
+        Username <span class="required"> Required</span>
+      </label>
+      <input
+        type="text"
+        name="username"
+        id="username"
+        v-model="username"
+        @blur="onUsernameBlur"
+        autocomplete="off"
+        required
+      />
+      <p
+        v-if="!isUsernameValid"
+        class="inputWrapper__help inputWrapper__help--error"
+        v-html="invalidUsernameMessage"
+      ></p>
+    </div>
+    <div
+      class="inputWrapper"
+      :class="{ 'inputWrapper--error': !isTokenValid }"
     >
       <label for="headers">
         Token <span class="required">(as OTLP Headers) Required</span>
@@ -53,15 +75,15 @@
         type="text"
         name="headers"
         id="headers"
-        v-model="headers"
+        v-model="token"
         @blur="onHeadersBlur"
         autocomplete="off"
         required
       />
       <p
-        v-if="!isHeadersValid"
+        v-if="!isTokenValid"
         class="inputWrapper__help inputWrapper__help--error"
-        v-html="invalidHeadersMessage"
+        v-html="invalidTokenMessage"
       ></p>
     </div>
     <div class="inputWrapper">
@@ -102,16 +124,29 @@ function onEndpointBlur(): void {
   }
 }
 
-const headers = ref<string>("");
-const isHeadersValid = ref<boolean>(true);
-const invalidHeadersMessage = ref<string>("");
-function onHeadersBlur(): void {
-  if (headers.value === "") {
-    isHeadersValid.value = false;
-    invalidHeadersMessage.value = "You must provide your Grafana token.";
+const username = ref<string>("");
+const isUsernameValid = ref<boolean>(true);
+const invalidUsernameMessage = ref<string>("");
+function onUsernameBlur(): void {
+  if (username.value === "") {
+    isUsernameValid.value = false;
+    invalidUsernameMessage.value = "You must provide a Grafana username.";
   } else {
-    isHeadersValid.value = true;
-    invalidHeadersMessage.value = "";
+    isUsernameValid.value = true;
+    invalidUsernameMessage.value = "";
+  }
+}
+
+const token = ref<string>("");
+const isTokenValid = ref<boolean>(true);
+const invalidTokenMessage = ref<string>("");
+function onHeadersBlur(): void {
+  if (token.value === "") {
+    isTokenValid.value = false;
+    invalidTokenMessage.value = "You must provide your Grafana token.";
+  } else {
+    isTokenValid.value = true;
+    invalidTokenMessage.value = "";
   }
 }
 
@@ -123,8 +158,10 @@ const isSubmitDisabled = computed<boolean>(() => {
     name.value === "" ||
     !isEndpointValid.value ||
     endpoint.value === "" ||
-    !isHeadersValid.value ||
-    headers.value === ""
+    !isTokenValid.value ||
+    token.value === "" ||
+    !isUsernameValid.value ||
+    username.value === ""
   );
 });
 
@@ -143,7 +180,7 @@ async function create(): Promise<void> {
             value: "grafana",
           },
           {
-            var_name: "OTEL_EXPORTER_OTLP_PROTOCOL",
+            var_name: "OTEL_EXPORTER_OTLP_TRACES_PROTOCOL",
             value: "http/protobuf",
           },
           {
@@ -155,7 +192,7 @@ async function create(): Promise<void> {
           {
             key: "otel-headers",
             var_name: "OTEL_EXPORTER_OTLP_TRACES_HEADERS",
-            value: headers.value,
+            value: "Autorization=" + window.btoa(`Basic ${username.value}:${token.value}`),
           },
         ],
       },
