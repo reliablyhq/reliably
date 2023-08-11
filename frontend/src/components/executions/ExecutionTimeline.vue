@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, onMounted } from "vue";
+import { toRefs, ref, watch, onMounted } from "vue";
 import { uuid } from "vue-uuid";
 
 import TimelineEvent from "@/components/executions/ExecutionTimelineEvent.vue";
@@ -658,6 +658,10 @@ const buildTimeline = () => {
     timeline.value.push(running);
   }
 };
+
+watch(execution, () => {
+  console.log("execution was updated");
+});
 
 onMounted(async () => {
   await buildTimeline();
