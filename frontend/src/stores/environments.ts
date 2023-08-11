@@ -171,6 +171,19 @@ export const createEnvironment = async (environment: Environment) => {
       });
       if (response.status === 403) {
         handleError403(context.value);
+      } else if (response.status === 422) {
+        let msg: string = "";
+        const details: any[] = await response.json();
+        details.forEach(d => {
+          if (d.type === "value_error") {
+            msg += `${d.msg}. `;
+          }
+        });
+        if (msg !== "") {
+          throw new Error(`${response.statusText}: ${msg}`);  
+        } else {
+          throw new Error(response.statusText);
+        }
       } else if (!response.ok) {
         throw new Error(response.statusText);
       } else {
