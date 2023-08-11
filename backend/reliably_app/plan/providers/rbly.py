@@ -294,6 +294,7 @@ async def create_cloud_run_job(
             )
 
             attributes["pattern"] = pattern
+            attributes["timezone"] = timezone
             with span("plan-scheduling-now", attributes=attributes):
                 r = await client.post(
                     sched_url,
