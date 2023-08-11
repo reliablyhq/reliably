@@ -659,12 +659,25 @@ const buildTimeline = () => {
   }
 };
 
-watch(execution, async () => {
-  console.log("timeline before");
-  console.log(timeline.value);
+function resetTimeline() {
   timeline.value = [];
-  console.log("timeline after");
-  console.log(timeline.value);
+  prechecks = [];
+  ssBeforeEvents = [];
+  isSSHBeforeComplete.value = false;
+  ssDuringEvents = [];
+  isSSHDuringComplete.value = false;
+  runEvents = [];
+  execEvents = [];
+  isMethodComplete.value = false;
+  ssAfterEvents = [];
+  isSSHAfterComplete.value = false;
+  beforeRollbacksSafeguards = [];
+  rollbacksEvents = [];
+  isRollbacksComplete.value = false;
+}
+
+watch(execution, async () => {
+  await resetTimeline();
   await buildTimeline();
 });
 
