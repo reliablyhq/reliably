@@ -104,19 +104,19 @@ const proceed = async () => {
     if (secretType.value === "var") {
       payload = {
         key: generateKey(32),
-        var_name: secretNamePath.value,
+        var_name: secretNamePath.value.trim(),
         value: secretValue.value,
       };
     } else {
       payload = {
         key: generateKey(32),
-        path: secretNamePath.value,
+        path: secretNamePath.value.trim(),
         value: secretValue.value,
       };
     }
   } else {
     payload = {
-      var_name: varName.value,
+      var_name: varName.value.trim(),
       value: varValue.value,
     };
   }

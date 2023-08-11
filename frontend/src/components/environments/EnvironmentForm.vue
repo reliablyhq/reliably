@@ -520,6 +520,7 @@ function isSecretHidden(s: Secret) {
 
 function filterVars() {
   envVars.value = envVars.value.filter((v) => {
+    v.var_name = v.var_name.trim();
     return v.value !== "" && v.var_name !== "";
   });
 }
@@ -529,8 +530,10 @@ function filterSecrets() {
     if (s.value === "") {
       return false;
     } else if (hasProp(s, "var_name")) {
+      s.var_name = s.var_name?.trim();
       return s.var_name !== "";
     } else if (hasProp(s, "path")) {
+      s.path = s.path?.trim();
       return s.path !== "";
     }
   });
