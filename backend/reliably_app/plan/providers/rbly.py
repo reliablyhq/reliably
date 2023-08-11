@@ -287,6 +287,7 @@ async def create_cloud_run_job(
 
             plan_sched = settings.PLAN_SCHEDULER_SA
             pattern = plan.definition.schedule.pattern
+            timezone = plan.definition.schedule.timezone
             logger.info(f"Scheduling plan {plan_id} with pattern: {pattern}")
 
             attributes["pattern"] = pattern
@@ -297,7 +298,7 @@ async def create_cloud_run_job(
                         "name": job_id,
                         "description": f"Schedule for plan {plan_id}",
                         "schedule": pattern,
-                        "timeZone": "Etc/UTC",
+                        "timeZone": timezone,
                         "httpTarget": {
                             "uri": target_url,
                             "httpMethod": "POST",
