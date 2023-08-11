@@ -85,6 +85,8 @@ const readableProvider = computed<string>(() => {
       return "OpenTelemetry (Dynatrace)";
     } else if (integration.value.vendor === "gcp") {
       return "OpenTelemetry (Google Cloud)";
+    } else if (integration.value.vendor === "grafana") {
+      return "OpenTelemetry (Grafana Tempo)";
     } else {
       return "";
     }
