@@ -287,8 +287,11 @@ async def create_cloud_run_job(
 
             plan_sched = settings.PLAN_SCHEDULER_SA
             pattern = plan.definition.schedule.pattern
-            timezone = plan.definition.schedule.timezone
-            logger.info(f"Scheduling plan {plan_id} with pattern: {pattern}")
+            timezone = plan.definition.schedule.timezone or "Etc/UTC"
+            logger.info(
+                f"Scheduling plan {plan_id} with pattern: {pattern} in "
+                f"timezone {timezone}"
+            )
 
             attributes["pattern"] = pattern
             with span("plan-scheduling-now", attributes=attributes):
