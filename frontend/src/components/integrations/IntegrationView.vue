@@ -55,6 +55,10 @@
         v-if="displayHoneycombOpenTelemetry"
         :settings="(integrationSettings as Environment)"
       />
+      <GrafanaOTSettings
+        v-if="displayGrafanaOpenTelemetry"
+        :settings="(integrationSettings as Environment)"
+      />
       <SlackSettings
         v-if="displaySlack"
         :settings="(integrationSettings as Environment)"
@@ -76,7 +80,7 @@
         :settings="(integrationSettings as Environment)"
       />
     </section>
-    
+
     <ModalWindow
       v-if="isDeleteDisplayed"
       :hasCloseButton="true"
@@ -107,6 +111,7 @@ import { environment, fetchEnvironment } from "@/stores/environments";
 import GcpOTSettings from "@/components/integrations/settings/GcpOTSettings.vue";
 import DynatraceOTSettings from "@/components/integrations/settings/DynatraceOTSettings.vue";
 import HoneycombOTSettings from "@/components/integrations/settings/HoneycombOTSettings.vue";
+import GrafanaOTSettings from "@/components/integrations/settings/GrafanaOTSettings.vue";
 import SlackSettings from "@/components/integrations/settings/SlackSettings.vue";
 import OpenAiSettings from "@/components/integrations/settings/OpenAiSettings.vue";
 import AutoPauseSettings from "@/components/integrations/settings/AutoPauseSettings.vue";
@@ -118,7 +123,6 @@ import NoData from "@/components/_ui/NoData.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeleteIntegration from "@/components/integrations/ConfirmDeleteIntegration.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
-
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
@@ -148,12 +152,19 @@ const displayGcpOpenTelemetry = computed<boolean>(() => {
   return int.value?.provider === "opentelemetry" && int.value.vendor === "gcp";
 });
 const displayDynatraceOpenTelemetry = computed<boolean>(() => {
-  return int.value?.provider === "opentelemetry" &&
-    int.value.vendor === "dynatrace";
+  return (
+    int.value?.provider === "opentelemetry" && int.value.vendor === "dynatrace"
+  );
 });
 const displayHoneycombOpenTelemetry = computed<boolean>(() => {
-  return int.value?.provider === "opentelemetry" &&
-    int.value.vendor === "honeycomb";
+  return (
+    int.value?.provider === "opentelemetry" && int.value.vendor === "honeycomb"
+  );
+});
+const displayGrafanaOpenTelemetry = computed<boolean>(() => {
+  return (
+    int.value?.provider === "opentelemetry" && int.value.vendor === "grafana"
+  );
 });
 const displayOpenAi = computed<boolean>(() => {
   return int.value?.provider === "chatgpt" && int.value.vendor === "openai";
@@ -168,8 +179,9 @@ const displayPrechecks = computed<boolean>(() => {
   return int.value?.provider === "prechecks" && int.value.vendor === "reliably";
 });
 const displaySafeguards = computed<boolean>(() => {
-  return int.value?.provider === "safeguards" &&
-    int.value.vendor === "reliably";
+  return (
+    int.value?.provider === "safeguards" && int.value.vendor === "reliably"
+  );
 });
 
 const integrationSettings = useStore(environment);
