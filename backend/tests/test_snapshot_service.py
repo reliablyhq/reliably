@@ -477,12 +477,13 @@ async def test_get_latest_snapshot(
     assert response.status_code == 201, response.json()
 
     now = datetime.utcnow()
-    later = now + timedelta(minutes=1)
 
     # daft workaround for https://github.com/pydantic/pydantic/issues/6761
     # which leads to test failing on line 522 (asserting collect_end_date)
-    if str(later.microsecond).endswith("0"):
-        later = later + timedelta(microseconds=1)
+    if str(now.microsecond).endswith("0"):
+        now = now + timedelta(microseconds=1)
+
+    later = now + timedelta(minutes=1)
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/snapshots",
