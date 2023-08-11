@@ -660,7 +660,11 @@ const buildTimeline = () => {
 };
 
 watch(execution, async () => {
+  console.log("timeline before");
+  console.log(timeline.value);
   timeline.value = [];
+  console.log("timeline after");
+  console.log(timeline.value);
   await buildTimeline();
 });
 
