@@ -660,6 +660,7 @@ const buildTimeline = () => {
 };
 
 watch(execution, async () => {
+  timeline.value = [];
   await buildTimeline();
 });
 
