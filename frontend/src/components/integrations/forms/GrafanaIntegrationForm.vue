@@ -69,14 +69,14 @@
       :class="{ 'inputWrapper--error': !isTokenValid }"
     >
       <label for="headers">
-        Token <span class="required">(as OTLP Headers) Required</span>
+        Password <span class="required">Required</span>
       </label>
       <input
         type="text"
         name="headers"
         id="headers"
         v-model="token"
-        @blur="onHeadersBlur"
+        @blur="onTokenBlur"
         autocomplete="off"
         required
       />
@@ -140,7 +140,7 @@ function onUsernameBlur(): void {
 const token = ref<string>("");
 const isTokenValid = ref<boolean>(true);
 const invalidTokenMessage = ref<string>("");
-function onHeadersBlur(): void {
+function onTokenBlur(): void {
   if (token.value === "") {
     isTokenValid.value = false;
     invalidTokenMessage.value = "You must provide your Grafana token.";
