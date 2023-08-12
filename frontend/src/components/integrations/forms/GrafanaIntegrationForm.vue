@@ -192,7 +192,7 @@ async function create(): Promise<void> {
           {
             key: "otel-headers",
             var_name: "OTEL_EXPORTER_OTLP_TRACES_HEADERS",
-            value: "Autorization=" + window.btoa(`Basic ${username.value}:${token.value}`),
+            value: "Autorization=" + encodeURIComponent("Basic "+window.btoa(`${username.value}:${token.value}`)),
           },
         ],
       },
