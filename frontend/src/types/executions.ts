@@ -54,6 +54,8 @@ export interface ExecutionTimelineEvent {
     | "";
   details?: any;
   details_type?: string;
+  slack_message_raw?: SlackMessage;
+  slack_message_channel?: string;
 }
 
 export interface ExecutionDependency {
@@ -132,4 +134,77 @@ interface AwsXrayMetadata {
     "otel.resource.telemetry.sdk.version": string;
     "otel.resource.telemetry.sdk.language": string;
   };
+}
+
+export interface SlackMessage {
+  ts: string;
+  team: string;
+  text: string;
+  type: string;
+  user: string;
+  app_id: string;
+  blocks?: SlackMessageBlock[];
+  bot_id: string;
+  is_locked: boolean;
+  thread_ts: string;
+  subscribed: boolean;
+  attachments?: SlackMessageAttachment[];
+  bot_profile?: SlackMessageBotProfile;
+  reply_count: number;
+  reply_users: string[];
+  latest_reply: string;
+  reply_users_count: number;
+}
+
+interface SlackMessageBlock {
+  type: string;
+  block_id: string;
+  elements: SlackMessageBlockElement[];
+}
+
+interface SlackMessageBlockElement {
+  type: string;
+  text?: string;
+  elements?: SlackMessageBlockElement[];
+}
+
+interface SlackMessageAttachment {
+  id: string;
+  color: string;
+  fields?: SlackMessageAttachmentField[];
+  blocks?: SlackMessageAttachmentBlock[];
+  fallback: string;
+}
+
+interface SlackMessageAttachmentField {
+  short: boolean;
+  title: string;
+  value: string;
+}
+
+interface SlackMessageAttachmentBlock {
+  type: string;
+  block_id: string;
+  text?: SlackMessageAttachmentBlockText;
+  elements?: SlackMessageAttachmentBlockText[];
+}
+
+interface SlackMessageAttachmentBlockText {
+  text: string;
+  type: string;
+  verbatim: boolean;
+}
+
+interface SlackMessageBotProfile {
+  id: string;
+  name: string;
+  icons: {
+    image_36: string;
+    image_48: string;
+    image_72: string;
+  };
+  app_id: string;
+  deleted: boolean;
+  team_id: string;
+  updated: number;
 }

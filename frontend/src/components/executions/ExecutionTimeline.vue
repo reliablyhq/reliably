@@ -26,10 +26,15 @@
 
 <script setup lang="ts">
 import { toRefs, ref, watch, onMounted } from "vue";
+import dayjs from "dayjs";
 import { uuid } from "vue-uuid";
 
 import TimelineEvent from "@/components/executions/ExecutionTimelineEvent.vue";
-import type { Execution, ExecutionTimelineEvent } from "@/types/executions";
+import type {
+  Execution,
+  ExecutionTimelineEvent,
+  SlackMessage,
+} from "@/types/executions";
 import type { ReliablySafeguard } from "@/types/experiments";
 
 const props = defineProps<{
@@ -50,6 +55,8 @@ const sortEventsByDate = (
   let dateB = new Date(b.date);
   return dateA.valueOf() - dateB.valueOf();
 };
+
+let slackMessages: ExecutionTimelineEvent[] = [];
 
 let prechecks: ExecutionTimelineEvent[] = [];
 
@@ -144,6 +151,28 @@ function pauseTriggeredBy(event: any): string {
   }
 }
 
+function isSlack(event: any): boolean {
+  return (
+    event.activity.provider.module === "chaosslack.probes" &&
+    event.activity.provider.func === "get_channel_history"
+  );
+}
+
+function handleSlackProbe(event: any) {
+  let messages: SlackMessage[] = event.output;
+  messages.forEach((m) => {
+    const slackEvent: ExecutionTimelineEvent = {
+      title: m.text,
+      subtitle: "Slack",
+      type: "slack-message",
+      date: dayjs.unix(Number(m.ts)).format(),
+      slack_message_raw: m,
+      slack_message_channel: event.activity.provider.arguments.channel,
+    };
+    slackMessages.push(slackEvent);
+  });
+}
+
 const buildTimeline = () => {
   // Experiment Start
   let start: ExecutionTimelineEvent = {
@@ -187,6 +216,8 @@ const buildTimeline = () => {
               details_type: "pause",
             });
           }
+        } else if (isSlack(probe)) {
+          handleSlackProbe(probe);
         } else {
           if (probe.end === undefined) {
             ssBeforeEvents.push({
@@ -268,6 +299,8 @@ const buildTimeline = () => {
             details_type: "pause",
           });
         }
+      } else if (isSlack(r)) {
+        handleSlackProbe(r);
       } else {
         let type: string = r.activity.type;
         if (r.end === undefined) {
@@ -333,6 +366,8 @@ const buildTimeline = () => {
             details_type: "pause",
           });
         }
+      } else if (isSlack(probe)) {
+        handleSlackProbe(probe);
       } else {
         if (probe.end === undefined) {
           ssDuringEvents.push({
@@ -435,6 +470,8 @@ const buildTimeline = () => {
               details_type: "pause",
             });
           }
+        } else if (isSlack(probe)) {
+          handleSlackProbe(probe);
         } else {
           if (probe.end === undefined) {
             ssAfterEvents.push({
@@ -657,6 +694,12 @@ const buildTimeline = () => {
     };
     timeline.value.push(running);
   }
+
+  // Add Slack messages
+  timeline.value.push(...slackMessages);
+  timeline.value.sort((a, b) => {
+    return sortEventsByDate(a, b);
+  });
 };
 
 function resetTimeline() {
