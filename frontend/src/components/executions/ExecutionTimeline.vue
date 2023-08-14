@@ -27,6 +27,7 @@
 <script setup lang="ts">
 import { toRefs, ref, watch, onMounted } from "vue";
 import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
 import { uuid } from "vue-uuid";
 
 import TimelineEvent from "@/components/executions/ExecutionTimelineEvent.vue";
@@ -159,13 +160,14 @@ function isSlack(event: any): boolean {
 }
 
 function handleSlackProbe(event: any) {
+  dayjs.extend(utc);
   let messages: SlackMessage[] = event.output;
   messages.forEach((m) => {
     const slackEvent: ExecutionTimelineEvent = {
       title: m.text,
       subtitle: "Slack",
       type: "slack-message",
-      date: dayjs.unix(Number(m.ts)).format(),
+      date: dayjs.unix(Number(m.ts)).utc().format().slice(0, -1),
       slack_message_raw: m,
       slack_message_channel: event.activity.provider.arguments.channel,
     };

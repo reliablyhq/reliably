@@ -143,7 +143,11 @@
         </div>
       </details>
       <SlackMessage
-        v-if="event.type === 'slack-message'"
+        v-if="
+          event.type === 'slack-message' &&
+          event.slack_message_raw &&
+          event.slack_message_channel
+        "
         :message="event.slack_message_raw"
         :channel="event.slack_message_channel"
       />
@@ -159,7 +163,7 @@ import ExecutionTimelineEventIcon from "@/components/executions/ExecutionTimelin
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import PodsLogs from "@/components/executions/ChaosK8sPodsLogs.vue";
 import XrayTrace from "@/components/executions/XrayTrace.vue";
-
+import SlackMessage from "@/components/executions/SlackMessage.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import MaximizeIcon from "@/components/svg/MaximizeIcon.vue";
 import MinimizeIcon from "@/components/svg/MinimizeIcon.vue";
