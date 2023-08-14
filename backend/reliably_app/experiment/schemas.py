@@ -38,14 +38,14 @@ class Experiment(ExperimentBase):
 
 
 class ExperimentBasic(BaseSchema):
-    id: str
+    id: str | UUID4
     template_id: UUID4 | None = None
     title: str
     executions_count: int | None = None
 
 
 class ExperimentSummary(BaseSchema):
-    id: str
+    id: str | UUID4
     title: str
     created_by: str | None = None
     created_date: datetime
