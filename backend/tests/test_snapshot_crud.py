@@ -280,7 +280,14 @@ async def test_set_snapshot(stack_ready, fake: Faker):
         assert snapshot.id is not None
 
     now = datetime.utcnow()
+
+    # daft workaround for https://github.com/pydantic/pydantic/issues/6761
+    # which leads to test failing on line 522 (asserting collect_end_date)
+    if str(now.microsecond).endswith("0"):
+        now = now + timedelta(microseconds=1)
+
     later = now + timedelta(seconds=50)
+
     pl = schemas.SnapshotState(
         provider="gcp",
         collect_start_date=now,
