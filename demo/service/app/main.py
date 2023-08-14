@@ -27,7 +27,8 @@ from opentelemetry.propagators.cloud_trace_propagator import (
 from opentelemetry.resourcedetector.gcp_resource_detector import (
     GoogleCloudResourceDetector, NoGoogleResourcesFound
 )
-from pydantic import BaseModel, BaseSettings, UUID4
+from pydantic import BaseModel, UUID4
+from pydantic_settings import BaseSettings
 from sqlalchemy import func, Column, select, text
 from sqlalchemy.ext.asyncio import (
     AsyncSession, async_sessionmaker, create_async_engine
@@ -50,6 +51,7 @@ class Settings(BaseSettings):
     db_password: str
     db_name: str
     db_public: bool = False
+    db_host: str | None = None
 
     class Config:
         env_prefix = "reliably_demo_"
@@ -168,7 +170,7 @@ def instrument_app(app: FastAPI) -> None:
     provider = TracerProvider(resource=resources)
     exporter = CloudTraceSpanExporter()
     # wait until release 0.37
-    # set_global_textmap(CloudTraceFormatPropagator())
+    set_global_textmap(CloudTraceFormatPropagator())
 
     processor = BatchSpanProcessor(exporter)
     provider.add_span_processor(processor)
