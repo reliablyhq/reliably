@@ -27,7 +27,7 @@ from opentelemetry.propagators.cloud_trace_propagator import (
 from opentelemetry.resourcedetector.gcp_resource_detector import (
     GoogleCloudResourceDetector, NoGoogleResourcesFound
 )
-from pydantic import BaseModel, UUID4
+from pydantic import BaseModel, RootModel, UUID4
 from pydantic_settings import BaseSettings
 from sqlalchemy import func, Column, select, text
 from sqlalchemy.ext.asyncio import (
@@ -51,11 +51,10 @@ class Settings(BaseSettings):
     db_password: str
     db_name: str
     db_public: bool = False
-    db_host: str | None = None
 
     class Config:
+        env_file = ".env"
         env_prefix = "reliably_demo_"
-        env_nested_delimiter = "_"
         env_file_encoding = "utf-8"
 
 
@@ -87,9 +86,7 @@ def _json_dumps(*args, **kwargs) -> str:  # type: ignore[no-untyped-def]
 
 class BaseSchema(BaseModel):
     class Config:
-        json_loads = orjson.loads
-        json_dumps = _json_dumps
-        orm_mode = True
+        from_attributes = True
 
 
 class UserSchema(BaseSchema):
@@ -104,8 +101,8 @@ class NewUserSchema(BaseSchema):
     data: dict
 
 
-class UsersSchema(BaseSchema):
-    __root__: List[UserSchema]
+class UsersSchema(RootModel):
+    root: List[UserSchema]
 
 
 async def get_conn():
@@ -187,6 +184,8 @@ def instrument_app(app: FastAPI) -> None:
     HTTPXClientInstrumentor().instrument()
 
 
+instrument_app(app)
+
 @contextmanager
 def span(name: str, attributes: dict[str, str] | None = None) -> Iterator[Span]:
     tracer = trace.get_tracer(__name__)
@@ -212,8 +211,6 @@ async def startup_event() -> None:
         default_sigint_handler(signum, frame)
     signal.signal(signal.SIGINT, terminate_now)
 
-
-    instrument_app(app)
 
     with span("start-app"):
         async with engine.connect() as conn:
@@ -241,7 +238,7 @@ async def get_users() -> UsersSchema:
         async with AsyncSession(engine) as session:
             result = await session.execute(select(User))
             users = result.scalars().all()
-            return UsersSchema.from_orm(users)
+            return UsersSchema.model_validate(users, from_attributes=True)
 
 
 @app.get("/users/{user_id}")
@@ -252,7 +249,7 @@ async def get_user(user_id: UUID4) -> UserSchema:
             user = result.scalars().first()
             if not user:
                 raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
-            return UserSchema.from_orm(user)
+            return UserSchema.model_validate(user, from_attributes=True)
 
 
 @app.post("/users/new")
@@ -268,8 +265,8 @@ async def add_user(new_user: NewUserSchema) -> UserSchema:
                 raise HTTPException(status_code=status.HTTP_409_CONFLICT)
             
             await session.refresh(user)
-            u = UserSchema.from_orm(user)
-            await broadcast(u.json())
+            u = UserSchema.model_validate(user, from_attributes=True)
+            await broadcast(u.model_dump_json())
             return u
 
 
