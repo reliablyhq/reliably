@@ -76,3 +76,4 @@ jobs:
         pytest-xml-coverage-path: ./backend/coverage.xml
         junitxml-path: ./backend/pytest.xml
         badge-title: Backend Coverage
+        report-only-changed-files: true  # sadly as we generate reports too long
