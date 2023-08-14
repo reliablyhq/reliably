@@ -38,8 +38,8 @@
         v-if="!isEndpointValid"
         class="inputWrapper__help inputWrapper__help--error"
       >
-        The Grafana OTLP endpoint is required.<br />
-        For OTLP/HTTPS: <code>https://otlp-gateway-[zone].grafana.net/otlp</code>
+        The Grafana OTLP traces endpoint is required. Supported zones can be found on <a href="https://grafana.com/docs/grafana-cloud/monitor-infrastructure/otlp/send-data-otlp/#before-you-begin">Grafana documentation</a>.<br />
+        For OTLP/HTTPS: <code>https://otlp-gateway-[zone].grafana.net/otlp/v1/traces</code>
       </p>
     </div>
     <div
@@ -130,7 +130,7 @@ const invalidUsernameMessage = ref<string>("");
 function onUsernameBlur(): void {
   if (username.value === "") {
     isUsernameValid.value = false;
-    invalidUsernameMessage.value = "You must provide a Grafana username.";
+    invalidUsernameMessage.value = "The username is the instance ID of the Grafana instance.";
   } else {
     isUsernameValid.value = true;
     invalidUsernameMessage.value = "";
@@ -143,7 +143,7 @@ const invalidTokenMessage = ref<string>("");
 function onTokenBlur(): void {
   if (token.value === "") {
     isTokenValid.value = false;
-    invalidTokenMessage.value = "You must provide your Grafana token.";
+    invalidTokenMessage.value = "The password is a cloud access policy token.";
   } else {
     isTokenValid.value = true;
     invalidTokenMessage.value = "";
