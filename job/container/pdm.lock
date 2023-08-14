@@ -763,7 +763,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-reliably"
-version = "0.61.8"
+version = "0.62.0"
 requires_python = ">=3.7"
 summary = "Reliably CLI"
 dependencies = [
@@ -778,8 +778,8 @@ dependencies = [
     "slo-generator[cloud_monitoring,datadog,dynatrace,prometheus]>=2.3.4",
 ]
 files = [
-    {file = "chaostoolkit_reliably-0.61.8-py3-none-any.whl", hash = "sha256:0ce18e86d2590a74e994c54fdbe6df2f53f53536c5eaa2d52ec576cb38da6885"},
-    {file = "chaostoolkit_reliably-0.61.8.tar.gz", hash = "sha256:917f4e3ca8aac551cfb4fde82673c66efd12091af4882d9cde1f62e9bdd3ffd9"},
+    {file = "chaostoolkit_reliably-0.62.0-py3-none-any.whl", hash = "sha256:7fda1a1a670064f1d8925d372055418f37a0c4301402eeec0e18a023082fce06"},
+    {file = "chaostoolkit_reliably-0.62.0.tar.gz", hash = "sha256:5c13a94760b0147871bb03df7f2858168b2e688e2260d19851ac82fe3656bbf5"},
 ]
 
 [[package]]
@@ -2939,7 +2939,7 @@ files = [
 
 [[package]]
 name = "reliably-cli"
-version = "0.15.1"
+version = "0.16.0"
 requires_python = ">=3.10"
 summary = "Reliably CLI"
 dependencies = [
@@ -2958,7 +2958,7 @@ dependencies = [
     "typer>=0.6.1",
 ]
 files = [
-    {file = "reliably_cli-0.15.1-py3-none-any.whl", hash = "sha256:1325907ac184604485c2db454bc8098cb1c54b67ac2ae126faac1b8e8b76f2dc"},
+    {file = "reliably_cli-0.16.0-py3-none-any.whl", hash = "sha256:1f768d129845ce1983bb17952f838c1929b0a91c5d1019e771315b2e873ffeef"},
 ]
 
 [[package]]
@@ -3335,15 +3335,15 @@ files = [
 
 [[package]]
 name = "werkzeug"
-version = "2.3.6"
+version = "2.3.7"
 requires_python = ">=3.8"
 summary = "The comprehensive WSGI web application library."
 dependencies = [
     "MarkupSafe>=2.1.1",
 ]
 files = [
-    {file = "Werkzeug-2.3.6-py3-none-any.whl", hash = "sha256:935539fa1413afbb9195b24880778422ed620c0fc09670945185cce4d91a8890"},
-    {file = "Werkzeug-2.3.6.tar.gz", hash = "sha256:98c774df2f91b05550078891dee5f0eb0cb797a522c757a2452b9cee5b202330"},
+    {file = "werkzeug-2.3.7-py3-none-any.whl", hash = "sha256:effc12dba7f3bd72e605ce49807bbe692bd729c3bb122a3b91747a6ae77df528"},
+    {file = "werkzeug-2.3.7.tar.gz", hash = "sha256:2b8c0e447b4b9dbcc85dd97b6eeb4dcbaf6c8b6c3be0bd654e25553e0a2157d8"},
 ]
 
 [[package]]
