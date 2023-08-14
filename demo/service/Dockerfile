@@ -10,7 +10,7 @@ COPY pyproject.toml pdm.lock README.md /home/svc/
 COPY app/ /home/svc/app
 RUN apt-get update && \
     apt-get install -y --no-install-recommends build-essential libpq-dev gcc && \
-    apt-get install -y python3.10 python3.10-dev python3-pip python3.10-venv && \
+    apt-get install -y python3.11 python3.11-dev python3-pip python3.11-venv && \
     pip install --no-cache-dir -q -U --disable-pip-version-check --prefer-binary pip && \
     pip install --no-cache-dir -q --prefer-binary setuptools wheel pdm && \
     pdm config python.use_venv true && \
@@ -24,7 +24,7 @@ FROM ubuntu:23.10
 ARG DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends ca-certificates python3.10 libpq5 && \
+    apt-get install -y --no-install-recommends ca-certificates python3.11 libpq5 && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc
