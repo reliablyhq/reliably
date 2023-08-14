@@ -2939,7 +2939,7 @@ files = [
 
 [[package]]
 name = "reliably-cli"
-version = "0.16.0"
+version = "0.16.1"
 requires_python = ">=3.10"
 summary = "Reliably CLI"
 dependencies = [
@@ -2958,7 +2958,7 @@ dependencies = [
     "typer>=0.6.1",
 ]
 files = [
-    {file = "reliably_cli-0.16.0-py3-none-any.whl", hash = "sha256:1f768d129845ce1983bb17952f838c1929b0a91c5d1019e771315b2e873ffeef"},
+    {file = "reliably_cli-0.16.1-py3-none-any.whl", hash = "sha256:9b657644d38ef56af26262e56aa0a046b5e2c6b4f168b956cdcc554dce96cc53"},
 ]
 
 [[package]]
