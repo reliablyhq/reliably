@@ -53,7 +53,8 @@
         </div>
         <div class="planDetails__item planDetails__item">
           <dt>Next run</dt>
-          <dd>{{ nextRun }} ({{ p.definition.schedule.timezone }}) </dd>
+          <dd v-if="p.definition.schedule.type === 'cron'">{{ nextRun }} ({{ p.definition.schedule.timezone }}) </dd>
+          <dd v-else>{{ nextRun }}</dd>
         </div>
         <div class="planDetails__item">
           <dt>Via agent</dt>
