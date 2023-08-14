@@ -7,6 +7,7 @@
     <AlertCircle v-else-if="event.type === 'info'" />
     <RefreshCcw v-else-if="event.type === 'rollback'" />
     <AlertTriangle v-else-if="event.type === 'safeguard-precheck'" />
+    <SlackLogo v-else-if="event.type === 'slack-message'" />
   </div>
 </template>
 
@@ -20,6 +21,7 @@ import ThermometerIcon from "@/components/svg/ThermometerIcon.vue";
 import ToolIcon from "@/components/svg/ToolIcon.vue";
 import RefreshCcw from "@/components/svg/RefreshCcw.vue";
 import AlertTriangle from "@/components/svg/AlertTriangle.vue";
+import SlackLogo from "@/components/svg/SlackLogo.vue";
 import type { ExecutionTimelineEvent } from "@/types/executions";
 
 const props = defineProps<{
@@ -39,6 +41,7 @@ const classObject = computed(() => ({
   "eventIcon--rollback": event.value.type === "rollback",
   "eventIcon--pause": event.value.type === "pause",
   "eventIcon--safeguard": event.value.type === "safeguard-precheck",
+  "eventIcon--slack": event.value.type === "slack-message",
 }));
 </script>
 
@@ -94,6 +97,10 @@ const classObject = computed(() => ({
     background-color: var(--red-100);
 
     color: var(--red-500);
+  }
+
+  &--slack {
+    background-color: white;
   }
 
   &--odd {
