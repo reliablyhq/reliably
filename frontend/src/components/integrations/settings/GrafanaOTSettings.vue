@@ -29,27 +29,15 @@
       <div class="tableList__cell"></div>
       <div class="tableList__cell"></div>
     </li>
-    <li v-if="username !== undefined" class="tableList__row">
-      <div class="tableList__cell">Username</div>
+    <li v-if="authorization !== undefined" class="tableList__row">
+      <div class="tableList__cell">Authorization</div>
       <div class="tableList__cell jsonString jsonString--envvar">
-        {{ username.var_name }}
+        {{ authorization.var_name }}
       </div>
-      <div class="tableList__cell">{{ username.value }}</div>
+      <div class="tableList__cell">{{ authorization.value }}</div>
     </li>
     <li v-else class="tableList__row">
-      <div class="tableList__cell">Username</div>
-      <div class="tableList__cell"></div>
-      <div class="tableList__cell"></div>
-    </li>
-    <li v-if="token !== undefined" class="tableList__row">
-      <div class="tableList__cell">Token</div>
-      <div class="tableList__cell jsonString jsonString--envvar">
-        {{ token.var_name }}
-      </div>
-      <div class="tableList__cell">{{ token.value }}</div>
-    </li>
-    <li v-else class="tableList__row">
-      <div class="tableList__cell">Token</div>
+      <div class="tableList__cell">Authorization</div>
       <div class="tableList__cell"></div>
       <div class="tableList__cell"></div>
     </li>
@@ -79,11 +67,7 @@ const protocol = computed<Var | undefined>(() => {
   );
 });
 
-const token = computed<Secret | undefined>(() => {
+const authorization = computed<Secret | undefined>(() => {
   return settings.value.secrets.find((s) => s.key === "otel-headers");
-});
-
-const username = computed<Secret | undefined>(() => {
-  return settings.value.secrets.find((s) => s.key === "username");
 });
 </script>
