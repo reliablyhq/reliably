@@ -11,8 +11,8 @@ COPY app/ /home/svc/app
 RUN apt-get update && \
     apt-get install -y --no-install-recommends build-essential libpq-dev gcc && \
     apt-get install -y python3.11 python3.11-dev python3-pip python3.11-venv && \
-    pip install --no-cache-dir -q -U --disable-pip-version-check --prefer-binary pip && \
-    pip install --no-cache-dir -q --prefer-binary setuptools wheel pdm && \
+    curl -sSL https://raw.githubusercontent.com/pdm-project/pdm/main/install-pdm.py | python3 - && \
+    export PATH=/root/.local/bin:$PATH && \
     pdm config python.use_venv true && \
     pdm install -v --prod -G gcp --no-lock --no-editable && \
     chown --recursive svc:svc /home/svc && \
