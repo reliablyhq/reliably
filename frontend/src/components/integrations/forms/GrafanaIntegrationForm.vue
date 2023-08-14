@@ -31,7 +31,7 @@
         id="endpoint"
         v-model="endpoint"
         @blur="onEndpointBlur"
-        placeholder="https://otlp-gateway-<zone>.grafana.net/otlp"
+        placeholder="https://otlp-gateway-<zone>.grafana.net/otlp/v1/traces"
         required
       />
       <p
