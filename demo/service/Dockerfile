@@ -9,7 +9,7 @@ WORKDIR /home/svc
 COPY pyproject.toml pdm.lock README.md /home/svc/
 COPY app/ /home/svc/app
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends build-essential libpq-dev gcc && \
+    apt-get install -y --no-install-recommends build-essential curl libpq-dev gcc && \
     apt-get install -y python3.11 python3.11-dev python3-pip python3.11-venv && \
     curl -sSL https://raw.githubusercontent.com/pdm-project/pdm/main/install-pdm.py | python3 - && \
     export PATH=/root/.local/bin:$PATH && \
