@@ -489,7 +489,7 @@ resource "google_monitoring_slo" "demo-latency" {
 
 module "demo-lb" {
   source  = "GoogleCloudPlatform/lb-http/google//modules/serverless_negs"
-  version = "~> 7.0"
+  version = "~> 9.1.0"
 
   project        = var.google_project
   name           = "demo-lb"
@@ -499,6 +499,7 @@ module "demo-lb" {
   ssl                             = true
   ssl_policy                      = google_compute_ssl_policy.ssl_policy.id
   managed_ssl_certificate_domains = ["sandbox.reliably.dev"]
+  random_certificate_suffix       = true
   https_redirect                  = true
 
   backends = {
