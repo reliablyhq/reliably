@@ -2,14 +2,7 @@
   <div class="timelineSlackMessage">
     <div v-if="message.bot_profile" class="author">
       <img
-        v-if="message.bot_profile"
         :src="message.bot_profile.icons.image_72"
-        alt=""
-        class="author__icon"
-      />
-      <img
-        v-else
-        src="/images/default-avatar.png"
         alt=""
         class="author__icon"
       />
@@ -17,7 +10,10 @@
         <span class="author__name">{{ message.bot_profile.name }}</span> in
         <span class="author__channel">{{ channel }}</span>
       </span>
-      <span v-else="message.bot_profile" class="author__info">
+    </div>
+    <div v-else class="author">
+      <img src="/images/default-avatar.png" alt="" class="author__icon" />
+      <span class="author__info">
         <span class="author__name">{{ message.user }}</span> in
         <span class="author__channel">{{ channel }}</span>
       </span>
