@@ -2,12 +2,23 @@
   <div class="timelineSlackMessage">
     <div v-if="message.bot_profile" class="author">
       <img
+        v-if="message.bot_profile"
         :src="message.bot_profile.icons.image_72"
         alt=""
         class="author__icon"
       />
-      <span class="author__info">
+      <img
+        v-else
+        :src="message.bot_profile.icons.image_72"
+        alt=""
+        class="author__icon"
+      />
+      <span v-if="message.bot_profile" class="author__info">
         <span class="author__name">{{ message.bot_profile.name }}</span> in
+        <span class="author__channel">{{ channel }}</span>
+      </span>
+      <span v-else="message.bot_profile" class="author__info">
+        <span class="author__name">{{ message.user }}</span> in
         <span class="author__channel">{{ channel }}</span>
       </span>
     </div>
@@ -88,3 +99,33 @@ const props = defineProps<{
 }>();
 const { message, channel } = toRefs(props);
 </script>
+
+<style lang="scss" scoped>
+.timelineSlackMessage {
+  .author {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+
+    &__icon {
+      height: 3rem;
+
+      border-radius: var(--border-radius-s);
+    }
+
+    &__name,
+    &__channel {
+      font-weight: 700;
+    }
+
+    &__channel {
+      &::before {
+        content: "#";
+
+        color: var(--text-color-dim);
+        font-weight: 500;
+      }
+    }
+  }
+}
+</style>

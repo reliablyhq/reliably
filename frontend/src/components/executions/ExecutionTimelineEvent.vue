@@ -16,7 +16,12 @@
         :title="fullTime"
         >{{ preciseTime }}</time
       >
-      <h3 class="timelineEvent__title">{{ event.title }}</h3>
+      <h3
+        class="timelineEvent__title"
+        :class="{ 'timelineEvent__title--hidden': isTitleHidden }"
+      >
+        {{ event.title }}
+      </h3>
       <div v-if="event.subtitle" class="timelineEvent__subtitle">
         {{ event.subtitle }}
       </div>
@@ -178,6 +183,10 @@ const props = defineProps<{
   isLeftMode: boolean;
 }>();
 const { event, isOdd, isLeftMode } = toRefs(props);
+
+const isTitleHidden = computed<boolean>(() => {
+  return event.value.type === "slack-message";
+});
 
 const hasTracing = computed<boolean>(() => {
   if (event.value.details === undefined) {
