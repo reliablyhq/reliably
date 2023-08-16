@@ -67,23 +67,18 @@
         <div v-else-if="a.blocks" class="attachments__blocks">
           <div v-for="(block, index2) in a.blocks" class="block" :key="index2">
             <div v-if="block.text">
-              <p
-                class="block__text"
-                :class="{
-                  'block__text--markdown': block.text.type === 'mrkdwn',
-                }"
-              >
+              <MarkdownRenderer
+                v-if="block.text.type === 'mrkdwn'"
+                :src="block.text.text"
+              />
+              <p v-else class="block__text">
                 {{ block.text.text }}
               </p>
             </div>
             <div v-else-if="block.elements">
               <div v-for="(el, index3) in block.elements" :key="index3">
-                <p
-                  class="block__text"
-                  :class="{
-                    'block__text--markdown': el.type === 'mrkdwn',
-                  }"
-                >
+                <MarkdownRenderer v-if="el.type === 'mrkdwn'" :src="el.text" />
+                <p v-else class="block__text">
                   {{ el.text }}
                 </p>
               </div>
@@ -101,6 +96,8 @@
 <script setup lang="ts">
 import { toRefs } from "vue";
 import type { SlackMessage } from "@/types/executions";
+
+import MarkdownRenderer from "@/components/_ui/MarkdownRenderer.vue";
 
 const props = defineProps<{
   message: SlackMessage;
