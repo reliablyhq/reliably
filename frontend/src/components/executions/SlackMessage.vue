@@ -9,7 +9,7 @@
       />
       <img
         v-else
-        :src="message.bot_profile.icons.image_72"
+        src="/images/default-avatar.png"
         alt=""
         class="author__icon"
       />
