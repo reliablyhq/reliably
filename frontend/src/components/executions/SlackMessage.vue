@@ -30,11 +30,20 @@
       >
         <div v-for="(e, index2) in b.elements" :key="index2">
           <p v-if="e.text">{{ e.text }}</p>
-          <div v-else-if="e.elements">
-            <div v-for="(el, index3) in e.elements" :key="index3">
-              <p v-if="el.text">{{ el.text }}</p>
-            </div>
-          </div>
+          <p v-else-if="e.elements">
+            <template v-for="(el, index3) in e.elements" :key="index3">
+              <span
+                v-if="el.type === 'text'"
+                class="blocks__element blocks__element--text"
+                >{{ el.text }}</span
+              >
+              <span
+                v-else-if="el.type === 'user'"
+                class="blocks__element blocks__element--user"
+                >{{ el.user_id }}</span
+              >
+            </template>
+          </p>
         </div>
       </div>
     </div>
