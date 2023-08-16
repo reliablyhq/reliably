@@ -1,15 +1,8 @@
 <template>
   <div class="timelineSlackMessage">
-    <div v-if="message.bot_profile" class="author">
+    <h3 v-if="message.bot_profile" class="author">
       <img
-        v-if="message.bot_profile"
         :src="message.bot_profile.icons.image_72"
-        alt=""
-        class="author__icon"
-      />
-      <img
-        v-else
-        src="/images/default-avatar.png"
         alt=""
         class="author__icon"
       />
@@ -17,11 +10,14 @@
         <span class="author__name">{{ message.bot_profile.name }}</span> in
         <span class="author__channel">{{ channel }}</span>
       </span>
-      <span v-else="message.bot_profile" class="author__info">
+    </h3>
+    <h3 v-else class="author">
+      <img src="/images/default-avatar.png" alt="" class="author__icon" />
+      <span class="author__info">
         <span class="author__name">{{ message.user }}</span> in
         <span class="author__channel">{{ channel }}</span>
       </span>
-    </div>
+    </h3>
     <div v-if="message.blocks" class="blocks">
       <div
         class="blocks__block"
@@ -112,6 +108,9 @@ const { message, channel } = toRefs(props);
     display: flex;
     align-items: center;
     gap: 0.6rem;
+
+    font-size: 1.6rem;
+    font-weight: 400;
 
     &__icon {
       height: 3rem;
