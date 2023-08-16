@@ -519,12 +519,13 @@ function resumeExec(): void {
 
 var refreshInterval: ReturnType<typeof setInterval>;
 async function refreshExecution(): Promise<void> {
-  await getExecution();
-  getStatus();
-  handleExtras();
-  getGpt();
   if (exec.value!.user_state.current === "finished") {
     clearInterval(refreshInterval);
+  } else {
+    await getExecution();
+    getStatus();
+    handleExtras();
+    getGpt();
   }
 }
 
