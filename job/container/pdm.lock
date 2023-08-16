@@ -417,22 +417,22 @@ files = [
 
 [[package]]
 name = "boto3"
-version = "1.28.27"
+version = "1.28.28"
 requires_python = ">= 3.7"
 summary = "The AWS SDK for Python"
 dependencies = [
-    "botocore<1.32.0,>=1.31.27",
+    "botocore<1.32.0,>=1.31.28",
     "jmespath<2.0.0,>=0.7.1",
     "s3transfer<0.7.0,>=0.6.0",
 ]
 files = [
-    {file = "boto3-1.28.27-py3-none-any.whl", hash = "sha256:8da9621931291b6c261fdaae465f05737c16519b9667d8463181cb8b88444572"},
-    {file = "boto3-1.28.27.tar.gz", hash = "sha256:a336cf53a6d86ee6d27b2f6d8b78ec9b320209127e5126359881bbd68f33d0b9"},
+    {file = "boto3-1.28.28-py3-none-any.whl", hash = "sha256:57d618f03bd269ebef6287dd4ed86ddaa1d53a4021008ad3267c6097be17e172"},
+    {file = "boto3-1.28.28.tar.gz", hash = "sha256:4a435fdbd77628e3d32cfbc8b6225e779d8f789027fadb6a51fe1b456e15ef54"},
 ]
 
 [[package]]
 name = "botocore"
-version = "1.31.27"
+version = "1.31.28"
 requires_python = ">= 3.7"
 summary = "Low-level, data-driven core of boto 3."
 dependencies = [
@@ -441,8 +441,8 @@ dependencies = [
     "urllib3<1.27,>=1.25.4",
 ]
 files = [
-    {file = "botocore-1.31.27-py3-none-any.whl", hash = "sha256:13af1588023750c9bc66d202bb5a934c9412a7dc52587532264ab725c42c2c50"},
-    {file = "botocore-1.31.27.tar.gz", hash = "sha256:739d09e13751e3b9b0f341b5ffe5bf8d0452b8769d435c4084ee88739d42b7f7"},
+    {file = "botocore-1.31.28-py3-none-any.whl", hash = "sha256:d6310826e37ba0209e904d691638b8e848342ec17f5187568ca02ad092c55c45"},
+    {file = "botocore-1.31.28.tar.gz", hash = "sha256:1fcfbd23c7f1f66f16c5c1a1e8565ee8ff68429cc0ee9d2acfb1b55739584cbd"},
 ]
 
 [[package]]
@@ -763,7 +763,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-reliably"
-version = "0.63.3"
+version = "0.64.0"
 requires_python = ">=3.7"
 summary = "Reliably CLI"
 dependencies = [
@@ -778,13 +778,13 @@ dependencies = [
     "slo-generator[cloud_monitoring,datadog,dynatrace,prometheus]>=2.3.4",
 ]
 files = [
-    {file = "chaostoolkit_reliably-0.63.3-py3-none-any.whl", hash = "sha256:42129b218e7123b8a5b717c109caf4396309c064a8b7f9fdf6bb3062c2ef2ece"},
-    {file = "chaostoolkit_reliably-0.63.3.tar.gz", hash = "sha256:2f6b4a4f6461b67ead759ca4a80e67f793d58422bf1cc99a3a97f73128ee3721"},
+    {file = "chaostoolkit_reliably-0.64.0-py3-none-any.whl", hash = "sha256:4f6aac03ef8cd79ded03a78528d1735dae897e9e2b96a4e9314e156c59f965fc"},
+    {file = "chaostoolkit_reliably-0.64.0.tar.gz", hash = "sha256:bbc07c235d92410557ce7e19953e5d61380ce647f7c91a54a1d481d6e5ea4fbc"},
 ]
 
 [[package]]
 name = "chaostoolkit-slack"
-version = "0.6.0"
+version = "0.7.0"
 requires_python = ">=3.7"
 summary = "Slack extension for the Chaos Toolkit"
 dependencies = [
@@ -794,8 +794,8 @@ dependencies = [
     "slackclient~=2.9",
 ]
 files = [
-    {file = "chaostoolkit-slack-0.6.0.tar.gz", hash = "sha256:c68b44d86f61cbb0902af1be26209c3722de4f38dd9483273f08f330fe7bcaec"},
-    {file = "chaostoolkit_slack-0.6.0-py2.py3-none-any.whl", hash = "sha256:800da32547f35951ce15b6658abff7ee05373d14765898427768d1d998dbc64a"},
+    {file = "chaostoolkit-slack-0.7.0.tar.gz", hash = "sha256:dc75ccdcc6ce6149516f19cb4c118bd00be0269e7eb1487ac3a02125e99c0a66"},
+    {file = "chaostoolkit_slack-0.7.0-py2.py3-none-any.whl", hash = "sha256:b3d147d1d26ea07ee38880b540e081b8e2a442246e1eff4a5ec0b9fe6f294a95"},
 ]
 
 [[package]]
@@ -1298,7 +1298,7 @@ files = [
 
 [[package]]
 name = "google-cloud-container"
-version = "2.29.0"
+version = "2.30.0"
 requires_python = ">=3.7"
 summary = "Google Cloud Container API client library"
 dependencies = [
@@ -1308,8 +1308,8 @@ dependencies = [
     "protobuf!=3.20.0,!=3.20.1,!=4.21.0,!=4.21.1,!=4.21.2,!=4.21.3,!=4.21.4,!=4.21.5,<5.0.0dev,>=3.19.5",
 ]
 files = [
-    {file = "google-cloud-container-2.29.0.tar.gz", hash = "sha256:90171dce17ebe64e4c89226eded572134f5ae70850823ea6d40b14130710c52e"},
-    {file = "google_cloud_container-2.29.0-py2.py3-none-any.whl", hash = "sha256:4497cc823d8aad3eb1c0984e3b319f467a9f09cc925c37cf4b3749e572256792"},
+    {file = "google-cloud-container-2.30.0.tar.gz", hash = "sha256:891ebe0377a4471977cc0d4aec331ac387723308ccff2c61ffbb4e1fffe6c176"},
+    {file = "google_cloud_container-2.30.0-py2.py3-none-any.whl", hash = "sha256:85bc6ade6cf6fa3afe28c473903f309ae815cbe6a6b2421482cc161989ba6e7d"},
 ]
 
 [[package]]
@@ -1719,12 +1719,12 @@ files = [
 
 [[package]]
 name = "humanize"
-version = "4.7.0"
+version = "4.8.0"
 requires_python = ">=3.8"
 summary = "Python humanize utilities"
 files = [
-    {file = "humanize-4.7.0-py3-none-any.whl", hash = "sha256:df7c429c2d27372b249d3f26eb53b07b166b661326e0325793e0a988082e3889"},
-    {file = "humanize-4.7.0.tar.gz", hash = "sha256:7ca0e43e870981fa684acb5b062deb307218193bca1a01f2b2676479df849b3a"},
+    {file = "humanize-4.8.0-py3-none-any.whl", hash = "sha256:8bc9e2bb9315e61ec06bf690151ae35aeb65651ab091266941edf97c90836404"},
+    {file = "humanize-4.8.0.tar.gz", hash = "sha256:9783373bf1eec713a770ecaa7c2d7a7902c98398009dfa3d8a2df91eec9311e8"},
 ]
 
 [[package]]
@@ -2943,7 +2943,7 @@ files = [
 
 [[package]]
 name = "reliably-cli"
-version = "0.16.1"
+version = "0.17.0"
 requires_python = ">=3.10"
 summary = "Reliably CLI"
 dependencies = [
@@ -2962,7 +2962,7 @@ dependencies = [
     "typer>=0.6.1",
 ]
 files = [
-    {file = "reliably_cli-0.16.1-py3-none-any.whl", hash = "sha256:9b657644d38ef56af26262e56aa0a046b5e2c6b4f168b956cdcc554dce96cc53"},
+    {file = "reliably_cli-0.17.0-py3-none-any.whl", hash = "sha256:d149d113f652394547abb66ac946cdf1e415cd036a721fbf6258ca2409dfa9b1"},
 ]
 
 [[package]]
