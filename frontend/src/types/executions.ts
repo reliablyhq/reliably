@@ -165,6 +165,7 @@ interface SlackMessageBlock {
 interface SlackMessageBlockElement {
   type: string;
   text?: string;
+  user_id?: string;
   elements?: SlackMessageBlockElement[];
 }
 

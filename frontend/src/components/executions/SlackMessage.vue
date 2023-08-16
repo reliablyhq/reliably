@@ -2,12 +2,23 @@
   <div class="timelineSlackMessage">
     <div v-if="message.bot_profile" class="author">
       <img
+        v-if="message.bot_profile"
         :src="message.bot_profile.icons.image_72"
         alt=""
         class="author__icon"
       />
-      <span class="author__info">
+      <img
+        v-else
+        src="/images/default-avatar.png"
+        alt=""
+        class="author__icon"
+      />
+      <span v-if="message.bot_profile" class="author__info">
         <span class="author__name">{{ message.bot_profile.name }}</span> in
+        <span class="author__channel">{{ channel }}</span>
+      </span>
+      <span v-else="message.bot_profile" class="author__info">
+        <span class="author__name">{{ message.user }}</span> in
         <span class="author__channel">{{ channel }}</span>
       </span>
     </div>
@@ -19,11 +30,20 @@
       >
         <div v-for="(e, index2) in b.elements" :key="index2">
           <p v-if="e.text">{{ e.text }}</p>
-          <div v-else-if="e.elements">
-            <div v-for="(el, index3) in e.elements" :key="index3">
-              <p v-if="el.text">{{ el.text }}</p>
-            </div>
-          </div>
+          <p v-else-if="e.elements">
+            <template v-for="(el, index3) in e.elements" :key="index3">
+              <span
+                v-if="el.type === 'text'"
+                class="blocks__element blocks__element--text"
+                >{{ el.text }}</span
+              >
+              <span
+                v-else-if="el.type === 'user'"
+                class="blocks__element blocks__element--user"
+                >{{ el.user_id }}</span
+              >
+            </template>
+          </p>
         </div>
       </div>
     </div>
@@ -47,23 +67,18 @@
         <div v-else-if="a.blocks" class="attachments__blocks">
           <div v-for="(block, index2) in a.blocks" class="block" :key="index2">
             <div v-if="block.text">
-              <p
-                class="block__text"
-                :class="{
-                  'block__text--markdown': block.text.type === 'mrkdwn',
-                }"
-              >
+              <MarkdownRenderer
+                v-if="block.text.type === 'mrkdwn'"
+                :src="block.text.text"
+              />
+              <p v-else class="block__text">
                 {{ block.text.text }}
               </p>
             </div>
             <div v-else-if="block.elements">
               <div v-for="(el, index3) in block.elements" :key="index3">
-                <p
-                  class="block__text"
-                  :class="{
-                    'block__text--markdown': el.type === 'mrkdwn',
-                  }"
-                >
+                <MarkdownRenderer v-if="el.type === 'mrkdwn'" :src="el.text" />
+                <p v-else class="block__text">
                   {{ el.text }}
                 </p>
               </div>
@@ -82,9 +97,41 @@
 import { toRefs } from "vue";
 import type { SlackMessage } from "@/types/executions";
 
+import MarkdownRenderer from "@/components/_ui/MarkdownRenderer.vue";
+
 const props = defineProps<{
   message: SlackMessage;
   channel: string;
 }>();
 const { message, channel } = toRefs(props);
 </script>
+
+<style lang="scss" scoped>
+.timelineSlackMessage {
+  .author {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+
+    &__icon {
+      height: 3rem;
+
+      border-radius: var(--border-radius-s);
+    }
+
+    &__name,
+    &__channel {
+      font-weight: 700;
+    }
+
+    &__channel {
+      &::before {
+        content: "#";
+
+        color: var(--text-color-dim);
+        font-weight: 500;
+      }
+    }
+  }
+}
+</style>
