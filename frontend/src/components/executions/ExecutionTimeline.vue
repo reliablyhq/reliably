@@ -706,6 +706,7 @@ const buildTimeline = () => {
 
 function resetTimeline() {
   timeline.value = [];
+  slackMessages = [];
   prechecks = [];
   ssBeforeEvents = [];
   isSSHBeforeComplete.value = false;
