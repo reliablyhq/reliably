@@ -353,6 +353,10 @@ onBeforeUnmount(() => {
     margin-bottom: 0;
     font-size: 1.6rem;
 
+    &--hidden {
+      display: none;
+    }
+
     @media (print) {
       font-size: 14px;
     }
