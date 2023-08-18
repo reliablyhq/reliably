@@ -501,6 +501,7 @@ module "demo-lb" {
   managed_ssl_certificate_domains = ["sandbox.reliably.dev"]
   random_certificate_suffix       = true
   https_redirect                  = true
+  load_balancing_scheme           = "EXTERNAL_MANAGED"
 
   backends = {
     default = {
