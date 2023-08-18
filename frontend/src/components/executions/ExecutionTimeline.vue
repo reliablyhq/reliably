@@ -38,6 +38,7 @@ import type {
   SlackUser,
   SlackUsers,
   SlackChannel,
+  SlackMessageBotProfile,
 } from "@/types/executions";
 import type { ReliablySafeguard } from "@/types/experiments";
 
@@ -62,6 +63,9 @@ const sortEventsByDate = (
 
 let slackMessages: ExecutionTimelineEvent[] = [];
 let slackUsers: SlackUsers | null = null;
+let slackBots: {
+  [key: string]: SlackMessageBotProfile;
+} | null = null;
 
 let prechecks: ExecutionTimelineEvent[] = [];
 
@@ -175,6 +179,8 @@ function getSlackMessages() {
             channel.conversation.forEach((m: SlackMessage) => {
               if (m.reply_count !== undefined && m.reply_count > 0) {
                 // If message has replies, it will be present in the thread
+                storeBotProfile(m);
+                addBotProfileIfUndefined(m);
                 const slackEvent: ExecutionTimelineEvent = {
                   title: m.text,
                   subtitle: "Slack",
@@ -200,9 +206,10 @@ function getSlackMessages() {
 
           if (channel.threads) {
             const threads = Object.keys(channel.threads);
-
             threads.forEach((thread) => {
               channel.threads[thread].forEach((m: SlackMessage, index) => {
+                storeBotProfile(m);
+                addBotProfileIfUndefined(m);
                 const slackEvent: ExecutionTimelineEvent = {
                   title: m.text,
                   subtitle: "Slack",
@@ -228,6 +235,53 @@ function getSlackMessages() {
         });
       }
     }
+  }
+}
+
+function storeBotProfile(m: SlackMessage) {
+  const botProfile: SlackMessageBotProfile | undefined = m.bot_profile;
+  if (botProfile !== undefined) {
+    const id = botProfile.id;
+    if (slackBots === null) {
+      slackBots = {
+        [id]: botProfile,
+      };
+    } else {
+      slackBots[id] = botProfile;
+    }
+  }
+}
+
+function addBotProfileIfUndefined(m: SlackMessage): SlackMessage {
+  const unknownBot: SlackMessageBotProfile = {
+    id: "",
+    name: "unknown bot",
+    icons: {
+      image_36: "/images/default-bot-36.webp",
+      image_48: "/images/default-bot-48.webp",
+      image_72: "/images/default-bot-72.webp",
+    },
+    app_id: "",
+    deleted: false,
+    team_id: "",
+    updated: 0,
+  };
+  if (m.bot_profile !== undefined) {
+    return m;
+  } else if (m.bot_id === undefined) {
+    return m;
+  } else {
+    if (slackBots === null) {
+      m.bot_profile = unknownBot;
+    } else {
+      const found: boolean = slackBots[m.bot_id] !== undefined;
+      if (found) {
+        m.bot_profile = slackBots[m.bot_id];
+      } else {
+        m.bot_profile = unknownBot;
+      }
+    }
+    return m;
   }
 }
 

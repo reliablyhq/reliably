@@ -166,7 +166,7 @@ export interface SlackMessage {
   user: string;
   app_id: string;
   blocks?: SlackMessageBlock[];
-  bot_id: string;
+  bot_id?: string;
   is_locked: boolean;
   thread_ts: string;
   subscribed: boolean;
@@ -218,7 +218,7 @@ interface SlackMessageAttachmentBlockText {
   verbatim: boolean;
 }
 
-interface SlackMessageBotProfile {
+export interface SlackMessageBotProfile {
   id: string;
   name: string;
   icons: {
