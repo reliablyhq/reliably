@@ -289,7 +289,7 @@ function formatSlackTimestamp(ts: string): string {
   dayjs.extend(utc);
   const microseconds = ts.split(".")[1];
   const formattedTs = dayjs.unix(Number(ts)).utc().format().slice(0, -1);
-  return formattedTs + microseconds;
+  return `${formattedTs}.${microseconds}`;
 }
 
 const buildTimeline = () => {
