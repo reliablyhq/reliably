@@ -199,26 +199,29 @@ function getSlackMessages() {
             const threads = Object.keys(channel.threads);
 
             threads.forEach((thread) => {
-              channel.threads[thread].forEach((m: SlackMessage) => {
-                const slackEvent: ExecutionTimelineEvent = {
-                  title: m.text,
-                  subtitle: "Slack",
-                  type: "slack-message",
-                  date: dayjs.unix(Number(m.ts)).utc().format().slice(0, -1),
-                  slack_message_raw: m,
-                  slack_message_channel: channel.name,
-                  slack_message_user:
-                    slackUsers === null
-                      ? {
-                          id: "",
-                          name: "unknown user",
-                          image: "/images/default-avatar.png",
-                          real_name: "unknown user",
-                          display_name: "unknown user",
-                        }
-                      : slackUsers[m.user],
-                };
-                slackMessages.push(slackEvent);
+              channel.threads[thread].forEach((m: SlackMessage, index) => {
+                if (index !== 0) {
+                  // First thread message is already in channel.conversation
+                  const slackEvent: ExecutionTimelineEvent = {
+                    title: m.text,
+                    subtitle: "Slack",
+                    type: "slack-message",
+                    date: dayjs.unix(Number(m.ts)).utc().format().slice(0, -1),
+                    slack_message_raw: m,
+                    slack_message_channel: channel.name,
+                    slack_message_user:
+                      slackUsers === null
+                        ? {
+                            id: "",
+                            name: "unknown user",
+                            image: "/images/default-avatar.png",
+                            real_name: "unknown user",
+                            display_name: "unknown user",
+                          }
+                        : slackUsers[m.user],
+                  };
+                  slackMessages.push(slackEvent);
+                }
               });
             });
           }
