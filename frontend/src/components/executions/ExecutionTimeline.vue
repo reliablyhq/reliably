@@ -286,14 +286,10 @@ function addBotProfileIfUndefined(m: SlackMessage): SlackMessage {
 }
 
 function formatSlackTimestamp(ts: string): string {
-  // The timestamp provided by Slack isn't compatible with our event date,
-  // and doesn't include milliseconds.
-  // We add 999 milliseconds so Slack events are always displayed after the
-  // matching journal event.
   dayjs.extend(utc);
-  const newTs = dayjs.unix(Number(ts)).add(999, "ms");
-  const formattedTs = newTs.utc().format().slice(0, -1);
-  return formattedTs;
+  const microseconds = ts.split(".")[1];
+  const formattedTs = dayjs.unix(Number(ts)).utc().format().slice(0, -1);
+  return formattedTs + microseconds;
 }
 
 const buildTimeline = () => {
