@@ -136,15 +136,6 @@ const isInThread = computed<boolean>(() => {
     &__channel {
       font-weight: 700;
     }
-
-    &__channel {
-      &::before {
-        content: "#";
-
-        color: var(--text-color-dim);
-        font-weight: 500;
-      }
-    }
   }
 }
 </style>
