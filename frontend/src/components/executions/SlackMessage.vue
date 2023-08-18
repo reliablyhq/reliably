@@ -12,9 +12,12 @@
       </span>
     </h3>
     <h3 v-else class="author">
-      <img src="/images/default-avatar.png" alt="" class="author__icon" />
+      <img :src="user.image" alt="" class="author__icon" />
       <span class="author__info">
-        <span class="author__name">{{ message.user }}</span> in
+        <span class="author__name"
+          >{{ user.display_name }} ({{ user.real_name }})</span
+        >
+        in
         <span class="author__channel">{{ channel }}</span>
       </span>
     </h3>
@@ -91,15 +94,16 @@
 
 <script setup lang="ts">
 import { toRefs } from "vue";
-import type { SlackMessage } from "@/types/executions";
+import type { SlackMessage, SlackUser } from "@/types/executions";
 
 import MarkdownRenderer from "@/components/_ui/MarkdownRenderer.vue";
 
 const props = defineProps<{
   message: SlackMessage;
   channel: string;
+  user: SlackUser;
 }>();
-const { message, channel } = toRefs(props);
+const { message, channel, user } = toRefs(props);
 </script>
 
 <style lang="scss" scoped>

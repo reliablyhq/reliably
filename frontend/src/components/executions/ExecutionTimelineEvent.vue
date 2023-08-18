@@ -151,10 +151,12 @@
         v-if="
           event.type === 'slack-message' &&
           event.slack_message_raw &&
-          event.slack_message_channel
+          event.slack_message_channel &&
+          event.slack_message_user
         "
         :message="event.slack_message_raw"
         :channel="event.slack_message_channel"
+        :user="event.slack_message_user"
       />
     </div>
   </li>
