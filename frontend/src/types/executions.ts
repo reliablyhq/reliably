@@ -57,6 +57,7 @@ export interface ExecutionTimelineEvent {
   slack_message_raw?: SlackMessage;
   slack_message_channel?: string;
   slack_message_user?: SlackUser | undefined;
+  slack_message_thread?: number;
 }
 
 export interface ExecutionDependency {

@@ -166,6 +166,7 @@
                 display_name: 'unknown user',
               }
         "
+        :thread="event.slack_message_thread"
       />
     </div>
   </li>

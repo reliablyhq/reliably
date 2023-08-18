@@ -206,8 +206,8 @@ function getSlackMessages() {
 
           if (channel.threads) {
             const threads = Object.keys(channel.threads);
-            threads.forEach((thread) => {
-              channel.threads[thread].forEach((m: SlackMessage, index) => {
+            threads.forEach((thread, index) => {
+              channel.threads[thread].forEach((m: SlackMessage) => {
                 storeBotProfile(m);
                 addBotProfileIfUndefined(m);
                 const slackEvent: ExecutionTimelineEvent = {
@@ -227,6 +227,7 @@ function getSlackMessages() {
                           display_name: "unknown user",
                         }
                       : slackUsers[m.user],
+                  slack_message_thread: index + 1,
                 };
                 slackMessages.push(slackEvent);
               });
