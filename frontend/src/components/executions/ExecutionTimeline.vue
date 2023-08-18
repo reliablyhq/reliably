@@ -161,7 +161,6 @@ function pauseTriggeredBy(event: any): string {
 }
 
 function getSlackMessages() {
-  dayjs.extend(utc);
   if (execution.value.result.experiment.extensions) {
     const extensions = execution.value.result.experiment.extensions;
     const re = extensions.filter((e) => {
@@ -287,13 +286,10 @@ function addBotProfileIfUndefined(m: SlackMessage): SlackMessage {
 }
 
 function formatSlackTimestamp(ts: string): string {
-  // The timestamp provided by Slack isn't compatible with our event date,
-  // and doesn't include milliseconds.
-  // We add 999 milliseconds so Slack events are always displayed after the
-  // matching journal event.
-  const newTs = dayjs.unix(Number(ts)).add(999, "ms");
-  const formattedTs = newTs.utc().format().slice(0, -1);
-  return formattedTs;
+  dayjs.extend(utc);
+  const microseconds = ts.split(".")[1];
+  const formattedTs = dayjs.unix(Number(ts)).utc().format().slice(0, -1);
+  return formattedTs + microseconds;
 }
 
 const buildTimeline = () => {
