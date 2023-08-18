@@ -50,7 +50,7 @@
                 >{{ el.text }}</code
               >
               <span
-                v-if="el.type === 'text'"
+                v-else-if="el.type === 'text'"
                 class="blocks__element blocks__element--text"
                 >{{ el.text }}</span
               >
