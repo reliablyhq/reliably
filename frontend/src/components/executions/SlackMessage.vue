@@ -10,6 +10,12 @@
         <span class="author__name">{{ message.bot_profile.name }}</span> in
         <span class="author__channel">{{ channel }}</span>
       </span>
+      <span
+        v-if="thread !== undefined"
+        class="thread"
+        :class="`thread--${thread}`"
+        >Thread #{{ thread }}</span
+      >
     </h3>
     <h3 v-else class="author">
       <img :src="user.image" alt="" class="author__icon" />
@@ -19,6 +25,13 @@
         >
         in
         <span class="author__channel">{{ channel }}</span>
+      </span>
+      <span
+        v-if="thread !== undefined"
+        class="thread"
+        :style="`background-color: ${threadColor[0]}; color: ${threadColor[1]}`"
+      >
+        Thread #{{ thread }}
       </span>
     </h3>
     <div v-if="message.blocks" class="blocks">
@@ -102,14 +115,28 @@ const props = defineProps<{
   message: SlackMessage;
   channel: string;
   user: SlackUser;
+  thread?: number;
 }>();
-const { message, channel, user } = toRefs(props);
+const { message, channel, user, thread } = toRefs(props);
 
-const isInThread = computed<boolean>(() => {
-  return (
-    message.value.thread_ts !== undefined &&
-    message.value.thread_ts !== message.value.ts
-  );
+const colors: Array<[string, string]> = [
+  ["#9a2381", "#fff"], // Katy Berry
+  ["#62cfeb", "#000"], // Tropical Turquoise
+  ["#7cd956", "#000"], // Koopa Green Shell
+  ["#6f41f5", "#fff"], // Violent Violet
+  ["#edde4b", "#000"], // Yellow Buzzing
+  ["#eb4cc6", "#fff"], // Glamour Pink
+  ["#eb4cc6", "#000"], // Temptatious Tangerine
+  ["#2f2d79", "#fff"], // Deep Space Rodeo
+];
+
+const threadColor = computed<[string, string]>(() => {
+  if (thread === undefined || thread.value === undefined) {
+    return ["", ""];
+  } else {
+    const index = thread.value % 8;
+    return colors[index];
+  }
 });
 </script>
 
@@ -133,6 +160,17 @@ const isInThread = computed<boolean>(() => {
     &__channel {
       font-weight: 700;
     }
+  }
+
+  .thread {
+    margin-left: auto;
+    padding: 0 0.6rem;
+
+    border-radius: 2.4rem;
+
+    font-size: 1.2rem;
+    font-weight: 500;
+    text-transform: uppercase;
   }
 }
 </style>

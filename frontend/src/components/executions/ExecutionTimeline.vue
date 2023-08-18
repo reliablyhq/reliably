@@ -38,6 +38,7 @@ import type {
   SlackUser,
   SlackUsers,
   SlackChannel,
+  SlackMessageBotProfile,
 } from "@/types/executions";
 import type { ReliablySafeguard } from "@/types/experiments";
 
@@ -62,6 +63,9 @@ const sortEventsByDate = (
 
 let slackMessages: ExecutionTimelineEvent[] = [];
 let slackUsers: SlackUsers | null = null;
+let slackBots: {
+  [key: string]: SlackMessageBotProfile;
+} | null = null;
 
 let prechecks: ExecutionTimelineEvent[] = [];
 
@@ -173,55 +177,59 @@ function getSlackMessages() {
         slack.channels.forEach((channel: SlackChannel) => {
           if (channel.conversation) {
             channel.conversation.forEach((m: SlackMessage) => {
-              const slackEvent: ExecutionTimelineEvent = {
-                title: m.text,
-                subtitle: "Slack",
-                type: "slack-message",
-                date: dayjs.unix(Number(m.ts)).utc().format().slice(0, -1),
-                slack_message_raw: m,
-                slack_message_channel: channel.name,
-                slack_message_user:
-                  slackUsers === null
-                    ? {
-                        id: "",
-                        name: "unknown user",
-                        image: "/images/default-avatar.png",
-                        real_name: "unknown user",
-                        display_name: "unknown user",
-                      }
-                    : slackUsers[m.user],
-              };
-              slackMessages.push(slackEvent);
+              if (m.reply_count !== undefined && m.reply_count > 0) {
+                // If message has replies, it will be present in the thread
+                storeBotProfile(m);
+                addBotProfileIfUndefined(m);
+                const slackEvent: ExecutionTimelineEvent = {
+                  title: m.text,
+                  subtitle: "Slack",
+                  type: "slack-message",
+                  date: formatSlackTimestamp(m.ts),
+                  slack_message_raw: m,
+                  slack_message_channel: channel.name,
+                  slack_message_user:
+                    slackUsers === null
+                      ? {
+                          id: "",
+                          name: "unknown user",
+                          image: "/images/default-avatar.png",
+                          real_name: "unknown user",
+                          display_name: "unknown user",
+                        }
+                      : slackUsers[m.user],
+                };
+                slackMessages.push(slackEvent);
+              }
             });
           }
 
           if (channel.threads) {
             const threads = Object.keys(channel.threads);
-
-            threads.forEach((thread) => {
-              channel.threads[thread].forEach((m: SlackMessage, index) => {
-                if (index !== 0) {
-                  // First thread message is already in channel.conversation
-                  const slackEvent: ExecutionTimelineEvent = {
-                    title: m.text,
-                    subtitle: "Slack",
-                    type: "slack-message",
-                    date: dayjs.unix(Number(m.ts)).utc().format().slice(0, -1),
-                    slack_message_raw: m,
-                    slack_message_channel: channel.name,
-                    slack_message_user:
-                      slackUsers === null
-                        ? {
-                            id: "",
-                            name: "unknown user",
-                            image: "/images/default-avatar.png",
-                            real_name: "unknown user",
-                            display_name: "unknown user",
-                          }
-                        : slackUsers[m.user],
-                  };
-                  slackMessages.push(slackEvent);
-                }
+            threads.forEach((thread, index) => {
+              channel.threads[thread].forEach((m: SlackMessage) => {
+                storeBotProfile(m);
+                addBotProfileIfUndefined(m);
+                const slackEvent: ExecutionTimelineEvent = {
+                  title: m.text,
+                  subtitle: "Slack",
+                  type: "slack-message",
+                  date: formatSlackTimestamp(m.ts),
+                  slack_message_raw: m,
+                  slack_message_channel: channel.name,
+                  slack_message_user:
+                    slackUsers === null
+                      ? {
+                          id: "",
+                          name: "unknown user",
+                          image: "/images/default-avatar.png",
+                          real_name: "unknown user",
+                          display_name: "unknown user",
+                        }
+                      : slackUsers[m.user],
+                  slack_message_thread: index + 1,
+                };
+                slackMessages.push(slackEvent);
               });
             });
           }
@@ -229,6 +237,63 @@ function getSlackMessages() {
       }
     }
   }
+}
+
+function storeBotProfile(m: SlackMessage) {
+  const botProfile: SlackMessageBotProfile | undefined = m.bot_profile;
+  if (botProfile !== undefined) {
+    const id = botProfile.id;
+    if (slackBots === null) {
+      slackBots = {
+        [id]: botProfile,
+      };
+    } else {
+      slackBots[id] = botProfile;
+    }
+  }
+}
+
+function addBotProfileIfUndefined(m: SlackMessage): SlackMessage {
+  const unknownBot: SlackMessageBotProfile = {
+    id: "",
+    name: "unknown bot",
+    icons: {
+      image_36: "/images/default-bot-36.webp",
+      image_48: "/images/default-bot-48.webp",
+      image_72: "/images/default-bot-72.webp",
+    },
+    app_id: "",
+    deleted: false,
+    team_id: "",
+    updated: 0,
+  };
+  if (m.bot_profile !== undefined) {
+    return m;
+  } else if (m.bot_id === undefined) {
+    return m;
+  } else {
+    if (slackBots === null) {
+      m.bot_profile = unknownBot;
+    } else {
+      const found: boolean = slackBots[m.bot_id] !== undefined;
+      if (found) {
+        m.bot_profile = slackBots[m.bot_id];
+      } else {
+        m.bot_profile = unknownBot;
+      }
+    }
+    return m;
+  }
+}
+
+function formatSlackTimestamp(ts: string): string {
+  // The timestamp provided by Slack isn't compatible with our event date,
+  // and doesn't include milliseconds.
+  // We add 999 milliseconds so Slack events are always displayed after the
+  // matching journal event.
+  const newTs = dayjs.unix(Number(ts)).add(999, "ms");
+  const formattedTs = newTs.utc().format().slice(0, -1);
+  return formattedTs;
 }
 
 const buildTimeline = () => {
