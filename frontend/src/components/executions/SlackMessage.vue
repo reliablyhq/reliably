@@ -13,7 +13,7 @@
       <span
         v-if="thread !== undefined"
         class="thread"
-        :class="`thread--${thread}`"
+        :style="`background-color: ${threadColor[0]}; color: ${threadColor[1]}`"
         >Thread #{{ thread }}</span
       >
     </h3>
