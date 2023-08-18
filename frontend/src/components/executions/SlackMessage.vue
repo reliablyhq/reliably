@@ -120,6 +120,7 @@ const props = defineProps<{
 const { message, channel, user, thread } = toRefs(props);
 
 const colors: Array<[string, string]> = [
+  ["#2f2d79", "#fff"], // Deep Space Rodeo
   ["#9a2381", "#fff"], // Katy Berry
   ["#62cfeb", "#000"], // Tropical Turquoise
   ["#7cd956", "#000"], // Koopa Green Shell
@@ -127,7 +128,6 @@ const colors: Array<[string, string]> = [
   ["#edde4b", "#000"], // Yellow Buzzing
   ["#eb4cc6", "#fff"], // Glamour Pink
   ["#eb4cc6", "#000"], // Temptatious Tangerine
-  ["#2f2d79", "#fff"], // Deep Space Rodeo
 ];
 
 const threadColor = computed<[string, string]>(() => {
