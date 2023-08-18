@@ -503,6 +503,7 @@ module "demo-lb" {
   https_redirect                  = true
   load_balancing_scheme           = "EXTERNAL_MANAGED"
 
+
   backends = {
     default = {
       description             = "Demo service"
