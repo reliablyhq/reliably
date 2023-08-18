@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="timelineSlackMessage"
-    :class="{ 'timelineSlackMessage--inThread': isInThread }"
-  >
+  <div class="timelineSlackMessage">
     <h3 v-if="message.bot_profile" class="author">
       <img
         :src="message.bot_profile.icons.image_72"
@@ -135,15 +132,6 @@ const isInThread = computed<boolean>(() => {
     &__name,
     &__channel {
       font-weight: 700;
-    }
-
-    &__channel {
-      &::before {
-        content: "#";
-
-        color: var(--text-color-dim);
-        font-weight: 500;
-      }
     }
   }
 }
