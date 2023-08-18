@@ -1,5 +1,8 @@
 <template>
-  <div class="timelineSlackMessage">
+  <div
+    class="timelineSlackMessage"
+    :class="{ 'timelineSlackMessage--inThread': isInThread }"
+  >
     <h3 v-if="message.bot_profile" class="author">
       <img
         :src="message.bot_profile.icons.image_72"
@@ -12,9 +15,12 @@
       </span>
     </h3>
     <h3 v-else class="author">
-      <img src="/images/default-avatar.png" alt="" class="author__icon" />
+      <img :src="user.image" alt="" class="author__icon" />
       <span class="author__info">
-        <span class="author__name">{{ message.user }}</span> in
+        <span class="author__name"
+          >{{ user.display_name }} ({{ user.real_name }})</span
+        >
+        in
         <span class="author__channel">{{ channel }}</span>
       </span>
     </h3>
@@ -90,16 +96,24 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs } from "vue";
-import type { SlackMessage } from "@/types/executions";
+import { toRefs, computed } from "vue";
+import type { SlackMessage, SlackUser } from "@/types/executions";
 
 import MarkdownRenderer from "@/components/_ui/MarkdownRenderer.vue";
 
 const props = defineProps<{
   message: SlackMessage;
   channel: string;
+  user: SlackUser;
 }>();
-const { message, channel } = toRefs(props);
+const { message, channel, user } = toRefs(props);
+
+const isInThread = computed<boolean>(() => {
+  return (
+    message.value.thread_ts !== undefined &&
+    message.value.thread_ts !== message.value.ts
+  );
+});
 </script>
 
 <style lang="scss" scoped>

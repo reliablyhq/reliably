@@ -56,6 +56,7 @@ export interface ExecutionTimelineEvent {
   details_type?: string;
   slack_message_raw?: SlackMessage;
   slack_message_channel?: string;
+  slack_message_user?: SlackUser;
 }
 
 export interface ExecutionDependency {
@@ -133,6 +134,27 @@ interface AwsXrayMetadata {
     "http.request.header.x_amzn_trace_id": string[];
     "otel.resource.telemetry.sdk.version": string;
     "otel.resource.telemetry.sdk.language": string;
+  };
+}
+
+export interface SlackUser {
+  id: string;
+  name: string;
+  image: string;
+  real_name: string;
+  display_name: string;
+}
+
+export interface SlackUsers {
+  [key: string]: SlackUser;
+}
+
+export interface SlackChannel {
+  id: string;
+  name: string;
+  conversation: SlackMessage[];
+  threads: {
+    [key: string]: SlackMessage[];
   };
 }
 

@@ -35,6 +35,9 @@ import type {
   Execution,
   ExecutionTimelineEvent,
   SlackMessage,
+  SlackUser,
+  SlackUsers,
+  SlackChannel,
 } from "@/types/executions";
 import type { ReliablySafeguard } from "@/types/experiments";
 
@@ -58,6 +61,7 @@ const sortEventsByDate = (
 };
 
 let slackMessages: ExecutionTimelineEvent[] = [];
+let slackUsers: SlackUsers | null = null;
 
 let prechecks: ExecutionTimelineEvent[] = [];
 
@@ -152,27 +156,76 @@ function pauseTriggeredBy(event: any): string {
   }
 }
 
-function isSlack(event: any): boolean {
-  return (
-    event.activity.provider.module === "chaosslack.probes" &&
-    event.activity.provider.func === "get_channel_history"
-  );
-}
-
-function handleSlackProbe(event: any) {
+function getSlackMessages() {
   dayjs.extend(utc);
-  let messages: SlackMessage[] = event.output;
-  messages.forEach((m) => {
-    const slackEvent: ExecutionTimelineEvent = {
-      title: m.text,
-      subtitle: "Slack",
-      type: "slack-message",
-      date: dayjs.unix(Number(m.ts)).utc().format().slice(0, -1),
-      slack_message_raw: m,
-      slack_message_channel: event.activity.provider.arguments.channel,
-    };
-    slackMessages.push(slackEvent);
-  });
+  if (execution.value.result.experiment.extensions) {
+    const extensions = execution.value.result.experiment.extensions;
+    const re = extensions.filter((e) => {
+      return (e.name = "reliably");
+    });
+    if (re[0].captures && re[0].captures.slack) {
+      const slack = re[0].captures.slack;
+      if (slack.users) {
+        slackUsers = slack.users as SlackUsers;
+      }
+
+      if (slack.channels) {
+        slack.channels.forEach((channel: SlackChannel) => {
+          if (channel.conversation) {
+            channel.conversation.forEach((m: SlackMessage) => {
+              const slackEvent: ExecutionTimelineEvent = {
+                title: m.text,
+                subtitle: "Slack",
+                type: "slack-message",
+                date: dayjs.unix(Number(m.ts)).utc().format().slice(0, -1),
+                slack_message_raw: m,
+                slack_message_channel: channel.name,
+                slack_message_user:
+                  slackUsers === null
+                    ? {
+                        id: "",
+                        name: "unknown user",
+                        image: "/images/default-avatar.png",
+                        real_name: "unknown user",
+                        display_name: "unknown user",
+                      }
+                    : slackUsers[m.user],
+              };
+              slackMessages.push(slackEvent);
+            });
+          }
+
+          if (channel.threads) {
+            const threads = Object.keys(channel.threads);
+
+            threads.forEach((thread) => {
+              channel.threads[thread].forEach((m: SlackMessage) => {
+                const slackEvent: ExecutionTimelineEvent = {
+                  title: m.text,
+                  subtitle: "Slack",
+                  type: "slack-message",
+                  date: dayjs.unix(Number(m.ts)).utc().format().slice(0, -1),
+                  slack_message_raw: m,
+                  slack_message_channel: channel.name,
+                  slack_message_user:
+                    slackUsers === null
+                      ? {
+                          id: "",
+                          name: "unknown user",
+                          image: "/images/default-avatar.png",
+                          real_name: "unknown user",
+                          display_name: "unknown user",
+                        }
+                      : slackUsers[m.user],
+                };
+                slackMessages.push(slackEvent);
+              });
+            });
+          }
+        });
+      }
+    }
+  }
 }
 
 const buildTimeline = () => {
@@ -218,8 +271,6 @@ const buildTimeline = () => {
               details_type: "pause",
             });
           }
-        } else if (isSlack(probe)) {
-          handleSlackProbe(probe);
         } else {
           if (probe.end === undefined) {
             ssBeforeEvents.push({
@@ -301,8 +352,6 @@ const buildTimeline = () => {
             details_type: "pause",
           });
         }
-      } else if (isSlack(r)) {
-        handleSlackProbe(r);
       } else {
         let type: string = r.activity.type;
         if (r.end === undefined) {
@@ -368,8 +417,6 @@ const buildTimeline = () => {
             details_type: "pause",
           });
         }
-      } else if (isSlack(probe)) {
-        handleSlackProbe(probe);
       } else {
         if (probe.end === undefined) {
           ssDuringEvents.push({
@@ -472,8 +519,6 @@ const buildTimeline = () => {
               details_type: "pause",
             });
           }
-        } else if (isSlack(probe)) {
-          handleSlackProbe(probe);
         } else {
           if (probe.end === undefined) {
             ssAfterEvents.push({
@@ -698,6 +743,7 @@ const buildTimeline = () => {
   }
 
   // Add Slack messages
+  getSlackMessages();
   timeline.value.push(...slackMessages);
   timeline.value.sort((a, b) => {
     return sortEventsByDate(a, b);
@@ -707,6 +753,7 @@ const buildTimeline = () => {
 function resetTimeline() {
   timeline.value = [];
   slackMessages = [];
+  slackUsers = null;
   prechecks = [];
   ssBeforeEvents = [];
   isSSHBeforeComplete.value = false;
