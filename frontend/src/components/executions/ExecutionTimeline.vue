@@ -161,7 +161,6 @@ function pauseTriggeredBy(event: any): string {
 }
 
 function getSlackMessages() {
-  dayjs.extend(utc);
   if (execution.value.result.experiment.extensions) {
     const extensions = execution.value.result.experiment.extensions;
     const re = extensions.filter((e) => {
@@ -291,6 +290,7 @@ function formatSlackTimestamp(ts: string): string {
   // and doesn't include milliseconds.
   // We add 999 milliseconds so Slack events are always displayed after the
   // matching journal event.
+  dayjs.extend(utc);
   const newTs = dayjs.unix(Number(ts)).add(999, "ms");
   const formattedTs = newTs.utc().format().slice(0, -1);
   return formattedTs;
