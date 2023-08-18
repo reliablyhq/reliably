@@ -151,12 +151,21 @@
         v-if="
           event.type === 'slack-message' &&
           event.slack_message_raw &&
-          event.slack_message_channel &&
-          event.slack_message_user
+          event.slack_message_channel
         "
         :message="event.slack_message_raw"
         :channel="event.slack_message_channel"
-        :user="event.slack_message_user"
+        :user="
+          event.slack_message_user
+            ? event.slack_message_user
+            : {
+                id: '',
+                name: 'unknown user',
+                image: '/images/default-avatar.png',
+                real_name: 'unknown user',
+                display_name: 'unknown user',
+              }
+        "
       />
     </div>
   </li>
