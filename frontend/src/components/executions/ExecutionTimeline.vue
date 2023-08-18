@@ -177,7 +177,7 @@ function getSlackMessages() {
         slack.channels.forEach((channel: SlackChannel) => {
           if (channel.conversation) {
             channel.conversation.forEach((m: SlackMessage) => {
-              if (m.reply_count !== undefined && m.reply_count > 0) {
+              if (m.reply_count === undefined || m.reply_count === 0) {
                 // If message has replies, it will be present in the thread
                 storeBotProfile(m);
                 addBotProfileIfUndefined(m);
