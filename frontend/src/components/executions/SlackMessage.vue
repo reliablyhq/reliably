@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="timelineSlackMessage"
-    :class="{ 'timelineSlackMessage--inThread': isInThread }"
-  >
+  <div class="timelineSlackMessage">
     <h3 v-if="message.bot_profile" class="author">
       <img
         :src="message.bot_profile.icons.image_72"
