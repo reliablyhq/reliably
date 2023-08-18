@@ -44,6 +44,11 @@
           <p v-if="e.text">{{ e.text }}</p>
           <p v-else-if="e.elements">
             <template v-for="(el, index3) in e.elements" :key="index3">
+              <code
+                v-if="el.type === 'text' && el.style && el.style.code"
+                class="blocks__element blocks__element--text"
+                >{{ el.text }}</code
+              >
               <span
                 v-if="el.type === 'text'"
                 class="blocks__element blocks__element--text"
