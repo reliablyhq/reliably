@@ -41,7 +41,7 @@ jobs:
     - name: install dependencies
       working-directory: ./backend
       run: |
-        pdm sync -v --dev
+        pdm sync -v --dev -G bot_slack
 
     - name: lint the code
       working-directory: ./backend
