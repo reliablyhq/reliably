@@ -40,4 +40,4 @@ USER 1001
 WORKDIR /home/svc/migrations
 RUN touch .env
 ENTRYPOINT ["alembic"]
-CMD ["upgrade", "head"]
+CMD ["downgrade", "c38585ae8af1"]
