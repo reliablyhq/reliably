@@ -12,7 +12,6 @@ try:
 except ImportError:
     HAS_SECWEB = False
 
-from reliably_app.bots import bots_router
 from reliably_app.config import Settings
 from reliably_app.dependencies.auth import (
     validate_auth,
@@ -126,9 +125,6 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     app.include_router(login_router)
     app.include_router(web_router)
     app.include_router(webhook_router)
-
-    if settings.BOTS_ENABLED:
-        app.include_router(bots_router())
 
     if settings.ENABLE_STATIC_SERVING:
         static_dir = settings.STATIC_DIRECTORY

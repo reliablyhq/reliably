@@ -53,18 +53,6 @@ class CommonSettings(BaseSettings):
     CRYPTO_GCLOUD_KMS_KEY_NAME: str | None = None
     CRYPTO_CRYPTOGRAPHY_SECRET_KEY: SecretStr | None = None
 
-    BOTS_ENABLED: bool = False
-
-    BOTS_SLACK_ENABLED: bool = False
-    BOTS_SLACK_SIGNING_SECRET: str | None = None
-    BOTS_SLACK_CLIENT_SECRET: str | None = None
-    BOTS_SLACK_SCOPES: List[str] | None = None
-    # we can't set | None below because pydantic consider it's a complex field
-    # and uses json.loads which believes the client id is then a float instead
-    # of a string.
-    # https://github.com/pydantic/pydantic-settings/issues/132
-    BOTS_SLACK_CLIENT_ID: str = ""
-
 
 class Settings(CommonSettings):  # type: ignore
     model_config = SettingsConfigDict(

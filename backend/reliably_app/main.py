@@ -1,7 +1,6 @@
 from fastapi import FastAPI
 
 from reliably_app.background import run_background_tasks
-from reliably_app.bots import initialize_bots
 from reliably_app.config import get_settings
 from reliably_app.database import create_db_engine
 from reliably_app.log import configure_logging
@@ -25,9 +24,6 @@ def create_app(env_file: str = ".env") -> FastAPI:
 
     app = FastAPI(redoc_url=None, openapi_url=None, docs_url=None)
     app.db_engine = engine  # type: ignore
-
-    if settings.BOTS_ENABLED:
-        initialize_bots(app, settings)
 
     load_routers(app, settings)
     configure_middlewares(app, settings)

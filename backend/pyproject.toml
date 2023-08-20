@@ -72,10 +72,6 @@ gcp = [
     "opentelemetry-propagator-gcp>=1.4.0",
     "google-cloud-kms>=2.13.0",
 ]
-bot_slack = [
-    "slack-bolt>=1.18.0",
-    "aiohttp>=3.8.5",
-]
 
 [project.scripts]
 reliably-server = "reliably_app.cli:cli"
@@ -191,7 +187,6 @@ extend_exclude = [
 DEP001 = [
     "google",
     "Secweb",
-    "slack_sdk",
 ]
 DEP002 = [
     "alembic",
@@ -216,7 +211,6 @@ DEP002 = [
 ]
 DEP003 = [
     "starlette",
-    "slack_sdk",
 ]
 DEP004 = ["google_crc32c", "google"]
 
