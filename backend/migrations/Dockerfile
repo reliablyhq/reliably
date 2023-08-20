@@ -15,7 +15,7 @@ RUN apt-get update && \
     pip install --no-cache-dir -q --prefer-binary setuptools wheel pdm && \
     pdm config python.use_venv false && \
     export PDM_BUILD_SCM_VERSION=0.0.0 && \
-    pdm install --prod -G gcp -G onpremise --no-lock --no-editable && \
+    pdm install --prod -G gcp -G onpremise -G bot_slack --no-lock --no-editable && \
     chown --recursive svc:svc /home/svc && \
     apt-get remove -y build-essential gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
