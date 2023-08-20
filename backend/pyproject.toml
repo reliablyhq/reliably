@@ -190,7 +190,8 @@ extend_exclude = [
 [tool.deptry.per_rule_ignores]
 DEP001 = [
     "google",
-    "Secweb"
+    "Secweb",
+    "slack_sdk",
 ]
 DEP002 = [
     "alembic",
