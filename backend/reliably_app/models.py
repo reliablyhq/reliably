@@ -10,6 +10,11 @@ def import_models() -> None:  # pragma: no cover
         BillingPlan,
         BillingSubscription,
     )
+    from reliably_app.bots.slack.models import (  # noqa
+        SlackBot,
+        SlackInstalls,
+        SlackOAuthState,
+    )
     from reliably_app.catalog.models import Catalog  # noqa
     from reliably_app.deployment.models import Deployment  # noqa
     from reliably_app.environment.models import Environment  # noqa

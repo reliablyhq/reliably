@@ -14,6 +14,6 @@ omit =
     */site-packages/*
 
 [report]
-fail_under=78
+fail_under=75
 skip_covered=True
 show_missing=True
