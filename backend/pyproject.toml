@@ -187,10 +187,12 @@ extend_exclude = [
     "migrations",
     "tests",
 ]
-ignore_transitive = [
-    "starlette",
+[tool.deptry.per_rule_ignores]
+DEP001 = [
+    "google",
+    "Secweb"
 ]
-ignore_obsolete = [
+DEP002 = [
     "alembic",
     "anyio",
     "itsdangerous",
@@ -209,12 +211,14 @@ ignore_obsolete = [
     "keyring",
     "keyrings-google-artifactregistry-auth",
     "Secweb",
+    "aiohttp",
 ]
-ignore_missing = [
-    "google",
-    "Secweb",
+DEP003 = [
+    "starlette",
+    "slack_sdk",
 ]
-ignore_misplaced_dev = ["google_crc32c", "google"]
+DEP004 = ["google_crc32c", "google"]
+
 
 [tool.deptry.package_module_name_map]
 ruamel = "ruamel"
