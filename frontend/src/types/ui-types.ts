@@ -21,11 +21,6 @@ interface RadarChartDataSet {
   data: number[];
 }
 
-export interface RadarChartData {
-  labels: string[];
-  datasets: RadarChartDataSet[];
-}
-
 interface PieChartDataSet {
   backgroundColor: string[];
   data: number[];
@@ -35,16 +30,6 @@ interface LineChartDataSet {
   label: string;
   backgroundColor: string;
   data: number[];
-}
-
-export interface PieChartData {
-  labels: string[];
-  datasets: PieChartDataSet[];
-}
-
-export interface SharedChartOptions {
-  responsive: boolean;
-  maintainAspectRatio: boolean;
 }
 
 interface StackBarsChartDataSet {
@@ -63,9 +48,18 @@ interface StackBarsChartDataSet {
   data: number[];
 }
 
-export interface StackBarsChartData {
+export interface ChartData {
   labels: string[];
-  datasets: StackBarsChartDataSet[];
+  datasets:
+    | PieChartDataSet[]
+    | LineChartDataSet[]
+    | RadarChartDataSet[]
+    | StackBarsChartDataSet[];
+}
+
+export interface SharedChartOptions {
+  responsive: boolean;
+  maintainAspectRatio: boolean;
 }
 
 export interface DashboardNumber {

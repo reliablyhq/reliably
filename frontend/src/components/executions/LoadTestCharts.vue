@@ -16,7 +16,7 @@ import { Pie } from "vue-chartjs";
 import * as ChartImport from "chart.js";
 
 import type { ReliablyLoadTestOutput } from "@/types/executions";
-import type { PieChartData, SharedChartOptions } from "@/types/ui-types";
+import type { ChartData, SharedChartOptions } from "@/types/ui-types";
 
 const {
   Chart, // Global
@@ -46,7 +46,7 @@ const { source } = toRefs(props);
 
 const isLoading = ref<boolean>(true);
 
-const failuresPieChartData = ref<PieChartData>({
+const failuresPieChartData = ref<ChartData>({
   labels: [],
   datasets: [
     {
