@@ -35,6 +35,14 @@
           <TracingIcon />
         </span>
         <span
+          v-if="hasLoadTest"
+          class="hasTooltip hasTooltip--bottom-center"
+          aria-label="Includes Load Test"
+          label="Includes Load Test"
+        >
+          <TrendingUp />
+        </span>
+        <span
           v-if="hasPodsLogs"
           class="hasTooltip hasTooltip--bottom-center"
           aria-label="Includes Pod Logs"
@@ -120,6 +128,14 @@
               </dd>
             </div>
           </dl>
+          <dl v-if="hasLoadTest">
+            <div>
+              <dt>Load Test Data</dt>
+              <dd>
+                <LoadTestCharts :source="event.details.output[0]" />
+              </dd>
+            </div>
+          </dl>
           <dl>
             <div v-if="hasPodsLogs">
               <PodsLogs :logs="event.details.output" />
@@ -180,12 +196,14 @@ import ExecutionTimelineEventIcon from "@/components/executions/ExecutionTimelin
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import PodsLogs from "@/components/executions/ChaosK8sPodsLogs.vue";
 import XrayTrace from "@/components/executions/XrayTrace.vue";
+import LoadTestCharts from "@/components/executions/LoadTestCharts.vue";
 import SlackMessage from "@/components/executions/SlackMessage.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import MaximizeIcon from "@/components/svg/MaximizeIcon.vue";
 import MinimizeIcon from "@/components/svg/MinimizeIcon.vue";
 import LogsIcon from "@/components/svg/FileText.vue";
 import TracingIcon from "@/components/svg/TracingIcon.vue";
+import TrendingUp from "@/components/svg/TrendingUp.vue";
 
 import type { ExecutionTimelineEvent } from "@/types/executions";
 
@@ -207,6 +225,19 @@ const hasTracing = computed<boolean>(() => {
     return (
       event.value.details.activity.provider.module === "chaosaws.xray.probes" &&
       event.value.details.activity.provider.func === "get_most_recent_trace"
+    );
+  }
+});
+
+const hasLoadTest = computed<boolean>(() => {
+  if (event.value.details === undefined) {
+    return false;
+  } else {
+    return (
+      event.value.details.activity.provider.module ===
+        "chaosreliably.activities.load.actions" &&
+      event.value.details.activity.provider.func ===
+        "inject_gradual_traffic_into_endpoint"
     );
   }
 });

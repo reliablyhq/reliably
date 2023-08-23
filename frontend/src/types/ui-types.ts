@@ -26,20 +26,25 @@ export interface RadarChartData {
   datasets: RadarChartDataSet[];
 }
 
-interface RadarChartDataSet {
-  label: string;
-  backgroundColor: string;
-  borderColor: string;
-  pointBackgroundColor: string;
-  pointBorderColor: string;
-  pointHoverBackgroundColor: string;
-  pointHoverBorderColor: string;
+interface PieChartDataSet {
+  backgroundColor: string[];
   data: number[];
 }
 
-export interface RadarChartData {
+interface LineChartDataSet {
+  label: string;
+  backgroundColor: string;
+  data: number[];
+}
+
+export interface PieChartData {
   labels: string[];
-  datasets: RadarChartDataSet[];
+  datasets: PieChartDataSet[];
+}
+
+export interface SharedChartOptions {
+  responsive: boolean;
+  maintainAspectRatio: boolean;
 }
 
 interface StackBarsChartDataSet {
