@@ -209,7 +209,7 @@ files = [
 
 [[package]]
 name = "azure-core"
-version = "1.29.2"
+version = "1.29.3"
 requires_python = ">=3.7"
 summary = "Microsoft Azure Core Library for Python"
 dependencies = [
@@ -218,8 +218,8 @@ dependencies = [
     "typing-extensions>=4.6.0",
 ]
 files = [
-    {file = "azure-core-1.29.2.zip", hash = "sha256:beb0fe88d1043d8457318e8fb841d9caa648211092eda213c16b376401f3710d"},
-    {file = "azure_core-1.29.2-py3-none-any.whl", hash = "sha256:8e6602f322dc1070caf7e17754beb53b69ffa09df0f4786009a3107e9a00c793"},
+    {file = "azure-core-1.29.3.tar.gz", hash = "sha256:c92700af982e71c8c73de9f4c20da8b3f03ce2c22d13066e4d416b4629c87903"},
+    {file = "azure_core-1.29.3-py3-none-any.whl", hash = "sha256:f8b2910f92b66293d93bd00564924ad20ad48f4a1e150577cf18d1e7d4f9263c"},
 ]
 
 [[package]]
@@ -643,7 +643,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-google-cloud-platform"
-version = "0.10.1"
+version = "0.11.0"
 requires_python = ">=3.7"
 summary = "Google Cloud Platform extension for the Chaos Toolkit"
 dependencies = [
@@ -664,8 +664,8 @@ dependencies = [
     "grafeas",
 ]
 files = [
-    {file = "chaostoolkit-google-cloud-platform-0.10.1.tar.gz", hash = "sha256:8ea9ca1dd8d0914ab4dfea5d4fdcc2a048ff050fb04257c829608293cb66a24c"},
-    {file = "chaostoolkit_google_cloud_platform-0.10.1-py2.py3-none-any.whl", hash = "sha256:aba43a663ce2837a7b9612725bc7e78e016533ff170d1ea377388bf170611a74"},
+    {file = "chaostoolkit-google-cloud-platform-0.11.0.tar.gz", hash = "sha256:4ffb2ddb92d9daf8634e7841f61b7a38452a6f803381268a59bc5cc08868d578"},
+    {file = "chaostoolkit_google_cloud_platform-0.11.0-py2.py3-none-any.whl", hash = "sha256:ee2cd23604a31ba15f18725ec15c707c751233d72c88278fd229d9495932a894"},
 ]
 
 [[package]]
