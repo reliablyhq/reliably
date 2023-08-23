@@ -83,7 +83,69 @@
         </div>
       </div>
       <div>
-        <section class="experimentConfiguration">
+        <section v-if="isBuildModeActive" class="experimentConfiguration">
+          <div>
+            <h3>Steady-State Hypothesis</h3>
+            <p>These probes will run before and after your experiment method</p>
+            <div
+              v-if="fullModeTemplate.hypothesis.length === 0"
+              class="experimentConfiguration__block experimentConfiguration__block--empty"
+            >
+              Your steady-state hypothesis is currently empty.
+              <button
+                @click.prevent="openPopulateHypothesis"
+                class="button button--inline"
+              >
+                Add probes</button
+              >.
+            </div>
+            <div v-else class="experimentConfiguration__block">
+              {{ fullModeTemplate.method }}
+            </div>
+          </div>
+          <div>
+            <h3>Method</h3>
+            <p>Add method actions and probes here</p>
+            <div
+              v-if="fullModeTemplate.method.length === 0"
+              class="experimentConfiguration__block experimentConfiguration__block--empty"
+            >
+              Your method is currently empty.
+              <button
+                @click.prevent="openPopulateMethod"
+                class="button button--inline"
+              >
+                Add probes and actions</button
+              >.
+            </div>
+            <div v-else class="experimentConfiguration__block">
+              {{ fullModeTemplate.method }}
+            </div>
+          </div>
+          <div>
+            <h3>Rollbacks</h3>
+            <p>
+              Actions to be run after your method, for example to put your
+              system back into its original state
+            </p>
+            <div
+              v-if="fullModeTemplate.rollbacks.length === 0"
+              class="experimentConfiguration__block experimentConfiguration__block--empty"
+            >
+              Your rollbacks are currently empty.
+              <button
+                @click.prevent="openPopulateRollbacks"
+                class="button button--inline"
+              >
+                Add actions</button
+              >.
+            </div>
+            <div v-else class="experimentConfiguration__block">
+              {{ fullModeTemplate.rollbacks }}
+            </div>
+          </div>
+        </section>
+        <section v-else class="experimentConfiguration">
           <form class="form">
             <ul class="configurationFields list-reset">
               <li
@@ -120,6 +182,13 @@
           >
             Save experiment
           </button>
+          <button
+            @click.prevent="buildFullExperiment"
+            class="button button--creative"
+            :disabled="isSubmitDisabled"
+          >
+            Build from here
+          </button>
         </section>
       </div>
       <div class="experimentFormTemplate__preview">
@@ -149,6 +218,33 @@
       />
     </template>
   </ModalWindow>
+  <ModalWindow
+    v-if="isPopulateHypothesisDisplayed"
+    :isUnlimited="true"
+    :hasCloseButton="true"
+    @close="closePopulateHypothesis"
+  >
+    <template #title>Add a probe to your SSH</template>
+    <template #content> Probe selector </template>
+  </ModalWindow>
+  <ModalWindow
+    v-if="isPopulateMethodDisplayed"
+    :isUnlimited="true"
+    :hasCloseButton="true"
+    @close="closePopulateMethod"
+  >
+    <template #title>Add an action or probe to your method</template>
+    <template #content> Action/Probe selector </template>
+  </ModalWindow>
+  <ModalWindow
+    v-if="isPopulateRollbacksDisplayed"
+    :isUnlimited="true"
+    :hasCloseButton="true"
+    @close="closePopulateRollbacks"
+  >
+    <template #title>Add an action to your rollbacks</template>
+    <template #content> Action selector </template>
+  </ModalWindow>
 </template>
 
 <script setup lang="ts">
@@ -161,6 +257,8 @@ import type {
   ExperimentDefinition,
   Contributions,
 } from "@/types/experiments";
+
+import type { Template } from "@/types/templates";
 
 import {
   template,
@@ -183,6 +281,16 @@ const id = ref<string | undefined>(undefined);
 const action = ref<string | null>(null);
 const temp = useStore(template);
 const experiment = ref<ExperimentDefinition | null>(null);
+
+const fullModeTemplate = ref<{
+  hypothesis: Template[];
+  method: Template[];
+  rollbacks: Template[];
+}>({
+  hypothesis: [],
+  method: [],
+  rollbacks: [],
+});
 
 function getCurrentId() {
   let location = window.location;
@@ -396,6 +504,38 @@ async function createExperiment() {
   }
 }
 
+const isBuildModeActive = ref<boolean>(false);
+function buildFullExperiment() {
+  if (temp.value !== null) {
+    fullModeTemplate.value.method.push(temp.value);
+  }
+  isBuildModeActive.value = true;
+}
+
+const isPopulateHypothesisDisplayed = ref<boolean>(false);
+function openPopulateHypothesis() {
+  isPopulateHypothesisDisplayed.value = true;
+}
+function closePopulateHypothesis() {
+  isPopulateHypothesisDisplayed.value = false;
+}
+
+const isPopulateMethodDisplayed = ref<boolean>(false);
+function openPopulateMethod() {
+  isPopulateMethodDisplayed.value = true;
+}
+function closePopulateMethod() {
+  isPopulateMethodDisplayed.value = false;
+}
+
+const isPopulateRollbacksDisplayed = ref<boolean>(false);
+function openPopulateRollbacks() {
+  isPopulateRollbacksDisplayed.value = true;
+}
+function closePopulateRollbacks() {
+  isPopulateRollbacksDisplayed.value = false;
+}
+
 /*
  * postProcessExperiment() delete the method arguments for which the
  * configuration environment variable provides no default value.
@@ -545,6 +685,18 @@ onMounted(async () => {
     max-width: 100%;
     width: 50rem;
 
+    &__block {
+      margin-top: var(--space-small);
+      margin-bottom: var(--space-medium);
+
+      &--empty {
+        padding: var(--space-small);
+
+        background-color: var(--section-background);
+        border-radius: var(--border-radius-s);
+      }
+    }
+
     .configurationFields {
       padding: var(--space-small);
 
@@ -558,6 +710,8 @@ onMounted(async () => {
   }
 
   .experimentSave {
+    display: flex;
+    gap: var(--space-small);
     margin-top: var(--space-medium);
   }
 

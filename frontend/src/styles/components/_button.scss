@@ -135,19 +135,6 @@
     }
   }
 
-  &--creative {
-    &,
-    &:visited {
-      background-color: var(--button-creative-background);
-
-      color: var(--button-creative-text);
-    }
-
-    &:hover {
-      background-color: var(--button-creative-background-hover);
-    }
-  }
-
   &--ghost {
     &,
     &:visited {
@@ -274,6 +261,29 @@
 
     .button__loader {
       opacity: 1;
+    }
+  }
+
+  &--inline {
+    display: inline;
+    margin: 0;
+    padding: 0;
+
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+
+    color: var(--pink-500);
+    font-size: 1.6rem;
+    font-weight: 400;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &::after {
+      box-shadow: none;
     }
   }
 }
