@@ -7,8 +7,7 @@
         class="author__icon"
       />
       <span v-if="message.bot_profile" class="author__info">
-        <span class="author__name">{{ message.bot_profile.name }}</span> in
-        <span class="author__channel">{{ prefixedChannel }}</span>
+        <span class="author__name">{{ message.bot_profile.name }}</span>
       </span>
       <span
         v-if="thread !== undefined"
@@ -20,16 +19,18 @@
     <h3 v-else class="author">
       <img :src="user.image" alt="" class="author__icon" />
       <span class="author__info">
-        <span class="author__name"
-          >{{ user.display_name }} ({{ user.real_name }})</span
-        >
-        in
-        <span class="author__channel">{{ prefixedChannel }}</span>
+        <span class="author__name">{{ longName }}</span>
+      </span>
+      <span
+        class="channel"
+        :style="`background-color: ${channelColor[0]}; border-color: ${channelColor[0]} color: ${channelColor[1]}`"
+      >
+        {{ prefixedChannel }}
       </span>
       <span
         v-if="thread !== undefined"
         class="thread"
-        :style="`background-color: ${threadColor[0]}; color: ${threadColor[1]}`"
+        :style="`border-color: ${threadColor[0]}; color: ${threadColor[0]}`"
       >
         Thread #{{ thread }}
       </span>
@@ -100,8 +101,7 @@
     </div>
     <div v-if="message.subtype === 'channel_join'">
       <p>
-        <strong>{{ user.display_name }} ({{ user.real_name }})</strong> has
-        joined the channel.
+        <strong>{{ shortName }}</strong> has joined the channel.
       </p>
     </div>
     <div v-if="message.attachments" class="attachments">
@@ -159,16 +159,33 @@ import MarkdownRenderer from "@/components/_ui/MarkdownRenderer.vue";
 const props = defineProps<{
   message: SlackMessage;
   channel: string;
+  channelIndex: number;
   user: SlackUser;
   thread?: number;
 }>();
-const { message, channel, user, thread } = toRefs(props);
+const { message, channel, channelIndex, user, thread } = toRefs(props);
 
 const prefixedChannel = computed<string>(() => {
   if (channel.value.startsWith("#")) {
     return channel.value;
   } else {
     return `#${channel.value}`;
+  }
+});
+
+const longName = computed<string>(() => {
+  if (user.value.display_name) {
+    return `${user.value.display_name} (${user.value.real_name})`;
+  } else {
+    return user.value.real_name;
+  }
+});
+
+const shortName = computed<string>(() => {
+  if (user.value.display_name) {
+    return user.value.display_name;
+  } else {
+    return user.value.real_name;
   }
 });
 
@@ -180,15 +197,20 @@ const colors: Array<[string, string]> = [
   ["#6f41f5", "#fff"], // Violent Violet
   ["#edde4b", "#000"], // Yellow Buzzing
   ["#eb4cc6", "#fff"], // Glamour Pink
-  ["#eb4cc6", "#000"], // Temptatious Tangerine
+  ["#ef8146", "#000"], // Temptatious Tangerine
 ];
+
+const channelColor = computed<[string, string]>(() => {
+  const index = channelIndex.value % 8;
+  return colors[index];
+});
 
 const threadColor = computed<[string, string]>(() => {
   if (thread === undefined || thread.value === undefined) {
     return ["", ""];
   } else {
     const index = thread.value % 8;
-    return colors[index];
+    return colors[7 - index];
   }
 });
 </script>
@@ -215,14 +237,27 @@ const threadColor = computed<[string, string]>(() => {
     }
   }
 
-  .thread {
-    margin-left: auto;
+  .thread,
+  .channel {
     padding: 0 0.6rem;
 
     border-radius: 2.4rem;
+    border-width: 0.2rem;
+    border-style: solid;
 
     font-size: 1.2rem;
     font-weight: 500;
+  }
+
+  .channel {
+    margin-left: auto;
+  }
+
+  .thread {
+    margin-left: var(--space-small);
+
+    background-color: transparent;
+
     text-transform: uppercase;
   }
 
