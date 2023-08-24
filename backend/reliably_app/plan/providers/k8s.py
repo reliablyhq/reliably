@@ -34,6 +34,7 @@ async def execute_plan(
 
     tk = await create_agent_token(str(plan.id), org_id, user_id)
 
+    timezone: str | None = None
     pattern: str | None = None
     if plan.definition.schedule.type == "cron":
         pattern = plan.definition.schedule.pattern
