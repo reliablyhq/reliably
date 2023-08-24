@@ -200,6 +200,7 @@ export interface SlackMessage {
   reply_users: string[];
   latest_reply: string;
   reply_users_count: number;
+  subtype?: string;
 }
 
 interface SlackMessageBlock {

@@ -88,6 +88,11 @@
             </div></p>
       </div>
     </div>
+    <div v-if="message.subtype === 'channel_join'">
+      <p>
+        <strong>{{ user.display_name }} ({{ user.real_name }})</strong> has joined the channel.
+      </p>
+    </div>
     <div v-if="message.attachments" class="attachments">
       <div
         v-for="(a, index) in message.attachments"
