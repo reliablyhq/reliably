@@ -1,6 +1,10 @@
 <template>
   <div class="executionsScatter">
-    <Line v-if="hasData" :chart-data="(storedData as any)" :chart-options="chartOptions" />
+    <Line
+      v-if="hasData"
+      :chart-data="(storedData as any)"
+      :chart-options="chartOptions"
+    />
     <div class="emptyChart" v-else>
       <PieChart />
       <p>
@@ -66,20 +70,16 @@ const hasData = computed<boolean>(() => {
   return storedData.value.datasets.length > 0;
 });
 
-const startingPoint = computed<string>(() => {
-  return dayjs(
-  storedData.value.labels[storedData.value.labels.length - 1]
-)
-  .subtract(6, "days")
-  .startOf("day")
-  .format("YYYY-MM-DD HH:mm:ss");
-})
+const startingPoint = computed<string>(() => {
+  return dayjs(storedData.value.labels[storedData.value.labels.length - 1])
+    .subtract(6, "days")
+    .startOf("day")
+    .format("YYYY-MM-DD HH:mm:ss");
+});
 const endingPoint = computed<string>(() => {
-  return dayjs(
-  storedData.value.labels[storedData.value.labels.length - 1]
-)
-  .endOf("day")
-  .format("YYYY-MM-DD HH:mm:ss");
+  return dayjs(storedData.value.labels[storedData.value.labels.length - 1])
+    .endOf("day")
+    .format("YYYY-MM-DD HH:mm:ss");
 });
 
 const chartOptions = ref({

@@ -1,10 +1,7 @@
 <template>
   <div class="loadTestCharts" v-if="!isLoading">
     <div class="failuresPieChart">
-      <Pie
-        :chart-data="failuresPieChartData"
-        :options="failuresPieChartOptions"
-      />
+      <Pie :chart-data="failuresPieChartData" :options="pieChartOptions" />
     </div>
   </div>
 </template>
@@ -21,23 +18,11 @@ import type { ChartData, SharedChartOptions } from "@/types/ui-types";
 const {
   Chart, // Global
   ArcElement, // Pie
-  CategoryScale, // Line
-  LinearScale, // Line
-  PointElement, // Line
-  LineElement, // Line
   Tooltip, // Shared
   Legend, // Shared
 } = ChartImport;
 
-Chart.register(
-  ArcElement,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Tooltip,
-  Legend
-);
+Chart.register(ArcElement, Tooltip, Legend);
 
 const props = defineProps<{
   source: ReliablyLoadTestOutput;
@@ -55,13 +40,14 @@ const failuresPieChartData = ref<ChartData>({
     },
   ],
 });
-const failuresPieChartOptions: SharedChartOptions = {
+
+const pieChartOptions = {
   responsive: true,
   maintainAspectRatio: false,
 };
 
 function setData() {
-  failuresPieChartData.value.labels = ["Successful Requests", "FailedRequests"];
+  failuresPieChartData.value.labels = ["Success", "Failed"];
   failuresPieChartData.value.datasets[0].data = [
     source.value.num_requests - source.value.num_failures,
     source.value.num_failures,
@@ -74,3 +60,11 @@ onMounted(() => {
   isLoading.value = false;
 });
 </script>
+
+<style lang="scss" scope>
+.failuresPieChart {
+  margin-right: auto;
+  margin-left: auto;
+  max-width: 50%;
+}
+</style>

@@ -130,9 +130,27 @@
           </dl>
           <dl v-if="hasLoadTest">
             <div>
-              <dt>Load Test Data</dt>
+              <dt>Request Status</dt>
               <dd>
-                <LoadTestCharts :source="event.details.output[0]" />
+                <LoadTestRequestStatus :source="event.details.output[0]" />
+              </dd>
+            </div>
+          </dl>
+          <dl v-if="hasLoadTest">
+            <div>
+              <dt>Requests Timeline</dt>
+              <dd>
+                <LoadTestRequestsTimeline :source="event.details.output[0]" />
+              </dd>
+            </div>
+          </dl>
+          <dl v-if="hasLoadTest">
+            <div>
+              <dt>Response Time Distribution</dt>
+              <dd>
+                <LoadTestResponseTimeDistribution
+                  :source="event.details.output[0]"
+                />
               </dd>
             </div>
           </dl>
@@ -196,7 +214,9 @@ import ExecutionTimelineEventIcon from "@/components/executions/ExecutionTimelin
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import PodsLogs from "@/components/executions/ChaosK8sPodsLogs.vue";
 import XrayTrace from "@/components/executions/XrayTrace.vue";
-import LoadTestCharts from "@/components/executions/LoadTestCharts.vue";
+import LoadTestRequestStatus from "@/components/executions/LoadTestRequestStatus.vue";
+import LoadTestRequestsTimeline from "@/components/executions/LoadTestRequestsTimeline.vue";
+import LoadTestResponseTimeDistribution from "@/components/executions/LoadTestResponseTimeDistribution.vue";
 import SlackMessage from "@/components/executions/SlackMessage.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import MaximizeIcon from "@/components/svg/MaximizeIcon.vue";

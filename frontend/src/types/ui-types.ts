@@ -10,7 +10,7 @@ export interface NavLink {
   label: string;
 }
 
-interface RadarChartDataSet {
+export interface RadarChartDataSet {
   label: string;
   backgroundColor: string;
   borderColor: string;
@@ -21,18 +21,18 @@ interface RadarChartDataSet {
   data: number[];
 }
 
-interface PieChartDataSet {
+export interface PieChartDataSet {
   backgroundColor: string[];
   data: number[];
 }
 
-interface LineChartDataSet {
+export interface LineChartDataSet {
   label: string;
   backgroundColor: string;
   data: number[];
 }
 
-interface StackBarsChartDataSet {
+export interface StackBarsChartDataSet {
   label: string;
   // name: string;
   // kind: string;
@@ -55,6 +55,11 @@ export interface ChartData {
     | LineChartDataSet[]
     | RadarChartDataSet[]
     | StackBarsChartDataSet[];
+}
+
+export interface StackBarsChartData {
+  labels: string[];
+  datasets: StackBarsChartDataSet[];
 }
 
 export interface SharedChartOptions {
