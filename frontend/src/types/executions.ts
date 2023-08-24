@@ -208,6 +208,13 @@ interface SlackMessageBlock {
   block_id: string;
   elements?: SlackMessageBlockElement[];
   text?: SlackMessageAttachmentBlockText;
+  alt_text?: string;
+  fallback?: string;
+  image_url?: string;
+  image_bytes?: number;
+  image_width?: number;
+  image_height?: number;
+  is_animated?: boolean;
 }
 
 interface SlackMessageBlockElement {
