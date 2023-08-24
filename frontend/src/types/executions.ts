@@ -215,6 +215,7 @@ interface SlackMessageBlockElement {
   };
   text?: string;
   user_id?: string;
+  url?: string;
   elements?: SlackMessageBlockElement[];
 }
 

@@ -59,6 +59,14 @@
                 class="blocks__element blocks__element--user"
                 >{{ el.user_id }}</span
               >
+              <span
+                v-else-if="el.type === 'link'"
+                class="blocks__element blocks__element--link"
+              >
+                <a :href="el.url" target="_blank" rel="noopener noreferer">{{
+                  el.text
+                }}</a>
+              </span>
             </template>
           </p>
         </div>
