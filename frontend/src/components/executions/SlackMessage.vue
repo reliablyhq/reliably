@@ -24,7 +24,7 @@
           >{{ user.display_name }} ({{ user.real_name }})</span
         >
         in
-        <span class="author__channel">{{ channel }}</span>
+        <span class="author__channel">{{ prefixedChannel }}</span>
       </span>
       <span
         v-if="thread !== undefined"
