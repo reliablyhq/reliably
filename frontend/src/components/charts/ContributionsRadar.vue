@@ -13,7 +13,7 @@
 <script setup lang="ts">
 import { toRefs, ref, computed, onMounted } from "vue";
 import type { Contributions } from "@/types/experiments";
-import type { RadarChartData } from "@/types/ui-types";
+import type { ChartData } from "@/types/ui-types";
 
 import { contributionToString } from "@/utils/contributions";
 
@@ -47,7 +47,7 @@ const { contributions } = toRefs(props);
 
 const isLoading = ref(true);
 
-const chartData = ref<RadarChartData>({
+const chartData = ref<ChartData>({
   labels: [],
   datasets: [
     {

@@ -138,6 +138,29 @@ interface AwsXrayMetadata {
   };
 }
 
+export interface ReliablyLoadTestOutput {
+  name: string;
+  method: string;
+  start_time: number;
+  num_failures: number;
+  num_requests: number;
+  response_times: {
+    [key: string]: number;
+  };
+  num_fail_per_sec: {
+    [key: string]: number;
+  };
+  num_reqs_per_sec: {
+    [key: string]: number;
+  };
+  max_response_time: number;
+  min_response_time: number;
+  num_none_requests: number;
+  total_response_time: number;
+  total_content_length: number;
+  last_request_timestamp: number;
+}
+
 export interface SlackUser {
   id: string;
   name: string;
