@@ -20,9 +20,7 @@
     <h3 v-else class="author">
       <img :src="user.image" alt="" class="author__icon" />
       <span class="author__info">
-        <span class="author__name"
-          >{{ user.display_name }} ({{ user.real_name }})</span
-        >
+        <span class="author__name">{{ longName }}</span>
         in
         <span class="author__channel">{{ prefixedChannel }}</span>
       </span>
@@ -100,8 +98,7 @@
     </div>
     <div v-if="message.subtype === 'channel_join'">
       <p>
-        <strong>{{ user.display_name }} ({{ user.real_name }})</strong> has
-        joined the channel.
+        <strong>{{ shortName }}</strong> has joined the channel.
       </p>
     </div>
     <div v-if="message.attachments" class="attachments">
@@ -169,6 +166,22 @@ const prefixedChannel = computed<string>(() => {
     return channel.value;
   } else {
     return `#${channel.value}`;
+  }
+});
+
+const longName = computed<string>(() => {
+  if (user.value.display_name) {
+    return `${user.value.display_name} (${user.value.real_name})`;
+  } else {
+    return user.value.real_name;
+  }
+});
+
+const shortName = computed<string>(() => {
+  if (user.value.display_name) {
+    return user.value.display_name;
+  } else {
+    return user.value.real_name;
   }
 });
 
