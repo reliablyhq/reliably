@@ -205,7 +205,8 @@ export interface SlackMessage {
 interface SlackMessageBlock {
   type: string;
   block_id: string;
-  elements: SlackMessageBlockElement[];
+  elements?: SlackMessageBlockElement[];
+  text?: SlackMessageAttachmentBlockText;
 }
 
 interface SlackMessageBlockElement {
@@ -213,8 +214,9 @@ interface SlackMessageBlockElement {
   style?: {
     [key: string]: boolean;
   };
-  text?: string;
+  text?: string | SlackMessageBlockElement;
   user_id?: string;
+  url?: string;
   elements?: SlackMessageBlockElement[];
 }
 

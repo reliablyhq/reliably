@@ -40,28 +40,52 @@
         v-for="(b, index) in message.blocks"
         :key="index"
       >
-        <div v-for="(e, index2) in b.elements" :key="index2">
-          <p v-if="e.text">{{ e.text }}</p>
-          <p v-else-if="e.elements">
-            <template v-for="(el, index3) in e.elements" :key="index3">
-              <code
-                v-if="el.type === 'text' && el.style && el.style.code"
-                class="blocks__element blocks__element--text"
-                >{{ el.text }}</code
-              >
-              <span
-                v-else-if="el.type === 'text'"
-                class="blocks__element blocks__element--text"
-                >{{ el.text }}</span
-              >
-              <span
-                v-else-if="el.type === 'user'"
-                class="blocks__element blocks__element--user"
-                >{{ el.user_id }}</span
-              >
-            </template>
-          </p>
+        <div v-if="b.type === 'rich_text'">
+          <div v-for="(e, index2) in b.elements" :key="index2">
+            <p v-if="e.elements">
+              <template v-for="(el, index3) in e.elements" :key="index3">
+                <code
+                  v-if="el.type === 'text' && el.style && el.style.code"
+                  class="blocks__element blocks__element--text"
+                  >{{ el.text }}</code
+                >
+                <span
+                  v-else-if="el.type === 'text'"
+                  class="blocks__element blocks__element--text"
+                  >{{ el.text }}</span
+                >
+                <span
+                  v-else-if="el.type === 'user'"
+                  class="blocks__element blocks__element--user"
+                  >{{ el.user_id }}</span
+                >
+                <span
+                  v-else-if="el.type === 'link'"
+                  class="blocks__element blocks__element--link"
+                >
+                  <a :href="el.url" target="_blank" rel="noopener noreferer">{{
+                    el.text
+                  }}</a>
+                </span>
+                <p
+                  v-else-if="el.type === 'section'"
+                  class="blocks__element blocks__element--link"
+                ></p>
+              </template>
+            </p>
+            <p v-else-if="e.text">{{ e.text }}</p>
+          </div>
         </div>
+        <p v-else-if="b.type === 'section'">
+        <div v-if="b.text">
+              <MarkdownRenderer
+                v-if="b.text.type === 'mrkdwn'"
+                :src="b.text.text"
+              />
+              <p v-else class="block__text">
+                {{ b.text.text }}
+              </p>
+            </div></p>
       </div>
     </div>
     <div v-if="message.attachments" class="attachments">
