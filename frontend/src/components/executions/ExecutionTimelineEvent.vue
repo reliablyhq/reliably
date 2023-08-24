@@ -189,6 +189,7 @@
         "
         :message="event.slack_message_raw"
         :channel="event.slack_message_channel"
+        :channel-index="event.slack_message_channel_index!"
         :user="
           event.slack_message_user
             ? event.slack_message_user

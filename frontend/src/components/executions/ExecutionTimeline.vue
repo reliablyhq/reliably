@@ -173,7 +173,7 @@ function getSlackMessages() {
       }
 
       if (slack.channels) {
-        slack.channels.forEach((channel: SlackChannel) => {
+        slack.channels.forEach((channel: SlackChannel, chIndex: number) => {
           if (channel.conversation) {
             channel.conversation.forEach((m: SlackMessage) => {
               if (m.reply_count === undefined || m.reply_count === 0) {
@@ -187,6 +187,7 @@ function getSlackMessages() {
                   date: formatSlackTimestamp(m.ts),
                   slack_message_raw: m,
                   slack_message_channel: channel.name,
+                  slack_message_channel_index: chIndex,
                   slack_message_user:
                     slackUsers === null
                       ? {
