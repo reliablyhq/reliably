@@ -8,7 +8,7 @@
       />
       <span v-if="message.bot_profile" class="author__info">
         <span class="author__name">{{ message.bot_profile.name }}</span> in
-        <span class="author__channel">{{ channel }}</span>
+        <span class="author__channel">{{ prefixedChannel }}</span>
       </span>
       <span
         v-if="thread !== undefined"
@@ -123,6 +123,14 @@ const props = defineProps<{
   thread?: number;
 }>();
 const { message, channel, user, thread } = toRefs(props);
+
+const prefixedChannel = computed<string>(() => {
+  if (channel.value.startsWith("#")) {
+    return channel.value;
+  } else {
+    return `#${channel.value}`;
+  }
+});
 
 const colors: Array<[string, string]> = [
   ["#2f2d79", "#fff"], // Deep Space Rodeo
