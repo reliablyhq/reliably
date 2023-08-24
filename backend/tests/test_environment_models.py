@@ -11,10 +11,11 @@ from reliably_app.database import SessionLocal
 
 @pytest.mark.anyio
 async def test_secret_type_encryption(stack_ready, settings: Settings) -> None:
-    settings.CRYPTO_PROVIDER = "cryptography"
 
     secret_key = Fernet.generate_key()
-    settings.CRYPTO_CRYPTOGRAPHY_SECRET_KEY = secret_key
+    _settings = settings.model_copy(deep=True)
+    _settings.CRYPTO_PROVIDER = "cryptography"
+    _settings.CRYPTO_CRYPTOGRAPHY_SECRET_KEY = secret_key
 
     s = [
         {
@@ -43,10 +44,11 @@ async def test_secret_type_encryption(stack_ready, settings: Settings) -> None:
 
 @pytest.mark.anyio
 async def test_secret_type_encryption_on_no_secrets(stack_ready, settings: Settings) -> None:
-    settings.CRYPTO_PROVIDER = "cryptography"
 
     secret_key = Fernet.generate_key()
-    settings.CRYPTO_CRYPTOGRAPHY_SECRET_KEY = secret_key
+    _settings = settings.model_copy(deep=True)
+    _settings.CRYPTO_PROVIDER = "cryptography"
+    _settings.CRYPTO_CRYPTOGRAPHY_SECRET_KEY = secret_key
 
     e = environment.models.Environment(
         name="test",
