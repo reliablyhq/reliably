@@ -24,7 +24,7 @@
           >{{ user.display_name }} ({{ user.real_name }})</span
         >
         in
-        <span class="author__channel">{{ channel }}</span>
+        <span class="author__channel">{{ prefixedChannel }}</span>
       </span>
       <span
         v-if="thread !== undefined"
@@ -76,17 +76,33 @@
             <p v-else-if="e.text">{{ e.text }}</p>
           </div>
         </div>
-        <p v-else-if="b.type === 'section'">
-        <div v-if="b.text">
-              <MarkdownRenderer
-                v-if="b.text.type === 'mrkdwn'"
-                :src="b.text.text"
-              />
-              <p v-else class="block__text">
-                {{ b.text.text }}
-              </p>
-            </div></p>
+        <div v-else-if="b.type === 'section'">
+          <div v-if="b.text">
+            <MarkdownRenderer
+              v-if="b.text.type === 'mrkdwn'"
+              :src="b.text.text"
+            />
+            <p v-else class="block__text">
+              {{ b.text.text }}
+            </p>
+          </div>
+        </div>
+        <div v-else-if="b.type === 'image'">
+          <img
+            v-if="b.image_url"
+            :url="b.image_url"
+            :alt="b.alt_text"
+            :height="b.image_height"
+            :width="b.image_width"
+          />
+        </div>
       </div>
+    </div>
+    <div v-if="message.subtype === 'channel_join'">
+      <p>
+        <strong>{{ user.display_name }} ({{ user.real_name }})</strong> has
+        joined the channel.
+      </p>
     </div>
     <div v-if="message.attachments" class="attachments">
       <div
@@ -208,6 +224,16 @@ const threadColor = computed<[string, string]>(() => {
     font-size: 1.2rem;
     font-weight: 500;
     text-transform: uppercase;
+  }
+
+  .blocks {
+    &__block {
+      image {
+        display: block;
+
+        max-width: 100%;
+      }
+    }
   }
 }
 </style>
