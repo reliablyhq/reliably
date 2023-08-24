@@ -99,12 +99,10 @@ def prepare_context(
         gh_schedule = plan.definition.schedule.pattern
 
     repo_parts = urlparse(str(gh_provider.repo))
-    gh_token = gh_provider.token
     gh_env_name = plan.definition.environment.name  # type: ignore
     gh_repo = str(repo_parts.path).strip("/")
     gh_actor = gh_provider.username
-    if gh_provider.token is not None:
-        gh_token = gh_provider.token.get_secret_value()  # type: ignore
+    gh_token = gh_provider.clear_token
 
     if not gh_token:
         raise PlanFailedError(

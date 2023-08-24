@@ -51,6 +51,17 @@ class DeploymentGitHubDefinition(BaseSchema):
             raise ValueError("not a github.com URL")
         return v
 
+    @property
+    def clear_token(self) -> str | None:
+        if not self.token:
+            return None
+
+        settings = get_settings()
+        return decrypt(
+            base64.b64decode(self.token.get_secret_value().encode("utf-8")),
+            settings,
+        )
+
 
 class DeploymentReliablyCloudSecret(BaseSchema):
     env: str
@@ -168,12 +179,12 @@ class Deployments(BaseSchema):
 
 
 def dump_to_dict(dep: DeploymentCreate) -> Dict[str, Any]:
+    settings = get_settings()
     dump = orjson.loads(dep.model_dump_json())
+    c: str | None = None
 
     match dep.definition.type:
         case "k8s_job":
-            settings = get_settings()
-            c: str | None = None
             if dep.definition.credentials:  # type: ignore
                 c = dep.definition.credentials.get_secret_value()  # type: ignore  # noqa
                 dump["definition"]["credentials"] = base64.b64encode(
@@ -181,5 +192,13 @@ def dump_to_dict(dep: DeploymentCreate) -> Dict[str, Any]:
                 ).decode("utf-8")
             else:
                 dump["definition"]["credentials"] = None
+        case "github":
+            if dep.definition.token:  # type: ignore
+                c = dep.definition.token.get_secret_value()  # type: ignore
+                dump["definition"]["token"] = base64.b64encode(
+                    encrypt(c, settings)  # type: ignore
+                ).decode("utf-8")
+            else:
+                dump["definition"]["token"] = None
 
     return dump
