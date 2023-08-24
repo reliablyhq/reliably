@@ -6,11 +6,12 @@ from unittest.mock import patch
 
 import pytest
 import respx
+from fastapi import FastAPI
 from httpx import Response
 from ruamel.yaml import YAML
 
 from reliably_app import deployment, plan
-from reliably_app.config import Settings
+from reliably_app.config import Settings, get_settings
 from reliably_app.database import SessionLocal
 from reliably_app.plan.providers import github
 
@@ -18,14 +19,10 @@ BASE_URL = "https://api.github.com"
 
 
 @pytest.mark.anyio
-async def test_prepare_context(settings: Settings):
-    dep_id = uuid.uuid4()
+async def test_prepare_context(stack_ready, settings: Settings):
     org_id = uuid.uuid4()
 
-    d = deployment.schemas.Deployment(
-        id=dep_id,
-        org_id=org_id,
-        created_date=datetime.utcnow(),
+    d = deployment.schemas.DeploymentCreate(
         name="hello",
         definition=deployment.schemas.DeploymentGitHubDefinition.model_validate(
             dict(
@@ -35,6 +32,12 @@ async def test_prepare_context(settings: Settings):
             )
         ),
     )
+
+    with patch("reliably_app.deployment.schemas.get_settings") as s:
+        s.return_value = settings
+        async with SessionLocal() as db:
+            dep = await deployment.crud.create_deployment(db, str(org_id), d)
+            d = deployment.schemas.Deployment.model_validate(dep, from_attributes=True)
 
     exp_id = uuid.uuid4()
     plan_id = uuid.uuid4()
@@ -46,7 +49,7 @@ async def test_prepare_context(settings: Settings):
         status=plan.schemas.PlanStatus.creating,
         definition=plan.schemas.PlanBase(
             environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
-            deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
+            deployment=plan.schemas.PlanDeployment(deployment_id=str(d.id)),
             schedule=plan.schemas.PlanScheduleNow(),
             experiments=[str(exp_id)],
         ),
@@ -54,7 +57,9 @@ async def test_prepare_context(settings: Settings):
 
     with patch("reliably_app.plan.providers.github.get_settings", autospec=True) as m:
         m.return_value = settings
-        context = github.prepare_context(p, d, org_id)
+        with patch("reliably_app.deployment.schemas.get_settings") as s:
+            s.return_value = settings
+            context = github.prepare_context(p, d, org_id)
 
     assert context.token.get_secret_value() == "secret"
     assert str(context.api_host) == "https://api.github.com/"
@@ -80,14 +85,11 @@ async def test_prepare_context(settings: Settings):
 
 
 @pytest.mark.anyio
-async def test_configure_workflow(settings: Settings):
+async def test_configure_workflow(stack_ready, settings: Settings):
     dep_id = uuid.uuid4()
     org_id = str(uuid.uuid4())
 
-    d = deployment.schemas.Deployment(
-        id=dep_id,
-        org_id=org_id,
-        created_date=datetime.utcnow(),
+    d = deployment.schemas.DeploymentCreate(
         name="hello",
         definition=deployment.schemas.DeploymentGitHubDefinition.model_validate(
             dict(
@@ -99,6 +101,12 @@ async def test_configure_workflow(settings: Settings):
         ),
     )
 
+    with patch("reliably_app.deployment.schemas.get_settings") as s:
+        s.return_value = settings
+        async with SessionLocal() as db:
+            dep = await deployment.crud.create_deployment(db, str(org_id), d)
+            d = deployment.schemas.Deployment.model_validate(dep, from_attributes=True)
+
     exp_id = str(uuid.uuid4())
     plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
@@ -109,7 +117,7 @@ async def test_configure_workflow(settings: Settings):
         status=plan.schemas.PlanStatus.creating,
         definition=plan.schemas.PlanBase(
             environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
-            deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
+            deployment=plan.schemas.PlanDeployment(deployment_id=str(d.id)),
             schedule=plan.schemas.PlanScheduleNow(),
             experiments=[exp_id],
         ),
@@ -139,8 +147,10 @@ async def test_configure_workflow(settings: Settings):
 
         with patch("reliably_app.plan.providers.github.get_settings") as m:
             m.return_value = settings
-            context = github.prepare_context(p, d, org_id)
-            worflow_id = await github.configure_workflow(p, context)
+            with patch("reliably_app.deployment.schemas.get_settings") as s:
+                s.return_value = settings
+                context = github.prepare_context(p, d, org_id)
+                worflow_id = await github.configure_workflow(p, context)
 
         assert m.called
         assert worflow_id == f"reliably-plan-{plan_id}.yaml"
@@ -189,14 +199,11 @@ async def test_configure_workflow(settings: Settings):
 
 
 @pytest.mark.anyio
-async def test_configure_workflow_with_cron_schedule(settings: Settings):
+async def test_configure_workflow_with_cron_schedule(stack_ready, settings: Settings):
     dep_id = uuid.uuid4()
     org_id = str(uuid.uuid4())
 
-    d = deployment.schemas.Deployment(
-        id=dep_id,
-        org_id=org_id,
-        created_date=datetime.utcnow(),
+    d = deployment.schemas.DeploymentCreate(
         name="hello",
         definition=deployment.schemas.DeploymentGitHubDefinition.model_validate(
             dict(
@@ -208,6 +215,12 @@ async def test_configure_workflow_with_cron_schedule(settings: Settings):
         ),
     )
 
+    with patch("reliably_app.deployment.schemas.get_settings") as s:
+        s.return_value = settings
+        async with SessionLocal() as db:
+            dep = await deployment.crud.create_deployment(db, str(org_id), d)
+            d = deployment.schemas.Deployment.model_validate(dep, from_attributes=True)
+
     exp_id = str(uuid.uuid4())
     plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
@@ -218,7 +231,7 @@ async def test_configure_workflow_with_cron_schedule(settings: Settings):
         status=plan.schemas.PlanStatus.creating,
         definition=plan.schemas.PlanBase(
             environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
-            deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
+            deployment=plan.schemas.PlanDeployment(deployment_id=str(d.id)),
             schedule=plan.schemas.PlanScheduleCron(pattern="* * * * *"),
             experiments=[exp_id],
         ),
@@ -248,8 +261,10 @@ async def test_configure_workflow_with_cron_schedule(settings: Settings):
 
         with patch("reliably_app.plan.providers.github.get_settings") as s:
             s.return_value = settings
-            context = github.prepare_context(p, d, org_id)
-            worflow_id = await github.configure_workflow(p, context)
+            with patch("reliably_app.deployment.schemas.get_settings") as s:
+                s.return_value = settings
+                context = github.prepare_context(p, d, org_id)
+                worflow_id = await github.configure_workflow(p, context)
 
         assert m.called
         assert worflow_id == f"reliably-plan-{plan_id}.yaml"
@@ -307,6 +322,13 @@ async def test_trigger_workflow(settings: Settings):
         ),
     )
 
+    with patch("reliably_app.deployment.schemas.get_settings") as s:
+        s.return_value = settings
+        async with SessionLocal() as db:
+            dep = await deployment.crud.create_deployment(db, str(org_id), d)
+            dep_id = str(dep.id)
+            d = deployment.schemas.Deployment.model_validate(dep, from_attributes=True)
+
     exp_id = str(uuid.uuid4())
     plan_id = uuid.uuid4()
     p = plan.schemas.Plan(
@@ -317,7 +339,7 @@ async def test_trigger_workflow(settings: Settings):
         status=plan.schemas.PlanStatus.creating,
         definition=plan.schemas.PlanBase(
             environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
-            deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
+            deployment=plan.schemas.PlanDeployment(deployment_id=str(dep_id)),
             schedule=plan.schemas.PlanScheduleNow(),
             experiments=[exp_id],
         ),
@@ -358,10 +380,17 @@ async def test_execute_plan(stack_ready, settings: Settings):
         ),
     )
 
+    with patch("reliably_app.deployment.schemas.get_settings") as s:
+        s.return_value = settings
+        async with SessionLocal() as db:
+            dep = await deployment.crud.create_deployment(db, str(org_id), d)
+            dep_id = str(dep.id)
+            d = deployment.schemas.Deployment.model_validate(dep, from_attributes=True)
+
     exp_id = str(uuid.uuid4())
     p = plan.schemas.PlanCreate(
         environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
-        deployment=plan.schemas.PlanDeployment(deployment_id=str(d.id)),
+        deployment=plan.schemas.PlanDeployment(deployment_id=str(dep_id)),
         schedule=plan.schemas.PlanScheduleNow(),
         experiments=[exp_id],
     )
