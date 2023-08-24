@@ -91,7 +91,7 @@
         <div v-else-if="b.type === 'image'">
           <img
             v-if="b.image_url"
-            :url="b.image_url"
+            :src="b.image_url"
             :alt="b.alt_text"
             :height="b.image_height"
             :width="b.image_width"
