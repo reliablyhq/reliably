@@ -267,6 +267,7 @@ const threadColor = computed<[string, string]>(() => {
         display: block;
         height: auto;
         max-width: 100%;
+        margin-bottom: var(--space-small);
       }
     }
   }
