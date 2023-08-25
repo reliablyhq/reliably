@@ -235,7 +235,7 @@ const threadColor = computed<[string, string]>(() => {
 
   .info {
     position: absolute;
-    top: var(-space-small);
+    top: var(--space-small);
     right: var(--space-small);
 
     display: flex;
