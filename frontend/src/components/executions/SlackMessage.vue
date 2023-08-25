@@ -265,7 +265,7 @@ const threadColor = computed<[string, string]>(() => {
     &__block {
       image {
         display: block;
-
+        height: auto;
         max-width: 100%;
       }
     }
