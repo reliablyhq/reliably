@@ -9,21 +9,17 @@
       <span v-if="message.bot_profile" class="author__info">
         <span class="author__name">{{ message.bot_profile.name }}</span>
       </span>
-      <span
-        v-if="thread !== undefined"
-        class="thread"
-        :style="`background-color: ${threadColor[0]}; color: ${threadColor[1]}`"
-        >Thread #{{ thread }}</span
-      >
     </h3>
     <h3 v-else class="author">
       <img :src="user.image" alt="" class="author__icon" />
       <span class="author__info">
         <span class="author__name">{{ longName }}</span>
       </span>
+    </h3>
+    <div class="info">
       <span
         class="channel"
-        :style="`background-color: ${channelColor[0]}; border-color: ${channelColor[0]} color: ${channelColor[1]}`"
+        :style="`background-color: ${channelColor[0]}; border-color: ${channelColor[0]}; color: ${channelColor[1]}`"
       >
         {{ prefixedChannel }}
       </span>
@@ -34,7 +30,7 @@
       >
         Thread #{{ thread }}
       </span>
-    </h3>
+    </div>
     <div v-if="message.blocks" class="blocks">
       <div
         class="blocks__block"
@@ -221,6 +217,7 @@ const threadColor = computed<[string, string]>(() => {
     display: flex;
     align-items: center;
     gap: 0.6rem;
+    margin-top: 0.6rem;
 
     font-size: 1.6rem;
     font-weight: 400;
@@ -231,42 +228,46 @@ const threadColor = computed<[string, string]>(() => {
       border-radius: var(--border-radius-s);
     }
 
-    &__name,
-    &__channel {
+    &__name {
       font-weight: 700;
     }
   }
 
-  .thread,
-  .channel {
-    padding: 0 0.6rem;
+  .info {
+    position: absolute;
+    top: 0;
+    right: 0;
 
-    border-radius: 2.4rem;
-    border-width: 0.2rem;
-    border-style: solid;
+    transform: translateY(-100%);
 
-    font-size: 1.2rem;
-    font-weight: 500;
-  }
+    .thread,
+    .channel {
+      padding: 0 0.6rem;
 
-  .channel {
-    margin-left: auto;
-  }
+      border-radius: 2.4rem;
+      border-width: 0.2rem;
+      border-style: solid;
 
-  .thread {
-    margin-left: var(--space-small);
+      font-size: 1.2rem;
+      font-weight: 500;
+    }
 
-    background-color: transparent;
+    .thread {
+      margin-left: var(--space-small);
 
-    text-transform: uppercase;
+      background-color: transparent;
+
+      text-transform: uppercase;
+    }
   }
 
   .blocks {
     &__block {
       image {
         display: block;
-
+        height: auto;
         max-width: 100%;
+        margin-bottom: var(--space-small);
       }
     }
   }
