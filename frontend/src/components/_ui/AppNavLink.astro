@@ -14,7 +14,7 @@ const isHeaderLinkActive = () => {
     return currentPath === "/" ? "page" : false;
   } else if (link.path === "/experiments/") {
     return currentPath.startsWith(removeTrailingSlash(link.path)) &&
-      !currentPath.startsWith("/experiments/custom-templates")
+      (!currentPath.startsWith("/experiments/custom-templates") && !currentPath.startsWith("/experiments/starters"))
       ? "page"
       : false;
   } else {
@@ -24,15 +24,16 @@ const isHeaderLinkActive = () => {
   }
 };
 ---
-
-<a
-  href={link.path}
-  class="appNavLink"
-  data-before={link.label}
-  aria-current={isHeaderLinkActive()}
->
-  {link.label}
-</a>
+  <li>
+  <a
+    href={link.path}
+    class="appNavLink"
+    data-before={link.label}
+    aria-current={isHeaderLinkActive()}
+  >
+    {link.label}
+  </a>
+</li>
 
 <style lang="scss" scoped>
   .appNavLink {
@@ -64,7 +65,7 @@ const isHeaderLinkActive = () => {
 
       position: absolute;
       left: 0;
-      top: calc(100% - 0.1rem);
+      top: calc(100% + 0.4rem);
 
       display: block;
       height: 0.2rem;
@@ -79,7 +80,7 @@ const isHeaderLinkActive = () => {
     }
 
     &:hover {
-      background-color: var(--grey-200);
+      background-color: var(--grey-300);
 
       text-decoration: none;
     }

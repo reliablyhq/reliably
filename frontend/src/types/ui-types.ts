@@ -8,6 +8,7 @@ export interface PageHeaderAction {
 export interface NavLink {
   path: string;
   label: string;
+  separator?: boolean;
 }
 
 export interface RadarChartDataSet {
