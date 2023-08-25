@@ -1,0 +1,29 @@
+---
+import AppNavLink from "@/components/_ui/AppNavLink.astro";
+import type { NavLink } from "@/types/ui-types";
+// import { removeTrailingSlash } from "@/utils/strings";
+
+export interface Props {
+  group: NavLink[];
+}
+
+const { group } = Astro.props;
+---
+
+<ul class="appNavGroup">
+  {group.map((link) => <AppNavLink link={link} />)}
+</ul>
+
+<style lang="scss" scoped>
+  .appNavGroup {
+    display: flex;
+    gap: var(--space-small);
+    margin: 0;
+    padding: 0;
+    // padding-left: .8rem;
+
+    background-color: var(--grey-200);
+    border-radius: var(--border-radius-s);
+    list-style-type: none;
+  }
+</style>
