@@ -235,10 +235,8 @@ const threadColor = computed<[string, string]>(() => {
 
   .info {
     position: absolute;
-    top: 0;
-    right: 0;
-
-    transform: translateY(-100%);
+    top: var(-space-small);
+    right: var(--space-small);
 
     .thread,
     .channel {
