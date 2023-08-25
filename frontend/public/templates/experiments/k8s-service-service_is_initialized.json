@@ -1,0 +1,41 @@
+{
+  "metadata": {
+    "name": "service_is_initialized",
+    "labels": [
+      "Service",
+      "Kubernetes"
+    ],
+    "annotations": null
+  },
+  "spec": {
+    "provider": "chaostoolkit",
+    "type": "experiment",
+    "schema": {
+      "configuration": []
+    },
+    "template": {
+      "version": "1.0.0",
+      "title": "Check if a service is initialized",
+      "contributions": {},
+      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
+      "tags": [
+        "Service",
+        "Kubernetes"
+      ],
+      "configuration": {},
+      "extensions": [],
+      "method": [
+        {
+          "name": "service-is-initialized",
+          "type": "probe",
+          "provider": {
+            "type": "python",
+            "module": "chaosk8s.service.probes",
+            "func": "service_is_initialized",
+            "arguments": {}
+          }
+        }
+      ]
+    }
+  }
+}
