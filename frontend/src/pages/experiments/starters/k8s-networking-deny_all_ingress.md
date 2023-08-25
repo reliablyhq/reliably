@@ -47,7 +47,7 @@ type: action
 | Name               | Type   | Default   | Required | Title          | Description                              |
 | ------------------ | ------ | --------- | -------- | -------------- | ---------------------------------------- |
 | **ns**             | string | "default" | Yes      | Namespace      |                                          |
-| **label_selectors** | mapping | null      | No      | Label Selectors | Pod label selectors to target with the action |
+| **label_selectors** | string | null      | No      | Label Selectors | Pod label selectors to target with the action |
 
 Convenient helper rule to deny all ingress network to all pods in a namespace,
 unless `label_selectors`, in which case, only matching pods will be impacted.
