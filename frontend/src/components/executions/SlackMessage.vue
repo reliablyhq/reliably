@@ -23,7 +23,7 @@
       </span>
       <span
         class="channel"
-        :style="`background-color: ${channelColor[0]}; border-color: ${channelColor[0]} color: ${channelColor[1]}`"
+        :style="`background-color: ${channelColor[0]}; border-color: ${channelColor[0]}; color: ${channelColor[1]}`"
       >
         {{ prefixedChannel }}
       </span>
