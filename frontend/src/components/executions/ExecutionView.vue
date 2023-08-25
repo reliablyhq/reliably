@@ -68,7 +68,7 @@
           {{ exec.result.experiment.title }}
         </a>
         <span v-if="exec.plan_id"
-          >with plan
+          >&nbsp;with plan
           <a :href="`/plans/view/?id=${exec.plan_id}`">{{
             exec.plan_id
           }}</a></span
