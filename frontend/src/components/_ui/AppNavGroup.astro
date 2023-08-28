@@ -16,14 +16,28 @@ const { group } = Astro.props;
 
 <style lang="scss" scoped>
   .appNavGroup {
+    position: relative;
+
     display: flex;
     gap: var(--space-small);
     margin: 0;
-    padding: 0;
-    // padding-left: .8rem;
+    padding: .4rem var(--space-small);
 
-    background-color: var(--grey-200);
-    border-radius: var(--border-radius-s);
     list-style-type: none;
+  }
+
+  .appNavGroup + .appNavGroup {
+    &::before {
+      content: "";
+
+      position: absolute;
+      left: 0;
+
+      display: block;
+      height: 3.5rem;
+      width: .1rem;
+
+      background-color: var(--grey-600);
+    }
   }
 </style>
