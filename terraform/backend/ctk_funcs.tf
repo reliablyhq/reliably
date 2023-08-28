@@ -11,7 +11,7 @@ resource "google_storage_bucket" "default" {
 data "archive_file" "default" {
   type        = "zip"
   output_path = "/tmp/ctk-release-checker-function-source.zip"
-  source_dir  = "ctk/release-checker/"
+  source_dir  = "../../ctk/release-checker/"
 }
 
 resource "google_storage_bucket_object" "object" {
