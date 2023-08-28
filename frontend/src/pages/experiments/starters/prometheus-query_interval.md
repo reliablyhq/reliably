@@ -59,7 +59,7 @@ type: probe
 | **query**   | string  |         | Yes      | Query        | Range query to run                                                                   |
 | **start**   | string  |         | Yes      | Period Start | When to start the query from. Passed as RFC 3339 or relative such as "5 minutes ago" |
 | **end**     | string  |         | Yes      | Period End   | When to start the query from. Passed as RFC 3339 or relative such as "2 minutes ago" |
-| **step**    | integer | 1       | No       | Step         | Ranque query step                                                                    |
+| **step**    | integer | 1       | No       | Step         | Range query step                                                                     |
 | **timeout** | number  | null    | No       | Timeout      | How long to wait to fetch the results for the query                                  |
 
 **Signature**
