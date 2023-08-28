@@ -1,5 +1,5 @@
 ---
-name: describe_instance_fleet
+name: describe_instance_group
 target: AWS
 category: EMR
 type: probe
