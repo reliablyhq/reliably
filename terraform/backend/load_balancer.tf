@@ -180,7 +180,7 @@ resource "google_compute_url_map" "default" {
   }
 
   host_rule {
-    hosts        = ["chaostoolkit.org"]
+    hosts        = ["releases.chaostoolkit.org"]
     path_matcher = "ctkreleasepaths"
   }
 
@@ -200,7 +200,7 @@ resource "google_compute_url_map" "default" {
     default_service = module.lb-http.backend_services["ctk-release-checker"].self_link
 
     path_rule {
-      paths   = ["/releases/latest"]
+      paths   = ["/latest"]
       service = module.lb-http.backend_services["ctk-release-checker"].self_link
 
     }
