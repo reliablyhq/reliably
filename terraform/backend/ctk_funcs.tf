@@ -50,8 +50,8 @@ resource "google_compute_region_network_endpoint_group" "ctk_release_service" {
   name                  = "ctk-release-checker-neg"
   network_endpoint_type = "SERVERLESS"
   region                = var.google_region
-  cloud_run {
-    service = google_cloudfunctions2_function.default.name
+  cloud_function {
+    function = google_cloudfunctions2_function.default.name
   }
 }
 
