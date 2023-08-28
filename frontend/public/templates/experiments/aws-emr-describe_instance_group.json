@@ -1,10 +1,7 @@
 {
   "metadata": {
-    "name": "describe_instance_fleet",
-    "labels": [
-      "EMR",
-      "AWS"
-    ],
+    "name": "describe_instance_group",
+    "labels": ["EMR", "AWS"],
     "annotations": null
   },
   "spec": {
@@ -37,10 +34,7 @@
       "title": "Describe a single EMR instance group",
       "contributions": {},
       "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
-      "tags": [
-        "EMR",
-        "AWS"
-      ],
+      "tags": ["EMR", "AWS"],
       "configuration": {
         "cluster_id": {
           "type": "env",
@@ -58,12 +52,12 @@
       "extensions": [],
       "method": [
         {
-          "name": "describe-instance-fleet",
+          "name": "describe-instance-group",
           "type": "probe",
           "provider": {
             "type": "python",
             "module": "chaosaws.emr.probes",
-            "func": "describe_instance_fleet",
+            "func": "describe_instance_group",
             "arguments": {
               "cluster_id": "${cluster_id}",
               "group_id": "${group_id}"

@@ -1,10 +1,7 @@
 {
   "metadata": {
     "name": "create_cluster",
-    "labels": [
-      "AWS",
-      "EKS"
-    ],
+    "labels": ["AWS", "EKS"],
     "annotations": null
   },
   "spec": {
@@ -28,10 +25,7 @@
       "title": "Delete the given EKS cluster",
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
-      "tags": [
-        "AWS",
-        "EKS"
-      ],
+      "tags": ["AWS", "EKS"],
       "configuration": {
         "name": {
           "type": "env",
@@ -42,12 +36,12 @@
       "extensions": [],
       "method": [
         {
-          "name": "create-cluster",
+          "name": "delete-cluster",
           "type": "action",
           "provider": {
             "type": "python",
             "module": "chaosaws.eks.actions",
-            "func": "create_cluster",
+            "func": "delete_cluster",
             "arguments": {
               "name": "${name}"
             }
