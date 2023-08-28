@@ -54,9 +54,9 @@ type: action
 | Name                | Type    | Default | Required | Title              | Description                                       |
 | ------------------- | ------- | ------- | -------- | ------------------ | ------------------------------------------------- |
 | **name**            | string  |         | Yes      | Name               | Name of the parameter to set                      |
-| **value**           | string  |         | Yes      | Calue              | Value for the parameter                           |
+| **value**           | string  |         | Yes      | Value              | Value for the parameter                           |
 | **description**     | string  | null    | No       | Description        |                                                   |
-| **type**            | string  | null    | No       | Parameter Type     | Type such as String |
+| **type**            | string  | null    | No       | Parameter Type     | Type such as String                               |
 | **key_id**          | string  | null    | No       | KMS Key ID         | KMS key identifier to encrypt the value           |
 | **overwrite**       | boolean | false   | No       | Overwrite          | If the parameter exists, should it be overwritten |
 | **allowed_pattern** | string  | null    | No       | Validation Pattern | Regex to validate the parameter value             |
