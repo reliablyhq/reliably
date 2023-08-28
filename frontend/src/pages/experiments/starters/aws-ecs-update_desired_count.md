@@ -1,5 +1,5 @@
 ---
-name: update_container_instances_state
+name: update_desired_count
 target: AWS
 category: ECS
 type: action
