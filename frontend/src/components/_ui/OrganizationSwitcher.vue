@@ -82,7 +82,8 @@ onMounted(async () => {
     cursor: pointer;
     list-style: none;
 
-    font-weight: 700;
+    color: var(--text-color-bright);
+    font-weight: 500;
 
     &:hover {
       background-color: var(--switcher-summary-background-hover);

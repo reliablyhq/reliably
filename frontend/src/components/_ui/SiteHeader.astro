@@ -107,9 +107,13 @@ const currentPath = Astro.url.pathname;
         display: none;
       }
       &__nav {
-        display: flex;
-        gap: var(--space-small);
-        padding-bottom: .6rem;
+        display: inline-flex;
+        // gap: var(--space-medium);
+        margin-bottom: .8rem;
+        // padding-bottom: .6rem;
+
+        background-color: var(--grey-200);
+        border-radius: var(--border-radius-s);
       }
     }
   }
