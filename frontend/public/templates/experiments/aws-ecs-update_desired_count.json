@@ -66,12 +66,12 @@
       "extensions": [],
       "method": [
         {
-          "name": "update-container-instances-state",
+          "name": "update-desired-count",
           "type": "action",
           "provider": {
             "type": "python",
             "module": "chaosaws.ecs.actions",
-            "func": "update_container_instances_state",
+            "func": "update_desired_count",
             "arguments": {
               "cluster": "${cluster}",
               "service": "${service}",
