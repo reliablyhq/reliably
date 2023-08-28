@@ -38,7 +38,7 @@ resource "google_cloudfunctions2_function" "default" {
 
   service_config {
     max_instance_count = 1
-    available_memory   = "128M"
+    available_memory   = "512M" # minimum required per https://cloud.google.com/run/docs/configuring/services/memory-limits
     timeout_seconds    = 60
   }
 }
