@@ -5,7 +5,7 @@ category: AZ:EKS
 type: action
 module: azchaosaws.eks.actions
 description: |
-  Rolls back the subnet(s), EC2 instance(s), ASG(s) that were affected by the fail_az action
+  Rolls back the subnet(s), EKS instance(s), ASG(s) that were affected by the fail_az action
 layout: src/layouts/ActivityLayout.astro
 ---
 
