@@ -1,5 +1,5 @@
 ---
-name: describe_service
+name: describe_tasks
 target: AWS
 category: ECS
 type: probe
