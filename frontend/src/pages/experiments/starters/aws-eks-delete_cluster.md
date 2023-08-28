@@ -1,5 +1,5 @@
 ---
-name: create_cluster
+name: delete_cluster
 target: AWS
 category: EKS
 type: action
