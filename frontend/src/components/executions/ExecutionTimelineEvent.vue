@@ -103,11 +103,17 @@
           <dl>
             <div>
               <dt>Status</dt>
-              <dd>{{ event.details.status }}</dd>
+              <dd v-if="event.details.status !== undefined">
+                {{ event.details.status }}
+              </dd>
+              <dd v-else>-</dd>
             </div>
             <div>
               <dt>Duration (seconds)</dt>
-              <dd>{{ event.details.duration }}</dd>
+              <dd v-if="event.details.duration !== undefined">
+                {{ event.details.duration }}
+              </dd>
+              <dd v-else>-</dd>
             </div>
           </dl>
           <dl v-if="event.details.exception">
@@ -160,11 +166,14 @@
             </div>
             <div v-else>
               <dt>Output</dt>
-              <dd>
+              <dd v-if="event.details.output !== null">
                 <JsonViewer
                   :json="JSON.stringify(event.details.output, null, 2)"
                   :no-padding="true"
                 />
+              </dd>
+              <dd v-else>
+                Output will be displayed when activity has completed
               </dd>
             </div>
           </dl>

@@ -424,6 +424,7 @@ const buildTimeline = () => {
             title: r.activity.name,
             subtitle: `${type} starts`,
             type: type,
+            details: r,
             date: r.start,
           });
         } else {
