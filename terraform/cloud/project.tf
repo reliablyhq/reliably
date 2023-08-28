@@ -22,9 +22,7 @@ resource "google_project_service" "service" {
     "vpcaccess.googleapis.com",
     "run.googleapis.com",
     "monitoring.googleapis.com",
-    "secretmanager.googleapis.com",
-    "cloudbuild.googleapis.com",
-    "cloudfunctions.googleapis.com"
+    "secretmanager.googleapis.com"
   ])
 
   service = each.key
