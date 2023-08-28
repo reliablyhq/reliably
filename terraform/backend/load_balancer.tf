@@ -131,6 +131,35 @@ module "lb-http" {
         oauth2_client_secret = null
       }
     }
+
+    ctk-release-checker = {
+      description             = "Chaos Toolkit Release Checker"
+      enable_cdn              = false
+      port_name               = null
+      protocol                = "HTTP"
+      compression_mode        = "DISABLED"
+      custom_request_headers  = null
+      custom_response_headers = null
+      edge_security_policy    = null
+      security_policy         = google_compute_security_policy.cloud-armor-security-policy[0].id
+
+      log_config = {
+        enable      = true
+        sample_rate = 1.0
+      }
+
+      groups = [
+        {
+          group = google_compute_region_network_endpoint_group.ctk_release_service.id
+        }
+      ]
+
+      iap_config = {
+        enable               = false
+        oauth2_client_id     = null
+        oauth2_client_secret = null
+      }
+    }
   }
 }
 
@@ -150,6 +179,11 @@ resource "google_compute_url_map" "default" {
     path_matcher = "proxypaths"
   }
 
+  host_rule {
+    hosts        = ["chaostoolkit.org"]
+    path_matcher = "ctkreleasepaths"
+  }
+
   path_matcher {
     name            = "proxypaths"
     default_service = module.lb-http.backend_services["pypi-proxy"].self_link
@@ -157,6 +191,17 @@ resource "google_compute_url_map" "default" {
     path_rule {
       paths   = ["/pypi", "/pypi/*"]
       service = module.lb-http.backend_services["pypi-proxy"].self_link
+
+    }
+  }
+
+  path_matcher {
+    name            = "ctkreleasepaths"
+    default_service = module.lb-http.backend_services["ctk-release-checker"].self_link
+
+    path_rule {
+      paths   = ["/releases/latest"]
+      service = module.lb-http.backend_services["ctk-release-checker"].self_link
 
     }
   }
