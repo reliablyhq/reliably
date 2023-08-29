@@ -97,6 +97,11 @@
                   @update-configuration="updateConfiguration"
                 />
               </li>
+              <li v-if="temp.manifest.spec.schema.configuration.length === 0">
+                <strong>
+                  This experiment doesn't require any configuration.
+                </strong>
+              </li>
               <li>
                 <details class="inputWrapper inputWrapper--details">
                   <summary>Contributions and tags</summary>
