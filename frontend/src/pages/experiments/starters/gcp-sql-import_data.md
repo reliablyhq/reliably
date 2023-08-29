@@ -60,7 +60,7 @@ type: action
 | **storage_uri**         | string  |         | Yes      | Storage URI              | Cloud Storage URI of the SQL/CSV dump |
 | **database**            | string  |         | Yes      | Database                 | Name of the database to import into   |
 | **project_id**          | string  | null    | No       | Project ID               | Google Cloud Project identifier       |
-| **file_type**           | string  | "sql"   | No       | Dump file type: sql, csv |
+| **file_type**           | string  | "sql"   | No       | Data File                | Dump file type: sql, csv              |
 | **import_user**         | string  | null    | No       | Import User              | Name of the user to import with       |
 | **table**               | string  | null    | No       | Table                    | Name of the table to import           |
 | **columns**             | list    | null    | No       | Columns                  | Which columns to import               |
