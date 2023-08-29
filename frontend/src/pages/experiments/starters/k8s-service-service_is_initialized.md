@@ -44,12 +44,12 @@ type: probe
 
 **Arguments**
 
-| Name               | Type   | Default   | Required | Title          | Description                              |
-| ------------------ | ------ | --------- | -------- | -------------- | ---------------------------------------- |
-| **ns**             | string | "default" | Yes      | Namespace      |                                          |
-| **name** | string | null | No      | Service Name | Name of a service or use the label selector below |
-| **label_selector** | string | null | No      | Service Label Selector | Label selector or use the service name above |
-| **raise_if_service_not_initialized** | bool | false | No      | Should we raise an error or return a boolean when not initialized? |
+| Name               | Type   | Default   | Required | Title                  | Description                              |
+| ------------------ | ------ | --------- | -------- | ---------------------- | ---------------------------------------- |
+| **ns**             | string | "default" | Yes      | Namespace              |                                          |
+| **name**           | string | null      | No       | Service Name           | Name of a service or use the label selector below |
+| **label_selector** | string | null      | No       | Service Label Selector | Label selector or use the service name above |
+| **raise_if_service_not_initialized** | bool | false | No      | Fail Action if Service Not Initialized | Should we raise an error or return a boolean when not initialized? |
 
 **Signature**
 
