@@ -3,7 +3,7 @@ name: object_exists
 target: AWS
 category: S3
 type: action
-module: chaosaws.s3.actions
+module: chaosaws.s3.probes
 description: Validate that an object exists in a S3 bucket
 layout: src/layouts/ActivityLayout.astro
 ---
