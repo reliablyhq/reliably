@@ -32,6 +32,9 @@ variable "registry_public_base_url" {}
 variable "registry_internal_base_url" {}
 variable "proxy_image_name" {}
 
+# chaostoolkit
+variable "ctk_releases_checker_domain" {}
+
 # features
 variable "feature_enable_container_deployment" {
   default = "0"

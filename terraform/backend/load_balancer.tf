@@ -10,7 +10,7 @@ module "lb-http" {
 
   ssl                             = true
   ssl_policy                      = google_compute_ssl_policy.ssl_policy.id
-  managed_ssl_certificate_domains = [var.domain, var.proxy_domain]
+  managed_ssl_certificate_domains = [var.domain, var.proxy_domain, var.ctk_releases_checker_domain]
   random_certificate_suffix       = false
   use_ssl_certificates            = false
   https_redirect                  = true
@@ -180,7 +180,7 @@ resource "google_compute_url_map" "default" {
   }
 
   host_rule {
-    hosts        = ["releases.chaostoolkit.org"]
+    hosts        = [var.ctk_releases_checker_domain]
     path_matcher = "ctkreleasepaths"
   }
 
