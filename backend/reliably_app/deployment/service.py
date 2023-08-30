@@ -1,7 +1,7 @@
 import sys
-from typing import Dict, List
+from typing import Annotated, Dict, List
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import UUID4
@@ -200,5 +200,44 @@ async def delete(
         )
 
     await crud.delete_deployment(db, dep_id)
+
+    return None
+
+
+@router.put(
+    "/{dep_id}",
+    response_model=None,
+    status_code=status.HTTP_200_OK,
+    description="Delete the given deployment",
+    tags=["Deployment"],
+    summary="Delete the given deployment",
+    responses={
+        status.HTTP_200_OK: {
+            "model": None,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "deployment not found",
+        },
+    },
+)
+async def update(
+    dep_id: UUID4,
+    new_deployment: Annotated[schemas.DeploymentCreate, Body()],
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    if not await crud.does_deployment_belong_to_org(
+        db,
+        org.id,  # type: ignore
+        dep_id,  # type: ignore
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    dep = await crud.get_deployment(db, dep_id)
+    if not dep:  # pragma: no cover
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    await crud.update_deployment(db, dep, new_deployment)
 
     return None

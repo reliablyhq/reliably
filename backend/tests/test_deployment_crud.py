@@ -211,3 +211,57 @@ async def test_does_deployment_belong_to_org(stack_ready, fake: Faker):
             await crud.does_deployment_belong_to_org(db, uuid.uuid4(), dep.id)
             is False
         )
+
+
+@pytest.mark.anyio
+async def test_update_deployment(stack_ready, fake: Faker):
+    org_id = str(uuid.uuid4())
+    name = fake.name()
+    repo = "https://github.com/my/repo"
+    gh_dep_name = fake.name()
+    username = fake.user_name()
+    token = secrets.token_hex(16)
+
+    dc = schemas.DeploymentCreate(
+        name=name,
+        definition=schemas.DeploymentGitHubDefinition(
+            repo=repo, username=username, token=token
+        ),
+    )
+
+    async with SessionLocal() as db:
+        dep = await crud.create_deployment(db, org_id, dc)
+        assert dep.id is not None
+
+    async with SessionLocal() as db:
+        db_dep = await crud.get_deployment(db, dep.id)
+
+    assert db_dep.id == dep.id
+    assert db_dep.org_id == org_id
+    assert db_dep.name == dep.name
+    assert db_dep.definition == dep.definition
+
+    username = fake.user_name()
+    token = secrets.token_hex(16)
+
+    new_dc = schemas.DeploymentCreate(
+        name=name,
+        definition=schemas.DeploymentGitHubDefinition(
+            repo=repo, username=username, token=token
+        ),
+    )
+
+    async with SessionLocal() as db:
+        await crud.update_deployment(db, db_dep, new_dc)
+
+    async with SessionLocal() as db:
+        new_db_dep = await crud.get_deployment(db, dep.id)
+
+    assert db_dep.id == new_db_dep.id
+    assert db_dep.org_id == new_db_dep.org_id
+    assert db_dep.name == new_db_dep.name
+    assert db_dep.definition != new_db_dep.definition
+
+    dc = schemas.Deployment.model_validate(new_db_dep, from_attributes=True)
+    assert dc.definition.username == username
+    assert dc.definition.clear_token == token
