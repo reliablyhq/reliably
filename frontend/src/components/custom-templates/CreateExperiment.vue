@@ -93,7 +93,7 @@
             >
               Your steady-state hypothesis is currently empty.
               <button
-                @click.prevent="openPopulateHypothesis"
+                @click.prevent="addActivity('ssh', 'before', 0)"
                 class="button button--inline"
               >
                 Add probes</button
@@ -112,14 +112,84 @@
             >
               Your method is currently empty.
               <button
-                @click.prevent="openPopulateMethod"
+                @click.prevent="addActivity('method', 'before', 0)"
                 class="button button--inline"
               >
                 Add probes and actions</button
               >.
             </div>
             <div v-else class="experimentConfiguration__block">
-              {{ fullModeTemplate.method }}
+              <details
+                v-for="(activity, index) in fullModeTemplate.method"
+                class="activitySettings"
+                :key="index"
+                open="true"
+              >
+                <summary class="activitySettings__header">
+                  <h4 class="activitySettings__title">
+                    {{ activity.manifest.metadata.name }}
+                  </h4>
+                  <div class="activitySettings__labels">
+                    <TagList :tags="activity.manifest.metadata.labels" />
+                  </div>
+                  <p class="activitySettings__description">
+                    {{ activity.manifest.spec.template.title }}
+                  </p>
+                  <span class="activitySettings__chevron"><ChevronDown /></span>
+                  <button
+                    v-if="index === 0"
+                    class="activitySettings__add activitySettings__add--before hasTooltip hasTooltip--center-right"
+                    label="Add before"
+                    aria-label="Add before"
+                    @click.prevent="addActivity('method', 'before', index)"
+                  >
+                    <PlusIcon />
+                    <span class="screen-reader-text">Add before</span>
+                  </button>
+                  <button
+                    class="activitySettings__add activitySettings__add--after hasTooltip hasTooltip--center-right"
+                    label="Add after"
+                    aria-label="Add after"
+                    @click.prevent="addActivity('method', 'after', index)"
+                  >
+                    <PlusIcon />
+                    <span class="screen-reader-text">Add after</span>
+                  </button>
+                  <button
+                    class="activitySettings__remove button button--icon hasTooltip hasTooltip--bottom-center"
+                    label="Remove activity"
+                    aria-label="Remove activity"
+                    @click.prevent="removeActivity('method', index)"
+                  >
+                    <TrashIcon />
+                  </button>
+                </summary>
+                <form class="form">
+                  <ul class="configurationFields list-reset">
+                    <li
+                      v-for="(field, fieldIndex) in activity.manifest.spec
+                        .schema.configuration"
+                      class="configurationField"
+                      :key="fieldIndex"
+                    >
+                      <CreateExperimentField
+                        :configuration="field"
+                        :index="fieldIndex"
+                        @update-configuration="updateConfiguration"
+                      />
+                    </li>
+                    <li
+                      v-if="
+                        temp.manifest.spec.schema.configuration.length === 0
+                      "
+                    >
+                      <strong>
+                        This experiment doesn't require any configuration.
+                      </strong>
+                    </li>
+                  </ul>
+                </form>
+              </details>
             </div>
           </div>
           <div>
@@ -134,7 +204,7 @@
             >
               Your rollbacks are currently empty.
               <button
-                @click.prevent="openPopulateRollbacks"
+                @click.prevent="addActivity('rollbacks', 'before', 0)"
                 class="button button--inline"
               >
                 Add actions</button
@@ -144,6 +214,13 @@
               {{ fullModeTemplate.rollbacks }}
             </div>
           </div>
+          <li>
+            <details class="inputWrapper inputWrapper--details">
+              <summary>Contributions and tags</summary>
+              <ExperimentContributions v-model="contributions" />
+              <ExperimentTags v-model="tags" />
+            </details>
+          </li>
         </section>
         <section v-else class="experimentConfiguration">
           <form class="form">
@@ -225,7 +302,12 @@
     @close="closePopulateHypothesis"
   >
     <template #title>Add a probe to your SSH</template>
-    <template #content> Probe selector </template>
+    <template #content>
+      <div>
+        Add to SSH <strong>{{ populateType }} index {{ populateIndex }}</strong>
+      </div>
+      <div>Next: Display Probe selector</div>
+    </template>
   </ModalWindow>
   <ModalWindow
     v-if="isPopulateMethodDisplayed"
@@ -234,7 +316,13 @@
     @close="closePopulateMethod"
   >
     <template #title>Add an action or probe to your method</template>
-    <template #content> Action/Probe selector </template>
+    <template #content>
+      <div>
+        Add to Method
+        <strong>{{ populateType }} index {{ populateIndex }}</strong>
+      </div>
+      <div>Next: Display Action/Probe selector</div>
+    </template>
   </ModalWindow>
   <ModalWindow
     v-if="isPopulateRollbacksDisplayed"
@@ -243,7 +331,13 @@
     @close="closePopulateRollbacks"
   >
     <template #title>Add an action to your rollbacks</template>
-    <template #content> Action selector </template>
+    <template #content>
+      <div>
+        Add to Rollbacks
+        <strong>{{ populateType }} index {{ populateIndex }}</strong>
+      </div>
+      <div>Next: Display Action selector</div>
+    </template>
   </ModalWindow>
 </template>
 
@@ -274,6 +368,11 @@ import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
+import TagList from "@/components/_ui/TagList.vue";
+import ChevronDown from "@/components/svg/ChevronDown.vue";
+import PlusIcon from "@/components/svg/PlusIcon.vue";
+import TrashIcon from "@/components/svg/TrashIcon.vue";
+
 import { hasProp } from "@/utils/objects";
 
 const isLoading = ref(true);
@@ -520,6 +619,9 @@ function closePopulateHypothesis() {
   isPopulateHypothesisDisplayed.value = false;
 }
 
+const populateIndex = ref<number | null>(null);
+const populateType = ref<string | null>(null);
+
 const isPopulateMethodDisplayed = ref<boolean>(false);
 function openPopulateMethod() {
   isPopulateMethodDisplayed.value = true;
@@ -534,6 +636,24 @@ function openPopulateRollbacks() {
 }
 function closePopulateRollbacks() {
   isPopulateRollbacksDisplayed.value = false;
+}
+
+function addActivity(to: string, where: string, index: number) {
+  console.log(`adding to ${to} before position ${index}`);
+  populateIndex.value = index;
+  populateType.value = where;
+
+  if (to === "ssh") {
+    openPopulateHypothesis();
+  } else if (to === "method") {
+    openPopulateMethod();
+  } else if (to === "rollbacks") {
+    openPopulateRollbacks();
+  }
+}
+
+function removeActivity(from: string, index: number) {
+  console.log(`removing from ${from} at position ${index}`);
 }
 
 /*
@@ -694,6 +814,108 @@ onMounted(async () => {
 
         background-color: var(--section-background);
         border-radius: var(--border-radius-s);
+      }
+
+      .activitySettings {
+        position: relative;
+
+        background-color: var(--section-background);
+        border-radius: var(--border-radius-s);
+
+        &__header {
+          padding: var(--space-small);
+
+          cursor: pointer;
+          list-style: none;
+        }
+
+        &__title {
+          margin-top: 0;
+          margin-bottom: 0;
+
+          font-family: var(--monospace-font);
+        }
+
+        &__chevron {
+          position: absolute;
+          top: var(--space-small);
+          right: var(--space-small);
+
+          display: block;
+          height: 2.4rem;
+
+          transform: rotate(-90deg);
+          transform-origin: center center;
+          transition: transform 0.3s ease-in-out;
+
+          svg {
+            height: 2.4rem;
+          }
+        }
+
+        &__add {
+          position: absolute;
+          left: -1.2rem;
+
+          display: grid;
+          place-content: center;
+          padding: 0;
+          height: 2.2rem;
+          width: 2.2rem;
+
+          background-color: var(--grey-300);
+          border: 0.1rem solid var(--grey-400);
+          border-radius: 50%;
+          cursor: pointer;
+          opacity: 0;
+
+          color: var(--text-color-bright);
+
+          pointer-events: none;
+
+          transition: all 0.1s ease-in-out;
+
+          &--before {
+            top: 0;
+            transform: translateY(calc(-100% + 1rem));
+          }
+
+          &--after {
+            top: 100%;
+            transform: translateY(-1rem);
+          }
+
+          svg {
+            height: 1.8rem;
+          }
+        }
+
+        &__remove {
+          position: absolute;
+          top: 50%;
+          left: 100%;
+
+          opacity: 0;
+
+          pointer-events: none;
+          transform: translate(-25%, -50%);
+          transition: all 0.1s ease-in-out;
+        }
+
+        &[open] {
+          .activitySettings__chevron {
+            transform: rotate(0);
+          }
+        }
+
+        &:hover {
+          .activitySettings__add,
+          .activitySettings__remove {
+            opacity: 1;
+
+            pointer-events: all;
+          }
+        }
       }
     }
 
