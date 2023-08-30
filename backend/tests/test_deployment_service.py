@@ -523,3 +523,67 @@ async def test_cannot_delete_deployment_if_used_by_plan(
         headers=headers,
     )
     assert response.status_code == 200
+
+
+@pytest.mark.anyio
+async def test_update_deployment(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.name()
+    repo = "https://github.com/my/repo"
+    username = fake.name()
+    token = secrets.token_hex(16)
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": name,
+            "definition": {
+                "type": "github",
+                "repo": repo,
+                "username": username,
+                "token": token,
+            },
+        },
+    )
+    assert response.status_code == 201
+    d = response.json()
+    dep_id = d["id"]
+
+    name = fake.name()
+    repo = "https://github.com/my/repo2"
+    token = secrets.token_hex(16)
+
+    response = await client.put(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments/{dep_id}",
+        headers=headers,
+        json={
+            "name": name,
+            "definition": {
+                "type": "github",
+                "repo": repo,
+                "username": username,
+                "token": token,
+            }
+        }
+    )
+    assert response.status_code == 200
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments/{dep_id}",
+        headers=headers,
+    )
+    nd = response.json()
+
+    assert response.status_code == 200
+    assert d["id"] == nd["id"]
+    assert d["name"] != nd["name"]
+    assert d["definition"] != nd["definition"]
+    assert nd["name"] == name
+    assert nd["definition"]["type"] == "github"
+    assert nd["definition"]["repo"] == repo
+    assert nd["definition"]["username"] == username

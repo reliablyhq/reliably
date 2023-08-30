@@ -1,7 +1,7 @@
 from typing import List, cast
 
 from pydantic import UUID4
-from sqlalchemy import asc, delete, func, select
+from sqlalchemy import asc, delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,6 +14,7 @@ __all__ = [
     "get_deployments",
     "delete_deployment",
     "count_deployments",
+    "update_deployment",
 ]
 
 
@@ -80,3 +81,18 @@ async def does_deployment_belong_to_org(
         .where(models.Deployment.org_id == str(org_id))
     )
     return result.scalar() is not None
+
+
+async def update_deployment(
+    db: AsyncSession,
+    dep: models.Deployment,
+    new_dep: schemas.DeploymentCreate,
+) -> None:
+    df = schemas.dump_to_dict(new_dep)
+    await db.execute(
+        update(models.Deployment)
+        .where(models.Deployment.id == str(dep.id))
+        .where(models.Deployment.org_id == str(dep.org_id))
+        .values(name=new_dep.name, definition=df["definition"])
+    )
+    await db.commit()
