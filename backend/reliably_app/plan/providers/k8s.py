@@ -1,6 +1,7 @@
 import asyncio
 import base64
 import logging
+import secrets
 import ssl
 from typing import Any, Dict, List, Tuple, Union, cast
 from urllib.parse import urlparse
@@ -36,13 +37,17 @@ async def execute_plan(
 
     timezone: str | None = None
     pattern: str | None = None
+    is_cron = False
     if plan.definition.schedule.type == "cron":
         pattern = plan.definition.schedule.pattern
         timezone = plan.definition.schedule.timezone
+        is_cron = True
 
     d = cast(
         deployment.schemas.DeploymentKubernetesJobDefinition, dep.definition
     )
+
+    job_name = get_job_name(plan, is_cron)
 
     await asyncio.to_thread(
         apply_job,
@@ -51,6 +56,7 @@ async def execute_plan(
         org_id,
         user_id,
         str(plan.id),
+        job_name,
         pattern,
         timezone,
     )
@@ -61,6 +67,7 @@ async def execute_plan(
             event,
             d,
             plan_id,
+            job_name,
             namespace=d.namespace,
             is_cron=False if pattern is None else True,
         ),
@@ -146,6 +153,7 @@ def apply_job(
     org_id: str,
     user_id: str,
     plan_id: str,
+    job_name: str,
     pattern: str | None,
     timezone: str | None,
 ) -> None:
@@ -154,22 +162,22 @@ def apply_job(
     cfg = load_kubernetes_config(dep)
     api_client = client.ApiClient(configuration=cfg)
 
-    if pattern:
-        job = create_cron_job(plan_id, dep, pattern, timezone)
-    else:
-        job = create_oneshot_job(plan_id, dep)
+    name = job_name
 
-    add_labels(job, plan_id, org_id)
+    if pattern:
+        job = create_cron_job(plan_id, dep, name, pattern, timezone)
+    else:
+        job = create_oneshot_job(plan_id, dep, name)
+
+    add_labels(job, plan_id, org_id, name)
 
     pod_template = get_pod_template(job)
     add_environment_vars(pod_template["spec"], plan_id, user_id, org_id, tk)
-    add_labels(pod_template, plan_id, org_id)
-
-    name = f"reliably-plan-{plan_id}"
+    add_labels(pod_template, plan_id, org_id, name)
 
     if settings.DEPLOYMENT_STRATEGY == "k8s":
-        secret = create_secret(job, tk, plan_id)
-        add_labels(secret, plan_id, org_id)
+        secret = create_secret(job, tk, plan_id, name)
+        add_labels(secret, plan_id, org_id, name)
 
         v1 = client.CoreV1Api(api_client=api_client)
         try:
@@ -217,12 +225,12 @@ def delete_job(
     cfg = load_kubernetes_config(dep)
     k8s_client = client.ApiClient(configuration=cfg)
 
-    name = f"reliably-plan-{plan_id}"
-
-    logger.debug(f"Deleting Kubernetes job {name}")
     batchv1 = client.BatchV1Api(api_client=k8s_client)
     try:
         if is_cron:
+            name = f"reliably-plan-{plan_id}"
+            logger.debug(f"Deleting Kubernetes job {name}")
+
             batchv1.delete_namespaced_cron_job(
                 name=name,
                 namespace=dep.namespace,
@@ -231,13 +239,24 @@ def delete_job(
                 ),
             )
         else:
-            batchv1.delete_namespaced_job(
-                name=name,
-                namespace=dep.namespace,
-                body=client.V1DeleteOptions(
-                    propagation_policy="Foreground", grace_period_seconds=5
+            jobs = cast(
+                client.V1JobList,
+                batchv1.list_namespaced_job(
+                    namespace=dep.namespace,
+                    label_selector=f"reliably.com/plan={plan_id}",
                 ),
             )
+
+            for job in cast(List[client.V1Job], jobs.items):
+                name = cast(client.V1ObjectMeta, job.metadata).name
+                logger.debug(f"Deleting Kubernetes job {name}")
+                batchv1.delete_namespaced_job(
+                    name=name,
+                    namespace=dep.namespace,
+                    body=client.V1DeleteOptions(
+                        propagation_policy="Foreground", grace_period_seconds=5
+                    ),
+                )
     except client.rest.ApiException as e:
         logger.debug(
             f"Failed to delete Kubernetes Job: {str(e)}", exc_info=True
@@ -260,9 +279,11 @@ def delete_job(
             )
 
 
-def add_labels(o: Dict[str, Any], plan_id: str, org_id: str) -> None:
+def add_labels(
+    o: Dict[str, Any], plan_id: str, org_id: str, job_name: str
+) -> None:
     md = o.setdefault("metadata", {})
-    md["name"] = f"reliably-plan-{plan_id}"
+    md["name"] = job_name
 
     labels = md.setdefault("labels", {})
     labels["reliably.com/plan"] = plan_id
@@ -281,9 +302,8 @@ def create_secret(
     job: Dict[str, Any],
     tk: str,
     plan_id: str,
+    name: str,
 ) -> Dict[str, Any]:
-    name = f"reliably-plan-{plan_id}"
-
     toml = f"""
 [service]
 token="{tk}"
@@ -377,7 +397,9 @@ def add_environment_vars(
 
 
 def create_oneshot_job(
-    plan_id: str, dep: deployment.schemas.DeploymentKubernetesJobDefinition
+    plan_id: str,
+    dep: deployment.schemas.DeploymentKubernetesJobDefinition,
+    name: str,
 ) -> Dict[str, Any]:
     p: Dict[str, Any] | None
     if dep.use_default_manifest:
@@ -405,7 +427,7 @@ def create_oneshot_job(
         "apiVersion": "batch/v1",
         "kind": "Job",
         "metadata": {
-            "name": f"reliably-plan-{plan_id}",
+            "name": name,
             "labels": p["metadata"].get("labels", {}),
             "annotations": p["metadata"].get("annotations", {}),
         },
@@ -415,9 +437,17 @@ def create_oneshot_job(
     return job
 
 
+def get_job_name(plan: schemas.Plan, is_cron: bool = False) -> str:
+    if not is_cron:
+        return f"reliably-plan-{str(plan.id)}-{secrets.token_hex(4)}"
+
+    return f"reliably-plan-{str(plan.id)}"
+
+
 def create_cron_job(
     plan_id: str,
     dep: deployment.schemas.DeploymentKubernetesJobDefinition,
+    name: str,
     pattern: str,
     timezone: str | None,
 ) -> Dict[str, Any]:
@@ -447,7 +477,7 @@ def create_cron_job(
         "apiVersion": "batch/v1",
         "kind": "CronJob",
         "metadata": {
-            "name": f"reliably-plan-{plan_id}",
+            "name": name,
             "labels": p["metadata"].get("labels", {}),
             "annotations": p["metadata"].get("annotations", {}),
         },
@@ -552,10 +582,11 @@ async def supervise_job(
     event: asyncio.Event,
     dep: deployment.schemas.DeploymentKubernetesJobDefinition,
     plan_id: str,
+    job_name: str,
     namespace: str,
     is_cron: bool,
 ) -> None:
-    name = f"reliably-plan-{plan_id}"
+    name = job_name
     logger.debug(f"Started supervision of Kubernetes job for plan {plan_id}")
 
     cfg = load_kubernetes_config(dep)
