@@ -153,6 +153,7 @@ async def create_cloud_run_job(
                 job_name,
                 labels,
                 envs,
+                sa_email,
                 plan,
                 dep,
                 args,
@@ -317,6 +318,7 @@ async def replace_job(
     job_name: str,
     labels: Dict[str, str],
     envs: List,
+    sa_email: str | None,
     plan: schemas.Plan,
     dep: deployment.schemas.DeploymentReliablyCloudDefinition,
     args: List[str],
@@ -332,6 +334,9 @@ async def replace_job(
     tpl = current_job["spec"]["template"]
     md = tpl["metadata"]
     md["annotations"] = annotations
+
+    sp = tpl["spec"]["template"]["spec"]
+    sp["serviceAccountName"] = sa_email
 
     ct = tpl["spec"]["template"]["spec"]["containers"][0]
     ct["image"] = dep.image
