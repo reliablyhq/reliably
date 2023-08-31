@@ -336,7 +336,7 @@ async def replace_job(
     ct = tpl["spec"]["template"]["spec"]["containers"][0]
     ct["image"] = dep.image
     ct["args"] = args
-    ct["envs"] = envs
+    ct["env"] = envs
 
     async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
         client.base_url = httpx.URL(base_url)
