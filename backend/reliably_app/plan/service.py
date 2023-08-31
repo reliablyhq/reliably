@@ -248,7 +248,7 @@ async def get_next_schedulable(
         },
     },
 )
-async def post(
+async def rerun(
     request: Request,
     background_tasks: BackgroundTasks,
     plan: models.Plan = Depends(validators.valid_plan),
@@ -256,6 +256,9 @@ async def post(
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> None:
+    if plan.definition["schedule"]["type"] == "cron":
+        raise HTTPException(status.HTTP_400_BAD_REQUEST)
+
     attrs = {
         "org_id": str(org.id),
         "plan_id": str(plan.id),

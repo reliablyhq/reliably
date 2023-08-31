@@ -1,8 +1,8 @@
 import asyncio
 import io
 import logging
-from base64 import b64encode
-from typing import cast
+from base64 import b64decode, b64encode
+from typing import Tuple, cast
 from urllib.parse import urlparse
 
 import httpx
@@ -146,7 +146,7 @@ async def configure_workflow(
     org_id = str(plan.org_id)
 
     yaml = YAML(typ="safe", pure=True)
-    w = await get_repository_workflow(git)
+    w, w_sha = await get_repository_workflow(git, plan_id)
     workflow = yaml.load(w)
 
     workflow["name"] = f"Reliably Plan {plan_id}"
@@ -212,9 +212,25 @@ async def configure_workflow(
                 "message": f"Add workflow for Plan {plan_id}",
                 "committer": {"name": git.actor, "email": git.email},
                 "content": b64encode(content).decode("utf-8"),
+                "sha": w_sha,
             },
         )
-        if r.status_code == 201:
+        # no changes to the plan so we need to manually trigger the dispatch
+        if r.status_code == 200:
+            logger.debug(f"Triggering workflow {gh_workflow_id}")
+            r = await h.post(
+                f"{url}/dispatches",
+                headers={
+                    "Accept": "application/vnd.github+json",
+                    "Authorization": f"Bearer {git.token.get_secret_value()}",
+                    "X-GitHub-Api-Version": "2022-11-28",
+                },
+                json={
+                    "ref": git.ref,
+                },
+            )
+            return gh_workflow_id
+        elif r.status_code == 201:
             logger.debug(
                 f"Workflow {gh_workflow_id} added to repository {git.repo}"
             )
@@ -325,9 +341,24 @@ async def delete_workflow(plan: schemas.Plan, git: GitHubContext) -> None:
 
 
 async def get_repository_workflow(
-    git: GitHubContext, default: bytes = DEFAULT_WORKFLOW
-) -> bytes:
-    async with httpx.AsyncClient(http2=True) as h:
+    git: GitHubContext, plan_id: str, default: bytes = DEFAULT_WORKFLOW
+) -> Tuple[bytes, str | None]:
+    async with httpx.AsyncClient(http2=True, timeout=60) as h:
+        url = f"{git.content_base_url}/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa
+        r = await h.get(
+            url,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": f"Bearer {git.token.get_secret_value()}",
+            },
+        )
+
+        if r.status_code == 200:
+            payload = r.json()
+            sha = payload["sha"]
+            if payload["encoding"] == "base64":
+                return b64decode(payload["content"]), sha
+
         url = f"{git.content_base_url}/.github/workflows/reliably-plan.yaml"
         r = await h.get(
             url,
@@ -338,13 +369,13 @@ async def get_repository_workflow(
         )
 
         if r.status_code == 404:
-            return default
+            return default, None
 
         if r.status_code > 399:
             logger.warning(
                 f"Failed to fetch from {url}: {r.status_code} - {r.text}"
             )
-            return default
+            return default, None
 
         logger.debug(f"Using workflow from {url}")
-        return r.text.encode("utf-8")
+        return r.text.encode("utf-8"), None

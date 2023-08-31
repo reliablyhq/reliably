@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import secrets
 from typing import Dict, List, Tuple, cast
 from urllib.parse import urlparse
 
@@ -117,6 +118,13 @@ def get_endpoint_info(domain: str) -> Tuple[str, str]:
     return (p.scheme, p.netloc)
 
 
+def get_job_name(plan: schemas.Plan, is_cron: bool = False) -> str:
+    if not is_cron:
+        return f"reliably-plan-{str(plan.id)}-{secrets.token_hex(4)}"
+
+    return f"reliably-plan-{str(plan.id)}"
+
+
 def run_container(
     plan: schemas.Plan,
     dep: deployment.schemas.DeploymentContainerDefinition,
@@ -128,7 +136,8 @@ def run_container(
 ) -> str:
     settings = get_settings()
 
-    name = str(plan.id)
+    is_cron = plan.definition.schedule.type == "cron"
+    name = get_job_name(plan, is_cron)
     logger.info(f"Trying to create Docker container with name '{name}'")
 
     v = {}
@@ -183,6 +192,11 @@ def run_container(
             volumes=v,
             environment=variables,
             working_dir=dep.working_dir,
+            labels={
+                "plan_id": str(plan.id),
+                "org_id": str(org_id),
+                "user_id": str(user_id),
+            },
         )
     except Exception:
         logger.error("Failed to launch Docker container", exc_info=True)
@@ -198,21 +212,21 @@ def stop_and_remove_container(
     dep: deployment.schemas.DeploymentContainerDefinition,
     env: environment.schemas.Environment | None,
 ) -> None:
-    name = str(plan.id)
-    logger.info(f"Trying to remove Docker container named '{name}'")
+    plan_id = str(plan.id)
+    logger.info(f"Trying to remove Docker container for plan '{plan_id}'")
 
     client = docker.from_env()
     try:
-        c = client.containers.get(name)
+        ctns = client.containers.list(filters={"label": f"plan_id={plan_id}"})
     except NotFound:
         return None
 
     # logs = c.logs()
     # logger.info(f"Container [ID: {c.id}] logs: {logs}")
 
-    c.remove(force=True)
-
-    logger.info(f"Removed Docker container [ID: {c.id}]")
+    for c in ctns:
+        c.remove(force=True)
+        logger.info(f"Removed Docker container [ID: {c.id}]")
 
 
 async def create_agent_token(plan_id: str, org_id: str, user_id: str) -> str:
