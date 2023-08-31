@@ -229,3 +229,43 @@ async def get_next_schedulable(
     return await crud.get_next_schedulable_plan(
         db, org.id, agt.id, deployment_type  # type: ignore
     )
+
+
+@router.post(
+    "/{plan_id}/run",
+    response_model=None,
+    status_code=status.HTTP_200_OK,
+    description="Run a plan again in an organinzation",
+    tags=["Plan"],
+    summary="Run a plan again",
+    responses={
+        status.HTTP_200_OK: {
+            "model": None,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Plan was not found",
+        },
+    },
+)
+async def post(
+    request: Request,
+    background_tasks: BackgroundTasks,
+    plan: models.Plan = Depends(validators.valid_plan),
+    user: account.models.User = Depends(with_user_in_org),
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    attrs = {
+        "org_id": str(org.id),
+        "plan_id": str(plan.id),
+        "user_id": str(user.id),
+    }
+    with span("run-plan", attributes=attrs):
+        background_tasks.add_task(
+            schedule_plan,
+            schemas.Plan.model_validate(plan, from_attributes=True),
+            org_id=str(org.id),
+            user_id=str(user.id),
+            request=request,
+        )
