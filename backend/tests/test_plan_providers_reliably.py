@@ -125,14 +125,17 @@ async def test_reliably_execute_plan(stack_ready, application):
         respx_mock.get(
             f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs/plan-{plan_id}",  # noqa
         ).mock(
-            return_value=Response(
-                200,
-                json={
-                    "status": {
-                        "conditions": [{"type": "Ready", "status": "True"}]
-                    }
-                },
-            )
+            side_effect=[
+                Response(404),
+                Response(
+                    200,
+                    json={
+                        "status": {
+                            "conditions": [{"type": "Ready", "status": "True"}]
+                        }
+                    },
+                )
+            ]
         )
 
         respx_mock.post(
@@ -263,6 +266,12 @@ async def test_execute_plan_with_error(stack_ready, application):
             "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
         ).mock(return_value=Response(200, text="my-project"))
 
+        respx_mock.get(
+            f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs/plan-{plan_id}",  # noqa
+        ).mock(
+            return_value=Response(404),
+        )
+
         with pytest.raises(PlanFailedError):
             await rbly.execute_plan(
                 p,
@@ -346,3 +355,146 @@ async def test_reliably_delete_plan(stack_ready, application):
     
     with mock_gcp_calls(with_delete=True, plan_id=str(plan_id)):
         await rbly.delete_plan(p, d, environment.schemas.Environment.model_validate(env, from_attributes=True))
+
+
+@pytest.mark.anyio
+async def test_reliably_rerun_plan(stack_ready, application):
+    d = deployment.schemas.DeploymentCreate(
+        name="hello",
+        definition=deployment.schemas.DeploymentReliablyCloudDefinition.model_validate(  # noqa
+            dict(
+                location="europe-west-1",
+            )
+        ),
+    )
+
+    async with SessionLocal() as db:
+        oc = organization.schemas.OrganizationCreate(name="hello")
+        org = await organization.crud.create_org(db, oc)
+        assert org.id is not None
+    org_id = str(org.id)
+    prefix = get_org_id_hash_prefix(org_id)
+
+    dc = experiment.schemas.ExperimentCreate(
+        definition=ujson.dumps({"title": "hello world"})
+    )
+
+    async with SessionLocal() as db:
+        exp = await experiment.crud.create_experiment(db, org.id, dc)
+        assert exp.id is not None
+
+    e = environment.schemas.EnvironmentCreate(
+        name="my-env",
+        envvars=environment.schemas.EnvironmentVars(
+            root=[{"var_name": "MY_VAR", "value": "hi"}]
+        ),
+        secrets=environment.schemas.EnvironmentSecrets(
+            root=[{"var_name": "MY_VAR", "value": "hi", "key": "blah"}]
+        )
+    )
+    async with SessionLocal() as db:
+        env = await environment.crud.create_environment(db, org.id, e)
+        assert env.id is not None
+
+    ei = environment.schemas.EnvironmentCreate(
+        name="my-integration-env",
+        envvars=[],
+        secrets=environment.schemas.EnvironmentSecrets(
+            root=[{"var_name": "MY_SEC_VAR", "value": "hey", "key": "boom"}]
+        )
+    )
+    async with SessionLocal() as db:
+        envint = await environment.crud.create_environment(db, org.id, ei)
+        assert envint.id is not None
+
+    i = integration.schemas.IntegrationCreate(
+        name="slack",
+        provider="slack",
+        environment=ei
+    )
+    async with SessionLocal() as db:
+        intg = await integration.crud.create_integration(db, org.id, i, envint.id)
+        assert intg.id is not None
+
+    plan_id = uuid.uuid4()
+    p = plan.schemas.Plan(
+        id=plan_id,
+        org_id=org_id,
+        created_date=datetime.utcnow(),
+        ref="myref",
+        status=plan.schemas.PlanStatus.creating,
+        definition=plan.schemas.PlanBase(
+            environment=plan.schemas.PlanReliablyEnvironment(id=str(env.id)),
+            deployment=plan.schemas.PlanDeployment(deployment_id=uuid.uuid4()),
+            schedule=plan.schemas.PlanScheduleNow(),
+            experiments=[str(exp.id)],
+        ),
+    )
+
+    user_id = str(uuid.uuid4())
+    async with SessionLocal() as db:
+        agt = await agent.crud.create_user_agent(org, user_id, True)
+        assert agt.id is not None
+
+    secret_name = f"{prefix}_RAT_{str(plan_id)}"
+
+    with respx.mock() as respx_mock:
+        respx_mock.put(
+            f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs/plan-{plan_id}"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.get(
+            f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs/plan-{plan_id}",  # noqa
+        ).mock(
+            side_effect=[
+                Response(
+                    200,
+                    json={
+                        "status": {
+                            "conditions": [{"type": "Ready", "status": "True"}]
+                        }
+                    },
+                ),
+                Response(
+                    200,
+                    json={
+                        "status": {
+                            "conditions": [{"type": "Ready", "status": "True"}]
+                        }
+                    },
+                )
+            ]
+        )
+
+        respx_mock.post(
+            f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs/plan-{plan_id}:run"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.get(
+            "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
+        ).mock(return_value=Response(200, json={"access_token": "abc"}))
+
+        respx_mock.get(
+            "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
+        ).mock(return_value=Response(200, text="my-project"))
+
+        await rbly.execute_plan(
+            p,
+            d,
+            environment.schemas.Environment.model_validate(env, from_attributes=True),
+            [
+                integration.schemas.IntegrationFull(
+                    id=str(intg.id),
+                    org_id=org_id,
+                    name=i.name,
+                    provider=i.provider,
+                    environment=environment.schemas.Environment.model_validate(
+                        envint,
+                        from_attributes=True
+                    )
+                )
+            ],
+            org.id,
+            user_id,
+            None
+        )

@@ -1,7 +1,7 @@
 import asyncio
 import logging
 import secrets
-from typing import List, Tuple, cast
+from typing import Any, Dict, List, Tuple, cast
 
 import httpx
 from starlette.requests import Request
@@ -135,42 +135,119 @@ async def create_cloud_run_job(
 
     envs = build_env(org_id, host, agent_token)
 
+    job_name = f"plan-{plan_id}"
+
+    annotations = get_annotations(dep, org_id, plan_id)
+    args = get_args(plan_id)
+    nonce = secrets.token_hex(8)
+    attributes = get_attributes(org_id, plan_id, job_name, nonce)
+
+    if plan.definition.schedule.type != "cron":
+        current_job = await get_job(base_url, project_id, tk, job_name)
+        if current_job:
+            await replace_job(
+                base_url,
+                project_id,
+                tk,
+                job_name,
+                labels,
+                envs,
+                sa_email,
+                plan,
+                dep,
+                args,
+                annotations,
+                attributes,
+                nonce,
+            )
+        else:
+            await create_job(
+                base_url,
+                project_id,
+                tk,
+                job_name,
+                labels,
+                envs,
+                sa_email,
+                plan,
+                dep,
+                args,
+                annotations,
+                attributes,
+                nonce,
+            )
+
+        await wait_for_job_readyness(
+            base_url, project_id, tk, job_name, plan_id, attributes
+        )
+    else:
+        await schedule_cron_job(
+            base_url, project_id, tk, job_name, plan, dep, attributes
+        )
+
+
+def get_annotations(
+    dep: deployment.schemas.DeploymentReliablyCloudDefinition,
+    org_id: str,
+    plan_id: str,
+) -> Dict[str, str]:
+    return {
+        "client.knative.dev/user-image": dep.image,
+        "run.googleapis.com/client-name": "reliably",
+        "run.googleapis.com/launch-stage": "BETA",
+        "reliably.com/org": str(org_id),
+        "reliably.com/plan": plan_id,
+    }
+
+
+def get_args(plan_id: str) -> List[str]:
+    return [
+        "service",
+        "plan",
+        "execute",
+        "--set-status",
+        "--log-stdout",
+        "--load-environment",
+        plan_id,
+    ]
+
+
+def get_attributes(
+    org_id: str, plan_id: str, job_name: str, nonce: str
+) -> Dict[str, str]:
+    return {
+        "plan_id": plan_id,
+        "org_id": str(org_id),
+        "job": job_name,
+        "nonce": nonce,
+    }
+
+
+async def create_job(
+    base_url: str,
+    project_id: str,
+    gcp_token: str,
+    job_name: str,
+    labels: Dict[str, str],
+    envs: List,
+    sa_email: str | None,
+    plan: schemas.Plan,
+    dep: deployment.schemas.DeploymentReliablyCloudDefinition,
+    args: List[str],
+    annotations: Dict[str, str],
+    attributes: Dict[str, str],
+    nonce: str,
+) -> None:
+    plan_id = str(plan.id)
+
     async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
         client.base_url = httpx.URL(base_url)
         client.headers = httpx.Headers(
             {
                 "Accept": "application/json; charset=utf-8",
-                "Authorization": f"Bearer {tk}",
+                "Authorization": f"Bearer {gcp_token}",
             }
         )
-
-        annotations = {
-            "client.knative.dev/user-image": dep.image,
-            "run.googleapis.com/client-name": "reliably",
-            "run.googleapis.com/launch-stage": "BETA",
-            "reliably.com/org": str(org_id),
-            "reliably.com/plan": plan_id,
-        }
-
-        args = [
-            "service",
-            "plan",
-            "execute",
-            "--set-status",
-            "--log-stdout",
-            "--load-environment",
-            plan_id,
-        ]
-
-        job_name = f"plan-{plan_id}"
-        nonce = secrets.token_hex(8)
-
-        attributes = {
-            "plan_id": plan_id,
-            "org_id": str(org_id),
-            "job": job_name,
-            "nonce": nonce,
-        }
 
         with span("plan-create-job", attributes=attributes):
             r = await client.post(
@@ -184,6 +261,7 @@ async def create_cloud_run_job(
                         "labels": labels,
                         "name": job_name,
                         "namespace": project_id,
+                        "resourceVersion": secrets.token_hex(12),
                     },
                     "spec": {
                         "template": {
@@ -231,93 +309,219 @@ async def create_cloud_run_job(
                 f"{r.status_code}: {r.json()}"
             )
 
-        if plan.definition.schedule.type != "cron":
-            with span("plan-wait-to-be-ready", attributes=attributes):
-                for i in range(10):
-                    r = await client.get(
-                        f"/v1/namespaces/{project_id}/jobs/{job_name}?alt=json"
-                    )
 
-                    if r.status_code > 399:
-                        logger.error(
-                            "Failed to retrieve Reliably cloud job status: "
-                            f"{r.status_code} => {r.json()} "
-                            f"[PLAN: {str(plan.id)}]",
-                        )
-                        raise PlanFailedError(plan_id, "Internal Plan Error")
+async def replace_job(
+    base_url: str,
+    project_id: str,
+    gcp_token: str,
+    job_name: str,
+    labels: Dict[str, str],
+    envs: List,
+    sa_email: str | None,
+    plan: schemas.Plan,
+    dep: deployment.schemas.DeploymentReliablyCloudDefinition,
+    args: List[str],
+    annotations: Dict[str, str],
+    attributes: Dict[str, str],
+    nonce: str,
+) -> None:
+    plan_id = str(plan.id)
 
-                    j = r.json()
-                    logger.info(
-                        f"[Iteration {i}] Status of plan {plan_id}: {j}"
-                    )
-                    if "conditions" in j["status"]:
-                        condition = j["status"]["conditions"][-1]
+    async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
+        client.base_url = httpx.URL(base_url)
+        client.headers = httpx.Headers(
+            {
+                "Accept": "application/json; charset=utf-8",
+                "Authorization": f"Bearer {gcp_token}",
+            }
+        )
 
-                        if (
-                            condition["type"] == "Ready"
-                            and condition["status"] == "True"
-                        ):
-                            break
-                    await asyncio.sleep(0.5)
-                else:
-                    logger.error(
-                        f"Job for plan {plan_id} failed to get ready "
-                        f"[PLAN: {str(plan.id)}]",
-                    )
-                    raise PlanFailedError(plan_id, "Internal Plan Error")
-
-            with span("plan-ready-now-running-it", attributes=attributes):
-                logger.info(f"Job created for plan {plan_id}. Running it now")
-
-                r = await client.post(
-                    f"/v1/namespaces/{project_id}/jobs/{job_name}:run"
-                )
-
-                if r.status_code > 399:
-                    logger.error(
-                        "Failed to execute Reliably cloud job: "
-                        f"{r.status_code} => {r.json()} "
-                        f"[PLAN: {str(plan.id)}]",
-                    )
-                    raise PlanFailedError(plan_id, "Internal Plan Error")
-        else:
-            job_id = f"projects/{project_id}/locations/{dep.location}/jobs/{job_name}"  # noqa
-            target_url = f"{base_url}/v1/namespaces/{project_id}/jobs/{job_name}:run"  # noqa
-            sched_url = f"https://cloudscheduler.googleapis.com/v1/projects/{project_id}/locations/{dep.location}/jobs"  # noqa
-
-            plan_sched = settings.PLAN_SCHEDULER_SA
-            pattern = plan.definition.schedule.pattern
-            timezone = plan.definition.schedule.timezone or "Etc/UTC"
-            logger.info(
-                f"Scheduling plan {plan_id} with pattern: {pattern} in "
-                f"timezone {timezone}"
+        with span("plan-replace-job", attributes=attributes):
+            r = await client.put(
+                f"/v1/namespaces/{project_id}/jobs/{job_name}",
+                params={"alt": "json"},
+                json={
+                    "apiVersion": "run.googleapis.com/v1",
+                    "kind": "Job",
+                    "metadata": {
+                        "annotations": annotations,
+                        "labels": labels,
+                        "name": job_name,
+                        "namespace": project_id,
+                        "resourceVersion": secrets.token_hex(12),
+                    },
+                    "spec": {
+                        "template": {
+                            "metadata": {
+                                "annotations": annotations,
+                                "labels": {
+                                    "client.knative.dev/nonce": nonce,
+                                },
+                            },
+                            "spec": {
+                                "template": {
+                                    "spec": {
+                                        "serviceAccountName": sa_email,
+                                        "maxRetries": 0,
+                                        "containers": [
+                                            {
+                                                "image": dep.image,
+                                                "args": args,
+                                                "resources": {
+                                                    "limits": {
+                                                        "memory": "512Mi",
+                                                        "cpu": "1.0",
+                                                    }
+                                                },
+                                                "env": envs,
+                                            }
+                                        ],
+                                    }
+                                }
+                            },
+                        }
+                    },
+                },
             )
 
-            attributes["pattern"] = pattern
-            attributes["timezone"] = timezone
-            with span("plan-scheduling-now", attributes=attributes):
-                r = await client.post(
-                    sched_url,
-                    json={
-                        "name": job_id,
-                        "description": f"Schedule for plan {plan_id}",
-                        "schedule": pattern,
-                        "timeZone": timezone,
-                        "httpTarget": {
-                            "uri": target_url,
-                            "httpMethod": "POST",
-                            "oauthToken": {"serviceAccountEmail": plan_sched},
-                        },
-                    },
+            if r.status_code > 399:
+                logger.error(
+                    "Failed to replace Reliably cloud job"
+                    f"{r.status_code} => {r.json()} [PLAN: {str(plan.id)}]",
+                )
+                raise PlanFailedError(plan_id, "Internal Plan Error")
+
+            logger.info(
+                f"Plan {plan_id} replaced [{plan.definition.schedule.type}]: "
+                f"{r.status_code}: {r.json()}"
+            )
+
+
+async def wait_for_job_readyness(
+    base_url: str,
+    project_id: str,
+    gcp_token: str,
+    job_name: str,
+    plan_id: str,
+    attributes: Dict[str, str],
+) -> None:
+    async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
+        client.base_url = httpx.URL(base_url)
+        client.headers = httpx.Headers(
+            {
+                "Accept": "application/json; charset=utf-8",
+                "Authorization": f"Bearer {gcp_token}",
+            }
+        )
+
+        with span("plan-wait-to-be-ready", attributes=attributes):
+            for i in range(10):
+                r = await client.get(
+                    f"/v1/namespaces/{project_id}/jobs/{job_name}?alt=json"
                 )
 
                 if r.status_code > 399:
                     logger.error(
-                        "Failed to schedule Reliably job to run periodically: "
-                        f"{r.status_code} => {r.text}"
-                        f"[PLAN: {str(plan.id)}]",
+                        "Failed to retrieve Reliably cloud job status: "
+                        f"{r.status_code} => {r.json()} "
+                        f"[PLAN: {plan_id}]",
                     )
                     raise PlanFailedError(plan_id, "Internal Plan Error")
+
+                j = r.json()
+                logger.info(f"[Iteration {i}] Status of plan {plan_id}: {j}")
+                if "conditions" in j["status"]:
+                    condition = j["status"]["conditions"][-1]
+
+                    if (
+                        condition["type"] == "Ready"
+                        and condition["status"] == "True"
+                    ):
+                        break
+                await asyncio.sleep(0.5)
+            else:
+                logger.error(
+                    f"Job for plan {plan_id} failed to get ready "
+                    f"[PLAN: {plan_id}]",
+                )
+                raise PlanFailedError(plan_id, "Internal Plan Error")
+
+        with span("plan-ready-now-running-it", attributes=attributes):
+            logger.info(f"Job created for plan {plan_id}. Running it now")
+
+            r = await client.post(
+                f"/v1/namespaces/{project_id}/jobs/{job_name}:run"
+            )
+
+            if r.status_code > 399:
+                logger.error(
+                    "Failed to execute Reliably cloud job: "
+                    f"{r.status_code} => {r.json()} "
+                    f"[PLAN: {plan_id}]",
+                )
+                raise PlanFailedError(plan_id, "Internal Plan Error")
+
+
+async def schedule_cron_job(
+    base_url: str,
+    project_id: str,
+    gcp_token: str,
+    job_name: str,
+    plan: schemas.Plan,
+    dep: deployment.schemas.DeploymentReliablyCloudDefinition,
+    attributes: Dict[str, str],
+) -> None:
+    settings = get_settings()
+    plan_id = str(plan.id)
+    job_id = f"projects/{project_id}/locations/{dep.location}/jobs/{job_name}"  # noqa
+    target_url = (
+        f"{base_url}/v1/namespaces/{project_id}/jobs/{job_name}:run"  # noqa
+    )
+    sched_url = f"https://cloudscheduler.googleapis.com/v1/projects/{project_id}/locations/{dep.location}/jobs"  # noqa
+
+    plan_sched = settings.PLAN_SCHEDULER_SA
+    pattern = plan.definition.schedule.pattern  # type: ignore
+    timezone = plan.definition.schedule.timezone or "Etc/UTC"  # type: ignore
+    logger.info(
+        f"Scheduling plan {plan_id} with pattern: {pattern} in "
+        f"timezone {timezone}"
+    )
+
+    attributes["pattern"] = pattern
+    attributes["timezone"] = timezone
+
+    async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
+        client.base_url = httpx.URL(base_url)
+        client.headers = httpx.Headers(
+            {
+                "Accept": "application/json; charset=utf-8",
+                "Authorization": f"Bearer {gcp_token}",
+            }
+        )
+
+        with span("plan-scheduling-now", attributes=attributes):
+            r = await client.post(
+                sched_url,
+                json={
+                    "name": job_id,
+                    "description": f"Schedule for plan {plan_id}",
+                    "schedule": pattern,
+                    "timeZone": timezone,
+                    "httpTarget": {
+                        "uri": target_url,
+                        "httpMethod": "POST",
+                        "oauthToken": {"serviceAccountEmail": plan_sched},
+                    },
+                },
+            )
+
+            if r.status_code > 399:
+                logger.error(
+                    "Failed to schedule Reliably job to run periodically: "
+                    f"{r.status_code} => {r.text}"
+                    f"[PLAN: {plan_id}]",
+                )
+                raise PlanFailedError(plan_id, "Internal Plan Error")
 
 
 async def create_agent_token(plan_id: str, org_id: str, user_id: str) -> str:
@@ -422,3 +626,22 @@ def build_env(
     envs.append({"name": "RELIABLY_SERVICE_TOKEN", "value": agent_token})
 
     return envs
+
+
+async def get_job(
+    base_url: str, project_id: str, gcp_token: str, job_name: str
+) -> Dict[str, Any] | None:
+    async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
+        client.base_url = httpx.URL(base_url)
+        client.headers = httpx.Headers(
+            {
+                "Accept": "application/json; charset=utf-8",
+                "Authorization": f"Bearer {gcp_token}",
+            }
+        )
+
+        r = await client.get(f"/v1/namespaces/{project_id}/jobs/{job_name}")
+        if r.status_code > 399:
+            return None
+
+        return r.json()
