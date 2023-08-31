@@ -1,6 +1,6 @@
 import uuid
 from contextlib import contextmanager
-import hashlib
+import json
 import pytest
 import respx
 import ujson
@@ -438,8 +438,27 @@ async def test_reliably_rerun_plan(stack_ready, application):
 
     secret_name = f"{prefix}_RAT_{str(plan_id)}"
 
+    job = {
+        "metadata": {},
+        "status": {
+            "conditions": [{"type": "Ready", "status": "True"}]
+        },
+        "spec": {
+            "template": {
+                "metadata": {},
+                "spec": {
+                    "template": {
+                        "spec": {
+                            "containers": [{}]
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     with respx.mock() as respx_mock:
-        respx_mock.put(
+        update_route = respx_mock.put(
             f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs/plan-{plan_id}"  # noqa
         ).mock(return_value=Response(200, json={}))
 
@@ -449,20 +468,12 @@ async def test_reliably_rerun_plan(stack_ready, application):
             side_effect=[
                 Response(
                     200,
-                    json={
-                        "status": {
-                            "conditions": [{"type": "Ready", "status": "True"}]
-                        }
-                    },
+                    json=job,
                 ),
                 Response(
                     200,
-                    json={
-                        "status": {
-                            "conditions": [{"type": "Ready", "status": "True"}]
-                        }
-                    },
-                )
+                    json=job,
+                ),
             ]
         )
 
@@ -477,6 +488,8 @@ async def test_reliably_rerun_plan(stack_ready, application):
         respx_mock.get(
             "http://metadata.google.internal/computeMetadata/v1/project/project-id"  # noqa
         ).mock(return_value=Response(200, text="my-project"))
+
+        d.definition.image = "ubuntu/rolling"
 
         await rbly.execute_plan(
             p,
@@ -498,3 +511,7 @@ async def test_reliably_rerun_plan(stack_ready, application):
             user_id,
             None
         )
+
+        ct = update_route.calls.last.request.content.decode("utf-8")
+        job = json.loads(ct)
+        assert job["metadata"]["annotations"]["client.knative.dev/user-image"] == d.definition.image

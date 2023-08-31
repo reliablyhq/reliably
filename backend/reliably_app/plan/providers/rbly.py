@@ -146,19 +146,18 @@ async def create_cloud_run_job(
         current_job = await get_job(base_url, project_id, tk, job_name)
         if current_job:
             await replace_job(
+                current_job,
                 base_url,
                 project_id,
                 tk,
                 job_name,
                 labels,
                 envs,
-                sa_email,
                 plan,
                 dep,
                 args,
                 annotations,
                 attributes,
-                nonce,
             )
         else:
             await create_job(
@@ -311,21 +310,33 @@ async def create_job(
 
 
 async def replace_job(
+    current_job: Dict[str, Any],
     base_url: str,
     project_id: str,
     gcp_token: str,
     job_name: str,
     labels: Dict[str, str],
     envs: List,
-    sa_email: str | None,
     plan: schemas.Plan,
     dep: deployment.schemas.DeploymentReliablyCloudDefinition,
     args: List[str],
     annotations: Dict[str, str],
     attributes: Dict[str, str],
-    nonce: str,
 ) -> None:
     plan_id = str(plan.id)
+
+    md = current_job["metadata"]
+    md["annotations"] = annotations
+    md["labels"] = labels
+
+    tpl = current_job["spec"]["template"]
+    md = tpl["metadata"]
+    md["annotations"] = annotations
+
+    ct = tpl["spec"]["template"]["spec"]["containers"][0]
+    ct["image"] = dep.image
+    ct["args"] = args
+    ct["envs"] = envs
 
     async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
         client.base_url = httpx.URL(base_url)
@@ -340,48 +351,7 @@ async def replace_job(
             r = await client.put(
                 f"/v1/namespaces/{project_id}/jobs/{job_name}",
                 params={"alt": "json"},
-                json={
-                    "apiVersion": "run.googleapis.com/v1",
-                    "kind": "Job",
-                    "metadata": {
-                        "annotations": annotations,
-                        "labels": labels,
-                        "name": job_name,
-                        "namespace": project_id,
-                        "resourceVersion": secrets.token_hex(12),
-                    },
-                    "spec": {
-                        "template": {
-                            "metadata": {
-                                "annotations": annotations,
-                                "labels": {
-                                    "client.knative.dev/nonce": nonce,
-                                },
-                            },
-                            "spec": {
-                                "template": {
-                                    "spec": {
-                                        "serviceAccountName": sa_email,
-                                        "maxRetries": 0,
-                                        "containers": [
-                                            {
-                                                "image": dep.image,
-                                                "args": args,
-                                                "resources": {
-                                                    "limits": {
-                                                        "memory": "512Mi",
-                                                        "cpu": "1.0",
-                                                    }
-                                                },
-                                                "env": envs,
-                                            }
-                                        ],
-                                    }
-                                }
-                            },
-                        }
-                    },
-                },
+                json=current_job,
             )
 
             if r.status_code > 399:
