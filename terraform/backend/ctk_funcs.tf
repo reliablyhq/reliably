@@ -72,6 +72,14 @@ resource "google_cloudfunctions2_function_iam_member" "release_checher" {
 }
 
 
+resource "google_cloud_run_service_iam_member" "cloud_run_release_checher" {
+  project  = google_cloudfunctions2_function.default.project
+  location = google_cloudfunctions2_function.default.location
+  service  = google_cloudfunctions2_function.default.name
+  role     = "roles/run.invoker"
+  member   = "serviceAccount:${google_service_account.release_checher_sa.email}"
+}
+
 resource "google_compute_region_network_endpoint_group" "ctk_release_service" {
   depends_on = [
     google_cloudfunctions2_function.default
