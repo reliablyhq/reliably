@@ -127,13 +127,15 @@
               >
                 <summary class="activitySettings__header">
                   <h4 class="activitySettings__title">
-                    {{ activity.manifest.metadata.name }}
+                    {{ activity.template.manifest.metadata.name }}
                   </h4>
                   <div class="activitySettings__labels">
-                    <TagList :tags="activity.manifest.metadata.labels" />
+                    <TagList
+                      :tags="activity.template.manifest.metadata.labels"
+                    />
                   </div>
                   <p class="activitySettings__description">
-                    {{ activity.manifest.spec.template.title }}
+                    {{ activity.template.manifest.spec.template.title }}
                   </p>
                   <span class="activitySettings__chevron"><ChevronDown /></span>
                   <button
@@ -167,15 +169,16 @@
                 <form class="form">
                   <ul class="configurationFields list-reset">
                     <li
-                      v-for="(field, fieldIndex) in activity.manifest.spec
-                        .schema.configuration"
+                      v-for="(field, fieldIndex) in activity.template.manifest
+                        .spec.schema.configuration"
                       class="configurationField"
                       :key="fieldIndex"
                     >
                       <CreateExperimentField
                         :configuration="field"
                         :index="fieldIndex"
-                        @update-configuration="updateConfiguration"
+                        :suffix="activity.suffix"
+                        @update-configuration="updateFullModeConfiguration"
                       />
                     </li>
                     <li
@@ -279,6 +282,12 @@
         </button>
       </div>
     </div>
+    <div>
+      <JsonViewer
+        :json="JSON.stringify(experiment, null, 2)"
+        :force-wrap="true"
+      />
+    </div>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
   <ModalWindow
@@ -303,9 +312,12 @@
   >
     <template #title>Add a probe to your SSH</template>
     <template #content>
-      <div>
-        Add to SSH <strong>{{ populateType }} index {{ populateIndex }}</strong>
-      </div>
+      <ActivitySelector
+        to="ssh"
+        :where="populateType!"
+        :index="populateIndex!"
+        @close="closePopulateHypothesis"
+      />
       <div>Next: Display Probe selector</div>
     </template>
   </ModalWindow>
@@ -317,11 +329,13 @@
   >
     <template #title>Add an action or probe to your method</template>
     <template #content>
-      <div>
-        Add to Method
-        <strong>{{ populateType }} index {{ populateIndex }}</strong>
-      </div>
-      <div>Next: Display Action/Probe selector</div>
+      <ActivitySelector
+        to="method"
+        :where="populateType!"
+        :index="populateIndex!"
+        @add-activity="insertActivity"
+        @close="closePopulateMethod"
+      />
     </template>
   </ModalWindow>
   <ModalWindow
@@ -332,11 +346,12 @@
   >
     <template #title>Add an action to your rollbacks</template>
     <template #content>
-      <div>
-        Add to Rollbacks
-        <strong>{{ populateType }} index {{ populateIndex }}</strong>
-      </div>
-      <div>Next: Display Action selector</div>
+      <ActivitySelector
+        to="rollbacks"
+        :where="populateType!"
+        :index="populateIndex!"
+        @close="closePopulateRollbacks"
+      />
     </template>
   </ModalWindow>
 </template>
@@ -350,6 +365,8 @@ import type {
   EnvConfiguration,
   ExperimentDefinition,
   Contributions,
+  Probe,
+  Action,
 } from "@/types/experiments";
 
 import type { Template } from "@/types/templates";
@@ -363,6 +380,7 @@ import { importExperiment } from "@/stores/experiments";
 
 import CreateExperimentField from "@/components/custom-templates/CreateExperimentField.vue";
 import ExperimentContributions from "@/components/experiments/ExperimentContributions.vue";
+import ActivitySelector from "@/components/activities/ActivitySelector.vue";
 import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
@@ -382,13 +400,24 @@ const temp = useStore(template);
 const experiment = ref<ExperimentDefinition | null>(null);
 
 const fullModeTemplate = ref<{
-  hypothesis: Template[];
-  method: Template[];
-  rollbacks: Template[];
+  hypothesis: {
+    template: Template;
+    suffix: string;
+  }[];
+  method: {
+    template: Template;
+    suffix: string;
+  }[];
+  rollbacks: {
+    template: Template;
+    suffix: string;
+  }[];
+  configuration: Configuration;
 }>({
   hypothesis: [],
   method: [],
   rollbacks: [],
+  configuration: {},
 });
 
 function getCurrentId() {
@@ -470,7 +499,8 @@ function updateConfiguration(
     | EnvConfiguration
     | null,
   index: number,
-  newStatus: boolean
+  newStatus: boolean,
+  suffix: string | undefined
 ) {
   if (experiment.value?.configuration !== undefined) {
     const target = experiment.value.configuration[key];
@@ -604,10 +634,24 @@ async function createExperiment() {
 }
 
 const isBuildModeActive = ref<boolean>(false);
+const suffixCounter = ref<number>(1);
 function buildFullExperiment() {
   if (temp.value !== null) {
-    fullModeTemplate.value.method.push(temp.value);
+    const suffix: string = `M${suffixCounter.value
+      .toString()
+      .padStart(3, "0")}`;
+    fullModeTemplate.value.method.push({
+      template: temp.value,
+      suffix: suffix,
+    });
+    const existingKeys = Object.keys(experiment.value!.configuration!);
+    existingKeys.forEach((key) => {
+      const suffixedKey: string = `key_${suffix}`;
+      fullModeTemplate.value.configuration[suffixedKey] =
+        experiment.value!.configuration![key];
+    });
   }
+  suffixCounter.value++;
   isBuildModeActive.value = true;
 }
 
@@ -639,7 +683,6 @@ function closePopulateRollbacks() {
 }
 
 function addActivity(to: string, where: string, index: number) {
-  console.log(`adding to ${to} before position ${index}`);
   populateIndex.value = index;
   populateType.value = where;
 
@@ -653,7 +696,130 @@ function addActivity(to: string, where: string, index: number) {
 }
 
 function removeActivity(from: string, index: number) {
-  console.log(`removing from ${from} at position ${index}`);
+}
+
+async function insertActivity(id: string, to: string) {
+  await fetchActionTemplate(id);
+  if (temp.value?.manifest.spec.template !== undefined) {
+    const suffixNumber: string = `M${suffixCounter.value
+      .toString()
+      .padStart(3, "0")}`;
+    let index: number =
+      populateType.value === "before"
+        ? populateIndex.value!
+        : populateIndex.value! + 1;
+    if (to === "method") {
+      fullModeTemplate.value.method.splice(index, 0, {
+        template: temp.value,
+        suffix: `M${suffixNumber}`,
+      });
+      const activity = temp.value.manifest.spec.template.method![0];
+      experiment.value?.method!.splice(index, 0, activity as Probe | Action);
+    } else if (to === "hypothesis") {
+      fullModeTemplate.value.hypothesis.splice(index, 0, {
+        template: temp.value,
+        suffix: `H${suffixNumber}`,
+      });
+    } else if (to === "rollbacks") {
+      fullModeTemplate.value.rollbacks.splice(index, 0, {
+        template: temp.value,
+        suffix: `R${suffixNumber}`,
+      });
+    }
+  }
+}
+
+function updateFullModeConfiguration(
+  key: string,
+  type: string,
+  value:
+    | string
+    | boolean
+    | number
+    | string[]
+    | Configuration
+    | EnvConfiguration
+    | null,
+  index: number,
+  newStatus: boolean,
+  suffix: string | undefined
+) {
+  if (experiment.value?.configuration !== undefined) {
+    const target = experiment.value.configuration[key];
+    if (
+      hasProp(target as object, "type") &&
+      (target as EnvConfiguration).type === "env"
+    ) {
+      if (value !== null && value !== undefined) {
+        (experiment.value.configuration[key] as EnvConfiguration).default =
+          value;
+      } else {
+        const evt = (experiment.value.configuration[key] as EnvConfiguration)
+          .env_var_type;
+        if (evt === "int" || evt === "float" || evt === "bool") {
+          delete (experiment.value.configuration[key] as EnvConfiguration)
+            .default;
+        } else if (evt === "str") {
+          (experiment.value.configuration[key] as EnvConfiguration).default =
+            "";
+        } else if (evt === "json") {
+          (experiment.value.configuration[key] as EnvConfiguration).default =
+            null;
+        } else {
+          delete (experiment.value.configuration[key] as EnvConfiguration)
+            .default;
+        }
+      }
+    } else {
+      let evt: string = "";
+      if (type === "string") {
+        evt = "str";
+      } else if (type === "integer") {
+        evt = "int";
+      } else if (type === "float") {
+        evt = "float";
+      } else if (type === "boolean") {
+        evt = "bool";
+      } else if (type === "object") {
+        evt = "json";
+      }
+      if (value !== null && value !== undefined) {
+        experiment.value.configuration[key] = {
+          key: key.toUpperCase(),
+          type: "env",
+          env_var_type: evt,
+          default: value,
+        };
+      } else if (evt === "int" || evt === "float" || evt === "bool") {
+        experiment.value.configuration[key] = {
+          key: key.toUpperCase(),
+          type: "env",
+          env_var_type: evt,
+        };
+      } else if (evt === "str") {
+        experiment.value.configuration[key] = {
+          key: key.toUpperCase(),
+          type: "env",
+          env_var_type: evt,
+          default: "",
+        };
+      } else if (evt === "json") {
+        experiment.value.configuration[key] = {
+          key: key.toUpperCase(),
+          type: "env",
+          env_var_type: evt,
+          default: null,
+        };
+      } else {
+        experiment.value.configuration[key] = {
+          key: key.toUpperCase(),
+          type: "env",
+          env_var_type: evt,
+        };
+      }
+    }
+  }
+  requiredFieldsStatus.value[index] = newStatus;
 }
 
 /*
@@ -821,6 +987,10 @@ onMounted(async () => {
 
         background-color: var(--section-background);
         border-radius: var(--border-radius-s);
+
+        &:not(:first-child) {
+          margin-top: var(--space-small);
+        }
 
         &__header {
           padding: var(--space-small);
