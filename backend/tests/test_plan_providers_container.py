@@ -127,9 +127,8 @@ async def test_container_execute_plan(stack_ready, application):
         )
 
         client = docker.from_env()
-        try:
-            client.containers.get(str(plan_id))
-        except NotFound:
+        ctns = client.containers.list(filters={"label": f"plan_id={plan_id}"})
+        if not ctns:
             pytest.fail("Container should have been created")
 
         await container.delete_plan(
