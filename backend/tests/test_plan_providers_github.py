@@ -1,6 +1,7 @@
 import json
+import secrets
 import uuid
-from base64 import b64decode
+from base64 import b64decode, b64encode
 from datetime import datetime
 from unittest.mock import patch
 
@@ -141,6 +142,10 @@ async def test_configure_workflow(stack_ready, settings: Settings):
             }
         }))
 
+        respx_mock.get(
+            f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
+        ).mock(return_value=Response(404, json={}))
+
         m = respx_mock.put(
             f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
         ).mock(return_value=Response(201, json={}))
@@ -255,6 +260,10 @@ async def test_configure_workflow_with_cron_schedule(stack_ready, settings: Sett
             }
         }))
 
+        respx_mock.get(
+            f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
+        ).mock(return_value=Response(404, json={}))
+
         m = respx_mock.put(
             f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
         ).mock(return_value=Response(201, json={}))
@@ -274,6 +283,7 @@ async def test_configure_workflow_with_cron_schedule(stack_ready, settings: Sett
         assert c["message"] == f"Add workflow for Plan {plan_id}"
         assert c["committer"]["email"] == context.email
         assert c["committer"]["name"] == context.actor
+        assert c["sha"] is None
 
         w = b64decode(c["content"].encode("utf-8")).decode("utf-8")
         yaml = YAML(typ="safe", pure=True)
@@ -416,6 +426,10 @@ async def test_execute_plan(stack_ready, settings: Settings):
             }
         }))
 
+        respx_mock.get(
+            f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
+        ).mock(return_value=Response(404, json={}))
+
         respx_mock.put(
             f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
         ).mock(return_value=Response(201, json={}))
@@ -427,3 +441,111 @@ async def test_execute_plan(stack_ready, settings: Settings):
         with patch("reliably_app.plan.providers.github.get_settings") as s:
             s.return_value = settings
             await github.execute_plan(p, d, org_id)
+
+
+@pytest.mark.anyio
+async def test_configure_workflow_from_existing_one(stack_ready, settings: Settings):
+    dep_id = uuid.uuid4()
+    org_id = str(uuid.uuid4())
+
+    d = deployment.schemas.DeploymentCreate(
+        name="hello",
+        definition=deployment.schemas.DeploymentGitHubDefinition.model_validate(
+            dict(
+                repo="https://github.com/my/repo",
+                name="my env",
+                token="secret",
+                username="jane",
+            )
+        ),
+    )
+
+    with patch("reliably_app.deployment.schemas.get_settings") as s:
+        s.return_value = settings
+        async with SessionLocal() as db:
+            dep = await deployment.crud.create_deployment(db, str(org_id), d)
+            d = deployment.schemas.Deployment.model_validate(dep, from_attributes=True)
+
+    exp_id = str(uuid.uuid4())
+    plan_id = uuid.uuid4()
+    p = plan.schemas.Plan(
+        id=plan_id,
+        org_id=org_id,
+        created_date=datetime.utcnow(),
+        ref="myref",
+        status=plan.schemas.PlanStatus.creating,
+        definition=plan.schemas.PlanBase(
+            environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
+            deployment=plan.schemas.PlanDeployment(deployment_id=str(d.id)),
+            schedule=plan.schemas.PlanScheduleNow(),
+            experiments=[exp_id],
+        ),
+    )
+
+    with respx.mock(base_url="https://api.github.com") as respx_mock:
+        w_sha = secrets.token_hex(8)
+
+        respx_mock.get(
+            f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
+        ).mock(return_value=Response(200, json={
+            "encoding": "base64",
+            "sha": w_sha,
+            "content": b64encode(github.DEFAULT_WORKFLOW).decode("utf-8")
+        }))
+
+        m = respx_mock.put(
+            f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
+        ).mock(return_value=Response(201, json={}))
+
+        with patch("reliably_app.plan.providers.github.get_settings") as m:
+            m.return_value = settings
+            with patch("reliably_app.deployment.schemas.get_settings") as s:
+                s.return_value = settings
+                context = github.prepare_context(p, d, org_id)
+                worflow_id = await github.configure_workflow(p, context)
+
+        assert m.called
+        assert worflow_id == f"reliably-plan-{plan_id}.yaml"
+
+        req = respx_mock.calls.last.request
+        c = json.loads(req.content.decode("utf-8"))
+        assert c["message"] == f"Add workflow for Plan {plan_id}"
+        assert c["committer"]["email"] == context.email
+        assert c["committer"]["name"] == context.actor
+        assert c["sha"] == w_sha
+
+        w = b64decode(c["content"].encode("utf-8")).decode("utf-8")
+        yaml = YAML(typ="safe", pure=True)
+        w = yaml.load(w)
+
+        assert "schedule" not in w["on"]
+        assert "workflow_dispatch" in w["on"]
+        assert w["on"]["workflow_dispatch"] == {}
+
+        assert (
+            w["jobs"]["execute-reliably-plan"]["environment"]
+            == context.env_name
+        )  # noqa: E501
+
+        j = w["jobs"]["execute-reliably-plan"]
+        assert j["steps"][1]["with"]["working-dir"] == context.plan_base_dir
+        assert j["steps"][1]["with"]["reliably-host"] == "example.com"
+        assert j["steps"][1]["with"]["plan-id"] == str(plan_id)
+        assert json.loads(
+            j["steps"][1]["with"]["reliably-experiment-extra"]
+        ) == [
+            {
+                "type": "url",
+                "provider": "github",
+                "topic": "commit",
+                "value": f"https://github.com/my/repo/tree/main/plans/{str(plan_id)}",  # noqa: E501
+            }
+        ]
+        assert (
+            j["steps"][1]["with"]["reliably-service-token"]
+            == r"${{ secrets.RELIABLY_SERVICE_TOKEN }}"
+        )
+        assert (
+            j["steps"][1]["with"]["github-token"]
+            == r"${{ secrets.GITHUB_TOKEN }}"
+        )
