@@ -1,3 +1,4 @@
+import json
 import uuid
 
 import pytest
@@ -537,3 +538,73 @@ async def test_get_next_schedulable(
     p = response.json()
 
     assert p is None
+
+
+@pytest.mark.anyio
+async def test_list_plan_executions(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    env_name = fake.name()
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": env_name,
+            "definition": {"type": "noop"},
+        },
+    )
+    assert response.status_code == 201
+    dep_id = response.json()["id"]
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": {}},
+    )
+    assert response.status_code == 201, response.json()
+    x = response.json()
+    x_id = x["id"]
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/plans",
+        headers=headers,
+        json={
+            "environment": {"type": "github", "name": env_name},
+            "deployment": {"deployment_id": dep_id},
+            "schedule": {"type": "now"},
+            "experiments": [x_id],
+        },
+    )
+    assert response.status_code == 201
+    plan = response.json()
+    plan_id = plan["id"]
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/plans/{plan_id}/executions",
+        headers=headers,
+    )
+    execs = response.json()
+
+    assert execs["count"] == 0
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{x_id}/executions",  # noqa
+        headers=headers,
+        json={"result": {}, "plan_id": plan_id},
+    )
+    assert response.status_code == 201
+    xc = response.json()
+    assert "id" in xc
+    assert xc["org_id"] == str(authed_org.id)
+    exec_id = xc["id"]
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/plans/{plan_id}/executions",
+        headers=headers,
+    )
+    execs = response.json()
+
+    assert execs["count"] == 1

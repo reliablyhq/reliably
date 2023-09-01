@@ -13,7 +13,7 @@ from fastapi import (
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from reliably_app import account, agent, organization
+from reliably_app import account, agent, execution, organization
 from reliably_app.dependencies.auth import with_user_in_org
 from reliably_app.dependencies.database import get_db
 from reliably_app.dependencies.org import valid_org
@@ -272,3 +272,44 @@ async def rerun(
             user_id=str(user.id),
             request=request,
         )
+
+
+@router.get(
+    "/{plan_id}/executions",
+    response_model=execution.schemas.Executions,
+    status_code=status.HTTP_200_OK,
+    description="Get plan executions",
+    tags=["Plan"],
+    summary="Get plan executions",
+    responses={
+        status.HTTP_200_OK: {
+            "model": execution.schemas.Executions,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Plan was not found",
+        },
+    },
+)
+async def get_executions(
+    page: int | None = Query(1, ge=1, le=sys.maxsize),
+    limit: int | None = Query(10, gt=0, le=10),
+    db: AsyncSession = Depends(get_db),
+    plan: models.Plan = Depends(validators.valid_plan),
+) -> Dict[str, int | List[execution.models.Execution]]:
+    count = int(plan.executions_count or 0)
+
+    if not count:
+        return {"count": 0, "items": []}
+
+    page = max((page - 1) if page is not None else 0, 0)
+    limit = max(limit if limit is not None else 10, 0)
+
+    if (limit * page) > count:
+        return {"count": count, "items": []}
+
+    executions = await execution.crud.get_executions_by_plan(
+        db, plan.id, page=limit * page, limit=limit  # type: ignore
+    )
+
+    return {"count": count, "items": executions}
