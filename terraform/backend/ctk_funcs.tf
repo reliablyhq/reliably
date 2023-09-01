@@ -20,6 +20,23 @@ resource "google_storage_bucket_object" "object" {
   source = data.archive_file.default.output_path
 }
 
+resource "random_password" "release_checher_sa_suffix" {
+  length  = 8
+  special = false
+  upper   = false
+
+  // force recreating everytime
+  keepers = {
+    uuid = "${uuid()}"
+  }
+}
+
+resource "google_service_account" "release_checher_sa" {
+  project      = data.google_project.project.number
+  account_id   = "releases-checker-${random_password.release_checher_sa_suffix.result}"
+  display_name = "Chaos Toolkit Releases Checker"
+}
+
 resource "google_cloudfunctions2_function" "default" {
   name        = "ctk-release-checker"
   location    = "us-central1"
@@ -37,11 +54,23 @@ resource "google_cloudfunctions2_function" "default" {
   }
 
   service_config {
-    max_instance_count = 1
-    available_memory   = "512M" # minimum required per https://cloud.google.com/run/docs/configuring/services/memory-limits
-    timeout_seconds    = 60
+    max_instance_count             = 3
+    available_memory               = "512M" # minimum required per https://cloud.google.com/run/docs/configuring/services/memory-limits
+    timeout_seconds                = 60
+    ingress_settings               = "ALLOW_INTERNAL_AND_GCLB"
+    all_traffic_on_latest_revision = true
+    service_account_email          = google_service_account.release_checher_sa.email
   }
 }
+
+resource "google_cloudfunctions2_function_iam_member" "release_checher" {
+  project        = google_cloudfunctions2_function.default.project
+  location       = google_cloudfunctions2_function.default.location
+  cloud_function = google_cloudfunctions2_function.default.name
+  role           = "roles/cloudfunctions.invoker"
+  member         = "serviceAccount:${google_service_account.release_checher_sa.email}"
+}
+
 
 resource "google_compute_region_network_endpoint_group" "ctk_release_service" {
   depends_on = [
