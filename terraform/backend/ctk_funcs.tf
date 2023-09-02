@@ -63,14 +63,19 @@ resource "google_cloudfunctions2_function" "default" {
   }
 }
 
-resource "google_cloudfunctions2_function_iam_member" "release_checher" {
+data "google_iam_policy" "cf_noauth" {
+  binding {
+    role    = "roles/run.invoker"
+    members = ["allUsers"]
+  }
+}
+
+resource "google_cloudfunctions2_function_iam_policy" "cf_policy" {
   project        = google_cloudfunctions2_function.default.project
   location       = google_cloudfunctions2_function.default.location
   cloud_function = google_cloudfunctions2_function.default.name
-  role           = "roles/cloudfunctions.invoker"
-  member         = "serviceAccount:${google_service_account.release_checher_sa.email}"
+  policy_data    = data.google_iam_policy.cf_noauth.policy_data
 }
-
 
 resource "google_cloud_run_service_iam_member" "cloud_run_release_checher" {
   project  = google_cloudfunctions2_function.default.project
