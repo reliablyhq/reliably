@@ -65,7 +65,7 @@ resource "google_cloudfunctions2_function" "default" {
 
 data "google_iam_policy" "cf_noauth" {
   binding {
-    role    = "roles/run.invoker"
+    role    = "roles/cloudfunctions.invoker"
     members = ["allUsers"]
   }
 }
