@@ -63,6 +63,7 @@ resource "google_cloudfunctions2_function" "default" {
   }
 }
 
+
 data "google_iam_policy" "cf_noauth" {
   binding {
     role    = "roles/cloudfunctions.invoker"
@@ -77,6 +78,14 @@ resource "google_cloudfunctions2_function_iam_policy" "cf_policy" {
   policy_data    = data.google_iam_policy.cf_noauth.policy_data
 }
 
+
+resource "google_cloud_run_service_iam_member" "cloud_run_release_checher" {
+  project  = google_cloudfunctions2_function.default.project
+  location = google_cloudfunctions2_function.default.location
+  service  = google_cloudfunctions2_function.default.name
+  role     = "roles/run.invoker"
+  member   = "serviceAccount:${google_service_account.release_checher_sa.email}"
+}
 
 resource "google_compute_region_network_endpoint_group" "ctk_release_service" {
   depends_on = [
