@@ -599,6 +599,25 @@ async def test_reliably_suspend_plan(stack_ready, application):
     secret_name = f"{prefix}_RAT_{str(plan_id)}"
 
     with respx.mock() as respx_mock:
+        respx_mock.post(
+            "https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs?alt=json"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.get(
+            f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs/plan-{plan_id}",  # noqa
+        ).mock(
+            side_effect=[
+                Response(
+                    200,
+                    json={
+                        "status": {
+                            "conditions": [{"type": "Ready", "status": "True"}]
+                        }
+                    },
+                )
+            ]
+        )
+
         respx_mock.get(
             "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
         ).mock(return_value=Response(200, json={"access_token": "abc"}))
@@ -724,6 +743,25 @@ async def test_reliably_resume_plan(stack_ready, application):
     secret_name = f"{prefix}_RAT_{str(plan_id)}"
 
     with respx.mock() as respx_mock:
+        respx_mock.post(
+            "https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs?alt=json"  # noqa
+        ).mock(return_value=Response(200, json={}))
+
+        respx_mock.get(
+            f"https://europe-west-1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/my-project/jobs/plan-{plan_id}",  # noqa
+        ).mock(
+            side_effect=[
+                Response(
+                    200,
+                    json={
+                        "status": {
+                            "conditions": [{"type": "Ready", "status": "True"}]
+                        }
+                    },
+                )
+            ]
+        )
+
         respx_mock.get(
             "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"  # noqa
         ).mock(return_value=Response(200, json={"access_token": "abc"}))

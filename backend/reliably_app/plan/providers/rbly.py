@@ -232,7 +232,29 @@ async def create_cloud_run_job(
         await wait_for_job_readyness(
             base_url, project_id, tk, job_name, plan_id, attributes
         )
+
+        await run_plan(base_url, project_id, tk, job_name, plan_id, attributes)
     else:
+        await create_job(
+            base_url,
+            project_id,
+            tk,
+            job_name,
+            labels,
+            envs,
+            sa_email,
+            plan,
+            dep,
+            args,
+            annotations,
+            attributes,
+            nonce,
+        )
+
+        await wait_for_job_readyness(
+            base_url, project_id, tk, job_name, plan_id, attributes
+        )
+
         await schedule_cron_job(
             base_url, project_id, tk, job_name, plan, dep, attributes
         )
@@ -473,7 +495,25 @@ async def wait_for_job_readyness(
                 )
                 raise PlanFailedError(plan_id, "Internal Plan Error")
 
-        with span("plan-ready-now-running-it", attributes=attributes):
+
+async def run_plan(
+    base_url: str,
+    project_id: str,
+    gcp_token: str,
+    job_name: str,
+    plan_id: str,
+    attributes: Dict[str, str],
+) -> None:
+    async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
+        client.base_url = httpx.URL(base_url)
+        client.headers = httpx.Headers(
+            {
+                "Accept": "application/json; charset=utf-8",
+                "Authorization": f"Bearer {gcp_token}",
+            }
+        )
+
+        with span("plan-running-job", attributes=attributes):
             logger.info(f"Job created for plan {plan_id}. Running it now")
 
             r = await client.post(
