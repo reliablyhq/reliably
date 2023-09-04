@@ -14,3 +14,17 @@ async def delete_plan(
     plan: schemas.Plan, dep: deployment.schemas.Deployment
 ) -> None:
     pass
+
+
+async def suspend_plan(
+    plan: schemas.Plan,
+    dep: deployment.schemas.Deployment,
+) -> None:
+    pass
+
+
+async def resume_plan(
+    plan: schemas.Plan,
+    dep: deployment.schemas.Deployment,
+) -> None:
+    pass

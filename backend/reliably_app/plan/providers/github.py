@@ -69,6 +69,72 @@ async def delete_plan(
     await delete_workflow(plan, context)
 
 
+async def suspend_plan(
+    plan: schemas.Plan,
+    dep: deployment.schemas.Deployment,
+) -> None:
+    plan_id = str(plan.id)
+    git = prepare_context(plan, dep, str(plan.org_id))
+    workflow_id = f"reliably-plan-{plan_id}.yaml"
+
+    url = (
+        f"{str(git.api_host).rstrip('/')}/repos/{git.repo}/actions"
+        f"/workflows/{workflow_id}/disable"
+    )
+    logger.debug(f"Pausing GitHub workflow at {url}")
+
+    async with httpx.AsyncClient(http2=True) as h:
+        r = await h.put(
+            url,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": f"Bearer {git.token.get_secret_value()}",
+            },
+        )
+        if r.status_code == 204:
+            logger.info(f"Plan {plan_id} triggered")
+        else:
+            msg = r.json()
+            logger.error(
+                f"Failed to pause workflow {workflow_id}: "
+                f"{r.status_code} - {msg}"
+            )
+            raise PlanFailedError(plan_id, msg.get("message", str(msg)))
+
+
+async def resume_plan(
+    plan: schemas.Plan,
+    dep: deployment.schemas.Deployment,
+) -> None:
+    plan_id = str(plan.id)
+    git = prepare_context(plan, dep, str(plan.org_id))
+    workflow_id = f"reliably-plan-{plan_id}.yaml"
+
+    url = (
+        f"{str(git.api_host).rstrip('/')}/repos/{git.repo}/actions"
+        f"/workflows/{workflow_id}/enable"
+    )
+    logger.debug(f"Resuming GitHub workflow at {url}")
+
+    async with httpx.AsyncClient(http2=True) as h:
+        r = await h.put(
+            url,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": f"Bearer {git.token.get_secret_value()}",
+            },
+        )
+        if r.status_code == 204:
+            logger.info(f"Plan {plan_id} triggered")
+        else:
+            msg = r.json()
+            logger.error(
+                f"Failed to resume workflow {workflow_id}: "
+                f"{r.status_code} - {msg}"
+            )
+            raise PlanFailedError(plan_id, msg.get("message", str(msg)))
+
+
 ###############################################################################
 # Private functions
 ###############################################################################

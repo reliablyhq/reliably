@@ -19,7 +19,12 @@ from reliably_app.dependencies.database import get_db
 from reliably_app.dependencies.org import valid_org
 from reliably_app.observability import span
 from reliably_app.plan import crud, models, schemas, validators
-from reliably_app.plan.providers import delete_plan, schedule_plan
+from reliably_app.plan.providers import (
+    delete_plan,
+    resume_plan,
+    schedule_plan,
+    suspend_plan,
+)
 
 __all__ = ["router"]
 
@@ -271,6 +276,86 @@ async def rerun(
             org_id=str(org.id),
             user_id=str(user.id),
             request=request,
+        )
+
+
+@router.post(
+    "/{plan_id}/suspend",
+    response_model=None,
+    status_code=status.HTTP_200_OK,
+    description="Suspend a plan again in an organinzation",
+    tags=["Plan"],
+    summary="Suspend a plan again",
+    responses={
+        status.HTTP_200_OK: {
+            "model": None,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Plan was not found",
+        },
+    },
+)
+async def suspend(
+    background_tasks: BackgroundTasks,
+    plan: models.Plan = Depends(validators.valid_plan),
+    user: account.models.User = Depends(with_user_in_org),
+    org: organization.models.Organization = Depends(valid_org),
+) -> None:
+    if plan.definition["schedule"]["type"] != "cron":
+        raise HTTPException(status.HTTP_400_BAD_REQUEST)
+
+    attrs = {
+        "org_id": str(org.id),
+        "plan_id": str(plan.id),
+        "user_id": str(user.id),
+    }
+    with span("suspend-plan", attributes=attrs):
+        background_tasks.add_task(
+            suspend_plan,
+            schemas.Plan.model_validate(plan, from_attributes=True),
+            str(org.id),
+            str(user.id),
+        )
+
+
+@router.post(
+    "/{plan_id}/resume",
+    response_model=None,
+    status_code=status.HTTP_200_OK,
+    description="Resume a plan again in an organinzation",
+    tags=["Plan"],
+    summary="Resume a plan again",
+    responses={
+        status.HTTP_200_OK: {
+            "model": None,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Plan was not found",
+        },
+    },
+)
+async def resume(
+    background_tasks: BackgroundTasks,
+    plan: models.Plan = Depends(validators.valid_plan),
+    user: account.models.User = Depends(with_user_in_org),
+    org: organization.models.Organization = Depends(valid_org),
+) -> None:
+    if plan.definition["schedule"]["type"] != "cron":
+        raise HTTPException(status.HTTP_400_BAD_REQUEST)
+
+    attrs = {
+        "org_id": str(org.id),
+        "plan_id": str(plan.id),
+        "user_id": str(user.id),
+    }
+    with span("suspend-plan", attributes=attrs):
+        background_tasks.add_task(
+            resume_plan,
+            schemas.Plan.model_validate(plan, from_attributes=True),
+            str(org.id),
+            str(user.id),
         )
 
 

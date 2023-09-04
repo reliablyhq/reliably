@@ -65,6 +65,58 @@ async def delete_plan(
     )
 
 
+async def suspend_plan(
+    plan: schemas.Plan,
+    dep: deployment.schemas.Deployment,
+) -> None:
+    plan_id = str(plan.id)
+
+    job_name = f"plan-{plan_id}"
+
+    tk, project_id = await get_gcp_token(audience="")
+    if not tk or not project_id:
+        logger.error("failed to lookup credentials or project_id")
+        raise PlanFailedError(plan_id, "Internal Plan Error")
+
+    logger.debug(f"Suspending plan {plan_id}")
+
+    await pause_job(
+        project_id,
+        tk,
+        job_name,
+        cast(
+            deployment.schemas.DeploymentReliablyCloudDefinition,
+            dep.definition,
+        ),
+    )
+
+
+async def resume_plan(
+    plan: schemas.Plan,
+    dep: deployment.schemas.Deployment,
+) -> None:
+    plan_id = str(plan.id)
+
+    job_name = f"plan-{plan_id}"
+
+    tk, project_id = await get_gcp_token(audience="")
+    if not tk or not project_id:
+        logger.error("failed to lookup credentials or project_id")
+        raise PlanFailedError(plan_id, "Internal Plan Error")
+
+    logger.debug(f"Suspending plan {plan_id}")
+
+    await resume_job(
+        project_id,
+        tk,
+        job_name,
+        cast(
+            deployment.schemas.DeploymentReliablyCloudDefinition,
+            dep.definition,
+        ),
+    )
+
+
 ###############################################################################
 # Private functions
 ###############################################################################
@@ -620,3 +672,49 @@ async def get_job(
             return None
 
         return r.json()
+
+
+async def pause_job(
+    project_id: str,
+    gcp_token: str,
+    job_name: str,
+    dep: deployment.schemas.DeploymentReliablyCloudDefinition,
+) -> Dict[str, Any] | None:
+    sched_url = f"https://cloudscheduler.googleapis.com/v1/projects/{project_id}/locations/{dep.location}/jobs/{job_name}:pause"  # noqa
+
+    async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
+        client.headers = httpx.Headers(
+            {
+                "Accept": "application/json; charset=utf-8",
+                "Authorization": f"Bearer {gcp_token}",
+            }
+        )
+
+        r = await client.post(sched_url)
+        if r.status_code > 399:
+            logger.warning(f"Failed to pause scheduled job: {r.text}")
+
+        return None
+
+
+async def resume_job(
+    project_id: str,
+    gcp_token: str,
+    job_name: str,
+    dep: deployment.schemas.DeploymentReliablyCloudDefinition,
+) -> Dict[str, Any] | None:
+    sched_url = f"https://cloudscheduler.googleapis.com/v1/projects/{project_id}/locations/{dep.location}/jobs/{job_name}:resume"  # noqa
+
+    async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
+        client.headers = httpx.Headers(
+            {
+                "Accept": "application/json; charset=utf-8",
+                "Authorization": f"Bearer {gcp_token}",
+            }
+        )
+
+        r = await client.post(sched_url)
+        if r.status_code > 399:
+            logger.warning(f"Failed to resume scheduled job: {r.text}")
+
+        return None

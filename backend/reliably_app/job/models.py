@@ -24,6 +24,7 @@ class Job(Base):
     org_id = Column(UUID, nullable=False, index=True)
     user_id = Column(UUID, nullable=True, index=True)
     claimed = Column(Boolean, nullable=False, index=True)
+    suspended = Column(Boolean, nullable=True)
     errored = Column(Boolean, nullable=True)
     pattern = Column(String, nullable=False)
     timezone = Column(String, nullable=True, default="Etc/UTC")

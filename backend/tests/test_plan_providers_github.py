@@ -549,3 +549,164 @@ async def test_configure_workflow_from_existing_one(stack_ready, settings: Setti
             j["steps"][1]["with"]["github-token"]
             == r"${{ secrets.GITHUB_TOKEN }}"
         )
+
+
+@pytest.mark.anyio
+async def test_suspend_plan(stack_ready, settings: Settings):
+    dep_id = uuid.uuid4()
+    org_id = uuid.uuid4()
+
+    d = deployment.schemas.Deployment(
+        id=dep_id,
+        org_id=org_id,
+        created_date=datetime.utcnow(),
+        name="hello",
+        definition=deployment.schemas.DeploymentGitHubDefinition.model_validate(
+            dict(
+                repo="https://github.com/my/repo",
+                name="my env",
+                token="secret",
+                username="jane",
+            )
+        ),
+    )
+
+    with patch("reliably_app.deployment.schemas.get_settings") as s:
+        s.return_value = settings
+        async with SessionLocal() as db:
+            dep = await deployment.crud.create_deployment(db, str(org_id), d)
+            dep_id = str(dep.id)
+            d = deployment.schemas.Deployment.model_validate(dep, from_attributes=True)
+
+    exp_id = str(uuid.uuid4())
+    p = plan.schemas.PlanCreate(
+        environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
+        deployment=plan.schemas.PlanDeployment(deployment_id=str(dep_id)),
+        schedule=plan.schemas.PlanScheduleNow(),
+        experiments=[exp_id],
+    )
+
+    async with SessionLocal() as db:
+        pl = await plan.crud.create_plan(db, str(org_id), p)
+        plan_id = str(pl.id)
+        p = plan.schemas.Plan.model_validate(pl, from_attributes=True)
+
+    with respx.mock(base_url="https://api.github.com") as respx_mock:
+        respx_mock.get(
+            f"/repos/my/repo/contents/.github/workflows/reliably-plan.yaml"
+        ).mock(return_value=Response(200, json={
+            "on": None,
+            "jobs": {
+                "plan": {
+                    "steps": [
+                        {
+                            "uses": "reliablyhq/actions/plan",
+                        }
+                    ]
+                }
+            }
+        }))
+
+        respx_mock.get(
+            f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
+        ).mock(return_value=Response(404, json={}))
+
+        respx_mock.put(
+            f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
+        ).mock(return_value=Response(201, json={}))
+
+        respx_mock.post(
+            f"/repos/my/repo/actions/workflows/reliably-plan-{plan_id}.yaml/dispatches"  # noqa: E501
+        ).mock(return_value=Response(204))
+
+        respx_mock.put(
+            f"/repos/my/repo/actions/workflows/reliably-plan-{plan_id}.yaml/disable"  # noqa: E501
+        ).mock(return_value=Response(204))
+
+        with patch("reliably_app.plan.providers.github.get_settings") as s:
+            s.return_value = settings
+            await github.execute_plan(p, d, org_id)
+            await github.suspend_plan(p, d)
+
+
+@pytest.mark.anyio
+async def test_resume_plan(stack_ready, settings: Settings):
+    dep_id = uuid.uuid4()
+    org_id = uuid.uuid4()
+
+    d = deployment.schemas.Deployment(
+        id=dep_id,
+        org_id=org_id,
+        created_date=datetime.utcnow(),
+        name="hello",
+        definition=deployment.schemas.DeploymentGitHubDefinition.model_validate(
+            dict(
+                repo="https://github.com/my/repo",
+                name="my env",
+                token="secret",
+                username="jane",
+            )
+        ),
+    )
+
+    with patch("reliably_app.deployment.schemas.get_settings") as s:
+        s.return_value = settings
+        async with SessionLocal() as db:
+            dep = await deployment.crud.create_deployment(db, str(org_id), d)
+            dep_id = str(dep.id)
+            d = deployment.schemas.Deployment.model_validate(dep, from_attributes=True)
+
+    exp_id = str(uuid.uuid4())
+    p = plan.schemas.PlanCreate(
+        environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
+        deployment=plan.schemas.PlanDeployment(deployment_id=str(dep_id)),
+        schedule=plan.schemas.PlanScheduleNow(),
+        experiments=[exp_id],
+    )
+
+    async with SessionLocal() as db:
+        pl = await plan.crud.create_plan(db, str(org_id), p)
+        plan_id = str(pl.id)
+        p = plan.schemas.Plan.model_validate(pl, from_attributes=True)
+
+    with respx.mock(base_url="https://api.github.com") as respx_mock:
+        respx_mock.get(
+            f"/repos/my/repo/contents/.github/workflows/reliably-plan.yaml"
+        ).mock(return_value=Response(200, json={
+            "on": None,
+            "jobs": {
+                "plan": {
+                    "steps": [
+                        {
+                            "uses": "reliablyhq/actions/plan",
+                        }
+                    ]
+                }
+            }
+        }))
+
+        respx_mock.get(
+            f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
+        ).mock(return_value=Response(404, json={}))
+
+        respx_mock.put(
+            f"/repos/my/repo/contents/.github/workflows/reliably-plan-{plan_id}.yaml"  # noqa: E501
+        ).mock(return_value=Response(201, json={}))
+
+        respx_mock.post(
+            f"/repos/my/repo/actions/workflows/reliably-plan-{plan_id}.yaml/dispatches"  # noqa: E501
+        ).mock(return_value=Response(204))
+
+        respx_mock.put(
+            f"/repos/my/repo/actions/workflows/reliably-plan-{plan_id}.yaml/enable"  # noqa: E501
+        ).mock(return_value=Response(204))
+
+        respx_mock.put(
+            f"/repos/my/repo/actions/workflows/reliably-plan-{plan_id}.yaml/disable"  # noqa: E501
+        ).mock(return_value=Response(204))
+
+        with patch("reliably_app.plan.providers.github.get_settings") as s:
+            s.return_value = settings
+            await github.execute_plan(p, d, org_id)
+            await github.suspend_plan(p, d)
+            await github.resume_plan(p, d)

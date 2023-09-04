@@ -22,6 +22,11 @@ class PlanStatus(str, Enum):
     running_error = "error"
     completed = "completed"
     iteration_completed = "iteration completed"
+    suspending = "suspending"
+    suspended = "suspended"
+    resuming = "resuming"
+    suspend_error = "suspend_error"
+    resuming_error = "resuming_error"
 
 
 class PlanGitHubEnvironment(BaseSchema):
