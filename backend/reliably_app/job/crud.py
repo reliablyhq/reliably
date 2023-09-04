@@ -33,7 +33,7 @@ async def create_job(
         next_run_date=job.next_run_date,
         pattern=job.pattern,
         timezone=job.timezone,
-        definition=orjson.loads(job.definition.json()),
+        definition=orjson.loads(job.definition.model_dump_json()),
     )
     db.add(db_job)
     await db.commit()
@@ -115,7 +115,9 @@ async def run_next_at(db: AsyncSession, job_id: str, dt: datetime) -> None:
 
 async def get_next_jobs(db: AsyncSession, d: datetime) -> List[UUID4]:
     results = await db.execute(
-        select(models.Job.id).where(models.Job.next_run_date == d)
+        select(models.Job.id)
+        .where(models.Job.next_run_date == d)
+        .where(models.Job.suspended is False)
     )
 
     return results.scalars().all()
@@ -138,12 +140,38 @@ async def enqueue_job(org_id: UUID4 | str, job: schemas.JobCreate) -> None:
 
 
 async def remove_job(
-    db: AsyncSession, org_id: UUID4, job_id: UUID4 | str
+    db: AsyncSession, org_id: UUID4 | str, job_id: UUID4 | str
 ) -> None:
     await db.execute(
         delete(models.Job)
         .where(models.Job.org_id == str(org_id))
         .where(models.Job.id == str(job_id))
+    )
+
+    await db.commit()
+
+
+async def resume_job(
+    db: AsyncSession, org_id: UUID4 | str, job_id: UUID4 | str
+) -> None:
+    await db.execute(
+        update(models.Job)
+        .where(models.Job.org_id == str(org_id))
+        .where(models.Job.id == str(job_id))
+        .values(suspended=False)
+    )
+
+    await db.commit()
+
+
+async def suspend_job(
+    db: AsyncSession, org_id: UUID4 | str, job_id: UUID4 | str
+) -> None:
+    await db.execute(
+        update(models.Job)
+        .where(models.Job.org_id == str(org_id))
+        .where(models.Job.id == str(job_id))
+        .values(suspended=True)
     )
 
     await db.commit()

@@ -110,6 +110,28 @@ async def delete_plan(
     )
 
 
+async def suspend_plan(
+    plan: schemas.Plan, dep: deployment.schemas.Deployment
+) -> None:
+    async with SessionLocal() as db:
+        j = await job.crud.get_job_by_type(
+            db, plan.org_id, "plan", "plan_id", str(plan.id)
+        )
+        if j:
+            await job.crud.suspend_job(db, str(plan.org_id), str(j.id))
+
+
+async def resume_plan(
+    plan: schemas.Plan, dep: deployment.schemas.Deployment
+) -> None:
+    async with SessionLocal() as db:
+        j = await job.crud.get_job_by_type(
+            db, plan.org_id, "plan", "plan_id", str(plan.id)
+        )
+        if j:
+            await job.crud.resume_job(db, str(plan.org_id), str(j.id))
+
+
 ###############################################################################
 # Private functions
 ###############################################################################

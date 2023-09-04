@@ -32,6 +32,7 @@ class Job(JobCreate):
     id: UUID4
     org_id: UUID4
     claimed: bool
+    suspended: bool = False
     created_date: datetime
 
 

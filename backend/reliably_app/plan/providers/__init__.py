@@ -187,3 +187,141 @@ async def delete_plan(plan: schemas.Plan, org_id: str) -> None:
         else:
             async with SessionLocal() as db:
                 await crud.set_status(db, plan.id, schemas.PlanStatus.deleted)
+
+
+async def suspend_plan(
+    plan: schemas.Plan,
+    org_id: str,
+    user_id: str,
+) -> None:
+    attrs = {"plan_id": str(plan.id), "org_id": org_id, "user_id": user_id}
+    with span("plan-suspend-schedule", attributes=attrs):
+        async with SessionLocal() as db:
+            await crud.set_status(db, plan.id, schemas.PlanStatus.suspending)
+
+        try:
+            dep = await get_deployment_from_plan(plan)
+        except deployment.errors.DeploymentNotFoundError:
+            dep_id = plan.definition.deployment.deployment_id
+            logger.warning(
+                f"Plan {plan.id} was referencing deployment {dep_id} "
+                f"which does not exist."
+            )
+            async with SessionLocal() as db:
+                await crud.set_status(
+                    db, plan.id, schemas.PlanStatus.suspend_error
+                )
+            return None
+
+        try:
+            match dep.definition.type:
+                case "github":
+                    await github.suspend_plan(plan, dep)
+                case "reliably_cloud":
+                    await rbly.suspend_plan(plan, dep)
+                case "container":
+                    await container.suspend_plan(plan, dep)
+                case "k8s_job":
+                    await k8s.suspend_plan(plan, dep)
+                case "noop":  # noqa
+                    await noop.suspend_plan(plan, dep)
+        except errors.PlanFailedError as e:
+            logger.error(f"Failed to suspend plan '{plan.id}'", exc_info=True)
+            async with SessionLocal() as db:
+                await crud.set_status(
+                    db,
+                    plan.id,
+                    schemas.PlanStatus.suspend_error,
+                    error=e.message,
+                )
+            raise
+        except Exception as x:
+            m = str(x)
+            logger.error(
+                f"Failed to suspend plan '{plan.id}': {m}", exc_info=True
+            )
+
+            if dep.definition.type == "reliably_cloud":
+                m = ""
+
+            async with SessionLocal() as db:
+                dep_id = plan.definition.deployment.deployment_id
+                await crud.set_status(
+                    db,
+                    plan.id,
+                    schemas.PlanStatus.suspend_error,
+                    error=f"failed to suspend plan '{plan.id}': {m}",
+                )
+            raise
+        else:
+            async with SessionLocal() as db:
+                await crud.set_status(db, plan.id, schemas.PlanStatus.suspended)
+
+
+async def resume_plan(
+    plan: schemas.Plan,
+    org_id: str,
+    user_id: str,
+) -> None:
+    attrs = {"plan_id": str(plan.id), "org_id": org_id, "user_id": user_id}
+    with span("plan-resume-schedule", attributes=attrs):
+        async with SessionLocal() as db:
+            await crud.set_status(db, plan.id, schemas.PlanStatus.resuming)
+
+        try:
+            dep = await get_deployment_from_plan(plan)
+        except deployment.errors.DeploymentNotFoundError:
+            dep_id = plan.definition.deployment.deployment_id
+            logger.warning(
+                f"Plan {plan.id} was referencing deployment {dep_id} "
+                f"which does not exist."
+            )
+            async with SessionLocal() as db:
+                await crud.set_status(
+                    db, plan.id, schemas.PlanStatus.resuming_error
+                )
+            return None
+
+        try:
+            match dep.definition.type:
+                case "github":
+                    await github.resume_plan(plan, dep)
+                case "reliably_cloud":
+                    await rbly.resume_plan(plan, dep)
+                case "container":
+                    await container.resume_plan(plan, dep)
+                case "k8s_job":
+                    await k8s.resume_plan(plan, dep)
+                case "noop":  # noqa
+                    await noop.resume_plan(plan, dep)
+        except errors.PlanFailedError as e:
+            logger.error(f"Failed to suspend plan '{plan.id}'", exc_info=True)
+            async with SessionLocal() as db:
+                await crud.set_status(
+                    db,
+                    plan.id,
+                    schemas.PlanStatus.resuming_error,
+                    error=e.message,
+                )
+            raise
+        except Exception as x:
+            m = str(x)
+            logger.error(
+                f"Failed to resume plan '{plan.id}': {m}", exc_info=True
+            )
+
+            if dep.definition.type == "reliably_cloud":
+                m = ""
+
+            async with SessionLocal() as db:
+                dep_id = plan.definition.deployment.deployment_id
+                await crud.set_status(
+                    db,
+                    plan.id,
+                    schemas.PlanStatus.resuming_error,
+                    error=f"failed to suspend plan '{plan.id}': {m}",
+                )
+            raise
+        else:
+            async with SessionLocal() as db:
+                await crud.set_status(db, plan.id, schemas.PlanStatus.created)

@@ -96,6 +96,26 @@ async def delete_plan(
     await asyncio.to_thread(delete_job, d, plan_id, is_cron)
 
 
+async def suspend_plan(
+    plan: schemas.Plan,
+    dep: deployment.schemas.Deployment,
+) -> None:
+    logger.debug(f"Suspending Kubernetes job for plan {plan.id}")
+    await asyncio.to_thread(
+        switch_suspend_flag, suspend=True, plan=plan, dep=dep
+    )
+
+
+async def resume_plan(
+    plan: schemas.Plan,
+    dep: deployment.schemas.Deployment,
+) -> None:
+    logger.debug(f"Resuming Kubernetes job for plan {plan.id}")
+    await asyncio.to_thread(
+        switch_suspend_flag, suspend=False, plan=plan, dep=dep
+    )
+
+
 ###############################################################################
 # Private functions
 ###############################################################################
@@ -483,6 +503,8 @@ def create_cron_job(
         },
         "spec": {
             "schedule": pattern,
+            "startingDeadlineSeconds": 10,
+            "concurrencyPolicy": "Forbid",
             "jobTemplate": {"spec": {"template": {"spec": spec}}},
         },
     }
@@ -683,3 +705,37 @@ async def supervise_job(
                         error=f"Kubernetes Job '{name}' seems to have trouble to start have two attempts",  # noqa
                     )
                 return None
+
+
+def switch_suspend_flag(
+    suspend: bool, plan: schemas.Plan, dep: deployment.schemas.Deployment
+) -> None:
+    d = cast(
+        deployment.schemas.DeploymentKubernetesJobDefinition, dep.definition
+    )
+    namespace = d.namespace  # type: ignore
+    job_name = get_job_name(plan, True)
+
+    name = job_name
+
+    cfg = load_kubernetes_config(d)
+    k8s_client = client.ApiClient(configuration=cfg)
+
+    job = get_k8s_job(
+        k8s_client=k8s_client,
+        name=name,
+        namespace=namespace,
+        is_cron=True,
+    )
+
+    if not job:
+        logger.warning(
+            f"Cannot change Kubernetes job {name} state. Job is missing."
+        )
+        return None
+
+    k8s_client.patch_namespaced_cron_job(
+        name=name, namespace=namespace, body={"spec": {"suspend": suspend}}
+    )
+
+    return None
