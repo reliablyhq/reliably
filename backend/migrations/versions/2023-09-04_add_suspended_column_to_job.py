@@ -21,6 +21,10 @@ def upgrade() -> None:
     with op.batch_alter_table('jobs', schema=None) as batch_op:
         batch_op.add_column(sa.Column('suspended', sa.Boolean(), nullable=True))
 
+    with op.batch_alter_table('jobs', schema=None) as batch_op:
+        batch_op.execute("UPDATE jobs SET suspended = false")
+        batch_op.alter_column('suspended', nullable=False)
+
     # ### end Alembic commands ###
 
 

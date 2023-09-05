@@ -129,6 +129,11 @@ async def resume_plan(
             db, plan.org_id, "plan", "plan_id", str(plan.id)
         )
         if j:
+            # we must update the date of the next run as otherwise it's in the
+            # past meaning the job would never get rescheduled
+            await job.crud.schedule_next(
+                str(j.id), str(j.pattern), str(j.timezone)
+            )
             await job.crud.resume_job(db, str(plan.org_id), str(j.id))
 
 
@@ -141,10 +146,7 @@ def get_endpoint_info(domain: str) -> Tuple[str, str]:
 
 
 def get_job_name(plan: schemas.Plan, is_cron: bool = False) -> str:
-    if not is_cron:
-        return f"reliably-plan-{str(plan.id)}-{secrets.token_hex(4)}"
-
-    return f"reliably-plan-{str(plan.id)}"
+    return f"reliably-plan-{str(plan.id)}-{secrets.token_hex(4)}"
 
 
 def run_container(

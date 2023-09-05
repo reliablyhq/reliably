@@ -45,7 +45,7 @@ def finished(task: asyncio.Task) -> None:
         else:
             x = task.exception()
             if x is not None:
-                logger.warning("Job supervisor errored", exc_info=x)
+                logger.error("Job supervisor errored", exc_info=x)
 
 
 async def process_all(event: asyncio.Event) -> None:

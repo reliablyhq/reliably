@@ -528,7 +528,6 @@ def get_default_pod_spec(image: str) -> Dict[str, Any]:
             "restartPolicy": "Never",
             "serviceAccountName": "reliably-job",
             "securityContext": {
-                "allowPrivilegeEscalation": False,
                 "runAsUser": 1001,
                 "runAsGroup": 1001,
             },
@@ -540,6 +539,9 @@ def get_default_pod_spec(image: str) -> Dict[str, Any]:
                     "resources": {
                         "limits": {"cpu": "200m", "memory": "256Mi"},
                         "requests": {"cpu": "200m", "memory": "256Mi"},
+                    },
+                    "securityContext": {
+                        "allowPrivilegeEscalation": False,
                     },
                 }
             ],
@@ -734,7 +736,8 @@ def switch_suspend_flag(
         )
         return None
 
-    k8s_client.patch_namespaced_cron_job(
+    batchv1 = client.BatchV1Api(api_client=k8s_client)
+    batchv1.patch_namespaced_cron_job(
         name=name, namespace=namespace, body={"spec": {"suspend": suspend}}
     )
 

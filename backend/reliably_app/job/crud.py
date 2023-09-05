@@ -33,6 +33,7 @@ async def create_job(
         next_run_date=job.next_run_date,
         pattern=job.pattern,
         timezone=job.timezone,
+        suspended=False,
         definition=orjson.loads(job.definition.model_dump_json()),
     )
     db.add(db_job)
