@@ -241,3 +241,59 @@ async def update(
     await crud.update_deployment(db, dep, new_deployment)
 
     return None
+
+
+@router.post(
+    "/{dep_id}/clone",
+    response_model=schemas.Deployment,
+    status_code=status.HTTP_201_CREATED,
+    description="Clone a deployment",
+    tags=["Deployment"],
+    summary="Clone a deployment",
+    responses={
+        status.HTTP_201_CREATED: {
+            "content": schemas.Deployment,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Deployment was not found",
+        },
+        status.HTTP_409_CONFLICT: {
+            "model": str,
+            "description": "Name already used",
+        },
+    },
+)
+async def clone(
+    dep_id: UUID4,
+    name: Annotated[str, Body(min_length=1, embed=True)],
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> models.Deployment:
+    if not await crud.does_deployment_belong_to_org(
+        db, org.id, dep_id  # type: ignore
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    dep = await crud.get_deployment(db, dep_id)
+    if not dep:  # pragma: no cover
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    dc = schemas.DeploymentCreate.model_validate(
+        schemas.dump_to_dict(
+            schemas.Deployment.model_validate(dep, from_attributes=True)
+        )
+    )
+
+    dc.name = name
+
+    try:
+        d = await crud.create_deployment(
+            db,
+            org.id,  # type: ignore
+            dc,  # type: ignore
+        )
+    except errors.DeploymentAlreadyExistsError:
+        raise HTTPException(status.HTTP_409_CONFLICT)
+
+    return d

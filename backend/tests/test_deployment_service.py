@@ -587,3 +587,130 @@ async def test_update_deployment(
     assert nd["definition"]["type"] == "github"
     assert nd["definition"]["repo"] == repo
     assert nd["definition"]["username"] == username
+
+
+@pytest.mark.anyio
+async def test_clone_deployment(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.name()
+    repo = "https://github.com/my/repo"
+    username = fake.name()
+    token = secrets.token_hex(16)
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": name,
+            "definition": {
+                "type": "github",
+                "repo": repo,
+                "username": username,
+                "token": token,
+            },
+        },
+    )
+    assert response.status_code == 201
+    d = response.json()
+    dep_id = d["id"]
+
+    name = fake.name()
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments/{dep_id}/clone",
+        headers=headers,
+        json={
+            "name": name,
+        }
+    )
+    assert response.status_code == 201
+    nd = response.json()
+
+    assert d["id"] != nd["id"]
+    assert d["name"] != nd["name"]
+    assert d["definition"] == nd["definition"]
+    assert nd["name"] == name
+    assert nd["definition"]["type"] == "github"
+    assert nd["definition"]["repo"] == repo
+    assert nd["definition"]["username"] == username
+
+
+@pytest.mark.anyio
+async def test_clone_deployment_fails_with_conflict(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.name()
+    repo = "https://github.com/my/repo"
+    username = fake.name()
+    token = secrets.token_hex(16)
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": name,
+            "definition": {
+                "type": "github",
+                "repo": repo,
+                "username": username,
+                "token": token,
+            },
+        },
+    )
+    assert response.status_code == 201
+    d = response.json()
+    dep_id = d["id"]
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments/{dep_id}/clone",
+        headers=headers,
+        json={
+            "name": name,
+        }
+    )
+    assert response.status_code == 409
+
+
+@pytest.mark.anyio
+async def test_clone_deployment_fails_with_not_found(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.name()
+    repo = "https://github.com/my/repo"
+    username = fake.name()
+    token = secrets.token_hex(16)
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": name,
+            "definition": {
+                "type": "github",
+                "repo": repo,
+                "username": username,
+                "token": token,
+            },
+        },
+    )
+    assert response.status_code == 201
+    d = response.json()
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments/{uuid.uuid4()}/clone",
+        headers=headers,
+        json={
+            "name": name,
+        }
+    )
+    assert response.status_code == 404

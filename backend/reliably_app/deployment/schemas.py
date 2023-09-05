@@ -178,7 +178,7 @@ class Deployments(BaseSchema):
     items: List[Deployment]
 
 
-def dump_to_dict(dep: DeploymentCreate) -> Dict[str, Any]:
+def dump_to_dict(dep: Deployment | DeploymentCreate) -> Dict[str, Any]:
     settings = get_settings()
     dump = orjson.loads(dep.model_dump_json())
     c: str | None = None
