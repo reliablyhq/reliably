@@ -822,7 +822,18 @@ function addActivity(to: string, where: string, index: number) {
   }
 }
 
-function removeActivity(from: string, index: number) {}
+function removeActivity(from: string, index: number) {
+  if (from === "method") {
+    fullModeTemplate.value.method.splice(index, 1);
+    experiment.value?.method!.splice(index, 1);
+  } else if (from === "hypothesis") {
+    fullModeTemplate.value.hypothesis.splice(index, 1);
+    experiment!.value!["steady-state-hypothesis"]!.probes!.splice(index, 1);
+  } else if (from === "rollbacks") {
+    fullModeTemplate.value.rollbacks.splice(index, 1);
+    experiment.value?.rollbacks!.splice(index, 1);
+  }
+}
 
 async function insertActivity(id: string, to: string) {
   await fetchActionTemplate(id);
@@ -1211,13 +1222,13 @@ onMounted(async () => {
 
         &__remove {
           position: absolute;
-          top: 50%;
+          top: 5.2rem;
           left: 100%;
 
           opacity: 0;
 
           pointer-events: none;
-          transform: translate(-50%, -50%);
+          transform: translateX(-50%);
           transition: all 0.1s ease-in-out;
         }
 
