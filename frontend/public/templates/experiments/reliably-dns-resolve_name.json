@@ -1,10 +1,7 @@
 {
   "metadata": {
     "name": "resolve_name",
-    "labels": [
-      "dns",
-      "reliability"
-    ],
+    "labels": ["dns", "reliability"],
     "annotations": null
   },
   "spec": {
@@ -45,11 +42,8 @@
       "version": "1.0.0",
       "title": "Resolve a domain for a specific type from the given nameservers",
       "contributions": {},
-      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
-      "tags": [
-        "dns",
-        "reliability"
-      ],
+      "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
+      "tags": ["dns", "reliability"],
       "configuration": {
         "domain": {
           "type": "env",

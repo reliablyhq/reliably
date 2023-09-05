@@ -1,10 +1,7 @@
 {
   "metadata": {
     "name": "get_alarm_state_value",
-    "labels": [
-      "CloudWatch",
-      "AWS"
-    ],
+    "labels": ["CloudWatch", "AWS"],
     "annotations": null
   },
   "spec": {
@@ -27,11 +24,8 @@
       "version": "1.0.0",
       "title": "Return the state value of an alarm",
       "contributions": {},
-      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
-      "tags": [
-        "CloudWatch",
-        "AWS"
-      ],
+      "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
+      "tags": ["CloudWatch", "AWS"],
       "configuration": {
         "alarm_name": {
           "type": "env",

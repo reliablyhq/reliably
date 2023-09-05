@@ -1,33 +1,27 @@
 <template>
-  <button
-    class="activityButton"
-    :data-target="moduleArray[0]"
-    :data-category="moduleArray[1]"
-    :data-type="moduleArray[2]"
-    @click.prevent="handleClick"
-  >
-    <div class="activityButton__target">
+  <div class="activityHeader">
+    <div class="activityHeader__target">
       <ActivityLogo :target="activity.target" />
     </div>
-    <div class="activityButton__content">
-      <div class="activityButton__meta">
+    <div class="activityHeader__content">
+      <div class="activityHeader__meta">
         <span :class="classType">
           {{ activity.type }}
         </span>
-        <span class="activityButton__type">{{ activity.category }}</span>
+        <span class="activityHeader__type">{{ activity.category }}</span>
       </div>
-      <h2 class="activityButton__title">
+      <h2 class="activityHeader__title">
         <code v-html="breakableName"></code>
       </h2>
-      <div class="activityButton__description">{{ activity.description }}</div>
+      <div class="activityHeader__description">{{ activity.description }}</div>
     </div>
-  </button>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { toRefs, computed } from "vue";
 import type { Activity } from "@/types/ui-types";
-import ActivityLogo from "@/components/activities/ActivityLogo.vue";
+import ActivityLogo from "@/components/starters/ActivityLogo.vue";
 
 const props = defineProps<{
   activity: Activity;
@@ -39,49 +33,14 @@ const breakableName = computed<string>(() => {
 });
 
 const classType = computed<string>(() => {
-  return `activityButton__type activityButton__type--${activity.value.type}`;
+  return `activityHeader__type activityHeader__type--${activity.value.type}`;
 });
-
-const moduleArray = computed<string[]>(() => {
-  return activity.value.module.split(".");
-});
-
-const emit = defineEmits<{
-  (e: "selectActivity", id: string): void;
-}>();
-
-function handleClick() {
-  emit("selectActivity", activity.value.id);
-}
 </script>
 
-<style lang="scss">
-@use "../../styles/abstracts/mixins" as *;
-
-.activityButton {
+<style lang="scss" scoped>
+.activityHeader {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  height: 100%;
-  width: 100%;
-  padding: var(--space-small);
-
-  background-color: var(--grey-100);
-  border: none;
-  border-radius: var(--border-radius-m);
-  cursor: pointer;
-
-  text-align: left;
-
-  transition: all 0.3s ease-in-out;
-
-  &:hover {
-    box-shadow: 0 0.1rem 0.3rem rgba(0, 0, 0, 0.025),
-      0 0.2rem 0.4rem rgba(0, 0, 0, 0.05), 0 0.8rem 0.8rem rgba(0, 0, 0, 0.08),
-      0 0.8rem 2.4rem rgba(0, 0, 0, 0.1);
-
-    transform: translateY(-0.1rem);
-    transition: all 0.1s ease-in-out;
-  }
 
   &__target {
     display: flex;

@@ -1,7 +1,9 @@
 <template>
   <div class="tags" :class="{ form: formWrap }">
     <div class="inputWrapper">
-      <label for="tags">Tags</label>
+      <label for="tags" :class="{ 'screen-reader-text': hideLabel }"
+        >Tags</label
+      >
       <p v-if="importMode" class="inputWrapper__help">
         This experiment does not provide tags.
       </p>
@@ -27,6 +29,7 @@ const props = defineProps<{
   modelValue: string[];
   importMode?: boolean;
   formWrap?: boolean;
+  hideLabel?: boolean;
 }>();
 const { modelValue, importMode, formWrap } = toRefs(props);
 

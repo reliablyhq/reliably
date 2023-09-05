@@ -4,7 +4,13 @@
       <h3 v-if="importMode" class="contributions__title">
         Contributions are not defined
       </h3>
-      <h3 v-else class="contributions__title">Contributions</h3>
+      <h3
+        v-else
+        class="contributions__title"
+        :class="{ 'screen-reader-text': hideLabel }"
+      >
+        Contributions
+      </h3>
       <p class="inputWrapper__help">
         Contributions describe the valuable system properties an experiment
         targets as well as how much they contributes to it.
@@ -106,6 +112,7 @@ const props = defineProps<{
   modelValue: Contributions;
   importMode?: boolean;
   formWrap?: boolean;
+  hideLabel?: boolean;
 }>();
 const { modelValue, importMode, formWrap } = toRefs(props);
 

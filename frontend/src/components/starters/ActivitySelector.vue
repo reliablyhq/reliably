@@ -1,11 +1,5 @@
 <template>
   <div class="activitySelector">
-    This is the activity selector
-    <ul>
-      <li>to: {{ to }}</li>
-      <li>where: {{ where }}</li>
-      <li>index: {{ index }}</li>
-    </ul>
     <form class="activitiesFilters form">
       <div class="inputWrapper">
         <label for="afTarget">Target</label>
@@ -46,9 +40,11 @@
       </div>
     </form>
     <ul class="activitySelector__list list-reset" id="activitiesList">
-      <li v-for="(a, index) in actvts" :key="index">
-        <ActivityButton :activity="a" @select-activity="selectActivity" />
-      </li>
+      <template v-for="(a, index) in actvts" :key="index">
+        <li v-if="isActivityValid(a)">
+          <ActivityButton :activity="a" @select-activity="selectActivity" />
+        </li>
+      </template>
     </ul>
   </div>
 </template>
@@ -58,7 +54,9 @@ import { toRefs, ref, watch, onMounted } from "vue";
 import { activities, fetchActivities } from "@/stores/activities";
 import { useStore } from "@nanostores/vue";
 
-import ActivityButton from "@/components/activities/ActivityButton.vue";
+import type { Activity } from "@/types/ui-types";
+
+import ActivityButton from "@/components/starters/ActivityButton.vue";
 
 const props = defineProps<{
   to: string;
@@ -77,6 +75,16 @@ const emit = defineEmits<{
 function selectActivity(id: string) {
   emit("addActivity", id, to.value);
   emit("close");
+}
+
+function isActivityValid(a: Activity): boolean {
+  if (to.value === "hypothesis") {
+    return a.type === "probe";
+  } else if (to.value === "rollbacks") {
+    return a.type === "action";
+  } else {
+    return true;
+  }
 }
 
 const GANDICATEGORIES = [

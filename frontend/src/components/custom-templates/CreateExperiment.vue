@@ -187,7 +187,7 @@
                       "
                     >
                       <strong>
-                        This experiment doesn't require any configuration.
+                        This activity doesn't require any configuration.
                       </strong>
                     </li>
                   </ul>
@@ -241,7 +241,7 @@
               </li>
               <li v-if="temp.manifest.spec.schema.configuration.length === 0">
                 <strong>
-                  This experiment doesn't require any configuration.
+                  This activity doesn't require any configuration.
                 </strong>
               </li>
               <li>
@@ -380,7 +380,7 @@ import { importExperiment } from "@/stores/experiments";
 
 import CreateExperimentField from "@/components/custom-templates/CreateExperimentField.vue";
 import ExperimentContributions from "@/components/experiments/ExperimentContributions.vue";
-import ActivitySelector from "@/components/activities/ActivitySelector.vue";
+import ActivitySelector from "@/components/starters/ActivitySelector.vue";
 import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
@@ -695,8 +695,7 @@ function addActivity(to: string, where: string, index: number) {
   }
 }
 
-function removeActivity(from: string, index: number) {
-}
+function removeActivity(from: string, index: number) {}
 
 async function insertActivity(id: string, to: string) {
   await fetchActionTemplate(id);

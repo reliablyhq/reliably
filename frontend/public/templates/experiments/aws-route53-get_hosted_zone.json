@@ -1,10 +1,7 @@
 {
   "metadata": {
     "name": "get_hosted_zone",
-    "labels": [
-      "AWS",
-      "Route 53"
-    ],
+    "labels": ["AWS", "Route 53"],
     "annotations": null
   },
   "spec": {
@@ -27,11 +24,8 @@
       "version": "1.0.0",
       "title": "Pull information regarding a specific zone id",
       "contributions": {},
-      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
-      "tags": [
-        "AWS",
-        "Route 53"
-      ],
+      "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
+      "tags": ["AWS", "Route 53"],
       "configuration": {
         "zone_id": {
           "type": "env",

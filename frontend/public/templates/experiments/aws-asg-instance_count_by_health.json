@@ -1,10 +1,7 @@
 {
   "metadata": {
     "name": "instance_count_by_health",
-    "labels": [
-      "AWS",
-      "ASG"
-    ],
+    "labels": ["AWS", "ASG"],
     "annotations": null
   },
   "spec": {
@@ -45,11 +42,8 @@
       "version": "1.0.0",
       "title": "Reports the number of instances currently in the ASG by their health status",
       "contributions": {},
-      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
-      "tags": [
-        "AWS",
-        "ASG"
-      ],
+      "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
+      "tags": ["AWS", "ASG"],
       "configuration": {
         "asg_names": {
           "type": "env",

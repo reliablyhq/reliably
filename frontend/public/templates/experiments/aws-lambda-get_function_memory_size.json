@@ -1,10 +1,7 @@
 {
   "metadata": {
     "name": "get_function_memory_size",
-    "labels": [
-      "AWS",
-      "Lambda"
-    ],
+    "labels": ["AWS", "Lambda"],
     "annotations": null
   },
   "spec": {
@@ -36,11 +33,8 @@
       "version": "1.0.0",
       "title": "Get the configured memory size of a lambda function",
       "contributions": {},
-      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
-      "tags": [
-        "AWS",
-        "Lambda"
-      ],
+      "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
+      "tags": ["AWS", "Lambda"],
       "configuration": {
         "function_name": {
           "type": "env",

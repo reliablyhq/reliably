@@ -1,10 +1,7 @@
 {
   "metadata": {
     "name": "count_cache_clusters_from_replication_group",
-    "labels": [
-      "ElastiCache",
-      "AWS"
-    ],
+    "labels": ["ElastiCache", "AWS"],
     "annotations": null
   },
   "spec": {
@@ -27,11 +24,8 @@
       "version": "1.0.0",
       "title": "Returns the number of cache clusters that are part of the given ReplicationGroupId",
       "contributions": {},
-      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
-      "tags": [
-        "ElastiCache",
-        "AWS"
-      ],
+      "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
+      "tags": ["ElastiCache", "AWS"],
       "configuration": {
         "replication_group_id": {
           "type": "env",

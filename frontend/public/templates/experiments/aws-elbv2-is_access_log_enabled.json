@@ -1,10 +1,7 @@
 {
   "metadata": {
     "name": "is_access_log_enabled",
-    "labels": [
-      "AWS",
-      "ELBv2"
-    ],
+    "labels": ["AWS", "ELBv2"],
     "annotations": null
   },
   "spec": {
@@ -27,11 +24,8 @@
       "version": "1.0.0",
       "title": "Verify access logging enabled on load balancer",
       "contributions": {},
-      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
-      "tags": [
-        "AWS",
-        "ELBv2"
-      ],
+      "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
+      "tags": ["AWS", "ELBv2"],
       "configuration": {
         "load_balancer_arn": {
           "type": "env",
