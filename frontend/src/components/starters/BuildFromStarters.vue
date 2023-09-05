@@ -715,7 +715,7 @@ const contributions = ref<Contributions>({
 });
 function getExperimentContributions() {
   const c: Contributions | undefined = experiment.value?.contributions;
-  if (c !== undefined) {
+  if (c !== undefined && c !== {}) {
     contributions.value = c;
   }
 }
