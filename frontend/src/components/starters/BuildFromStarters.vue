@@ -409,10 +409,9 @@
       </div> -->
     </div>
     <div>
-      <JsonViewer
-        :json="JSON.stringify(experiment, null, 2)"
-        :force-wrap="true"
-      />
+      <div>
+        <pre><code>{{ JSON.stringify(experiment, null, 2) }}</code></pre>
+      </div>
     </div>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
@@ -561,10 +560,19 @@ async function getTemplate() {
   }
 }
 
-function getbuildFromStarters() {
+function setExperiment() {
   if (temp.value !== null) {
     experiment.value = temp.value.manifest.spec
       .template as ExperimentDefinition;
+    if (experiment.value["steady-state-hypothesis"] === undefined) {
+      experiment.value["steady-state-hypothesis"] = {
+        title: "Steady-State Hypothesis",
+        probes: [],
+      };
+    }
+    if (experiment.value.rollbacks === undefined) {
+      experiment.value.rollbacks = [];
+    }
   }
 }
 
@@ -842,11 +850,19 @@ async function insertActivity(id: string, to: string) {
         template: temp.value,
         suffix: `H${suffixNumber}`,
       });
+      const activity = temp.value.manifest.spec.template.method![0];
+      experiment!.value!["steady-state-hypothesis"]!.probes.splice(
+        index,
+        0,
+        activity as Probe
+      );
     } else if (to === "rollbacks") {
       fullModeTemplate.value.rollbacks.splice(index, 0, {
         template: temp.value,
         suffix: `R${suffixNumber}`,
       });
+      const activity = temp.value.manifest.spec.template.method![0];
+      experiment.value?.rollbacks!.splice(index, 0, activity as Action);
     }
   }
 }
@@ -1002,7 +1018,7 @@ onMounted(async () => {
   await getTemplate();
   setRequiredFieldStatus();
   setMetaData();
-  getbuildFromStarters();
+  setExperiment();
   getExperimentTitle();
   getExperimentDescription();
   getExperimentContributions();
@@ -1206,7 +1222,7 @@ onMounted(async () => {
           opacity: 0;
 
           pointer-events: none;
-          transform: translate(-25%, -50%);
+          transform: translate(-50%, -50%);
           transition: all 0.1s ease-in-out;
         }
 
