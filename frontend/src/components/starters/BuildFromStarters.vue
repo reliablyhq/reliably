@@ -7,7 +7,7 @@
     <header class="pageHeader">
       <div v-if="!editTitle">
         <h1 class="pageHeader__title">
-          {{ temp.manifest.spec.template.title }}
+          {{ experiment!.title }}
         </h1>
         <button
           class="button button--creative button--small"
