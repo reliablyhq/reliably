@@ -514,6 +514,7 @@ import PlusIcon from "@/components/svg/PlusIcon.vue";
 import TrashIcon from "@/components/svg/TrashIcon.vue";
 
 import { hasProp } from "@/utils/objects";
+import { objectPick } from "@vueuse/core";
 
 const isLoading = ref(true);
 // const id = ref<string | undefined>(undefined);
@@ -715,10 +716,15 @@ const contributions = ref<Contributions>({
 });
 function getExperimentContributions() {
   const c: Contributions | undefined = experiment.value?.contributions;
-  if (c !== undefined && c !== {}) {
+  if (c !== undefined && Object.keys(c).length) {
     contributions.value = c;
+  } else {
+    experiment.value!.contributions = contributions.value;
   }
 }
+watch(contributions, () => {
+  experiment.value!.contributions = contributions.value;
+});
 
 const tags = ref<string[]>([]);
 function getExperimentTags() {
