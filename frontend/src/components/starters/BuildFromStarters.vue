@@ -46,42 +46,38 @@
     <div class="buildFromStarters__meta">
       <div class="buildFromStarters__description">
         <h2>Description</h2>
-        <div
-          class="buildFromStarters__infoWrapper buildFromStarters__infoWrapper--template"
-        >
-          <div v-if="!editDescription">
-            <p>{{ temp.manifest.spec.template.description }}</p>
+        <div v-if="!editDescription">
+          <p>{{ temp.manifest.spec.template.description }}</p>
+          <button
+            class="button button--creative button--small"
+            @click.prevent="toggleEditDescription"
+          >
+            Edit description
+          </button>
+        </div>
+        <form v-else class="form">
+          <div class="inputWrapper inputWrapper--wide">
+            <textarea
+              id="experimentDescription"
+              v-model="experimentDescription"
+            />
+            <label for="experimentDescription" class="screen-reader-text">
+              Edit experiment description
+            </label>
             <button
               class="button button--creative button--small"
+              @click.prevent="saveDescription"
+            >
+              Save
+            </button>
+            <button
+              class="button button--ghost button--small"
               @click.prevent="toggleEditDescription"
             >
-              Edit description
+              Cancel
             </button>
           </div>
-          <form v-else class="form">
-            <div class="inputWrapper inputWrapper--wide">
-              <textarea
-                id="experimentDescription"
-                v-model="experimentDescription"
-              />
-              <label for="experimentDescription" class="screen-reader-text">
-                Edit experiment description
-              </label>
-              <button
-                class="button button--creative button--small"
-                @click.prevent="saveDescription"
-              >
-                Save
-              </button>
-              <button
-                class="button button--ghost button--small"
-                @click.prevent="toggleEditDescription"
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
-        </div>
+        </form>
       </div>
       <div class="buildFromStarters__tags">
         <h2>Tags</h2>
@@ -1102,8 +1098,7 @@ onMounted(async () => {
     }
 
     textarea {
-      font-size: 2rem;
-      height: 12rem;
+      height: 16rem;
     }
   }
 
