@@ -514,7 +514,7 @@ import PlusIcon from "@/components/svg/PlusIcon.vue";
 import TrashIcon from "@/components/svg/TrashIcon.vue";
 
 import { hasProp } from "@/utils/objects";
-import { objectPick } from "@vueuse/core";
+import { setTestStorageKey } from "@nanostores/persistent";
 
 const isLoading = ref(true);
 // const id = ref<string | undefined>(undefined);
@@ -570,6 +570,29 @@ function setExperiment() {
     if (experiment.value.rollbacks === undefined) {
       experiment.value.rollbacks = [];
     }
+    Object.keys(experiment.value.configuration!).forEach((k) => {
+      // We're suffixing experiment configuration entries
+      // and corresponding method arguments
+      const tmp = experiment.value!.configuration![k];
+      const newKey: string = `${k}_M001`;
+      experiment.value!.configuration![newKey] = tmp;
+      delete experiment.value!.configuration![k];
+      const value = (
+        experiment.value!.method![0].provider.arguments! as {
+          [key: string]: string;
+        }
+      )[k]; // Looks like "${something}"
+      const newValue = [
+        value.slice(0, value.length - 1),
+        "_M001",
+        value.slice(value.length - 1),
+      ].join(""); // Looks like "${something_M001}"
+      (
+        experiment.value!.method![0].provider.arguments! as {
+          [key: string]: string;
+        }
+      )[k] = newValue;
+    });
   }
 }
 
@@ -847,7 +870,7 @@ function removeActivity(from: string, index: number) {
 async function insertActivity(id: string, to: string) {
   await fetchActionTemplate(id);
   if (temp.value?.manifest.spec.template !== undefined) {
-    const suffixNumber: string = `M${suffixCounter.value
+    const suffixNumber: string = `${suffixCounter.value
       .toString()
       .padStart(3, "0")}`;
     let index: number =
@@ -859,14 +882,46 @@ async function insertActivity(id: string, to: string) {
         template: temp.value,
         suffix: `M${suffixNumber}`,
       });
-      const activity = temp.value.manifest.spec.template.method![0];
+      const activity = JSON.parse(
+        JSON.stringify(temp.value.manifest.spec.template.method![0])
+      );
+      if (activity.provider.arguments) {
+        Object.keys(activity.provider.arguments).forEach((k) => {
+          const value = (
+            activity.provider.arguments as { [key: string]: string }
+          )[k];
+          const newValue = [
+            value.slice(0, value.length - 1),
+            `_M${suffixNumber}`,
+            value.slice(value.length - 1),
+          ].join(""); // Looks like "${something_M001}"
+          (activity.provider.arguments as { [key: string]: string })[k] =
+            newValue;
+        });
+      }
       experiment.value?.method!.splice(index, 0, activity as Probe | Action);
     } else if (to === "hypothesis") {
       fullModeTemplate.value.hypothesis.splice(index, 0, {
         template: temp.value,
         suffix: `H${suffixNumber}`,
       });
-      const activity = temp.value.manifest.spec.template.method![0];
+      const activity = JSON.parse(
+        JSON.stringify(temp.value.manifest.spec.template.method![0])
+      );
+      if (activity.provider.arguments) {
+        Object.keys(activity.provider.arguments).forEach((k) => {
+          const value = (
+            activity.provider.arguments as { [key: string]: string }
+          )[k];
+          const newValue = [
+            value.slice(0, value.length - 1),
+            `_H${suffixNumber}`,
+            value.slice(value.length - 1),
+          ].join(""); // Looks like "${something_M001}"
+          (activity.provider.arguments as { [key: string]: string })[k] =
+            newValue;
+        });
+      }
       experiment!.value!["steady-state-hypothesis"]!.probes!.splice(
         index,
         0,
@@ -877,10 +932,27 @@ async function insertActivity(id: string, to: string) {
         template: temp.value,
         suffix: `R${suffixNumber}`,
       });
-      const activity = temp.value.manifest.spec.template.method![0];
+      const activity = JSON.parse(
+        JSON.stringify(temp.value.manifest.spec.template.method![0])
+      );
+      if (activity.provider.arguments) {
+        Object.keys(activity.provider.arguments).forEach((k) => {
+          const value = (
+            activity.provider.arguments as { [key: string]: string }
+          )[k];
+          const newValue = [
+            value.slice(0, value.length - 1),
+            `_R${suffixNumber}`,
+            value.slice(value.length - 1),
+          ].join(""); // Looks like "${something_M001}"
+          (activity.provider.arguments as { [key: string]: string })[k] =
+            newValue;
+        });
+      }
       experiment.value?.rollbacks!.splice(index, 0, activity as Action);
     }
   }
+  suffixCounter.value++;
 }
 
 function updateFullModeConfiguration(
@@ -899,29 +971,44 @@ function updateFullModeConfiguration(
   suffix: string | undefined
 ) {
   if (experiment.value?.configuration !== undefined) {
-    const target = experiment.value.configuration[key];
+    const suffixedKey: string = `${key}_${suffix}`;
+    const target = experiment.value.configuration[suffixedKey];
     if (
       hasProp(target as object, "type") &&
       (target as EnvConfiguration).type === "env"
     ) {
+      let newKey: string = (
+        experiment.value.configuration[suffixedKey] as EnvConfiguration
+      ).key;
+      if (suffix !== undefined) {
+        newKey = newKey.endsWith(suffix) ? newKey : `${newKey}_${suffix}`;
+      }
+      (experiment.value.configuration[suffixedKey] as EnvConfiguration).key =
+        newKey;
       if (value !== null && value !== undefined) {
-        (experiment.value.configuration[key] as EnvConfiguration).default =
-          value;
+        (
+          experiment.value.configuration[suffixedKey] as EnvConfiguration
+        ).default = value;
       } else {
-        const evt = (experiment.value.configuration[key] as EnvConfiguration)
-          .env_var_type;
+        const evt = (
+          experiment.value.configuration[suffixedKey] as EnvConfiguration
+        ).env_var_type;
         if (evt === "int" || evt === "float" || evt === "bool") {
-          delete (experiment.value.configuration[key] as EnvConfiguration)
-            .default;
+          delete (
+            experiment.value.configuration[suffixedKey] as EnvConfiguration
+          ).default;
         } else if (evt === "str") {
-          (experiment.value.configuration[key] as EnvConfiguration).default =
-            "";
+          (
+            experiment.value.configuration[suffixedKey] as EnvConfiguration
+          ).default = "";
         } else if (evt === "json") {
-          (experiment.value.configuration[key] as EnvConfiguration).default =
-            null;
+          (
+            experiment.value.configuration[suffixedKey] as EnvConfiguration
+          ).default = null;
         } else {
-          delete (experiment.value.configuration[key] as EnvConfiguration)
-            .default;
+          delete (
+            experiment.value.configuration[suffixedKey] as EnvConfiguration
+          ).default;
         }
       }
     } else {
@@ -938,35 +1025,35 @@ function updateFullModeConfiguration(
         evt = "json";
       }
       if (value !== null && value !== undefined) {
-        experiment.value.configuration[key] = {
-          key: key.toUpperCase(),
+        experiment.value.configuration[suffixedKey] = {
+          key: suffixedKey.toUpperCase(),
           type: "env",
           env_var_type: evt,
           default: value,
         };
       } else if (evt === "int" || evt === "float" || evt === "bool") {
-        experiment.value.configuration[key] = {
-          key: key.toUpperCase(),
+        experiment.value.configuration[suffixedKey] = {
+          key: suffixedKey.toUpperCase(),
           type: "env",
           env_var_type: evt,
         };
       } else if (evt === "str") {
-        experiment.value.configuration[key] = {
-          key: key.toUpperCase(),
+        experiment.value.configuration[suffixedKey] = {
+          key: suffixedKey.toUpperCase(),
           type: "env",
           env_var_type: evt,
           default: "",
         };
       } else if (evt === "json") {
-        experiment.value.configuration[key] = {
-          key: key.toUpperCase(),
+        experiment.value.configuration[suffixedKey] = {
+          key: suffixedKey.toUpperCase(),
           type: "env",
           env_var_type: evt,
           default: null,
         };
       } else {
-        experiment.value.configuration[key] = {
-          key: key.toUpperCase(),
+        experiment.value.configuration[suffixedKey] = {
+          key: suffixedKey.toUpperCase(),
           type: "env",
           env_var_type: evt,
         };
