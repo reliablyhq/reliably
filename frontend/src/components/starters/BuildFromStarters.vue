@@ -851,7 +851,7 @@ async function insertActivity(id: string, to: string) {
         suffix: `H${suffixNumber}`,
       });
       const activity = temp.value.manifest.spec.template.method![0];
-      experiment!.value!["steady-state-hypothesis"]!.probes.splice(
+      experiment!.value!["steady-state-hypothesis"]!.probes!.splice(
         index,
         0,
         activity as Probe
