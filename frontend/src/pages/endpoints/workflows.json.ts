@@ -3,7 +3,7 @@ import type { Activity } from "@/types/ui-types";
 // export async function get({ params, request }) {
 export function get() {
   const activities = Object.values(
-    import.meta.glob("../experiments/starters/*.md", { eager: true })
+    import.meta.glob("../experiments/workflows/*.md", { eager: true })
   );
   const activitiesArr: Activity[] = [];
   activities.forEach((a) => {

@@ -20,7 +20,7 @@ export const fetchActivities = async () => {
   let current = activities.get();
   if (current.length === 0) {
     increaseLoaderCounter();
-    const url = `/endpoints/starters.json`;
+    const url = `/endpoints/workflows.json`;
     try {
       const response = await fetch(url);
       if (!response.ok) {

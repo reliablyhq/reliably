@@ -38,10 +38,10 @@
       </div>
     </header>
     <p class="buildFromStarters__intro">
-      Fill the form with the requested information, to create a new experiment
-      from the template <span>{{ temp.manifest.metadata.name }}</span
-      >. You can then run it wherever you want: on your own system, with a
-      Reliably Deployment, or in the Reliably Cloud.
+      Add one or more activities and fill the form with the requested
+      information, to create a new experiment. You can then run it wherever you
+      want: on your own system, with a Reliably Deployment, or in the Reliably
+      Cloud.
     </p>
     <div class="buildFromStarters__meta">
       <div class="buildFromStarters__description">
@@ -1055,6 +1055,11 @@ onMounted(async () => {
   }
 
   &__intro {
+    max-width: 70ch;
+
+    color: var(--text-color-dim);
+    font-size: 2rem;
+
     span {
       color: var(--text-color);
     }
