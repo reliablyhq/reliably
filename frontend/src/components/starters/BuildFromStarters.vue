@@ -860,16 +860,33 @@ function addActivity(to: string, where: string, index: number) {
 }
 
 function removeActivity(from: string, index: number) {
+  let activity: Action | Probe | null = null;
   if (from === "method") {
+    activity = experiment.value?.method![index] as Action | Probe;
     fullModeTemplate.value.method.splice(index, 1);
     experiment.value?.method!.splice(index, 1);
   } else if (from === "hypothesis") {
+    activity = experiment.value?.["steady-state-hypothesis"]!.probes![
+      index
+    ] as Probe;
     fullModeTemplate.value.hypothesis.splice(index, 1);
     experiment!.value!["steady-state-hypothesis"]!.probes!.splice(index, 1);
   } else if (from === "rollbacks") {
+    activity = experiment.value?.rollbacks![index] as Action;
     fullModeTemplate.value.rollbacks.splice(index, 1);
     experiment.value?.rollbacks!.splice(index, 1);
   }
+  if (activity !== null) {
+    const args = activity?.provider.arguments as { [key: string]: string };
+    removeUnusedArguments(args);
+  }
+}
+
+function removeUnusedArguments(args: { [key: string]: string }) {
+  Object.keys(args).forEach((k) => {
+    const argName = args[k].substring(2, args[k].length - 1);
+    delete experiment.value?.configuration![argName];
+  });
 }
 
 async function insertActivity(id: string, to: string) {
