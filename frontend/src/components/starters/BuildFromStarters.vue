@@ -187,6 +187,26 @@
                         This activity doesn't require any configuration.
                       </strong>
                     </li>
+                    <li class="configurationField">
+                      <div class="inputWrapper inputWrapper--tick">
+                        <div>
+                          <input
+                            type="checkbox"
+                            value="true"
+                            v-model="
+                              fullModeTemplate.hypothesis[index].background
+                            "
+                            @change="
+                              handleBackgroundChange('hypothesis', index)
+                            "
+                            :id="`preview-${activity.suffix}-background`"
+                          />
+                          <label :for="`preview-${activity.suffix}-background`">
+                            Run in the background
+                          </label>
+                        </div>
+                      </div>
+                    </li>
                   </ul>
                 </form>
               </details>
@@ -284,6 +304,22 @@
                       <strong>
                         This activity doesn't require any configuration.
                       </strong>
+                    </li>
+                    <li class="configurationField">
+                      <div class="inputWrapper inputWrapper--tick">
+                        <div>
+                          <input
+                            type="checkbox"
+                            value="true"
+                            v-model="fullModeTemplate.method[index].background"
+                            @change="handleBackgroundChange('method', index)"
+                            :id="`preview-${activity.suffix}-background`"
+                          />
+                          <label :for="`preview-${activity.suffix}-background`">
+                            Run in the background
+                          </label>
+                        </div>
+                      </div>
                     </li>
                   </ul>
                 </form>
@@ -383,6 +419,24 @@
                         This activity doesn't require any configuration.
                       </strong>
                     </li>
+                    <li class="configurationField">
+                      <div class="inputWrapper inputWrapper--tick">
+                        <div>
+                          <input
+                            type="checkbox"
+                            value="true"
+                            v-model="
+                              fullModeTemplate.rollbacks[index].background
+                            "
+                            @change="handleBackgroundChange('rollbacks', index)"
+                            :id="`preview-${activity.suffix}-background`"
+                          />
+                          <label :for="`preview-${activity.suffix}-background`">
+                            Run in the background
+                          </label>
+                        </div>
+                      </div>
+                    </li>
                   </ul>
                 </form>
               </details>
@@ -391,7 +445,6 @@
         </section>
       </div>
       <section class="experimentSave">
-        {{ isSubmitDisabled }}
         <button
           @click.prevent="createExperiment"
           class="button button--primary"
@@ -535,16 +588,19 @@ const fullModeTemplate = ref<{
     template: Template;
     suffix: string;
     fieldsStatus: boolean[];
+    background: boolean;
   }[];
   method: {
     template: Template;
     suffix: string;
     fieldsStatus: boolean[];
+    background: boolean;
   }[];
   rollbacks: {
     template: Template;
     suffix: string;
     fieldsStatus: boolean[];
+    background: boolean;
   }[];
   configuration: Configuration;
 }>({
@@ -771,6 +827,24 @@ watch(tags, () => {
   experiment.value!.tags = tags.value;
 });
 
+function handleBackgroundChange(where: string, index: number) {
+  if (where === "hypothesis") {
+    const background: boolean =
+      fullModeTemplate.value.hypothesis[index].background;
+    experiment.value!["steady-state-hypothesis"]!.probes![index].background =
+      background;
+  } else if (where === "method") {
+    const background: boolean = fullModeTemplate.value.method[index].background;
+    experiment.value!.method![index].background = background;
+  } else {
+    if (where === "rollbacks") {
+      const background: boolean =
+        fullModeTemplate.value.rollbacks[index].background;
+      experiment.value!.rollbacks![index].background = background;
+    }
+  }
+}
+
 const requiredFieldsStatus = ref<boolean[]>([]);
 function setRequiredFieldStatus(t: Template): boolean[] {
   const arr: boolean[] = [];
@@ -796,14 +870,12 @@ const isSubmitDisabled = computed<boolean>(() => {
   if (!isHypothesisReady) {
     return true;
   } else {
-    console.log("h is ready");
     const isMethodReady: boolean = fullModeTemplate.value.method.every((m) => {
       return m.fieldsStatus.every(Boolean);
     });
     if (!isMethodReady) {
       return true;
     } else {
-      console.log("m is ready");
       const isRollbacksReady: boolean = fullModeTemplate.value.rollbacks.every(
         (r) => {
           return r.fieldsStatus.every(Boolean);
@@ -837,6 +909,7 @@ function initializeForm() {
       template: temp.value,
       suffix: suffix,
       fieldsStatus: fieldsStatus,
+      background: false,
     });
     const existingKeys = Object.keys(experiment.value!.configuration!);
     existingKeys.forEach((key) => {
@@ -940,6 +1013,7 @@ async function insertActivity(id: string, to: string) {
         template: temp.value,
         suffix: `M${suffixNumber}`,
         fieldsStatus: fieldsStatus,
+        background: false,
       });
       const activity = JSON.parse(
         JSON.stringify(temp.value.manifest.spec.template.method![0])
@@ -964,6 +1038,7 @@ async function insertActivity(id: string, to: string) {
         template: temp.value,
         suffix: `H${suffixNumber}`,
         fieldsStatus: fieldsStatus,
+        background: false,
       });
       const activity = JSON.parse(
         JSON.stringify(temp.value.manifest.spec.template.method![0])
@@ -992,6 +1067,7 @@ async function insertActivity(id: string, to: string) {
         template: temp.value,
         suffix: `R${suffixNumber}`,
         fieldsStatus: fieldsStatus,
+        background: false,
       });
       const activity = JSON.parse(
         JSON.stringify(temp.value.manifest.spec.template.method![0])
