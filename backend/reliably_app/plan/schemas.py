@@ -82,7 +82,7 @@ class PlanScheduleCron(PlanScheduleBase):
 
 
 class PlanBase(BaseSchema):  # pragma: no cover
-    title: str | None
+    title: str | None = None
     environment: PlanGitHubEnvironment | PlanReliablyEnvironment | None = None
     deployment: PlanDeployment
     schedule: PlanScheduleNow | PlanScheduleCron
