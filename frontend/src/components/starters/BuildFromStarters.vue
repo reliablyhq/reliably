@@ -472,20 +472,6 @@
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
   <ModalWindow
-    v-if="isExperimentDisplayed"
-    :isUnlimited="true"
-    :hasCloseButton="true"
-    @close="closeExperimentModal"
-  >
-    <template #title>Experiment Definition</template>
-    <template #content>
-      <JsonViewer
-        :json="JSON.stringify(experiment, null, 2)"
-        :force-wrap="true"
-      />
-    </template>
-  </ModalWindow>
-  <ModalWindow
     v-if="isPopulateHypothesisDisplayed"
     :isUnlimited="true"
     :hasCloseButton="true"
@@ -705,99 +691,6 @@ function saveDescription() {
   }
 }
 
-function updateConfiguration(
-  key: string,
-  type: string,
-  value:
-    | string
-    | boolean
-    | number
-    | string[]
-    | Configuration
-    | EnvConfiguration
-    | null,
-  index: number,
-  newStatus: boolean,
-  suffix: string | undefined
-) {
-  if (experiment.value?.configuration !== undefined) {
-    const target = experiment.value.configuration[key];
-    if (
-      hasProp(target as object, "type") &&
-      (target as EnvConfiguration).type === "env"
-    ) {
-      if (value !== null && value !== undefined) {
-        (experiment.value.configuration[key] as EnvConfiguration).default =
-          value;
-      } else {
-        const evt = (experiment.value.configuration[key] as EnvConfiguration)
-          .env_var_type;
-        if (evt === "int" || evt === "float" || evt === "bool") {
-          delete (experiment.value.configuration[key] as EnvConfiguration)
-            .default;
-        } else if (evt === "str") {
-          (experiment.value.configuration[key] as EnvConfiguration).default =
-            "";
-        } else if (evt === "json") {
-          (experiment.value.configuration[key] as EnvConfiguration).default =
-            null;
-        } else {
-          delete (experiment.value.configuration[key] as EnvConfiguration)
-            .default;
-        }
-      }
-    } else {
-      let evt: string = "";
-      if (type === "string") {
-        evt = "str";
-      } else if (type === "integer") {
-        evt = "int";
-      } else if (type === "float") {
-        evt = "float";
-      } else if (type === "boolean") {
-        evt = "bool";
-      } else if (type === "object") {
-        evt = "json";
-      }
-      if (value !== null && value !== undefined) {
-        experiment.value.configuration[key] = {
-          key: key.toUpperCase(),
-          type: "env",
-          env_var_type: evt,
-          default: value,
-        };
-      } else if (evt === "int" || evt === "float" || evt === "bool") {
-        experiment.value.configuration[key] = {
-          key: key.toUpperCase(),
-          type: "env",
-          env_var_type: evt,
-        };
-      } else if (evt === "str") {
-        experiment.value.configuration[key] = {
-          key: key.toUpperCase(),
-          type: "env",
-          env_var_type: evt,
-          default: "",
-        };
-      } else if (evt === "json") {
-        experiment.value.configuration[key] = {
-          key: key.toUpperCase(),
-          type: "env",
-          env_var_type: evt,
-          default: null,
-        };
-      } else {
-        experiment.value.configuration[key] = {
-          key: key.toUpperCase(),
-          type: "env",
-          env_var_type: evt,
-        };
-      }
-    }
-  }
-  requiredFieldsStatus.value[index] = newStatus;
-}
-
 const contributions = ref<Contributions>({
   availability: "none",
   latency: "none",
@@ -845,7 +738,6 @@ function handleBackgroundChange(where: string, index: number) {
   }
 }
 
-const requiredFieldsStatus = ref<boolean[]>([]);
 function setRequiredFieldStatus(t: Template): boolean[] {
   const arr: boolean[] = [];
   t.manifest.spec.schema.configuration.forEach((field) => {
@@ -891,13 +783,10 @@ async function createExperiment() {
     if (action.value !== null) {
       postProcessExperiment(experiment.value);
     }
-    experiment.value.contributions = contributions.value;
-    experiment.value.tags = tags.value;
     importExperiment({ experiment: JSON.stringify(experiment.value) });
   }
 }
 
-const isBuildModeActive = ref<boolean>(true);
 const suffixCounter = ref<number>(1);
 function initializeForm() {
   if (temp.value !== null) {
@@ -919,7 +808,6 @@ function initializeForm() {
     });
   }
   suffixCounter.value++;
-  isBuildModeActive.value = true;
 }
 
 const isPopulateHypothesisDisplayed = ref<boolean>(false);
@@ -1261,19 +1149,10 @@ function postProcessExperiment(e: ExperimentDefinition) {
   }
 }
 
-const isExperimentDisplayed = ref<boolean>(false);
-function displayExperimentModal() {
-  isExperimentDisplayed.value = true;
-}
-function closeExperimentModal() {
-  isExperimentDisplayed.value = false;
-}
-
 onMounted(async () => {
   isLoading.value = true;
   getCurrentId();
   await getTemplate();
-  // setRequiredFieldStatus();
   setMetaData();
   setExperiment();
   getExperimentTitle();
