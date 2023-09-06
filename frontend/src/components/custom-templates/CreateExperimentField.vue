@@ -148,7 +148,10 @@ function emitConfiguration() {
       returnedValue.value,
       index.value,
       configuration.value.required
-        ? returnedValue.value !== null && returnedValue.value !== ""
+        ? returnedValue.value !== null &&
+            returnedValue.value !== undefined &&
+            returnedValue.value !== "" &&
+            !hasError.value
         : true,
       suffix?.value
     );

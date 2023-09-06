@@ -121,6 +121,7 @@
                 open
               >
                 <summary class="activitySettings__header">
+                  <ActivityFormStatus :array="activity.fieldsStatus" />
                   <ActivityHeader
                     :activity="{
                       id: activity.template.manifest.metadata.name,
@@ -218,6 +219,7 @@
                 open="true"
               >
                 <summary class="activitySettings__header">
+                  <ActivityFormStatus :array="activity.fieldsStatus" />
                   <ActivityHeader
                     :activity="{
                       id: activity.template.manifest.metadata.name,
@@ -315,6 +317,7 @@
                 open="true"
               >
                 <summary class="activitySettings__header">
+                  <ActivityFormStatus :array="activity.fieldsStatus" />
                   <ActivityHeader
                     :activity="{
                       id: activity.template.manifest.metadata.name,
@@ -388,6 +391,7 @@
         </section>
       </div>
       <section class="experimentSave">
+        {{ isSubmitDisabled }}
         <button
           @click.prevent="createExperiment"
           class="button button--primary"
@@ -507,6 +511,7 @@ import CreateExperimentField from "@/components/custom-templates/CreateExperimen
 import ExperimentContributions from "@/components/experiments/ExperimentContributions.vue";
 import ActivitySelector from "@/components/starters/ActivitySelector.vue";
 import ActivityHeader from "@/components/starters/ActivityHeader.vue";
+import ActivityFormStatus from "@/components/starters/ActivityFormStatus.vue";
 import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
@@ -529,14 +534,17 @@ const fullModeTemplate = ref<{
   hypothesis: {
     template: Template;
     suffix: string;
+    fieldsStatus: boolean[];
   }[];
   method: {
     template: Template;
     suffix: string;
+    fieldsStatus: boolean[];
   }[];
   rollbacks: {
     template: Template;
     suffix: string;
+    fieldsStatus: boolean[];
   }[];
   configuration: Configuration;
 }>({
@@ -764,24 +772,46 @@ watch(tags, () => {
 });
 
 const requiredFieldsStatus = ref<boolean[]>([]);
-function setRequiredFieldStatus() {
-  temp.value?.manifest.spec.schema.configuration.forEach((field) => {
+function setRequiredFieldStatus(t: Template): boolean[] {
+  const arr: boolean[] = [];
+  t.manifest.spec.schema.configuration.forEach((field) => {
     if (field.required) {
       if (field.default !== null && field.default !== "") {
-        requiredFieldsStatus.value.push(true);
+        arr.push(true);
       } else {
-        requiredFieldsStatus.value.push(false);
+        arr.push(false);
       }
     } else {
-      requiredFieldsStatus.value.push(true);
+      arr.push(true);
     }
   });
+  return arr;
 }
 const isSubmitDisabled = computed<boolean>(() => {
-  let allGood = requiredFieldsStatus.value.every((s) => {
-    return s;
-  });
-  return !allGood;
+  const isHypothesisReady: boolean = fullModeTemplate.value.hypothesis.every(
+    (h) => {
+      return h.fieldsStatus.every(Boolean);
+    }
+  );
+  if (!isHypothesisReady) {
+    return true;
+  } else {
+    console.log("h is ready");
+    const isMethodReady: boolean = fullModeTemplate.value.method.every((m) => {
+      return m.fieldsStatus.every(Boolean);
+    });
+    if (!isMethodReady) {
+      return true;
+    } else {
+      console.log("m is ready");
+      const isRollbacksReady: boolean = fullModeTemplate.value.rollbacks.every(
+        (r) => {
+          return r.fieldsStatus.every(Boolean);
+        }
+      );
+      return !isRollbacksReady;
+    }
+  }
 });
 
 async function createExperiment() {
@@ -802,9 +832,11 @@ function initializeForm() {
     const suffix: string = `M${suffixCounter.value
       .toString()
       .padStart(3, "0")}`;
+    const fieldsStatus = setRequiredFieldStatus(temp.value as Template);
     fullModeTemplate.value.method.push({
       template: temp.value,
       suffix: suffix,
+      fieldsStatus: fieldsStatus,
     });
     const existingKeys = Object.keys(experiment.value!.configuration!);
     existingKeys.forEach((key) => {
@@ -895,6 +927,7 @@ async function insertActivity(id: string, to: string) {
     everyForm.value.forEach((f) => {
       (f as Element).removeAttribute("open");
     });
+    const fieldsStatus = setRequiredFieldStatus(temp.value as Template);
     const suffixNumber: string = `${suffixCounter.value
       .toString()
       .padStart(3, "0")}`;
@@ -906,6 +939,7 @@ async function insertActivity(id: string, to: string) {
       fullModeTemplate.value.method.splice(index, 0, {
         template: temp.value,
         suffix: `M${suffixNumber}`,
+        fieldsStatus: fieldsStatus,
       });
       const activity = JSON.parse(
         JSON.stringify(temp.value.manifest.spec.template.method![0])
@@ -929,6 +963,7 @@ async function insertActivity(id: string, to: string) {
       fullModeTemplate.value.hypothesis.splice(index, 0, {
         template: temp.value,
         suffix: `H${suffixNumber}`,
+        fieldsStatus: fieldsStatus,
       });
       const activity = JSON.parse(
         JSON.stringify(temp.value.manifest.spec.template.method![0])
@@ -956,6 +991,7 @@ async function insertActivity(id: string, to: string) {
       fullModeTemplate.value.rollbacks.splice(index, 0, {
         template: temp.value,
         suffix: `R${suffixNumber}`,
+        fieldsStatus: fieldsStatus,
       });
       const activity = JSON.parse(
         JSON.stringify(temp.value.manifest.spec.template.method![0])
@@ -1085,7 +1121,24 @@ function updateFullModeConfiguration(
       }
     }
   }
-  requiredFieldsStatus.value[index] = newStatus;
+  if (suffix) {
+    if (suffix.startsWith("H")) {
+      const i = fullModeTemplate.value.hypothesis.findIndex((entry) => {
+        return entry.suffix === suffix;
+      });
+      fullModeTemplate.value.hypothesis[i].fieldsStatus[index] = newStatus;
+    } else if (suffix.startsWith("M")) {
+      const i = fullModeTemplate.value.method.findIndex((entry) => {
+        return entry.suffix === suffix;
+      });
+      fullModeTemplate.value.method[i].fieldsStatus[index] = newStatus;
+    } else if (suffix.startsWith("R")) {
+      const i = fullModeTemplate.value.rollbacks.findIndex((entry) => {
+        return entry.suffix === suffix;
+      });
+      fullModeTemplate.value.rollbacks[i].fieldsStatus[index] = newStatus;
+    }
+  }
 }
 
 /*
@@ -1144,7 +1197,7 @@ onMounted(async () => {
   isLoading.value = true;
   getCurrentId();
   await getTemplate();
-  setRequiredFieldStatus();
+  // setRequiredFieldStatus();
   setMetaData();
   setExperiment();
   getExperimentTitle();
