@@ -34,6 +34,7 @@ __all__ = [
     "get_plans_using_environment",
     "is_environment_used_by_any_plan",
     "update_executions_count",
+    "update_plan",
 ]
 
 
@@ -41,7 +42,7 @@ async def create_plan(
     db: AsyncSession, org_id: UUID4, plan: schemas.PlanCreate
 ) -> models.Plan:
     # pydantic doesn't deal well with nested dicts containing UUID
-    plan_dict = orjson.loads(plan.json())
+    plan_dict = orjson.loads(plan.model_dump_json())
     db_env = models.Plan(
         org_id=org_id,
         definition=plan_dict,
@@ -53,6 +54,25 @@ async def create_plan(
     await db.commit()
 
     return db_env
+
+
+async def update_plan(
+    db: AsyncSession,
+    org_id: UUID4,
+    plan: schemas.Plan,
+    new_plan: schemas.PlanUpdate,
+) -> None:
+    # pydantic doesn't deal well with nested dicts containing UUID
+    plan_dict = orjson.loads(new_plan.model_dump_json())
+
+    await db.execute(
+        update(models.Plan)
+        .where(models.Plan.id == plan.id)
+        .where(models.Plan.org_id == plan.org_id)
+        .values(definition=plan_dict)
+    )
+
+    await db.commit()
 
 
 async def get_plan(

@@ -398,3 +398,40 @@ async def get_executions(
     )
 
     return {"count": count, "items": executions}
+
+
+@router.put(
+    "/{plan_id}",
+    response_model=None,
+    status_code=status.HTTP_200_OK,
+    description="Update a plan",
+    tags=["Plan"],
+    summary="Add a new plan",
+    responses={
+        status.HTTP_200_OK: {
+            "model": None,
+            "description": "Updated",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Plan was not found",
+        },
+    },
+)
+async def update(
+    new_plan: schemas.PlanUpdate,
+    plan: models.Plan = Depends(validators.valid_plan),
+    user: account.models.User = Depends(with_user_in_org),
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    attrs = {
+        "org_id": str(org.id),
+        "user_id": str(user.id),
+    }
+    with span("update-plan", attributes=attrs):
+        if plan.definition["experiments"] != [
+            str(i) for i in new_plan.experiments
+        ]:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
+
+        await crud.update_plan(db, org.id, plan, new_plan)  # type: ignore

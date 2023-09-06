@@ -122,6 +122,10 @@ class PlanCreate(PlanBase):
     pass
 
 
+class PlanUpdate(PlanBase):
+    pass
+
+
 class Plans(BaseSchema):
     count: int
     items: List[Plan]
