@@ -582,3 +582,48 @@ async def test_get_experiment_plans(
     plans = response.json()
     assert len(plans) == 1
     assert plans[0] == plan_id
+
+
+@pytest.mark.anyio
+async def test_search_by_name(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.name()
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    d = response.json()
+
+
+    pattern = "lo worl"
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/search",
+        headers=headers,
+        params={
+            "pattern": pattern,
+        }
+    )
+    assert response.status_code == 200
+
+    items = response.json()
+
+    assert items["count"] == 1
+    assert items["items"][0]["id"] == d["id"]
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/search",
+        headers=headers,
+        params={
+            "pattern": "5678",
+        }
+    )
+    assert response.status_code == 200
+    items = response.json()
+    assert items["count"] == 0

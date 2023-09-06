@@ -49,11 +49,11 @@ async def index(
     if (limit * page) > count:
         return {"count": count, "items": []}
 
-    integrations = await crud.get_deployments(
+    deployments = await crud.get_deployments(
         db, org.id, page=limit * page, limit=limit  # type: ignore
     )
 
-    return {"count": count, "items": integrations}
+    return {"count": count, "items": deployments}
 
 
 @router.post(
@@ -87,6 +87,38 @@ async def create(
         return await crud.create_deployment(db, org.id, dep)  # type: ignore
     except errors.DeploymentAlreadyExistsError:
         raise HTTPException(status.HTTP_409_CONFLICT)
+
+
+@router.get(
+    "/search",
+    response_model=schemas.Deployments,
+    status_code=status.HTTP_200_OK,
+    description="Search deployments by name",
+    tags=["Deployment"],
+    summary="Search deployments by name",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.Deployments,
+            "description": "Ok Response",
+        },
+    },
+)
+async def search_deployments_by_title(
+    pattern: str = Query(min_length=1),
+    page: int | None = Query(1, ge=1, le=sys.maxsize),
+    limit: int | None = Query(10, gt=0, le=10),
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, int | List[models.Deployment]]:
+    print(pattern)
+    page = max((page - 1) if page is not None else 0, 0)
+    limit = max(limit if limit is not None else 10, 0)
+
+    deps = await crud.search_deployments_by_title(
+        db, org.id, pattern, page=limit * page, limit=limit  # type: ignore
+    )
+
+    return {"count": len(deps), "items": deps}
 
 
 @router.get(

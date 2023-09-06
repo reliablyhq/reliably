@@ -2,8 +2,9 @@ import logging
 from typing import Any, Dict, List, cast
 
 from pydantic import UUID4
-from sqlalchemy import asc, delete, desc, func, select, update
+from sqlalchemy import String, asc, delete, desc, func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.sql.expression import bindparam
 
 from reliably_app.database import DictBundle, SessionLocal
 from reliably_app.experiment import models, schemas
@@ -17,6 +18,7 @@ __all__ = [
     "count_experiments",
     "get_all_experiments",
     "get_experiments_summary",
+    "search_experiments_by_title",
 ]
 logger = logging.getLogger("reliably_app")
 
@@ -258,3 +260,21 @@ async def total_experiments_per_org(db: AsyncSession, org_id: UUID4) -> int:
     )
 
     return r.scalar_one()
+
+
+async def search_experiments_by_title(
+    db: AsyncSession, org_id: UUID4, term: str, page: int = 0, limit: int = 10
+) -> List[models.Experiment]:
+    result = await db.execute(
+        select(models.Experiment)
+        .where(models.Experiment.org_id == str(org_id))
+        .where(
+            text(
+                f"COALESCE({models.Experiment.__tablename__}.definition ->> 'title', '') like :search_text"  # noqa
+            ).bindparams(bindparam("search_text", f"%{term}%", String))
+        )
+        .order_by(desc(models.Experiment.created_date))
+        .offset(page)
+        .limit(limit)
+    )
+    return result.scalars().all()

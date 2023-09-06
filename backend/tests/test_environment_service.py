@@ -771,3 +771,52 @@ async def test_get_enviroments_simple(
     assert len(d) == 1
     assert d[0]["id"] == e["id"]
     assert d[0]["name"] == e["name"]
+
+
+@pytest.mark.anyio
+async def test_search_by_name(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.name()
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/environments",
+        headers=headers,
+        json={
+            "name": name,
+            "envvars": [{"var_name": "MY_VAR", "value": "hi"}],
+            "secrets": [{"var_name": "SEC", "value": "hello", "key": "mykey"}],
+        },
+    )
+    assert response.status_code == 201
+    d = response.json()
+
+
+    pattern = name[2:5]
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/environments/search",
+        headers=headers,
+        params={
+            "pattern": pattern,
+        }
+    )
+    assert response.status_code == 200
+
+    items = response.json()
+
+    assert items["count"] == 1
+    assert items["items"][0]["id"] == d["id"]
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/environments/search",
+        headers=headers,
+        params={
+            "pattern": "5678",
+        }
+    )
+    assert response.status_code == 200
+    items = response.json()
+    assert items["count"] == 0

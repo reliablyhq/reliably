@@ -1,7 +1,7 @@
 from typing import Any, Dict, List, cast
 
 from pydantic import UUID4
-from sqlalchemy import asc, delete, func, select, update
+from sqlalchemy import asc, delete, desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from reliably_app.database import DictBundle
@@ -14,6 +14,7 @@ __all__ = [
     "get_environments",
     "delete_environment",
     "count_environments",
+    "search_environments_by_title",
 ]
 
 
@@ -128,3 +129,17 @@ async def get_simple_environments(
         .order_by(asc(models.Environment.name))
     )
     return results.scalars().all()
+
+
+async def search_environments_by_title(
+    db: AsyncSession, org_id: UUID4, term: str, page: int = 0, limit: int = 10
+) -> List[models.Environment]:
+    result = await db.execute(
+        select(models.Environment)
+        .where(models.Environment.org_id == str(org_id))
+        .where(models.Environment.name.ilike(f"%{term}%"))
+        .order_by(desc(models.Environment.created_date))
+        .offset(page)
+        .limit(limit)
+    )
+    return result.scalars().all()

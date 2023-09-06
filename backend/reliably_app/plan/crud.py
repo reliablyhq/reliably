@@ -4,6 +4,7 @@ from typing import List
 import orjson
 from pydantic import UUID4
 from sqlalchemy import (
+    String,
     asc,
     cast as sa_cast,
     delete,
@@ -11,10 +12,12 @@ from sqlalchemy import (
     func,
     literal_column,
     select,
+    text,
     update,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.sql.expression import bindparam
 
 from reliably_app import execution
 from reliably_app.database import SessionLocal
@@ -35,6 +38,7 @@ __all__ = [
     "is_environment_used_by_any_plan",
     "update_executions_count",
     "update_plan",
+    "search_plans_by_title",
 ]
 
 
@@ -426,3 +430,22 @@ async def is_integration_used_by_any_plan(
         .limit(1)
     )
     return result.scalars().first() is not None
+
+
+async def search_plans_by_title(
+    db: AsyncSession, org_id: UUID4, term: str, page: int = 0, limit: int = 10
+) -> List[models.Plan]:
+    result = await db.execute(
+        select(models.Plan)
+        .where(models.Plan.org_id == str(org_id))
+        .where(models.Plan.status != schemas.PlanStatus.deleted.value)
+        .where(
+            text(
+                f"COALESCE({models.Plan.__tablename__}.definition ->> 'title', '') like :search_text"  # noqa
+            ).bindparams(bindparam("search_text", f"%{term}%", String))
+        )
+        .order_by(desc(models.Plan.created_date))
+        .offset(page)
+        .limit(limit)
+    )
+    return result.scalars().all()

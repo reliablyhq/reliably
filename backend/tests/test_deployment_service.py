@@ -679,7 +679,7 @@ async def test_clone_deployment_fails_with_conflict(
 
 
 @pytest.mark.anyio
-async def test_clone_deployment_fails_with_not_found(
+async def test_search_by_name(
     client: AsyncClient, authed: None, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
@@ -706,11 +706,29 @@ async def test_clone_deployment_fails_with_not_found(
     assert response.status_code == 201
     d = response.json()
 
-    response = await client.post(
-        f"/api/v1/organization/{str(authed_org.id)}/deployments/{uuid.uuid4()}/clone",
+
+    pattern = name[2:5]
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments/search",
         headers=headers,
-        json={
-            "name": name,
+        params={
+            "pattern": pattern,
         }
     )
-    assert response.status_code == 404
+    assert response.status_code == 200
+
+    items = response.json()
+
+    assert items["count"] == 1
+    assert items["items"][0]["id"] == d["id"]
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments/search",
+        headers=headers,
+        params={
+            "pattern": "5678",
+        }
+    )
+    assert response.status_code == 200
+    items = response.json()
+    assert items["count"] == 0

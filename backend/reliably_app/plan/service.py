@@ -116,6 +116,37 @@ async def create(
 
 
 @router.get(
+    "/search",
+    response_model=schemas.Plans,
+    status_code=status.HTTP_200_OK,
+    description="Search plan by title",
+    tags=["Plan"],
+    summary="Search plan by title",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.Plans,
+            "description": "Ok Response",
+        },
+    },
+)
+async def search_plans_by_title(
+    pattern: str = Query(min_length=1),
+    page: int | None = Query(1, ge=1, le=sys.maxsize),
+    limit: int | None = Query(10, gt=0, le=10),
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, int | List[models.Plan]]:
+    page = max((page - 1) if page is not None else 0, 0)
+    limit = max(limit if limit is not None else 10, 0)
+
+    plans = await crud.search_plans_by_title(
+        db, org.id, pattern, page=limit * page, limit=limit  # type: ignore
+    )
+
+    return {"count": len(plans), "items": plans}
+
+
+@router.get(
     "/{plan_id}",
     response_model=schemas.Plan,
     status_code=status.HTTP_200_OK,

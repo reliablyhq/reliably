@@ -1,7 +1,7 @@
 from typing import List, cast
 
 from pydantic import UUID4
-from sqlalchemy import asc, delete, func, select, update
+from sqlalchemy import asc, delete, desc, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -96,3 +96,17 @@ async def update_deployment(
         .values(name=new_dep.name, definition=df["definition"])
     )
     await db.commit()
+
+
+async def search_deployments_by_title(
+    db: AsyncSession, org_id: UUID4, term: str, page: int = 0, limit: int = 10
+) -> List[models.Deployment]:
+    result = await db.execute(
+        select(models.Deployment)
+        .where(models.Deployment.org_id == str(org_id))
+        .where(models.Deployment.name.ilike(f"%{term}%"))
+        .order_by(desc(models.Deployment.created_date))
+        .offset(page)
+        .limit(limit)
+    )
+    return result.scalars().all()
