@@ -14,7 +14,7 @@ const isHeaderLinkActive = () => {
     return currentPath === "/" ? "page" : false;
   } else if (link.path === "/experiments/") {
     return currentPath.startsWith(removeTrailingSlash(link.path)) &&
-      (!currentPath.startsWith("/experiments/custom-templates") && !currentPath.startsWith("/experiments/starters"))
+      (!currentPath.startsWith("/experiments/custom-templates") && !currentPath.startsWith("/experiments/workflows"))
       ? "page"
       : false;
   } else {

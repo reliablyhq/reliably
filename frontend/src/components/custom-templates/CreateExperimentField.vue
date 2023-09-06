@@ -4,34 +4,34 @@
     :class="{ 'inputWrapper--error': hasError }"
   >
     <div v-if="configuration.type === 'boolean'">
-      <label :id="`preview-${index}-label`">
+      <label :id="`preview-${suffix}-${index}-label`">
         {{ configuration.title }}
         <span v-if="configuration.required" class="required">Required</span>
       </label>
       <div
         class="inputWrapper inputWrapper--tick"
-        :aria-labelledby="`preview-${index}-label`"
+        :aria-labelledby="`preview-${suffix}-${index}-label`"
       >
         <div>
           <input
             type="radio"
             value="true"
             v-model="internalValue"
-            :id="`preview-${index}-true`"
+            :id="`preview-${suffix}-${index}-true`"
             :required="configuration.required"
             @input="emitConfiguration"
           />
-          <label :for="`preview-${index}-true`">True</label>
+          <label :for="`preview-${suffix}-${index}-true`">True</label>
         </div>
         <div>
           <input
             type="radio"
             value="false"
             v-model="internalValue"
-            :id="`preview-${index}-false`"
+            :id="`preview-${suffix}-${index}-false`"
             @input="emitConfiguration"
           />
-          <label :for="`preview-${index}-false`">False</label>
+          <label :for="`preview-${suffix}-${index}-false`">False</label>
         </div>
       </div>
       <p v-if="configuration.help !== ''" class="inputWrapper__help">
@@ -42,12 +42,12 @@
       </p>
     </div>
     <div v-else-if="configuration.type === 'object'">
-      <label :for="`preview-${index}`">
+      <label :for="`preview-${suffix}-${index}`">
         {{ configuration.title }}
         <span v-if="configuration.required" class="required"> Required </span>
       </label>
       <textarea
-        :id="`preview-${index}`"
+        :id="`preview-${suffix}-${index}`"
         v-model="(internalValue as string)"
         :placeholder="configuration.placeholder"
         @input="emitConfiguration"
@@ -64,13 +64,13 @@
         configuration.type === 'integer' || configuration.type === 'float'
       "
     >
-      <label :for="`preview-${index}`">
+      <label :for="`preview-${suffix}-${index}`">
         {{ configuration.title }}
         <span v-if="configuration.required" class="required"> Required </span>
       </label>
       <input
         type="text"
-        :id="`preview-${index}`"
+        :id="`preview-${suffix}-${index}`"
         :placeholder="configuration.placeholder"
         :required="configuration.required"
         v-model="internalValue"
@@ -84,13 +84,13 @@
       </p>
     </div>
     <div v-else-if="configuration.type === 'string'">
-      <label :for="`preview-${index}`">
+      <label :for="`preview-${suffix}-${index}`">
         {{ configuration.title }}
         <span v-if="configuration.required" class="required"> Required </span>
       </label>
       <input
         type="text"
-        :id="`preview-${index}`"
+        :id="`preview-${suffix}-${index}`"
         :placeholder="configuration.placeholder"
         :required="configuration.required"
         v-model="internalValue"
@@ -115,9 +115,10 @@ import type { TemplateField } from "@/types/templates";
 const props = defineProps<{
   configuration: TemplateField;
   index: number;
+  suffix?: string;
   previewMode?: boolean;
 }>();
-const { configuration, index, previewMode } = toRefs(props);
+const { configuration, index, suffix, previewMode } = toRefs(props);
 
 const emit = defineEmits<{
   (
@@ -133,7 +134,8 @@ const emit = defineEmits<{
       | EnvConfiguration
       | null,
     index: number,
-    newStatus: boolean
+    newStatus: boolean,
+    suffix: string | undefined
   ): void;
 }>();
 
@@ -146,8 +148,12 @@ function emitConfiguration() {
       returnedValue.value,
       index.value,
       configuration.value.required
-        ? returnedValue.value !== null && returnedValue.value !== ""
-        : true
+        ? returnedValue.value !== null &&
+            returnedValue.value !== undefined &&
+            returnedValue.value !== "" &&
+            !hasError.value
+        : true,
+      suffix?.value
     );
   }
 }

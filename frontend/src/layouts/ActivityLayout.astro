@@ -28,7 +28,7 @@ const templateParam = canonical.pathname.split("/")[3];
 
 const breakableName = content.name.replaceAll("_", "_<wbr>");
 
-const relatedAll = await Astro.glob("../pages/experiments/starters/*.md");
+const relatedAll = await Astro.glob("../pages/experiments/workflows/*.md");
 const relatedClose = relatedAll.filter((a) => {
   return (
     a.frontmatter.category === content.category &&
@@ -110,7 +110,7 @@ if (related.length < 3) {
               View details
             </button>
             <a
-              href={`/experiments/custom-templates/create/?activity=${templateParam}`}
+              href={`/experiments/workflows/build/?activity=${templateParam}`}
               class="button button--creative"
             >
               Run it now
@@ -159,10 +159,11 @@ if (related.length < 3) {
       const od = document.getElementById("openDetails");
       const details = document.getElementById("details");
 
-      od.addEventListener("click", (event) => {
-        console.log("open");
-        details.open = !details.open;
-      });
+      if (od) {
+        od.addEventListener("click", (event) => {
+          details.open = !details.open;
+        });
+      }
     </script>
   </body>
 </html>

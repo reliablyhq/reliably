@@ -1,10 +1,7 @@
 {
   "metadata": {
     "name": "deployment_fully_available",
-    "labels": [
-      "Kubernetes",
-      "Deployment"
-    ],
+    "labels": ["Kubernetes", "Deployment"],
     "annotations": null
   },
   "spec": {
@@ -63,11 +60,8 @@
       "version": "1.0.0",
       "title": "Wait until the deployment gets into an intermediate state where not all expected replicas are available.",
       "contributions": {},
-      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
-      "tags": [
-        "Kubernetes",
-        "Deployment"
-      ],
+      "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
+      "tags": ["Kubernetes", "Deployment"],
       "configuration": {
         "name": {
           "type": "env",

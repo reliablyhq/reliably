@@ -2,11 +2,11 @@
   <section class="dashboardActions">
     <h2 class="screen-reader-text">Suggestions</h2>
     <a
-      href="/experiments/starters/"
+      href="/experiments/workflows/"
       class="dashboardAction dashboardAction--starter"
     >
       <div class="dashboardAction__content">
-        <h3>Discover Starters</h3>
+        <h3>Discover Workflows</h3>
         <p>Kickstart your reliability journey</p>
       </div>
       <div class="dashboardAction__icon"><ZapIcon /></div>

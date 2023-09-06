@@ -1,9 +1,7 @@
 {
   "metadata": {
     "name": "http",
-    "labels": [
-      "k6"
-    ],
+    "labels": ["k6"],
     "annotations": null
   },
   "spec": {
@@ -98,10 +96,8 @@
       "version": "1.0.0",
       "title": "Probe an endpoint to make sure it responds to an http request with the expected HTTP status code",
       "contributions": {},
-      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
-      "tags": [
-        "k6"
-      ],
+      "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
+      "tags": ["k6"],
       "configuration": {
         "endpoint": {
           "type": "env",

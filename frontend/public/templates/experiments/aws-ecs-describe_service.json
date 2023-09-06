@@ -1,10 +1,7 @@
 {
   "metadata": {
     "name": "describe_service",
-    "labels": [
-      "ECS",
-      "AWS"
-    ],
+    "labels": ["ECS", "AWS"],
     "annotations": null
   },
   "spec": {
@@ -36,11 +33,8 @@
       "version": "1.0.0",
       "title": "Returns AWS response describing the specified cluster service",
       "contributions": {},
-      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
-      "tags": [
-        "ECS",
-        "AWS"
-      ],
+      "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
+      "tags": ["ECS", "AWS"],
       "configuration": {
         "cluster": {
           "type": "env",

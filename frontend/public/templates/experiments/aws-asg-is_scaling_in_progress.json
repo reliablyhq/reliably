@@ -1,10 +1,7 @@
 {
   "metadata": {
     "name": "is_scaling_in_progress",
-    "labels": [
-      "AWS",
-      "ASG"
-    ],
+    "labels": ["AWS", "ASG"],
     "annotations": null
   },
   "spec": {
@@ -27,11 +24,8 @@
       "version": "1.0.0",
       "title": "Check if there is any scaling activity in progress for ASG matching tags",
       "contributions": {},
-      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
-      "tags": [
-        "AWS",
-        "ASG"
-      ],
+      "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
+      "tags": ["AWS", "ASG"],
       "configuration": {
         "tags": {
           "type": "env",

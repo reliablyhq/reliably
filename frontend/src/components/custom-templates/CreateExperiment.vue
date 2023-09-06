@@ -83,7 +83,149 @@
         </div>
       </div>
       <div>
-        <section class="experimentConfiguration">
+        <section v-if="isBuildModeActive" class="experimentConfiguration">
+          <div>
+            <h3>Steady-State Hypothesis</h3>
+            <p>These probes will run before and after your experiment method</p>
+            <div
+              v-if="fullModeTemplate.hypothesis.length === 0"
+              class="experimentConfiguration__block experimentConfiguration__block--empty"
+            >
+              Your steady-state hypothesis is currently empty.
+              <button
+                @click.prevent="addActivity('ssh', 'before', 0)"
+                class="button button--inline"
+              >
+                Add probes</button
+              >.
+            </div>
+            <div v-else class="experimentConfiguration__block">
+              {{ fullModeTemplate.method }}
+            </div>
+          </div>
+          <div>
+            <h3>Method</h3>
+            <p>Add method actions and probes here</p>
+            <div
+              v-if="fullModeTemplate.method.length === 0"
+              class="experimentConfiguration__block experimentConfiguration__block--empty"
+            >
+              Your method is currently empty.
+              <button
+                @click.prevent="addActivity('method', 'before', 0)"
+                class="button button--inline"
+              >
+                Add probes and actions</button
+              >.
+            </div>
+            <div v-else class="experimentConfiguration__block">
+              <details
+                v-for="(activity, index) in fullModeTemplate.method"
+                class="activitySettings"
+                :key="index"
+                open="true"
+              >
+                <summary class="activitySettings__header">
+                  <h4 class="activitySettings__title">
+                    {{ activity.template.manifest.metadata.name }}
+                  </h4>
+                  <div class="activitySettings__labels">
+                    <TagList
+                      :tags="activity.template.manifest.metadata.labels"
+                    />
+                  </div>
+                  <p class="activitySettings__description">
+                    {{ activity.template.manifest.spec.template.title }}
+                  </p>
+                  <span class="activitySettings__chevron"><ChevronDown /></span>
+                  <button
+                    v-if="index === 0"
+                    class="activitySettings__add activitySettings__add--before hasTooltip hasTooltip--center-right"
+                    label="Add before"
+                    aria-label="Add before"
+                    @click.prevent="addActivity('method', 'before', index)"
+                  >
+                    <PlusIcon />
+                    <span class="screen-reader-text">Add before</span>
+                  </button>
+                  <button
+                    class="activitySettings__add activitySettings__add--after hasTooltip hasTooltip--center-right"
+                    label="Add after"
+                    aria-label="Add after"
+                    @click.prevent="addActivity('method', 'after', index)"
+                  >
+                    <PlusIcon />
+                    <span class="screen-reader-text">Add after</span>
+                  </button>
+                  <button
+                    class="activitySettings__remove button button--icon hasTooltip hasTooltip--bottom-center"
+                    label="Remove activity"
+                    aria-label="Remove activity"
+                    @click.prevent="removeActivity('method', index)"
+                  >
+                    <TrashIcon />
+                  </button>
+                </summary>
+                <form class="form">
+                  <ul class="configurationFields list-reset">
+                    <li
+                      v-for="(field, fieldIndex) in activity.template.manifest
+                        .spec.schema.configuration"
+                      class="configurationField"
+                      :key="fieldIndex"
+                    >
+                      <CreateExperimentField
+                        :configuration="field"
+                        :index="fieldIndex"
+                        :suffix="activity.suffix"
+                        @update-configuration="updateFullModeConfiguration"
+                      />
+                    </li>
+                    <li
+                      v-if="
+                        temp.manifest.spec.schema.configuration.length === 0
+                      "
+                    >
+                      <strong>
+                        This activity doesn't require any configuration.
+                      </strong>
+                    </li>
+                  </ul>
+                </form>
+              </details>
+            </div>
+          </div>
+          <div>
+            <h3>Rollbacks</h3>
+            <p>
+              Actions to be run after your method, for example to put your
+              system back into its original state
+            </p>
+            <div
+              v-if="fullModeTemplate.rollbacks.length === 0"
+              class="experimentConfiguration__block experimentConfiguration__block--empty"
+            >
+              Your rollbacks are currently empty.
+              <button
+                @click.prevent="addActivity('rollbacks', 'before', 0)"
+                class="button button--inline"
+              >
+                Add actions</button
+              >.
+            </div>
+            <div v-else class="experimentConfiguration__block">
+              {{ fullModeTemplate.rollbacks }}
+            </div>
+          </div>
+          <li>
+            <details class="inputWrapper inputWrapper--details">
+              <summary>Contributions and tags</summary>
+              <ExperimentContributions v-model="contributions" />
+              <ExperimentTags v-model="tags" />
+            </details>
+          </li>
+        </section>
+        <section v-else class="experimentConfiguration">
           <form class="form">
             <ul class="configurationFields list-reset">
               <li
@@ -99,7 +241,7 @@
               </li>
               <li v-if="temp.manifest.spec.schema.configuration.length === 0">
                 <strong>
-                  This experiment doesn't require any configuration.
+                  This activity doesn't require any configuration.
                 </strong>
               </li>
               <li>
@@ -120,6 +262,13 @@
           >
             Save experiment
           </button>
+          <button
+            @click.prevent="buildFullExperiment"
+            class="button button--creative"
+            :disabled="isSubmitDisabled"
+          >
+            Build from here
+          </button>
         </section>
       </div>
       <div class="experimentFormTemplate__preview">
@@ -132,6 +281,12 @@
           {&nbsp;}
         </button>
       </div>
+    </div>
+    <div>
+      <JsonViewer
+        :json="JSON.stringify(experiment, null, 2)"
+        :force-wrap="true"
+      />
     </div>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
@@ -149,6 +304,56 @@
       />
     </template>
   </ModalWindow>
+  <ModalWindow
+    v-if="isPopulateHypothesisDisplayed"
+    :isUnlimited="true"
+    :hasCloseButton="true"
+    @close="closePopulateHypothesis"
+  >
+    <template #title>Add a probe to your SSH</template>
+    <template #content>
+      <ActivitySelector
+        to="ssh"
+        :where="populateType!"
+        :index="populateIndex!"
+        @close="closePopulateHypothesis"
+      />
+      <div>Next: Display Probe selector</div>
+    </template>
+  </ModalWindow>
+  <ModalWindow
+    v-if="isPopulateMethodDisplayed"
+    :isUnlimited="true"
+    :hasCloseButton="true"
+    @close="closePopulateMethod"
+  >
+    <template #title>Add an action or probe to your method</template>
+    <template #content>
+      <ActivitySelector
+        to="method"
+        :where="populateType!"
+        :index="populateIndex!"
+        @add-activity="insertActivity"
+        @close="closePopulateMethod"
+      />
+    </template>
+  </ModalWindow>
+  <ModalWindow
+    v-if="isPopulateRollbacksDisplayed"
+    :isUnlimited="true"
+    :hasCloseButton="true"
+    @close="closePopulateRollbacks"
+  >
+    <template #title>Add an action to your rollbacks</template>
+    <template #content>
+      <ActivitySelector
+        to="rollbacks"
+        :where="populateType!"
+        :index="populateIndex!"
+        @close="closePopulateRollbacks"
+      />
+    </template>
+  </ModalWindow>
 </template>
 
 <script setup lang="ts">
@@ -160,7 +365,11 @@ import type {
   EnvConfiguration,
   ExperimentDefinition,
   Contributions,
+  Probe,
+  Action,
 } from "@/types/experiments";
+
+import type { Template } from "@/types/templates";
 
 import {
   template,
@@ -171,11 +380,17 @@ import { importExperiment } from "@/stores/experiments";
 
 import CreateExperimentField from "@/components/custom-templates/CreateExperimentField.vue";
 import ExperimentContributions from "@/components/experiments/ExperimentContributions.vue";
+import ActivitySelector from "@/components/starters/ActivitySelector.vue";
 import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
+import TagList from "@/components/_ui/TagList.vue";
+import ChevronDown from "@/components/svg/ChevronDown.vue";
+import PlusIcon from "@/components/svg/PlusIcon.vue";
+import TrashIcon from "@/components/svg/TrashIcon.vue";
+
 import { hasProp } from "@/utils/objects";
 
 const isLoading = ref(true);
@@ -183,6 +398,27 @@ const id = ref<string | undefined>(undefined);
 const action = ref<string | null>(null);
 const temp = useStore(template);
 const experiment = ref<ExperimentDefinition | null>(null);
+
+const fullModeTemplate = ref<{
+  hypothesis: {
+    template: Template;
+    suffix: string;
+  }[];
+  method: {
+    template: Template;
+    suffix: string;
+  }[];
+  rollbacks: {
+    template: Template;
+    suffix: string;
+  }[];
+  configuration: Configuration;
+}>({
+  hypothesis: [],
+  method: [],
+  rollbacks: [],
+  configuration: {},
+});
 
 function getCurrentId() {
   let location = window.location;
@@ -263,7 +499,8 @@ function updateConfiguration(
     | EnvConfiguration
     | null,
   index: number,
-  newStatus: boolean
+  newStatus: boolean,
+  suffix: string | undefined
 ) {
   if (experiment.value?.configuration !== undefined) {
     const target = experiment.value.configuration[key];
@@ -394,6 +631,194 @@ async function createExperiment() {
     experiment.value.tags = tags.value;
     importExperiment({ experiment: JSON.stringify(experiment.value) });
   }
+}
+
+const isBuildModeActive = ref<boolean>(false);
+const suffixCounter = ref<number>(1);
+function buildFullExperiment() {
+  if (temp.value !== null) {
+    const suffix: string = `M${suffixCounter.value
+      .toString()
+      .padStart(3, "0")}`;
+    fullModeTemplate.value.method.push({
+      template: temp.value,
+      suffix: suffix,
+    });
+    const existingKeys = Object.keys(experiment.value!.configuration!);
+    existingKeys.forEach((key) => {
+      const suffixedKey: string = `key_${suffix}`;
+      fullModeTemplate.value.configuration[suffixedKey] =
+        experiment.value!.configuration![key];
+    });
+  }
+  suffixCounter.value++;
+  isBuildModeActive.value = true;
+}
+
+const isPopulateHypothesisDisplayed = ref<boolean>(false);
+function openPopulateHypothesis() {
+  isPopulateHypothesisDisplayed.value = true;
+}
+function closePopulateHypothesis() {
+  isPopulateHypothesisDisplayed.value = false;
+}
+
+const populateIndex = ref<number | null>(null);
+const populateType = ref<string | null>(null);
+
+const isPopulateMethodDisplayed = ref<boolean>(false);
+function openPopulateMethod() {
+  isPopulateMethodDisplayed.value = true;
+}
+function closePopulateMethod() {
+  isPopulateMethodDisplayed.value = false;
+}
+
+const isPopulateRollbacksDisplayed = ref<boolean>(false);
+function openPopulateRollbacks() {
+  isPopulateRollbacksDisplayed.value = true;
+}
+function closePopulateRollbacks() {
+  isPopulateRollbacksDisplayed.value = false;
+}
+
+function addActivity(to: string, where: string, index: number) {
+  populateIndex.value = index;
+  populateType.value = where;
+
+  if (to === "ssh") {
+    openPopulateHypothesis();
+  } else if (to === "method") {
+    openPopulateMethod();
+  } else if (to === "rollbacks") {
+    openPopulateRollbacks();
+  }
+}
+
+function removeActivity(from: string, index: number) {}
+
+async function insertActivity(id: string, to: string) {
+  await fetchActionTemplate(id);
+  if (temp.value?.manifest.spec.template !== undefined) {
+    const suffixNumber: string = `M${suffixCounter.value
+      .toString()
+      .padStart(3, "0")}`;
+    let index: number =
+      populateType.value === "before"
+        ? populateIndex.value!
+        : populateIndex.value! + 1;
+    if (to === "method") {
+      fullModeTemplate.value.method.splice(index, 0, {
+        template: temp.value,
+        suffix: `M${suffixNumber}`,
+      });
+      const activity = temp.value.manifest.spec.template.method![0];
+      experiment.value?.method!.splice(index, 0, activity as Probe | Action);
+    } else if (to === "hypothesis") {
+      fullModeTemplate.value.hypothesis.splice(index, 0, {
+        template: temp.value,
+        suffix: `H${suffixNumber}`,
+      });
+    } else if (to === "rollbacks") {
+      fullModeTemplate.value.rollbacks.splice(index, 0, {
+        template: temp.value,
+        suffix: `R${suffixNumber}`,
+      });
+    }
+  }
+}
+
+function updateFullModeConfiguration(
+  key: string,
+  type: string,
+  value:
+    | string
+    | boolean
+    | number
+    | string[]
+    | Configuration
+    | EnvConfiguration
+    | null,
+  index: number,
+  newStatus: boolean,
+  suffix: string | undefined
+) {
+  if (experiment.value?.configuration !== undefined) {
+    const target = experiment.value.configuration[key];
+    if (
+      hasProp(target as object, "type") &&
+      (target as EnvConfiguration).type === "env"
+    ) {
+      if (value !== null && value !== undefined) {
+        (experiment.value.configuration[key] as EnvConfiguration).default =
+          value;
+      } else {
+        const evt = (experiment.value.configuration[key] as EnvConfiguration)
+          .env_var_type;
+        if (evt === "int" || evt === "float" || evt === "bool") {
+          delete (experiment.value.configuration[key] as EnvConfiguration)
+            .default;
+        } else if (evt === "str") {
+          (experiment.value.configuration[key] as EnvConfiguration).default =
+            "";
+        } else if (evt === "json") {
+          (experiment.value.configuration[key] as EnvConfiguration).default =
+            null;
+        } else {
+          delete (experiment.value.configuration[key] as EnvConfiguration)
+            .default;
+        }
+      }
+    } else {
+      let evt: string = "";
+      if (type === "string") {
+        evt = "str";
+      } else if (type === "integer") {
+        evt = "int";
+      } else if (type === "float") {
+        evt = "float";
+      } else if (type === "boolean") {
+        evt = "bool";
+      } else if (type === "object") {
+        evt = "json";
+      }
+      if (value !== null && value !== undefined) {
+        experiment.value.configuration[key] = {
+          key: key.toUpperCase(),
+          type: "env",
+          env_var_type: evt,
+          default: value,
+        };
+      } else if (evt === "int" || evt === "float" || evt === "bool") {
+        experiment.value.configuration[key] = {
+          key: key.toUpperCase(),
+          type: "env",
+          env_var_type: evt,
+        };
+      } else if (evt === "str") {
+        experiment.value.configuration[key] = {
+          key: key.toUpperCase(),
+          type: "env",
+          env_var_type: evt,
+          default: "",
+        };
+      } else if (evt === "json") {
+        experiment.value.configuration[key] = {
+          key: key.toUpperCase(),
+          type: "env",
+          env_var_type: evt,
+          default: null,
+        };
+      } else {
+        experiment.value.configuration[key] = {
+          key: key.toUpperCase(),
+          type: "env",
+          env_var_type: evt,
+        };
+      }
+    }
+  }
+  requiredFieldsStatus.value[index] = newStatus;
 }
 
 /*
@@ -545,6 +970,124 @@ onMounted(async () => {
     max-width: 100%;
     width: 50rem;
 
+    &__block {
+      margin-top: var(--space-small);
+      margin-bottom: var(--space-medium);
+
+      &--empty {
+        padding: var(--space-small);
+
+        background-color: var(--section-background);
+        border-radius: var(--border-radius-s);
+      }
+
+      .activitySettings {
+        position: relative;
+
+        background-color: var(--section-background);
+        border-radius: var(--border-radius-s);
+
+        &:not(:first-child) {
+          margin-top: var(--space-small);
+        }
+
+        &__header {
+          padding: var(--space-small);
+
+          cursor: pointer;
+          list-style: none;
+        }
+
+        &__title {
+          margin-top: 0;
+          margin-bottom: 0;
+
+          font-family: var(--monospace-font);
+        }
+
+        &__chevron {
+          position: absolute;
+          top: var(--space-small);
+          right: var(--space-small);
+
+          display: block;
+          height: 2.4rem;
+
+          transform: rotate(-90deg);
+          transform-origin: center center;
+          transition: transform 0.3s ease-in-out;
+
+          svg {
+            height: 2.4rem;
+          }
+        }
+
+        &__add {
+          position: absolute;
+          left: -1.2rem;
+
+          display: grid;
+          place-content: center;
+          padding: 0;
+          height: 2.2rem;
+          width: 2.2rem;
+
+          background-color: var(--grey-300);
+          border: 0.1rem solid var(--grey-400);
+          border-radius: 50%;
+          cursor: pointer;
+          opacity: 0;
+
+          color: var(--text-color-bright);
+
+          pointer-events: none;
+
+          transition: all 0.1s ease-in-out;
+
+          &--before {
+            top: 0;
+            transform: translateY(calc(-100% + 1rem));
+          }
+
+          &--after {
+            top: 100%;
+            transform: translateY(-1rem);
+          }
+
+          svg {
+            height: 1.8rem;
+          }
+        }
+
+        &__remove {
+          position: absolute;
+          top: 50%;
+          left: 100%;
+
+          opacity: 0;
+
+          pointer-events: none;
+          transform: translate(-25%, -50%);
+          transition: all 0.1s ease-in-out;
+        }
+
+        &[open] {
+          .activitySettings__chevron {
+            transform: rotate(0);
+          }
+        }
+
+        &:hover {
+          .activitySettings__add,
+          .activitySettings__remove {
+            opacity: 1;
+
+            pointer-events: all;
+          }
+        }
+      }
+    }
+
     .configurationFields {
       padding: var(--space-small);
 
@@ -558,6 +1101,8 @@ onMounted(async () => {
   }
 
   .experimentSave {
+    display: flex;
+    gap: var(--space-small);
     margin-top: var(--space-medium);
   }
 

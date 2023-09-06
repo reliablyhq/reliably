@@ -11,6 +11,16 @@ export interface NavLink {
   separator?: boolean;
 }
 
+export interface Activity {
+  id: string;
+  name: string;
+  target: string;
+  category: string;
+  type: string;
+  description: string;
+  module: string;
+}
+
 export interface RadarChartDataSet {
   label: string;
   backgroundColor: string;

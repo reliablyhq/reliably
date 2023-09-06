@@ -10,6 +10,8 @@ const { post } = Astro.props;
 const fm = post.frontmatter;
 
 const url = addTrailingSlash(post.url);
+const param = url.split("/")[3];
+const destinatation = `/experiments/workflows/build/?activity=${param}`;
 const breakableName = fm.name.replaceAll("_", "_<wbr>");
 
 const moduleArray = fm.module.split(".");
@@ -32,7 +34,7 @@ const moduleArray = fm.module.split(".");
       <span class="activityCard__type">{fm.category}</span>
     </div>
     <h2 class="activityCard__title">
-      <a href={url}>
+      <a href={destinatation}>
         <code set:html={breakableName}></code>
       </a>
     </h2>

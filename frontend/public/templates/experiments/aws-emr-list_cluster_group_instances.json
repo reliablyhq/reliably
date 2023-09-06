@@ -1,10 +1,7 @@
 {
   "metadata": {
     "name": "list_cluster_group_instances",
-    "labels": [
-      "EMR",
-      "AWS"
-    ],
+    "labels": ["EMR", "AWS"],
     "annotations": null
   },
   "spec": {
@@ -54,11 +51,8 @@
       "version": "1.0.0",
       "title": "Get a list of instance group instances associated to the EMR cluster",
       "contributions": {},
-      "description": "This experiment should peform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
-      "tags": [
-        "EMR",
-        "AWS"
-      ],
+      "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
+      "tags": ["EMR", "AWS"],
       "configuration": {
         "cluster_id": {
           "type": "env",
