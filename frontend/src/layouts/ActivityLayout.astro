@@ -159,9 +159,11 @@ if (related.length < 3) {
       const od = document.getElementById("openDetails");
       const details = document.getElementById("details");
 
-      od.addEventListener("click", (event) => {
-        details.open = !details.open;
-      });
+      if (od) {
+        od.addEventListener("click", (event) => {
+          details.open = !details.open;
+        });
+      }
     </script>
   </body>
 </html>
