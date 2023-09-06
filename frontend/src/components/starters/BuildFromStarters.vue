@@ -115,9 +115,10 @@
             <div v-else class="experimentWorkflow__block">
               <details
                 v-for="(activity, index) in fullModeTemplate.hypothesis"
+                ref="everyForm"
                 class="activitySettings"
                 :key="index"
-                open="true"
+                open
               >
                 <summary class="activitySettings__header">
                   <ActivityHeader
@@ -211,6 +212,7 @@
             <div v-else class="experimentWorkflow__block">
               <details
                 v-for="(activity, index) in fullModeTemplate.method"
+                ref="everyForm"
                 class="activitySettings"
                 :key="index"
                 open="true"
@@ -307,6 +309,7 @@
             <div v-else class="experimentWorkflow__block">
               <details
                 v-for="(activity, index) in fullModeTemplate.rollbacks"
+                ref="everyForm"
                 class="activitySettings"
                 :key="index"
                 open="true"
@@ -841,6 +844,8 @@ function closePopulateRollbacks() {
   isPopulateRollbacksDisplayed.value = false;
 }
 
+const everyForm = ref([]);
+
 function addActivity(to: string, where: string, index: number) {
   populateIndex.value = index;
   populateType.value = where;
@@ -870,6 +875,9 @@ function removeActivity(from: string, index: number) {
 async function insertActivity(id: string, to: string) {
   await fetchActionTemplate(id);
   if (temp.value?.manifest.spec.template !== undefined) {
+    everyForm.value.forEach((f) => {
+      (f as Element).removeAttribute("open");
+    });
     const suffixNumber: string = `${suffixCounter.value
       .toString()
       .padStart(3, "0")}`;
