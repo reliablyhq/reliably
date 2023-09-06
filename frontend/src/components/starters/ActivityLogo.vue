@@ -32,7 +32,7 @@ import IstioLogo from "@/components/svg/IstioLogo.vue";
 import K6Logo from "@/components/svg/K6Logo.vue";
 import KubernetesLogo from "@/components/svg/KubernetesLogoBlue.vue";
 import PrometheusLogo from "@/components/svg/PrometheusLogo.vue";
-import ReliablyLogo from "@/components/svg/ReliablyRlogo.vue";
+import ReliablyLogo from "@/components/svg/ReliablyRLogo.vue";
 import ServiceFabricLogo from "@/components/svg/ServiceFabricLogo.vue";
 import SpringLogo from "@/components/svg/SpringLogo.vue";
 import ToxiProxyLogo from "@/components/svg/ToxiProxyLogo.vue";
