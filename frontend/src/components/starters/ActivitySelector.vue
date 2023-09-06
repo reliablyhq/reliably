@@ -282,9 +282,13 @@ watch(filterType, (newType) => {
 
 function handleTargetChange(newTarget: string) {
   let catSelect = document.getElementById("afCategory");
+  const s = catSelect as HTMLSelectElement;
   // First clear all options
-  for (let i = catSelect.options.length; i >= 0; i--) {
-    catSelect.remove(i);
+  if (s !== null) {
+    const s = catSelect as HTMLSelectElement;
+    for (let i = s.options.length; i >= 0; i--) {
+      s.remove(i);
+    }
   }
 
   handleCategoryChange("all");
@@ -312,7 +316,7 @@ function handleTargetChange(newTarget: string) {
 
   cats.forEach((cat) => {
     let opt = new Option(cat.displayName, cat.name);
-    catSelect.add(opt);
+    s.add(opt);
   });
 
   let activities = document.querySelectorAll("#activitiesList > li");
@@ -321,10 +325,12 @@ function handleTargetChange(newTarget: string) {
       act.classList.remove("hidden");
     } else {
       let button = act.querySelector(".activityButton");
-      if (button.dataset.target !== newTarget) {
-        act.classList.add("hidden");
-      } else {
-        act.classList.remove("hidden");
+      if (button !== null) {
+        if ((button as HTMLButtonElement).dataset.target !== newTarget) {
+          act.classList.add("hidden");
+        } else {
+          act.classList.remove("hidden");
+        }
       }
     }
   });
@@ -338,10 +344,12 @@ function handleCategoryChange(newCategory: string) {
       act.classList.remove("hiddenCategory");
     } else {
       let button = act.querySelector(".activityButton");
-      if (button.dataset.category !== newCategory) {
-        act.classList.add("hiddenCategory");
-      } else {
-        act.classList.remove("hiddenCategory");
+      if (button !== null) {
+        if ((button as HTMLButtonElement).dataset.category !== newCategory) {
+          act.classList.add("hiddenCategory");
+        } else {
+          act.classList.remove("hiddenCategory");
+        }
       }
     }
   });
@@ -357,10 +365,12 @@ function handleTypeChange(newType: string) {
       act.classList.remove("hiddenType");
     } else {
       let button = act.querySelector(".activityButton");
-      if (button.dataset.type !== newType) {
-        act.classList.add("hiddenType");
-      } else {
-        act.classList.remove("hiddenType");
+      if (button !== null) {
+        if ((button as HTMLButtonElement).dataset.type !== newType) {
+          act.classList.add("hiddenType");
+        } else {
+          act.classList.remove("hiddenType");
+        }
       }
     }
   });
