@@ -197,8 +197,6 @@
         </button>
       </div>
     </fieldset>
-    {{ planExperiments }}
-    {{ planTitle }}
   </form>
 </template>
 
@@ -423,6 +421,7 @@ const proceed = async () => {
     schedulePayload.via_agent = true;
   }
   let newPlan: PlanCreate = {
+    title: planTitle.value,
     environment: null,
     deployment: {
       deployment_id: targetDeployment.value?.id!,
