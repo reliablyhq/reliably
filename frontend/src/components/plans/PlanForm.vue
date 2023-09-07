@@ -2,6 +2,21 @@
   <form class="planForm form">
     <fieldset>
       <div class="inputWrapper">
+        <label for="planTitle">
+          Plan title <span class="required">Required</span>
+        </label>
+        <input
+          type="text"
+          name="planTitle"
+          id="planTitle"
+          v-model="planTitle"
+          required
+        />
+        <p class="inputWrapper__help">
+          If left empty, the title of the experiment will be used
+        </p>
+      </div>
+      <div class="inputWrapper">
         <label v-if="deploys.length" for="type">
           Deployment <span class="required">Required</span>
         </label>
@@ -42,10 +57,16 @@
         </p>
       </div>
       <div v-if="targetDeployment?.type === 'github'" class="inputWrapper">
-        <label for="deploymentRepo">
+        <label for="GitHubEnv">
           GitHub environment name <span class="required">Required</span>
         </label>
-        <input type="text" name="env" id="env" v-model="planEnvName" required />
+        <input
+          type="text"
+          name="GitHubEnv"
+          id="GitHubEnv"
+          v-model="planEnvName"
+          required
+        />
         <p class="inputWrapper__help">
           Name of the GitHub Environment where your secrets are stored
         </p>
@@ -67,6 +88,7 @@
                 :id="`exp-${index}`"
                 :name="`exp-${index}`"
                 v-model="planExperiments"
+                @change="handleExperimentsChange(e.title)"
               />
               <label :for="`exp-${index}`">{{ e.title }}</label>
             </div>
@@ -175,11 +197,13 @@
         </button>
       </div>
     </fieldset>
+    {{ planExperiments }}
+    {{ planTitle }}
   </form>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, watch, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 import { isValidCron } from "cron-validator";
 import type { PlanCreate } from "@/types/plans";
@@ -197,6 +221,7 @@ import IntegrationVendorIcon from "@/components/integrations/IntegrationVendorIc
 
 // const sourceId = ref<string | null>(null);
 
+const planTitle = ref<string>("");
 const planDeploymentId = ref<string>("");
 const targetDeployment = ref<DeploymentForPlanForm | undefined>(undefined);
 const planEnvName = ref<string>("");
@@ -245,6 +270,12 @@ const isCronValid = ref<boolean>(true);
 const planViaAgent = ref<boolean>(false);
 const planIntegrations = ref<string[]>([]);
 
+function handleExperimentsChange(title: string) {
+  if (planTitle.value === "") {
+    planTitle.value = title;
+  }
+}
+
 const setSchedule = (cron: string): void => {
   planSchedule.value = cron;
 };
@@ -264,6 +295,7 @@ const onScheduleBlur = (): void => {
 
 const isSubmitDisabled = computed<boolean>(() => {
   return (
+    planTitle.value === "" ||
     planDeploymentId.value === "" ||
     planExperiments.value.length === 0 ||
     planSchedule.value === ""

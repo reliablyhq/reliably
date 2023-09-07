@@ -3,7 +3,13 @@
   <article class="planView" v-else-if="p !== undefined && p.id">
     <header class="pageHeader">
       <div>
-        <h1 class="pageHeader__title">
+        <h1 class="pageHeader__title" v-if="p.title">
+          {{ p.title }}
+          <div>
+            <small>{{ shortenUuid(p.id) }}</small>
+          </div>
+        </h1>
+        <h1 class="pageHeader__title" v-else>
           {{ p.id }}
         </h1>
       </div>
@@ -53,7 +59,9 @@
         </div>
         <div class="planDetails__item planDetails__item">
           <dt>Next run</dt>
-          <dd v-if="p.definition.schedule.type === 'cron'">{{ nextRun }} ({{ p.definition.schedule.timezone }}) </dd>
+          <dd v-if="p.definition.schedule.type === 'cron'">
+            {{ nextRun }} ({{ p.definition.schedule.timezone }})
+          </dd>
           <dd v-else>{{ nextRun }}</dd>
         </div>
         <div class="planDetails__item">
