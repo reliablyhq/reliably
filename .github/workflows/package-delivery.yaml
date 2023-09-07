@@ -15,82 +15,82 @@ jobs:
         include:
           - customer: "reliably-onpremise"
     steps:
-    - uses: actions/checkout@v3
+      - uses: actions/checkout@v3
 
-    - name: Set up GCP Authentication
-      id: auth
-      uses: google-github-actions/auth@v1
-      with:
-        project_id: ${{ secrets.RELIABLY_PROJECT_ID }}
-        credentials_json: ${{ secrets.GCP_SA_KEY }}
-        export_environment_variables: true
+      - name: Set up GCP Authentication
+        id: auth
+        uses: google-github-actions/auth@v1
+        with:
+          project_id: ${{ secrets.RELIABLY_PROJECT_ID }}
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+          export_environment_variables: true
 
-    - name: Set up Cloud SDK
-      uses: google-github-actions/setup-gcloud@v1
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v1
 
-    - uses: actions/setup-node@v3
-      with:
-        node-version: "latest"
-        cache: "npm"
-        cache-dependency-path: "./frontend/package-lock.json"
+      - uses: actions/setup-node@v3
+        with:
+          node-version: "20.5"
+          cache: "npm"
+          cache-dependency-path: "./frontend/package-lock.json"
 
-    - name: Set up PDM
-      uses: pdm-project/setup-pdm@v3
-      with:
-        python-version: "3.11"
-        cache: false
-        prerelease: true
-        cache-dependency-path: |
-          ./backend/pdm.lock
+      - name: Set up PDM
+        uses: pdm-project/setup-pdm@v3
+        with:
+          python-version: "3.11"
+          cache: false
+          prerelease: true
+          cache-dependency-path: |
+            ./backend/pdm.lock
 
-    - name: Install frontend dependencies
-      working-directory: ./frontend
-      run: |
-        npm i
+      - name: Install frontend dependencies
+        working-directory: ./frontend
+        run: |
+          npm i
 
-    - name: Build frontend
-      working-directory: ./frontend
-      run: |
-        cp ../customers/${{ matrix.customer }}/.env.frontend .env
-        npm run build
+      - name: Build frontend
+        working-directory: ./frontend
+        run: |
+          cp ../customers/${{ matrix.customer }}/.env.frontend .env
+          npm run build
 
-    - name: Install backend dependencies
-      working-directory: ./backend
-      run: |
-        pdm sync --production --no-self --no-editable -v
+      - name: Install backend dependencies
+        working-directory: ./backend
+        run: |
+          pdm sync --production --no-self --no-editable -v
 
-    - name: Build backend
-      working-directory: ./backend
-      run: |
-        # copy the db migrations files into the package
-        pdm run include-db-migrations
+      - name: Build backend
+        working-directory: ./backend
+        run: |
+          # copy the db migrations files into the package
+          pdm run include-db-migrations
 
-        # build project name with scope for customer in package name
-        cp ../customers/${{ matrix.customer }}/.env.pypi .env.pypi
-        source ./.env.pypi
-        sed -i "s/name = \"reliably-app\"/name = \"reliably-app-$SCOPE\"/" pyproject.toml
-        sed -i "s/version(\"reliably-app\")/version(\"reliably-app-$SCOPE\")/" reliably_app/__version__.py
-        sed -i "s/metadata(\"reliably-app\")/metadata(\"reliably-app-$SCOPE\")/" reliably_app/cli/__init__.py
-        sed -i "s/reliably-app-\[onpremise\]/reliably-app-$SCOPE\[onpremise\]/" docs/README.md
-        if [[ -f ../customers/${{ matrix.customer }}/.env.backend ]]; then
-          cat ../customers/${{ matrix.customer }}/.env.backend >> reliably_app/cli/default.onpremise.env
-        fi
+          # build project name with scope for customer in package name
+          cp ../customers/${{ matrix.customer }}/.env.pypi .env.pypi
+          source ./.env.pypi
+          sed -i "s/name = \"reliably-app\"/name = \"reliably-app-$SCOPE\"/" pyproject.toml
+          sed -i "s/version(\"reliably-app\")/version(\"reliably-app-$SCOPE\")/" reliably_app/__version__.py
+          sed -i "s/metadata(\"reliably-app\")/metadata(\"reliably-app-$SCOPE\")/" reliably_app/cli/__init__.py
+          sed -i "s/reliably-app-\[onpremise\]/reliably-app-$SCOPE\[onpremise\]/" docs/README.md
+          if [[ -f ../customers/${{ matrix.customer }}/.env.backend ]]; then
+            cat ../customers/${{ matrix.customer }}/.env.backend >> reliably_app/cli/default.onpremise.env
+          fi
 
-        # copy frontend files into package
-        cp -r ../frontend/dist ./reliably_app/www
+          # copy frontend files into package
+          cp -r ../frontend/dist ./reliably_app/www
 
-        pdm build --no-sdist -v
+          pdm build --no-sdist -v
 
-    - name: Publish
-      working-directory: ./backend
-      run: |
-        pdm sync -v -dG publisher --no-default --no-self --no-editable
+      - name: Publish
+        working-directory: ./backend
+        run: |
+          pdm sync -v -dG publisher --no-default --no-self --no-editable
 
-        abs=$(readlink -e dist/*.whl)
+          abs=$(readlink -e dist/*.whl)
 
-        gcloud artifacts print-settings python \
-          --project=${{ secrets.RELIABLY_PROJECT_ID }} \
-          --repository=${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }} \
-          --location=europe >> $HOME/.pypirc
+          gcloud artifacts print-settings python \
+            --project=${{ secrets.RELIABLY_PROJECT_ID }} \
+            --repository=${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }} \
+            --location=europe >> $HOME/.pypirc
 
-        pdm run upload --repository-url "https://europe-python.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }}/" ${abs}
+          pdm run upload --repository-url "https://europe-python.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/${{ secrets.PYTHON_PACKAGE_REPOSITORY_ID }}/" ${abs}
