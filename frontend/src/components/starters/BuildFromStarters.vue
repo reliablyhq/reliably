@@ -453,16 +453,6 @@
           Save experiment
         </button>
       </section>
-      <!-- <div class="experimentFormTemplate__preview">
-        <button
-          @click.prevent="displayExperimentModal"
-          class="button button--icon buildFromStarters__view hasTooltip hasTooltip--center-left"
-          aria-label="View Experiment"
-          label="View Experiment"
-        >
-          {&nbsp;}
-        </button>
-      </div> -->
     </div>
     <div>
       <div>
@@ -539,11 +529,7 @@ import type {
 
 import type { Template } from "@/types/templates";
 
-import {
-  template,
-  fetchTemplate,
-  fetchActionTemplate,
-} from "@/stores/templates";
+import { template, fetchActionTemplate } from "@/stores/templates";
 import { importExperiment } from "@/stores/experiments";
 
 import CreateExperimentField from "@/components/custom-templates/CreateExperimentField.vue";
@@ -555,7 +541,6 @@ import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
-import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import ChevronDown from "@/components/svg/ChevronDown.vue";
 import PlusIcon from "@/components/svg/PlusIcon.vue";
 import TrashIcon from "@/components/svg/TrashIcon.vue";
@@ -563,7 +548,6 @@ import TrashIcon from "@/components/svg/TrashIcon.vue";
 import { hasProp } from "@/utils/objects";
 
 const isLoading = ref(true);
-// const id = ref<string | undefined>(undefined);
 const action = ref<string | null>(null);
 const temp = useStore(template);
 const experiment = ref<ExperimentDefinition | null>(null);
