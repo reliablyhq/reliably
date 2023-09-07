@@ -88,6 +88,7 @@
                 :id="`exp-${index}`"
                 :name="`exp-${index}`"
                 v-model="planExperiments"
+                @change="handleExperimentsChange(e.title)"
               />
               <label :for="`exp-${index}`">{{ e.title }}</label>
             </div>
@@ -197,11 +198,12 @@
       </div>
     </fieldset>
     {{ planExperiments }}
+    {{ planTitle }}
   </form>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, watch, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 import { isValidCron } from "cron-validator";
 import type { PlanCreate } from "@/types/plans";
@@ -268,6 +270,12 @@ const isCronValid = ref<boolean>(true);
 const planViaAgent = ref<boolean>(false);
 const planIntegrations = ref<string[]>([]);
 
+function handleExperimentsChange(title: string) {
+  if (planTitle.value === "") {
+    planTitle.value = title;
+  }
+}
+
 const setSchedule = (cron: string): void => {
   planSchedule.value = cron;
 };
@@ -287,6 +295,7 @@ const onScheduleBlur = (): void => {
 
 const isSubmitDisabled = computed<boolean>(() => {
   return (
+    planTitle.value === "" ||
     planDeploymentId.value === "" ||
     planExperiments.value.length === 0 ||
     planSchedule.value === ""
@@ -412,16 +421,6 @@ const proceed = async () => {
   }
   if (planViaAgent.value) {
     schedulePayload.via_agent = true;
-  }
-  if (planTitle.value === "") {
-    const expTitle = exps.value.find(
-      (e) => (e.id = [planExperiments.value][0])
-    )?.title;
-    if (expTitle !== undefined) {
-      planTitle.value = expTitle;
-    } else {
-      planTitle.value = [planExperiments.value][0];
-    }
   }
   let newPlan: PlanCreate = {
     environment: null,
