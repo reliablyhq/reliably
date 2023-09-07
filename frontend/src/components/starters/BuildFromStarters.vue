@@ -117,7 +117,7 @@
                 v-for="(activity, index) in fullModeTemplate.hypothesis"
                 ref="everyForm"
                 class="activitySettings"
-                :key="index"
+                :key="`h-${index}`"
               >
                 <summary class="activitySettings__header">
                   <ActivityFormStatus :array="activity.fieldsStatus" />
@@ -168,7 +168,7 @@
                       v-for="(field, fieldIndex) in activity.template.manifest
                         .spec.schema.configuration"
                       class="configurationField"
-                      :key="fieldIndex"
+                      :key="`h-${activity.suffix}-${fieldIndex}`"
                     >
                       <CreateExperimentField
                         :configuration="field"
@@ -234,7 +234,7 @@
                 v-for="(activity, index) in fullModeTemplate.method"
                 ref="everyForm"
                 class="activitySettings"
-                :key="index"
+                :key="`m-${index}`"
               >
                 <summary class="activitySettings__header">
                   <ActivityFormStatus :array="activity.fieldsStatus" />
@@ -285,7 +285,7 @@
                       v-for="(field, fieldIndex) in activity.template.manifest
                         .spec.schema.configuration"
                       class="configurationField"
-                      :key="fieldIndex"
+                      :key="`m-${activity.suffix}-${fieldIndex}`"
                     >
                       <CreateExperimentField
                         :configuration="field"
@@ -347,7 +347,7 @@
                 v-for="(activity, index) in fullModeTemplate.rollbacks"
                 ref="everyForm"
                 class="activitySettings"
-                :key="index"
+                :key="`r-${index}`"
               >
                 <summary class="activitySettings__header">
                   <ActivityFormStatus :array="activity.fieldsStatus" />
@@ -398,7 +398,7 @@
                       v-for="(field, fieldIndex) in activity.template.manifest
                         .spec.schema.configuration"
                       class="configurationField"
-                      :key="fieldIndex"
+                      :key="`r-${activity.suffix}-${fieldIndex}`"
                     >
                       <CreateExperimentField
                         :configuration="field"
@@ -882,6 +882,8 @@ function removeUnusedArguments(args: { [key: string]: string }) {
 }
 
 async function insertActivity(id: string, to: string) {
+  console.log("inserting activity");
+  console.log(`counter is at ${suffixCounter.value}`);
   await fetchActionTemplate(id);
   if (temp.value?.manifest.spec.template !== undefined) {
     const fieldsStatus = setRequiredFieldStatus(temp.value as Template);
@@ -995,7 +997,10 @@ async function insertActivity(id: string, to: string) {
       details[index].setAttribute("open", "true");
     }
   }
+  console.log("activity inserted");
+  console.log("updating counter");
   suffixCounter.value++;
+  console.log(`counter is at ${suffixCounter.value}`);
 }
 
 function updateFullModeConfiguration(
