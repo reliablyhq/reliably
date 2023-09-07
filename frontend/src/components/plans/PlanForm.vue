@@ -2,6 +2,21 @@
   <form class="planForm form">
     <fieldset>
       <div class="inputWrapper">
+        <label for="planTitle">
+          Plan title <span class="required">Required</span>
+        </label>
+        <input
+          type="text"
+          name="planTitle"
+          id="planTitle"
+          v-model="planTitle"
+          required
+        />
+        <p class="inputWrapper__help">
+          If left empty, the title of the experiment will be used
+        </p>
+      </div>
+      <div class="inputWrapper">
         <label v-if="deploys.length" for="type">
           Deployment <span class="required">Required</span>
         </label>
@@ -42,10 +57,16 @@
         </p>
       </div>
       <div v-if="targetDeployment?.type === 'github'" class="inputWrapper">
-        <label for="deploymentRepo">
+        <label for="GitHubEnv">
           GitHub environment name <span class="required">Required</span>
         </label>
-        <input type="text" name="env" id="env" v-model="planEnvName" required />
+        <input
+          type="text"
+          name="GitHubEnv"
+          id="GitHubEnv"
+          v-model="planEnvName"
+          required
+        />
         <p class="inputWrapper__help">
           Name of the GitHub Environment where your secrets are stored
         </p>
@@ -175,6 +196,7 @@
         </button>
       </div>
     </fieldset>
+    {{ planExperiments }}
   </form>
 </template>
 
@@ -197,6 +219,7 @@ import IntegrationVendorIcon from "@/components/integrations/IntegrationVendorIc
 
 // const sourceId = ref<string | null>(null);
 
+const planTitle = ref<string>("");
 const planDeploymentId = ref<string>("");
 const targetDeployment = ref<DeploymentForPlanForm | undefined>(undefined);
 const planEnvName = ref<string>("");
@@ -389,6 +412,16 @@ const proceed = async () => {
   }
   if (planViaAgent.value) {
     schedulePayload.via_agent = true;
+  }
+  if (planTitle.value === "") {
+    const expTitle = exps.value.find(
+      (e) => (e.id = [planExperiments.value][0])
+    )?.title;
+    if (expTitle !== undefined) {
+      planTitle.value = expTitle;
+    } else {
+      planTitle.value = [planExperiments.value][0];
+    }
   }
   let newPlan: PlanCreate = {
     environment: null,
