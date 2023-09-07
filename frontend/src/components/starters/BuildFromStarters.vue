@@ -95,7 +95,7 @@
     <div class="buildFromStarters__form">
       <div>
         <section class="experimentWorkflow">
-          <div>
+          <div ref="hypothesisWrapper">
             <h3>Steady-State Hypothesis</h3>
             <p>
               These probes will run before and after your experiment method.
@@ -117,7 +117,7 @@
                 v-for="(activity, index) in fullModeTemplate.hypothesis"
                 ref="everyForm"
                 class="activitySettings"
-                :key="index"
+                :key="`h-${index}`"
                 open
               >
                 <summary class="activitySettings__header">
@@ -169,7 +169,7 @@
                       v-for="(field, fieldIndex) in activity.template.manifest
                         .spec.schema.configuration"
                       class="configurationField"
-                      :key="fieldIndex"
+                      :key="`h-${activity.suffix}-${fieldIndex}`"
                     >
                       <CreateExperimentField
                         :configuration="field"
@@ -212,7 +212,7 @@
               </details>
             </div>
           </div>
-          <div>
+          <div ref="methodWrapper">
             <h3>Method</h3>
             <p>
               The method is the core of your experiments. You can use actions
@@ -235,8 +235,8 @@
                 v-for="(activity, index) in fullModeTemplate.method"
                 ref="everyForm"
                 class="activitySettings"
-                :key="index"
-                open="true"
+                :key="`m-${index}`"
+                open
               >
                 <summary class="activitySettings__header">
                   <ActivityFormStatus :array="activity.fieldsStatus" />
@@ -287,7 +287,7 @@
                       v-for="(field, fieldIndex) in activity.template.manifest
                         .spec.schema.configuration"
                       class="configurationField"
-                      :key="fieldIndex"
+                      :key="`m-${activity.suffix}-${fieldIndex}`"
                     >
                       <CreateExperimentField
                         :configuration="field"
@@ -326,7 +326,7 @@
               </details>
             </div>
           </div>
-          <div>
+          <div ref="rollbacksWrapper">
             <h3>Rollbacks</h3>
             <p>
               These actions will run after your method, for example to put your
@@ -349,8 +349,8 @@
                 v-for="(activity, index) in fullModeTemplate.rollbacks"
                 ref="everyForm"
                 class="activitySettings"
-                :key="index"
-                open="true"
+                :key="`r-${index}`"
+                open
               >
                 <summary class="activitySettings__header">
                   <ActivityFormStatus :array="activity.fieldsStatus" />
@@ -401,7 +401,7 @@
                       v-for="(field, fieldIndex) in activity.template.manifest
                         .spec.schema.configuration"
                       class="configurationField"
-                      :key="fieldIndex"
+                      :key="`r-${activity.suffix}-${fieldIndex}`"
                     >
                       <CreateExperimentField
                         :configuration="field"
@@ -453,16 +453,6 @@
           Save experiment
         </button>
       </section>
-      <!-- <div class="experimentFormTemplate__preview">
-        <button
-          @click.prevent="displayExperimentModal"
-          class="button button--icon buildFromStarters__view hasTooltip hasTooltip--center-left"
-          aria-label="View Experiment"
-          label="View Experiment"
-        >
-          {&nbsp;}
-        </button>
-      </div> -->
     </div>
     <div>
       <div>
@@ -539,11 +529,7 @@ import type {
 
 import type { Template } from "@/types/templates";
 
-import {
-  template,
-  fetchTemplate,
-  fetchActionTemplate,
-} from "@/stores/templates";
+import { template, fetchActionTemplate } from "@/stores/templates";
 import { importExperiment } from "@/stores/experiments";
 
 import CreateExperimentField from "@/components/custom-templates/CreateExperimentField.vue";
@@ -555,16 +541,13 @@ import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
-import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import ChevronDown from "@/components/svg/ChevronDown.vue";
 import PlusIcon from "@/components/svg/PlusIcon.vue";
 import TrashIcon from "@/components/svg/TrashIcon.vue";
 
 import { hasProp } from "@/utils/objects";
-import { setTestStorageKey } from "@nanostores/persistent";
 
 const isLoading = ref(true);
-// const id = ref<string | undefined>(undefined);
 const action = ref<string | null>(null);
 const temp = useStore(template);
 const experiment = ref<ExperimentDefinition | null>(null);
@@ -838,6 +821,9 @@ function closePopulateRollbacks() {
 }
 
 const everyForm = ref([]);
+const hypothesisWrapper = ref();
+const methodWrapper = ref();
+const rollbacksWrapper = ref();
 
 function addActivity(to: string, where: string, index: number) {
   populateIndex.value = index;
@@ -882,20 +868,14 @@ function removeUnusedArguments(args: { [key: string]: string }) {
   });
 }
 
-async function insertActivity(id: string, to: string) {
+async function handleInsertActivity(id: string, to: string, index: number) {
   await fetchActionTemplate(id);
   if (temp.value?.manifest.spec.template !== undefined) {
-    everyForm.value.forEach((f) => {
-      (f as Element).removeAttribute("open");
-    });
     const fieldsStatus = setRequiredFieldStatus(temp.value as Template);
     const suffixNumber: string = `${suffixCounter.value
       .toString()
       .padStart(3, "0")}`;
-    let index: number =
-      populateType.value === "before"
-        ? populateIndex.value!
-        : populateIndex.value! + 1;
+
     if (to === "method") {
       fullModeTemplate.value.method.splice(index, 0, {
         template: temp.value,
@@ -977,7 +957,48 @@ async function insertActivity(id: string, to: string) {
       experiment.value?.rollbacks!.splice(index, 0, activity as Action);
     }
   }
+}
+
+async function insertActivity(id: string, to: string) {
+  let index: number =
+    populateType.value === "before"
+      ? populateIndex.value!
+      : populateIndex.value! + 1;
+  await handleInsertActivity(id, to, index);
+  everyForm.value.forEach((f) => {
+    (f as Element).removeAttribute("open");
+  });
+  openActivityForm(to, index);
   suffixCounter.value++;
+}
+
+function openActivityForm(where: string, index: number) {
+  if (where === "hypothesis") {
+    let details = (hypothesisWrapper.value as HTMLElement).querySelectorAll(
+      "details"
+    );
+    if (details[index]) {
+      details[index].setAttribute("open", "true");
+    }
+  } else if (where === "method") {
+    let details = (methodWrapper.value as HTMLElement).querySelectorAll(
+      "details"
+    );
+    if (details[index]) {
+      details[index].setAttribute("open", "true");
+    }
+  } else if (where === "rollbacks") {
+    let details = (rollbacksWrapper.value as HTMLElement).querySelectorAll(
+      "details"
+    );
+    if (details[index]) {
+      details[index].setAttribute("open", "true");
+    }
+  } else if (where === "all") {
+    openActivityForm("hypothesis", index);
+    openActivityForm("method", index);
+    openActivityForm("rollbacks", index);
+  }
 }
 
 function updateFullModeConfiguration(
