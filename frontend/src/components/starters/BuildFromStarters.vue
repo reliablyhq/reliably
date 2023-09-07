@@ -95,7 +95,7 @@
     <div class="buildFromStarters__form">
       <div>
         <section class="experimentWorkflow">
-          <div>
+          <div ref="hypothesisWrapper">
             <h3>Steady-State Hypothesis</h3>
             <p>
               These probes will run before and after your experiment method.
@@ -118,7 +118,6 @@
                 ref="everyForm"
                 class="activitySettings"
                 :key="index"
-                open
               >
                 <summary class="activitySettings__header">
                   <ActivityFormStatus :array="activity.fieldsStatus" />
@@ -212,7 +211,7 @@
               </details>
             </div>
           </div>
-          <div>
+          <div ref="methodWrapper">
             <h3>Method</h3>
             <p>
               The method is the core of your experiments. You can use actions
@@ -236,7 +235,6 @@
                 ref="everyForm"
                 class="activitySettings"
                 :key="index"
-                open="true"
               >
                 <summary class="activitySettings__header">
                   <ActivityFormStatus :array="activity.fieldsStatus" />
@@ -326,7 +324,7 @@
               </details>
             </div>
           </div>
-          <div>
+          <div ref="rollbacksWrapper">
             <h3>Rollbacks</h3>
             <p>
               These actions will run after your method, for example to put your
@@ -350,7 +348,6 @@
                 ref="everyForm"
                 class="activitySettings"
                 :key="index"
-                open="true"
               >
                 <summary class="activitySettings__header">
                   <ActivityFormStatus :array="activity.fieldsStatus" />
@@ -561,7 +558,6 @@ import PlusIcon from "@/components/svg/PlusIcon.vue";
 import TrashIcon from "@/components/svg/TrashIcon.vue";
 
 import { hasProp } from "@/utils/objects";
-import { setTestStorageKey } from "@nanostores/persistent";
 
 const isLoading = ref(true);
 // const id = ref<string | undefined>(undefined);
@@ -838,6 +834,9 @@ function closePopulateRollbacks() {
 }
 
 const everyForm = ref([]);
+const hypothesisWrapper = ref();
+const methodWrapper = ref();
+const rollbacksWrapper = ref();
 
 function addActivity(to: string, where: string, index: number) {
   populateIndex.value = index;
@@ -885,9 +884,6 @@ function removeUnusedArguments(args: { [key: string]: string }) {
 async function insertActivity(id: string, to: string) {
   await fetchActionTemplate(id);
   if (temp.value?.manifest.spec.template !== undefined) {
-    everyForm.value.forEach((f) => {
-      (f as Element).removeAttribute("open");
-    });
     const fieldsStatus = setRequiredFieldStatus(temp.value as Template);
     const suffixNumber: string = `${suffixCounter.value
       .toString()
@@ -908,6 +904,7 @@ async function insertActivity(id: string, to: string) {
       );
       if (activity.provider.arguments) {
         Object.keys(activity.provider.arguments).forEach((k) => {
+          console.log(k);
           const value = (
             activity.provider.arguments as { [key: string]: string }
           )[k];
@@ -976,6 +973,27 @@ async function insertActivity(id: string, to: string) {
       }
       experiment.value?.rollbacks!.splice(index, 0, activity as Action);
     }
+    everyForm.value.forEach((f) => {
+      console.log(`removing open attribute to form:`);
+      console.log(f);
+      (f as Element).removeAttribute("open");
+    });
+    if (to === "hypothesis") {
+      let details = (hypothesisWrapper.value as HTMLElement).querySelectorAll(
+        "details"
+      );
+      details[index].setAttribute("open", "true");
+    } else if (to === "method") {
+      let details = (methodWrapper.value as HTMLElement).querySelectorAll(
+        "details"
+      );
+      details[index].setAttribute("open", "true");
+    } else if (to === "rollbacks") {
+      let details = (rollbacksWrapper.value as HTMLElement).querySelectorAll(
+        "details"
+      );
+      details[index].setAttribute("open", "true");
+    }
   }
   suffixCounter.value++;
 }
@@ -997,6 +1015,7 @@ function updateFullModeConfiguration(
 ) {
   if (experiment.value?.configuration !== undefined) {
     const suffixedKey: string = `${key}_${suffix}`;
+    console.log(suffixedKey);
     const target = experiment.value.configuration[suffixedKey];
     if (
       hasProp(target as object, "type") &&
