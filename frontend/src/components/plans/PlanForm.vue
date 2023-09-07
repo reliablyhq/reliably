@@ -197,8 +197,6 @@
         </button>
       </div>
     </fieldset>
-    {{ planExperiments }}
-    {{ planTitle }}
   </form>
 </template>
 
