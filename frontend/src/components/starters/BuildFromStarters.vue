@@ -122,18 +122,7 @@
               >
                 <summary class="activitySettings__header">
                   <ActivityFormStatus :array="activity.fieldsStatus" />
-                  <ActivityHeader
-                    :activity="{
-                      id: activity.template.manifest.metadata.name,
-                      name: activity.template.manifest.metadata.name,
-                      target: activity.template.manifest.metadata.labels[0],
-                      category: activity.template.manifest.metadata.labels[1],
-                      type: activity.template.manifest.spec.template.method![0].type,
-                      description:
-                        activity.template.manifest.spec.template.title,
-                      module: activity.template.manifest.spec.template.method![0].type,
-                    }"
-                  />
+                  <ActivityHeader :activity="getActivityMeta(activity)" />
                   <span class="activitySettings__chevron"><ChevronDown /></span>
                   <button
                     v-if="index === 0"
@@ -240,18 +229,7 @@
               >
                 <summary class="activitySettings__header">
                   <ActivityFormStatus :array="activity.fieldsStatus" />
-                  <ActivityHeader
-                    :activity="{
-                      id: activity.template.manifest.metadata.name,
-                      name: activity.template.manifest.metadata.name,
-                      target: activity.template.manifest.metadata.labels[0],
-                      category: activity.template.manifest.metadata.labels[1],
-                      type: activity.template.manifest.spec.template.method![0].type,
-                      description:
-                        activity.template.manifest.spec.template.title,
-                      module: activity.template.manifest.spec.template.method![0].type,
-                    }"
-                  />
+                  <ActivityHeader :activity="getActivityMeta(activity)" />
                   <span class="activitySettings__chevron"><ChevronDown /></span>
                   <button
                     v-if="index === 0"
@@ -354,18 +332,7 @@
               >
                 <summary class="activitySettings__header">
                   <ActivityFormStatus :array="activity.fieldsStatus" />
-                  <ActivityHeader
-                    :activity="{
-                      id: activity.template.manifest.metadata.name,
-                      name: activity.template.manifest.metadata.name,
-                      target: activity.template.manifest.metadata.labels[0],
-                      category: activity.template.manifest.metadata.labels[1],
-                      type: activity.template.manifest.spec.template.method![0].type,
-                      description:
-                        activity.template.manifest.spec.template.title,
-                      module: activity.template.manifest.spec.template.method![0].type,
-                    }"
-                  />
+                  <ActivityHeader :activity="getActivityMeta(activity)" />
                   <span class="activitySettings__chevron"><ChevronDown /></span>
                   <button
                     v-if="index === 0"
@@ -454,11 +421,6 @@
         </button>
       </section>
     </div>
-    <div>
-      <div>
-        <pre><code>{{ JSON.stringify(experiment, null, 2) }}</code></pre>
-      </div>
-    </div>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
   <ModalWindow
@@ -528,6 +490,7 @@ import type {
 } from "@/types/experiments";
 
 import type { Template } from "@/types/templates";
+import type { Activity, TemplateActivity } from "@/types/ui-types";
 
 import { template, fetchActionTemplate } from "@/stores/templates";
 import { importExperiment } from "@/stores/experiments";
@@ -550,27 +513,13 @@ import { hasProp } from "@/utils/objects";
 const isLoading = ref(true);
 const action = ref<string | null>(null);
 const temp = useStore(template);
+const starterType = ref<string>("");
 const experiment = ref<ExperimentDefinition | null>(null);
 
 const fullModeTemplate = ref<{
-  hypothesis: {
-    template: Template;
-    suffix: string;
-    fieldsStatus: boolean[];
-    background: boolean;
-  }[];
-  method: {
-    template: Template;
-    suffix: string;
-    fieldsStatus: boolean[];
-    background: boolean;
-  }[];
-  rollbacks: {
-    template: Template;
-    suffix: string;
-    fieldsStatus: boolean[];
-    background: boolean;
-  }[];
+  hypothesis: TemplateActivity[];
+  method: TemplateActivity[];
+  rollbacks: TemplateActivity[];
   configuration: Configuration;
 }>({
   hypothesis: [],
@@ -603,31 +552,80 @@ function setExperiment() {
         probes: [],
       };
     }
+    if (experiment.value.method === undefined) {
+      experiment.value.method = [];
+    }
     if (experiment.value.rollbacks === undefined) {
       experiment.value.rollbacks = [];
     }
+
+    starterType.value = "method";
+    if (experiment.value.method.length === 0) {
+      if (experiment.value["steady-state-hypothesis"].probes!.length) {
+        starterType.value = "hypothesis";
+      } else if (experiment.value.rollbacks.length) {
+        starterType.value = "rollbacks";
+      }
+    }
+
     Object.keys(experiment.value.configuration!).forEach((k) => {
       // We're suffixing experiment configuration entries
       // and corresponding method arguments
       const tmp = experiment.value!.configuration![k];
-      const newKey: string = `${k}_M001`;
+      let newKey: string = `${k}_M001`;
+      if (starterType.value === "hypothesis") {
+        newKey = `${k}_H001`;
+      } else if (starterType.value === "rollbacks") {
+        newKey = `${k}_R001`;
+      }
       experiment.value!.configuration![newKey] = tmp;
       delete experiment.value!.configuration![k];
-      const value = (
-        experiment.value!.method![0].provider.arguments! as {
-          [key: string]: string;
-        }
-      )[k]; // Looks like "${something}"
+      let value: string = "";
+      if (starterType.value === "method") {
+        value = (
+          experiment.value!.method![0].provider.arguments! as {
+            [key: string]: string;
+          }
+        )[k]; // Looks like "${something}"
+      } else if (starterType.value === "hypothesis") {
+        value = (
+          experiment.value!["steady-state-hypothesis"]?.probes![0].provider
+            .arguments! as {
+            [key: string]: string;
+          }
+        )[k];
+      } else if (starterType.value === "rollbacks") {
+        value = (
+          experiment.value!.rollbacks![0].provider.arguments! as {
+            [key: string]: string;
+          }
+        )[k];
+      }
       const newValue = [
         value.slice(0, value.length - 1),
         "_M001",
         value.slice(value.length - 1),
       ].join(""); // Looks like "${something_M001}"
-      (
-        experiment.value!.method![0].provider.arguments! as {
-          [key: string]: string;
-        }
-      )[k] = newValue;
+      if (starterType.value === "method") {
+        (
+          experiment.value!.method![0].provider.arguments! as {
+            [key: string]: string;
+          }
+        )[k] = newValue;
+      } else if (starterType.value === "hypothesis") {
+        (
+          experiment.value!["steady-state-hypothesis"]?.probes![0].provider
+            .arguments! as {
+            [key: string]: string;
+          }
+        )[k] = newValue;
+      } else if (starterType.value === "rollbacks") {
+        (
+          experiment.value!.rollbacks![0].provider.arguments! as {
+            [key: string]: string;
+          }
+        )[k] = newValue;
+      }
     });
   }
 }
@@ -773,16 +771,29 @@ async function createExperiment() {
 const suffixCounter = ref<number>(1);
 function initializeForm() {
   if (temp.value !== null) {
-    const suffix: string = `M${suffixCounter.value
+    let suffixPrefix = "M";
+    if (starterType.value === "hypothesis") {
+      suffixPrefix = "H";
+    } else if (starterType.value === "rollbacks") {
+      suffixPrefix = "R";
+    }
+    const suffix: string = `${suffixPrefix}${suffixCounter.value
       .toString()
       .padStart(3, "0")}`;
     const fieldsStatus = setRequiredFieldStatus(temp.value as Template);
-    fullModeTemplate.value.method.push({
+    const formInfo = {
       template: temp.value,
       suffix: suffix,
       fieldsStatus: fieldsStatus,
       background: false,
-    });
+    };
+    if (starterType.value === "method") {
+      fullModeTemplate.value.method.push(formInfo);
+    } else if (starterType.value === "hypothesis") {
+      fullModeTemplate.value.hypothesis.push(formInfo);
+    } else if (starterType.value === "rollbacks") {
+      fullModeTemplate.value.rollbacks.push(formInfo);
+    }
     const existingKeys = Object.keys(experiment.value!.configuration!);
     existingKeys.forEach((key) => {
       const suffixedKey: string = `key_${suffix}`;
@@ -824,6 +835,42 @@ const everyForm = ref([]);
 const hypothesisWrapper = ref();
 const methodWrapper = ref();
 const rollbacksWrapper = ref();
+
+function getActivityMeta(activity: TemplateActivity): Activity {
+  const metadata = activity.template.manifest.metadata;
+  const template = activity.template.manifest.spec.template;
+
+  const id = metadata.name;
+  const name = metadata.name;
+  const target = metadata.labels[0];
+  const category = metadata.labels[1];
+  let type = "";
+  const description = template.title;
+  let module = "";
+
+  if (template.method && template.method.length) {
+    type = template.method[0].type;
+  } else if (
+    template["steady-state-hypothesis"] &&
+    template["steady-state-hypothesis"].probes &&
+    template["steady-state-hypothesis"].probes.length
+  ) {
+    type = template["steady-state-hypothesis"].probes[0].type;
+  } else if (template.rollbacks && template.rollbacks.length) {
+    type = template.rollbacks[0].type;
+  }
+  module = type;
+
+  return {
+    id: id,
+    name: name,
+    target: target,
+    category: category,
+    type: type,
+    description: description,
+    module: module,
+  };
+}
 
 function addActivity(to: string, where: string, index: number) {
   populateIndex.value = index;

@@ -1,3 +1,5 @@
+import type { Template } from "@/types/templates";
+
 export interface PageHeaderAction {
   label: string;
   to?: string;
@@ -19,6 +21,13 @@ export interface Activity {
   type: string;
   description: string;
   module: string;
+}
+
+export interface TemplateActivity {
+  template: Template;
+  suffix: string;
+  fieldsStatus: boolean[];
+  background: boolean;
 }
 
 export interface RadarChartDataSet {
