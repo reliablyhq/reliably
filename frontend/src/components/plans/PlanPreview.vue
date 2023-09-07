@@ -6,9 +6,13 @@
       <PlanMiniStatus :status="computedStatus" />
     </div>
     <div class="tableList__cell planPreview__meta">
-      <a :href="`/plans/view/?id=${plan.id}`">
+      <a :href="`/plans/view/?id=${plan.id}`" v-if="plan.title">
+        {{ plan.title }}
+      </a>
+      <a :href="`/plans/view/?id=${plan.id}`" v-else>
         {{ shortenUuid(plan.id) }}
       </a>
+      <small>{{ plan.id }}</small>
       <small>Created <TimeAgo :timestamp="plan.created_date" /></small>
     </div>
     <div class="tableList__cell planPreview__exp">
