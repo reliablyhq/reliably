@@ -140,7 +140,6 @@ const emit = defineEmits<{
 }>();
 
 function emitConfiguration() {
-  console.log(`emitting for ${configuration.value.key}`);
   if (previewMode === undefined || previewMode.value === false) {
     emit(
       "updateConfiguration",
@@ -267,7 +266,6 @@ watch(
 onMounted(() => {
   handleNoDefault();
   refreshInternals();
-  console.log(`mounted ${configuration.value.key}`);
   emitConfiguration(); // Send internal value to override defaults
 });
 </script>

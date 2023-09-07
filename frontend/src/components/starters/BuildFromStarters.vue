@@ -118,6 +118,7 @@
                 ref="everyForm"
                 class="activitySettings"
                 :key="`h-${index}`"
+                open
               >
                 <summary class="activitySettings__header">
                   <ActivityFormStatus :array="activity.fieldsStatus" />
@@ -235,6 +236,7 @@
                 ref="everyForm"
                 class="activitySettings"
                 :key="`m-${index}`"
+                open
               >
                 <summary class="activitySettings__header">
                   <ActivityFormStatus :array="activity.fieldsStatus" />
@@ -348,6 +350,7 @@
                 ref="everyForm"
                 class="activitySettings"
                 :key="`r-${index}`"
+                open
               >
                 <summary class="activitySettings__header">
                   <ActivityFormStatus :array="activity.fieldsStatus" />
@@ -881,19 +884,14 @@ function removeUnusedArguments(args: { [key: string]: string }) {
   });
 }
 
-async function insertActivity(id: string, to: string) {
-  console.log("inserting activity");
-  console.log(`counter is at ${suffixCounter.value}`);
+async function handleInsertActivity(id: string, to: string, index: number) {
   await fetchActionTemplate(id);
   if (temp.value?.manifest.spec.template !== undefined) {
     const fieldsStatus = setRequiredFieldStatus(temp.value as Template);
     const suffixNumber: string = `${suffixCounter.value
       .toString()
       .padStart(3, "0")}`;
-    let index: number =
-      populateType.value === "before"
-        ? populateIndex.value!
-        : populateIndex.value! + 1;
+
     if (to === "method") {
       fullModeTemplate.value.method.splice(index, 0, {
         template: temp.value,
@@ -906,7 +904,6 @@ async function insertActivity(id: string, to: string) {
       );
       if (activity.provider.arguments) {
         Object.keys(activity.provider.arguments).forEach((k) => {
-          console.log(k);
           const value = (
             activity.provider.arguments as { [key: string]: string }
           )[k];
@@ -975,32 +972,49 @@ async function insertActivity(id: string, to: string) {
       }
       experiment.value?.rollbacks!.splice(index, 0, activity as Action);
     }
-    everyForm.value.forEach((f) => {
-      console.log(`removing open attribute to form:`);
-      console.log(f);
-      (f as Element).removeAttribute("open");
-    });
-    if (to === "hypothesis") {
-      let details = (hypothesisWrapper.value as HTMLElement).querySelectorAll(
-        "details"
-      );
-      details[index].setAttribute("open", "true");
-    } else if (to === "method") {
-      let details = (methodWrapper.value as HTMLElement).querySelectorAll(
-        "details"
-      );
-      details[index].setAttribute("open", "true");
-    } else if (to === "rollbacks") {
-      let details = (rollbacksWrapper.value as HTMLElement).querySelectorAll(
-        "details"
-      );
+  }
+}
+
+async function insertActivity(id: string, to: string) {
+  let index: number =
+    populateType.value === "before"
+      ? populateIndex.value!
+      : populateIndex.value! + 1;
+  await handleInsertActivity(id, to, index);
+  everyForm.value.forEach((f) => {
+    (f as Element).removeAttribute("open");
+  });
+  openActivityForm(to, index);
+  suffixCounter.value++;
+}
+
+function openActivityForm(where: string, index: number) {
+  if (where === "hypothesis") {
+    let details = (hypothesisWrapper.value as HTMLElement).querySelectorAll(
+      "details"
+    );
+    if (details[index]) {
       details[index].setAttribute("open", "true");
     }
+  } else if (where === "method") {
+    let details = (methodWrapper.value as HTMLElement).querySelectorAll(
+      "details"
+    );
+    if (details[index]) {
+      details[index].setAttribute("open", "true");
+    }
+  } else if (where === "rollbacks") {
+    let details = (rollbacksWrapper.value as HTMLElement).querySelectorAll(
+      "details"
+    );
+    if (details[index]) {
+      details[index].setAttribute("open", "true");
+    }
+  } else if (where === "all") {
+    openActivityForm("hypothesis", index);
+    openActivityForm("method", index);
+    openActivityForm("rollbacks", index);
   }
-  console.log("activity inserted");
-  console.log("updating counter");
-  suffixCounter.value++;
-  console.log(`counter is at ${suffixCounter.value}`);
 }
 
 function updateFullModeConfiguration(
@@ -1020,7 +1034,6 @@ function updateFullModeConfiguration(
 ) {
   if (experiment.value?.configuration !== undefined) {
     const suffixedKey: string = `${key}_${suffix}`;
-    console.log(suffixedKey);
     const target = experiment.value.configuration[suffixedKey];
     if (
       hasProp(target as object, "type") &&
