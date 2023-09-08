@@ -46,7 +46,7 @@ const statusLabel = computed<string>(() => {
   if (status.value.status === "creating") {
     return "Creating...";
   } else if (status.value.status === "created") {
-    return "Scheduled";
+    return status.value.error === null ? "Scheduled" : "Error after creation";
   } else if (status.value.status === "creation error") {
     return status.value.error === null
       ? "Plan couldn't be scheduled"
@@ -55,12 +55,26 @@ const statusLabel = computed<string>(() => {
     return status.value.error === null
       ? "Plan couldn't be deleted"
       : `Plan couldn't be deleted: ${status.value.error}`;
+  } else if (status.value.status === "suspend_error") {
+    return status.value.error === null
+      ? "Plan schedule couldn't be suspended"
+      : `Plan schedule couldn't be suspended: ${status.value.error}`;
+  } else if (status.value.status === "resuming_error") {
+    return status.value.error === null
+      ? "Plan schedule couldn't be resumed"
+      : `Plan schedule couldn't be resumed: ${status.value.error}`;
   } else if (status.value.status === "error") {
     return status.value.error === null ? "error" : status.value.error;
   } else if (status.value.status === "running") {
     return "Running";
   } else if (status.value.status === "completed") {
     return "Completed";
+  } else if (status.value.status === "suspended") {
+    return "Suspended";
+  } else if (status.value.status === "suspending") {
+    return "Suspending";
+  } else if (status.value.status === "resuming") {
+    return "Resuming";
   } else if (status.value.status === "deleting") {
     return "Deleting";
   } else {
