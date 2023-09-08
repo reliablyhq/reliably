@@ -186,7 +186,7 @@ export const pausePlan = async (id: string) => {
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/plans/${id}/suspend`;
   try {
-    const response = await fetch(url);
+    const response = await fetch(url,{ method: "POST" });
     if (response.status === 403) {
       handleError403(context.value);
     } else if (!response.ok) {
@@ -208,7 +208,7 @@ export const resumePlan = async (id: string) => {
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/plans/${id}/resume`;
   try {
-    const response = await fetch(url);
+    const response = await fetch(url,{ method: "POST" });
     if (response.status === 403) {
       handleError403(context.value);
     } else if (!response.ok) {
