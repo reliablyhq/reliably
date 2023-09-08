@@ -6,8 +6,8 @@
       <PlanMiniStatus :status="computedStatus" />
     </div>
     <div class="tableList__cell planPreview__meta">
-      <a :href="`/plans/view/?id=${plan.id}`" v-if="plan.title">
-        {{ plan.title }}
+      <a :href="`/plans/view/?id=${plan.id}`" v-if="plan.definition.title">
+        {{ plan.definition.title }}
       </a>
       <a :href="`/plans/view/?id=${plan.id}`" v-else>
         {{ shortenUuid(plan.id) }}

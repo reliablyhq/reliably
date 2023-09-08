@@ -1,8 +1,8 @@
 export interface Plan {
   id: string;
-  title?: string;
   created_date: Date | string;
   definition: {
+    title?: string;
     environment: PlanGitHubEnvironment | PlanReliablyEnvironment | null;
     deployment: {
       deployment_id: string;

@@ -3,8 +3,8 @@
   <article class="planView" v-else-if="p !== undefined && p.id">
     <header class="pageHeader">
       <div>
-        <h1 class="pageHeader__title" v-if="p.title">
-          {{ p.title }}
+        <h1 class="pageHeader__title" v-if="p.definition.title">
+          {{ p.definition.title }}
           <div>
             <small>{{ shortenUuid(p.id) }}</small>
           </div>
