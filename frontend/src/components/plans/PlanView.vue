@@ -273,6 +273,9 @@ const computedStatus = computed<{ status: string; error: null | string }>(
 );
 
 const forcedStatus = ref<string | null>(null);
+function resetForcedStatus() {
+  forcedStatus.value = null;
+}
 
 const sanitizeSchedule = (s: Plan["definition"]["schedule"]): string => {
   if (s.type !== "now" && s.type !== "cron") {
@@ -435,6 +438,7 @@ const closeDelete = () => {
 
 let refreshInterval: ReturnType<typeof setInterval>;
 async function refreshPlan(): Promise<void> {
+  resetForcedStatus();
   await getPlan();
   getLastNext();
   if (
