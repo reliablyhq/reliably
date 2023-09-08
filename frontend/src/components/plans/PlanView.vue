@@ -426,6 +426,10 @@ onMounted(async () => {
 .planView {
   .pageHeader__title {
     display: block;
+
+    small {
+      margin-left: 0;
+    }
   }
   .planInfo {
     margin-bottom: var(--space-medium);
