@@ -289,12 +289,12 @@ const sanitizeSchedule = (s: Plan["definition"]["schedule"]): string => {
 
 async function pauseSchedule() {
   await pausePlan(p.value!.id);
-  forcedStatus.value = "Suspending...";
+  forcedStatus.value = "suspending";
 }
 
 async function resumeSchedule() {
   await resumePlan(p.value!.id);
-  forcedStatus.value = "Resuming...";
+  forcedStatus.value = "resuming";
 }
 
 const lastRun = ref<string>("-");

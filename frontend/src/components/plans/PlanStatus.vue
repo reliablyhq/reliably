@@ -28,10 +28,17 @@ const statusClass = computed<string>(() => {
     return "planStatus--scheduled";
   } else if (
     status.value.status === "creation error" ||
-    status.value.status === "deletion error"
+    status.value.status === "deletion error" ||
+    status.value.status === "suspending" ||
+    status.value.status === "suspended" ||
+    status.value.status === "resuming"
   ) {
     return "planStatus--warning";
-  } else if (status.value.status === "error") {
+  } else if (
+    status.value.status === "error" ||
+    status.value.status === "suspend_error" ||
+    status.value.status === "resuming_error"
+  ) {
     return "planStatus--error";
   } else if (status.value.status === "running") {
     return "planStatus--running";
