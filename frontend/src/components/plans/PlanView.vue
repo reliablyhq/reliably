@@ -63,16 +63,16 @@
             <button
               v-if="isSchedulePaused"
               class="button button--small button--creative planDetails__control"
-              @click.prevent="pauseSchedule"
+              @click.prevent="resumeSchedule"
             >
-              Pause schedule
+              Resume schedule
             </button>
             <button
               v-else
               class="button button--small button--creative planDetails__control"
-              @click.prevent="resumeSchedule"
+              @click.prevent="pauseSchedule"
             >
-              Resume schedule
+              Pause schedule
             </button>
           </dd>
           <dd v-else>{{ p.definition.schedule.type }}</dd>
