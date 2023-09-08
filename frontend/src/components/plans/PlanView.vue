@@ -6,7 +6,7 @@
         <h1 class="pageHeader__title" v-if="p.definition.title">
           {{ p.definition.title }}
           <div>
-            <small>{{ shortenUuid(p.id) }}</small>
+            <small>{{ p.id }}</small>
           </div>
         </h1>
         <h1 class="pageHeader__title" v-else>
@@ -424,6 +424,9 @@ onMounted(async () => {
 
 <style lang="scss" scoped>
 .planView {
+  .pageHeader__title {
+    display: block;
+  }
   .planInfo {
     margin-bottom: var(--space-medium);
   }
