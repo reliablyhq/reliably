@@ -44,7 +44,12 @@
       <h2>Details</h2>
       <dl class="planDetails__list">
         <div class="planDetails__item planDetails__item--schedule">
-          <dt>Schedule</dt>
+          <dt>
+            Schedule
+            <span v-if="p.status === 'suspended' || p.status === 'suspending'">
+              (Paused)
+            </span>
+          </dt>
           <dd v-if="p.definition.schedule.type === 'cron'">
             {{ p.definition.schedule.pattern }}
             <span
@@ -54,6 +59,20 @@
             >
               <HelpCircle />
             </span>
+            <button
+              v-if="p.status !== 'suspended' && p.status !== 'suspending'"
+              class="button button--small button--creative planDetails__control"
+              @click.prevent="pauseSchedule"
+            >
+              Pause schedule
+            </button>
+            <button
+              v-else
+              class="button button--small button--creative planDetails__control"
+              @click.prevent="resumeSchedule"
+            >
+              Resume schedule
+            </button>
           </dd>
           <dd v-else>{{ p.definition.schedule.type }}</dd>
         </div>
@@ -186,7 +205,7 @@ import type { Plan, PlanGitHubEnvironment } from "@/types/plans";
 import type { Integration } from "@/types/integrations";
 import type { Notification } from "@/types/ui-types";
 
-import { plan, fetchPlan } from "@/stores/plans";
+import { plan, fetchPlan, pausePlan, resumePlan } from "@/stores/plans";
 import { experiment, fetchExperiment } from "@/stores/experiments";
 import { integration, fetchIntegration } from "@/stores/integrations";
 import { deployment, fetchDeployment } from "@/stores/deployments";
@@ -245,11 +264,14 @@ const setTitleTag = () => {
 const computedStatus = computed<{ status: string; error: null | string }>(
   () => {
     return {
-      status: p.value!.status,
+      status:
+        forcedStatus.value !== null ? forcedStatus.value : p.value!.status,
       error: p.value!.error ? p.value!.error : null,
     };
   }
 );
+
+const forcedStatus = ref<string | null>(null);
 
 const sanitizeSchedule = (s: Plan["definition"]["schedule"]): string => {
   if (s.type !== "now" && s.type !== "cron") {
@@ -264,6 +286,16 @@ const sanitizeSchedule = (s: Plan["definition"]["schedule"]): string => {
     }
   }
 };
+
+async function pauseSchedule() {
+  await pausePlan(p.value!.id);
+  forcedStatus.value = "Suspending...";
+}
+
+async function resumeSchedule() {
+  await resumePlan(p.value!.id);
+  forcedStatus.value = "Resuming...";
+}
 
 const lastRun = ref<string>("-");
 const lastRunTimestamp = ref<string | null>(null);
@@ -494,6 +526,10 @@ onMounted(async () => {
           }
         }
       }
+    }
+
+    &__control {
+      margin-left: var(--space-small);
     }
 
     &__cli {
