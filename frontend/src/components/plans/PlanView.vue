@@ -43,12 +43,13 @@
     <section class="planDetails">
       <h2>Details</h2>
       <dl class="planDetails__list">
-        <div class="planDetails__item planDetails__item--schedule">
+        <div
+          class="planDetails__item planDetails__item--schedule"
+          :class="{ 'planDetails__item--schedule--paused': isSchedulePaused }"
+        >
           <dt>
             Schedule
-            <span v-if="p.status === 'suspended' || p.status === 'suspending'">
-              (Paused)
-            </span>
+            <span v-if="isSchedulePaused"> (Paused) </span>
           </dt>
           <dd v-if="p.definition.schedule.type === 'cron'">
             {{ p.definition.schedule.pattern }}
@@ -60,7 +61,7 @@
               <HelpCircle />
             </span>
             <button
-              v-if="p.status !== 'suspended' && p.status !== 'suspending'"
+              v-if="isSchedulePaused"
               class="button button--small button--creative planDetails__control"
               @click.prevent="pauseSchedule"
             >
@@ -297,6 +298,13 @@ async function resumeSchedule() {
   forcedStatus.value = "resuming";
 }
 
+const isSchedulePaused = computed<boolean>(() => {
+  return (
+    p.value !== undefined &&
+    (p.value.status === "suspended" || p.value.status === "suspending")
+  );
+});
+
 const lastRun = ref<string>("-");
 const lastRunTimestamp = ref<string | null>(null);
 const nextRun = ref<string>("-");
@@ -514,6 +522,10 @@ onMounted(async () => {
               height: 1.4rem;
             }
           }
+        }
+
+        &--paused {
+          color: var(--statusColor-ko);
         }
       }
 
