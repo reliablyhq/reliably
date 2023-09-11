@@ -8,6 +8,12 @@ import type {
   PlansApiJsonResponse,
   PlansPage,
 } from "@/types/plans";
+import type {
+  Execution,
+  ExecutionResult,
+  ExecutionsApiJsonResponse,
+  ExecutionsPage,
+} from "@/types/executions";
 import type { Notification } from "@/types/ui-types";
 
 import { handleError403 } from "../utils/user";
@@ -127,6 +133,55 @@ export const fetchRelatedPlans = async (id: string, type: string) => {
     decreaseLoaderCounter();
   }
 }
+
+// Plans List
+export const planExecutions = map<ExecutionsPage>({
+  page: 0,
+  executions: [],
+  total: 0,
+  isReady: false,
+});
+
+export const updatePlanExecutions = action(
+  planExecutions,
+  "updatePlanExecutions",
+  async (store, data: ExecutionsPage) => {
+    store.set(data);
+    return store.get();
+  }
+);
+
+export const fetchPlanExecutions = async (id: string, page: number) => {
+  increaseLoaderCounter();
+  // TODO try / catch
+  const url = `${baseApiUrl}/organization/${context.value}/plans/${id}?page=${page}${apiUrlPrefix}`;
+  try {
+    const response = await fetch(url);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const p: ExecutionsApiJsonResponse = await response.json();
+      let data: ExecutionsPage = {
+        page: page,
+        executions: p.items,
+        total: p.count,
+        isReady: true,
+      };
+      updatePlanExecutions(data);
+    }
+  } catch(e) {
+    const n: Notification = {
+      title: "Plan executions couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
 
 export const createPlan = async (plan: PlanCreate) => {
   increaseLoaderCounter();

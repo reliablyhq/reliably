@@ -147,6 +147,17 @@
         />
       </ul>
     </section>
+    <section class="planExecutions">
+      <h2>Plan Executions</h2>
+      <ul class="tableList">
+        <ExectionPreview
+          v-for="(ex, index) in planExecs"
+          :key="index"
+          :execution="ex"
+          :page="executionsPage"
+        />
+      </ul>
+    </section>
     <section class="planExperiments">
       <h2>Experiments</h2>
       <ul class="tableList">
@@ -184,6 +195,8 @@ import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { useClipboard } from "@vueuse/core";
 import cronstrue from "cronstrue";
+import { useStore } from "@nanostores/vue";
+
 import { shortenUuid } from "@/utils/strings";
 import { getPlanLastRun, getPlanNextRun } from "@/utils/plans";
 
@@ -194,7 +207,9 @@ import type { Notification, MultiButtonOption } from "@/types/ui-types";
 
 import {
   plan,
+  planExecutions,
   fetchPlan,
+  fetchPlanExecutions,
   pausePlan,
   resumePlan,
   rerunPlan,
@@ -212,6 +227,7 @@ import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeletePlan from "@/components/plans/ConfirmDeletePlan.vue";
 import PlanStatus from "@/components/plans/PlanStatus.vue";
 import IntegrationPreview from "@/components/integrations/IntegrationPreview.vue";
+import ExecutionPreview from "@/components/executions/ExecutionPreview.vue";
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 import ReliablyLogo from "@/components/svg/ReliablyRLogo.vue";
@@ -219,6 +235,7 @@ import HelpCircle from "@/components/svg/HelpCircle.vue";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
+const executionsPage = ref<number>(1);
 const p = ref<Plan | undefined>(undefined);
 const hasEnvironment = computed<boolean>(() => {
   if (p.value === undefined || p.value.definition === null) {
@@ -239,6 +256,14 @@ const getCurrentId = () => {
   let params = new URLSearchParams(location.search);
   if (params.has("id")) {
     id.value = params.get("id")!;
+  }
+};
+
+const getPlanExecutionsPage = () => {
+  let location = window.location;
+  let params = new URLSearchParams(location.search);
+  if (params.has("executions")) {
+    executionsPage.value = parseInt(params.get("executions")!);
   }
 };
 
@@ -389,6 +414,8 @@ async function buildIntegrationsList() {
   }
 }
 
+const planExecs = useStore(planExecutions);
+
 async function handleMultiButtonAction(action: string) {
   if (action === "delete") {
     displayDelete();
@@ -488,12 +515,14 @@ async function refreshPlan(): Promise<void> {
 onMounted(async () => {
   isLoading.value = true;
   getCurrentId();
+  getPlanExecutionsPage();
   await getPlan();
   setTitleTag();
   getLastNext();
   await getDeployment();
   await buildIntegrationsList();
   await buildExperimentsList();
+  await fetchPlanExecutions(p.value!.id, executionsPage.value);
   updateOptions();
   isLoading.value = false;
 
