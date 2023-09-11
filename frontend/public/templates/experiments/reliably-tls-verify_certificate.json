@@ -1,7 +1,10 @@
 {
   "metadata": {
     "name": "verify_certificate",
-    "labels": ["reliability", "tls"],
+    "labels": [
+      "reliability",
+      "tls"
+    ],
     "annotations": null
   },
   "spec": {
@@ -52,7 +55,10 @@
       "title": "Performs a range of checks on the certificate of a remote endpoint",
       "contributions": {},
       "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
-      "tags": ["reliability", "tls"],
+      "tags": [
+        "reliability",
+        "tls"
+      ],
       "configuration": {
         "host": {
           "type": "env",
