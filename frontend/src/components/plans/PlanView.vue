@@ -14,23 +14,26 @@
         </h1>
       </div>
       <div class="pageHeader__actions">
+        <MultiButton
+          v-if="p !== undefined"
+          title="Manage plan"
+          :options="manageOptions"
+          @emit-action="handleMultiButtonAction"
+        />
         <button
-          class="button button--destructiveLight"
-          @click.prevent="displayDelete"
+          v-if="isSchedulePaused"
+          class="button button--creative planDetails__control"
+          @click.prevent="resumeSchedule"
         >
-          Delete plan
+          Resume schedule
         </button>
-        <a
-          :href="`/plans/new/?exp=${planExpsIds}${sanitizeSchedule(
-            p.definition.schedule
-          )}&d=${
-            p.definition.deployment.deployment_id
-          }&envid=${duplicateReliablyEnv}&envgh=${duplicateGHEnv}&int=${planIntsIds}`"
-          class="button button--primary"
+        <button
+          v-else
+          class="button button--creative planDetails__control"
+          @click.prevent="pauseSchedule"
         >
-          Duplicate plan
-        </a>
-        <a href="/plans/new/" class="button button--creative">New plan</a>
+          Pause schedule
+        </button>
       </div>
     </header>
     <section class="planInfo">
@@ -60,20 +63,6 @@
             >
               <HelpCircle />
             </span>
-            <button
-              v-if="isSchedulePaused"
-              class="button button--small button--creative planDetails__control"
-              @click.prevent="resumeSchedule"
-            >
-              Resume schedule
-            </button>
-            <button
-              v-else
-              class="button button--small button--creative planDetails__control"
-              @click.prevent="pauseSchedule"
-            >
-              Pause schedule
-            </button>
           </dd>
           <dd v-else>{{ p.definition.schedule.type }}</dd>
         </div>
@@ -158,6 +147,18 @@
         />
       </ul>
     </section>
+    <section class="planExecutions">
+      <h2>Plan Executions</h2>
+      <ul class="tableList" v-if="planExecs.total">
+        <ExecutionPreview
+          v-for="(ex, index) in planExecs.executions"
+          :key="index"
+          :execution="(ex as Execution)"
+          :page="executionsPage"
+        />
+      </ul>
+      <p v-else>This plan has no executions yet.</p>
+    </section>
     <section class="planExperiments">
       <h2>Experiments</h2>
       <ul class="tableList">
@@ -173,6 +174,7 @@
           </div>
         </li>
       </ul>
+      <Pager v-if="planExecs.total > 10" :page="pagerData" />
     </section>
     <ModalWindow
       v-if="isDeleteDisplayed"
@@ -195,18 +197,26 @@ import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { useClipboard } from "@vueuse/core";
 import cronstrue from "cronstrue";
+import { useStore } from "@nanostores/vue";
+
 import { shortenUuid } from "@/utils/strings";
 import { getPlanLastRun, getPlanNextRun } from "@/utils/plans";
 
-import type {
-  Deployment,
-  GitHubDeploymentDefinition,
-} from "@/types/deployments";
+import type { Deployment } from "@/types/deployments";
 import type { Plan, PlanGitHubEnvironment } from "@/types/plans";
 import type { Integration } from "@/types/integrations";
-import type { Notification } from "@/types/ui-types";
+import type { Notification, MultiButtonOption } from "@/types/ui-types";
+import type { PagerData } from "@/types/pager";
 
-import { plan, fetchPlan, pausePlan, resumePlan } from "@/stores/plans";
+import {
+  plan,
+  planExecutions,
+  fetchPlan,
+  fetchPlanExecutions,
+  pausePlan,
+  resumePlan,
+  rerunPlan,
+} from "@/stores/plans";
 import { experiment, fetchExperiment } from "@/stores/experiments";
 import { integration, fetchIntegration } from "@/stores/integrations";
 import { deployment, fetchDeployment } from "@/stores/deployments";
@@ -214,18 +224,23 @@ import { addNotification } from "@/stores/notifications";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
+import MultiButton from "@/components/_ui/MultiButton.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
+import Pager from "@/components/_ui/Pager.vue";
 import ConfirmDeletePlan from "@/components/plans/ConfirmDeletePlan.vue";
 import PlanStatus from "@/components/plans/PlanStatus.vue";
 import IntegrationPreview from "@/components/integrations/IntegrationPreview.vue";
+import ExecutionPreview from "@/components/executions/ExecutionPreview.vue";
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 import ReliablyLogo from "@/components/svg/ReliablyRLogo.vue";
 import HelpCircle from "@/components/svg/HelpCircle.vue";
+import type { Execution } from "@/types/executions";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
+const executionsPage = ref<number>(1);
 const p = ref<Plan | undefined>(undefined);
 const hasEnvironment = computed<boolean>(() => {
   if (p.value === undefined || p.value.definition === null) {
@@ -249,9 +264,32 @@ const getCurrentId = () => {
   }
 };
 
+const getPlanExecutionsPage = () => {
+  let location = window.location;
+  let params = new URLSearchParams(location.search);
+  if (params.has("executions")) {
+    executionsPage.value = parseInt(params.get("executions")!);
+  }
+};
+
 const getPlan = async () => {
   await fetchPlan(id.value!);
   p.value = plan.get() as Plan;
+};
+
+const pagerData = ref<PagerData>({
+  currentPage: 1,
+  lastPage: 1,
+  urlBase: "",
+});
+
+const getPagerData = () => {
+  let pager: PagerData = {
+    currentPage: executionsPage.value!,
+    lastPage: Math.ceil(planExecs.value.total / 10),
+    urlBase: `/plans/view?id=${p.value?.id}&page=`,
+  };
+  pagerData.value = pager;
 };
 
 const setTitleTag = () => {
@@ -304,6 +342,7 @@ async function resumeSchedule() {
 const isSchedulePaused = computed<boolean>(() => {
   return (
     p.value !== undefined &&
+    p.value.definition.schedule.type === "cron" &&
     (p.value.status === "suspended" || p.value.status === "suspending")
   );
 });
@@ -395,6 +434,16 @@ async function buildIntegrationsList() {
   }
 }
 
+const planExecs = useStore(planExecutions);
+
+async function handleMultiButtonAction(action: string) {
+  if (action === "delete") {
+    displayDelete();
+  } else if (action === "rerun") {
+    await rerunPlan(p.value!.id);
+  }
+}
+
 // const duplicateEnvironment = computed<string>(() => {
 //   if (p.value === undefined || !p.value.definition.environment) {
 //     return "null";
@@ -427,6 +476,38 @@ const duplicateReliablyEnv = computed<string>(() => {
   }
 });
 
+function updateOptions() {
+  if (p.value) {
+    manageOptions.value[1].link = `/plans/new/?exp=${planExpsIds}${sanitizeSchedule(
+      p.value.definition.schedule
+    )}&d=${p.value.definition.deployment.deployment_id}&envid=${
+      duplicateReliablyEnv.value
+    }&envgh=${duplicateGHEnv.value}&int=${planIntsIds.value}`;
+
+    if (p.value.definition.schedule.type === "now") {
+      manageOptions.value.unshift({
+        label: "Re-run",
+        action: "rerun",
+        icon: "refresh",
+      });
+    }
+  }
+}
+
+const manageOptions = ref<MultiButtonOption[]>([
+  {
+    label: "Duplicate",
+    link: "#",
+    icon: "copy",
+  },
+  {
+    label: "Delete",
+    action: "delete",
+    icon: "trash",
+    warning: true,
+  },
+]);
+
 const isDeleteDisplayed = ref<boolean>(false);
 
 const displayDelete = () => {
@@ -454,12 +535,16 @@ async function refreshPlan(): Promise<void> {
 onMounted(async () => {
   isLoading.value = true;
   getCurrentId();
+  getPlanExecutionsPage();
   await getPlan();
   setTitleTag();
   getLastNext();
   await getDeployment();
   await buildIntegrationsList();
   await buildExperimentsList();
+  await fetchPlanExecutions(p.value!.id, executionsPage.value);
+  updateOptions();
+  getPagerData();
   isLoading.value = false;
 
   refreshInterval = setInterval(refreshPlan, 10000);
