@@ -149,7 +149,7 @@
     </section>
     <section class="planExecutions">
       <h2>Plan Executions</h2>
-      <ul class="tableList" v-if="planExecs.total">
+      <ul class="tableList" v-if="p.executions_count">
         <ExecutionPreview
           v-for="(ex, index) in planExecs.executions"
           :key="index"
@@ -542,7 +542,9 @@ onMounted(async () => {
   await getDeployment();
   await buildIntegrationsList();
   await buildExperimentsList();
-  await fetchPlanExecutions(p.value!.id, executionsPage.value);
+  if (p.value?.executions_count) {
+    await fetchPlanExecutions(p.value!.id, executionsPage.value);
+  }
   updateOptions();
   getPagerData();
   isLoading.value = false;
@@ -560,8 +562,8 @@ onMounted(async () => {
       margin-left: 0;
     }
   }
-  .planInfo {
-    margin-bottom: var(--space-medium);
+  > section + section {
+    margin-top: var(--space-medium);
   }
 
   .planDetails {

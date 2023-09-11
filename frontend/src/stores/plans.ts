@@ -154,7 +154,7 @@ export const updatePlanExecutions = action(
 export const fetchPlanExecutions = async (id: string, page: number) => {
   increaseLoaderCounter();
   // TODO try / catch
-  const url = `${baseApiUrl}/organization/${context.value}/plans/${id}?page=${page}${apiUrlPrefix}`;
+  const url = `${baseApiUrl}/organization/${context.value}/plans/${id}/executions?page=${page}${apiUrlPrefix}`;
   try {
     const response = await fetch(url);
     if (response.status === 403) {
