@@ -192,7 +192,13 @@ import type { Plan, PlanGitHubEnvironment } from "@/types/plans";
 import type { Integration } from "@/types/integrations";
 import type { Notification } from "@/types/ui-types";
 
-import { plan, fetchPlan, pausePlan, resumePlan } from "@/stores/plans";
+import {
+  plan,
+  fetchPlan,
+  pausePlan,
+  resumePlan,
+  rerunPlan,
+} from "@/stores/plans";
 import { experiment, fetchExperiment } from "@/stores/experiments";
 import { integration, fetchIntegration } from "@/stores/integrations";
 import { deployment, fetchDeployment } from "@/stores/deployments";
@@ -383,10 +389,11 @@ async function buildIntegrationsList() {
   }
 }
 
-function handleMultiButtonAction(action: string) {
+async function handleMultiButtonAction(action: string) {
   if (action === "delete") {
     displayDelete();
   } else if (action === "rerun") {
+    await rerunPlan(p.value!.id);
   }
 }
 

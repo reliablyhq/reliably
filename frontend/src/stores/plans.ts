@@ -226,6 +226,28 @@ export const resumePlan = async (id: string) => {
   }
 };
 
+export const rerunPlan = async (id: string) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/plans/${id}/run`;
+  try {
+    const response = await fetch(url,{ method: "POST" });
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Plan couldn't be run",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
 // Single Plan
 export const plan = atom<Plan | null>(null);
 
