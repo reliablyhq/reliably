@@ -14,23 +14,26 @@
         </h1>
       </div>
       <div class="pageHeader__actions">
+        <MultiButton
+          v-if="p !== undefined"
+          title="Manage plan"
+          :options="manageOptions"
+          @emit-action="handleMultiButtonAction"
+        />
         <button
-          class="button button--destructiveLight"
-          @click.prevent="displayDelete"
+          v-if="isSchedulePaused"
+          class="button button--creative planDetails__control"
+          @click.prevent="resumeSchedule"
         >
-          Delete plan
+          Resume schedule
         </button>
-        <a
-          :href="`/plans/new/?exp=${planExpsIds}${sanitizeSchedule(
-            p.definition.schedule
-          )}&d=${
-            p.definition.deployment.deployment_id
-          }&envid=${duplicateReliablyEnv}&envgh=${duplicateGHEnv}&int=${planIntsIds}`"
-          class="button button--primary"
+        <button
+          v-else
+          class="button button--creative planDetails__control"
+          @click.prevent="pauseSchedule"
         >
-          Duplicate plan
-        </a>
-        <a href="/plans/new/" class="button button--creative">New plan</a>
+          Pause schedule
+        </button>
       </div>
     </header>
     <section class="planInfo">
@@ -60,20 +63,6 @@
             >
               <HelpCircle />
             </span>
-            <button
-              v-if="isSchedulePaused"
-              class="button button--small button--creative planDetails__control"
-              @click.prevent="resumeSchedule"
-            >
-              Resume schedule
-            </button>
-            <button
-              v-else
-              class="button button--small button--creative planDetails__control"
-              @click.prevent="pauseSchedule"
-            >
-              Pause schedule
-            </button>
           </dd>
           <dd v-else>{{ p.definition.schedule.type }}</dd>
         </div>
@@ -198,10 +187,7 @@ import cronstrue from "cronstrue";
 import { shortenUuid } from "@/utils/strings";
 import { getPlanLastRun, getPlanNextRun } from "@/utils/plans";
 
-import type {
-  Deployment,
-  GitHubDeploymentDefinition,
-} from "@/types/deployments";
+import type { Deployment } from "@/types/deployments";
 import type { Plan, PlanGitHubEnvironment } from "@/types/plans";
 import type { Integration } from "@/types/integrations";
 import type { Notification } from "@/types/ui-types";
@@ -214,6 +200,7 @@ import { addNotification } from "@/stores/notifications";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
+import MultiButton from "@/components/_ui/MultiButton.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeletePlan from "@/components/plans/ConfirmDeletePlan.vue";
@@ -304,6 +291,7 @@ async function resumeSchedule() {
 const isSchedulePaused = computed<boolean>(() => {
   return (
     p.value !== undefined &&
+    p.value.definition.schedule.type === "cron" &&
     (p.value.status === "suspended" || p.value.status === "suspending")
   );
 });
@@ -395,6 +383,13 @@ async function buildIntegrationsList() {
   }
 }
 
+function handleMultiButtonAction(action: string) {
+  if (action === "delete") {
+    displayDelete();
+  } else if (action === "rerun") {
+  }
+}
+
 // const duplicateEnvironment = computed<string>(() => {
 //   if (p.value === undefined || !p.value.definition.environment) {
 //     return "null";
@@ -426,6 +421,35 @@ const duplicateReliablyEnv = computed<string>(() => {
     return "null";
   }
 });
+
+function getDuplicationLink() {
+  if (p.value) {
+    manageOptions.value[1].link = `/plans/new/?exp=${planExpsIds}${sanitizeSchedule(
+      p.value.definition.schedule
+    )}&d=${p.value.definition.deployment.deployment_id}&envid=${
+      duplicateReliablyEnv.value
+    }&envgh=${duplicateGHEnv.value}&int=${planIntsIds.value}`;
+  }
+}
+
+const manageOptions = ref([
+  {
+    label: "Re-run",
+    action: "rerun",
+    icon: "refresh",
+  },
+  {
+    label: "Duplicate",
+    link: "#",
+    icon: "copy",
+  },
+  {
+    label: "Delete",
+    action: "delete",
+    icon: "trash",
+    warning: true,
+  },
+]);
 
 const isDeleteDisplayed = ref<boolean>(false);
 
@@ -460,6 +484,7 @@ onMounted(async () => {
   await getDeployment();
   await buildIntegrationsList();
   await buildExperimentsList();
+  getDuplicationLink();
   isLoading.value = false;
 
   refreshInterval = setInterval(refreshPlan, 10000);
