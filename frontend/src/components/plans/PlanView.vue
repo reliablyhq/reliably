@@ -562,8 +562,8 @@ onMounted(async () => {
       margin-left: 0;
     }
   }
-  .planInfo {
-    margin-bottom: var(--space-medium);
+  > section + section {
+    margin-top: var(--space-medium);
   }
 
   .planDetails {
