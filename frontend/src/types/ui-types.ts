@@ -156,3 +156,11 @@ interface ChatGptUsage {
   completion_tokens: number;
   total_tokens: number;
 }
+
+export interface MultiButtonOption {
+  label: string;
+  action?: string;
+  link?: string;
+  icon?: string;
+  warning?: boolean;
+}

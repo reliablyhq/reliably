@@ -33,13 +33,7 @@ import { onClickOutside } from "@vueuse/core";
 import MultiButtonIcon from "@/components/_ui/MultiButtonIcon.vue";
 import ChevronDown from "@/components/svg/ChevronDown.vue";
 
-interface MultiButtonOption {
-  label: string;
-  action?: string;
-  link?: string;
-  icon?: string;
-  warning?: boolean;
-}
+import type { MultiButtonOption } from "@/types/ui-types";
 
 const props = defineProps<{
   title: string;

@@ -190,7 +190,7 @@ import { getPlanLastRun, getPlanNextRun } from "@/utils/plans";
 import type { Deployment } from "@/types/deployments";
 import type { Plan, PlanGitHubEnvironment } from "@/types/plans";
 import type { Integration } from "@/types/integrations";
-import type { Notification } from "@/types/ui-types";
+import type { Notification, MultiButtonOption } from "@/types/ui-types";
 
 import {
   plan,
@@ -429,22 +429,25 @@ const duplicateReliablyEnv = computed<string>(() => {
   }
 });
 
-function getDuplicationLink() {
+function updateOptions() {
   if (p.value) {
     manageOptions.value[1].link = `/plans/new/?exp=${planExpsIds}${sanitizeSchedule(
       p.value.definition.schedule
     )}&d=${p.value.definition.deployment.deployment_id}&envid=${
       duplicateReliablyEnv.value
     }&envgh=${duplicateGHEnv.value}&int=${planIntsIds.value}`;
+
+    if (p.value.definition.schedule.type === "now") {
+      manageOptions.value.unshift({
+        label: "Re-run",
+        action: "rerun",
+        icon: "refresh",
+      });
+    }
   }
 }
 
-const manageOptions = ref([
-  {
-    label: "Re-run",
-    action: "rerun",
-    icon: "refresh",
-  },
+const manageOptions = ref<MultiButtonOption[]>([
   {
     label: "Duplicate",
     link: "#",
@@ -491,7 +494,7 @@ onMounted(async () => {
   await getDeployment();
   await buildIntegrationsList();
   await buildExperimentsList();
-  getDuplicationLink();
+  updateOptions();
   isLoading.value = false;
 
   refreshInterval = setInterval(refreshPlan, 10000);
