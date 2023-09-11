@@ -150,10 +150,10 @@
     <section class="planExecutions">
       <h2>Plan Executions</h2>
       <ul class="tableList">
-        <ExectionPreview
-          v-for="(ex, index) in planExecs"
+        <ExecutionPreview
+          v-for="(ex, index) in planExecs.executions"
           :key="index"
-          :execution="ex"
+          :execution="(ex as Execution)"
           :page="executionsPage"
         />
       </ul>
@@ -235,6 +235,7 @@ import ExecutionPreview from "@/components/executions/ExecutionPreview.vue";
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 import ReliablyLogo from "@/components/svg/ReliablyRLogo.vue";
 import HelpCircle from "@/components/svg/HelpCircle.vue";
+import type { Execution } from "@/types/executions";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
