@@ -173,6 +173,7 @@
           </div>
         </li>
       </ul>
+      <Pager v-if="planExecs.total > 10" :page="pagerData" />
     </section>
     <ModalWindow
       v-if="isDeleteDisplayed"
@@ -204,6 +205,7 @@ import type { Deployment } from "@/types/deployments";
 import type { Plan, PlanGitHubEnvironment } from "@/types/plans";
 import type { Integration } from "@/types/integrations";
 import type { Notification, MultiButtonOption } from "@/types/ui-types";
+import type { PagerData } from "@/types/pager";
 
 import {
   plan,
@@ -224,6 +226,7 @@ import NoData from "@/components/_ui/NoData.vue";
 import MultiButton from "@/components/_ui/MultiButton.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
+import Pager from "@/components/_ui/Pager.vue";
 import ConfirmDeletePlan from "@/components/plans/ConfirmDeletePlan.vue";
 import PlanStatus from "@/components/plans/PlanStatus.vue";
 import IntegrationPreview from "@/components/integrations/IntegrationPreview.vue";
@@ -270,6 +273,21 @@ const getPlanExecutionsPage = () => {
 const getPlan = async () => {
   await fetchPlan(id.value!);
   p.value = plan.get() as Plan;
+};
+
+const pagerData = ref<PagerData>({
+  currentPage: 1,
+  lastPage: 1,
+  urlBase: "",
+});
+
+const getPagerData = () => {
+  let pager: PagerData = {
+    currentPage: executionsPage.value!,
+    lastPage: Math.ceil(planExecs.value.total / 10),
+    urlBase: `/plans/view?id=${p.value?.id}&page=`,
+  };
+  pagerData.value = pager;
 };
 
 const setTitleTag = () => {
@@ -524,6 +542,7 @@ onMounted(async () => {
   await buildExperimentsList();
   await fetchPlanExecutions(p.value!.id, executionsPage.value);
   updateOptions();
+  getPagerData();
   isLoading.value = false;
 
   refreshInterval = setInterval(refreshPlan, 10000);
