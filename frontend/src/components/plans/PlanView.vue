@@ -484,7 +484,7 @@ function updateManageActions() {
       duplicateReliablyEnv.value
     }&envgh=${duplicateGHEnv.value}&int=${planIntsIds.value}`;
 
-    if (p.value.definition.schedule.type === "cron") {
+    if (p.value.definition.schedule.type === "now") {
       manageActions.value.unshift({
         label: "Re-run",
         action: "rerun",
