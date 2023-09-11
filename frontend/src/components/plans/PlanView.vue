@@ -478,13 +478,13 @@ const duplicateReliablyEnv = computed<string>(() => {
 
 function updateOptions() {
   if (p.value) {
-    manageOptions.value[1].link = `/plans/new/?exp=${planExpsIds}${sanitizeSchedule(
+    manageOptions.value[0].link = `/plans/new/?exp=${planExpsIds}${sanitizeSchedule(
       p.value.definition.schedule
     )}&d=${p.value.definition.deployment.deployment_id}&envid=${
       duplicateReliablyEnv.value
     }&envgh=${duplicateGHEnv.value}&int=${planIntsIds.value}`;
 
-    if (p.value.definition.schedule.type === "now") {
+    if (p.value.definition.schedule.type === "cron") {
       manageOptions.value.unshift({
         label: "Re-run",
         action: "rerun",
