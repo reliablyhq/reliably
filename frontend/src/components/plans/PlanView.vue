@@ -17,7 +17,7 @@
         <MultiButton
           v-if="p !== undefined"
           title="Manage plan"
-          :options="manageOptions"
+          :options="manageActions"
           @emit-action="handleMultiButtonAction"
         />
         <button
@@ -476,16 +476,16 @@ const duplicateReliablyEnv = computed<string>(() => {
   }
 });
 
-function updateOptions() {
+function updateManageActions() {
   if (p.value) {
-    manageOptions.value[0].link = `/plans/new/?exp=${planExpsIds}${sanitizeSchedule(
+    manageActions.value[0].link = `/plans/new/?exp=${planExpsIds}${sanitizeSchedule(
       p.value.definition.schedule
     )}&d=${p.value.definition.deployment.deployment_id}&envid=${
       duplicateReliablyEnv.value
     }&envgh=${duplicateGHEnv.value}&int=${planIntsIds.value}`;
 
     if (p.value.definition.schedule.type === "cron") {
-      manageOptions.value.unshift({
+      manageActions.value.unshift({
         label: "Re-run",
         action: "rerun",
         icon: "refresh",
@@ -494,7 +494,7 @@ function updateOptions() {
   }
 }
 
-const manageOptions = ref<MultiButtonOption[]>([
+const manageActions = ref<MultiButtonOption[]>([
   {
     label: "Duplicate",
     link: "#",
@@ -545,7 +545,7 @@ onMounted(async () => {
   if (p.value?.executions_count) {
     await fetchPlanExecutions(p.value!.id, executionsPage.value);
   }
-  updateOptions();
+  updateManageActions();
   getPagerData();
   isLoading.value = false;
 
