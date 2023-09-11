@@ -149,7 +149,7 @@
     </section>
     <section class="planExecutions">
       <h2>Plan Executions</h2>
-      <ul class="tableList">
+      <ul class="tableList" v-if="planExecs.total">
         <ExecutionPreview
           v-for="(ex, index) in planExecs.executions"
           :key="index"
@@ -157,6 +157,7 @@
           :page="executionsPage"
         />
       </ul>
+      <p v-else>This plan has no executions yet.</p>
     </section>
     <section class="planExperiments">
       <h2>Experiments</h2>
