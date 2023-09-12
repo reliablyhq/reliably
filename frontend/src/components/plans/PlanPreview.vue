@@ -15,14 +15,6 @@
       <small>{{ plan.id }}</small>
       <small>Created <TimeAgo :timestamp="plan.created_date" /></small>
     </div>
-    <div class="tableList__cell planPreview__exp">
-      <template v-if="experiments.length > 1">
-        {{ displayedExperimentName }} + {{ experiments.length - 1 }} others
-      </template>
-      <template v-else>
-        {{ displayedExperimentName }}
-      </template>
-    </div>
     <div class="tableList__cell planPreview__env">
       <template v-if="plan.definition.environment">
         <span v-if="plan.definition.environment.provider === 'github'">
