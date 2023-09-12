@@ -148,7 +148,7 @@
       </ul>
     </section>
     <section class="planExecutions">
-      <h2>Plan Executions</h2>
+      <h2>Executions</h2>
       <ul class="tableList" v-if="p.executions_count">
         <ExecutionPreview
           v-for="(ex, index) in planExecs.executions"
