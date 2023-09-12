@@ -242,7 +242,7 @@
       </div>
     </fieldset>
     <fieldset v-if="hasCustomGitHub">
-      <legend>GitHub Secrets</legend>
+      <legend>GitHub Vars and Secrets</legend>
       <div class="inputWrapper">
         <label for="gitHubToken" class="flex">
           <span class="jsonString">GITHUB_TOKEN</span>
