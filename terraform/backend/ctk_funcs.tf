@@ -81,7 +81,7 @@ resource "google_cloudfunctions2_function_iam_policy" "cf_policy" {
 resource "google_cloud_run_v2_service_iam_binding" "binding" {
   project  = google_cloudfunctions2_function.default.project
   location = google_cloudfunctions2_function.default.location
-  service  = google_cloudfunctions2_function.default.name
+  name     = google_cloudfunctions2_function.default.name
   role     = "roles/run.invoker"
   members = [
     "allUsers"
