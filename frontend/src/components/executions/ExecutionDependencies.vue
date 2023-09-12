@@ -7,10 +7,10 @@
         target="_blank"
         rel="noopener noreferer"
       >
-        {{ d.name }} <span>{{ d.version }}</span>
+        {{ d.name }}&nbsp;<span>{{ d.version }}</span>
       </a>
       <template v-else>
-        {{ d.name }} <span>{{ d.version }}</span>
+        {{ d.name }}&nbsp;<span>{{ d.version }}</span>
       </template>
     </li>
   </ul>
@@ -57,7 +57,7 @@ const knownExtenstions: { [key: string]: string } = {
 <style lang="scss">
 .dependenciesList {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: var(--space-small);
   padding: var(--space-small);
 
