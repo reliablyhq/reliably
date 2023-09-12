@@ -396,19 +396,19 @@ const copyCliCommand = () => {
 const planExperiments = ref<{ title: string; id: string }[]>([]);
 const planExpsIds = ref<string>("");
 const buildExperimentsList = async () => {
-  p.value?.definition.experiments.forEach(async (e) => {
+  for (const e of p.value?.definition.experiments!) {
     await fetchExperiment(e);
     let exp = experiment.get();
     planExperiments.value.push({
       title: exp?.definition.title!,
-      id: exp?.id!,
+      id: e,
     });
     if (planExpsIds.value === "") {
-      planExpsIds.value = exp?.id!;
+      planExpsIds.value = e;
     } else {
-      planExpsIds.value = planExpsIds.value.concat(",", exp?.id!);
+      planExpsIds.value = planExpsIds.value.concat(",", e);
     }
-  });
+  }
 };
 
 const hasIntegrations = computed<boolean>(() => {
