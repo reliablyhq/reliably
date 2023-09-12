@@ -480,11 +480,13 @@ const duplicateReliablyEnv = computed<string>(() => {
 
 function updateManageActions() {
   if (p.value) {
-    manageActions.value[0].link = `/plans/new/?exp=${planExpsIds}${sanitizeSchedule(
-      p.value.definition.schedule
-    )}&d=${p.value.definition.deployment.deployment_id}&envid=${
-      duplicateReliablyEnv.value
-    }&envgh=${duplicateGHEnv.value}&int=${planIntsIds.value}`;
+    manageActions.value[0].link = `/plans/new/?exp=${
+      planExpsIds.value
+    }${sanitizeSchedule(p.value.definition.schedule)}&d=${
+      p.value.definition.deployment.deployment_id
+    }&envid=${duplicateReliablyEnv.value}&envgh=${duplicateGHEnv.value}&int=${
+      planIntsIds.value
+    }`;
 
     if (p.value.definition.schedule.type === "now") {
       manageActions.value.unshift({
