@@ -18,11 +18,14 @@
       </div>
       <div class="executionPreview__exp">
         <a :href="`/experiments/view/?id=${execution.experiment_id}`">
-          View experiment <strong v-if="execution.result.experiment !== undefined">{{ execution.result.experiment.title }}</strong>
+          View experiment
+          <strong v-if="execution.result.experiment !== undefined">{{
+            execution.result.experiment.title
+          }}</strong>
         </a>
       </div>
     </div>
-    <div class="tableList__cell">
+    <div class="tableList__cell tableList__cell--middle">
       <TimeAgo :timestamp="execution.created_date.toString()" />
     </div>
     <div class="tableList__cell tableList__cell--small">
