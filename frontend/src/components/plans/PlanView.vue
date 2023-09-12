@@ -21,14 +21,14 @@
           @emit-action="handleMultiButtonAction"
         />
         <button
-          v-if="isSchedulePaused"
+          v-if="p.definition.schedule.type === 'cron' && isSchedulePaused"
           class="button button--creative planDetails__control"
           @click.prevent="resumeSchedule"
         >
           Resume schedule
         </button>
         <button
-          v-else
+          v-else-if="p.definition.schedule.type === 'cron'"
           class="button button--creative planDetails__control"
           @click.prevent="pauseSchedule"
         >
