@@ -52,7 +52,7 @@ jobs:
       run: |
         cp customers/${{inputs.CUSTOMER_ENV}}/.env.frontend frontend/.env
     - name: build frontend container image
-      uses: docker/build-push-action@v3
+      uses: docker/build-push-action@v5
       with:
         context: ./frontend
         push: ${{ github.event_name != 'pull_request' }}
