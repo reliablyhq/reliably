@@ -147,18 +147,6 @@
         />
       </ul>
     </section>
-    <section class="planExecutions">
-      <h2>Executions</h2>
-      <ul class="tableList" v-if="p.executions_count">
-        <ExecutionPreview
-          v-for="(ex, index) in planExecs.executions"
-          :key="index"
-          :execution="(ex as Execution)"
-          :page="executionsPage"
-        />
-      </ul>
-      <p v-else>This plan has no executions yet.</p>
-    </section>
     <section class="planExperiments">
       <h2>Experiments</h2>
       <ul class="tableList">
@@ -175,6 +163,18 @@
         </li>
       </ul>
       <Pager v-if="planExecs.total > 10" :page="pagerData" />
+    </section>
+    <section class="planExecutions">
+      <h2>Executions</h2>
+      <ul class="tableList" v-if="p.executions_count">
+        <ExecutionPreview
+          v-for="(ex, index) in planExecs.executions"
+          :key="index"
+          :execution="(ex as Execution)"
+          :page="executionsPage"
+        />
+      </ul>
+      <p v-else>This plan has no executions yet.</p>
     </section>
     <ModalWindow
       v-if="isDeleteDisplayed"
