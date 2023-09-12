@@ -441,6 +441,8 @@ async function handleMultiButtonAction(action: string) {
     displayDelete();
   } else if (action === "rerun") {
     await rerunPlan(p.value!.id);
+    forcedStatus.value = "re-running...";
+    refreshInterval = setInterval(refreshPlan, 10000);
   }
 }
 
