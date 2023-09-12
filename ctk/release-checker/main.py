@@ -1,11 +1,15 @@
+import logging
+
+import flask
 import functions_framework
 import semver
 import httpx
 from flask import abort
 
 
+
 @functions_framework.http
-def release(request):
+def release(request: flask.Request) -> flask.typing.ResponseReturnValue:
     """HTTP Cloud Function.
     Args:
         request (flask.Request): The request object.
@@ -15,8 +19,12 @@ def release(request):
         Response object using `make_response`
         <https://flask.palletsprojects.com/en/1.1.x/api/#flask.make_response>.
     """
-    r = httpx.get("https://api.github.com/repos/chaostoolkit/chaostoolkit/releases/latest")
+    logging.info("hello")
+    logging.info(request.args)
+    client = httpx.Client(http2=True)
+    r = client.get("https://api.github.com/repos/chaostoolkit/chaostoolkit/releases/latest")
     if r.status_code > 399:
+        logging.error("failed to fetch latest ctk release", r.text)
         abort(500)
 
     payload = r.json()
