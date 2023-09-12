@@ -11,6 +11,7 @@
           id="planTitle"
           v-model="planTitle"
           required
+          @blur="handleTitleBlur"
         />
         <p class="inputWrapper__help">
           If left empty, the title of the experiment will be used
@@ -220,6 +221,10 @@ import IntegrationVendorIcon from "@/components/integrations/IntegrationVendorIc
 // const sourceId = ref<string | null>(null);
 
 const planTitle = ref<string>("");
+const isTitleSetAutomatically = ref<{ status: boolean; value: string }>({
+  status: false,
+  value: "",
+});
 const planDeploymentId = ref<string>("");
 const targetDeployment = ref<DeploymentForPlanForm | undefined>(undefined);
 const planEnvName = ref<string>("");
@@ -268,9 +273,27 @@ const isCronValid = ref<boolean>(true);
 const planViaAgent = ref<boolean>(false);
 const planIntegrations = ref<string[]>([]);
 
+function handleTitleBlur() {
+  if (planTitle.value !== isTitleSetAutomatically.value.value) {
+    // User has manually changed the title
+    isTitleSetAutomatically.value = {
+      status: false,
+      value: "",
+    };
+  }
+}
+
 function handleExperimentsChange(title: string) {
-  if (planTitle.value === "") {
+  if (
+    planTitle.value === "" ||
+    planTitle.value === title ||
+    isTitleSetAutomatically.value.status === true
+  ) {
     planTitle.value = title;
+    isTitleSetAutomatically.value = {
+      status: true,
+      value: title,
+    };
   }
 }
 
