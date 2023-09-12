@@ -421,6 +421,12 @@
         </button>
       </section>
     </div>
+    <div>
+      <JsonViewer
+        :json="JSON.stringify(experiment, null, 2)"
+        :force-wrap="true"
+      />
+    </div>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
   <ModalWindow
@@ -504,6 +510,7 @@ import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
+import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import ChevronDown from "@/components/svg/ChevronDown.vue";
 import PlusIcon from "@/components/svg/PlusIcon.vue";
 import TrashIcon from "@/components/svg/TrashIcon.vue";
@@ -578,6 +585,7 @@ function setExperiment() {
       } else if (starterType.value === "rollbacks") {
         newKey = `${k}_R001`;
       }
+      console.log(newKey);
       experiment.value!.configuration![newKey] = tmp;
       delete experiment.value!.configuration![k];
       let value: string = "";
@@ -601,18 +609,24 @@ function setExperiment() {
           }
         )[k];
       }
-      const newValue = [
-        value.slice(0, value.length - 1),
-        "_M001",
-        value.slice(value.length - 1),
-      ].join(""); // Looks like "${something_M001}"
+
       if (starterType.value === "method") {
+        const newValue = [
+          value.slice(0, value.length - 1),
+          "_M001",
+          value.slice(value.length - 1),
+        ].join(""); // Looks like "${something_M001}"
         (
           experiment.value!.method![0].provider.arguments! as {
             [key: string]: string;
           }
         )[k] = newValue;
       } else if (starterType.value === "hypothesis") {
+        const newValue = [
+          value.slice(0, value.length - 1),
+          "_H001",
+          value.slice(value.length - 1),
+        ].join(""); // Looks like "${something_H001}"
         (
           experiment.value!["steady-state-hypothesis"]?.probes![0].provider
             .arguments! as {
@@ -620,6 +634,11 @@ function setExperiment() {
           }
         )[k] = newValue;
       } else if (starterType.value === "rollbacks") {
+        const newValue = [
+          value.slice(0, value.length - 1),
+          "_R001",
+          value.slice(value.length - 1),
+        ].join(""); // Looks like "${something_R001}"
         (
           experiment.value!.rollbacks![0].provider.arguments! as {
             [key: string]: string;
