@@ -65,6 +65,18 @@
             <KubernetesLogo />
           </label>
         </div>
+        <div>
+          <input
+            type="checkbox"
+            v-model="hasCustomGitHub"
+            name="environmentTemplateGitHub"
+            id="environmentTemplateGitHub"
+          />
+          <label for="environmentTemplateGitHub" title="GitHub">
+            <span class="screen-reader-text">GitHub</span>
+            <GitHubLogo />
+          </label>
+        </div>
       </div>
     </fieldset>
     <fieldset v-if="hasCustomAWS">
@@ -227,6 +239,24 @@
           autocomplete="off"
           required
         ></textarea>
+      </div>
+    </fieldset>
+    <fieldset v-if="hasCustomGitHub">
+      <legend>GitHub Secrets</legend>
+      <div class="inputWrapper">
+        <label for="gitHubToken" class="flex">
+          <span class="jsonString">GITHUB_TOKEN</span>
+          <span class="required">Required </span>
+          <span class="secret flex-right">Secret</span>
+        </label>
+        <input
+          type="text"
+          name="gitHubToken"
+          id="gitHubToken"
+          v-model="secret_gitHubToken"
+          autocomplete="off"
+          required
+        />
       </div>
     </fieldset>
     <fieldset class="environmentVars">
@@ -395,6 +425,7 @@ import AwsLogo from "@/components/svg/AwsLogo.vue";
 import AzureLogo from "@/components/svg/AzureLogo.vue";
 import GoogleCloudLogo from "@/components/svg/GoogleCloudLogo.vue";
 import KubernetesLogo from "@/components/svg/KubernetesLogoBlue.vue";
+import GitHubLogo from "@/components/svg/GithubLogo.vue";
 
 const environmentName = ref<string>("");
 
@@ -402,6 +433,7 @@ const hasCustomAWS = ref<boolean>(false);
 const hasCustomGCP = ref<boolean>(false);
 const hasCustomAzure = ref<boolean>(false);
 const hasCustomKubernetes = ref<boolean>(false);
+const hasCustomGitHub = ref<boolean>(false);
 
 function getSetTemplate() {
   // I'm not sure any page redirects here using those paramters...
@@ -438,6 +470,9 @@ const secret_azureClientSecret = ref<string>("");
 // Special variables and secrets: Kubernetes
 const var_kubeConfig = ref<string>("/tmp/kubeconfig");
 const secret_kubeSecretConfigFile = ref<string>("");
+
+// Special variables and secrets: GitHub
+const secret_gitHubToken = ref<string>("");
 
 // Environment Variables
 const envVars = ref<Var[]>([{ var_name: "", value: "" }]);
@@ -593,6 +628,13 @@ const proceed = async () => {
     envSecrets.value.push({
       path: var_kubeConfig.value,
       value: secret_kubeSecretConfigFile.value,
+      key: generateKey(32),
+    });
+  }
+  if (hasCustomGitHub.value === true) {
+    envSecrets.value.push({
+      var_name: "GITHUB_TOKEN",
+      value: secret_gitHubToken.value,
       key: generateKey(32),
     });
   }
