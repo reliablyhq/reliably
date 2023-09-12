@@ -349,7 +349,14 @@ const populateFromParams = () => {
   let location = window.location;
   let params = new URLSearchParams(location.search);
   if (params.has("exp")) {
-    planExperiments.value = params.get("exp")!;
+    const exp = params.get("exp")!;
+    planExperiments.value = exp;
+    const selected = exps.value.find((e) => {
+      return e.id === exp;
+    });
+    if (selected) {
+      planTitle.value = selected.title;
+    }
   }
   if (params.has("s")) {
     let s = params.get("s");
