@@ -46,7 +46,6 @@ jobs:
           europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/backend
         tags: |
           type=sha,prefix=,format=long
-          type=raw,value=latest,enable={{is_default_branch}}
     - name: build backend container image
       uses: docker/build-push-action@v5
       with:

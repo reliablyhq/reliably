@@ -47,7 +47,6 @@ jobs:
           europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/frontend
         tags: |
           type=sha,prefix=,format=long
-          type=raw,value=latest,enable={{is_default_branch}}
     - name: copy customer file
       run: |
         cp customers/${{inputs.CUSTOMER_ENV}}/.env.frontend frontend/.env
