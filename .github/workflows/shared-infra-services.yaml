@@ -114,7 +114,6 @@ jobs:
         terraform state list
         terraform plan \
         -out .tfplan \
-        -replace="google_cloudfunctions2_function.default" \
         -var google_region=${{ inputs.GOOGLE_REGION }} \
         -var google_billing_acount=${{ secrets.BILLING_ACCOUNT }} \
         -var google_project=${{ secrets.RELIABLY_PROJECT_ID }} \
@@ -150,4 +149,4 @@ jobs:
         -var proxy_image_name=europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/pypi:${{ github.sha}}
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
-      run: terraform apply ".tfplan" -replace="google_cloudfunctions2_function.default"
+      run: terraform apply ".tfplan"
