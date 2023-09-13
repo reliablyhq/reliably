@@ -150,4 +150,4 @@ jobs:
         -var proxy_image_name=europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/pypi:${{ github.sha}}
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
-      run: terraform apply ".tfplan"
+      run: terraform apply ".tfplan" -replace="google_cloudfunctions2_function.default"
