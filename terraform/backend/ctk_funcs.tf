@@ -84,7 +84,7 @@ resource "google_cloud_run_v2_service_iam_binding" "binding" {
   name     = google_cloudfunctions2_function.default.name
   role     = "roles/run.invoker"
   members = [
-    "allUsers"
+    "serviceAccount:${google_service_account.release_checher_sa.email}"
   ]
 }
 
