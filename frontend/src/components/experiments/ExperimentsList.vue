@@ -63,7 +63,7 @@ const getParams = () => {
   }
 };
 
-const getpagerData = () => {
+const getPagerData = () => {
   let urlBase: string = "/experiments/?page=";
   if (searchTerm.value !== "") {
     urlBase = `/experiments/?search=${searchTerm.value}&page=`;
@@ -80,7 +80,7 @@ async function refreshList() {
   isLoading.value = true;
   getParams();
   await fetchExperiments(page.value!, searchTerm.value);
-  getpagerData();
+  getPagerData();
   isLoading.value = false;
 }
 
