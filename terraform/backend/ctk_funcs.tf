@@ -39,7 +39,7 @@ resource "google_service_account" "release_checher_sa" {
 
 resource "google_cloudfunctions2_function" "default" {
   name        = "ctk-release-checker"
-  location    = "us-central1"
+  location    = var.google_region
   description = "Release checker for the Chaos Toolkit"
 
   build_config {
