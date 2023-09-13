@@ -107,7 +107,7 @@ jobs:
       run: terraform state list
     - name: terraform unlock
       working-directory: ${{ env.TF_DIR }}
-      run: terraform force-unlock -force 731b00c-688e-52bc-c4b6-ba5d0dbb4e8b
+      run: terraform force-unlock -force 1694609057294908
     - name: terraform validate
       working-directory: ${{ env.TF_DIR }}
       run: terraform validate
