@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 import { updateURLParameter } from "@/utils/strings";
 
 const searchTerm = ref<string>("");
@@ -22,6 +22,16 @@ const searchTerm = ref<string>("");
 const emit = defineEmits<{
   (e: "search"): void;
 }>();
+
+const getSearchParams = () => {
+  let location = window.location;
+  let params = new URLSearchParams(location.search);
+  if (params.has("search")) {
+    searchTerm.value = params.get("search")!;
+  } else {
+    searchTerm.value = "";
+  }
+};
 
 let timeout: ReturnType<typeof setTimeout> | null = null;
 function handleSearch() {
@@ -40,6 +50,10 @@ function handleSearch() {
     emit("search");
   }, 500);
 }
+
+onMounted(() => {
+  getSearchParams();
+});
 </script>
 
 <style lang="scss">

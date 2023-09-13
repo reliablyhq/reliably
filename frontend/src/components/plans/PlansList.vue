@@ -68,11 +68,15 @@ const getParams = () => {
   }
 };
 
-const getpagerData = () => {
+const getPagerData = () => {
+  let urlBase: string = "/plans/?page=";
+  if (searchTerm.value !== "") {
+    urlBase = `/plans/?search=${searchTerm.value}&page=`;
+  }
   let pager: PagerData = {
     currentPage: page.value!,
     lastPage: Math.ceil(data.value.total / 10),
-    urlBase: "/plans/?page=",
+    urlBase: urlBase,
   };
   pagerData.value = pager;
 };
@@ -81,7 +85,7 @@ async function refreshList() {
   isLoading.value = true;
   getParams();
   await fetchPlans(page.value!, searchTerm.value);
-  getpagerData();
+  getPagerData();
   isLoading.value = false;
 }
 

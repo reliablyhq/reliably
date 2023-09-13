@@ -1,11 +1,12 @@
 <template>
-  <LoadingPlaceholder v-if="isLoading" />
-  <div v-else-if="plans.length > 0" class="experimentPlansList">
+  <div class="experimentPlansList">
     <div class="experimentPlansList__heading">
       <h2>Plans</h2>
       <p>This experiment is run by the following plans.</p>
     </div>
-    <ul class="plansList tableList">
+    <EntityFilter @search="refreshList" />
+    <LoadingPlaceholder v-if="isLoading" />
+    <ul v-else-if="plans.length > 0" class="plansList tableList">
       <li class="tableList__row tableList__row--header">
         <div
           class="tableList__cell tableList__cell--center tableList__cell--status"
@@ -33,6 +34,7 @@
         />
       </template>
     </ul>
+    <p v-else>You have filtered out all your plans</p>
   </div>
 </template>
 
@@ -44,6 +46,7 @@ import { useStore } from "@nanostores/vue";
 import { relatedPlansList, fetchRelatedPlans } from "@/stores/plans";
 
 import PlanPreview from "@/components/plans/PlanPreview.vue";
+import EntityFilter from "@/components/_ui/EntityFilter.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 
 const props = defineProps<{
@@ -52,12 +55,28 @@ const props = defineProps<{
 const { experimentId } = toRefs(props);
 
 const isLoading = ref(true);
+const searchTerm = ref<string>("");
 const plans = useStore(relatedPlansList);
 
-onMounted(async () => {
+function getSearchTerm() {
+  let location = window.location;
+  let params = new URLSearchParams(location.search);
+  if (params.has("search")) {
+    searchTerm.value = params.get("search")!;
+  } else {
+    searchTerm.value = "";
+  }
+}
+
+async function refreshList() {
   isLoading.value = true;
-  await fetchRelatedPlans(experimentId.value, "experiments");
+  getSearchTerm();
+  await fetchRelatedPlans(experimentId.value, "experiments", searchTerm.value);
   isLoading.value = false;
+}
+
+onMounted(async () => {
+  await refreshList();
 });
 </script>
 

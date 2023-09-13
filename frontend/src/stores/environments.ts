@@ -47,9 +47,15 @@ export const updateEnvironments = action(
   }
 );
 
-export const fetchEnvironments = async (page: number) => {
+export const fetchEnvironments = async (page: number, term?: string) => {
   increaseLoaderCounter();
-  const url = `${baseApiUrl}/organization/${context.value}/environments?page=${page}${apiUrlPrefix}`;
+  
+  let url = `${baseApiUrl}/organization/${context.value}/environments?page=${page}${apiUrlPrefix}`;
+    if (term) {
+    url = `${baseApiUrl}/organization/${context.value}/environments/search?pattern=${term}&page=${page}${apiUrlPrefix}`;
+  }
+
+
   try {
     const response = await fetch(url);
     if (response.status === 403) {

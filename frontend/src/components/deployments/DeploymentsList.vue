@@ -1,4 +1,5 @@
 <template>
+  <EntityFilter @search="refreshList" />
   <LoadingPlaceholder size="large" v-if="isLoading" />
   <NoData message="No deployments found" v-if="deploys.total === 0"></NoData>
   <ul v-else class="experimentsList tableList">
@@ -32,12 +33,14 @@ import { deployments, fetchDeployments } from "@/stores/deployments";
 import { useStore } from "@nanostores/vue";
 
 import DeploymentPreview from "@/components/deployments/DeploymentPreview.vue";
+import EntityFilter from "@/components/_ui/EntityFilter.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import Pager from "@/components/_ui/Pager.vue";
 import NoData from "@/components/_ui/NoData.vue";
 
 const isLoading = ref(true);
 const page = ref<number | undefined>(undefined);
+const searchTerm = ref<string>("");
 const pagerData = ref<PagerData>({
   currentPage: 1,
   lastPage: 1,
@@ -45,7 +48,7 @@ const pagerData = ref<PagerData>({
 });
 const deploys = useStore(deployments);
 
-const getCurrentPage = () => {
+const getParams = () => {
   let location = window.location;
   let params = new URLSearchParams(location.search);
   if (params.has("page")) {
@@ -53,23 +56,36 @@ const getCurrentPage = () => {
   } else {
     page.value = 1;
   }
+  if (params.has("search")) {
+    searchTerm.value = params.get("search")!;
+  } else {
+    searchTerm.value = "";
+  }
 };
 
-const getpagerData = () => {
+const getPagerData = () => {
+  let urlBase: string = "/deployments/?page=";
+  if (searchTerm.value !== "") {
+    urlBase = `/deployments/?search=${searchTerm.value}&page=`;
+  }
   let pager: PagerData = {
     currentPage: page.value!,
     lastPage: Math.ceil(deploys.value.total / 10),
-    urlBase: "/deployments/?page=",
+    urlBase: urlBase,
   };
   pagerData.value = pager;
 };
 
-onMounted(async () => {
+async function refreshList() {
   isLoading.value = true;
-  getCurrentPage();
-  await fetchDeployments(page.value!);
-  getpagerData();
+  getParams();
+  await fetchDeployments(page.value!, searchTerm.value);
+  getPagerData();
   isLoading.value = false;
+}
+
+onMounted(async () => {
+  await refreshList();
 });
 </script>
 

@@ -63,9 +63,14 @@ export const updateExperiments = action(
   }
 );
 
-export const fetchExperiments = async (page: number) => {
+export const fetchExperiments = async (page: number, term?: string) => {
   increaseLoaderCounter();
-  const url = `${baseApiUrl}/organization/${context.value}/${simpleExperimentsEndpoint}?page=${page}${apiUrlPrefix}`;
+  let url = `${baseApiUrl}/organization/${context.value}/${simpleExperimentsEndpoint}?page=${page}${apiUrlPrefix}`;
+
+  if (term) {
+    url = `${baseApiUrl}/organization/${context.value}/${simpleExperimentsEndpoint}/search?pattern=${term}&page=${page}${apiUrlPrefix}`;
+  }
+
   try {
     const response = await fetch(url);
     if (response.status === 403) {
