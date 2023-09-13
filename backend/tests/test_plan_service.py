@@ -781,3 +781,82 @@ async def test_search_by_name(
     assert response.status_code == 200
     items = response.json()
     assert items["count"] == 0
+
+
+@pytest.mark.anyio
+async def test_search_by_name_ands_experiment(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    name = fake.name()
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": json.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    x = response.json()
+    x_id = x["id"]
+
+    env_name = fake.name()
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/deployments",
+        headers=headers,
+        json={
+            "name": env_name,
+            "definition": {"type": "noop"},
+        },
+    )
+    assert response.status_code == 201
+    dep_id = response.json()["id"]
+
+    name = fake.name()
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/plans",
+        headers=headers,
+        json={
+            "title": "hello world",
+            "environment": {"type": "github", "name": "hello"},
+            "deployment": {"deployment_id": dep_id},
+            "schedule": {"type": "now"},
+            "experiments": [x_id],
+        },
+    )
+    assert response.status_code == 201
+    d = response.json()
+    plan_id = d["id"]
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{x_id}/executions",
+        headers=headers,
+        json={"plan_id": plan_id, "result": json.dumps(
+            {"title": "hello world"}), "log": "hello world"},
+    )
+    assert response.status_code == 201
+    exec = response.json()
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{x_id}/plans",
+        headers=headers,
+        params={
+            "pattern": "lo worl",
+        }
+    )
+    assert response.status_code == 200
+    plan_ids = response.json()
+    assert len(plan_ids) == 1
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{x_id}/plans",
+        headers=headers,
+        params={
+            "pattern": "46675",
+        }
+    )
+    assert response.status_code == 200
+    plan_ids = response.json()
+    assert len(plan_ids) == 0

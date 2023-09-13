@@ -401,9 +401,18 @@ async def get_raw(
 )
 async def get_plans(
     exp_id: UUID4,
+    pattern: str | None = Query(None, min_length=1),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> List[UUID4]:
-    return await plan.crud.get_plans_using_experiment(
-        db, org.id, exp_id  # type: ignore
-    )
+    if pattern:
+        return await plan.crud.search_plan_ids_by_title(
+            db,
+            org.id,  # type: ignore
+            pattern,
+            experiment_id=exp_id,
+        )
+    else:
+        return await plan.crud.get_plans_using_experiment(
+            db, org.id, exp_id  # type: ignore
+        )

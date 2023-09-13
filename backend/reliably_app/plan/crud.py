@@ -449,3 +449,34 @@ async def search_plans_by_title(
         .limit(limit)
     )
     return result.scalars().all()
+
+
+async def search_plan_ids_by_title(
+    db: AsyncSession,
+    org_id: UUID4,
+    term: str,
+    experiment_id: UUID4 | None = None,
+) -> List[UUID4]:
+    result = await db.execute(
+        select(models.Plan.id)
+        .where(models.Plan.org_id == str(org_id))
+        .where(models.Plan.status != schemas.PlanStatus.deleted.value)
+        .where(
+            models.Plan.id.in_(
+                select(execution.models.Execution.plan_id)
+                .where(execution.models.Execution.org_id == str(org_id))
+                .where(
+                    execution.models.Execution.experiment_id
+                    == str(experiment_id)
+                )
+                .scalar_subquery()
+            )
+        )
+        .where(
+            text(
+                f"COALESCE({models.Plan.__tablename__}.definition ->> 'title', '') like :search_text"  # noqa
+            ).bindparams(bindparam("search_text", f"%{term}%", String))
+        )
+        .order_by(desc(models.Plan.created_date))
+    )
+    return result.scalars().all()
