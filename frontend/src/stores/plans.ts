@@ -105,10 +105,15 @@ export const updateRelatedPlansList = action(
 // @param id: the ID of the object, a string
 // @param type: a string representing the type of the object ("deployments"
 // and "experiments" being correct values)
-export const fetchRelatedPlans = async (id: string, type: string) => {
+export const fetchRelatedPlans = async (id: string, type: string, term?: string) => {
   increaseLoaderCounter();
-  let plansArr: Plan[] = []; 
-  const url = `${baseApiUrl}/organization/${context.value}/${type}/${id}/plans`;
+  let plansArr: Plan[] = [];
+
+  let url = `${baseApiUrl}/organization/${context.value}/${type}/${id}/plans`;
+  if (term) {
+    url = `${baseApiUrl}/organization/${context.value}/${type}/${id}/plans?pattern=${term}`;
+  }
+
   try {
     const response = await fetch(url);
     if (response.status === 403) {
