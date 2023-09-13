@@ -64,26 +64,15 @@ resource "google_cloudfunctions2_function" "relchecker" {
 }
 
 
-data "google_iam_policy" "cf_noauth" {
-  binding {
-    role    = "roles/cloudfunctions.invoker"
-    members = ["allUsers"]
-  }
-}
-
-resource "google_cloudfunctions2_function_iam_policy" "cf_policy" {
-  project        = google_cloudfunctions2_function.relchecker.project
-  location       = google_cloudfunctions2_function.relchecker.location
-  cloud_function = google_cloudfunctions2_function.relchecker.name
-  policy_data    = data.google_iam_policy.cf_noauth.policy_data
-}
-
 resource "google_cloud_run_service_iam_member" "invoker" {
   project  = google_cloudfunctions2_function.relchecker.project
   location = google_cloudfunctions2_function.relchecker.location
   service  = google_cloudfunctions2_function.relchecker.name
   role     = "roles/run.invoker"
-  member   = "serviceAccount:${google_service_account.release_checher_sa.email}"
+  members = [
+    "allUsers",
+    "serviceAccount:${google_service_account.release_checher_sa.email}"
+  ]
 }
 
 resource "google_cloudfunctions2_function_iam_binding" "default" {
@@ -91,17 +80,6 @@ resource "google_cloudfunctions2_function_iam_binding" "default" {
   location       = google_cloudfunctions2_function.relchecker.location
   cloud_function = google_cloudfunctions2_function.relchecker.name
   role           = "roles/cloudfunctions.invoker"
-  members = [
-    "allUsers",
-    "serviceAccount:${google_service_account.release_checher_sa.email}"
-  ]
-}
-
-resource "google_cloudfunctions2_function_iam_binding" "default_run_invoker" {
-  project        = google_cloudfunctions2_function.relchecker.project
-  location       = google_cloudfunctions2_function.relchecker.location
-  cloud_function = google_cloudfunctions2_function.relchecker.name
-  role           = "roles/run.invoker"
   members = [
     "allUsers",
     "serviceAccount:${google_service_account.release_checher_sa.email}"
