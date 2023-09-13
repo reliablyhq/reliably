@@ -69,10 +69,14 @@ const getParams = () => {
 };
 
 const getpagerData = () => {
+  let urlBase: string = "/plans/?page=";
+  if (searchTerm.value !== "") {
+    urlBase = `/plans/?search=${searchTerm.value}&page=`;
+  }
   let pager: PagerData = {
     currentPage: page.value!,
     lastPage: Math.ceil(data.value.total / 10),
-    urlBase: "/plans/?page=",
+    urlBase: urlBase,
   };
   pagerData.value = pager;
 };
