@@ -47,8 +47,8 @@ export const updateDeployments = action(
 
 export const fetchDeployments = async (page: number, term?: string) => {
   increaseLoaderCounter();
+  
   let url = `${baseApiUrl}/organization/${context.value}/deployments?page=${page}${apiUrlPrefix}`;
-
   if (term) {
     url = `${baseApiUrl}/organization/${context.value}/deployments/search?pattern=${term}&page=${page}${apiUrlPrefix}`;
   }
