@@ -298,7 +298,7 @@ async def search_experiments_summary_by_title(
         .where(models.Experiment.org_id == str(org_id))
         .where(
             text(
-                f"COALESCE({models.Experiment.__tablename__}.definition ->> 'title', '') like :search_text"  # noqa
+                f"COALESCE({models.Experiment.__tablename__}.definition ->> 'title', '') ilike :search_text"  # noqa
             ).bindparams(bindparam("search_text", f"%{term}%", String))
         )
         .order_by(asc(models.Experiment.definition["title"]))
@@ -379,7 +379,7 @@ async def count_experiments_summary_by_title(
         .where(models.Experiment.org_id == str(org_id))
         .where(
             text(
-                f"COALESCE({models.Experiment.__tablename__}.definition ->> 'title', '') like :search_text"  # noqa
+                f"COALESCE({models.Experiment.__tablename__}.definition ->> 'title', '') ilike :search_text"  # noqa
             ).bindparams(bindparam("search_text", f"%{term}%", String))
         )
     )

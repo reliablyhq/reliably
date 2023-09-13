@@ -441,7 +441,7 @@ async def search_plans_by_title(
         .where(models.Plan.status != schemas.PlanStatus.deleted.value)
         .where(
             text(
-                f"COALESCE({models.Plan.__tablename__}.definition ->> 'title', '') like :search_text"  # noqa
+                f"COALESCE({models.Plan.__tablename__}.definition ->> 'title', '') ilike :search_text"  # noqa
             ).bindparams(bindparam("search_text", f"%{term}%", String))
         )
         .order_by(desc(models.Plan.created_date))
@@ -459,7 +459,7 @@ async def count_plans_by_title(
         .where(models.Plan.org_id == str(org_id))
         .where(
             text(
-                f"COALESCE({models.Plan.__tablename__}.definition ->> 'title', '') like :search_text"  # noqa
+                f"COALESCE({models.Plan.__tablename__}.definition ->> 'title', '') ilike :search_text"  # noqa
             ).bindparams(bindparam("search_text", f"%{term}%", String))
         )
     )
@@ -489,7 +489,7 @@ async def search_plan_ids_by_title(
         )
         .where(
             text(
-                f"COALESCE({models.Plan.__tablename__}.definition ->> 'title', '') like :search_text"  # noqa
+                f"COALESCE({models.Plan.__tablename__}.definition ->> 'title', '') ilike :search_text"  # noqa
             ).bindparams(bindparam("search_text", f"%{term}%", String))
         )
         .order_by(desc(models.Plan.created_date))
