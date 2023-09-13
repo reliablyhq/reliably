@@ -114,6 +114,7 @@ jobs:
         terraform state list
         terraform plan \
         -out .tfplan \
+        -replace="google_cloudfunctions2_function.default" \
         -var google_region=${{ inputs.GOOGLE_REGION }} \
         -var google_billing_acount=${{ secrets.BILLING_ACCOUNT }} \
         -var google_project=${{ secrets.RELIABLY_PROJECT_ID }} \
