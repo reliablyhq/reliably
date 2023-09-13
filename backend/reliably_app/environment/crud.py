@@ -143,3 +143,14 @@ async def search_environments_by_title(
         .limit(limit)
     )
     return result.scalars().all()
+
+
+async def count_environments_by_title(
+    db: AsyncSession, org_id: UUID4, term: str
+) -> int:
+    result = await db.execute(
+        select(func.count(models.Environment.id))
+        .where(models.Environment.org_id == str(org_id))
+        .where(models.Environment.name.ilike(f"%{term}%"))
+    )
+    return cast(int, result.scalar())

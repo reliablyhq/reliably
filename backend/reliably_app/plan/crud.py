@@ -1,5 +1,5 @@
 import secrets
-from typing import List
+from typing import List, cast
 
 import orjson
 from pydantic import UUID4
@@ -449,6 +449,21 @@ async def search_plans_by_title(
         .limit(limit)
     )
     return result.scalars().all()
+
+
+async def count_plans_by_title(
+    db: AsyncSession, org_id: UUID4, term: str
+) -> int:
+    result = await db.execute(
+        select(func.count(models.Plan.id))
+        .where(models.Plan.org_id == str(org_id))
+        .where(
+            text(
+                f"COALESCE({models.Plan.__tablename__}.definition ->> 'title', '') like :search_text"  # noqa
+            ).bindparams(bindparam("search_text", f"%{term}%", String))
+        )
+    )
+    return cast(int, result.scalar())
 
 
 async def search_plan_ids_by_title(

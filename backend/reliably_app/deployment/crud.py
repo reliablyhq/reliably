@@ -110,3 +110,14 @@ async def search_deployments_by_title(
         .limit(limit)
     )
     return result.scalars().all()
+
+
+async def count_deployments_by_title(
+    db: AsyncSession, org_id: UUID4, term: str
+) -> int:
+    result = await db.execute(
+        select(func.count(models.Deployment.id))
+        .where(models.Deployment.org_id == str(org_id))
+        .where(models.Deployment.name.ilike(f"%{term}%"))
+    )
+    return cast(int, result.scalar())

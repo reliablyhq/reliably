@@ -139,11 +139,12 @@ async def search_plans_by_title(
     page = max((page - 1) if page is not None else 0, 0)
     limit = max(limit if limit is not None else 10, 0)
 
+    count = await crud.count_plans_by_title(db, org.id, pattern)  # type: ignore
     plans = await crud.search_plans_by_title(
         db, org.id, pattern, page=limit * page, limit=limit  # type: ignore
     )
 
-    return {"count": len(plans), "items": plans}
+    return {"count": count, "items": plans}
 
 
 @router.get(
