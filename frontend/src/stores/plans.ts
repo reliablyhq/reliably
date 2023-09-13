@@ -52,10 +52,14 @@ export const updatePlans = action(
   }
 );
 
-export const fetchPlans = async (page: number) => {
+export const fetchPlans = async (page: number, term?: string) => {
   increaseLoaderCounter();
-  // TODO try / catch
-  const url = `${baseApiUrl}/organization/${context.value}/plans?page=${page}${apiUrlPrefix}`;
+  let url = `${baseApiUrl}/organization/${context.value}/plans?page=${page}${apiUrlPrefix}`;
+
+  if (term) {
+    url = `${baseApiUrl}/organization/${context.value}/plans/search?pattern=${term}&page=${page}${apiUrlPrefix}`;
+  }
+  
   try {
     const response = await fetch(url);
     if (response.status === 403) {

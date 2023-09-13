@@ -1,4 +1,5 @@
 <template>
+  <EntityFilter @search="refreshList" />
   <LoadingPlaceholder size="large" v-if="isLoading" />
   <NoData message="No plans found" v-if="data.total === 0" />
   <ul v-else class="plansList tableList">
@@ -37,12 +38,14 @@ import { useStore } from "@nanostores/vue";
 import { plans, fetchPlans } from "@/stores/plans";
 
 import NoData from "@/components/_ui/NoData.vue";
+import EntityFilter from "@/components/_ui/EntityFilter.vue";
 import PlanPreview from "@/components/plans/PlanPreview.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import Pager from "@/components/_ui/Pager.vue";
 
 const isLoading = ref(true);
 const page = ref<number | undefined>(undefined);
+const searchTerm = ref<string>("");
 const pagerData = ref<PagerData>({
   currentPage: 1,
   lastPage: 1,
@@ -50,13 +53,18 @@ const pagerData = ref<PagerData>({
 });
 const data = useStore(plans);
 
-const getCurrentPage = () => {
+const getParams = () => {
   let location = window.location;
   let params = new URLSearchParams(location.search);
   if (params.has("page")) {
     page.value = parseInt(params.get("page")!);
   } else {
     page.value = 1;
+  }
+  if (params.has("search")) {
+    searchTerm.value = params.get("search")!;
+  } else {
+    searchTerm.value = "";
   }
 };
 
@@ -69,12 +77,16 @@ const getpagerData = () => {
   pagerData.value = pager;
 };
 
-onMounted(async () => {
+async function refreshList() {
   isLoading.value = true;
-  getCurrentPage();
-  await fetchPlans(page.value!);
+  getParams();
+  await fetchPlans(page.value!, searchTerm.value);
   getpagerData();
   isLoading.value = false;
+}
+
+onMounted(async () => {
+  await refreshList();
 });
 </script>
 
