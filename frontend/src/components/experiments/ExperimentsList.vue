@@ -48,7 +48,7 @@ const pagerData = ref<PagerData>({
 });
 const exps = useStore(experiments);
 
-const getCurrentPage = () => {
+const getParams = () => {
   let location = window.location;
   let params = new URLSearchParams(location.search);
   if (params.has("page")) {
@@ -78,7 +78,7 @@ const getpagerData = () => {
 
 async function refreshList() {
   isLoading.value = true;
-  getCurrentPage();
+  getParams();
   await fetchExperiments(page.value!, searchTerm.value);
   getpagerData();
   isLoading.value = false;
