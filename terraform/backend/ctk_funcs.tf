@@ -78,6 +78,14 @@ resource "google_cloudfunctions2_function_iam_policy" "cf_policy" {
   policy_data    = data.google_iam_policy.cf_noauth.policy_data
 }
 
+resource "google_cloud_run_service_iam_member" "invoker" {
+  project  = google_cloudfunctions2_function.relchecker.project
+  location = google_cloudfunctions2_function.relchecker.location
+  service  = google_cloudfunctions2_function.relchecker.name
+  role     = "roles/run.invoker"
+  member   = "serviceAccount:${google_service_account.release_checher_sa.email}"
+}
+
 resource "google_cloudfunctions2_function_iam_binding" "default" {
   project        = google_cloudfunctions2_function.relchecker.project
   location       = google_cloudfunctions2_function.relchecker.location
@@ -89,7 +97,7 @@ resource "google_cloudfunctions2_function_iam_binding" "default" {
   ]
 }
 
-resource "google_cloudfunctions2_function_iam_binding" "default" {
+resource "google_cloudfunctions2_function_iam_binding" "default_run_invoker" {
   project        = google_cloudfunctions2_function.relchecker.project
   location       = google_cloudfunctions2_function.relchecker.location
   cloud_function = google_cloudfunctions2_function.relchecker.name
