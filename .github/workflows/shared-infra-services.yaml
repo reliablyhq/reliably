@@ -102,12 +102,12 @@ jobs:
       run: terraform init
         -backend-config "bucket=reliably-tf-backends"
         -backend-config "prefix=${{ secrets.RELIABLY_PROJECT_ID }}/backend/state"
-    - name: terraform state list
-      working-directory: ${{ env.TF_DIR }}
-      run: terraform state list
-    - name: terraform unlock
-      working-directory: ${{ env.TF_DIR }}
-      run: terraform force-unlock -force 1694609057294908
+    #- name: terraform state list
+    #  working-directory: ${{ env.TF_DIR }}
+    #  run: terraform state list
+    #- name: terraform unlock
+    #  working-directory: ${{ env.TF_DIR }}
+    #  run: terraform force-unlock -force 1694609057294908
     - name: terraform validate
       working-directory: ${{ env.TF_DIR }}
       run: terraform validate
