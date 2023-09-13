@@ -37,9 +37,9 @@ resource "google_service_account" "release_checher_sa" {
   display_name = "Chaos Toolkit Releases Checker"
 }
 
-resource "google_cloudfunctions2_function" "default" {
+resource "google_cloudfunctions2_function" "relchecker" {
   name        = "ctk-release-checker"
-  location    = "us-central1"
+  location    = var.google_region
   description = "Release checker for the Chaos Toolkit"
 
   build_config {
@@ -72,24 +72,24 @@ data "google_iam_policy" "cf_noauth" {
 }
 
 resource "google_cloudfunctions2_function_iam_policy" "cf_policy" {
-  project        = google_cloudfunctions2_function.default.project
-  location       = google_cloudfunctions2_function.default.location
-  cloud_function = google_cloudfunctions2_function.default.name
+  project        = google_cloudfunctions2_function.relchecker.project
+  location       = google_cloudfunctions2_function.relchecker.location
+  cloud_function = google_cloudfunctions2_function.relchecker.name
   policy_data    = data.google_iam_policy.cf_noauth.policy_data
 }
 
 resource "google_cloudfunctions2_function_iam_member" "invoker" {
-  project        = google_cloudfunctions2_function.default.project
-  location       = google_cloudfunctions2_function.default.location
-  cloud_function = google_cloudfunctions2_function.default.name
+  project        = google_cloudfunctions2_function.relchecker.project
+  location       = google_cloudfunctions2_function.relchecker.location
+  cloud_function = google_cloudfunctions2_function.relchecker.name
   role           = "roles/cloudfunctions.invoker"
   member         = "serviceAccount:${google_service_account.release_checher_sa.email}"
 }
 
 resource "google_cloud_run_service_iam_member" "cloud_run_invoker" {
-  project  = google_cloudfunctions2_function.default.project
-  location = google_cloudfunctions2_function.default.location
-  service  = google_cloudfunctions2_function.default.name
+  project  = google_cloudfunctions2_function.relchecker.project
+  location = google_cloudfunctions2_function.relchecker.location
+  service  = google_cloudfunctions2_function.relchecker.name
   role     = "roles/run.invoker"
   member   = "serviceAccount:${google_service_account.release_checher_sa.email}"
 }
@@ -102,7 +102,7 @@ resource "google_compute_region_network_endpoint_group" "ctk_release_service" {
   network_endpoint_type = "SERVERLESS"
   region                = var.google_region
   cloud_function {
-    function = google_cloudfunctions2_function.default.name
+    function = google_cloudfunctions2_function.relchecker.name
   }
 }
 
