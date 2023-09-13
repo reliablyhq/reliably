@@ -1,8 +1,9 @@
 <template>
   <div class="multiButtonIcon">
     <CopyIcon v-if="icon === 'copy'" />
-    <RefreshCw v-if="icon === 'refresh'" />
-    <TrashIcon v-if="icon === 'trash'" />
+    <RefreshCw v-else-if="icon === 'refresh'" />
+    <TrashIcon v-else-if="icon === 'trash'" />
+    <EditIcon v-else-if="icon === 'edit'" />
   </div>
 </template>
 
@@ -17,6 +18,7 @@ const { icon } = toRefs(props);
 import CopyIcon from "@/components/svg/CopyIcon.vue";
 import RefreshCw from "@/components/svg/RefreshCw.vue";
 import TrashIcon from "@/components/svg/TrashIcon.vue";
+import EditIcon from "@/components/svg/EditIcon.vue";
 </script>
 
 <style lang="scss" scoped>

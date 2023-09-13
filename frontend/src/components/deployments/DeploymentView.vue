@@ -8,12 +8,12 @@
         </h1>
       </div>
       <div class="pageHeader__actions">
-        <button
-          class="button button--destructiveLight"
-          @click.prevent="displayDelete"
-        >
-          Delete deployment
-        </button>
+        <MultiButton
+          v-if="deploy !== undefined"
+          title="Manage deployment"
+          :options="manageActions"
+          @emit-action="handleMultiButtonAction"
+        />
         <a href="/deployments/new/" class="button button--creative"
           >New deployment</a
         >
@@ -127,6 +127,15 @@
         <ConfirmDeleteDeployment :id="deploy.id" @close="closeDelete" />
       </template>
     </ModalWindow>
+    <ModalWindow
+      v-if="isEditionDisplayed"
+      :hasCloseButton="true"
+      :hasPadding="true"
+      @close="closeEdit"
+    >
+      <template #title>Edit Deployment</template>
+      <template #content> Deployment edition </template>
+    </ModalWindow>
   </article>
   <NoData v-else message="We couldn't find a deployment with this ID." />
 </template>
@@ -140,12 +149,13 @@ import type {
   ContainerDeploymentDefinition,
   KubernetesDeploymentDefinition,
 } from "@/types/deployments";
-import type { Repository } from "@/types/ui-types";
+import type { Repository, MultiButtonOption } from "@/types/ui-types";
 
 import { deployment, fetchDeployment } from "@/stores/deployments";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
+import MultiButton from "@/components/_ui/MultiButton.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeleteDeployment from "@/components/deployments/ConfirmDeleteDeployment.vue";
@@ -159,6 +169,25 @@ import KubernetesLogo from "@/components/svg/KubernetesLogo.vue";
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
 const deploy = ref<Deployment | undefined>(undefined);
+
+const manageActions = ref<MultiButtonOption[]>([
+  {
+    label: "Clone",
+    action: "clone",
+    icon: "copy",
+  },
+  {
+    label: "Edit",
+    action: "edit",
+    icon: "edit",
+  },
+  {
+    label: "Delete",
+    action: "delete",
+    icon: "trash",
+    warning: true,
+  },
+]);
 
 const getCurrentId = () => {
   let location = window.location;
@@ -190,14 +219,35 @@ const setMetaData = () => {
   }
 };
 
-const isDeleteDisplayed = ref<boolean>(false);
+async function handleMultiButtonAction(action: string) {
+  if (action === "delete") {
+    displayDelete();
+  } else if (action === "edit") {
+    displayEdit();
+  } else if (action === "clone") {
+    cloneDeployment();
+  }
+}
 
+const isDeleteDisplayed = ref<boolean>(false);
 const displayDelete = () => {
   isDeleteDisplayed.value = true;
 };
 const closeDelete = () => {
   isDeleteDisplayed.value = false;
 };
+
+const isEditionDisplayed = ref<boolean>(false);
+function displayEdit() {
+  isEditionDisplayed.value = true;
+}
+function closeEdit() {
+  isEditionDisplayed.value = false;
+}
+
+function cloneDeployment() {
+  console.log("cloning deployment");
+}
 
 onMounted(async () => {
   isLoading.value = true;
