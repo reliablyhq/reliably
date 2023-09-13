@@ -96,7 +96,7 @@ resource "google_cloud_run_service_iam_member" "cloud_run_invoker" {
 
 resource "google_compute_region_network_endpoint_group" "ctk_release_service" {
   depends_on = [
-    google_cloudfunctions2_function.default
+    google_cloudfunctions2_function.relchecker
   ]
   name                  = "ctk-release-check-neg"
   network_endpoint_type = "SERVERLESS"
@@ -107,5 +107,5 @@ resource "google_compute_region_network_endpoint_group" "ctk_release_service" {
 }
 
 output "function_uri" {
-  value = google_cloudfunctions2_function.default.service_config[0].uri
+  value = google_cloudfunctions2_function.relchecker.service_config[0].uri
 }
