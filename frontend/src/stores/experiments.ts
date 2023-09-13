@@ -68,7 +68,7 @@ export const fetchExperiments = async (page: number, term?: string) => {
   let url = `${baseApiUrl}/organization/${context.value}/${simpleExperimentsEndpoint}?page=${page}${apiUrlPrefix}`;
 
   if (term) {
-    url = `${baseApiUrl}/organization/${context.value}/${simpleExperimentsEndpoint}/search?pattern=${term}&page=${page}${apiUrlPrefix}`;
+    url = `${baseApiUrl}/organization/${context.value}/${simpleExperimentsEndpoint}?pattern=${term}&page=${page}${apiUrlPrefix}`;
   }
 
   try {
