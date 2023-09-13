@@ -142,6 +142,7 @@ async def all_experiments(
     },
 )
 async def summary_experiments(
+    pattern: str | None = Query(None, min_length=1),
     page: int | None = Query(1, ge=1, le=sys.maxsize),
     limit: int | None = Query(10, gt=0, le=10),
     org: organization.models.Organization = Depends(valid_org),
@@ -158,9 +159,23 @@ async def summary_experiments(
     if (limit * page) > count:
         return {"count": count, "items": []}
 
-    experiments = await crud.get_experiments_summary(
-        db, org.id, page=limit * page, limit=limit  # type: ignore
-    )
+    if pattern:
+        count = await crud.count_experiments_summary_by_title(
+            db,
+            org.id,  # type: ignore
+            pattern,
+        )
+        experiments = await crud.search_experiments_summary_by_title(
+            db,
+            org.id,  # type: ignore
+            pattern,
+            page=limit * page,  # type: ignore
+            limit=limit,
+        )
+    else:
+        experiments = await crud.get_experiments_summary(
+            db, org.id, page=limit * page, limit=limit  # type: ignore
+        )
     return {"count": count, "items": experiments}
 
 

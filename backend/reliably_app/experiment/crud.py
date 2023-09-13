@@ -278,3 +278,109 @@ async def search_experiments_by_title(
         .limit(limit)
     )
     return result.scalars().all()
+
+
+async def search_experiments_summary_by_title(
+    db: AsyncSession, org_id: UUID4, term: str, page: int = 0, limit: int = 10
+) -> List[Dict[str, Any]]:
+    from reliably_app import execution, series
+
+    results = await db.execute(
+        select(
+            DictBundle(
+                "x",
+                models.Experiment.id.label("id"),
+                models.Experiment.created_date.label("created_date"),
+                models.Experiment.definition["title"].label("title"),
+                models.Experiment.executions_count.label("executions_count"),
+            )
+        )
+        .where(models.Experiment.org_id == str(org_id))
+        .where(
+            text(
+                f"COALESCE({models.Experiment.__tablename__}.definition ->> 'title', '') like :search_text"  # noqa
+            ).bindparams(bindparam("search_text", f"%{term}%", String))
+        )
+        .order_by(asc(models.Experiment.definition["title"]))
+        .offset(page)
+        .limit(limit)
+    )
+    experiments = results.scalars().all()
+    x_ids = list(set([x["id"] for x in experiments]))
+
+    executions = []
+    for x_id in x_ids:
+        results = await db.execute(
+            select(
+                DictBundle(
+                    "x",
+                    execution.models.Execution.experiment_id.label("exp_id"),
+                    execution.models.Execution.created_date.label(
+                        "created_date"
+                    ),
+                    execution.models.Execution.result["status"].label("status"),
+                )
+            )
+            .where(execution.models.Execution.org_id == str(org_id))
+            .where(execution.models.Execution.experiment_id == x_id)
+            .order_by(desc(execution.models.Execution.created_date))
+            .limit(5)
+        )
+        executions.extend(results.scalars().all())
+
+    results = await db.execute(
+        select(
+            DictBundle(
+                "x",
+                series.models.Series.experiment_id.label("exp_id"),
+                series.models.Series.data["score"].label("score"),
+                series.models.Series.data["lasts"].label("trend"),
+            )
+        )
+        .where(series.models.Series.org_id == str(org_id))
+        .where(series.models.Series.kind == "exp-scores")
+        .where(series.models.Series.experiment_id.in_(x_ids))
+    )
+    scores = results.scalars().all()
+
+    x_mapping = {
+        x["id"]: {
+            "id": x["id"],
+            "created_by": None,
+            "created_date": x["created_date"],
+            "title": x["title"],
+            "org_id": str(org_id),
+            "last_statuses": [],
+            "last_execution": None,
+            "score": None,
+            "trend": [],
+            "executions_count": int(x["executions_count"]),
+        }
+        for x in experiments
+    }
+
+    for xc in executions:
+        x_mapping[xc["exp_id"]]["last_statuses"].append(xc["status"])
+        if x_mapping[xc["exp_id"]]["last_execution"] is None:
+            x_mapping[xc["exp_id"]]["last_execution"] = xc["created_date"]
+
+    for sc in scores:
+        x_mapping[sc["exp_id"]]["score"] = sc["score"]
+        x_mapping[sc["exp_id"]]["trend"] = sc["trend"]
+
+    return list(x_mapping.values())
+
+
+async def count_experiments_summary_by_title(
+    db: AsyncSession, org_id: UUID4, term: str, page: int = 0, limit: int = 10
+) -> int:
+    result = await db.execute(
+        select(func.count(models.Experiment.id))
+        .where(models.Experiment.org_id == str(org_id))
+        .where(
+            text(
+                f"COALESCE({models.Experiment.__tablename__}.definition ->> 'title', '') like :search_text"  # noqa
+            ).bindparams(bindparam("search_text", f"%{term}%", String))
+        )
+    )
+    return cast(int, result.scalar())
