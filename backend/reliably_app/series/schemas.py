@@ -72,6 +72,31 @@ class ExperimentScoreTrend(BaseSchema):
     trend: List[tuple[UUID4, str, float]]
 
 
+class ExecutionMetricsUserDistribution(BaseSchema):
+    user_id: UUID4
+    username: str
+    per_day: int = 0
+    per_week: int = 0
+    per_month: int = 0
+
+
+class ExecutionMetricsExecDistribution(BaseSchema):
+    execution_id: UUID4
+    title: str
+    per_day: int = 0
+    per_week: int = 0
+    per_month: int = 0
+
+
+class ExecutionMetricsDistribution(BaseSchema):
+    per_user: List[ExecutionMetricsUserDistribution]
+    per_execution: List[ExecutionMetricsExecDistribution]
+
+
+class ExecutionMetrics(BaseSchema):
+    distributions: ExecutionMetricsDistribution
+
+
 # select experiment_id, jsonb_build_object('id', id, 'ts', dt),
 # probe -> 'activity' ->> 'name', probe ->> 'duration'
 # from (select experiment_id, id, result ->> 'start' as dt,

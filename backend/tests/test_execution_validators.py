@@ -10,6 +10,8 @@ from reliably_app.database import SessionLocal
 
 @pytest.mark.anyio
 async def test_valid_execution(stack_ready, fake: Faker):
+    user_id = str(uuid.uuid4())
+
     async with SessionLocal() as db:
         org = await organization.crud.create_org(
             db, organization.schemas.OrganizationCreate(name=fake.name())
@@ -20,7 +22,7 @@ async def test_valid_execution(stack_ready, fake: Faker):
         )
 
         exec = await execution.crud.create_execution(
-            db, org.id, exp.id, execution.schemas.ExecutionCreate(result={})
+            db, org.id, exp.id, user_id, execution.schemas.ExecutionCreate(result={})
         )
 
     async with SessionLocal() as db:
@@ -34,6 +36,8 @@ async def test_valid_execution(stack_ready, fake: Faker):
 async def test_valid_execution_requires_execution_to_belong_to_org(
     stack_ready, fake: Faker
 ):
+    user_id = str(uuid.uuid4())
+
     async with SessionLocal() as db:
         org = await organization.crud.create_org(
             db, organization.schemas.OrganizationCreate(name=fake.name())
@@ -48,7 +52,7 @@ async def test_valid_execution_requires_execution_to_belong_to_org(
         )
 
         exec = await execution.crud.create_execution(
-            db, org.id, exp.id, execution.schemas.ExecutionCreate(result={})
+            db, org.id, exp.id, user_id, execution.schemas.ExecutionCreate(result={})
         )
 
     async with SessionLocal() as db:

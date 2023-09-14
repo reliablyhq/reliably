@@ -41,11 +41,12 @@ async def test_get_executions_by_org_return_all_executions(
 ):
     org_id = str(uuid.uuid4())
     exp_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
 
     dc = schemas.ExecutionCreate(result=ujson.dumps({"title": "hello world"}))
 
     async with SessionLocal() as db:
-        exp = await crud.create_execution(db, org_id, exp_id, dc)
+        exp = await crud.create_execution(db, org_id, exp_id, user_id, dc)
         assert exp.id is not None
 
     async with SessionLocal() as db:
@@ -66,13 +67,14 @@ async def test_get_executions_by_plan_return_all_executions(
     org_id = str(uuid.uuid4())
     exp_id = str(uuid.uuid4())
     plan_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
 
     dc = schemas.ExecutionCreate(
         result=ujson.dumps({"title": "hello world"}), plan_id=plan_id
     )
 
     async with SessionLocal() as db:
-        exp = await crud.create_execution(db, org_id, exp_id, dc)
+        exp = await crud.create_execution(db, org_id, exp_id, user_id, dc)
         assert exp.id is not None
 
     async with SessionLocal() as db:
@@ -92,11 +94,12 @@ async def test_get_executions_by_experiment_return_all_executions(
 ):
     org_id = str(uuid.uuid4())
     exp_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
 
     dc = schemas.ExecutionCreate(result=ujson.dumps({"title": "hello world"}))
 
     async with SessionLocal() as db:
-        exp = await crud.create_execution(db, org_id, exp_id, dc)
+        exp = await crud.create_execution(db, org_id, exp_id, user_id, dc)
         assert exp.id is not None
 
     async with SessionLocal() as db:
@@ -114,11 +117,12 @@ async def test_get_executions_by_experiment_return_all_executions(
 async def test_count_executions_by_org(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
     exp_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
 
     dc = schemas.ExecutionCreate(result=ujson.dumps({"title": "hello world"}))
 
     async with SessionLocal() as db:
-        exp = await crud.create_execution(db, org_id, exp_id, dc)
+        exp = await crud.create_execution(db, org_id, exp_id, user_id, dc)
         assert exp.id is not None
 
     async with SessionLocal() as db:
@@ -131,6 +135,7 @@ async def test_count_executions_by_org(stack_ready, fake: Faker):
 async def test_count_executions_by_plan(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
     exp_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
     plan_id = str(uuid.uuid4())
 
     dc = schemas.ExecutionCreate(
@@ -138,7 +143,7 @@ async def test_count_executions_by_plan(stack_ready, fake: Faker):
     )
 
     async with SessionLocal() as db:
-        exp = await crud.create_execution(db, org_id, exp_id, dc)
+        exp = await crud.create_execution(db, org_id, exp_id, user_id, dc)
         assert exp.id is not None
 
     async with SessionLocal() as db:
@@ -151,11 +156,12 @@ async def test_count_executions_by_plan(stack_ready, fake: Faker):
 async def test_count_executions_by_experiment(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
     exp_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
 
     dc = schemas.ExecutionCreate(result=ujson.dumps({"title": "hello world"}))
 
     async with SessionLocal() as db:
-        exp = await crud.create_execution(db, org_id, exp_id, dc)
+        exp = await crud.create_execution(db, org_id, exp_id, user_id, dc)
         assert exp.id is not None
 
     async with SessionLocal() as db:
@@ -168,10 +174,11 @@ async def test_count_executions_by_experiment(stack_ready, fake: Faker):
 async def test_get_execution(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
     exp_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
     dc = schemas.ExecutionCreate(result=ujson.dumps({"title": "hello world"}))
 
     async with SessionLocal() as db:
-        exp = await crud.create_execution(db, org_id, exp_id, dc)
+        exp = await crud.create_execution(db, org_id, exp_id, user_id, dc)
         assert exp.id is not None
 
     async with SessionLocal() as db:
@@ -192,11 +199,12 @@ async def test_get_execution_returns_nothing_when_user_not_found(stack_ready):
 async def test_delete_execution(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
     exp_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
 
     dc = schemas.ExecutionCreate(result=ujson.dumps({"title": "hello world"}))
 
     async with SessionLocal() as db:
-        exp = await crud.create_execution(db, org_id, exp_id, dc)
+        exp = await crud.create_execution(db, org_id, exp_id, user_id, dc)
         assert exp.id is not None
 
     async with SessionLocal() as db:
@@ -223,11 +231,12 @@ async def test_delete_execution(stack_ready, fake: Faker):
 async def test_does_execution_belong_to_org(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
     exp_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
 
     dc = schemas.ExecutionCreate(result=ujson.dumps({"title": "hello world"}))
 
     async with SessionLocal() as db:
-        exp = await crud.create_execution(db, org_id, exp_id, dc)
+        exp = await crud.create_execution(db, org_id, exp_id, user_id, dc)
         assert exp.id is not None
 
     async with SessionLocal() as db:
@@ -252,11 +261,12 @@ async def test_does_execution_belong_to_org(stack_ready, fake: Faker):
 async def test_is_execution_linked_to_experiment(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
     exp_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
 
     dc = schemas.ExecutionCreate(result=ujson.dumps({"title": "hello world"}))
 
     async with SessionLocal() as db:
-        exec = await crud.create_execution(db, org_id, exp_id, dc)
+        exec = await crud.create_execution(db, org_id, exp_id, user_id, dc)
         assert exec.id is not None
 
     async with SessionLocal() as db:
@@ -286,6 +296,7 @@ async def test_is_execution_linked_to_experiment(stack_ready, fake: Faker):
 async def test_set_user_state(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
     exp_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
     plan_id = str(uuid.uuid4())
 
     dc = schemas.ExecutionCreate(
@@ -293,7 +304,7 @@ async def test_set_user_state(stack_ready, fake: Faker):
     )
 
     async with SessionLocal() as db:
-        xc = await crud.create_execution(db, org_id, exp_id, dc)
+        xc = await crud.create_execution(db, org_id, exp_id, user_id, dc)
         assert xc.id is not None
 
     assert xc.user_state["current"] == "pending"
@@ -315,13 +326,14 @@ async def test_get_user_state(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
     exp_id = str(uuid.uuid4())
     plan_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
 
     dc = schemas.ExecutionCreate(
         result=ujson.dumps({"title": "hello world"}), plan_id=plan_id
     )
 
     async with SessionLocal() as db:
-        xc = await crud.create_execution(db, org_id, exp_id, dc)
+        xc = await crud.create_execution(db, org_id, exp_id, user_id, dc)
         assert xc.id is not None
 
     assert xc.user_state["current"] == "pending"
@@ -346,10 +358,11 @@ async def test_get_user_state(stack_ready, fake: Faker):
 async def test_get_execution_without_log(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
     exp_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
     dc = schemas.ExecutionCreate(result=ujson.dumps({"title": "hello world"}))
 
     async with SessionLocal() as db:
-        exp = await crud.create_execution(db, org_id, exp_id, dc)
+        exp = await crud.create_execution(db, org_id, exp_id, user_id, dc)
         assert exp.id is not None
 
     async with SessionLocal() as db:
