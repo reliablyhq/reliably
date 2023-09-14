@@ -90,6 +90,7 @@ async def index(
 )
 async def create(
     exec: schemas.ExecutionCreate,
+    user: account.models.User = Depends(with_user_in_org),
     exp: experiment.models.Experiment = Depends(
         experiment.validators.valid_experiment
     ),
@@ -109,7 +110,7 @@ async def create(
     fix_start_date(cast(Dict[str, Any], exec.result))
     async with SessionLocal() as session:
         x = await crud.create_execution(
-            session, org.id, exp.id, exec  # type: ignore
+            session, org.id, exp.id, str(user.id), exec  # type: ignore
         )
 
     async with SessionLocal() as session:

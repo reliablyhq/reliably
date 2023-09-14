@@ -23,6 +23,7 @@ class Execution(Base):
     org_id = Column(UUID, nullable=False, index=True)
     experiment_id = Column(UUID, nullable=False, index=True)
     plan_id = Column(UUID, nullable=True, index=True)
+    user_id = Column(UUID, nullable=True, index=True)
     user_state = Column(JSONB, nullable=True)
     result = Column(JSONB, nullable=False)
     log = Column(Text, nullable=True, index=False)

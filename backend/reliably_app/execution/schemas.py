@@ -80,6 +80,7 @@ class Execution(ExecutionBase):
     org_id: UUID4
     experiment_id: UUID4
     plan_id: UUID4 | None = None
+    user_id: UUID4 | None = None
     created_date: datetime
     user_state: (
         ExecutionTerminateState
@@ -121,6 +122,7 @@ class ExecutionWithoutLogNorJournal(BaseSchema):
     org_id: UUID4
     experiment_id: UUID4
     plan_id: UUID4 | None = None
+    user_id: UUID4 | None = None
     created_date: datetime
     user_state: (
         ExecutionTerminateState

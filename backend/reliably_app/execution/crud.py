@@ -27,12 +27,17 @@ __all__ = [
 
 
 async def create_execution(
-    db: AsyncSession, org_id: UUID4, exp_id: UUID4, exp: schemas.ExecutionCreate
+    db: AsyncSession,
+    org_id: UUID4,
+    exp_id: UUID4,
+    user_id: UUID4,
+    exp: schemas.ExecutionCreate,
 ) -> models.Execution:
     db_exp = models.Execution(
         org_id=org_id,
         experiment_id=exp_id,
         plan_id=str(exp.plan_id) if exp.plan_id else None,
+        user_id=str(user_id),
         result=exp.result,
         log=exp.log,
         user_state=schemas.ExecutionPendingState().model_dump(),
