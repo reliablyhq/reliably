@@ -59,6 +59,7 @@ jobs:
       DOMAIN: app.reliably.dev
       PROXY_DOMAIN: packages.reliably.dev
       CTK_RELEASES_CHECKER_DOMAIN: chaostoolkit.reliably.dev
+      CHAOSIQ_DOMAIN: chaosiq.dev
       GOOGLE_REGION: europe-west1
       FEATURE_CONTAINER_DEPLOYMENT: 1
       FEATURE_K8S_DEPLOYMENT: 1

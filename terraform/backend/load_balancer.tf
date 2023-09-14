@@ -10,7 +10,7 @@ module "lb-http" {
 
   ssl                             = true
   ssl_policy                      = google_compute_ssl_policy.ssl_policy.id
-  managed_ssl_certificate_domains = [var.domain, var.proxy_domain, var.ctk_releases_checker_domain]
+  managed_ssl_certificate_domains = [var.domain, var.proxy_domain, var.ctk_releases_checker_domain, var.chaosiq_domain]
   random_certificate_suffix       = true
   use_ssl_certificates            = false
   https_redirect                  = true
@@ -182,6 +182,23 @@ resource "google_compute_url_map" "default" {
   host_rule {
     hosts        = [var.ctk_releases_checker_domain]
     path_matcher = "ctkreleasepaths"
+  }
+
+  host_rule {
+    hosts        = [var.chaosiq_domain]
+    path_matcher = "chaosiqiopaths"
+  }
+
+  path_matcher {
+    name            = "chaosiqiopaths"
+    default_service = module.lb-http.backend_services["default"].self_link
+
+    route_rules {
+      route_action {
+        host_rewrite        = var.chaosiq_domain
+        path_prefix_rewrite = "/"
+      }
+    }
   }
 
   path_matcher {

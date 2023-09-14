@@ -30,6 +30,9 @@ on:
       CTK_RELEASES_CHECKER_DOMAIN:
         required: true
         type: string
+      CHAOSIQ_DOMAIN:
+        required: true
+        type: string
     secrets:
       BILLING_ACCOUNT:
         required: true
@@ -149,6 +152,7 @@ jobs:
         -var feature_enable_k8s_deployment="${{ inputs.FEATURE_K8S_DEPLOYMENT }}" \
         -var feature_enable_container_deployment="${{ inputs.FEATURE_CONTAINER_DEPLOYMENT }}" \
         -var ctk_releases_checker_domain="${{ inputs.CTK_RELEASES_CHECKER_DOMAIN }}" \
+        -var chaosiq_domain="${{ inputs.CHAOSIQ_DOMAIN }}" \
         -var proxy_image_name=europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/pypi:${{ github.sha}}
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}

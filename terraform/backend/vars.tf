@@ -35,6 +35,9 @@ variable "proxy_image_name" {}
 # chaostoolkit
 variable "ctk_releases_checker_domain" {}
 
+# chaosiq
+variable "chaosiq_domain" {}
+
 # features
 variable "feature_enable_container_deployment" {
   default = "0"
