@@ -282,14 +282,3 @@ async def get_user_state(
 
     result = await db.execute(q)
     return result.scalars().first()  # type: ignore
-
-
-async def compute_metrics(db: AsyncSession, org_id: UUID4) -> Dict[str, Any]:
-    q = (
-        select(models.Execution.user_state)
-        .where(models.Execution.id == str(exec_id))
-        .where(models.Execution.org_id == str(org_id))
-    )
-
-    result = await db.execute(q)
-    return result.scalars().first()  # type: ignore
