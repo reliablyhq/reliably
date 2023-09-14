@@ -194,8 +194,8 @@ resource "google_compute_url_map" "default" {
     default_service = module.lb-http.backend_services["default"].self_link
 
     path_rule {
-      default_service = module.lb-http.backend_services["default"].self_link
-      paths           = ["/*"]
+      service = module.lb-http.backend_services["default"].self_link
+      paths   = ["/*"]
       route_action {
         url_rewrite {
           host_rewrite        = var.chaosiq_domain
