@@ -95,7 +95,7 @@
           </p>
         </div>
       </template>
-      <template v-else-if="definitionType === 'kubernetes'">
+      <template v-else-if="definitionType === 'k8s_job'">
         <div class="inputWrapper">
           <label for="k8sNamespace">
             Namespace <span class="required">Required</span>
