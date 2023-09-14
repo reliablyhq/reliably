@@ -163,7 +163,7 @@ export const editDeployment = async (id: string, deployment: Deployment) => {
 
 export const cloneDeployment = async (id: string, name: NewDeploymentName) => {
   increaseLoaderCounter();
-  const url = `${baseApiUrl}/organization/${context.value}/deployments/${id}`;
+  const url = `${baseApiUrl}/organization/${context.value}/deployments/${id}/clone`;
   try {
     const response = await fetch(url, {
       method: "POST",
