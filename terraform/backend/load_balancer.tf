@@ -198,7 +198,7 @@ resource "google_compute_url_map" "default" {
       paths   = ["/*"]
       route_action {
         url_rewrite {
-          host_rewrite        = var.chaosiq_domain
+          host_rewrite        = "reliably.com"
           path_prefix_rewrite = "/"
         }
       }
