@@ -4,6 +4,7 @@ import { atom, map, action } from "nanostores";
 
 import type {
   Deployment,
+  NewDeploymentName,
   DeploymentsApiJsonResponse,
   DeploymentsPage,
 } from "@/types/deployments";
@@ -111,6 +112,87 @@ export const createDeployment = async (deployment: Deployment) => {
   } catch (e) {
     const n: Notification = {
       title: "Deployment couldn't be created",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+export const editDeployment = async (id: string, deployment: Deployment) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/deployments/${id}`;
+  try {
+    const response = await fetch(url, {
+      method: "PUT",
+      headers: {
+        Accept: "application/json, text/plain, */*",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(deployment),
+    });
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (response.status === 409) {
+      let r = await response.json();
+      const n: Notification = {
+        title: "Deployment couldn't be edited",
+        message:
+          "A deployment with the same name already exists",
+        type: "error",
+      };
+      addNotification(n);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      await fetchDeployment(id);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Deployment couldn't be created",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+export const cloneDeployment = async (id: string, name: NewDeploymentName) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/deployments/${id}`;
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        Accept: "application/json, text/plain, */*",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(name),
+    });
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (response.status === 409) {
+      let r = await response.json();
+      const n: Notification = {
+        title: "Deployment couldn't be cloned",
+        message:
+          "A deployment with the same name already exists",
+        type: "error",
+      };
+      addNotification(n);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const newDeployment: Deployment = await response.json();
+      window.location.assign(`/deployments/view/?id=${newDeployment.id}`);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Deployment couldn't be cloned",
       message: (e as Error).message,
       type: "error",
     };

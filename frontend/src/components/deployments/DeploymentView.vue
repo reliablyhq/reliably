@@ -14,9 +14,9 @@
           :options="manageActions"
           @emit-action="handleMultiButtonAction"
         />
-        <a href="/deployments/new/" class="button button--creative"
-          >New deployment</a
-        >
+        <a href="/deployments/new/" class="button button--creative">
+          New deployment
+        </a>
       </div>
     </header>
     <section class="deploymentInfo">
@@ -128,20 +128,38 @@
       </template>
     </ModalWindow>
     <ModalWindow
+      v-if="isCloneDisplayed"
+      :hasCloseButton="true"
+      :hasPadding="true"
+      @close="closeClone"
+    >
+      <template #title>Clone Deployment</template>
+      <template #content>
+        <CloneDeploymentForm :id="deploy.id" @close="closeDelete" />
+      </template>
+    </ModalWindow>
+    <ModalWindow
       v-if="isEditionDisplayed"
       :hasCloseButton="true"
       :hasPadding="true"
       @close="closeEdit"
     >
       <template #title>Edit Deployment</template>
-      <template #content> Deployment edition </template>
+      <template #content>
+        <DeploymentEdit
+          :current="deploy"
+          :supported="supported"
+          :reliably-deploy="reliablyDeploy"
+          :kubernetes="kubernetes"
+        />
+      </template>
     </ModalWindow>
   </article>
   <NoData v-else message="We couldn't find a deployment with this ID." />
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { toRefs, ref, onMounted } from "vue";
 import { shortenUuid, urlToRepository } from "@/utils/strings";
 import type {
   Deployment,
@@ -159,12 +177,21 @@ import MultiButton from "@/components/_ui/MultiButton.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeleteDeployment from "@/components/deployments/ConfirmDeleteDeployment.vue";
+import CloneDeploymentForm from "@/components/deployments/CloneDeploymentForm.vue";
+import DeploymentEdit from "@/components/deployments/DeploymentEdit.vue";
 import DeploymentPlans from "@/components/plans/DeploymentPlans.vue";
 
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 import ReliablyLogo from "@/components/svg/ReliablyRLogo.vue";
 import DockerLogo from "@/components/svg/DockerLogo.vue";
 import KubernetesLogo from "@/components/svg/KubernetesLogo.vue";
+
+const props = defineProps<{
+  supported: string[];
+  reliablyDeploy: string;
+  kubernetes: boolean;
+}>();
+const { supported, reliablyDeploy, kubernetes } = toRefs(props);
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
@@ -225,7 +252,7 @@ async function handleMultiButtonAction(action: string) {
   } else if (action === "edit") {
     displayEdit();
   } else if (action === "clone") {
-    cloneDeployment();
+    displayClone();
   }
 }
 
@@ -245,8 +272,12 @@ function closeEdit() {
   isEditionDisplayed.value = false;
 }
 
-function cloneDeployment() {
-  console.log("cloning deployment");
+const isCloneDisplayed = ref<boolean>(false);
+function displayClone() {
+  isCloneDisplayed.value = true;
+}
+function closeClone() {
+  isCloneDisplayed.value = false;
 }
 
 onMounted(async () => {
