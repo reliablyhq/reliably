@@ -199,6 +199,7 @@ async def test_get_all_experiments_are_ordered_by_title(
 @pytest.mark.anyio
 async def test_get_experiments_and_executions_summary(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
 
     dc = schemas.ExperimentCreate(
         definition=ujson.dumps({"title": "hello world"})
@@ -223,7 +224,7 @@ async def test_get_experiments_and_executions_summary(stack_ready, fake: Faker):
     )
 
     async with SessionLocal() as db:
-        exec = await execution.crud.create_execution(db, org_id, x1_id, dc)
+        exec = await execution.crud.create_execution(db, org_id, x1_id, user_id, dc)
         assert exec.id is not None
 
     dc = execution.schemas.ExecutionCreate(
@@ -231,7 +232,7 @@ async def test_get_experiments_and_executions_summary(stack_ready, fake: Faker):
     )
 
     async with SessionLocal() as db:
-        exec = await execution.crud.create_execution(db, org_id, x1_id, dc)
+        exec = await execution.crud.create_execution(db, org_id, x1_id, user_id, dc)
         assert exec.id is not None
 
     dc = execution.schemas.ExecutionCreate(
@@ -239,7 +240,7 @@ async def test_get_experiments_and_executions_summary(stack_ready, fake: Faker):
     )
 
     async with SessionLocal() as db:
-        exec = await execution.crud.create_execution(db, org_id, x2_id, dc)
+        exec = await execution.crud.create_execution(db, org_id, x2_id, user_id, dc)
         assert exec.id is not None
 
     async with SessionLocal() as db:

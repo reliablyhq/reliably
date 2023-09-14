@@ -380,10 +380,11 @@ async def test_get_execution_without_log(stack_ready, fake: Faker):
 async def test_get_execution_without_log_nor_journal(stack_ready, fake: Faker):
     org_id = str(uuid.uuid4())
     exp_id = str(uuid.uuid4())
+    user_id = str(uuid.uuid4())
     dc = schemas.ExecutionCreate(result=ujson.dumps({"title": "hello world"}))
 
     async with SessionLocal() as db:
-        exp = await crud.create_execution(db, org_id, exp_id, dc)
+        exp = await crud.create_execution(db, org_id, exp_id, user_id, dc)
         assert exp.id is not None
 
     async with SessionLocal() as db:
