@@ -146,8 +146,6 @@ export const editDeployment = async (id: string, deployment: Deployment) => {
       addNotification(n);
     } else if (!response.ok) {
       throw new Error(response.statusText);
-    } else {
-      await fetchDeployment(id);
     }
   } catch (e) {
     const n: Notification = {

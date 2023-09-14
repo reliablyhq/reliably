@@ -151,7 +151,8 @@
           :supported="supported"
           :reliably-deploy="reliablyDeploy"
           :kubernetes="kubernetes"
-          @close="closeEdit"
+          @cancelled="closeEdit"
+          @saved="closeEditAndFetch"
         />
       </template>
     </ModalWindow>
@@ -272,6 +273,10 @@ function displayEdit() {
 function closeEdit() {
   isEditionDisplayed.value = false;
 }
+async function closeEditAndFetch() {
+  await getData();
+  isEditionDisplayed.value = false;
+}
 
 const isCloneDisplayed = ref<boolean>(false);
 function displayClone() {
@@ -281,7 +286,7 @@ function closeClone() {
   isCloneDisplayed.value = false;
 }
 
-onMounted(async () => {
+async function getData() {
   isLoading.value = true;
   getCurrentId();
   await getDeployment();
@@ -292,6 +297,10 @@ onMounted(async () => {
   }
   setMetaData();
   isLoading.value = false;
+}
+
+onMounted(async () => {
+  await getData();
 });
 </script>
 

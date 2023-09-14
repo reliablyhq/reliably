@@ -261,7 +261,8 @@ const props = defineProps<{
 const { current, supported, reliablyDeploy, kubernetes } = toRefs(props);
 
 const emit = defineEmits<{
-  (e: "close"): void;
+  (e: "cancelled"): void;
+  (e: "saved"): void;
 }>();
 
 function supports(type: string): boolean {
@@ -317,7 +318,7 @@ const isSubmitDisabled = computed<boolean>(() => {
 });
 
 const cancel = () => {
-  emit("close");
+  emit("cancelled");
 };
 
 const proceed = async () => {
@@ -361,7 +362,7 @@ const proceed = async () => {
     }
   }
   await editDeployment(current.value.id!, deployment);
-  emit("close");
+  emit("saved");
 };
 
 function setOriginalValues() {
