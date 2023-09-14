@@ -196,8 +196,10 @@ resource "google_compute_url_map" "default" {
     path_rule {
       paths = ["/*"]
       route_action {
-        host_rewrite        = var.chaosiq_domain
-        path_prefix_rewrite = "/"
+        url_rewrite {
+          host_rewrite        = var.chaosiq_domain
+          path_prefix_rewrite = "/"
+        }
       }
     }
   }
