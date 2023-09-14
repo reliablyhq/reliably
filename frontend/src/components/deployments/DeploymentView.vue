@@ -151,6 +151,7 @@
           :supported="supported"
           :reliably-deploy="reliablyDeploy"
           :kubernetes="kubernetes"
+          @close="closeEdit"
         />
       </template>
     </ModalWindow>
