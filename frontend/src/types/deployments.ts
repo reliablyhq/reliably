@@ -14,6 +14,10 @@ export interface NewDeploymentName {
   name: string;
 }
 
+export interface NewDeploymentName {
+  name: string;
+}
+
 export interface DeploymentsApiJsonResponse {
   items: Deployment[];
   count: number;
@@ -35,7 +39,7 @@ export interface DeploymentForPlanForm {
 export interface GitHubDeploymentDefinition {
   type: string;
   repo: string;
-  branch: string;
+  branch?: string;
   name?: string;
   username: string;
   token: string;

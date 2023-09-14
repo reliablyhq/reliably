@@ -371,7 +371,9 @@ function setOriginalValues() {
   if (definitionType.value === "github") {
     const def = current.value.definition as GitHubDeploymentDefinition;
     definitionRepo.value = def.repo;
-    definitionBranch.value = def.branch;
+    if (def.branch) {
+      definitionBranch.value = def.branch;
+    }
     definitionUsername.value = def.username;
     definitionToken.value = def.token;
   } else if (definitionType.value === "container") {
