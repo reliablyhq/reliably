@@ -193,14 +193,14 @@ resource "google_compute_url_map" "default" {
     name            = "chaosiqiopaths"
     default_service = module.lb-http.backend_services["default"].self_link
 
-    path_rule {
-      service = module.lb-http.backend_services["default"].self_link
-      paths   = ["/*"]
-      route_action {
-        url_rewrite {
-          host_rewrite        = "reliably.com"
-          path_prefix_rewrite = "/"
-        }
+    route_rules {
+      priority = 1
+      url_redirect {
+        host_redirect          = "reliably.com"
+        https_redirect         = true
+        path_redirect          = "/"
+        redirect_response_code = "PERMANENT_REDIRECT"
+        strip_query            = true
       }
     }
   }
