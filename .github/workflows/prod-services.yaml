@@ -55,6 +55,7 @@ jobs:
       DOMAIN: app.reliably.com
       PROXY_DOMAIN: packages.reliably.com
       CTK_RELEASES_CHECKER_DOMAIN: releases.chaostoolkit.org
+      CHAOSIQ_DOMAIN: chaosiq.io
       GOOGLE_REGION: europe-west1
       FEATURE_K8S_DEPLOYMENT: 1
     secrets:
