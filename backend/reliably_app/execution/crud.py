@@ -328,7 +328,7 @@ async def count_executions_per_user(
 async def executions_per_user_this_week(
     db: AsyncSession,
     org_id: UUID4,
-) -> List[Dict[str, UUID4 | str | datetime | bool]]:
+) -> List[Dict[str, UUID4 | str | datetime | bool | float]]:
     from reliably_app import account, plan
 
     today = date.today()
@@ -344,6 +344,8 @@ async def executions_per_user_this_week(
             models.Execution.result["deviated"].label("deviated"),
             plan.models.Plan.definition["title"].label("plan_title"),
             plan.models.Plan.id.label("plan_id"),
+            models.Execution.experiment_id.label("experiment_id"),
+            models.Execution.result["duration"].label("duration"),
         )
         .where(models.Execution.org_id == str(org_id))
         .where(models.Execution.user_id.is_not(None))
@@ -366,6 +368,8 @@ async def executions_per_user_this_week(
             "deviated": r[5],
             "plan_title": r[6],
             "plan_id": r[7],
+            "experiment_id": r[8],
+            "duration": r[8],
         }
         for r in result.all()
     ]

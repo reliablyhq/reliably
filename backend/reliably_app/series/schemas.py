@@ -88,6 +88,8 @@ class ExecutionMetricsPerUserCurrentWeek(BaseSchema):
     deviated: bool = False
     plan_title: str | None = None
     plan_id: UUID4
+    experiment_id: UUID4
+    duration: float = 0.0
 
 
 class ExecutionMetricsUserDistribution(BaseSchema):
