@@ -74,7 +74,7 @@ async def get_non_errored_jobs(
     results = await db.execute(
         select(models.Job)
         .where(models.Job.org_id == str(org_id))
-        .where(models.Job.errored is None)  # noqa
+        .where(models.Job.errored.is_(None))  # noqa
     )
     return results.scalars().all()
 
@@ -118,7 +118,7 @@ async def get_next_jobs(db: AsyncSession, d: datetime) -> List[UUID4]:
     results = await db.execute(
         select(models.Job.id)
         .where(models.Job.next_run_date == d)
-        .where(models.Job.suspended is False)
+        .where(models.Job.suspended.is_(False))
     )
 
     return results.scalars().all()
@@ -214,7 +214,7 @@ async def batch_schedule_next() -> None:
     async with SessionLocal() as db:
         results = await db.execute(
             select(models.Job)
-            .where(models.Job.errored is not True)  # noqa
+            .where(models.Job.errored.is_not(True))  # noqa
             .where(models.Job.next_run_date < utcnow)
         )
         jobs = results.scalars().all()
