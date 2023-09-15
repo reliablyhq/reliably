@@ -1,4 +1,5 @@
 import type { Template } from "@/types/templates";
+import type { Probe } from "@/types/experiments";
 
 export interface PageHeaderAction {
   label: string;
@@ -28,6 +29,8 @@ export interface TemplateActivity {
   suffix: string;
   fieldsStatus: boolean[];
   background: boolean;
+  toleranceType?: string;
+  tolerance?: Probe["tolerance"];
 }
 
 export interface RadarChartDataSet {

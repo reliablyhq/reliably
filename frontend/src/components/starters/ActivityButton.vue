@@ -37,6 +37,7 @@ function handleClick() {
 @use "../../styles/abstracts/mixins" as *;
 
 .activityButton {
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   height: 100%;

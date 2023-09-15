@@ -40,8 +40,8 @@
       </div>
     </form>
     <ul class="activitySelector__list list-reset" id="activitiesList">
-      <template v-for="(a, index) in actvts" :key="index">
-        <li v-if="isActivityValid(a)">
+      <template v-for="(a, index) in actvts">
+        <li v-if="isActivityValid(a)" :key="index">
           <ActivityButton :activity="a" @select-activity="selectActivity" />
         </li>
       </template>
@@ -60,8 +60,8 @@ import ActivityButton from "@/components/starters/ActivityButton.vue";
 
 const props = defineProps<{
   to: string;
-  where: string;
-  index: number;
+  where?: string;
+  index?: number;
 }>();
 const { to, where, index } = toRefs(props);
 
