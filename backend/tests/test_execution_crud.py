@@ -4,7 +4,7 @@ import pytest
 import ujson
 from faker import Faker
 
-from reliably_app import account, agent, organization, plan
+from reliably_app import account, agent, organization, plan, series
 from reliably_app.database import SessionLocal
 from reliably_app.execution import crud, schemas
 
@@ -457,4 +457,4 @@ async def test_compute_execution_metrics(stack_ready, fake: Faker):
 
     async with SessionLocal() as db:
         metrics = await crud.compute_metrics(db, org_id)
-        print(metrics)
+        series.schemas.ExecutionMetrics(distributions=metrics)

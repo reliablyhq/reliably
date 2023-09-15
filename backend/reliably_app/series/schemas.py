@@ -111,14 +111,14 @@ class ExecutionMetricsPeriodPerMonthDistribution(BaseSchema):
 
 
 class ExecutionMetricsPeriodDistribution(BaseSchema):
-    per_day: ExecutionMetricsPeriodPerDayDistribution
-    per_week: ExecutionMetricsPeriodPerWeekDistribution
-    per_month: ExecutionMetricsPeriodPerMonthDistribution
+    per_day: List[ExecutionMetricsPeriodPerDayDistribution]
+    per_week: List[ExecutionMetricsPeriodPerWeekDistribution]
+    per_month: List[ExecutionMetricsPeriodPerMonthDistribution]
 
 
 class ExecutionMetricsDistribution(BaseSchema):
-    per_user: List[ExecutionMetricsUserDistribution]
-    per_period: List[ExecutionMetricsPeriodDistribution]
+    per_user: ExecutionMetricsUserDistribution
+    per_period: ExecutionMetricsPeriodDistribution
 
 
 class ExecutionMetrics(BaseSchema):

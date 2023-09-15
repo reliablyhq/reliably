@@ -1,5 +1,5 @@
 from datetime import date, datetime, timedelta
-from typing import Any, Dict, List, Tuple, cast
+from typing import Any, Dict, List, cast
 
 from pydantic import UUID4
 from sqlalchemy import asc, delete, desc, func, select, update
@@ -287,15 +287,7 @@ async def get_user_state(
 
 async def compute_metrics(
     db: AsyncSession, org_id: UUID4
-) -> Dict[
-    str,
-    Dict[
-        str,
-        List[Tuple[UUID4, str, datetime, str, bool, str]]
-        | List[Tuple[UUID4, int]]
-        | List[Tuple[datetime, int]],
-    ],
-]:
+) -> Dict[str, Dict[str, Any]]:
     per_day = await count_executions_per_day(db, org_id)
     per_month = await count_executions_month(db, org_id)
     per_week = await count_executions_week(db, org_id)
@@ -318,7 +310,7 @@ async def compute_metrics(
 
 async def count_executions_per_user(
     db: AsyncSession, org_id: UUID4
-) -> List[Tuple[UUID4, int]]:
+) -> List[Dict[str, str | int]]:
     q = (
         select(
             models.Execution.user_id,
@@ -330,13 +322,13 @@ async def count_executions_per_user(
     )
 
     result = await db.execute(q)
-    return result.all()  # type: ignore
+    return [{"user_id": r[0], "count": r[1]} for r in result.all()]
 
 
 async def executions_per_user_this_week(
     db: AsyncSession,
     org_id: UUID4,
-) -> List[Tuple[UUID4, str, datetime, str, bool, str]]:
+) -> List[Dict[str, UUID4 | str | datetime | bool]]:
     from reliably_app import account, plan
 
     today = date.today()
@@ -364,12 +356,24 @@ async def executions_per_user_this_week(
     )
 
     result = await db.execute(q)
-    return result.all()  # type: ignore
+    return [
+        {
+            "user_id": r[0],
+            "username": r[1],
+            "execution_id": r[2],
+            "started_on": r[3],
+            "status": r[4],
+            "deviated": r[5],
+            "plan_title": r[6],
+            "plan_id": r[7],
+        }
+        for r in result.all()
+    ]
 
 
 async def count_executions_per_day(
     db: AsyncSession, org_id: UUID4
-) -> List[Tuple[datetime, int]]:
+) -> List[Dict[str, datetime | int]]:
     q = (
         select(
             func.date_trunc("day", models.Execution.created_date).label("day"),
@@ -381,12 +385,12 @@ async def count_executions_per_day(
     )
 
     result = await db.execute(q)
-    return result.all()  # type: ignore
+    return [{"day": r[0], "count": r[1]} for r in result.all()]
 
 
 async def count_executions_month(
     db: AsyncSession, org_id: UUID4
-) -> List[Tuple[datetime, int]]:
+) -> List[Dict[str, datetime | int]]:
     q = (
         select(
             func.date_trunc("month", models.Execution.created_date).label(
@@ -400,12 +404,12 @@ async def count_executions_month(
     )
 
     result = await db.execute(q)
-    return result.all()  # type: ignore
+    return [{"month": r[0], "count": r[1]} for r in result.all()]
 
 
 async def count_executions_week(
     db: AsyncSession, org_id: UUID4
-) -> List[Tuple[datetime, int]]:
+) -> List[Dict[str, datetime | int]]:
     q = (
         select(
             func.date_trunc("week", models.Execution.created_date).label(
@@ -419,4 +423,4 @@ async def count_executions_week(
     )
 
     result = await db.execute(q)
-    return result.all()  # type: ignore
+    return [{"week": r[0], "count": r[1]} for r in result.all()]
