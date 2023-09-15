@@ -369,7 +369,7 @@ async def executions_per_user_this_week(
             "plan_title": r[6],
             "plan_id": r[7],
             "experiment_id": r[8],
-            "duration": r[8],
+            "duration": r[9],
         }
         for r in result.all()
     ]
