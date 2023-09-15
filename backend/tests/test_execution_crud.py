@@ -448,7 +448,8 @@ async def test_compute_execution_metrics(stack_ready, fake: Faker):
     s = schemas.ExecutionCreate(
         result={
             "status": "completed",
-            "deviated": True
+            "deviated": True,
+            "duration": 1.78
         },
         plan_id=p.id
     )
