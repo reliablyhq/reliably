@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Dict, Iterator, List, Literal, Tuple
 
 from pydantic import UUID4, RootModel
@@ -72,25 +72,53 @@ class ExperimentScoreTrend(BaseSchema):
     trend: List[tuple[UUID4, str, float]]
 
 
-class ExecutionMetricsUserDistribution(BaseSchema):
+class ExecutionMetricsCountPerUser(BaseSchema):
+    user_id: UUID4
+    count: int = 0
+
+
+class ExecutionMetricsPerUserCurrentWeek(BaseSchema):
     user_id: UUID4
     username: str
-    per_day: int = 0
-    per_week: int = 0
-    per_month: int = 0
-
-
-class ExecutionMetricsExecDistribution(BaseSchema):
     execution_id: UUID4
-    title: str
-    per_day: int = 0
-    per_week: int = 0
-    per_month: int = 0
+    started_on: datetime
+    status: Literal[
+        "interrupted", "aborted", "completed", "failed"
+    ] | None = None
+    deviated: bool = False
+    plan_title: str | None = None
+    plan_id: UUID4
+
+
+class ExecutionMetricsUserDistribution(BaseSchema):
+    total: List[ExecutionMetricsCountPerUser]
+    current_week: List[ExecutionMetricsPerUserCurrentWeek]
+
+
+class ExecutionMetricsPeriodPerDayDistribution(BaseSchema):
+    day: date
+    count: int = 0
+
+
+class ExecutionMetricsPeriodPerWeekDistribution(BaseSchema):
+    week: date
+    count: int = 0
+
+
+class ExecutionMetricsPeriodPerMonthDistribution(BaseSchema):
+    month: date
+    count: int = 0
+
+
+class ExecutionMetricsPeriodDistribution(BaseSchema):
+    per_day: ExecutionMetricsPeriodPerDayDistribution
+    per_week: ExecutionMetricsPeriodPerWeekDistribution
+    per_month: ExecutionMetricsPeriodPerMonthDistribution
 
 
 class ExecutionMetricsDistribution(BaseSchema):
     per_user: List[ExecutionMetricsUserDistribution]
-    per_execution: List[ExecutionMetricsExecDistribution]
+    per_period: List[ExecutionMetricsPeriodDistribution]
 
 
 class ExecutionMetrics(BaseSchema):

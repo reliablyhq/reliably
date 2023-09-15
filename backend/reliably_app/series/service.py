@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from reliably_app import experiment, organization
+from reliably_app import execution, experiment, organization
 from reliably_app.dependencies.database import get_db
 from reliably_app.dependencies.org import valid_org
 from reliably_app.series import crud, schemas
@@ -176,3 +176,32 @@ async def experiment_score(
         "score": data.get("score"),
         "trend": data.get("lasts", []),
     }
+
+
+@router.get(
+    "/executions/metrics",
+    response_model=schemas.ExecutionMetrics,
+    status_code=status.HTTP_200_OK,
+    description="Get executions metrics",
+    tags=["Series", "Execution"],
+    summary="Get executions metrics",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.ExecutionMetrics,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Series for execution was not found",
+        },
+    },
+)
+async def executions_metrics(
+    db: AsyncSession = Depends(get_db),
+    org: organization.models.Organization = Depends(valid_org),
+) -> Dict[str, Dict[str, int]]:
+    result = await execution.crud.compute_metrics(
+        db,
+        org.id,  # type: ignore
+    )
+
+    return cast(Dict, {"distributions": result})

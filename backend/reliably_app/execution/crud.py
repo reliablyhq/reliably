@@ -1,4 +1,5 @@
-from typing import Any, Dict, List, cast
+from datetime import date, datetime, timedelta
+from typing import Any, Dict, List, Tuple, cast
 
 from pydantic import UUID4
 from sqlalchemy import asc, delete, desc, func, select, update
@@ -282,3 +283,140 @@ async def get_user_state(
 
     result = await db.execute(q)
     return result.scalars().first()  # type: ignore
+
+
+async def compute_metrics(
+    db: AsyncSession, org_id: UUID4
+) -> Dict[
+    str,
+    Dict[
+        str,
+        List[Tuple[UUID4, str, datetime, str, bool, str]]
+        | List[Tuple[UUID4, int]]
+        | List[Tuple[datetime, int]],
+    ],
+]:
+    per_day = await count_executions_per_day(db, org_id)
+    per_month = await count_executions_month(db, org_id)
+    per_week = await count_executions_week(db, org_id)
+    per_user_total = await count_executions_per_user(db, org_id)
+
+    per_user_this_week = await executions_per_user_this_week(db, org_id)
+
+    return {
+        "per_period": {
+            "per_day": per_day,
+            "per_week": per_week,
+            "per_month": per_month,
+        },
+        "per_user": {
+            "total": per_user_total,
+            "current_week": per_user_this_week,
+        },
+    }
+
+
+async def count_executions_per_user(
+    db: AsyncSession, org_id: UUID4
+) -> List[Tuple[UUID4, int]]:
+    q = (
+        select(
+            models.Execution.user_id,
+            func.count(func.distinct(models.Execution.user_id)).label("count"),
+        )
+        .where(models.Execution.org_id == str(org_id))
+        .where(models.Execution.user_id.is_not(None))
+        .group_by(models.Execution.user_id)
+    )
+
+    result = await db.execute(q)
+    return result.all()  # type: ignore
+
+
+async def executions_per_user_this_week(
+    db: AsyncSession,
+    org_id: UUID4,
+) -> List[Tuple[UUID4, str, datetime, str, bool, str]]:
+    from reliably_app import account, plan
+
+    today = date.today()
+    start_of_week = today - timedelta(days=today.weekday())
+
+    q = (
+        select(
+            account.models.User.id.label("user_id"),
+            account.models.User.username.label("username"),
+            models.Execution.id.label("execution_id"),
+            models.Execution.created_date.label("started_on"),
+            models.Execution.result["status"].label("status"),
+            models.Execution.result["deviated"].label("deviated"),
+            plan.models.Plan.definition["title"].label("plan_title"),
+            plan.models.Plan.id.label("plan_id"),
+        )
+        .where(models.Execution.org_id == str(org_id))
+        .where(models.Execution.user_id.is_not(None))
+        .where(models.Execution.created_date >= start_of_week)
+        .join(plan.models.Plan, plan.models.Plan.id == models.Execution.plan_id)
+        .join(
+            account.models.User,
+            account.models.User.id == models.Execution.user_id,
+        )
+    )
+
+    result = await db.execute(q)
+    return result.all()  # type: ignore
+
+
+async def count_executions_per_day(
+    db: AsyncSession, org_id: UUID4
+) -> List[Tuple[datetime, int]]:
+    q = (
+        select(
+            func.date_trunc("day", models.Execution.created_date).label("day"),
+            func.count(func.distinct(models.Execution.user_id)).label("count"),
+        )
+        .where(models.Execution.org_id == str(org_id))
+        .where(models.Execution.user_id.is_not(None))
+        .group_by("day")
+    )
+
+    result = await db.execute(q)
+    return result.all()  # type: ignore
+
+
+async def count_executions_month(
+    db: AsyncSession, org_id: UUID4
+) -> List[Tuple[datetime, int]]:
+    q = (
+        select(
+            func.date_trunc("month", models.Execution.created_date).label(
+                "month"
+            ),
+            func.count(func.distinct(models.Execution.user_id)).label("count"),
+        )
+        .where(models.Execution.org_id == str(org_id))
+        .where(models.Execution.user_id.is_not(None))
+        .group_by("month")
+    )
+
+    result = await db.execute(q)
+    return result.all()  # type: ignore
+
+
+async def count_executions_week(
+    db: AsyncSession, org_id: UUID4
+) -> List[Tuple[datetime, int]]:
+    q = (
+        select(
+            func.date_trunc("week", models.Execution.created_date).label(
+                "week"
+            ),
+            func.count(func.distinct(models.Execution.user_id)).label("count"),
+        )
+        .where(models.Execution.org_id == str(org_id))
+        .where(models.Execution.user_id.is_not(None))
+        .group_by("week")
+    )
+
+    result = await db.execute(q)
+    return result.all()  # type: ignore

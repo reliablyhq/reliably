@@ -17,7 +17,7 @@ from fastapi.responses import PlainTextResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import flag_modified
 
-from reliably_app import account, experiment, organization, plan, series
+from reliably_app import account, agent, experiment, organization, plan, series
 from reliably_app.dependencies.auth import with_user_in_org
 from reliably_app.dependencies.billing import must_be_within_billing_limits
 from reliably_app.dependencies.database import SessionLocal, get_db
@@ -109,8 +109,19 @@ async def create(
 
     fix_start_date(cast(Dict[str, Any], exec.result))
     async with SessionLocal() as session:
+        user_id: str | None = None
+        agt = await agent.crud.get_from_user_id(
+            db, org.id, user.id  # type: ignore
+        )
+        if agt:
+            actual_user = await account.crud.get_user(
+                db, agt.from_user_id  # type: ignore
+            )
+            if actual_user:
+                user_id = str(actual_user.id)
+
         x = await crud.create_execution(
-            session, org.id, exp.id, str(user.id), exec  # type: ignore
+            session, org.id, exp.id, user_id, exec  # type: ignore
         )
 
     async with SessionLocal() as session:

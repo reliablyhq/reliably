@@ -4,6 +4,7 @@ import pytest
 import ujson
 from faker import Faker
 
+from reliably_app import account, agent, organization, plan
 from reliably_app.database import SessionLocal
 from reliably_app.execution import crud, schemas
 
@@ -398,3 +399,62 @@ async def test_get_execution_without_log_nor_journal(stack_ready, fake: Faker):
 
     with pytest.raises(AttributeError):
         db_exp.result
+
+
+@pytest.mark.anyio
+async def test_compute_execution_metrics(stack_ready, fake: Faker):
+    exp_id = str(uuid.uuid4())
+    dep_id = str(uuid.uuid4())
+
+    name = fake.company()
+    o = organization.schemas.OrganizationCreate(name=name)
+
+    async with SessionLocal() as d2:
+        org = await organization.crud.create_org(d2, o)
+
+    org_id = org.id
+
+    username = fake.name()
+    email = fake.company_email()
+
+    u = account.schemas.UserCreate(
+        username=username, email=email, openid=account.schemas.UserInfo({"sub": "xyz"})
+    )
+
+    async with SessionLocal() as db:
+        user = await account.crud.create_user(db, u)
+        assert user.id is not None
+
+    agt = await agent.crud.create_user_agent(org, user.id, True)
+
+    pl = plan.schemas.PlanCreate(
+        title=fake.sentence(nb_words=5),
+        environment=plan.schemas.PlanGitHubEnvironment(name="myenv"),
+        deployment=plan.schemas.PlanDeployment(deployment_id=dep_id),
+        schedule=plan.schemas.PlanScheduleNow(),
+        experiments=[str(uuid.uuid4())],
+    )
+
+    async with SessionLocal() as db:
+        p = await plan.crud.create_plan(db, org_id, pl)
+        assert p.id is not None
+
+    dc = schemas.ExecutionCreate(result=ujson.dumps({"title": "hello world"}), plan_id=p.id)
+
+    async with SessionLocal() as db:
+        xc = await crud.create_execution(db, org_id, exp_id, user.id, dc)
+        assert xc.id is not None
+
+    s = schemas.ExecutionCreate(
+        result={
+            "status": "completed",
+            "deviated": True
+        },
+        plan_id=p.id
+    )
+    async with SessionLocal() as db:
+        await crud.update_execution_result(db, org_id, exp_id, xc.id, s)
+
+    async with SessionLocal() as db:
+        metrics = await crud.compute_metrics(db, org_id)
+        print(metrics)
