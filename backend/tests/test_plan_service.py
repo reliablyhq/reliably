@@ -785,10 +785,10 @@ async def test_search_by_name(
 
 @pytest.mark.anyio
 async def test_search_by_name_ands_experiment(
-    client: AsyncClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, agent_token: str, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
-    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+    headers = {"Authorization": f"Bearer {agent_token}"}
 
     name = fake.name()
 

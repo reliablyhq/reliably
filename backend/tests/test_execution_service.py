@@ -1314,10 +1314,10 @@ async def test_execution_limit_cannot_be_greater_than_10_for_plan(
 
 @pytest.mark.anyio
 async def test_execution_set_user_state(
-    client: AsyncClient, authed: None, fake: Faker
+    client: AsyncClient, authed: None, agent_token: str, fake: Faker
 ) -> None:
     authed_org, _, authed_token = authed
-    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+    headers = {"Authorization": f"Bearer {agent_token}"}
 
     name = fake.company()
     response = await client.post(

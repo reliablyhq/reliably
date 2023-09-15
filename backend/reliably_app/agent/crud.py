@@ -179,3 +179,15 @@ async def get_from_user_id(
     )
 
     return result.scalars().first()
+
+
+async def get_from_real_user_id(
+    db: AsyncSession, org_id: UUID4, user_id: UUID4
+) -> models.Agent | None:
+    result = await db.execute(
+        select(models.Agent)
+        .where(models.Agent.org_id == str(org_id))
+        .where(models.Agent.from_user_id == str(user_id))
+    )
+
+    return result.scalars().first()

@@ -119,7 +119,6 @@ async def create(
             )
             if actual_user:
                 user_id = str(actual_user.id)
-
         x = await crud.create_execution(
             session, org.id, exp.id, user_id, exec  # type: ignore
         )

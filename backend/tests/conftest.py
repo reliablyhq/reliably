@@ -23,7 +23,7 @@ from pytest_alembic.config import Config
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_engine_from_config, AsyncEngine
 
-from reliably_app import account, billing, login, organization, token
+from reliably_app import account, agent, billing, login, organization, token
 from reliably_app.main import create_app
 from reliably_app.config import Settings, get_settings
 from reliably_app.database import SessionLocal, meta
@@ -289,3 +289,13 @@ async def in_a_paid_plan(authed: None) -> None:
             ),
         ),
     )
+
+
+@pytest.fixture
+async def agent_token(authed) -> str:
+    authed_org, authed_user, _ = authed
+
+    async with SessionLocal() as db:
+        agt = await agent.crud.get_from_real_user_id(db, authed_org.id, authed_user.id)
+        tk = await token.crud.get_tokens(db, authed_org.id, agt.user_id, limit=1)
+        return tk[0].token.decode('utf-8')
