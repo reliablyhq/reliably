@@ -19,8 +19,6 @@ def release(request: flask.Request) -> flask.typing.ResponseReturnValue:
         Response object using `make_response`
         <https://flask.palletsprojects.com/en/1.1.x/api/#flask.make_response>.
     """
-    logging.info("hello")
-    logging.info(request.args)
     client = httpx.Client(http2=True)
     r = client.get("https://api.github.com/repos/chaostoolkit/chaostoolkit/releases/latest")
     if r.status_code > 399:
