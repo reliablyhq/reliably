@@ -314,7 +314,7 @@ async def count_executions_per_user(
     q = (
         select(
             models.Execution.user_id,
-            func.count(func.distinct(models.Execution.user_id)).label("count"),
+            func.count(func.distinct(models.Execution.id)).label("count"),
         )
         .where(models.Execution.org_id == str(org_id))
         .where(models.Execution.user_id.is_not(None))
@@ -377,7 +377,7 @@ async def count_executions_per_day(
     q = (
         select(
             func.date_trunc("day", models.Execution.created_date).label("day"),
-            func.count(func.distinct(models.Execution.user_id)).label("count"),
+            func.count(func.distinct(models.Execution.id)).label("count"),
         )
         .where(models.Execution.org_id == str(org_id))
         .where(models.Execution.user_id.is_not(None))
@@ -396,7 +396,7 @@ async def count_executions_month(
             func.date_trunc("month", models.Execution.created_date).label(
                 "month"
             ),
-            func.count(func.distinct(models.Execution.user_id)).label("count"),
+            func.count(func.distinct(models.Execution.id)).label("count"),
         )
         .where(models.Execution.org_id == str(org_id))
         .where(models.Execution.user_id.is_not(None))
@@ -415,7 +415,7 @@ async def count_executions_week(
             func.date_trunc("week", models.Execution.created_date).label(
                 "week"
             ),
-            func.count(func.distinct(models.Execution.user_id)).label("count"),
+            func.count(func.distinct(models.Execution.id)).label("count"),
         )
         .where(models.Execution.org_id == str(org_id))
         .where(models.Execution.user_id.is_not(None))
