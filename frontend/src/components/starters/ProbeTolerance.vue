@@ -209,15 +209,19 @@
       </template>
     </ModalWindow>
   </li>
-  <li v-if="type === 'probe' && toleranceProbeId !== ''">
+  <li v-if="type === 'probe' && toleranceProbeId !== '' && thisProbeTemplate">
     <form class="form probeToleranceForm">
       <h3>Probe Settings</h3>
+      <ActivityFormStatus
+        :array="toleranceProbeFieldsArray"
+        :is-tolerance="true"
+      />
       <ul class="configurationFields list-reset">
         <li
           v-for="(field, fieldIndex) in thisProbeTemplate!.manifest
             .spec.schema.configuration"
           class="configurationField"
-          :key="`probe-tolerance-${suffix}-${fieldIndex}`"
+          :key="`probe-tolerance-${suffix}-${fieldIndex}-${field.key}`"
         >
           <CreateExperimentField
             :configuration="field"
@@ -258,6 +262,7 @@ import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import CreateExperimentField from "@/components/custom-templates/CreateExperimentField.vue";
 import ActivitySelector from "@/components/starters/ActivitySelector.vue";
+import ActivityFormStatus from "@/components/starters/ActivityFormStatus.vue";
 import ChevronDown from "@/components/svg/ChevronDown.vue";
 
 const props = defineProps<{
@@ -359,6 +364,12 @@ function handleToleranceChange() {
   emit("updateTolerance", index.value, tolerance.value);
 }
 
+function handleNewTolerance() {
+  // console.log("handleNewTolerance");
+  // toleranceProbeFieldsArray.value = [];
+  handleToleranceChange();
+}
+
 function handleStringToleranceChange() {}
 
 function handleIntegerToleranceChange() {
@@ -434,6 +445,9 @@ async function addToleranceProbe(id: string, to: string) {
       ].probes![0] as Probe;
     }
 
+    // Reset fields status
+    toleranceProbeFieldsArray.value = [];
+
     // Update argument value.
     Object.keys(
       toleranceProbeDefinition.value?.provider.arguments as {
@@ -490,12 +504,14 @@ function updateToleranceProbeConfiguration(
         }
       )[key];
     }
+    console.log(key);
+    console.log(index);
+    console.log(newStatus);
+    toleranceProbeFieldsArray.value[index] = newStatus;
   }
   handleToleranceChange();
 }
-const isToleranceProbeFilled = computed<boolean>(() => {
-  return false;
-});
+const toleranceProbeFieldsArray = ref<boolean[]>([]);
 </script>
 
 <style lang="scss">
@@ -544,12 +560,16 @@ const isToleranceProbeFilled = computed<boolean>(() => {
 }
 
 .probeToleranceForm {
+  position: relative;
+
   padding: var(--space-small);
 
   border: 0.1rem solid var(--grey-400);
   border-radius: var(--border-radius-small);
 
   h3 {
+    margin-top: 0;
+
     font-size: 1.6rem;
   }
 
