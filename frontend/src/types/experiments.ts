@@ -172,7 +172,7 @@ export interface Control {
 export interface Probe {
   type: "probe";
   name: string;
-  tolerance: ScalarTolerance | ToleranceArray | Object;
+  tolerance?: ScalarTolerance | ToleranceArray | Object;
   provider: Provider;
   configuration?: string;
   background?: boolean;

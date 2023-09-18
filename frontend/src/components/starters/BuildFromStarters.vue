@@ -176,6 +176,15 @@
                         This activity doesn't require any configuration.
                       </strong>
                     </li>
+                    <ProbeTolerance
+                      :suffix="activity.suffix"
+                      :index="index"
+                      :field-status-index="
+                        activity.template.manifest.spec.schema.configuration
+                          .length
+                      "
+                      @update-tolerance="updateTolerance"
+                    />
                     <li class="configurationField">
                       <div class="inputWrapper inputWrapper--tick">
                         <div>
@@ -421,6 +430,12 @@
         </button>
       </section>
     </div>
+    <div>
+      <JsonViewer
+        :json="JSON.stringify(experiment, null, 2)"
+        :force-wrap="true"
+      />
+    </div>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
   <ModalWindow
@@ -500,6 +515,7 @@ import ExperimentContributions from "@/components/experiments/ExperimentContribu
 import ActivitySelector from "@/components/starters/ActivitySelector.vue";
 import ActivityHeader from "@/components/starters/ActivityHeader.vue";
 import ActivityFormStatus from "@/components/starters/ActivityFormStatus.vue";
+import ProbeTolerance from "@/components/starters/ProbeTolerance.vue";
 import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
@@ -579,7 +595,6 @@ function setExperiment() {
       } else if (starterType.value === "rollbacks") {
         newKey = `${k}_R001`;
       }
-      console.log(newKey);
       experiment.value!.configuration![newKey] = tmp;
       delete experiment.value!.configuration![k];
       let value: string = "";
@@ -731,6 +746,32 @@ function handleBackgroundChange(where: string, index: number) {
     }
   }
 }
+
+// const toleranceTypes = ref<
+//   {
+//     label: string;
+//     value: string;
+//   }[]
+// >([
+//   { label: "String", value: "string" },
+//   { label: "Integer", value: "integer" },
+//   { label: "Range", value: "range" },
+//   { label: "Boolean", value: "boolean" },
+//   { label: "Regex", value: "regex" },
+//   { label: "JSON Path", value: "jsonpath" },
+//   { label: "Probe", value: "probe" },
+// ]);
+// function handleToleranceTypeChange(index: number) {
+//   console.log(
+//     `Tolerance type for index ${index} is now ${fullModeTemplate.value.hypothesis[index].toleranceType}`
+//   );
+// }
+
+// function handleToleranceChange(index: number) {
+//   console.log(
+//     `Tolerance for index ${index} is now ${fullModeTemplate.value.hypothesis[index].tolerance}`
+//   );
+// }
 
 function setRequiredFieldStatus(t: Template): boolean[] {
   const arr: boolean[] = [];
@@ -967,6 +1008,8 @@ async function handleInsertActivity(id: string, to: string, index: number) {
         suffix: `H${suffixNumber}`,
         fieldsStatus: fieldsStatus,
         background: false,
+        toleranceType: "string",
+        tolerance: "",
       });
       const activity = JSON.parse(
         JSON.stringify(temp.value.manifest.spec.template.method![0])
@@ -1059,6 +1102,22 @@ function openActivityForm(where: string, index: number) {
     openActivityForm("method", index);
     openActivityForm("rollbacks", index);
   }
+}
+
+function updateTolerance(
+  index: number,
+  value: Probe["tolerance"] | null,
+  status: { index: number; status: boolean }
+) {
+  if (value === null) {
+    delete experiment.value!["steady-state-hypothesis"]!.probes![index]
+      .tolerance;
+  } else {
+    experiment.value!["steady-state-hypothesis"]!.probes![index].tolerance =
+      value;
+  }
+  fullModeTemplate.value.hypothesis[index].fieldsStatus[status.index] =
+    status.status;
 }
 
 function updateFullModeConfiguration(
@@ -1465,7 +1524,7 @@ onMounted(async () => {
       background-color: var(--section-background);
       border-radius: var(--border-radius-m);
 
-      li + li {
+      :deep(> li + li) {
         margin-top: var(--space-medium);
       }
     }
