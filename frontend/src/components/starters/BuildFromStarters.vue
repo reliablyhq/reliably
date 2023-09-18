@@ -185,11 +185,6 @@
                       "
                       @update-tolerance="updateTolerance"
                     />
-                    <li>
-                      {{
-                        experiment?.["steady-state-hypothesis"]?.probes![index]
-                      }}
-                    </li>
                     <li class="configurationField">
                       <div class="inputWrapper inputWrapper--tick">
                         <div>
