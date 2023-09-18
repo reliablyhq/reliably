@@ -1,12 +1,12 @@
 <template>
   <li class="configurationField">
     <div class="inputWrapper">
-      <label :for="`preview-${suffix}-toleranceType`">
+      <label :for="`probe-tolerance-${suffix}-toleranceType`">
         Tolerance type <span class="required">Required</span>
       </label>
       <select
         v-model="type"
-        :id="`preview-${suffix}-toleranceType`"
+        :id="`probe-tolerance-${suffix}-toleranceType`"
         required
         @change="handleToleranceChange()"
       >
@@ -18,7 +18,7 @@
   </li>
   <li v-if="type === 'string'" class="configurationField">
     <div class="inputWrapper probeTolerance">
-      <label :for="`preview-${suffix}-tolerance`">
+      <label :for="`probe-tolerance-${suffix}-tolerance`">
         Tolerance <span class="required">Required</span>
       </label>
       <input
@@ -27,13 +27,13 @@
         required
         v-model="toleranceString"
         @change="handleToleranceChange()"
-        :id="`preview-${suffix}-tolerance`"
+        :id="`probe-tolerance-${suffix}-tolerance`"
       />
     </div>
   </li>
   <li v-else-if="type === 'integer'">
     <div class="inputWrapper probeTolerance">
-      <label :for="`preview-${suffix}-tolerance`">
+      <label :for="`probe-tolerance-${suffix}-tolerance`">
         Tolerance <span class="required">Required</span>
       </label>
       <input
@@ -43,39 +43,41 @@
         required
         v-model="toleranceInteger"
         @change="handleIntegerToleranceChange()"
-        :id="`preview-${suffix}-tolerance`"
+        :id="`probe-tolerance-${suffix}-tolerance`"
       />
       <p class="inputWrapper__help">Float values will be rounded.</p>
     </div>
   </li>
   <li v-if="type === 'boolean'">
     <div class="inputWrapper">
-      <label :id="`preview-${suffix}-tolerance-label`">
+      <label :id="`probe-tolerance-${suffix}-tolerance-label`">
         Tolerance
         <span class="required">Required</span>
       </label>
       <div
         class="inputWrapper inputWrapper--tick"
-        :aria-labelledby="`preview-${suffix}-tolerance-label`"
+        :aria-labelledby="`probe-tolerance-${suffix}-tolerance-label`"
       >
         <div>
           <input
             type="radio"
             :value="true"
             v-model="toleranceBoolean"
-            :id="`preview-${suffix}-tolerance-true`"
+            :id="`probe-tolerance-${suffix}-tolerance-true`"
             @change="handleToleranceChange()"
           />
-          <label :for="`preview-${suffix}-tolerance-true`">True</label>
+          <label :for="`probe-tolerance-${suffix}-tolerance-true`">True</label>
         </div>
         <div>
           <input
             type="radio"
             :value="false"
             v-model="toleranceBoolean"
-            :id="`preview-${suffix}-tolerance-false`"
+            :id="`probe-tolerance-${suffix}-tolerance-false`"
           />
-          <label :for="`preview-${suffix}-tolerance-false`">False</label>
+          <label :for="`probe-tolerance-${suffix}-tolerance-false`"
+            >False</label
+          >
         </div>
       </div>
     </div>
@@ -83,23 +85,23 @@
   <li v-else-if="type === 'range'">
     <div class="inputWrapper probeTolerance probeTolerance--range">
       <div class="inputWrapper">
-        <label :for="`preview-${suffix}-tolerance`">Min</label>
+        <label :for="`probe-tolerance-${suffix}-tolerance`">Min</label>
         <input
           type="number"
           step="1"
           v-model="toleranceRangeMin"
           @change="handleRangeToleranceChange()"
-          :id="`preview-${suffix}-tolerance`"
+          :id="`probe-tolerance-${suffix}-tolerance`"
         />
       </div>
       <div class="inputWrapper">
-        <label :for="`preview-${suffix}-tolerance`">Max</label>
+        <label :for="`probe-tolerance-${suffix}-tolerance`">Max</label>
         <input
           type="number"
           step="1"
           v-model="toleranceRangeMax"
           @change="handleRangeToleranceChange()"
-          :id="`preview-${suffix}-tolerance`"
+          :id="`probe-tolerance-${suffix}-tolerance`"
         />
       </div>
     </div>
@@ -107,7 +109,7 @@
   <template v-if="type === 'jsonpath'">
     <li>
       <div class="inputWrapper probeTolerance">
-        <label :for="`preview-${suffix}-tolerance-jsonpath`">
+        <label :for="`probe-tolerance-${suffix}-tolerance-jsonpath`">
           JSON Path <span class="required">Required</span>
         </label>
         <input
@@ -116,13 +118,13 @@
           required
           v-model="toleranceJsonPath"
           @change="handleToleranceChange()"
-          :id="`preview-${suffix}-tolerance-jsonpath`"
+          :id="`probe-tolerance-${suffix}-tolerance-jsonpath`"
         />
       </div>
     </li>
     <li>
       <div class="inputWrapper probeTolerance">
-        <label :for="`preview-${suffix}-tolerance-jsonpath-expect`">
+        <label :for="`probe-tolerance-${suffix}-tolerance-jsonpath-expect`">
           Expected value
         </label>
         <input
@@ -130,7 +132,7 @@
           placeholder=""
           v-model="toleranceJsonExpect"
           @change="handleToleranceChange()"
-          :id="`preview-${suffix}-tolerance-jsonpath-expect`"
+          :id="`probe-tolerance-${suffix}-tolerance-jsonpath-expect`"
         />
         <p class="inputWrapper__help">
           Reliably will compare each value matched by the JSON Path to this
@@ -146,7 +148,7 @@
         class="inputWrapper probeTolerance"
         :class="{ 'inputWrapper--error': !isRegExPatternValid }"
       >
-        <label :for="`preview-${suffix}-tolerance-regex-pattern`">
+        <label :for="`probe-tolerance-${suffix}-tolerance-regex-pattern`">
           RegEx pattern <span class="required">Required</span>
         </label>
         <input
@@ -155,7 +157,7 @@
           required
           v-model="toleranceRegExPattern"
           @change="handleToleranceChange()"
-          :id="`preview-${suffix}-tolerance-regex-pattern`"
+          :id="`probe-tolerance-${suffix}-tolerance-regex-pattern`"
         />
         <p v-if="!isRegExPatternValid" class="inputWrapper__help">
           This doesn't seem to be a valid RegEx pattern.
@@ -164,7 +166,7 @@
     </li>
     <li>
       <div class="inputWrapper probeTolerance">
-        <label :for="`preview-${suffix}-tolerance-regex-target`">
+        <label :for="`probe-tolerance-${suffix}-tolerance-regex-target`">
           RegEx target
         </label>
         <input
@@ -172,17 +174,25 @@
           placeholder="stdout..."
           v-model="toleranceRegExTarget"
           @change="handleToleranceChange()"
-          :id="`preview-${suffix}-tolerance-regex-target`"
+          :id="`probe-tolerance-${suffix}-tolerance-regex-target`"
         />
       </div>
     </li>
   </template>
   <li v-if="type === 'probe'">
-    <button class="probeSelector" @click.prevent="openToleranceProbeSelector">
-      Select probe
-      <ChevronDown />
-    </button>
-    {{ toleranceProbeId }}
+    <div class="inputWrapper probeTolerance">
+      <label :for="`probe-tolerance-${suffix}-tolerance-regex-target`">
+        Select a probe <span class="required">Required</span>
+      </label>
+      <button
+        class="probeSelector"
+        :id="`probe-tolerance-${suffix}-tolerance-regex-target`"
+        @click.prevent="openToleranceProbeSelector"
+      >
+        {{ probeSelectButtonLabel }}
+        <ChevronDown />
+      </button>
+    </div>
     <ModalWindow
       v-if="isToleranceProbeSelectorDisplayed"
       :isUnlimited="true"
@@ -199,24 +209,54 @@
       </template>
     </ModalWindow>
   </li>
-  <li>
-    <div>Computed tolerance is of type {{ typeof tolerance }}</div>
-    <div>
-      {{ tolerance }}
-    </div>
+  <li v-if="type === 'probe' && toleranceProbeId !== ''">
+    <form class="form probeToleranceForm">
+      <h3>Probe Settings</h3>
+      <ul class="configurationFields list-reset">
+        <li
+          v-for="(field, fieldIndex) in thisProbeTemplate!.manifest
+            .spec.schema.configuration"
+          class="configurationField"
+          :key="`probe-tolerance-${suffix}-${fieldIndex}`"
+        >
+          <CreateExperimentField
+            :configuration="field"
+            :index="fieldIndex"
+            :suffix="suffix"
+            @update-configuration="updateToleranceProbeConfiguration"
+          />
+        </li>
+        <li
+          v-if="
+            thisProbeTemplate!.manifest.spec.schema.configuration.length === 0
+          "
+        >
+          <strong> This activity doesn't require any configuration. </strong>
+        </li>
+      </ul>
+    </form>
   </li>
 </template>
 
 <script setup lang="ts">
 import { toRefs, ref, computed } from "vue";
 import { useStore } from "@nanostores/vue";
+import { cloneDeep } from "lodash-es";
 
-import type { Probe } from "@/types/experiments";
+import type {
+  Configuration,
+  EnvConfiguration,
+  ExperimentDefinition,
+  Probe,
+} from "@/types/experiments";
+
+import type { Template } from "@/types/templates";
 
 import { template, fetchActionTemplate } from "@/stores/templates";
 
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
+import CreateExperimentField from "@/components/custom-templates/CreateExperimentField.vue";
 import ActivitySelector from "@/components/starters/ActivitySelector.vue";
 import ChevronDown from "@/components/svg/ChevronDown.vue";
 
@@ -242,7 +282,9 @@ const toleranceJsonExpect = ref<string>("");
 const toleranceRegExPattern = ref<string>("");
 const toleranceRegExTarget = ref<string>("");
 const toleranceProbeId = ref<string>("");
+const toleranceProbeDefinition = ref<Probe | null>(null);
 const probeTemplate = useStore(template);
+const thisProbeTemplate = ref<Template | null>(null);
 
 const isRegExPatternValid = computed<boolean>(() => {
   if (type.value !== "regex") {
@@ -291,6 +333,8 @@ const tolerance = computed<Probe["tolerance"] | null>(() => {
       type: "regex",
       pattern: toleranceRegExPattern.value,
     };
+  } else if (type.value === "probe") {
+    return toleranceProbeDefinition.value;
   } else {
     return null;
   }
@@ -312,9 +356,6 @@ const TOLERANCE_TYPES = ref<
 ]);
 
 function handleToleranceChange() {
-  console.log(
-    `New tolerance for activity ${suffix.value} at index ${index.value} is ${tolerance.value}.`
-  );
   emit("updateTolerance", index.value, tolerance.value);
 }
 
@@ -326,10 +367,6 @@ function handleIntegerToleranceChange() {
   } else {
     toleranceInteger.value = 0;
   }
-  console.log("ééé");
-  console.log(
-    `${toleranceInteger.value} is of type ${typeof toleranceInteger.value}`
-  );
   handleToleranceChange();
 }
 
@@ -343,6 +380,15 @@ function handleRangeToleranceChange() {
   handleToleranceChange();
 }
 
+const probeSelectButtonLabel = computed<string>(() => {
+  if (toleranceProbeId.value === "") {
+    return "Select probe";
+  } else if (thisProbeTemplate.value) {
+    return `[${thisProbeTemplate.value.manifest.metadata.labels[0]}] [${thisProbeTemplate.value.manifest.metadata.labels[1]}] ${thisProbeTemplate.value.manifest.metadata.name}`;
+  } else {
+    return toleranceProbeId.value;
+  }
+});
 const isToleranceProbeSelectorDisplayed = ref<boolean>(false);
 function openToleranceProbeSelector() {
   isToleranceProbeSelectorDisplayed.value = true;
@@ -351,12 +397,12 @@ function closeToleranceProbeSelector() {
   isToleranceProbeSelectorDisplayed.value = false;
 }
 async function addToleranceProbe(id: string, to: string) {
-  console.log(id);
   toleranceProbeId.value = id;
   await fetchActionTemplate(id);
-  if (probeTemplate.value) {
-    const probeExperiment = JSON.parse(
-      JSON.stringify(probeTemplate.value.manifest.spec.template)
+  thisProbeTemplate.value = cloneDeep(probeTemplate.value);
+  if (thisProbeTemplate.value) {
+    const probeExperiment: ExperimentDefinition = JSON.parse(
+      JSON.stringify(thisProbeTemplate.value.manifest.spec.template)
     );
 
     if (probeExperiment["steady-state-hypothesis"] === undefined) {
@@ -376,14 +422,80 @@ async function addToleranceProbe(id: string, to: string) {
     if (probeExperiment.method!.length === 0) {
       if (probeExperiment["steady-state-hypothesis"].probes!.length) {
         probeType = "hypothesis";
-      } else if (probeExperiment.rollbacks.length) {
-        probeType = "rollbacks";
       }
     }
 
-    // Now create the form
+    // Insert tolerance
+    if (probeType === "method") {
+      toleranceProbeDefinition.value = probeExperiment.method[0] as Probe;
+    } else if ((probeType = "hypothesis")) {
+      toleranceProbeDefinition.value = probeExperiment[
+        "steady-state-hypothesis"
+      ].probes![0] as Probe;
+    }
+
+    // Update argument value.
+    Object.keys(
+      toleranceProbeDefinition.value?.provider.arguments as {
+        [key: string]: string;
+      }
+    ).forEach((a) => {
+      const def = (probeExperiment.configuration![a] as EnvConfiguration)
+        .default;
+      if (def) {
+        (
+          toleranceProbeDefinition.value?.provider.arguments! as {
+            [key: string]: string;
+          }
+        )[a] = def;
+      } else {
+        delete (
+          toleranceProbeDefinition.value?.provider.arguments! as {
+            [key: string]: string;
+          }
+        )[a];
+      }
+    });
+
+    // Send this initial value
+    handleToleranceChange();
   }
 }
+function updateToleranceProbeConfiguration(
+  key: string,
+  type: string,
+  value:
+    | string
+    | boolean
+    | number
+    | string[]
+    | Configuration
+    | EnvConfiguration
+    | null,
+  index: number,
+  newStatus: boolean,
+  suffix: string | undefined
+) {
+  if (toleranceProbeDefinition.value?.provider.arguments) {
+    if (value) {
+      (
+        toleranceProbeDefinition.value?.provider.arguments! as {
+          [key: string]: any;
+        }
+      )[key] = value;
+    } else {
+      delete (
+        toleranceProbeDefinition.value?.provider.arguments! as {
+          [key: string]: any;
+        }
+      )[key];
+    }
+  }
+  handleToleranceChange();
+}
+const isToleranceProbeFilled = computed<boolean>(() => {
+  return false;
+});
 </script>
 
 <style lang="scss">
@@ -428,6 +540,21 @@ async function addToleranceProbe(id: string, to: string) {
     height: 1.2rem;
 
     transform: translateY(-50%);
+  }
+}
+
+.probeToleranceForm {
+  padding: var(--space-small);
+
+  border: 0.1rem solid var(--grey-400);
+  border-radius: var(--border-radius-small);
+
+  h3 {
+    font-size: 1.6rem;
+  }
+
+  > ul > li + li {
+    margin-top: var(--space-medium);
   }
 }
 </style>

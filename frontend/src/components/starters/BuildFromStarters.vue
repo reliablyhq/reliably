@@ -154,16 +154,6 @@
                 </summary>
                 <form class="form">
                   <ul class="configurationFields list-reset">
-                    <ProbeTolerance
-                      :suffix="activity.suffix"
-                      :index="index"
-                      @update-tolerance="updateTolerance"
-                    />
-                    <li>
-                      {{
-                        experiment?.["steady-state-hypothesis"]?.probes![index]
-                      }}
-                    </li>
                     <li
                       v-for="(field, fieldIndex) in activity.template.manifest
                         .spec.schema.configuration"
@@ -185,6 +175,16 @@
                       <strong>
                         This activity doesn't require any configuration.
                       </strong>
+                    </li>
+                    <ProbeTolerance
+                      :suffix="activity.suffix"
+                      :index="index"
+                      @update-tolerance="updateTolerance"
+                    />
+                    <li>
+                      {{
+                        experiment?.["steady-state-hypothesis"]?.probes![index]
+                      }}
                     </li>
                     <li class="configurationField">
                       <div class="inputWrapper inputWrapper--tick">
