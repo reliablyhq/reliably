@@ -430,12 +430,6 @@
         </button>
       </section>
     </div>
-    <div>
-      <JsonViewer
-        :json="JSON.stringify(experiment, null, 2)"
-        :force-wrap="true"
-      />
-    </div>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
   <ModalWindow
