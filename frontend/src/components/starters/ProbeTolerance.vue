@@ -243,7 +243,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, computed } from "vue";
+import { toRefs, ref, computed, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 import { cloneDeep } from "lodash-es";
 
@@ -268,13 +268,19 @@ import ChevronDown from "@/components/svg/ChevronDown.vue";
 const props = defineProps<{
   suffix: string;
   index: number;
+  fieldStatusIndex: number; // Used to update th status of parent probe
 }>();
+
+const { suffix, index, fieldStatusIndex } = toRefs(props);
 
 const emit = defineEmits<{
-  (e: "updateTolerance", index: number, value: Probe["tolerance"] | null): void;
+  (
+    e: "updateTolerance",
+    index: number,
+    value: Probe["tolerance"] | null,
+    status: { index: number; status: boolean }
+  ): void;
 }>();
-
-const { suffix, index } = toRefs(props);
 
 const type = ref<string>("string");
 const toleranceString = ref<string>("");
@@ -290,6 +296,7 @@ const toleranceProbeId = ref<string>("");
 const toleranceProbeDefinition = ref<Probe | null>(null);
 const probeTemplate = useStore(template);
 const thisProbeTemplate = ref<Template | null>(null);
+const toleranceProbeFieldsArray = ref<boolean[]>([]);
 
 const isRegExPatternValid = computed<boolean>(() => {
   if (type.value !== "regex") {
@@ -361,13 +368,19 @@ const TOLERANCE_TYPES = ref<
 ]);
 
 function handleToleranceChange() {
-  emit("updateTolerance", index.value, tolerance.value);
-}
-
-function handleNewTolerance() {
-  // console.log("handleNewTolerance");
-  // toleranceProbeFieldsArray.value = [];
-  handleToleranceChange();
+  let status = false;
+  if (type.value === "probe") {
+    status =
+      toleranceProbeId.value !== "" &&
+      toleranceProbeFieldsArray.value.every(Boolean);
+  } else {
+    status = tolerance.value !== "";
+  }
+  const emittedStatus: { index: number; status: boolean } = {
+    index: fieldStatusIndex.value,
+    status: status,
+  };
+  emit("updateTolerance", index.value, tolerance.value, emittedStatus);
 }
 
 function handleStringToleranceChange() {}
@@ -504,14 +517,15 @@ function updateToleranceProbeConfiguration(
         }
       )[key];
     }
-    console.log(key);
-    console.log(index);
-    console.log(newStatus);
     toleranceProbeFieldsArray.value[index] = newStatus;
   }
   handleToleranceChange();
 }
-const toleranceProbeFieldsArray = ref<boolean[]>([]);
+
+onMounted(() => {
+  // This emits the tolerance status and update the parent probe status.
+  handleToleranceChange();
+});
 </script>
 
 <style lang="scss">

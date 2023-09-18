@@ -179,6 +179,10 @@
                     <ProbeTolerance
                       :suffix="activity.suffix"
                       :index="index"
+                      :field-status-index="
+                        activity.template.manifest.spec.schema.configuration
+                          .length
+                      "
                       @update-tolerance="updateTolerance"
                     />
                     <li>
@@ -1105,7 +1109,11 @@ function openActivityForm(where: string, index: number) {
   }
 }
 
-function updateTolerance(index: number, value: Probe["tolerance"] | null) {
+function updateTolerance(
+  index: number,
+  value: Probe["tolerance"] | null,
+  status: { index: number; status: boolean }
+) {
   if (value === null) {
     delete experiment.value!["steady-state-hypothesis"]!.probes![index]
       .tolerance;
@@ -1113,6 +1121,8 @@ function updateTolerance(index: number, value: Probe["tolerance"] | null) {
     experiment.value!["steady-state-hypothesis"]!.probes![index].tolerance =
       value;
   }
+  fullModeTemplate.value.hypothesis[index].fieldsStatus[status.index] =
+    status.status;
 }
 
 function updateFullModeConfiguration(
