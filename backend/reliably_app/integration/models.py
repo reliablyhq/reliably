@@ -9,7 +9,10 @@ __all__ = ["Integration"]
 class Integration(Base):
     __tablename__ = "integrations"
     __mapper_args__ = {"eager_defaults": True}
-    __table_args__ = (UniqueConstraint("environment_id", "org_id"),)
+    __table_args__ = (
+        UniqueConstraint("environment_id", "org_id"),
+        UniqueConstraint("name", "org_id"),
+    )
 
     id = Column(
         UUID,
