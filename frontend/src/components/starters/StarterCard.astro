@@ -128,6 +128,7 @@ let icon: string = starter.icon !== undefined ? starter.icon : "check-circle";
     &::after {
       @include shadow;
 
+      border-radius: var(--border-radius-s);
       opacity: 0;
 
       transition: opacity 0.3s ease-in-out;

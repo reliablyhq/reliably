@@ -114,7 +114,7 @@
                   @click.prevent="addActivity('method', 'before', 0)"
                   class="activitySettings activitySettings--empty"
                 >
-                  Your method is currently empty.<br />
+                  Your turbulence section is currently empty.<br />
                   <span>Add probes and actions</span>
                 </button>
               </div>
@@ -232,7 +232,7 @@
                   @click.prevent="addActivity('hypothesis', 'before', 0)"
                   class="activitySettings activitySettings--empty"
                 >
-                  Your steady-state hypothesis is currently empty.<br />
+                  Your verification section is currently empty.<br />
                   <span>Add probes</span>
                 </button>
               </div>
@@ -336,6 +336,108 @@
                     </ul>
                   </form>
                 </details>
+              </div>
+              <button
+                @click.prevent="openHypothesisSettings"
+                class="button button--icon openExperimentStreamSettings"
+              >
+                <SettingsIcon />
+                <span class="screen-reader-text">
+                  Open Verification Settings
+                </span>
+              </button>
+              <div
+                class="experimentStreamSettings"
+                :class="{
+                  'experimentStreamSettings--hidden':
+                    !areHypothesisSettingsDisplayed,
+                }"
+              >
+                <form class="form">
+                  <div class="inputWrapper">
+                    <label for="verificationSettingsStrategy">
+                      Verification Strategy
+                    </label>
+                    <select
+                      id="verificationSettingsStrategy"
+                      name="verificationSettingsStrategy"
+                      v-model="experiment!.runtime!.hypothesis!.strategy"
+                    >
+                      <option value="default">
+                        Before and after turbulence (default)
+                      </option>
+                      <option value="before-method-only">
+                        Before turbulence
+                      </option>
+                      <option value="after-method-only">
+                        After turbulence
+                      </option>
+                      <option value="during-method-only">
+                        Once during turbulence
+                      </option>
+                      <option value="continuously">Continuously</option>
+                    </select>
+                    <p class="inputWrapper__help">
+                      When do you want to run your verification?
+                    </p>
+                  </div>
+                  <div
+                    class="inputWrapper"
+                    :class="{
+                      'inputWrapper--disabled':
+                        experiment?.runtime?.hypothesis?.strategy !==
+                        'continuously',
+                    }"
+                  >
+                    <label for="verificationSettingsFrequency">
+                      Frequency
+                      <span class="required">Required</span>
+                    </label>
+                    <input
+                      type="number"
+                      id="verificationSettingsFrequency"
+                      name="verificationSettingsFrequency"
+                      v-model="experiment!.runtime!.hypothesis!.frequency"
+                    />
+                    <p class="inputWrapper__help">
+                      Number of seconds before Reliably runs your verification
+                      again, if your strategy is "Continuously".
+                    </p>
+                  </div>
+                  <div
+                    class="inputWrapper inputWrapper--tick"
+                    :class="{
+                      'inputWrapper--disabled':
+                        experiment?.runtime?.hypothesis?.strategy !==
+                        'continuously',
+                    }"
+                  >
+                    <div>
+                      <input
+                        type="checkbox"
+                        id="verificationSettingsFailFast"
+                        name="verificationSettingsFailFast"
+                        v-model="experiment!.runtime!.hypothesis!.fail_fast"
+                      />
+                      <label for="verificationSettingsFailFast">
+                        Stop experiment if verification fails
+                      </label>
+                    </div>
+                    <p class="inputWrapper__help">
+                      If your strategy is "Continuously", decide if the
+                      experiment should stop after a failed verification.
+                    </p>
+                  </div>
+                </form>
+                <button
+                  @click.prevent="closeHypothesisSettings"
+                  class="button button--icon"
+                >
+                  <XIcon />
+                  <span class="screen-reader-text">
+                    Close Hypothesis Settings
+                  </span>
+                </button>
               </div>
             </div>
             <ActivityStreamLink :index="1" :total="3" />
@@ -453,6 +555,54 @@
                   </form>
                 </details>
               </div>
+              <button
+                class="button button--icon openExperimentStreamSettings"
+                @click.prevent="openRollbacksSettings"
+              >
+                <SettingsIcon />
+                <span class="screen-reader-text">
+                  Open Rollbacks Settings
+                </span>
+              </button>
+              <div
+                class="experimentStreamSettings"
+                :class="{
+                  'experimentStreamSettings--hidden':
+                    !areRollbacksSettingsDisplayed,
+                }"
+              >
+                <form class="form">
+                  <div class="inputWrapper">
+                    <label for="rollbacksSettingsStrategy">
+                      Rollbacks Strategy
+                    </label>
+                    <select
+                      id="rollbacksSettingsStrategy"
+                      name="rollbacksSettingsStrategy"
+                      v-model="experiment!.runtime!.rollbacks!.strategy"
+                    >
+                      <option value="default">
+                        If experiment didn't deviate (default)
+                      </option>
+                      <option value="always">Always (recommended)</option>
+                      <option value="never">Never</option>
+                      <option value="deviated">If experiment deviated</option>
+                    </select>
+                    <p class="inputWrapper__help">
+                      When do you want to run your rollbacks?
+                    </p>
+                  </div>
+                </form>
+                <button
+                  @click.prevent="closeRollbacksSettings"
+                  class="button button--icon"
+                >
+                  <XIcon />
+                  <span class="screen-reader-text">
+                    Close Rollbacks Settings
+                  </span>
+                </button>
+              </div>
             </div>
             <ActivityStreamLink :index="2" :total="3" />
           </div>
@@ -534,6 +684,7 @@ import type {
   Contributions,
   Probe,
   Action,
+  Runtime,
 } from "@/types/experiments";
 
 import type { Template } from "@/types/templates";
@@ -559,6 +710,8 @@ import ChevronDown from "@/components/svg/ChevronDown.vue";
 import PlusIcon from "@/components/svg/PlusIcon.vue";
 import TrashIcon from "@/components/svg/TrashIcon.vue";
 import HelpCircle from "@/components/svg/HelpCircle.vue";
+import SettingsIcon from "@/components/svg/SettingsIcon.vue";
+import XIcon from "@/components/svg/XIcon.vue";
 
 import { hasProp } from "@/utils/objects";
 
@@ -690,6 +843,47 @@ function setExperiment() {
         )[k] = newValue;
       }
     });
+
+    // Set experiment runtime
+    const defaultRuntime: Runtime = {
+      hypothesis: {
+        strategy: "default",
+        frequency: 1,
+        fail_fast: false,
+      },
+      rollbacks: {
+        strategy: "default",
+      },
+    };
+    if (experiment.value.runtime === undefined) {
+      experiment.value.runtime = defaultRuntime;
+    } else {
+      if (!experiment.value.runtime.rollbacks) {
+        experiment.value.runtime.rollbacks = defaultRuntime.rollbacks;
+      } else {
+        if (experiment.value.runtime.rollbacks.strategy === undefined) {
+          experiment.value.runtime.rollbacks.strategy =
+            defaultRuntime.rollbacks!.strategy;
+        }
+      }
+
+      if (!experiment.value.runtime.hypothesis) {
+        experiment.value.runtime.hypothesis = defaultRuntime.hypothesis;
+      } else {
+        if (experiment.value.runtime.hypothesis.strategy === undefined) {
+          experiment.value.runtime.hypothesis.strategy =
+            defaultRuntime.hypothesis!.strategy;
+        }
+        if (experiment.value.runtime.hypothesis.frequency === undefined) {
+          experiment.value.runtime.hypothesis.frequency =
+            defaultRuntime.hypothesis!.frequency;
+        }
+        if (experiment.value.runtime.hypothesis.fail_fast === undefined) {
+          experiment.value.runtime.hypothesis.fail_fast =
+            defaultRuntime.hypothesis!.fail_fast;
+        }
+      }
+    }
   }
 }
 
@@ -901,6 +1095,14 @@ function closePopulateHypothesis() {
   isPopulateHypothesisDisplayed.value = false;
 }
 
+const areHypothesisSettingsDisplayed = ref<boolean>(false);
+function openHypothesisSettings() {
+  areHypothesisSettingsDisplayed.value = true;
+}
+function closeHypothesisSettings() {
+  areHypothesisSettingsDisplayed.value = false;
+}
+
 const populateIndex = ref<number | null>(null);
 const populateType = ref<string | null>(null);
 
@@ -918,6 +1120,14 @@ function openPopulateRollbacks() {
 }
 function closePopulateRollbacks() {
   isPopulateRollbacksDisplayed.value = false;
+}
+
+const areRollbacksSettingsDisplayed = ref<boolean>(false);
+function openRollbacksSettings() {
+  areRollbacksSettingsDisplayed.value = true;
+}
+function closeRollbacksSettings() {
+  areRollbacksSettingsDisplayed.value = false;
 }
 
 const everyForm = ref([]);
@@ -1340,6 +1550,8 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
+@use "../../styles/abstracts/mixins" as *;
+
 .buildFromStarters {
   header > div {
     display: flex;
@@ -1458,7 +1670,7 @@ onMounted(async () => {
 
     display: flex;
     align-items: flex-start;
-    min-height: 27rem;
+    min-height: 30rem;
     overflow-x: auto;
     padding: var(--space-large);
 
@@ -1470,6 +1682,55 @@ onMounted(async () => {
     // margin-top: var(--space-small);
     // margin-bottom: var(--space-medium);
     // width: 40rem;
+
+    .openExperimentStreamSettings {
+      position: absolute;
+      top: var(--space-small);
+      right: var(--space-small);
+    }
+
+    .experimentStreamSettings {
+      position: absolute;
+      top: 0;
+      right: var(--space-small);
+      z-index: 2;
+
+      height: calc(100% - var(--space-small));
+      width: 40rem;
+
+      background-color: white;
+      border-radius: 0 0 var(--border-radius-m) var(--border-radius-m);
+      // box-shadow: var(--box-shadow-diffuse);
+
+      transition: all 0.2s ease-in-out;
+
+      &--hidden {
+        pointer-events: none;
+
+        opacity: 0;
+        transform: translateY(-110%);
+      }
+
+      &::after {
+        @include shadow;
+
+        border-radius: 0 0 var(--border-radius-m) var(--border-radius-m);
+      }
+
+      > button {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.6rem;
+
+        background-color: transparent;
+      }
+
+      form {
+        max-height: 100%;
+        overflow-y: auto;
+        padding: var(--space-small);
+      }
+    }
 
     .activityWrapper {
       flex: 0 0 auto;

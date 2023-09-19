@@ -408,6 +408,8 @@ onMounted(() => {
 
       &::after {
         @include shadow;
+
+        border-radius: var(--border-radius-s);
       }
     }
 

@@ -6,7 +6,7 @@
       class="dashboardAction dashboardAction--starter"
     >
       <div class="dashboardAction__content">
-        <h3>Discover Workflows</h3>
+        <h3>Experiments Builder</h3>
         <p>Kickstart your reliability journey</p>
       </div>
       <div class="dashboardAction__icon"><ZapIcon /></div>

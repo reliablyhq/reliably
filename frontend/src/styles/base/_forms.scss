@@ -50,6 +50,13 @@
       margin-top: 2.4rem;
     }
 
+    &--disabled {
+      pointer-events: none;
+
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     &--wide {
       max-width: unset;
     }

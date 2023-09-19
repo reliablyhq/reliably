@@ -22,6 +22,8 @@
 
   &::after {
     @include shadow;
+
+    border-radius: var(--border-radius-s);
   }
 
   &:hover {
@@ -34,8 +36,8 @@
     }
   }
 
-  &:focus {
-    outline: 0.2rem solid var(--blue-500);
+  &:focus-visible {
+    outline: 0.2rem solid var(--pink-500);
     outline-offset: 0.1rem;
   }
 
