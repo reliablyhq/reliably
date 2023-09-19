@@ -337,6 +337,12 @@
                   </form>
                 </details>
               </div>
+              <button class="button button--icon openExperimentStreamSettings">
+                <SettingsIcon />
+                <span class="screen-reader-text">
+                  Open Verification Settings
+                </span>
+              </button>
             </div>
             <ActivityStreamLink :index="1" :total="3" />
           </div>
@@ -453,6 +459,12 @@
                   </form>
                 </details>
               </div>
+              <button class="button button--icon openExperimentStreamSettings">
+                <SettingsIcon />
+                <span class="screen-reader-text">
+                  Open Rollbacks Settings
+                </span>
+              </button>
             </div>
             <ActivityStreamLink :index="2" :total="3" />
           </div>
@@ -559,6 +571,7 @@ import ChevronDown from "@/components/svg/ChevronDown.vue";
 import PlusIcon from "@/components/svg/PlusIcon.vue";
 import TrashIcon from "@/components/svg/TrashIcon.vue";
 import HelpCircle from "@/components/svg/HelpCircle.vue";
+import SettingsIcon from "@/components/svg/SettingsIcon.vue";
 
 import { hasProp } from "@/utils/objects";
 
@@ -901,6 +914,14 @@ function closePopulateHypothesis() {
   isPopulateHypothesisDisplayed.value = false;
 }
 
+const areHypothesisSettingsDisplayed = ref<boolean>(false);
+function openHypothesisSettings() {
+  areHypothesisSettingsDisplayed.value = true;
+}
+function closeHypothesisSettings() {
+  areHypothesisSettingsDisplayed.value = false;
+}
+
 const populateIndex = ref<number | null>(null);
 const populateType = ref<string | null>(null);
 
@@ -918,6 +939,14 @@ function openPopulateRollbacks() {
 }
 function closePopulateRollbacks() {
   isPopulateRollbacksDisplayed.value = false;
+}
+
+const areRollbacksSettingsDisplayed = ref<boolean>(false);
+function openRollbacksSettings() {
+  areRollbacksSettingsDisplayed.value = true;
+}
+function closeRollbacksSettings() {
+  areRollbacksSettingsDisplayed.value = false;
 }
 
 const everyForm = ref([]);
@@ -1470,6 +1499,12 @@ onMounted(async () => {
     // margin-top: var(--space-small);
     // margin-bottom: var(--space-medium);
     // width: 40rem;
+
+    .openExperimentStreamSettings {
+      position: absolute;
+      top: var(--space-small);
+      right: var(--space-small);
+    }
 
     .activityWrapper {
       flex: 0 0 auto;
