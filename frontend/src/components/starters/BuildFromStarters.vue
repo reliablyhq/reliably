@@ -114,7 +114,7 @@
                   @click.prevent="addActivity('method', 'before', 0)"
                   class="activitySettings activitySettings--empty"
                 >
-                  Your method is currently empty.<br />
+                  Your turbulence section is currently empty.<br />
                   <span>Add probes and actions</span>
                 </button>
               </div>
@@ -232,7 +232,7 @@
                   @click.prevent="addActivity('hypothesis', 'before', 0)"
                   class="activitySettings activitySettings--empty"
                 >
-                  Your steady-state hypothesis is currently empty.<br />
+                  Your verification section is currently empty.<br />
                   <span>Add probes</span>
                 </button>
               </div>
