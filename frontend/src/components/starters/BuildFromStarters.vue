@@ -95,6 +95,119 @@
     <div class="buildFromStarters__form">
       <div>
         <section class="experimentWorkflow">
+          <div ref="methodWrapper">
+            <h3>Method</h3>
+            <p>
+              The method is the core of your experiments. You can use actions
+              and probes here.
+            </p>
+            <div class="experimentStream">
+              <div
+                v-if="fullModeTemplate.method.length === 0"
+                class="activityWrapper"
+              >
+                <button
+                  @click.prevent="addActivity('method', 'before', 0)"
+                  class="activitySettings activitySettings--empty"
+                >
+                  Your method is currently empty.<br />
+                  <span>Add probes and actions</span>
+                </button>
+              </div>
+              <div
+                v-for="(activity, index) in fullModeTemplate.method"
+                class="activityWrapper"
+                :key="`m-${index}`"
+              >
+                <details ref="everyForm" class="activitySettings" open>
+                  <summary class="activitySettings__header">
+                    <ActivityFormStatus :array="activity.fieldsStatus" />
+                    <ActivityHeader :activity="getActivityMeta(activity)" />
+                    <span class="activitySettings__chevron"
+                      ><ChevronDown
+                    /></span>
+                    <button
+                      v-if="index === 0"
+                      class="activitySettings__add activitySettings__add--before hasTooltip hasTooltip--top-center"
+                      label="Add before"
+                      aria-label="Add before"
+                      @click.prevent="addActivity('method', 'before', index)"
+                    >
+                      <PlusIcon />
+                      <span class="screen-reader-text">Add before</span>
+                    </button>
+                    <button
+                      class="activitySettings__add activitySettings__add--after hasTooltip hasTooltip--top-center"
+                      label="Add after"
+                      aria-label="Add after"
+                      @click.prevent="addActivity('method', 'after', index)"
+                    >
+                      <PlusIcon />
+                      <span class="screen-reader-text">Add after</span>
+                    </button>
+                    <button
+                      class="activitySettings__remove button button--icon hasTooltip hasTooltip--top-center"
+                      label="Remove activity"
+                      aria-label="Remove activity"
+                      @click.prevent="removeActivity('method', index)"
+                    >
+                      <TrashIcon />
+                    </button>
+                    <ActivityLink
+                      :index="index"
+                      :total="fullModeTemplate.method.length"
+                    />
+                  </summary>
+                  <form class="form">
+                    <ul class="configurationFields list-reset">
+                      <li
+                        v-for="(field, fieldIndex) in activity.template.manifest
+                          .spec.schema.configuration"
+                        class="configurationField"
+                        :key="`m-${activity.suffix}-${fieldIndex}`"
+                      >
+                        <CreateExperimentField
+                          :configuration="field"
+                          :index="fieldIndex"
+                          :suffix="activity.suffix"
+                          @update-configuration="updateFullModeConfiguration"
+                        />
+                      </li>
+                      <li
+                        v-if="
+                          temp.manifest.spec.schema.configuration.length === 0
+                        "
+                      >
+                        <strong>
+                          This activity doesn't require any configuration.
+                        </strong>
+                      </li>
+                      <li class="configurationField">
+                        <div class="inputWrapper inputWrapper--tick">
+                          <div>
+                            <input
+                              type="checkbox"
+                              value="true"
+                              v-model="
+                                fullModeTemplate.method[index].background
+                              "
+                              @change="handleBackgroundChange('method', index)"
+                              :id="`preview-${activity.suffix}-background`"
+                            />
+                            <label
+                              :for="`preview-${activity.suffix}-background`"
+                            >
+                              Run in the background
+                            </label>
+                          </div>
+                        </div>
+                      </li>
+                    </ul>
+                  </form>
+                </details>
+              </div>
+            </div>
+          </div>
           <div ref="hypothesisWrapper">
             <h3>Steady-State Hypothesis</h3>
             <p>
@@ -200,119 +313,6 @@
                               @change="
                                 handleBackgroundChange('hypothesis', index)
                               "
-                              :id="`preview-${activity.suffix}-background`"
-                            />
-                            <label
-                              :for="`preview-${activity.suffix}-background`"
-                            >
-                              Run in the background
-                            </label>
-                          </div>
-                        </div>
-                      </li>
-                    </ul>
-                  </form>
-                </details>
-              </div>
-            </div>
-          </div>
-          <div ref="methodWrapper">
-            <h3>Method</h3>
-            <p>
-              The method is the core of your experiments. You can use actions
-              and probes here.
-            </p>
-            <div class="experimentStream">
-              <div
-                v-if="fullModeTemplate.method.length === 0"
-                class="activityWrapper"
-              >
-                <button
-                  @click.prevent="addActivity('method', 'before', 0)"
-                  class="activitySettings activitySettings--empty"
-                >
-                  Your method is currently empty.<br />
-                  <span>Add probes and actions</span>
-                </button>
-              </div>
-              <div
-                v-for="(activity, index) in fullModeTemplate.method"
-                class="activityWrapper"
-                :key="`m-${index}`"
-              >
-                <details ref="everyForm" class="activitySettings" open>
-                  <summary class="activitySettings__header">
-                    <ActivityFormStatus :array="activity.fieldsStatus" />
-                    <ActivityHeader :activity="getActivityMeta(activity)" />
-                    <span class="activitySettings__chevron"
-                      ><ChevronDown
-                    /></span>
-                    <button
-                      v-if="index === 0"
-                      class="activitySettings__add activitySettings__add--before hasTooltip hasTooltip--top-center"
-                      label="Add before"
-                      aria-label="Add before"
-                      @click.prevent="addActivity('method', 'before', index)"
-                    >
-                      <PlusIcon />
-                      <span class="screen-reader-text">Add before</span>
-                    </button>
-                    <button
-                      class="activitySettings__add activitySettings__add--after hasTooltip hasTooltip--top-center"
-                      label="Add after"
-                      aria-label="Add after"
-                      @click.prevent="addActivity('method', 'after', index)"
-                    >
-                      <PlusIcon />
-                      <span class="screen-reader-text">Add after</span>
-                    </button>
-                    <button
-                      class="activitySettings__remove button button--icon hasTooltip hasTooltip--top-center"
-                      label="Remove activity"
-                      aria-label="Remove activity"
-                      @click.prevent="removeActivity('method', index)"
-                    >
-                      <TrashIcon />
-                    </button>
-                    <ActivityLink
-                      :index="index"
-                      :total="fullModeTemplate.method.length"
-                    />
-                  </summary>
-                  <form class="form">
-                    <ul class="configurationFields list-reset">
-                      <li
-                        v-for="(field, fieldIndex) in activity.template.manifest
-                          .spec.schema.configuration"
-                        class="configurationField"
-                        :key="`m-${activity.suffix}-${fieldIndex}`"
-                      >
-                        <CreateExperimentField
-                          :configuration="field"
-                          :index="fieldIndex"
-                          :suffix="activity.suffix"
-                          @update-configuration="updateFullModeConfiguration"
-                        />
-                      </li>
-                      <li
-                        v-if="
-                          temp.manifest.spec.schema.configuration.length === 0
-                        "
-                      >
-                        <strong>
-                          This activity doesn't require any configuration.
-                        </strong>
-                      </li>
-                      <li class="configurationField">
-                        <div class="inputWrapper inputWrapper--tick">
-                          <div>
-                            <input
-                              type="checkbox"
-                              value="true"
-                              v-model="
-                                fullModeTemplate.method[index].background
-                              "
-                              @change="handleBackgroundChange('method', index)"
                               :id="`preview-${activity.suffix}-background`"
                             />
                             <label
