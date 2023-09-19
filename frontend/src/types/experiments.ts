@@ -43,6 +43,8 @@ export interface HypothesisRuntime {
     | "during-method-only"
     | "continuously"
     | "continously";
+  frequency?: number;
+  fail_fast?: boolean;
 }
 
 export interface RollbacksRuntime {

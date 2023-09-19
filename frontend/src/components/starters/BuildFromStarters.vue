@@ -361,6 +361,7 @@
                     <select
                       id="verificationSettingsStrategy"
                       name="verificationSettingsStrategy"
+                      v-model="experiment!.runtime!.hypothesis!.strategy"
                     >
                       <option value="default">
                         Before and after turbulence (default)
@@ -380,26 +381,43 @@
                       When do you want to run your verification?
                     </p>
                   </div>
-                  <div class="inputWrapper">
+                  <div
+                    class="inputWrapper"
+                    :class="{
+                      'inputWrapper--disabled':
+                        experiment?.runtime?.hypothesis?.strategy !==
+                        'continuously',
+                    }"
+                  >
                     <label for="verificationSettingsFrequency">
                       Frequency
+                      <span class="required">Required</span>
                     </label>
                     <input
                       type="number"
                       id="verificationSettingsFrequency"
                       name="verificationSettingsFrequency"
+                      v-model="experiment!.runtime!.hypothesis!.frequency"
                     />
                     <p class="inputWrapper__help">
                       Number of seconds before Reliably runs your verification
                       again, if your strategy is "Continuously".
                     </p>
                   </div>
-                  <div class="inputWrapper inputWrapper--tick">
+                  <div
+                    class="inputWrapper inputWrapper--tick"
+                    :class="{
+                      'inputWrapper--disabled':
+                        experiment?.runtime?.hypothesis?.strategy !==
+                        'continuously',
+                    }"
+                  >
                     <div>
                       <input
                         type="checkbox"
                         id="verificationSettingsFailFast"
                         name="verificationSettingsFailFast"
+                        v-model="experiment!.runtime!.hypothesis!.fail_fast"
                       />
                       <label for="verificationSettingsFailFast">
                         Stop experiment if verification fails
@@ -561,6 +579,7 @@
                     <select
                       id="rollbacksSettingsStrategy"
                       name="rollbacksSettingsStrategy"
+                      v-model="experiment!.runtime!.rollbacks!.strategy"
                     >
                       <option value="default">
                         If experiment didn't deviate (default)
@@ -665,6 +684,7 @@ import type {
   Contributions,
   Probe,
   Action,
+  Runtime,
 } from "@/types/experiments";
 
 import type { Template } from "@/types/templates";
@@ -823,6 +843,47 @@ function setExperiment() {
         )[k] = newValue;
       }
     });
+
+    // Set experiment runtime
+    const defaultRuntime: Runtime = {
+      hypothesis: {
+        strategy: "default",
+        frequency: 1,
+        fail_fast: false,
+      },
+      rollbacks: {
+        strategy: "default",
+      },
+    };
+    if (experiment.value.runtime === undefined) {
+      experiment.value.runtime = defaultRuntime;
+    } else {
+      if (!experiment.value.runtime.rollbacks) {
+        experiment.value.runtime.rollbacks = defaultRuntime.rollbacks;
+      } else {
+        if (experiment.value.runtime.rollbacks.strategy === undefined) {
+          experiment.value.runtime.rollbacks.strategy =
+            defaultRuntime.rollbacks!.strategy;
+        }
+      }
+
+      if (!experiment.value.runtime.hypothesis) {
+        experiment.value.runtime.hypothesis = defaultRuntime.hypothesis;
+      } else {
+        if (experiment.value.runtime.hypothesis.strategy === undefined) {
+          experiment.value.runtime.hypothesis.strategy =
+            defaultRuntime.hypothesis!.strategy;
+        }
+        if (experiment.value.runtime.hypothesis.frequency === undefined) {
+          experiment.value.runtime.hypothesis.frequency =
+            defaultRuntime.hypothesis!.frequency;
+        }
+        if (experiment.value.runtime.hypothesis.fail_fast === undefined) {
+          experiment.value.runtime.hypothesis.fail_fast =
+            defaultRuntime.hypothesis!.fail_fast;
+        }
+      }
+    }
   }
 }
 
