@@ -55,8 +55,8 @@ const isOutputVisible = computed<boolean>(() => {
 
   &__port {
     position: relative;
-    height: 2.6rem;
-    width: 2.6rem;
+    height: 2.2rem;
+    width: 2.2rem;
     z-index: 2;
 
     background-image: linear-gradient(
@@ -84,8 +84,8 @@ const isOutputVisible = computed<boolean>(() => {
     }
 
     &::before {
-      height: 2.5rem;
-      width: 2.5rem;
+      height: 2.1rem;
+      width: 2.1rem;
 
       background-color: var(--section-background);
     }
