@@ -96,11 +96,15 @@
       <div>
         <section class="experimentWorkflow">
           <div ref="methodWrapper">
-            <h3>Method</h3>
-            <p>
-              The method is the core of your experiments. You can use actions
-              and probes here.
-            </p>
+            <h3>
+              Turbulence
+              <span
+                class="hasTooltip hasTooltip--center-right"
+                aria-label="Turbulence is the core of your experiments. Use actions to interact with your system and probes to measure the result."
+              >
+                <HelpCircle />
+              </span>
+            </h3>
             <div class="experimentStream">
               <div
                 v-if="fullModeTemplate.method.length === 0"
@@ -207,12 +211,18 @@
                 </details>
               </div>
             </div>
+            <ActivityStreamLink :index="0" :total="3" />
           </div>
           <div ref="hypothesisWrapper">
-            <h3>Steady-State Hypothesis</h3>
-            <p>
-              These probes will run before and after your experiment method.
-            </p>
+            <h3>
+              Verification
+              <span
+                class="hasTooltip hasTooltip--center-right"
+                aria-label="Verify your systems state with probes before and after the turbulence phase."
+              >
+                <HelpCircle />
+              </span>
+            </h3>
             <div class="experimentStream">
               <div
                 v-if="fullModeTemplate.hypothesis.length === 0"
@@ -328,13 +338,18 @@
                 </details>
               </div>
             </div>
+            <ActivityStreamLink :index="1" :total="3" />
           </div>
           <div ref="rollbacksWrapper">
-            <h3>Rollbacks</h3>
-            <p>
-              These actions will run after your method, for example to put your
-              system back into its original state.
-            </p>
+            <h3>
+              Rollbacks
+              <span
+                class="hasTooltip hasTooltip--center-right"
+                aria-label="Use rollbacks at the end of your experiments to play actions that will put it back in its original state."
+              >
+                <HelpCircle />
+              </span>
+            </h3>
             <div class="experimentStream">
               <div
                 v-if="fullModeTemplate.rollbacks.length === 0"
@@ -439,6 +454,7 @@
                 </details>
               </div>
             </div>
+            <ActivityStreamLink :index="2" :total="3" />
           </div>
         </section>
       </div>
@@ -532,6 +548,7 @@ import ActivitySelector from "@/components/starters/ActivitySelector.vue";
 import ActivityHeader from "@/components/starters/ActivityHeader.vue";
 import ActivityFormStatus from "@/components/starters/ActivityFormStatus.vue";
 import ActivityLink from "@/components/starters/ActivityLink.vue";
+import ActivityStreamLink from "@/components/starters/ActivityStreamLink.vue";
 import ProbeTolerance from "@/components/starters/ProbeTolerance.vue";
 import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
@@ -541,6 +558,7 @@ import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import ChevronDown from "@/components/svg/ChevronDown.vue";
 import PlusIcon from "@/components/svg/PlusIcon.vue";
 import TrashIcon from "@/components/svg/TrashIcon.vue";
+import HelpCircle from "@/components/svg/HelpCircle.vue";
 
 import { hasProp } from "@/utils/objects";
 
@@ -1419,9 +1437,25 @@ onMounted(async () => {
     display: flex;
     flex-direction: column;
     gap: var(--space-large);
+
+    > div {
+      position: relative;
+    }
+
+    h3 {
+      display: flex;
+      gap: 0.6rem;
+
+      span,
+      svg {
+        height: 1.8rem;
+      }
+    }
   }
 
   .experimentStream {
+    position: relative;
+
     display: flex;
     align-items: flex-start;
     min-height: 32rem;

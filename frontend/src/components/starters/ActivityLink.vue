@@ -34,10 +34,16 @@ const isOutputVisible = computed<boolean>(() => {
   transform: translate(-50%, -50%);
 
   &--input {
+    --rightColor: transparent;
+    --leftColor: var(--grey-400);
+
     left: 0;
   }
 
   &--output {
+    --rightColor: var(--grey-400);
+    --leftColor: transparent;
+
     left: 100%;
   }
 
@@ -49,10 +55,10 @@ const isOutputVisible = computed<boolean>(() => {
 
     background-image: linear-gradient(
       90deg,
-      transparent 0,
-      transparent 50%,
-      var(--grey-400) 50%,
-      var(--grey-400) 100%
+      var(--leftColor) 0,
+      var(--leftColor) 50%,
+      var(--rightColor) 50%,
+      var(--rightColor) 100%
     );
     border-radius: 50%;
 
