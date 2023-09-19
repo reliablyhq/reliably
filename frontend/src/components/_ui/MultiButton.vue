@@ -86,6 +86,8 @@ function handleAction(action: string) {
 
     &::after {
       @include shadow;
+
+      border-radius: var(--border-radius-s);
     }
 
     &:hover {
@@ -122,6 +124,8 @@ function handleAction(action: string) {
 
     &::after {
       @include shadow;
+
+      border-radius: var(--border-radius-s);
     }
 
     li {

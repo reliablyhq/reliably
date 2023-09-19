@@ -337,12 +337,90 @@
                   </form>
                 </details>
               </div>
-              <button class="button button--icon openExperimentStreamSettings">
+              <button
+                @click.prevent="openHypothesisSettings"
+                class="button button--icon openExperimentStreamSettings"
+              >
                 <SettingsIcon />
                 <span class="screen-reader-text">
                   Open Verification Settings
                 </span>
               </button>
+              <div
+                class="experimentStreamSettings"
+                :class="{
+                  'experimentStreamSettings--hidden':
+                    !areHypothesisSettingsDisplayed,
+                }"
+              >
+                <form class="form">
+                  <div class="inputWrapper">
+                    <label for="verificationSettingsStrategy">
+                      Verification Strategy
+                    </label>
+                    <select
+                      id="verificationSettingsStrategy"
+                      name="verificationSettingsStrategy"
+                    >
+                      <option value="default">
+                        Before and after turbulence (default)
+                      </option>
+                      <option value="before-method-only">
+                        Before turbulence
+                      </option>
+                      <option value="after-method-only">
+                        After turbulence
+                      </option>
+                      <option value="during-method-only">
+                        Once during turbulence
+                      </option>
+                      <option value="continuously">Continuously</option>
+                    </select>
+                    <p class="inputWrapper__help">
+                      When do you want to run your verification?
+                    </p>
+                  </div>
+                  <div class="inputWrapper">
+                    <label for="verificationSettingsFrequency">
+                      Frequency
+                    </label>
+                    <input
+                      type="number"
+                      id="verificationSettingsFrequency"
+                      name="verificationSettingsFrequency"
+                    />
+                    <p class="inputWrapper__help">
+                      Number of seconds before Reliably runs your verification
+                      again, if your strategy is "Continuously".
+                    </p>
+                  </div>
+                  <div class="inputWrapper inputWrapper--tick">
+                    <div>
+                      <input
+                        type="checkbox"
+                        id="verificationSettingsFailFast"
+                        name="verificationSettingsFailFast"
+                      />
+                      <label for="verificationSettingsFailFast">
+                        Stop experiment if verification fails
+                      </label>
+                    </div>
+                    <p class="inputWrapper__help">
+                      If your strategy is "Continuously", decide if the
+                      experiment should stop after a failed verification.
+                    </p>
+                  </div>
+                </form>
+                <button
+                  @click.prevent="closeHypothesisSettings"
+                  class="button button--icon"
+                >
+                  <XIcon />
+                  <span class="screen-reader-text">
+                    Close Hypothesis Settings
+                  </span>
+                </button>
+              </div>
             </div>
             <ActivityStreamLink :index="1" :total="3" />
           </div>
@@ -459,12 +537,53 @@
                   </form>
                 </details>
               </div>
-              <button class="button button--icon openExperimentStreamSettings">
+              <button
+                class="button button--icon openExperimentStreamSettings"
+                @click.prevent="openRollbacksSettings"
+              >
                 <SettingsIcon />
                 <span class="screen-reader-text">
                   Open Rollbacks Settings
                 </span>
               </button>
+              <div
+                class="experimentStreamSettings"
+                :class="{
+                  'experimentStreamSettings--hidden':
+                    !areRollbacksSettingsDisplayed,
+                }"
+              >
+                <form class="form">
+                  <div class="inputWrapper">
+                    <label for="rollbacksSettingsStrategy">
+                      Rollbacks Strategy
+                    </label>
+                    <select
+                      id="rollbacksSettingsStrategy"
+                      name="rollbacksSettingsStrategy"
+                    >
+                      <option value="default">
+                        If experiment didn't deviate (default)
+                      </option>
+                      <option value="always">Always (recommended)</option>
+                      <option value="never">Never</option>
+                      <option value="deviated">If experiment deviated</option>
+                    </select>
+                    <p class="inputWrapper__help">
+                      When do you want to run your rollbacks?
+                    </p>
+                  </div>
+                </form>
+                <button
+                  @click.prevent="closeRollbacksSettings"
+                  class="button button--icon"
+                >
+                  <XIcon />
+                  <span class="screen-reader-text">
+                    Close Rollbacks Settings
+                  </span>
+                </button>
+              </div>
             </div>
             <ActivityStreamLink :index="2" :total="3" />
           </div>
@@ -572,6 +691,7 @@ import PlusIcon from "@/components/svg/PlusIcon.vue";
 import TrashIcon from "@/components/svg/TrashIcon.vue";
 import HelpCircle from "@/components/svg/HelpCircle.vue";
 import SettingsIcon from "@/components/svg/SettingsIcon.vue";
+import XIcon from "@/components/svg/XIcon.vue";
 
 import { hasProp } from "@/utils/objects";
 
@@ -1369,6 +1489,8 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
+@use "../../styles/abstracts/mixins" as *;
+
 .buildFromStarters {
   header > div {
     display: flex;
@@ -1487,7 +1609,7 @@ onMounted(async () => {
 
     display: flex;
     align-items: flex-start;
-    min-height: 27rem;
+    min-height: 30rem;
     overflow-x: auto;
     padding: var(--space-large);
 
@@ -1504,6 +1626,49 @@ onMounted(async () => {
       position: absolute;
       top: var(--space-small);
       right: var(--space-small);
+    }
+
+    .experimentStreamSettings {
+      position: absolute;
+      top: 0;
+      right: var(--space-small);
+      z-index: 2;
+
+      height: calc(100% - var(--space-small));
+      width: 40rem;
+
+      background-color: white;
+      border-radius: 0 0 var(--border-radius-m) var(--border-radius-m);
+      // box-shadow: var(--box-shadow-diffuse);
+
+      transition: all 0.2s ease-in-out;
+
+      &--hidden {
+        pointer-events: none;
+
+        opacity: 0;
+        transform: translateY(-110%);
+      }
+
+      &::after {
+        @include shadow;
+
+        border-radius: 0 0 var(--border-radius-m) var(--border-radius-m);
+      }
+
+      > button {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.6rem;
+
+        background-color: transparent;
+      }
+
+      form {
+        max-height: 100%;
+        overflow-y: auto;
+        padding: var(--space-small);
+      }
     }
 
     .activityWrapper {
