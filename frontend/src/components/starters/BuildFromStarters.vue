@@ -1709,24 +1709,26 @@ function updateFullModeConfiguration(
 function postProcessExperiment(e: ExperimentDefinition) {
   if (e.configuration !== undefined) {
     const keys = Object.keys(e.configuration);
+    const keysCopy = [...keys];
     const ssh = e["steady-state-hypothesis"];
     const method = e.method;
     const rollbacks = e.rollbacks;
-    const argsArrays = [];
+    const activitiesArray = [];
     if (ssh !== undefined && ssh.probes !== undefined && ssh.probes.length) {
-      argsArrays.push(ssh.probes[0]);
+      activitiesArray.push(...ssh.probes);
     }
     if (method !== undefined && method.length) {
-      argsArrays.push(method[0]);
+      activitiesArray.push(...method);
     }
     if (rollbacks !== undefined && rollbacks?.length) {
-      argsArrays.push(rollbacks[0]);
+      activitiesArray.push(...rollbacks);
     }
-    argsArrays.forEach((arr) => {
-      const args = arr.provider.arguments;
+    activitiesArray.forEach((a) => {
+      const args = a.provider.arguments;
       if (args !== undefined) {
-        keys.forEach((key) => {
+        keysCopy.forEach((key) => {
           if (
+            e.configuration![key] &&
             (e.configuration![key] as EnvConfiguration).default === undefined
           ) {
             delete (args as { [key: string]: string })[key];
