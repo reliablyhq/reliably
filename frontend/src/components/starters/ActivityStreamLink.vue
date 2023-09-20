@@ -18,14 +18,11 @@
 import { toRefs, computed } from "vue";
 
 const props = defineProps<{
-  index?: number;
-  total?: number;
-  type?: string;
   first?: boolean;
   last?: boolean;
 }>();
 
-const { index, total, type, first, last } = toRefs(props);
+const { first, last } = toRefs(props);
 
 const isInputVisible = computed<boolean>(() => {
   return first === undefined || !first.value;

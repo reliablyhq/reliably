@@ -858,7 +858,6 @@ import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
-import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import ChevronDown from "@/components/svg/ChevronDown.vue";
 import PlusIcon from "@/components/svg/PlusIcon.vue";
 import TrashIcon from "@/components/svg/TrashIcon.vue";
@@ -1130,32 +1129,6 @@ function handleBackgroundChange(where: string, index: number) {
     }
   }
 }
-
-// const toleranceTypes = ref<
-//   {
-//     label: string;
-//     value: string;
-//   }[]
-// >([
-//   { label: "String", value: "string" },
-//   { label: "Integer", value: "integer" },
-//   { label: "Range", value: "range" },
-//   { label: "Boolean", value: "boolean" },
-//   { label: "Regex", value: "regex" },
-//   { label: "JSON Path", value: "jsonpath" },
-//   { label: "Probe", value: "probe" },
-// ]);
-// function handleToleranceTypeChange(index: number) {
-//   console.log(
-//     `Tolerance type for index ${index} is now ${fullModeTemplate.value.hypothesis[index].toleranceType}`
-//   );
-// }
-
-// function handleToleranceChange(index: number) {
-//   console.log(
-//     `Tolerance for index ${index} is now ${fullModeTemplate.value.hypothesis[index].tolerance}`
-//   );
-// }
 
 function setRequiredFieldStatus(t: Template): boolean[] {
   const arr: boolean[] = [];
