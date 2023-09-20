@@ -95,6 +95,128 @@
     <div class="buildFromStarters__form">
       <div>
         <section class="experimentWorkflow">
+          <div ref="warmupWrapper">
+            <h3>
+              Warm up
+              <span
+                class="hasTooltip hasTooltip--center-right"
+                aria-label="Prepare your system for the experiment turbulence. While this phase is optional, people like to use it to inject traffic, set up some resources, or any other action or probe you want to run before turbulence."
+              >
+                <HelpCircle />
+              </span>
+            </h3>
+            <div class="experimentStreamWrapper">
+              <div class="experimentStream">
+                <div
+                  v-if="fullModeTemplate.warmup.length === 0"
+                  class="activityWrapper"
+                >
+                  <button
+                    @click.prevent="addActivity('warmup', 'before', 0)"
+                    class="activitySettings activitySettings--empty"
+                  >
+                    Your warm up section is currently empty.<br />
+                    <span>Add probes and actions</span>
+                  </button>
+                </div>
+                <div
+                  v-for="(activity, index) in fullModeTemplate.warmup"
+                  class="activityWrapper"
+                  :key="`m-${index}`"
+                >
+                  <details ref="everyForm" class="activitySettings" open>
+                    <summary class="activitySettings__header">
+                      <ActivityFormStatus :array="activity.fieldsStatus" />
+                      <ActivityHeader :activity="getActivityMeta(activity)" />
+                      <span class="activitySettings__chevron"
+                        ><ChevronDown
+                      /></span>
+                      <button
+                        v-if="index === 0"
+                        class="activitySettings__add activitySettings__add--before hasTooltip hasTooltip--top-center"
+                        label="Add before"
+                        aria-label="Add before"
+                        @click.prevent="addActivity('warmup', 'before', index)"
+                      >
+                        <PlusIcon />
+                        <span class="screen-reader-text">Add before</span>
+                      </button>
+                      <button
+                        class="activitySettings__add activitySettings__add--after hasTooltip hasTooltip--top-center"
+                        label="Add after"
+                        aria-label="Add after"
+                        @click.prevent="addActivity('warmup', 'after', index)"
+                      >
+                        <PlusIcon />
+                        <span class="screen-reader-text">Add after</span>
+                      </button>
+                      <button
+                        class="activitySettings__remove button button--icon hasTooltip hasTooltip--top-center"
+                        label="Remove activity"
+                        aria-label="Remove activity"
+                        @click.prevent="removeActivity('warmup', index)"
+                      >
+                        <TrashIcon />
+                      </button>
+                      <ActivityLink
+                        :index="index"
+                        :total="fullModeTemplate.warmup.length"
+                      />
+                    </summary>
+                    <form class="form">
+                      <ul class="configurationFields list-reset">
+                        <li
+                          v-for="(field, fieldIndex) in activity.template
+                            .manifest.spec.schema.configuration"
+                          class="configurationField"
+                          :key="`m-${activity.suffix}-${fieldIndex}`"
+                        >
+                          <CreateExperimentField
+                            :configuration="field"
+                            :index="fieldIndex"
+                            :suffix="activity.suffix"
+                            @update-configuration="updateFullModeConfiguration"
+                          />
+                        </li>
+                        <li
+                          v-if="
+                            temp.manifest.spec.schema.configuration.length === 0
+                          "
+                        >
+                          <strong>
+                            This activity doesn't require any configuration.
+                          </strong>
+                        </li>
+                        <li class="configurationField">
+                          <div class="inputWrapper inputWrapper--tick">
+                            <div>
+                              <input
+                                type="checkbox"
+                                value="true"
+                                v-model="
+                                  fullModeTemplate.method[index].background
+                                "
+                                @change="
+                                  handleBackgroundChange('method', index)
+                                "
+                                :id="`preview-${activity.suffix}-background`"
+                              />
+                              <label
+                                :for="`preview-${activity.suffix}-background`"
+                              >
+                                Run in the background
+                              </label>
+                            </div>
+                          </div>
+                        </li>
+                      </ul>
+                    </form>
+                  </details>
+                </div>
+              </div>
+            </div>
+            <ActivityStreamLink :first="true" />
+          </div>
           <div ref="methodWrapper">
             <h3>
               Turbulence
@@ -215,7 +337,7 @@
                 </div>
               </div>
             </div>
-            <ActivityStreamLink :index="0" :total="3" />
+            <ActivityStreamLink />
           </div>
           <div ref="hypothesisWrapper">
             <h3>
@@ -448,7 +570,7 @@
                 </div>
               </div>
             </div>
-            <ActivityStreamLink :index="1" :total="3" />
+            <ActivityStreamLink />
           </div>
           <div ref="rollbacksWrapper">
             <h3>
@@ -618,7 +740,7 @@
                 </div>
               </div>
             </div>
-            <ActivityStreamLink :index="2" :total="3" />
+            <ActivityStreamLink :last="true" />
           </div>
         </section>
       </div>
@@ -640,7 +762,7 @@
     :hasCloseButton="true"
     @close="closePopulateHypothesis"
   >
-    <template #title>Add a probe to your SSH</template>
+    <template #title>Add a probe to your verification</template>
     <template #content>
       <ActivitySelector
         to="hypothesis"
@@ -652,12 +774,29 @@
     </template>
   </ModalWindow>
   <ModalWindow
+    v-if="isPopulateWarmupDisplayed"
+    :isUnlimited="true"
+    :hasCloseButton="true"
+    @close="closePopulateWarmup"
+  >
+    <template #title>Add an action or probe to your warm up</template>
+    <template #content>
+      <ActivitySelector
+        to="warmup"
+        :where="populateType!"
+        :index="populateIndex!"
+        @add-activity="insertActivity"
+        @close="closePopulateWarmup"
+      />
+    </template>
+  </ModalWindow>
+  <ModalWindow
     v-if="isPopulateMethodDisplayed"
     :isUnlimited="true"
     :hasCloseButton="true"
     @close="closePopulateMethod"
   >
-    <template #title>Add an action or probe to your method</template>
+    <template #title>Add an action or probe to your turbulence</template>
     <template #content>
       <ActivitySelector
         to="method"
@@ -737,11 +876,13 @@ const experiment = ref<ExperimentDefinition | null>(null);
 
 const fullModeTemplate = ref<{
   hypothesis: TemplateActivity[];
+  warmup: TemplateActivity[];
   method: TemplateActivity[];
   rollbacks: TemplateActivity[];
   configuration: Configuration;
 }>({
   hypothesis: [],
+  warmup: [],
   method: [],
   rollbacks: [],
   configuration: {},
@@ -1128,6 +1269,14 @@ function closePopulateMethod() {
   isPopulateMethodDisplayed.value = false;
 }
 
+const isPopulateWarmupDisplayed = ref<boolean>(false);
+function openPopulateWarmup() {
+  isPopulateWarmupDisplayed.value = true;
+}
+function closePopulateWarmup() {
+  isPopulateWarmupDisplayed.value = false;
+}
+
 const isPopulateRollbacksDisplayed = ref<boolean>(false);
 function openPopulateRollbacks() {
   isPopulateRollbacksDisplayed.value = true;
@@ -1146,6 +1295,7 @@ function closeRollbacksSettings() {
 
 const everyForm = ref([]);
 const hypothesisWrapper = ref();
+const warmupWrapper = ref();
 const methodWrapper = ref();
 const rollbacksWrapper = ref();
 
@@ -1195,14 +1345,25 @@ function addActivity(to: string, where: string, index: number) {
     openPopulateMethod();
   } else if (to === "rollbacks") {
     openPopulateRollbacks();
+  } else if (to === "warmup") {
+    openPopulateWarmup();
   }
 }
 
 function removeActivity(from: string, index: number) {
   let activity: Action | Probe | null = null;
   if (from === "method") {
+    // As warmup and method ("turbulence") activities all end up
+    // in the experiment method, with warmup activities first,
+    // we have to compute the index of turbulence activity
+    // in the experiment method
+    const indexInExperiment = index + fullModeTemplate.value.warmup.length;
     activity = experiment.value?.method![index] as Action | Probe;
     fullModeTemplate.value.method.splice(index, 1);
+    experiment.value?.method!.splice(indexInExperiment, 1);
+  } else if (from === "warmup") {
+    activity = experiment.value?.method![index] as Action | Probe;
+    fullModeTemplate.value.warmup.splice(index, 1);
     experiment.value?.method!.splice(index, 1);
   } else if (from === "hypothesis") {
     activity = experiment.value?.["steady-state-hypothesis"]!.probes![
@@ -1254,6 +1415,40 @@ async function handleInsertActivity(id: string, to: string, index: number) {
           const newValue = [
             value.slice(0, value.length - 1),
             `_M${suffixNumber}`,
+            value.slice(value.length - 1),
+          ].join(""); // Looks like "${something_M001}"
+          (activity.provider.arguments as { [key: string]: string })[k] =
+            newValue;
+        });
+      }
+      // As warmup and method ("turbulence") activities all end up
+      // in the experiment method, with warmup activities first,
+      // we have to compute the index of turbulence activity
+      // in the experiment method
+      const indexInExperiment = index + fullModeTemplate.value.warmup.length;
+      experiment.value?.method!.splice(
+        indexInExperiment,
+        0,
+        activity as Probe | Action
+      );
+    } else if (to === "warmup") {
+      fullModeTemplate.value.warmup.splice(index, 0, {
+        template: temp.value,
+        suffix: `W${suffixNumber}`,
+        fieldsStatus: fieldsStatus,
+        background: false,
+      });
+      const activity = JSON.parse(
+        JSON.stringify(temp.value.manifest.spec.template.method![0])
+      );
+      if (activity.provider.arguments) {
+        Object.keys(activity.provider.arguments).forEach((k) => {
+          const value = (
+            activity.provider.arguments as { [key: string]: string }
+          )[k];
+          const newValue = [
+            value.slice(0, value.length - 1),
+            `_W${suffixNumber}`,
             value.slice(value.length - 1),
           ].join(""); // Looks like "${something_M001}"
           (activity.provider.arguments as { [key: string]: string })[k] =
@@ -1349,6 +1544,13 @@ function openActivityForm(where: string, index: number) {
     if (details[index]) {
       details[index].setAttribute("open", "true");
     }
+  } else if (where === "warmup") {
+    let details = (warmupWrapper.value as HTMLElement).querySelectorAll(
+      "details"
+    );
+    if (details[index]) {
+      details[index].setAttribute("open", "true");
+    }
   } else if (where === "rollbacks") {
     let details = (rollbacksWrapper.value as HTMLElement).querySelectorAll(
       "details"
@@ -1359,6 +1561,7 @@ function openActivityForm(where: string, index: number) {
   } else if (where === "all") {
     openActivityForm("hypothesis", index);
     openActivityForm("method", index);
+    openActivityForm("warmup", index);
     openActivityForm("rollbacks", index);
   }
 }
@@ -1490,6 +1693,11 @@ function updateFullModeConfiguration(
         return entry.suffix === suffix;
       });
       fullModeTemplate.value.hypothesis[i].fieldsStatus[index] = newStatus;
+    } else if (suffix.startsWith("W")) {
+      const i = fullModeTemplate.value.warmup.findIndex((entry) => {
+        return entry.suffix === suffix;
+      });
+      fullModeTemplate.value.warmup[i].fieldsStatus[index] = newStatus;
     } else if (suffix.startsWith("M")) {
       const i = fullModeTemplate.value.method.findIndex((entry) => {
         return entry.suffix === suffix;
