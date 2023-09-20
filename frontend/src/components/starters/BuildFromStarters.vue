@@ -754,9 +754,6 @@
         </button>
       </section>
     </div>
-    <div>
-      {{ experiment }}
-    </div>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
   <ModalWindow
