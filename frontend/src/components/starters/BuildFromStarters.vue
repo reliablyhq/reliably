@@ -151,7 +151,7 @@
                         <span class="screen-reader-text">Add after</span>
                       </button>
                       <button
-                        class="activitySettings__remove button button--icon hasTooltip hasTooltip--top-center"
+                        class="activitySettings__remove button button--icon hasTooltip hasTooltip--bottom-center"
                         label="Remove activity"
                         aria-label="Remove activity"
                         @click.prevent="removeActivity('warmup', index)"
@@ -273,7 +273,7 @@
                         <span class="screen-reader-text">Add after</span>
                       </button>
                       <button
-                        class="activitySettings__remove button button--icon hasTooltip hasTooltip--top-center"
+                        class="activitySettings__remove button button--icon hasTooltip hasTooltip--bottom-center"
                         label="Remove activity"
                         aria-label="Remove activity"
                         @click.prevent="removeActivity('method', index)"
@@ -399,7 +399,7 @@
                         <span class="screen-reader-text">Add after</span>
                       </button>
                       <button
-                        class="activitySettings__remove button button--icon hasTooltip hasTooltip--top-center"
+                        class="activitySettings__remove button button--icon hasTooltip hasTooltip--bottom-center"
                         label="Remove activity"
                         aria-label="Remove activity"
                         @click.prevent="removeActivity('hypothesis', index)"
@@ -632,7 +632,7 @@
                         <span class="screen-reader-text">Add after</span>
                       </button>
                       <button
-                        class="activitySettings__remove button button--icon hasTooltip hasTooltip--top-center"
+                        class="activitySettings__remove button button--icon hasTooltip hasTooltip--bottom-center"
                         label="Remove activity"
                         aria-label="Remove activity"
                         @click.prevent="removeActivity('rollbacks', index)"
@@ -753,6 +753,9 @@
           Save experiment
         </button>
       </section>
+    </div>
+    <div>
+      {{ experiment }}
     </div>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
