@@ -1,8 +1,11 @@
+import ast
+import importlib
 import json
 import re
 from copy import deepcopy
+from itertools import chain
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Dict, List, Literal
 
 import mistune
 import orjson
@@ -234,6 +237,10 @@ class ReliablyCatalogRenderer(mistune.BaseRenderer):
                     self.tolerance = json.loads(tolerance)
                 elif k == "assistant":
                     self.metadata[k] = []
+                elif k == "config":
+                    self.metadata[k] = []
+                elif k == "related":
+                    self.metadata[k] = []
                 else:
                     self.metadata[k] = v.strip()
             else:
@@ -244,6 +251,10 @@ class ReliablyCatalogRenderer(mistune.BaseRenderer):
                     value = line[idx+3:].rstrip(";").strip("'")
                     self.setup[name] = value
                 elif self.current_fm_key == "assistant":
+                    self.metadata[self.current_fm_key].append(line.strip().strip("-").strip())
+                elif self.current_fm_key == "config":
+                    self.metadata[self.current_fm_key].append(line.strip().strip("-").strip())
+                elif self.current_fm_key == "related":
                     self.metadata[self.current_fm_key].append(line.strip().strip("-").strip())
                 else:
                     self.metadata[self.current_fm_key] = line.strip()
@@ -320,10 +331,18 @@ def run(
     target_dir: Path = typer.Option(
         Path("."),
         help="The directory where to write all templates"
-    )
+    ),
+    source_filename: Path = typer.Option(
+        None,
+        help="The name of a file where to read all information"
+    ),
 ) -> None:
-    print(target_dir)
+    print(source_dir.absolute(), target_dir.absolute())
+
     for doc in source_dir.glob("*.md"):
+        if source_filename and source_filename.name != doc.name:
+            continue
+
         print(f"Parsing {doc}")
         c = doc.read_text()
 
@@ -342,6 +361,12 @@ def run(
         t = deepcopy(TEMPLATE)
         t["metadata"]["name"] = meta["name"]
         t["metadata"]["labels"] = labels
+
+        related = get_related(meta)
+        if related:
+            t["spec"]["related"] = related
+
+        extra_configs = get_extra_config_values(meta)
 
         for arg in args:
             ctk_type = arg["type"]
@@ -371,6 +396,9 @@ def run(
 
         cfg = t["spec"]["template"]["configuration"]
         for arg in args:
+            if "path" in meta and arg["name"] == "cmd":
+                continue
+
             arg_name = arg['name']
             ctk_type = arg["type"]
             evt = catalog_type_to_env_var_type(ctk_type)
@@ -388,12 +416,7 @@ def run(
             t["spec"]["template"]["method"].append({
                 "name": meta["name"].replace("_", "-"),
                 "type": meta["type"],
-                "provider": {
-                    "type": "python",
-                    "module": meta["module"],
-                    "func": meta["name"],
-                    "arguments": {arg["name"]: "${"+arg['name']+"}" for arg in args}
-                }
+                "provider": get_provider(meta, args)
             })
         elif block == "hypothesis":
             t["spec"]["template"]["steady-state-hypothesis"] = {}
@@ -403,17 +426,101 @@ def run(
                 "name": meta["name"].replace("_", "-"),
                 "type": meta["type"],
                 "tolerance": md.renderer.tolerance,
-                "provider": {
-                    "type": "python",
-                    "module": meta["module"],
-                    "func": meta["name"],
-                    "arguments": {arg["name"]: "${"+arg['name']+"}" for arg in args}
-                }
+                "provider": get_provider(meta, args)
             })
 
         f = target_dir / doc.with_suffix(".json").name
         f.write_bytes(orjson.dumps(t, option=orjson.OPT_INDENT_2))
         print(f"Wrote {f}")
+
+
+def get_provider(meta: Dict[str, Any], args: List[Dict[str, Any]]) -> Dict[str, Any]:
+    if "module" in meta:
+        return {
+            "type": "python",
+            "module": meta["module"],
+            "func": meta["name"],
+            "arguments": {arg["name"]: "${"+arg['name']+"}" for arg in args}
+        }
+    elif "path" in meta:
+        cmd_args = ""
+        for a in args:
+            if a["name"] == "cmd":
+                cmd_args = a.get("default", "")
+        return {
+            "type": "process",
+            "module": meta["path"],
+            "arguments": cmd_args
+        }
+
+
+def get_extra_config_values(meta: Dict[str, Any]) -> Any:
+    # 
+    # config: |
+    #   - uid,str=func:uuid.uuid4()
+    
+    cfg = meta.get("config")
+    if not cfg:
+        return None
+
+    extra = {}
+    for line in cfg:
+        name, value = line.split("=", 1)
+        n, t = name.split(",", 1)
+        typ, obj = value.split(":", 1)
+
+        match typ:
+            case "func":
+                mod, f = obj.split(".", 1)
+                f_name, params = f.split("(", 1)
+
+                kwargs = get_kwargs(params.rstrip(")"))
+
+                m = importlib.import_module(mod)
+                extra[n] = {
+                    "type": "env",
+                    "key": f"RELIABLY_PARAM_{n.upper()}",
+                    "default": cast_to(getattr(m, f_name)(**kwargs), t),
+                    "env_var_type": t
+                }
+
+    return extra
+
+
+def cast_to(v: Any, t: str) -> Any:
+    match t:
+        case "str":
+            return str(v)
+
+
+def get_kwargs(s: str) -> Dict[str, Any]:
+    pattern = r'([^=,\s]+)\s*=\s*((?:\d+|".*?"|\[.*?\]|{.*?}|\bTrue\b|\bFalse\b|\bNone\b))'
+    matches = re.findall(pattern, s)
+
+    result_dict = {}
+    for key, value in matches:
+        try:
+            result_dict[key] = ast.literal_eval(value)
+        except (ValueError, SyntaxError):
+            result_dict[key] = value
+
+    return result_dict
+
+
+def get_related(meta: Dict[str, Any]) -> List[Dict[str, Any]]:
+    related = meta.get("related")
+    if not related:
+        return None
+
+    related_items = []
+    for l in related:
+        block, name = l.split(":", 1)
+        related_items.append({
+            "block": block,
+            "name": name
+        })
+
+    return related_items
 
 
 if __name__ == "__main__":

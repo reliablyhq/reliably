@@ -2,8 +2,8 @@
   "metadata": {
     "name": "start_experiment",
     "labels": [
-      "AWS",
-      "Fault Injection Simulator"
+      "Fault Injection Simulator",
+      "AWS"
     ],
     "annotations": null
   },
@@ -47,8 +47,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "AWS",
-        "Fault Injection Simulator"
+        "Fault Injection Simulator",
+        "AWS"
       ],
       "configuration": {
         "experiment_template_id": {
@@ -85,6 +85,16 @@
           }
         }
       ]
-    }
+    },
+    "related": [
+      {
+        "block": "method",
+        "name": "aws-fis-get_experiment"
+      },
+      {
+        "block": "rollbacks",
+        "name": "aws-fis-stop_experiment"
+      }
+    ]
   }
 }

@@ -6,6 +6,8 @@ type: action
 module: chaosaws.cloudwatch.actions
 description: Disables a CloudWatch rule
 layout: src/layouts/ActivityLayout.astro
+related: |
+    - rollbacks:aws-cloudwatch-enable_rule
 ---
 
 |            |                             |

@@ -70,6 +70,16 @@
           }
         }
       ]
-    }
+    },
+    "related": [
+      {
+        "block": "method",
+        "name": "k8s-node-get_nodes"
+      },
+      {
+        "block": "rollbacks",
+        "name": "k8s-node-cordon_node"
+      }
+    ]
   }
 }

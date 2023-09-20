@@ -7,6 +7,9 @@ module: chaosk8s.node.actions
 description: |
   Uncordon nodes matching the given label name, so that pods can be scheduled on them again
 layout: src/layouts/ActivityLayout.astro
+related: |
+    - method:k8s-node-get_nodes
+    - rollbacks:k8s-node-cordon_node
 ---
 
 |            |                       |

@@ -42,11 +42,17 @@ class CatalogItemSpecSchema(BaseSchema):
     configuration: List[CatalogItemSpecSchemaConfiguration] | None = None
 
 
+class CatalogItemSpecRelatedTarget(BaseSchema):
+    name: str
+    block: str
+
+
 class CatalogItemSpec(BaseSchema):
     provider: Literal["chaostoolkit"] = "chaostoolkit"
     type: Literal["experiment", "control", "action", "probe"]
     item_schema: CatalogItemSpecSchema = Field(alias="schema")
     template: Dict[str, Any]
+    related: List[CatalogItemSpecRelatedTarget] | None = None
 
 
 class CatalogItemManifest(BaseSchema):

@@ -6,6 +6,9 @@ type: action
 module: chaosaws.iam.actions
 description: Attach a role to a policy
 layout: src/layouts/ActivityLayout.astro
+related: |
+    - method:aws-iam-detach_role_policy
+    - method:aws-iam-get_policy
 ---
 
 |            |                      |

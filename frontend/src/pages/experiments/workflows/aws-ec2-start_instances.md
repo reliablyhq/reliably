@@ -6,6 +6,8 @@ type: action
 module: chaosaws.ec2.actions
 description: Starts one or more EC2 instances
 layout: src/layouts/ActivityLayout.astro
+related: |
+    - rollbacks:aws-ec2-stop_instances
 ---
 
 |            |                      |

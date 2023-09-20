@@ -6,6 +6,8 @@ type: action
 module: chaosaws.ec2.actions
 description: Terminates a single EC2 instance
 layout: src/layouts/ActivityLayout.astro
+related: |
+    - method:aws-ec2-instance_state
 ---
 
 |            |                      |

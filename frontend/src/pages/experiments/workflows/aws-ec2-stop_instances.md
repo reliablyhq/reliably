@@ -7,6 +7,8 @@ module: chaosaws.ec2.actions
 description: |
   Stop the given EC2 instances or, if none is provided, all instances of the given availability zone
 layout: src/layouts/ActivityLayout.astro
+related: |
+    - rollbacks:aws-ec2-start_instances
 ---
 
 |            |                      |

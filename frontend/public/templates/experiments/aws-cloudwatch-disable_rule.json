@@ -55,6 +55,12 @@
           }
         }
       ]
-    }
+    },
+    "related": [
+      {
+        "block": "rollbacks",
+        "name": "aws-cloudwatch-enable_rule"
+      }
+    ]
   }
 }
