@@ -1905,7 +1905,7 @@ onMounted(async () => {
     align-items: flex-start;
     min-height: 30rem;
     overflow-x: auto;
-    padding: var(--space-large);
+    padding: var(--space-large) var(--space-large) 7.2rem;
 
     // &__block {
     // margin-top: var(--space-small);
