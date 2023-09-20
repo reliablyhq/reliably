@@ -1708,24 +1708,27 @@ function updateFullModeConfiguration(
  */
 function postProcessExperiment(e: ExperimentDefinition) {
   if (e.configuration !== undefined) {
+    console.log("in postProcessExperiment");
+    console.log(e.configuration);
     const keys = Object.keys(e.configuration);
     const ssh = e["steady-state-hypothesis"];
     const method = e.method;
     const rollbacks = e.rollbacks;
     const argsArrays = [];
     if (ssh !== undefined && ssh.probes !== undefined && ssh.probes.length) {
-      argsArrays.push(ssh.probes[0]);
+      argsArrays.push(...ssh.probes);
     }
     if (method !== undefined && method.length) {
-      argsArrays.push(method[0]);
+      argsArrays.push(...method);
     }
     if (rollbacks !== undefined && rollbacks?.length) {
-      argsArrays.push(rollbacks[0]);
+      argsArrays.push(...rollbacks);
     }
     argsArrays.forEach((arr) => {
       const args = arr.provider.arguments;
       if (args !== undefined) {
         keys.forEach((key) => {
+          console.log(key);
           if (
             (e.configuration![key] as EnvConfiguration).default === undefined
           ) {
