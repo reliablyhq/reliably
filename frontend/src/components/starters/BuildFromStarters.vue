@@ -1165,7 +1165,16 @@ const isSubmitDisabled = computed<boolean>(() => {
           return r.fieldsStatus.every(Boolean);
         }
       );
-      return !isRollbacksReady;
+      if (!isRollbacksReady) {
+        return true;
+      } else {
+        const isWarmupReady: boolean = fullModeTemplate.value.warmup.every(
+          (r) => {
+            return r.fieldsStatus.every(Boolean);
+          }
+        );
+        return !isWarmupReady;
+      }
     }
   }
 });
