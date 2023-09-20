@@ -43,14 +43,14 @@ const isOutputVisible = computed<boolean>(() => {
     --topColor: var(--grey-400);
     --bottomColor: transparent;
 
-    top: 4.8rem;
+    top: 4.7rem;
   }
 
   &--output {
     --topColor: transparent;
     --bottomColor: var(--grey-400);
 
-    top: 100%;
+    top: calc(100% - 0.1rem);
   }
 
   &__port {
@@ -84,8 +84,8 @@ const isOutputVisible = computed<boolean>(() => {
     }
 
     &::before {
-      height: 2.1rem;
-      width: 2.1rem;
+      height: 2rem;
+      width: 2rem;
 
       background-color: var(--section-background);
     }
@@ -100,10 +100,10 @@ const isOutputVisible = computed<boolean>(() => {
 
   &__link {
     position: absolute;
-    top: 0;
+    top: 1.1rem;
     left: 50%;
 
-    height: 12.4rem;
+    height: 11rem;
     width: 0.3rem;
 
     background-color: var(--grey-400);

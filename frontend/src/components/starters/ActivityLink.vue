@@ -78,8 +78,8 @@ const isOutputVisible = computed<boolean>(() => {
     }
 
     &::before {
-      height: 1.7rem;
-      width: 1.7rem;
+      height: 1.6rem;
+      width: 1.6rem;
 
       background-color: white;
     }
