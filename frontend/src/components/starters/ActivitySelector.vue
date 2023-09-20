@@ -1,6 +1,5 @@
 <template>
   <div class="activitySelector">
-    <div>to: {{ to }} /// where: {{ where }} /// index: {{ index }}</div>
     <form class="activitiesFilters form">
       <div class="inputWrapper">
         <label for="afTarget">Target</label>
