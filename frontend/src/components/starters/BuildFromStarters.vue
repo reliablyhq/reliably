@@ -194,10 +194,10 @@
                                 type="checkbox"
                                 value="true"
                                 v-model="
-                                  fullModeTemplate.method[index].background
+                                  fullModeTemplate.warmup[index].background
                                 "
                                 @change="
-                                  handleBackgroundChange('method', index)
+                                  handleBackgroundChange('warmup', index)
                                 "
                                 :id="`preview-${activity.suffix}-background`"
                               />
