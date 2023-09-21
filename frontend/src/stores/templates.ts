@@ -2,6 +2,8 @@ import { atom, map, action } from "nanostores";
 
 import type {
   Template,
+  RelatedActivity,
+  RelatedTemplates,
   TemplateManifest,
   TemplateCreate,
   TemplatesPage,
@@ -167,6 +169,50 @@ export const fetchActionTemplate = async (action: string) => {
   } catch (e) {
     const n: Notification = {
       title: "Template couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+// Related templates
+export const relatedTemplates = map<RelatedTemplates>();
+
+export const updateRelatedTemplates = action(
+  relatedTemplates,
+  "updateRelatedTemplates",
+  async (store, t: Template) => {
+    store.setKey(t.id, t);
+    return store.get();
+  }
+);
+
+export const fetchRelatedActionTemplates = async (
+  actions: RelatedActivity[]
+) => {
+  increaseLoaderCounter();
+  try {
+    for (const action of actions) {
+      const url = `/templates/experiments/${action.name}.json`;
+      const response = await fetch(url);
+      if (response.status === 403) {
+        handleError403(context.value);
+      } else if (!response.ok) {
+        throw new Error(response.statusText);
+      } else {
+        const m: TemplateManifest = await response.json();
+        updateRelatedTemplates({
+          id: action.name,
+          manifest: m,
+        });
+      }
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Some related templates couldn't be fetched",
       message: (e as Error).message,
       type: "error",
     };

@@ -3,7 +3,11 @@
     class="modal"
     :class="{ 'modal--large': isLarge, 'modal--unlimited': isUnlimited }"
   >
-    <section class="modal__wrapper" ref="modalWindow">
+    <section
+      class="modal__wrapper"
+      ref="modalWindow"
+      :style="`max-width: ${specialWidth ? specialWidth + 'rem' : 'inherit'}`"
+    >
       <header v-if="hasTitle" class="modal__header">
         <h2
           class="modal__title"
@@ -42,6 +46,7 @@ interface Props {
   isUnlimited?: boolean;
   hasCloseButton?: boolean;
   hasPadding?: boolean;
+  specialWidth?: number;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -49,6 +54,7 @@ const props = withDefaults(defineProps<Props>(), {
   isUnlimited: false,
   hasCloseButton: false,
   hasPadding: false,
+  specialWidth: undefined,
 });
 
 const slots = useSlots();

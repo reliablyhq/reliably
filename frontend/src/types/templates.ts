@@ -31,7 +31,17 @@ export interface TemplateManifest {
       configuration: TemplateField[];
     };
     template: ExperimentDefinition;
+    related?: RelatedActivity[];
   };
+}
+
+export interface RelatedActivity {
+  block: "warmup" | "method" | "hypothesis" | "rollbacks";
+  name: string;
+}
+
+export interface RelatedTemplates {
+  [key: string]: Template;
 }
 
 export interface TemplateCreate {
