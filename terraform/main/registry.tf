@@ -8,7 +8,7 @@ resource "google_artifact_registry_repository" "eu-reliably" {
   format        = "DOCKER"
 
   docker_config {
-    immutable_tags = true
+    immutable_tags = false
   }
 }
 
@@ -36,7 +36,7 @@ resource "google_artifact_registry_repository" "us-reliably" {
   format        = "DOCKER"
 
   docker_config {
-    immutable_tags = true
+    immutable_tags = false
   }
 }
 
