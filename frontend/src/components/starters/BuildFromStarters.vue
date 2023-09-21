@@ -824,6 +824,23 @@
       />
     </template>
   </ModalWindow>
+  <ModalWindow
+    v-if="areRelatedActivitiesDisplayed"
+    :specialWidth="84.8"
+    :hasCloseButton="true"
+    @close="closeRelatedActivities"
+  >
+    <template #title>Reliably Assistant message</template>
+    <template #content>
+      <RelatedActivitiesModal
+        v-if="areRelatedTemplatesReady"
+        :related="(relatedActivitiesTemplates as RelatedTemplates)"
+        :origin="experiment!.title"
+        @add-activities="addRelatedActivities"
+        @discard="closeRelatedActivities"
+      />
+    </template>
+  </ModalWindow>
 </template>
 
 <script setup lang="ts">
@@ -840,16 +857,26 @@ import type {
   Runtime,
 } from "@/types/experiments";
 
-import type { Template } from "@/types/templates";
+import type {
+  Template,
+  RelatedActivity,
+  RelatedTemplates,
+} from "@/types/templates";
 import type { Activity, TemplateActivity } from "@/types/ui-types";
 
-import { template, fetchActionTemplate } from "@/stores/templates";
+import {
+  template,
+  relatedTemplates,
+  fetchActionTemplate,
+  fetchRelatedActionTemplates,
+} from "@/stores/templates";
 import { importExperiment } from "@/stores/experiments";
 
 import CreateExperimentField from "@/components/custom-templates/CreateExperimentField.vue";
 import ExperimentContributions from "@/components/experiments/ExperimentContributions.vue";
 import ActivitySelector from "@/components/starters/ActivitySelector.vue";
 import ActivityHeader from "@/components/starters/ActivityHeader.vue";
+import RelatedActivitiesModal from "@/components/starters/RelatedActivitiesModal.vue";
 import ActivityFormStatus from "@/components/starters/ActivityFormStatus.vue";
 import ActivityLink from "@/components/starters/ActivityLink.vue";
 import ActivityStreamLink from "@/components/starters/ActivityStreamLink.vue";
@@ -872,6 +899,9 @@ const action = ref<string | null>(null);
 const temp = useStore(template);
 const starterType = ref<string>("");
 const experiment = ref<ExperimentDefinition | null>(null);
+const relatedActivities = ref<RelatedActivity[]>([]);
+const relatedActivitiesTemplates = useStore(relatedTemplates);
+const areRelatedTemplatesReady = ref<boolean>(false);
 
 const fullModeTemplate = ref<{
   hypothesis: TemplateActivity[];
@@ -901,7 +931,7 @@ async function getTemplate() {
   }
 }
 
-function setExperiment() {
+async function setExperiment() {
   if (temp.value !== null) {
     experiment.value = temp.value.manifest.spec
       .template as ExperimentDefinition;
@@ -1036,6 +1066,21 @@ function setExperiment() {
           experiment.value.runtime.hypothesis.fail_fast =
             defaultRuntime.hypothesis!.fail_fast;
         }
+      }
+    }
+
+    // Handle related activities
+    if (temp.value.manifest.spec.related) {
+      temp.value.manifest.spec.related.forEach((a: RelatedActivity) => {
+        relatedActivities.value.push({
+          name: a.name,
+          block: a.block,
+        });
+      });
+      await fetchRelatedActionTemplates(relatedActivities.value);
+      areRelatedTemplatesReady.value = true;
+      if (relatedActivities.value) {
+        openRelatedActivities();
       }
     }
   }
@@ -1275,6 +1320,41 @@ function closeRollbacksSettings() {
   areRollbacksSettingsDisplayed.value = false;
 }
 
+const areRelatedActivitiesDisplayed = ref<boolean>(true);
+function openRelatedActivities() {
+  areRelatedActivitiesDisplayed.value = true;
+}
+function closeRelatedActivities() {
+  areRelatedActivitiesDisplayed.value = false;
+}
+function addRelatedActivities() {
+  if (relatedActivities.value) {
+    // for (const a of relatedActivities.value) {
+    //   const t: Template = relatedActivitiesTemplates.value;
+    //   handleInsertActivity(null);
+    // }
+    relatedActivities.value.forEach((a) => {
+      let index: number = 0;
+      if (a.block === "method") {
+        index = fullModeTemplate.value.method.length;
+      } else if (a.block === "hypothesis") {
+        index = fullModeTemplate.value.hypothesis.length;
+      } else if (a.block === "rollbacks") {
+        index = fullModeTemplate.value.rollbacks.length;
+      } else if (a.block === "warmup") {
+        index = fullModeTemplate.value.warmup.length;
+      }
+      handleInsertActivity(
+        null,
+        a.block,
+        index,
+        relatedActivitiesTemplates.value[a.name] as Template
+      );
+    });
+  }
+  closeRelatedActivities();
+}
+
 const everyForm = ref([]);
 const hypothesisWrapper = ref();
 const warmupWrapper = ref();
@@ -1371,23 +1451,38 @@ function removeUnusedArguments(args: { [key: string]: string }) {
   });
 }
 
-async function handleInsertActivity(id: string, to: string, index: number) {
-  await fetchActionTemplate(id);
-  if (temp.value?.manifest.spec.template !== undefined) {
-    const fieldsStatus = setRequiredFieldStatus(temp.value as Template);
+async function handleInsertActivity(
+  id: string | null,
+  to: string,
+  index: number,
+  template?: Template
+) {
+  let templateToInsert: Template | null = null;
+  if (id) {
+    await fetchActionTemplate(id);
+    if (temp.value?.manifest.spec.template !== undefined) {
+      templateToInsert = temp.value as Template;
+    }
+  } else if (template) {
+    templateToInsert = template;
+  }
+  // await fetchActionTemplate(id);
+  // if (temp.value?.manifest.spec.template !== undefined) {
+  if (templateToInsert) {
+    const fieldsStatus = setRequiredFieldStatus(templateToInsert);
     const suffixNumber: string = `${suffixCounter.value
       .toString()
       .padStart(3, "0")}`;
 
     if (to === "method") {
       fullModeTemplate.value.method.splice(index, 0, {
-        template: temp.value,
+        template: templateToInsert,
         suffix: `M${suffixNumber}`,
         fieldsStatus: fieldsStatus,
         background: false,
       });
       const activity = JSON.parse(
-        JSON.stringify(temp.value.manifest.spec.template.method![0])
+        JSON.stringify(templateToInsert.manifest.spec.template.method![0])
       );
       if (activity.provider.arguments) {
         Object.keys(activity.provider.arguments).forEach((k) => {
@@ -1415,13 +1510,13 @@ async function handleInsertActivity(id: string, to: string, index: number) {
       );
     } else if (to === "warmup") {
       fullModeTemplate.value.warmup.splice(index, 0, {
-        template: temp.value,
+        template: templateToInsert,
         suffix: `W${suffixNumber}`,
         fieldsStatus: fieldsStatus,
         background: false,
       });
       const activity = JSON.parse(
-        JSON.stringify(temp.value.manifest.spec.template.method![0])
+        JSON.stringify(templateToInsert.manifest.spec.template.method![0])
       );
       if (activity.provider.arguments) {
         Object.keys(activity.provider.arguments).forEach((k) => {
@@ -1440,7 +1535,7 @@ async function handleInsertActivity(id: string, to: string, index: number) {
       experiment.value?.method!.splice(index, 0, activity as Probe | Action);
     } else if (to === "hypothesis") {
       fullModeTemplate.value.hypothesis.splice(index, 0, {
-        template: temp.value,
+        template: templateToInsert,
         suffix: `H${suffixNumber}`,
         fieldsStatus: fieldsStatus,
         background: false,
@@ -1448,7 +1543,7 @@ async function handleInsertActivity(id: string, to: string, index: number) {
         tolerance: "",
       });
       const activity = JSON.parse(
-        JSON.stringify(temp.value.manifest.spec.template.method![0])
+        JSON.stringify(templateToInsert.manifest.spec.template.method![0])
       );
       if (activity.provider.arguments) {
         Object.keys(activity.provider.arguments).forEach((k) => {
@@ -1471,13 +1566,13 @@ async function handleInsertActivity(id: string, to: string, index: number) {
       );
     } else if (to === "rollbacks") {
       fullModeTemplate.value.rollbacks.splice(index, 0, {
-        template: temp.value,
+        template: templateToInsert,
         suffix: `R${suffixNumber}`,
         fieldsStatus: fieldsStatus,
         background: false,
       });
       const activity = JSON.parse(
-        JSON.stringify(temp.value.manifest.spec.template.method![0])
+        JSON.stringify(templateToInsert.manifest.spec.template.method![0])
       );
       if (activity.provider.arguments) {
         Object.keys(activity.provider.arguments).forEach((k) => {
@@ -1745,7 +1840,7 @@ onMounted(async () => {
   getCurrentId();
   await getTemplate();
   setMetaData();
-  setExperiment();
+  await setExperiment();
   getExperimentTitle();
   getExperimentDescription();
   getExperimentContributions();
