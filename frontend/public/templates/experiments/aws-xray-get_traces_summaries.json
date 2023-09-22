@@ -35,7 +35,7 @@
           "key": "filter_expression",
           "help": "Filter Expression to select traces",
           "placeholder": "",
-          "default": "groupname = \"Default",
+          "default": "groupname = \"Default\" ",
           "type": "string",
           "required": false
         }
@@ -66,7 +66,7 @@
         "filter_expression": {
           "type": "env",
           "key": "RELIABLY_PARAM_FILTER_EXPRESSION",
-          "default": "groupname = \"Default",
+          "default": "groupname = \"Default\" ",
           "env_var_type": "str"
         }
       },

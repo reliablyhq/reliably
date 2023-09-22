@@ -48,7 +48,7 @@ type: probe
 | --------------- | ------ | ------- | -------- | ---------- | ----------------------------------------- |
 | **start_time** | string | 2 minutes | Yes      | Period Start     | Get traces issued within a given window. For instance: `3 minutes`. Supported time units are `seconds`, `minutes`, `hours` and `days`                        |
 | **end_time** | string | now | No      | Period End     | Get traces issued within a given window                        |
-| **filter_expression**  | string | groupname = "Default"" | No       | Filter Expression    | Filter Expression to select traces          |
+| **filter_expression**  | string | groupname = "Default" " | No       | Filter Expression    | Filter Expression to select traces          |
 | **quantity**  | int | 5 | No       | Quantity    | Retrieve no more than the given quantity          |
 
 **Signature**
