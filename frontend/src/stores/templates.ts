@@ -190,10 +190,20 @@ export const updateRelatedTemplates = action(
   }
 );
 
+export const resetRelatedTemplates = action(
+  relatedTemplates,
+  "updateRelatedTemplates",
+  async (store) => {
+    store.set({});
+    return store.get();
+  }
+);
+
 export const fetchRelatedActionTemplates = async (
   actions: RelatedActivity[]
 ) => {
   increaseLoaderCounter();
+  resetRelatedTemplates();
   try {
     for (const action of actions) {
       const url = `/templates/experiments/${action.name}.json`;
