@@ -1591,6 +1591,23 @@ async function handleInsertActivity(
       experiment.value?.rollbacks!.splice(index, 0, activity as Action);
     }
   }
+  if (id) {
+    // Template was inserted by the user, not by the assistant
+    // Handle related activities
+    if (templateToInsert!.manifest.spec.related) {
+      templateToInsert!.manifest.spec.related.forEach((a: RelatedActivity) => {
+        relatedActivities.value.push({
+          name: a.name,
+          block: a.block,
+        });
+      });
+      await fetchRelatedActionTemplates(relatedActivities.value);
+      areRelatedTemplatesReady.value = true;
+      if (relatedActivities.value) {
+        openRelatedActivities();
+      }
+    }
+  }
 }
 
 async function insertActivity(id: string, to: string) {
