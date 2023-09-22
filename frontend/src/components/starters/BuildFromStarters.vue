@@ -1079,7 +1079,7 @@ async function setExperiment() {
       });
       await fetchRelatedActionTemplates(relatedActivities.value);
       areRelatedTemplatesReady.value = true;
-      if (relatedActivities.value) {
+      if (relatedActivities.value.length) {
         openRelatedActivities();
       }
     }
@@ -1320,7 +1320,7 @@ function closeRollbacksSettings() {
   areRollbacksSettingsDisplayed.value = false;
 }
 
-const areRelatedActivitiesDisplayed = ref<boolean>(true);
+const areRelatedActivitiesDisplayed = ref<boolean>(false);
 function openRelatedActivities() {
   areRelatedActivitiesDisplayed.value = true;
 }
