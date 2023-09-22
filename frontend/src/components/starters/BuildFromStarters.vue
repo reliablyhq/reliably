@@ -1370,7 +1370,7 @@ function getActivityMeta(activity: TemplateActivity): Activity {
   const id = metadata.name;
   const name = metadata.name;
   const target = metadata.labels[0];
-  const category = metadata.labels[1];
+  const category = metadata.labels[metadata.labels.length - 1];
   let type = "";
   const description = template.title;
   let module = "";
