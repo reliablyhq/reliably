@@ -2,8 +2,8 @@
   "metadata": {
     "name": "add_latency",
     "labels": [
-      "Kubernetes",
-      "Network"
+      "Network",
+      "Kubernetes"
     ],
     "annotations": null
   },
@@ -119,8 +119,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Kubernetes",
-        "Network"
+        "Network",
+        "Kubernetes"
       ],
       "configuration": {
         "name": {
@@ -217,6 +217,10 @@
       ]
     },
     "related": [
+      {
+        "block": "method",
+        "name": "reliably-pauses-pause_execution"
+      },
       {
         "block": "rollbacks",
         "name": "k8s-chaosmesh-delete_network_fault"

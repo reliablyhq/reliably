@@ -7,6 +7,7 @@ module: chaosk8s.chaosmesh.network.actions
 description: Simulate bandwith on a Pod network link
 layout: src/layouts/ActivityLayout.astro
 related: |
+    - method:reliably-pauses-pause_execution
     - rollbacks:k8s-chaosmesh-delete_network_fault
 ---
 

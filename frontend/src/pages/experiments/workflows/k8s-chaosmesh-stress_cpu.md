@@ -7,6 +7,7 @@ module: chaosk8s.chaosmesh.stress.actions
 description: Stress the CPU of a Pod's container
 layout: src/layouts/ActivityLayout.astro
 related: |
+    - method:reliably-pauses-pause_execution
     - rollbacks:k8s-chaosmesh-delete_stressor
 ---
 
