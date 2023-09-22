@@ -4,8 +4,10 @@ target: Kubernetes
 category: Network
 type: action
 module: chaosk8s.chaosmesh.network.actions
-description: Add latency to a network link of a pod
+description: Add latency to a network link of a Pod
 layout: src/layouts/ActivityLayout.astro
+related: |
+    - rollbacks:k8s-chaosmesh-delete_network_fault
 ---
 
 |            |                       |
@@ -55,7 +57,7 @@ type: action
 | **direction** | string |  to   | No       | Direction | Which direction to apply the latency:  `from`, `to` or `both`    |
 | **latency** | string |     | Yes       | Latency | Latency to add to the network, e.g. `20ms`    |
 | **jitter** | string |     | No       | Jitter | How much jitter to set, for instance `1ms`    |
-| **correlation** | string |     | No       | Correlation | How much correlation between to pass of latency. Between 0 and 100    |
+| **correlation** | string |     | No       | Correlation | How much correlation between two pass of latency injection. Between 0 and 100    |
 | **ns** | string | default    | No       | Namespace | Namespace where to apply the fault      |
 | **namespaces_selectors** | string |  | No       | Namespaces Selectors | Comma-separated list of namespaces to scope the fault to      |
 | **label_selectors** | string |  | No       | Label Selectors | Comma-separated list of key=value pairs to scope the fault to      |
