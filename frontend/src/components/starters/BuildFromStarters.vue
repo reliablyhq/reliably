@@ -1079,7 +1079,7 @@ async function setExperiment() {
       });
       await fetchRelatedActionTemplates(relatedActivities.value);
       areRelatedTemplatesReady.value = true;
-      if (relatedActivities.value) {
+      if (relatedActivities.value.length) {
         openRelatedActivities();
       }
     }
@@ -1320,7 +1320,7 @@ function closeRollbacksSettings() {
   areRollbacksSettingsDisplayed.value = false;
 }
 
-const areRelatedActivitiesDisplayed = ref<boolean>(true);
+const areRelatedActivitiesDisplayed = ref<boolean>(false);
 function openRelatedActivities() {
   areRelatedActivitiesDisplayed.value = true;
 }
@@ -1370,7 +1370,7 @@ function getActivityMeta(activity: TemplateActivity): Activity {
   const id = metadata.name;
   const name = metadata.name;
   const target = metadata.labels[0];
-  const category = metadata.labels[1];
+  const category = metadata.labels[metadata.labels.length - 1];
   let type = "";
   const description = template.title;
   let module = "";
