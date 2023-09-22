@@ -1325,6 +1325,8 @@ function openRelatedActivities() {
   areRelatedActivitiesDisplayed.value = true;
 }
 function closeRelatedActivities() {
+  // Reset related activities
+  relatedActivities.value = [];
   areRelatedActivitiesDisplayed.value = false;
 }
 function addRelatedActivities() {
