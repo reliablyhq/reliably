@@ -2,8 +2,8 @@
   "metadata": {
     "name": "compute_slo",
     "labels": [
-      "pauses",
-      "reliability"
+      "reliability",
+      "pauses"
     ],
     "annotations": null
   },
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "pauses",
-        "reliability"
+        "reliability",
+        "pauses"
       ],
       "configuration": {
         "slo": {
@@ -55,7 +55,7 @@
           "type": "probe",
           "provider": {
             "type": "python",
-            "module": "chaosreliably.activities.pauses",
+            "module": "chaosreliably.activities.slo.probes",
             "func": "compute_slo",
             "arguments": {
               "slo": "${slo}"
