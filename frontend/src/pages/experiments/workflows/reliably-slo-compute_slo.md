@@ -2,7 +2,7 @@
 name: compute_slo
 target: reliability
 category: pauses
-type: action
+type: probe
 module: chaosreliably.activities.pauses
 description: Computes the given SLO and return a list of outcomes for each error budget given policies.
 layout: src/layouts/ActivityLayout.astro
@@ -10,7 +10,7 @@ layout: src/layouts/ActivityLayout.astro
 
 |            |                                     |
 | ---------- | ----------------------------------- |
-| **Type**   | action                               |
+| **Type**   | probe                               |
 | **Module** | chaosreliably.activities.slo.probes |
 | **Name**   | compute_slo                        |
 | **Return** | list                                |
