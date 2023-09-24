@@ -155,6 +155,10 @@ const AWSCATEGORIES = [
     name: "ssm",
     displayName: "SSM",
   },
+  {
+    name: "xray",
+    displayName: "XRay",
+  },
 ];
 
 const AWSAZCATEGORIES = [
@@ -234,6 +238,10 @@ const K8SCATEGORIES = [
   {
     name: "networking",
     displayName: "Networking",
+  },
+  {
+    name: "chaosmesh",
+    displayName: "Stress",
   },
   {
     name: "node",
