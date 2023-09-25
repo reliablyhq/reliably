@@ -1,9 +1,14 @@
 <template>
   <div class="relatedActivities">
-    <p>
-      Experiments using <strong>{{ origin }}</strong> often use the following
-      related activities. Do you want to add them to your experiment?
+    <p v-if="destination">
+      We found some activities that could be used in your
+      {{ formattedDestination }}.
     </p>
+    <p v-else>
+      Experiments using <strong>{{ origin }}</strong> often use the following
+      related activities.
+    </p>
+    <p>Do you want to add them to your experiment?</p>
     <ul class="list-reset">
       <li v-for="id in templateIds" :key="id">
         <ActivityHeader :activity="getTemplateMeta(related[id])" />
@@ -21,30 +26,43 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, onMounted } from "vue";
+import { toRefs, ref, computed, onMounted } from "vue";
 
-import type {
-  Template,
-  RelatedTemplates,
-  RelatedActivity,
-} from "@/types/templates";
-import type { Activity } from "@/types/ui-types";
+import type { Template, RelatedTemplates } from "@/types/templates";
+import type { Activity, ActivityBlock } from "@/types/ui-types";
 
 import ActivityHeader from "@/components/starters/ActivityHeader.vue";
-import type { relatedTemplates } from "@/stores/templates";
 
 const props = defineProps<{
-  origin: string;
+  origin?: string;
+  destination?: ActivityBlock | null;
   related: RelatedTemplates;
 }>();
-const { origin, related } = toRefs(props);
+const { origin, destination, related } = toRefs(props);
 
 const emit = defineEmits<{
   (e: "addActivities"): void;
-  (e: "discard"): void;
+  (e: "discard", block?: ActivityBlock): void;
 }>();
 
 const templateIds = ref<string[]>([]);
+const formattedDestination = computed<string>(() => {
+  if (destination && destination.value) {
+    switch (destination.value) {
+      case "warmup":
+        return "Warm Up";
+      case "hypothesis":
+        return "Hypothesis";
+      case "method":
+        return "Turbulence";
+      case "rollbacks":
+        return "Rollbacks";
+      default:
+        break;
+    }
+  }
+  return "";
+});
 
 function getTemplateMeta(t: Template): Activity {
   const metadata = t.manifest.metadata;
@@ -87,7 +105,11 @@ function add() {
 }
 
 function discard() {
-  emit("discard");
+  if (destination?.value) {
+    emit("discard", destination.value);
+  } else {
+    emit("discard");
+  }
 }
 
 onMounted(() => {

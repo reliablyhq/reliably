@@ -214,8 +214,9 @@
                   </details>
                 </div>
                 <AssistantButton
-                  :count="possibleRelated.warmup.length"
                   v-if="possibleRelated.warmup.length"
+                  :count="possibleRelated.warmup.length"
+                  @click.prevent="handleRelatedAssistant('warmup')"
                 />
               </div>
             </div>
@@ -340,8 +341,9 @@
                   </details>
                 </div>
                 <AssistantButton
-                  :count="possibleRelated.method.length"
                   v-if="possibleRelated.method.length"
+                  :count="possibleRelated.method.length"
+                  @click.prevent="handleRelatedAssistant('method')"
                 />
               </div>
             </div>
@@ -577,8 +579,9 @@
                   </button>
                 </div>
                 <AssistantButton
-                  :count="possibleRelated.hypothesis.length"
                   v-if="possibleRelated.hypothesis.length"
+                  :count="possibleRelated.hypothesis.length"
+                  @click.prevent="handleRelatedAssistant('hypothesis')"
                 />
               </div>
             </div>
@@ -751,8 +754,9 @@
                   </button>
                 </div>
                 <AssistantButton
-                  :count="possibleRelated.rollbacks.length"
                   v-if="possibleRelated.rollbacks.length"
+                  :count="possibleRelated.rollbacks.length"
+                  @click.prevent="handleRelatedAssistant('rollbacks')"
                 />
               </div>
             </div>
@@ -857,6 +861,24 @@
       />
     </template>
   </ModalWindow>
+  <ModalWindow
+    v-if="isRelatedAssistantDisplayed"
+    :specialWidth="84.8"
+    :hasCloseButton="true"
+    @close="closeRelatedAssistant"
+  >
+    <template #title>Reliably Assistant message</template>
+    <template #content>
+      <RelatedActivitiesModal
+        v-if="areRelatedTemplatesReady"
+        :related="(relatedActivitiesTemplates as RelatedTemplates)"
+        :origin="experiment?.title"
+        :destination="relatedActivitiesDestination"
+        @add-activities="addRelatedActivities"
+        @discard="discardActivitiesFromAssistant"
+      />
+    </template>
+  </ModalWindow>
 </template>
 
 <script setup lang="ts">
@@ -878,7 +900,11 @@ import type {
   RelatedActivity,
   RelatedTemplates,
 } from "@/types/templates";
-import type { Activity, TemplateActivity } from "@/types/ui-types";
+import type {
+  Activity,
+  TemplateActivity,
+  ActivityBlock,
+} from "@/types/ui-types";
 
 import {
   template,
@@ -1384,6 +1410,24 @@ function addRelatedActivities() {
     });
   }
   closeRelatedActivities();
+  closeRelatedAssistant();
+}
+
+const isRelatedAssistantDisplayed = ref<boolean>(false);
+const relatedActivitiesDestination = ref<ActivityBlock | null>(null);
+function openRelatedAssistant() {
+  isRelatedAssistantDisplayed.value = true;
+}
+function closeRelatedAssistant() {
+  relatedActivitiesDestination.value = null;
+  isRelatedAssistantDisplayed.value = false;
+}
+function discardActivitiesFromAssistant(block?: ActivityBlock) {
+  if (block) {
+    possibleRelated.value[block] = [];
+  }
+  relatedActivities.value = [];
+  closeRelatedAssistant();
 }
 
 const everyForm = ref([]);
@@ -1642,6 +1686,22 @@ async function handleInsertActivity(
       //   openRelatedActivities();
       // }
     }
+  }
+}
+
+async function handleRelatedAssistant(block: ActivityBlock) {
+  possibleRelated.value[block].forEach((r) => {
+    relatedActivities.value.push({
+      name: r.name,
+      block: block,
+      origin: r.origin,
+    });
+  });
+  relatedActivitiesDestination.value = block;
+  await fetchRelatedActionTemplates(relatedActivities.value);
+  areRelatedTemplatesReady.value = true;
+  if (relatedActivities.value) {
+    openRelatedAssistant();
   }
 }
 

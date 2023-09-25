@@ -25,6 +25,8 @@ const { count } = toRefs(props);
   height: 3.2rem;
   width: 3.2rem;
 
+  cursor: pointer;
+
   &::before {
     content: "";
 
