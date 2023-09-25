@@ -213,6 +213,10 @@
                     </form>
                   </details>
                 </div>
+                <AssistantButton
+                  :count="possibleRelated.warmup.length"
+                  v-if="possibleRelated.warmup.length"
+                />
               </div>
             </div>
             <ActivityStreamLink :first="true" />
@@ -335,6 +339,10 @@
                     </form>
                   </details>
                 </div>
+                <AssistantButton
+                  :count="possibleRelated.method.length"
+                  v-if="possibleRelated.method.length"
+                />
               </div>
             </div>
             <ActivityStreamLink />
@@ -568,6 +576,10 @@
                     </span>
                   </button>
                 </div>
+                <AssistantButton
+                  :count="possibleRelated.hypothesis.length"
+                  v-if="possibleRelated.hypothesis.length"
+                />
               </div>
             </div>
             <ActivityStreamLink />
@@ -738,6 +750,10 @@
                     </span>
                   </button>
                 </div>
+                <AssistantButton
+                  :count="possibleRelated.rollbacks.length"
+                  v-if="possibleRelated.rollbacks.length"
+                />
               </div>
             </div>
             <ActivityStreamLink :last="true" />
@@ -885,6 +901,7 @@ import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
+import AssistantButton from "@/components/_ui/AssistantButton.vue";
 import ChevronDown from "@/components/svg/ChevronDown.vue";
 import PlusIcon from "@/components/svg/PlusIcon.vue";
 import TrashIcon from "@/components/svg/TrashIcon.vue";
@@ -2070,6 +2087,12 @@ onMounted(async () => {
         overflow-y: auto;
         padding: var(--space-small);
       }
+    }
+
+    .assistantButton {
+      position: absolute;
+      top: var(--space-small);
+      right: var(--space-small);
     }
 
     .activityWrapper {
