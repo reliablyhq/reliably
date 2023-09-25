@@ -917,6 +917,18 @@ const fullModeTemplate = ref<{
   configuration: {},
 });
 
+const possibleRelated = ref<{
+  hypothesis: RelatedActivity[];
+  warmup: RelatedActivity[];
+  method: RelatedActivity[];
+  rollbacks: RelatedActivity[];
+}>({
+  hypothesis: [],
+  warmup: [],
+  method: [],
+  rollbacks: [],
+});
+
 function getCurrentId() {
   let location = window.location;
   let params = new URLSearchParams(location.search);
@@ -1348,7 +1360,7 @@ function addRelatedActivities() {
       }
       handleInsertActivity(
         null,
-        a.block,
+        a.block!,
         index,
         relatedActivitiesTemplates.value[a.name] as Template
       );
@@ -1598,16 +1610,20 @@ async function handleInsertActivity(
     // Handle related activities
     if (templateToInsert!.manifest.spec.related) {
       templateToInsert!.manifest.spec.related.forEach((a: RelatedActivity) => {
-        relatedActivities.value.push({
+        // relatedActivities.value.push({
+        //   name: a.name,
+        //   block: a.block,
+        // });
+        possibleRelated.value[a.block!].push({
           name: a.name,
-          block: a.block,
+          origin: templateToInsert?.manifest.metadata.name,
         });
       });
-      await fetchRelatedActionTemplates(relatedActivities.value);
-      areRelatedTemplatesReady.value = true;
-      if (relatedActivities.value) {
-        openRelatedActivities();
-      }
+      // await fetchRelatedActionTemplates(relatedActivities.value);
+      // areRelatedTemplatesReady.value = true;
+      // if (relatedActivities.value) {
+      //   openRelatedActivities();
+      // }
     }
   }
 }
