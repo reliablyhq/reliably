@@ -1682,20 +1682,18 @@ async function handleInsertActivity(
     // Handle related activities
     if (templateToInsert!.manifest.spec.related) {
       templateToInsert!.manifest.spec.related.forEach((a: RelatedActivity) => {
-        // relatedActivities.value.push({
-        //   name: a.name,
-        //   block: a.block,
-        // });
-        possibleRelated.value[a.block!].push({
-          name: a.name,
-          origin: templateToInsert?.manifest.metadata.name,
+        // Check if related activity is already present
+        const index = possibleRelated.value[a.block!].findIndex((activity) => {
+          return activity.name === a.name;
         });
+        // If not, add it
+        if (index === -1) {
+          possibleRelated.value[a.block!].push({
+            name: a.name,
+            origin: templateToInsert?.manifest.metadata.name,
+          });
+        }
       });
-      // await fetchRelatedActionTemplates(relatedActivities.value);
-      // areRelatedTemplatesReady.value = true;
-      // if (relatedActivities.value) {
-      //   openRelatedActivities();
-      // }
     }
   }
 }
