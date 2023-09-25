@@ -41,7 +41,7 @@ const props = defineProps<{
 const { origin, destination, related } = toRefs(props);
 
 const emit = defineEmits<{
-  (e: "addActivities"): void;
+  (e: "addActivities", block?: ActivityBlock): void;
   (e: "discard", block?: ActivityBlock): void;
 }>();
 
@@ -101,7 +101,11 @@ function getTemplateMeta(t: Template): Activity {
 }
 
 function add() {
-  emit("addActivities");
+  if (destination?.value) {
+    emit("addActivities", destination.value);
+  } else {
+    emit("addActivities");
+  }
 }
 
 function discard() {

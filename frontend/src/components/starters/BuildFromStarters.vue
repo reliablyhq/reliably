@@ -106,6 +106,13 @@
               </span>
             </h3>
             <div class="experimentStreamWrapper">
+              <div class="experimentStreamActions">
+                <AssistantButton
+                  v-if="possibleRelated.warmup.length"
+                  :count="possibleRelated.warmup.length"
+                  @click.prevent="handleRelatedAssistant('warmup')"
+                />
+              </div>
               <div class="experimentStream">
                 <div
                   v-if="fullModeTemplate.warmup.length === 0"
@@ -213,11 +220,6 @@
                     </form>
                   </details>
                 </div>
-                <AssistantButton
-                  v-if="possibleRelated.warmup.length"
-                  :count="possibleRelated.warmup.length"
-                  @click.prevent="handleRelatedAssistant('warmup')"
-                />
               </div>
             </div>
             <ActivityStreamLink :first="true" />
@@ -233,6 +235,13 @@
               </span>
             </h3>
             <div class="experimentStreamWrapper">
+              <div class="experimentStreamActions">
+                <AssistantButton
+                  v-if="possibleRelated.method.length"
+                  :count="possibleRelated.method.length"
+                  @click.prevent="handleRelatedAssistant('method')"
+                />
+              </div>
               <div class="experimentStream">
                 <div
                   v-if="fullModeTemplate.method.length === 0"
@@ -340,11 +349,6 @@
                     </form>
                   </details>
                 </div>
-                <AssistantButton
-                  v-if="possibleRelated.method.length"
-                  :count="possibleRelated.method.length"
-                  @click.prevent="handleRelatedAssistant('method')"
-                />
               </div>
             </div>
             <ActivityStreamLink />
@@ -360,6 +364,22 @@
               </span>
             </h3>
             <div class="experimentStreamWrapper">
+              <div class="experimentStreamActions">
+                <AssistantButton
+                  v-if="possibleRelated.hypothesis.length"
+                  :count="possibleRelated.hypothesis.length"
+                  @click.prevent="handleRelatedAssistant('hypothesis')"
+                />
+                <button
+                  @click.prevent="openHypothesisSettings"
+                  class="button button--icon openExperimentStreamSettings"
+                >
+                  <SettingsIcon />
+                  <span class="screen-reader-text">
+                    Open Verification Settings
+                  </span>
+                </button>
+              </div>
               <div class="experimentStream">
                 <div
                   v-if="fullModeTemplate.hypothesis.length === 0"
@@ -476,15 +496,6 @@
                     </form>
                   </details>
                 </div>
-                <button
-                  @click.prevent="openHypothesisSettings"
-                  class="button button--icon openExperimentStreamSettings"
-                >
-                  <SettingsIcon />
-                  <span class="screen-reader-text">
-                    Open Verification Settings
-                  </span>
-                </button>
                 <div
                   class="experimentStreamSettings"
                   :class="{
@@ -578,11 +589,6 @@
                     </span>
                   </button>
                 </div>
-                <AssistantButton
-                  v-if="possibleRelated.hypothesis.length"
-                  :count="possibleRelated.hypothesis.length"
-                  @click.prevent="handleRelatedAssistant('hypothesis')"
-                />
               </div>
             </div>
             <ActivityStreamLink />
@@ -598,6 +604,22 @@
               </span>
             </h3>
             <div class="experimentStreamWrapper">
+              <div class="experimentStreamActions">
+                <AssistantButton
+                  v-if="possibleRelated.rollbacks.length"
+                  :count="possibleRelated.rollbacks.length"
+                  @click.prevent="handleRelatedAssistant('rollbacks')"
+                />
+                <button
+                  class="button button--icon openExperimentStreamSettings"
+                  @click.prevent="openRollbacksSettings"
+                >
+                  <SettingsIcon />
+                  <span class="screen-reader-text">
+                    Open Rollbacks Settings
+                  </span>
+                </button>
+              </div>
               <div class="experimentStream">
                 <div
                   v-if="fullModeTemplate.rollbacks.length === 0"
@@ -705,15 +727,6 @@
                     </form>
                   </details>
                 </div>
-                <button
-                  class="button button--icon openExperimentStreamSettings"
-                  @click.prevent="openRollbacksSettings"
-                >
-                  <SettingsIcon />
-                  <span class="screen-reader-text">
-                    Open Rollbacks Settings
-                  </span>
-                </button>
                 <div
                   class="experimentStreamSettings"
                   :class="{
@@ -753,11 +766,6 @@
                     </span>
                   </button>
                 </div>
-                <AssistantButton
-                  v-if="possibleRelated.rollbacks.length"
-                  :count="possibleRelated.rollbacks.length"
-                  @click.prevent="handleRelatedAssistant('rollbacks')"
-                />
               </div>
             </div>
             <ActivityStreamLink :last="true" />
@@ -1384,7 +1392,7 @@ function closeRelatedActivities() {
   relatedActivities.value = [];
   areRelatedActivitiesDisplayed.value = false;
 }
-function addRelatedActivities() {
+function addRelatedActivities(block?: ActivityBlock) {
   if (relatedActivities.value) {
     // for (const a of relatedActivities.value) {
     //   const t: Template = relatedActivitiesTemplates.value;
@@ -1410,7 +1418,9 @@ function addRelatedActivities() {
     });
   }
   closeRelatedActivities();
-  closeRelatedAssistant();
+  if (block) {
+    discardActivitiesFromAssistant(block);
+  }
 }
 
 const isRelatedAssistantDisplayed = ref<boolean>(false);
@@ -1419,6 +1429,7 @@ function openRelatedAssistant() {
   isRelatedAssistantDisplayed.value = true;
 }
 function closeRelatedAssistant() {
+  relatedActivities.value = [];
   relatedActivitiesDestination.value = null;
   isRelatedAssistantDisplayed.value = false;
 }
@@ -2079,11 +2090,22 @@ onMounted(async () => {
   }
 
   .experimentStreamWrapper {
+    position: relative;
+
     padding-bottom: 1rem;
 
     background-color: var(--section-background);
     border: 0.1rem solid var(--grey-400);
     border-radius: var(--border-radius-m);
+
+    .experimentStreamActions {
+      position: absolute;
+      top: var(--space-small);
+      right: var(--space-small);
+
+      display: flex;
+      gap: var(--space-small);
+    }
   }
 
   .experimentStream {
@@ -2099,12 +2121,6 @@ onMounted(async () => {
     // margin-top: var(--space-small);
     // margin-bottom: var(--space-medium);
     // width: 40rem;
-
-    .openExperimentStreamSettings {
-      position: absolute;
-      top: var(--space-small);
-      right: var(--space-small);
-    }
 
     .experimentStreamSettings {
       position: absolute;
@@ -2147,12 +2163,6 @@ onMounted(async () => {
         overflow-y: auto;
         padding: var(--space-small);
       }
-    }
-
-    .assistantButton {
-      position: absolute;
-      top: var(--space-small);
-      right: var(--space-small);
     }
 
     .activityWrapper {
