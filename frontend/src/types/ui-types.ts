@@ -33,6 +33,8 @@ export interface TemplateActivity {
   tolerance?: Probe["tolerance"];
 }
 
+export type ActivityBlock = "warmup" | "method" | "hypothesis" | "rollbacks";
+
 export interface RadarChartDataSet {
   label: string;
   backgroundColor: string;

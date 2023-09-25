@@ -36,8 +36,9 @@ export interface TemplateManifest {
 }
 
 export interface RelatedActivity {
-  block: "warmup" | "method" | "hypothesis" | "rollbacks";
+  block?: "warmup" | "method" | "hypothesis" | "rollbacks";
   name: string;
+  origin?: string;
 }
 
 export interface RelatedTemplates {
