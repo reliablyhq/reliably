@@ -8,13 +8,54 @@
       Experiments using <strong>{{ origin }}</strong> often use the following
       related activities.
     </p>
-    <p>Do you want to add them to your experiment?</p>
-    <ul class="list-reset">
+    <p v-if="destination">
+      Select the ones you want to add to your experiment.
+    </p>
+    <p v-else>Do you want to add them to your experiment?</p>
+    <form v-if="destination" class="form">
+      <ul class="list-reset">
+        <li v-for="id in templateIds" :key="id">
+          <input
+            type="checkbox"
+            :name="id"
+            :id="id"
+            :value="id"
+            v-model="selectedIds"
+          />
+          <label :for="id">
+            <ActivityHeader :activity="getTemplateMeta(related[id])" />
+            <div class="relatedActivities__checked">
+              <CheckIcon />
+            </div>
+          </label>
+        </li>
+      </ul>
+    </form>
+    <ul v-else class="list-reset">
       <li v-for="id in templateIds" :key="id">
         <ActivityHeader :activity="getTemplateMeta(related[id])" />
       </li>
     </ul>
-    <div class="relatedActivities__actions">
+    <div v-if="destination" class="relatedActivities__actions">
+      <button class="button button--destructiveLight" @click.prevent="discard">
+        Discard all
+      </button>
+      <button
+        class="button button--primary"
+        @click.prevent="add"
+        :disabled="isAddMultipleDisabled"
+      >
+        Add
+        <span v-if="selectedIds.length">
+          {{
+            selectedIds.length > 1
+              ? `${selectedIds.length} activities`
+              : `1 activity`
+          }}
+        </span>
+      </button>
+    </div>
+    <div v-else class="relatedActivities__actions">
       <button class="button button--destructiveLight" @click.prevent="discard">
         Discard
       </button>
@@ -32,6 +73,7 @@ import type { Template, RelatedTemplates } from "@/types/templates";
 import type { Activity, ActivityBlock } from "@/types/ui-types";
 
 import ActivityHeader from "@/components/starters/ActivityHeader.vue";
+import CheckIcon from "@/components/svg/CheckIcon.vue";
 
 const props = defineProps<{
   origin?: string;
@@ -41,7 +83,8 @@ const props = defineProps<{
 const { origin, destination, related } = toRefs(props);
 
 const emit = defineEmits<{
-  (e: "addActivities", block?: ActivityBlock): void;
+  // (e: "addActivities", block?: ActivityBlock): void;
+  (e: "addActivities", activities?: string[], block?: ActivityBlock): void;
   (e: "discard", block?: ActivityBlock): void;
 }>();
 
@@ -62,6 +105,11 @@ const formattedDestination = computed<string>(() => {
     }
   }
   return "";
+});
+
+const selectedIds = ref<string[]>([]);
+const isAddMultipleDisabled = computed<boolean>(() => {
+  return selectedIds.value.length === 0;
 });
 
 function getTemplateMeta(t: Template): Activity {
@@ -102,7 +150,7 @@ function getTemplateMeta(t: Template): Activity {
 
 function add() {
   if (destination?.value) {
-    emit("addActivities", destination.value);
+    emit("addActivities", selectedIds.value, destination.value);
   } else {
     emit("addActivities");
   }
@@ -127,7 +175,8 @@ onMounted(() => {
   min-width: 40rem;
   padding: var(--space-small);
 
-  > ul {
+  > ul,
+  > form > ul {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-small);
@@ -135,12 +184,67 @@ onMounted(() => {
     max-width: 90rem;
 
     > li {
+      position: relative;
+
       flex: 0 1 auto;
       padding: var(--space-small);
       width: 40rem;
 
       background-color: var(--section-background);
       border-radius: var(--border-radius-m);
+
+      input {
+        position: absolute;
+
+        height: 0;
+        width: 0;
+
+        opacity: 0;
+      }
+
+      label {
+        cursor: pointer;
+        opacity: 0.5;
+
+        transition: all 0.2s ease-in-out;
+
+        &:hover {
+          opacity: 0.8;
+        }
+      }
+
+      .relatedActivities__checked {
+        position: absolute;
+        top: var(--space-small);
+        right: var(--space-small);
+        z-index: 3;
+
+        display: none;
+        place-items: center;
+        height: 2rem;
+        width: 2rem;
+
+        background-color: var(--green-500);
+        border-radius: 50%;
+
+        color: var(--grey-100);
+
+        transform: translateY(0.2rem);
+
+        svg {
+          height: 1.4rem;
+
+          stroke-width: 3;
+        }
+      }
+
+      input:checked + label {
+        opacity: 1;
+
+        .relatedActivities__checked {
+          display: grid;
+        }
+      }
     }
   }
 

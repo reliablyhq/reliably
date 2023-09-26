@@ -1392,7 +1392,17 @@ function closeRelatedActivities() {
   relatedActivities.value = [];
   areRelatedActivitiesDisplayed.value = false;
 }
-function addRelatedActivities(block?: ActivityBlock) {
+function addRelatedActivities(ids?: string[], block?: ActivityBlock) {
+  // if IDs are provided, we only want to insert those
+  if (ids) {
+    relatedActivities.value = [];
+    ids.forEach((id) => {
+      relatedActivities.value.push({
+        block: block,
+        name: id,
+      });
+    });
+  }
   if (relatedActivities.value) {
     // for (const a of relatedActivities.value) {
     //   const t: Template = relatedActivitiesTemplates.value;
@@ -1419,7 +1429,7 @@ function addRelatedActivities(block?: ActivityBlock) {
   }
   closeRelatedActivities();
   if (block) {
-    discardActivitiesFromAssistant(block);
+    discardActivitiesFromAssistant(block, ids);
   }
 }
 
@@ -1433,9 +1443,20 @@ function closeRelatedAssistant() {
   relatedActivitiesDestination.value = null;
   isRelatedAssistantDisplayed.value = false;
 }
-function discardActivitiesFromAssistant(block?: ActivityBlock) {
+function discardActivitiesFromAssistant(block?: ActivityBlock, ids?: string[]) {
   if (block) {
-    possibleRelated.value[block] = [];
+    if (ids) {
+      ids.forEach((id) => {
+        const index = possibleRelated.value[block].findIndex((r) => {
+          return r.name === id;
+        });
+        if (index > -1) {
+          possibleRelated.value[block].splice(index, 1);
+        }
+      });
+    } else {
+      possibleRelated.value[block] = [];
+    }
   }
   relatedActivities.value = [];
   closeRelatedAssistant();
