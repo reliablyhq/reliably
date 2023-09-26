@@ -556,12 +556,14 @@ function isSecretHidden(s: Secret) {
 function filterVars() {
   envVars.value = envVars.value.filter((v) => {
     v.var_name = v.var_name.trim();
+    v.value = v.value.trim();
     return v.value !== "" && v.var_name !== "";
   });
 }
 
 function filterSecrets() {
   envSecrets.value = envSecrets.value.filter((s) => {
+    s.value = s.value.trim();
     if (s.value === "") {
       return false;
     } else if (hasProp(s, "var_name")) {
