@@ -566,6 +566,10 @@
                           >
                             <TrashIcon />
                           </button>
+                          <ActivityLink
+                            :index="index"
+                            :total="fullModeTemplate.hypothesis.length"
+                          />
                         </summary>
                         <form class="form">
                           <ul class="configurationFields list-reset">
@@ -821,6 +825,10 @@
                           >
                             <TrashIcon />
                           </button>
+                          <ActivityLink
+                            :index="index"
+                            :total="fullModeTemplate.rollbacks.length"
+                          />
                         </summary>
                         <form class="form">
                           <ul class="configurationFields list-reset">
