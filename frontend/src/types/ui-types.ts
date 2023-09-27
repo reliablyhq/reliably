@@ -169,3 +169,26 @@ export interface MultiButtonOption {
   icon?: string;
   warning?: boolean;
 }
+
+// Draggable
+export interface DraggableChangeEvent {
+  moved?: DraggableMoved;
+  added?: DraggableAdded;
+  removed?: DraggableRemoved;
+}
+
+interface DraggableMoved {
+  newIndex: number;
+  oldIndex: number;
+  element: any;
+}
+
+interface DraggableAdded {
+  newIndex: number;
+  element: any;
+}
+
+interface DraggableRemoved {
+  oldIndex: number;
+  element: any;
+}

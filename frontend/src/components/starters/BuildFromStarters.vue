@@ -255,7 +255,115 @@
                     <span>Add probes and actions</span>
                   </button>
                 </div>
-                <div
+                <draggable
+                  v-model="fullModeTemplate.method"
+                  group="method"
+                  item-key="name"
+                  @change="handleMethodDrag($event)"
+                >
+                  <template #item="{ element, index }">
+                    <div class="activityWrapper">
+                      <details ref="everyForm" class="activitySettings" open>
+                        <summary class="activitySettings__header">
+                          <ActivityFormStatus :array="element.fieldsStatus" />
+                          <ActivityHeader
+                            :activity="getActivityMeta(element)"
+                          />
+                          <span class="activitySettings__chevron"
+                            ><ChevronDown
+                          /></span>
+                          <button
+                            v-if="index === 0"
+                            class="activitySettings__add activitySettings__add--before hasTooltip hasTooltip--top-center"
+                            label="Add before"
+                            aria-label="Add before"
+                            @click.prevent="
+                              addActivity('method', 'before', index)
+                            "
+                          >
+                            <PlusIcon />
+                            <span class="screen-reader-text">Add before</span>
+                          </button>
+                          <button
+                            class="activitySettings__add activitySettings__add--after hasTooltip hasTooltip--top-center"
+                            label="Add after"
+                            aria-label="Add after"
+                            @click.prevent="
+                              addActivity('method', 'after', index)
+                            "
+                          >
+                            <PlusIcon />
+                            <span class="screen-reader-text">Add after</span>
+                          </button>
+                          <button
+                            class="activitySettings__remove button button--icon hasTooltip hasTooltip--bottom-center"
+                            label="Remove activity"
+                            aria-label="Remove activity"
+                            @click.prevent="removeActivity('method', index)"
+                          >
+                            <TrashIcon />
+                          </button>
+                          <ActivityLink
+                            :index="index"
+                            :total="fullModeTemplate.method.length"
+                          />
+                        </summary>
+                        <form class="form">
+                          <ul class="configurationFields list-reset">
+                            <li
+                              v-for="(field, fieldIndex) in element.template
+                                .manifest.spec.schema.configuration"
+                              class="configurationField"
+                              :key="`m-${element.suffix}-${fieldIndex}`"
+                            >
+                              <CreateExperimentField
+                                :configuration="field"
+                                :index="fieldIndex"
+                                :suffix="element.suffix"
+                                @update-configuration="
+                                  updateFullModeConfiguration
+                                "
+                              />
+                            </li>
+                            <li
+                              v-if="
+                                temp.manifest.spec.schema.configuration
+                                  .length === 0
+                              "
+                            >
+                              <strong>
+                                This activity doesn't require any configuration.
+                              </strong>
+                            </li>
+                            <li class="configurationField">
+                              <div class="inputWrapper inputWrapper--tick">
+                                <div>
+                                  <input
+                                    type="checkbox"
+                                    value="true"
+                                    v-model="
+                                      fullModeTemplate.method[index].background
+                                    "
+                                    @change="
+                                      handleBackgroundChange('method', index)
+                                    "
+                                    :id="`preview-${element.suffix}-background`"
+                                  />
+                                  <label
+                                    :for="`preview-${element.suffix}-background`"
+                                  >
+                                    Run in the background
+                                  </label>
+                                </div>
+                              </div>
+                            </li>
+                          </ul>
+                        </form>
+                      </details>
+                    </div>
+                  </template>
+                </draggable>
+                <!-- <div
                   v-for="(activity, index) in fullModeTemplate.method"
                   class="activityWrapper"
                   :key="`m-${index}`"
@@ -348,7 +456,7 @@
                       </ul>
                     </form>
                   </details>
-                </div>
+                </div> -->
               </div>
             </div>
             <ActivityStreamLink />
@@ -892,6 +1000,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from "vue";
 import { useStore } from "@nanostores/vue";
+import draggable from "vuedraggable";
 
 import type {
   Configuration,
@@ -912,6 +1021,7 @@ import type {
   Activity,
   TemplateActivity,
   ActivityBlock,
+  DraggableChangeEvent,
 } from "@/types/ui-types";
 
 import {
@@ -1460,6 +1570,24 @@ function discardActivitiesFromAssistant(block?: ActivityBlock, ids?: string[]) {
   }
   relatedActivities.value = [];
   closeRelatedAssistant();
+}
+
+// Drag and drop
+function handleMethodDrag(event: DraggableChangeEvent) {
+  if (event.moved) {
+    const moved = event.moved;
+    console.log(`item moved from ${moved.oldIndex} to ${moved.newIndex}`);
+    // We need to account for the number of activities in the warm up
+    const warmupLength: number = fullModeTemplate.value.warmup.length;
+    const target: number = moved.oldIndex + warmupLength;
+    const destination: number = moved.newIndex + warmupLength;
+    experiment.value!.method!.splice(
+      destination,
+      0,
+      experiment.value!.method!.splice(target, 1)[0]
+    );
+    console.log(experiment.value?.method);
+  }
 }
 
 const everyForm = ref([]);
@@ -2130,11 +2258,22 @@ onMounted(async () => {
   .experimentStream {
     position: relative;
 
-    display: flex;
-    align-items: flex-start;
-    min-height: 30rem;
+    // display: flex;
+    // align-items: flex-start;
+    // min-height: 30rem;
     overflow-x: auto;
     padding: var(--space-large) var(--space-large) 7.2rem;
+
+    > div {
+      // This is the Vue.Draggable wrapper
+      position: relative;
+
+      display: flex;
+      align-items: flex-start;
+      min-height: 30rem;
+      // overflow-x: auto;
+      // padding: var(--space-large) var(--space-large) 7.2rem;
+    }
 
     // &__block {
     // margin-top: var(--space-small);
