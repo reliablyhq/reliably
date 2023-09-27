@@ -89,7 +89,7 @@ class ExecutionMetricsPerUserCurrentWeek(BaseSchema):
     plan_title: str | None = None
     plan_id: UUID4
     experiment_id: UUID4
-    duration: float = 0.0
+    duration: float | None = None
 
 
 class ExecutionMetricsUserDistribution(BaseSchema):
