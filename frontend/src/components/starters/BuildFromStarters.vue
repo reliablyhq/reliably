@@ -1561,9 +1561,6 @@ const moveActivityTo = ref<{
 function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
   if (event.moved) {
     const moved = event.moved;
-    console.log(
-      `item moved from ${moved.oldIndex} to ${moved.newIndex} inside ${block}`
-    );
     if (block === "method") {
       // We need to account for the number of activities in the warm up
       const warmupLength: number = fullModeTemplate.value.warmup.length;
@@ -1574,14 +1571,12 @@ function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
         0,
         experiment.value!.method!.splice(target, 1)[0]
       );
-      console.log(experiment.value?.method);
     } else if (block === "warmup") {
       experiment.value!.method!.splice(
         moved.newIndex,
         0,
         experiment.value!.method!.splice(moved.oldIndex, 1)[0]
       );
-      console.log(experiment.value?.method);
     } else if (block === "hypothesis") {
       experiment.value!["steady-state-hypothesis"]!.probes!.splice(
         moved.newIndex,
@@ -1591,24 +1586,20 @@ function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
           1
         )[0]
       );
-      console.log(experiment.value?.["steady-state-hypothesis"]?.probes);
     } else if (block === "rollbacks") {
       experiment.value!.rollbacks!.splice(
         moved.newIndex,
         0,
         experiment.value!.rollbacks!.splice(moved.oldIndex, 1)[0]
       );
-      console.log(experiment.value?.rollbacks);
     }
   }
   if (event.added) {
     const added = event.added;
-    console.log(`element added to ${block} at index ${added.newIndex}`);
     moveActivityTo.value = { index: added.newIndex, block: block };
   }
   if (event.removed) {
     const removed = event.removed;
-    console.log(`element removed from ${block} at index ${removed.oldIndex}`);
     // First we store the activity and remove it from the old block
     let activity: Probe | Action | null = null;
     if (block === "method") {
@@ -1617,13 +1608,9 @@ function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
       const target: number = removed.oldIndex + warmupLength;
       activity = experiment.value!.method![target];
       experiment.value!.method!.splice(target, 1);
-      console.log("this is the method with the activity removed");
-      console.log(experiment.value?.method);
     } else if (block === "warmup") {
       activity = experiment.value!.method![removed.oldIndex];
       experiment.value!.method!.splice(removed.oldIndex, 1);
-      console.log("this is the method with the activity removed");
-      console.log(experiment.value?.method);
     } else if (block === "hypothesis") {
       activity =
         experiment.value!["steady-state-hypothesis"]!.probes![removed.oldIndex];
@@ -1641,13 +1628,9 @@ function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
         removed.oldIndex,
         1
       );
-      console.log("this is the SSH with the activity removed");
-      console.log(experiment.value?.["steady-state-hypothesis"]?.probes);
     } else if (block === "rollbacks") {
       activity = experiment.value!.rollbacks![removed.oldIndex];
       experiment.value!.rollbacks!.splice(removed.oldIndex, 1);
-      console.log("this is the rollbacks with the activity removed");
-      console.log(experiment.value?.rollbacks);
     }
     // Then we insert it in the destination block
     if (activity) {
@@ -1657,15 +1640,11 @@ function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
           0,
           activity
         );
-        console.log("this is the method with the activity added");
-        console.log(experiment.value?.method);
       } else if (moveActivityTo.value?.block === "method") {
         // We need to account for the number of activities in the warm up
         const warmupLength: number = fullModeTemplate.value.warmup.length;
         const target: number = moveActivityTo.value.index + warmupLength;
         experiment.value!.method!.splice(target, 0, activity);
-        console.log("this is the method with the activity added");
-        console.log(experiment.value?.method);
       } else if (moveActivityTo.value?.block === "hypothesis") {
         if (activity.type === "probe") {
           // When a probe is moved to SSH, it requires a tolerance
@@ -1681,10 +1660,7 @@ function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
             0,
             activity
           );
-          console.log("this is the SSH with the activity added");
-          console.log(experiment.value?.["steady-state-hypothesis"]?.probes);
         } else {
-          console.log("reject action");
           // User tried to move an Action to the SSH
           // We don't modify the experiment
           // But we have to revert the change in the template
@@ -1709,10 +1685,7 @@ function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
             0,
             activity
           );
-          console.log("this is the rollbacks with the activity added");
-          console.log(experiment.value?.rollbacks);
         } else {
-          console.log("reject probe");
           // User tried to move a Probe to the rollbacks
           // We don't modify the experiment
           // But we have to revert the change in the template
@@ -1744,7 +1717,6 @@ function moveBackTemplate(
   to: ActivityBlock,
   toIndex: number
 ) {
-  console.log("moving back activity");
   if (from === "hypothesis") {
     const activity = fullModeTemplate.value.hypothesis[fromIndex];
     fullModeTemplate.value[to].splice(toIndex, 0, activity);
@@ -2091,7 +2063,6 @@ function updateTolerance(
   value: Probe["tolerance"] | null,
   status: { index: number; status: boolean }
 ) {
-  console.log("updateTolerance", index);
   if (experiment.value!["steady-state-hypothesis"]!.probes![index]) {
     if (value === null) {
       delete experiment.value!["steady-state-hypothesis"]!.probes![index]
