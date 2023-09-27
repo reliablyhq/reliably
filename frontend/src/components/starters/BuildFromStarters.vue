@@ -1720,6 +1720,11 @@ function moveBackTemplate(
   if (from === "hypothesis") {
     const activity = fullModeTemplate.value.hypothesis[fromIndex];
     fullModeTemplate.value[to].splice(toIndex, 0, activity);
+
+    // Reset fields status because moving to SSH adds tolerance fields with a
+    // "false" status that is then unreachable
+    fullModeTemplate.value[to][moveActivityTo.value!.index].fieldsStatus = [];
+
     fullModeTemplate.value.hypothesis.splice(fromIndex, 1);
   } else if (from === "rollbacks") {
     const activity = fullModeTemplate.value.rollbacks[fromIndex];
