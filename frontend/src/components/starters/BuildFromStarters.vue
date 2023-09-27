@@ -135,7 +135,11 @@
                 >
                   <template #item="{ element, index }">
                     <div class="activityWrapper">
-                      <details ref="everyForm" class="activitySettings" open>
+                      <details
+                        :ref="addActivityRef"
+                        class="activitySettings"
+                        open
+                      >
                         <summary class="activitySettings__header">
                           <ActivityFormStatus :array="element.fieldsStatus" />
                           <ActivityHeader
@@ -279,7 +283,11 @@
                 >
                   <template #item="{ element, index }">
                     <div class="activityWrapper">
-                      <details ref="everyForm" class="activitySettings" open>
+                      <details
+                        :ref="addActivityRef"
+                        class="activitySettings"
+                        open
+                      >
                         <summary class="activitySettings__header">
                           <ActivityFormStatus :array="element.fieldsStatus" />
                           <ActivityHeader
@@ -526,7 +534,11 @@
                 >
                   <template #item="{ element, index }">
                     <div class="activityWrapper">
-                      <details ref="everyForm" class="activitySettings" open>
+                      <details
+                        :ref="addActivityRef"
+                        class="activitySettings"
+                        open
+                      >
                         <summary class="activitySettings__header">
                           <ActivityFormStatus :array="element.fieldsStatus" />
                           <ActivityHeader
@@ -785,7 +797,11 @@
                 >
                   <template #item="{ element, index }">
                     <div class="activityWrapper">
-                      <details ref="everyForm" class="activitySettings" open>
+                      <details
+                        :ref="addActivityRef"
+                        class="activitySettings"
+                        open
+                      >
                         <summary class="activitySettings__header">
                           <ActivityFormStatus :array="element.fieldsStatus" />
                           <ActivityHeader
@@ -1834,7 +1850,7 @@ function moveBackTemplate(
   }
 }
 
-const everyForm = ref([]);
+const everyActivity = ref<InstanceType<typeof HTMLDetailsElement>[]>([]);
 const hypothesisWrapper = ref();
 const warmupWrapper = ref();
 const methodWrapper = ref();
@@ -2113,11 +2129,30 @@ async function insertActivity(id: string, to: string) {
       ? populateIndex.value!
       : populateIndex.value! + 1;
   await handleInsertActivity(id, to, index);
-  everyForm.value.forEach((f) => {
-    (f as Element).removeAttribute("open");
+  // console.log("activity handled");
+  // console.log(everyForm.value);
+  // console.log(everyActivity.value);
+  everyActivity.value.forEach((a) => {
+    (a as HTMLDetailsElement).removeAttribute("open");
   });
   openActivityForm(to, index);
   suffixCounter.value++;
+}
+
+// This is a workaround to a bug in Vue.Draggable
+// where template refs don't work
+// See https://github.com/SortableJS/vue.draggable.next/issues/160
+function addActivityRef(element: any) {
+  console.log("addActivityRef");
+  console.log(element);
+  console.log("before");
+  console.log(everyActivity.value);
+  if (everyActivity.value.indexOf(element as HTMLDetailsElement) === -1) {
+    console.log("doesn't exist: add");
+    everyActivity.value.push(element);
+  }
+  console.log("after");
+  console.log(everyActivity.value);
 }
 
 function openActivityForm(where: string, index: number) {
