@@ -126,100 +126,115 @@
                     <span>Add probes and actions</span>
                   </button>
                 </div>
-                <div
-                  v-for="(activity, index) in fullModeTemplate.warmup"
-                  class="activityWrapper"
-                  :key="`m-${index}`"
+                <draggable
+                  class="experimentStream__draggable"
+                  v-model="fullModeTemplate.warmup"
+                  group="warmup"
+                  item-key="name"
+                  @change="handleDragEvent($event, 'warmup')"
                 >
-                  <details ref="everyForm" class="activitySettings" open>
-                    <summary class="activitySettings__header">
-                      <ActivityFormStatus :array="activity.fieldsStatus" />
-                      <ActivityHeader :activity="getActivityMeta(activity)" />
-                      <span class="activitySettings__chevron"
-                        ><ChevronDown
-                      /></span>
-                      <button
-                        v-if="index === 0"
-                        class="activitySettings__add activitySettings__add--before hasTooltip hasTooltip--top-center"
-                        label="Add before"
-                        aria-label="Add before"
-                        @click.prevent="addActivity('warmup', 'before', index)"
-                      >
-                        <PlusIcon />
-                        <span class="screen-reader-text">Add before</span>
-                      </button>
-                      <button
-                        class="activitySettings__add activitySettings__add--after hasTooltip hasTooltip--top-center"
-                        label="Add after"
-                        aria-label="Add after"
-                        @click.prevent="addActivity('warmup', 'after', index)"
-                      >
-                        <PlusIcon />
-                        <span class="screen-reader-text">Add after</span>
-                      </button>
-                      <button
-                        class="activitySettings__remove button button--icon hasTooltip hasTooltip--bottom-center"
-                        label="Remove activity"
-                        aria-label="Remove activity"
-                        @click.prevent="removeActivity('warmup', index)"
-                      >
-                        <TrashIcon />
-                      </button>
-                      <ActivityLink
-                        :index="index"
-                        :total="fullModeTemplate.warmup.length"
-                      />
-                    </summary>
-                    <form class="form">
-                      <ul class="configurationFields list-reset">
-                        <li
-                          v-for="(field, fieldIndex) in activity.template
-                            .manifest.spec.schema.configuration"
-                          class="configurationField"
-                          :key="`m-${activity.suffix}-${fieldIndex}`"
-                        >
-                          <CreateExperimentField
-                            :configuration="field"
-                            :index="fieldIndex"
-                            :suffix="activity.suffix"
-                            @update-configuration="updateFullModeConfiguration"
+                  <template #item="{ element, index }">
+                    <div class="activityWrapper">
+                      <details ref="everyForm" class="activitySettings" open>
+                        <summary class="activitySettings__header">
+                          <ActivityFormStatus :array="element.fieldsStatus" />
+                          <ActivityHeader
+                            :activity="getActivityMeta(element)"
                           />
-                        </li>
-                        <li
-                          v-if="
-                            temp.manifest.spec.schema.configuration.length === 0
-                          "
-                        >
-                          <strong>
-                            This activity doesn't require any configuration.
-                          </strong>
-                        </li>
-                        <li class="configurationField">
-                          <div class="inputWrapper inputWrapper--tick">
-                            <div>
-                              <input
-                                type="checkbox"
-                                value="true"
-                                v-model="
-                                  fullModeTemplate.warmup[index].background
+                          <span class="activitySettings__chevron"
+                            ><ChevronDown
+                          /></span>
+                          <button
+                            v-if="index === 0"
+                            class="activitySettings__add activitySettings__add--before hasTooltip hasTooltip--top-center"
+                            label="Add before"
+                            aria-label="Add before"
+                            @click.prevent="
+                              addActivity('warmup', 'before', index)
+                            "
+                          >
+                            <PlusIcon />
+                            <span class="screen-reader-text">Add before</span>
+                          </button>
+                          <button
+                            class="activitySettings__add activitySettings__add--after hasTooltip hasTooltip--top-center"
+                            label="Add after"
+                            aria-label="Add after"
+                            @click.prevent="
+                              addActivity('warmup', 'after', index)
+                            "
+                          >
+                            <PlusIcon />
+                            <span class="screen-reader-text">Add after</span>
+                          </button>
+                          <button
+                            class="activitySettings__remove button button--icon hasTooltip hasTooltip--bottom-center"
+                            label="Remove activity"
+                            aria-label="Remove activity"
+                            @click.prevent="removeActivity('warmup', index)"
+                          >
+                            <TrashIcon />
+                          </button>
+                          <ActivityLink
+                            :index="index"
+                            :total="fullModeTemplate.warmup.length"
+                          />
+                        </summary>
+                        <form class="form">
+                          <ul class="configurationFields list-reset">
+                            <li
+                              v-for="(field, fieldIndex) in element.template
+                                .manifest.spec.schema.configuration"
+                              class="configurationField"
+                              :key="`m-${element.suffix}-${fieldIndex}`"
+                            >
+                              <CreateExperimentField
+                                :configuration="field"
+                                :index="fieldIndex"
+                                :suffix="element.suffix"
+                                @update-configuration="
+                                  updateFullModeConfiguration
                                 "
-                                @change="
-                                  handleBackgroundChange('warmup', index)
-                                "
-                                :id="`preview-${activity.suffix}-background`"
                               />
-                              <label
-                                :for="`preview-${activity.suffix}-background`"
-                              >
-                                Run in the background
-                              </label>
-                            </div>
-                          </div>
-                        </li>
-                      </ul>
-                    </form>
-                  </details>
-                </div>
+                            </li>
+                            <li
+                              v-if="
+                                temp.manifest.spec.schema.configuration
+                                  .length === 0
+                              "
+                            >
+                              <strong>
+                                This activity doesn't require any configuration.
+                              </strong>
+                            </li>
+                            <li class="configurationField">
+                              <div class="inputWrapper inputWrapper--tick">
+                                <div>
+                                  <input
+                                    type="checkbox"
+                                    value="true"
+                                    v-model="
+                                      fullModeTemplate.warmup[index].background
+                                    "
+                                    @change="
+                                      handleBackgroundChange('warmup', index)
+                                    "
+                                    :id="`preview-${element.suffix}-background`"
+                                  />
+                                  <label
+                                    :for="`preview-${element.suffix}-background`"
+                                  >
+                                    Run in the background
+                                  </label>
+                                </div>
+                              </div>
+                            </li>
+                          </ul>
+                        </form>
+                      </details>
+                    </div>
+                  </template>
+                </draggable>
               </div>
             </div>
             <ActivityStreamLink :first="true" />
@@ -256,10 +271,11 @@
                   </button>
                 </div>
                 <draggable
+                  class="experimentStream__draggable"
                   v-model="fullModeTemplate.method"
                   group="method"
                   item-key="name"
-                  @change="handleMethodDrag($event)"
+                  @change="handleDragEvent($event, 'method')"
                 >
                   <template #item="{ element, index }">
                     <div class="activityWrapper">
@@ -501,109 +517,124 @@
                     <span>Add probes</span>
                   </button>
                 </div>
-                <div
-                  v-for="(activity, index) in fullModeTemplate.hypothesis"
-                  class="activityWrapper"
-                  :key="`h-${index}`"
+                <draggable
+                  class="experimentStream__draggable"
+                  v-model="fullModeTemplate.hypothesis"
+                  group="hypothesis"
+                  item-key="name"
+                  @change="handleDragEvent($event, 'hypothesis')"
                 >
-                  <details ref="everyForm" class="activitySettings" open>
-                    <summary class="activitySettings__header">
-                      <ActivityFormStatus :array="activity.fieldsStatus" />
-                      <ActivityHeader :activity="getActivityMeta(activity)" />
-                      <span class="activitySettings__chevron"
-                        ><ChevronDown
-                      /></span>
-                      <button
-                        v-if="index === 0"
-                        class="activitySettings__add activitySettings__add--before hasTooltip hasTooltip--top-center"
-                        label="Add before"
-                        aria-label="Add before"
-                        @click.prevent="
-                          addActivity('hypothesis', 'before', index)
-                        "
-                      >
-                        <PlusIcon />
-                        <span class="screen-reader-text">Add before</span>
-                      </button>
-                      <button
-                        class="activitySettings__add activitySettings__add--after hasTooltip hasTooltip--top-center"
-                        label="Add after"
-                        aria-label="Add after"
-                        @click.prevent="
-                          addActivity('hypothesis', 'after', index)
-                        "
-                      >
-                        <PlusIcon />
-                        <span class="screen-reader-text">Add after</span>
-                      </button>
-                      <button
-                        class="activitySettings__remove button button--icon hasTooltip hasTooltip--bottom-center"
-                        label="Remove activity"
-                        aria-label="Remove activity"
-                        @click.prevent="removeActivity('hypothesis', index)"
-                      >
-                        <TrashIcon />
-                      </button>
-                    </summary>
-                    <form class="form">
-                      <ul class="configurationFields list-reset">
-                        <li
-                          v-for="(field, fieldIndex) in activity.template
-                            .manifest.spec.schema.configuration"
-                          class="configurationField"
-                          :key="`h-${activity.suffix}-${fieldIndex}`"
-                        >
-                          <CreateExperimentField
-                            :configuration="field"
-                            :index="fieldIndex"
-                            :suffix="activity.suffix"
-                            @update-configuration="updateFullModeConfiguration"
+                  <template #item="{ element, index }">
+                    <div class="activityWrapper">
+                      <details ref="everyForm" class="activitySettings" open>
+                        <summary class="activitySettings__header">
+                          <ActivityFormStatus :array="element.fieldsStatus" />
+                          <ActivityHeader
+                            :activity="getActivityMeta(element)"
                           />
-                        </li>
-                        <li
-                          v-if="
-                            temp.manifest.spec.schema.configuration.length === 0
-                          "
-                        >
-                          <strong>
-                            This activity doesn't require any configuration.
-                          </strong>
-                        </li>
-                        <ProbeTolerance
-                          :suffix="activity.suffix"
-                          :index="index"
-                          :field-status-index="
-                            activity.template.manifest.spec.schema.configuration
-                              .length
-                          "
-                          @update-tolerance="updateTolerance"
-                        />
-                        <li class="configurationField">
-                          <div class="inputWrapper inputWrapper--tick">
-                            <div>
-                              <input
-                                type="checkbox"
-                                value="true"
-                                v-model="
-                                  fullModeTemplate.hypothesis[index].background
+                          <span class="activitySettings__chevron"
+                            ><ChevronDown
+                          /></span>
+                          <button
+                            v-if="index === 0"
+                            class="activitySettings__add activitySettings__add--before hasTooltip hasTooltip--top-center"
+                            label="Add before"
+                            aria-label="Add before"
+                            @click.prevent="
+                              addActivity('hypothesis', 'before', index)
+                            "
+                          >
+                            <PlusIcon />
+                            <span class="screen-reader-text">Add before</span>
+                          </button>
+                          <button
+                            class="activitySettings__add activitySettings__add--after hasTooltip hasTooltip--top-center"
+                            label="Add after"
+                            aria-label="Add after"
+                            @click.prevent="
+                              addActivity('hypothesis', 'after', index)
+                            "
+                          >
+                            <PlusIcon />
+                            <span class="screen-reader-text">Add after</span>
+                          </button>
+                          <button
+                            class="activitySettings__remove button button--icon hasTooltip hasTooltip--bottom-center"
+                            label="Remove activity"
+                            aria-label="Remove activity"
+                            @click.prevent="removeActivity('hypothesis', index)"
+                          >
+                            <TrashIcon />
+                          </button>
+                        </summary>
+                        <form class="form">
+                          <ul class="configurationFields list-reset">
+                            <li
+                              v-for="(field, fieldIndex) in element.template
+                                .manifest.spec.schema.configuration"
+                              class="configurationField"
+                              :key="`h-${element.suffix}-${fieldIndex}`"
+                            >
+                              <CreateExperimentField
+                                :configuration="field"
+                                :index="fieldIndex"
+                                :suffix="element.suffix"
+                                @update-configuration="
+                                  updateFullModeConfiguration
                                 "
-                                @change="
-                                  handleBackgroundChange('hypothesis', index)
-                                "
-                                :id="`preview-${activity.suffix}-background`"
                               />
-                              <label
-                                :for="`preview-${activity.suffix}-background`"
-                              >
-                                Run in the background
-                              </label>
-                            </div>
-                          </div>
-                        </li>
-                      </ul>
-                    </form>
-                  </details>
-                </div>
+                            </li>
+                            <li
+                              v-if="
+                                temp.manifest.spec.schema.configuration
+                                  .length === 0
+                              "
+                            >
+                              <strong>
+                                This activity doesn't require any configuration.
+                              </strong>
+                            </li>
+                            <ProbeTolerance
+                              :suffix="element.suffix"
+                              :index="index"
+                              :field-status-index="
+                                element.template.manifest.spec.schema
+                                  .configuration.length
+                              "
+                              @update-tolerance="updateTolerance"
+                            />
+                            <li class="configurationField">
+                              <div class="inputWrapper inputWrapper--tick">
+                                <div>
+                                  <input
+                                    type="checkbox"
+                                    value="true"
+                                    v-model="
+                                      fullModeTemplate.hypothesis[index]
+                                        .background
+                                    "
+                                    @change="
+                                      handleBackgroundChange(
+                                        'hypothesis',
+                                        index
+                                      )
+                                    "
+                                    :id="`preview-${element.suffix}-background`"
+                                  />
+                                  <label
+                                    :for="`preview-${element.suffix}-background`"
+                                  >
+                                    Run in the background
+                                  </label>
+                                </div>
+                              </div>
+                            </li>
+                          </ul>
+                        </form>
+                      </details>
+                    </div>
+                  </template>
+                </draggable>
                 <div
                   class="experimentStreamSettings"
                   :class="{
@@ -741,100 +772,112 @@
                     <span>Add actions</span>
                   </button>
                 </div>
-                <div
-                  v-for="(activity, index) in fullModeTemplate.rollbacks"
-                  class="activityWrapper"
-                  :key="`r-${index}`"
+                <draggable
+                  class="experimentStream__draggable"
+                  v-model="fullModeTemplate.rollbacks"
+                  group="rollbacks"
+                  item-key="name"
+                  @change="handleDragEvent($event, 'rollbacks')"
                 >
-                  <details ref="everyForm" class="activitySettings" open>
-                    <summary class="activitySettings__header">
-                      <ActivityFormStatus :array="activity.fieldsStatus" />
-                      <ActivityHeader :activity="getActivityMeta(activity)" />
-                      <span class="activitySettings__chevron"
-                        ><ChevronDown
-                      /></span>
-                      <button
-                        v-if="index === 0"
-                        class="activitySettings__add activitySettings__add--before hasTooltip hasTooltip--top-center"
-                        label="Add before"
-                        aria-label="Add before"
-                        @click.prevent="
-                          addActivity('rollbacks', 'before', index)
-                        "
-                      >
-                        <PlusIcon />
-                        <span class="screen-reader-text">Add before</span>
-                      </button>
-                      <button
-                        class="activitySettings__add activitySettings__add--after hasTooltip hasTooltip--top-center"
-                        label="Add after"
-                        aria-label="Add after"
-                        @click.prevent="
-                          addActivity('rollbacks', 'after', index)
-                        "
-                      >
-                        <PlusIcon />
-                        <span class="screen-reader-text">Add after</span>
-                      </button>
-                      <button
-                        class="activitySettings__remove button button--icon hasTooltip hasTooltip--bottom-center"
-                        label="Remove activity"
-                        aria-label="Remove activity"
-                        @click.prevent="removeActivity('rollbacks', index)"
-                      >
-                        <TrashIcon />
-                      </button>
-                    </summary>
-                    <form class="form">
-                      <ul class="configurationFields list-reset">
-                        <li
-                          v-for="(field, fieldIndex) in activity.template
-                            .manifest.spec.schema.configuration"
-                          class="configurationField"
-                          :key="`r-${activity.suffix}-${fieldIndex}`"
-                        >
-                          <CreateExperimentField
-                            :configuration="field"
-                            :index="fieldIndex"
-                            :suffix="activity.suffix"
-                            @update-configuration="updateFullModeConfiguration"
+                  <template #item="{ element, index }">
+                    <div class="activityWrapper">
+                      <details ref="everyForm" class="activitySettings" open>
+                        <summary class="activitySettings__header">
+                          <ActivityFormStatus :array="element.fieldsStatus" />
+                          <ActivityHeader
+                            :activity="getActivityMeta(element)"
                           />
-                        </li>
-                        <li
-                          v-if="
-                            temp.manifest.spec.schema.configuration.length === 0
-                          "
-                        >
-                          <strong>
-                            This activity doesn't require any configuration.
-                          </strong>
-                        </li>
-                        <li class="configurationField">
-                          <div class="inputWrapper inputWrapper--tick">
-                            <div>
-                              <input
-                                type="checkbox"
-                                value="true"
-                                v-model="
-                                  fullModeTemplate.rollbacks[index].background
+                          <span class="activitySettings__chevron"
+                            ><ChevronDown
+                          /></span>
+                          <button
+                            v-if="index === 0"
+                            class="activitySettings__add activitySettings__add--before hasTooltip hasTooltip--top-center"
+                            label="Add before"
+                            aria-label="Add before"
+                            @click.prevent="
+                              addActivity('rollbacks', 'before', index)
+                            "
+                          >
+                            <PlusIcon />
+                            <span class="screen-reader-text">Add before</span>
+                          </button>
+                          <button
+                            class="activitySettings__add activitySettings__add--after hasTooltip hasTooltip--top-center"
+                            label="Add after"
+                            aria-label="Add after"
+                            @click.prevent="
+                              addActivity('rollbacks', 'after', index)
+                            "
+                          >
+                            <PlusIcon />
+                            <span class="screen-reader-text">Add after</span>
+                          </button>
+                          <button
+                            class="activitySettings__remove button button--icon hasTooltip hasTooltip--bottom-center"
+                            label="Remove activity"
+                            aria-label="Remove activity"
+                            @click.prevent="removeActivity('rollbacks', index)"
+                          >
+                            <TrashIcon />
+                          </button>
+                        </summary>
+                        <form class="form">
+                          <ul class="configurationFields list-reset">
+                            <li
+                              v-for="(field, fieldIndex) in element.template
+                                .manifest.spec.schema.configuration"
+                              class="configurationField"
+                              :key="`r-${element.suffix}-${fieldIndex}`"
+                            >
+                              <CreateExperimentField
+                                :configuration="field"
+                                :index="fieldIndex"
+                                :suffix="element.suffix"
+                                @update-configuration="
+                                  updateFullModeConfiguration
                                 "
-                                @change="
-                                  handleBackgroundChange('rollbacks', index)
-                                "
-                                :id="`preview-${activity.suffix}-background`"
                               />
-                              <label
-                                :for="`preview-${activity.suffix}-background`"
-                              >
-                                Run in the background
-                              </label>
-                            </div>
-                          </div>
-                        </li>
-                      </ul>
-                    </form>
-                  </details>
-                </div>
+                            </li>
+                            <li
+                              v-if="
+                                temp.manifest.spec.schema.configuration
+                                  .length === 0
+                              "
+                            >
+                              <strong>
+                                This activity doesn't require any configuration.
+                              </strong>
+                            </li>
+                            <li class="configurationField">
+                              <div class="inputWrapper inputWrapper--tick">
+                                <div>
+                                  <input
+                                    type="checkbox"
+                                    value="true"
+                                    v-model="
+                                      fullModeTemplate.rollbacks[index]
+                                        .background
+                                    "
+                                    @change="
+                                      handleBackgroundChange('rollbacks', index)
+                                    "
+                                    :id="`preview-${element.suffix}-background`"
+                                  />
+                                  <label
+                                    :for="`preview-${element.suffix}-background`"
+                                  >
+                                    Run in the background
+                                  </label>
+                                </div>
+                              </div>
+                            </li>
+                          </ul>
+                        </form>
+                      </details>
+                    </div>
+                  </template>
+                </draggable>
                 <div
                   class="experimentStreamSettings"
                   :class="{
@@ -1573,20 +1616,48 @@ function discardActivitiesFromAssistant(block?: ActivityBlock, ids?: string[]) {
 }
 
 // Drag and drop
-function handleMethodDrag(event: DraggableChangeEvent) {
+function handleDragEvent(event: DraggableChangeEvent, block: string) {
   if (event.moved) {
     const moved = event.moved;
-    console.log(`item moved from ${moved.oldIndex} to ${moved.newIndex}`);
-    // We need to account for the number of activities in the warm up
-    const warmupLength: number = fullModeTemplate.value.warmup.length;
-    const target: number = moved.oldIndex + warmupLength;
-    const destination: number = moved.newIndex + warmupLength;
-    experiment.value!.method!.splice(
-      destination,
-      0,
-      experiment.value!.method!.splice(target, 1)[0]
+    console.log(
+      `item moved from ${moved.oldIndex} to ${moved.newIndex} inside ${block}`
     );
-    console.log(experiment.value?.method);
+    if (block === "method") {
+      // We need to account for the number of activities in the warm up
+      const warmupLength: number = fullModeTemplate.value.warmup.length;
+      const target: number = moved.oldIndex + warmupLength;
+      const destination: number = moved.newIndex + warmupLength;
+      experiment.value!.method!.splice(
+        destination,
+        0,
+        experiment.value!.method!.splice(target, 1)[0]
+      );
+      console.log(experiment.value?.method);
+    } else if (block === "warmup") {
+      experiment.value!.method!.splice(
+        moved.newIndex,
+        0,
+        experiment.value!.method!.splice(moved.oldIndex, 1)[0]
+      );
+      console.log(experiment.value?.method);
+    } else if (block === "hypothesis") {
+      experiment.value!["steady-state-hypothesis"]!.probes!.splice(
+        moved.newIndex,
+        0,
+        experiment.value!["steady-state-hypothesis"]!.probes!.splice(
+          moved.oldIndex,
+          1
+        )[0]
+      );
+      console.log(experiment.value?.["steady-state-hypothesis"]?.probes);
+    } else if (block === "rollbacks") {
+      experiment.value!.rollbacks!.splice(
+        moved.newIndex,
+        0,
+        experiment.value!.rollbacks!.splice(moved.oldIndex, 1)[0]
+      );
+      console.log(experiment.value?.rollbacks);
+    }
   }
 }
 
@@ -2264,7 +2335,7 @@ onMounted(async () => {
     overflow-x: auto;
     padding: var(--space-large) var(--space-large) 7.2rem;
 
-    > div {
+    &__draggable {
       // This is the Vue.Draggable wrapper
       position: relative;
 
