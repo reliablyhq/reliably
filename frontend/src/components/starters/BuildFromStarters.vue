@@ -387,100 +387,6 @@
                     </div>
                   </template>
                 </draggable>
-                <!-- <div
-                  v-for="(activity, index) in fullModeTemplate.method"
-                  class="activityWrapper"
-                  :key="`m-${index}`"
-                >
-                  <details ref="everyForm" class="activitySettings" open>
-                    <summary class="activitySettings__header">
-                      <ActivityFormStatus :array="activity.fieldsStatus" />
-                      <ActivityHeader :activity="getActivityMeta(activity)" />
-                      <span class="activitySettings__chevron"
-                        ><ChevronDown
-                      /></span>
-                      <button
-                        v-if="index === 0"
-                        class="activitySettings__add activitySettings__add--before hasTooltip hasTooltip--top-center"
-                        label="Add before"
-                        aria-label="Add before"
-                        @click.prevent="addActivity('method', 'before', index)"
-                      >
-                        <PlusIcon />
-                        <span class="screen-reader-text">Add before</span>
-                      </button>
-                      <button
-                        class="activitySettings__add activitySettings__add--after hasTooltip hasTooltip--top-center"
-                        label="Add after"
-                        aria-label="Add after"
-                        @click.prevent="addActivity('method', 'after', index)"
-                      >
-                        <PlusIcon />
-                        <span class="screen-reader-text">Add after</span>
-                      </button>
-                      <button
-                        class="activitySettings__remove button button--icon hasTooltip hasTooltip--bottom-center"
-                        label="Remove activity"
-                        aria-label="Remove activity"
-                        @click.prevent="removeActivity('method', index)"
-                      >
-                        <TrashIcon />
-                      </button>
-                      <ActivityLink
-                        :index="index"
-                        :total="fullModeTemplate.method.length"
-                      />
-                    </summary>
-                    <form class="form">
-                      <ul class="configurationFields list-reset">
-                        <li
-                          v-for="(field, fieldIndex) in activity.template
-                            .manifest.spec.schema.configuration"
-                          class="configurationField"
-                          :key="`m-${activity.suffix}-${fieldIndex}`"
-                        >
-                          <CreateExperimentField
-                            :configuration="field"
-                            :index="fieldIndex"
-                            :suffix="activity.suffix"
-                            @update-configuration="updateFullModeConfiguration"
-                          />
-                        </li>
-                        <li
-                          v-if="
-                            temp.manifest.spec.schema.configuration.length === 0
-                          "
-                        >
-                          <strong>
-                            This activity doesn't require any configuration.
-                          </strong>
-                        </li>
-                        <li class="configurationField">
-                          <div class="inputWrapper inputWrapper--tick">
-                            <div>
-                              <input
-                                type="checkbox"
-                                value="true"
-                                v-model="
-                                  fullModeTemplate.method[index].background
-                                "
-                                @change="
-                                  handleBackgroundChange('method', index)
-                                "
-                                :id="`preview-${activity.suffix}-background`"
-                              />
-                              <label
-                                :for="`preview-${activity.suffix}-background`"
-                              >
-                                Run in the background
-                              </label>
-                            </div>
-                          </div>
-                        </li>
-                      </ul>
-                    </form>
-                  </details>
-                </div> -->
               </div>
             </div>
             <ActivityStreamLink />
@@ -1961,8 +1867,6 @@ async function handleInsertActivity(
   } else if (template) {
     templateToInsert = template;
   }
-  // await fetchActionTemplate(id);
-  // if (temp.value?.manifest.spec.template !== undefined) {
   if (templateToInsert) {
     const fieldsStatus = setRequiredFieldStatus(templateToInsert);
     const suffixNumber: string = `${suffixCounter.value
@@ -2129,9 +2033,6 @@ async function insertActivity(id: string, to: string) {
       ? populateIndex.value!
       : populateIndex.value! + 1;
   await handleInsertActivity(id, to, index);
-  // console.log("activity handled");
-  // console.log(everyForm.value);
-  // console.log(everyActivity.value);
   everyActivity.value.forEach((a) => {
     (a as HTMLDetailsElement).removeAttribute("open");
   });
@@ -2143,16 +2044,9 @@ async function insertActivity(id: string, to: string) {
 // where template refs don't work
 // See https://github.com/SortableJS/vue.draggable.next/issues/160
 function addActivityRef(element: any) {
-  console.log("addActivityRef");
-  console.log(element);
-  console.log("before");
-  console.log(everyActivity.value);
   if (everyActivity.value.indexOf(element as HTMLDetailsElement) === -1) {
-    console.log("doesn't exist: add");
     everyActivity.value.push(element);
   }
-  console.log("after");
-  console.log(everyActivity.value);
 }
 
 function openActivityForm(where: string, index: number) {
@@ -2317,27 +2211,6 @@ function updateFullModeConfiguration(
     }
   }
   if (suffix) {
-    // if (suffix.startsWith("H")) {
-    //   const i = fullModeTemplate.value.hypothesis.findIndex((entry) => {
-    //     return entry.suffix === suffix;
-    //   });
-    //   fullModeTemplate.value.hypothesis[i].fieldsStatus[index] = newStatus;
-    // } else if (suffix.startsWith("W")) {
-    //   const i = fullModeTemplate.value.warmup.findIndex((entry) => {
-    //     return entry.suffix === suffix;
-    //   });
-    //   fullModeTemplate.value.warmup[i].fieldsStatus[index] = newStatus;
-    // } else if (suffix.startsWith("M")) {
-    //   const i = fullModeTemplate.value.method.findIndex((entry) => {
-    //     return entry.suffix === suffix;
-    //   });
-    //   fullModeTemplate.value.method[i].fieldsStatus[index] = newStatus;
-    // } else if (suffix.startsWith("R")) {
-    //   const i = fullModeTemplate.value.rollbacks.findIndex((entry) => {
-    //     return entry.suffix === suffix;
-    //   });
-    //   fullModeTemplate.value.rollbacks[i].fieldsStatus[index] = newStatus;
-    // }
     let i: number | null = 0;
     i = fullModeTemplate.value.hypothesis.findIndex((entry) => {
       return entry.suffix === suffix;
@@ -2520,13 +2393,6 @@ onMounted(async () => {
   }
 
   .experimentWorkflow {
-    // margin-right: auto;
-    // margin-left: auto;
-    // max-width: 100%;
-    // width: 50rem;
-    // display: grid;
-    // grid-template-columns: repeat(3, 1fr);
-    // gap: var(--space-medium);
     display: flex;
     flex-direction: column;
     gap: var(--space-large);
@@ -2568,8 +2434,6 @@ onMounted(async () => {
   .experimentStream {
     position: relative;
 
-    // display: flex;
-    // align-items: flex-start;
     min-height: 30rem;
     overflow-x: auto;
     padding: var(--space-large) var(--space-large) 7.2rem;
@@ -2580,14 +2444,7 @@ onMounted(async () => {
 
       display: flex;
       align-items: flex-start;
-      // overflow-x: auto;
-      // padding: var(--space-large) var(--space-large) 7.2rem;
     }
-
-    // &__block {
-    // margin-top: var(--space-small);
-    // margin-bottom: var(--space-medium);
-    // width: 40rem;
 
     .experimentStreamSettings {
       position: absolute;
@@ -2600,7 +2457,6 @@ onMounted(async () => {
 
       background-color: white;
       border-radius: 0 0 var(--border-radius-m) var(--border-radius-m);
-      // box-shadow: var(--box-shadow-diffuse);
 
       transition: all 0.2s ease-in-out;
 
@@ -2650,7 +2506,6 @@ onMounted(async () => {
     .activitySettings {
       position: relative;
 
-      // background-color: var(--section-background);
       background-color: white;
       border: 0.1rem solid var(--grey-400);
       border-radius: var(--border-radius-m);
@@ -2660,10 +2515,8 @@ onMounted(async () => {
         padding: var(--space-small);
         width: 100%;
 
-        // background-color: var(--section-background);
         background-color: white;
         border-style: dashed;
-        // border-radius: var(--border-radius-s);
         cursor: pointer;
 
         color: var(--text-color);
@@ -2687,13 +2540,6 @@ onMounted(async () => {
         cursor: pointer;
         list-style: none;
       }
-
-      // &__title {
-      //   margin-top: 0;
-      //   margin-bottom: 0;
-
-      //   font-family: var(--monospace-font);
-      // }
 
       &__chevron {
         position: absolute;
@@ -2733,17 +2579,14 @@ onMounted(async () => {
 
         pointer-events: none;
 
-        // transform: translateX(-50%);
         transition: all 0.1s ease-in-out;
 
         &--before {
           left: -1.1rem;
-          // transform: translateY(calc(-100% + 1rem));
         }
 
         &--after {
           left: calc(100% + var(--space-medium));
-          // top: 100%;
           transform: translateX(-50%);
         }
 
