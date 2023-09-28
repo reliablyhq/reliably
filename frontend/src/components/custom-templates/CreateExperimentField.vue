@@ -116,7 +116,7 @@ const props = defineProps<{
   configuration: TemplateField;
   index: number;
   suffix?: string;
-  forceInternal?: string | null;
+  forceInternal?: string | boolean | number | object | null;
   previewMode?: boolean;
 }>();
 const { configuration, index, suffix, forceInternal, previewMode } =
@@ -225,38 +225,61 @@ const envVarType = computed<string | null>(() => {
 });
 
 function refreshInternals() {
-  if (forceInternal && forceInternal.value) {
-    // Force internal value from existing configuration
-    // Used because of Vue.Draggable resetting the internal value
-    internalValue.value = forceInternal.value;
-  } else {
-    if (
-      configuration.value.default !== null &&
-      configuration.value.default !== undefined
-    ) {
-      if (configuration.value.type === "string") {
-        internalValue.value = configuration.value.default as string;
-      } else if (
-        configuration.value.type === "float" ||
-        configuration.value.type === "integer"
-      ) {
-        internalValue.value = (
-          configuration.value.default as number
-        ).toString();
-      } else if (configuration.value.type === "boolean") {
-        if (configuration.value.default !== "") {
-          internalValue.value = configuration.value.default ? "true" : "false";
-        } else {
-          internalValue.value = null;
-        }
+  const isForced: boolean =
+    forceInternal !== undefined && forceInternal.value !== null;
+  const hasConfig: boolean =
+    configuration.value.default !== null &&
+    configuration.value.default !== undefined;
+  const type: string = configuration.value.type;
+
+  if (type === "string") {
+    if (isForced) {
+      internalValue.value = forceInternal!.value as string;
+    } else if (hasConfig) {
+      internalValue.value = configuration.value.default as string;
+    } else {
+      internalValue.value = null;
+    }
+  } else if (type === "float" || type === "integer") {
+    if (isForced) {
+      internalValue.value = (forceInternal!.value as number).toString();
+    } else if (hasConfig) {
+      internalValue.value = (configuration.value.default as number).toString();
+    } else {
+      internalValue.value = null;
+    }
+  } else if (type === "boolean") {
+    if (isForced) {
+      if (forceInternal!.value !== "") {
+        internalValue.value = forceInternal!.value ? "true" : "false";
       } else {
-        if (configuration.value.default !== "") {
-          internalValue.value = JSON.stringify(
-            configuration.value.default,
-            null,
-            2
-          );
-        }
+        internalValue.value = null;
+      }
+    } else if (hasConfig) {
+      if (configuration.value.default !== "") {
+        internalValue.value = configuration.value.default ? "true" : "false";
+      } else {
+        internalValue.value = null;
+      }
+    } else {
+      internalValue.value = null;
+    }
+  } else {
+    if (isForced) {
+      if (forceInternal!.value !== "") {
+        internalValue.value = JSON.stringify(forceInternal!.value, null, 2);
+      } else {
+        internalValue.value = null;
+      }
+    } else if (hasConfig) {
+      if (configuration.value.default !== "") {
+        internalValue.value = JSON.stringify(
+          configuration.value.default,
+          null,
+          2
+        );
+      } else {
+        internalValue.value = null;
       }
     } else {
       internalValue.value = null;
