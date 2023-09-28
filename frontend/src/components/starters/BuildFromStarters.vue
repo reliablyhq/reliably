@@ -129,6 +129,7 @@
                 <draggable
                   class="experimentStream__draggable"
                   :list="fullModeTemplate.warmup"
+                  handle=".activitySettings__header"
                   group="activities"
                   item-key="name"
                   @change="handleDragEvent($event, 'warmup')"
@@ -277,6 +278,7 @@
                 <draggable
                   class="experimentStream__draggable"
                   :list="fullModeTemplate.method"
+                  handle=".activitySettings__header"
                   group="activities"
                   item-key="name"
                   @change="handleDragEvent($event, 'method')"
@@ -434,6 +436,7 @@
                 <draggable
                   class="experimentStream__draggable"
                   :list="fullModeTemplate.hypothesis"
+                  handle=".activitySettings__header"
                   group="activities"
                   item-key="name"
                   @change="handleDragEvent($event, 'hypothesis')"
@@ -697,6 +700,7 @@
                 <draggable
                   class="experimentStream__draggable"
                   :list="fullModeTemplate.rollbacks"
+                  handle=".activitySettings__header"
                   group="activities"
                   item-key="name"
                   @change="handleDragEvent($event, 'rollbacks')"
@@ -2513,7 +2517,7 @@ onMounted(async () => {
       &__header {
         padding: var(--space-small);
 
-        cursor: pointer;
+        cursor: grab;
         list-style: none;
       }
 
