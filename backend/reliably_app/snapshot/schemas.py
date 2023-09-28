@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, List, Literal
 
-from pydantic import UUID4, ConfigDict, FieldValidationInfo, field_validator
+from pydantic import UUID4, ConfigDict, ValidationInfo, field_validator
 
 from reliably_app.schemas import BaseSchema
 
@@ -24,7 +24,7 @@ class SnapshotServiceItem(BaseSchema):
     @field_validator("value")
     @classmethod
     def ensure_value_is_properly_typed(  # type: ignore
-        cls, v: Any, info: FieldValidationInfo, **kwargs
+        cls, v: Any, info: ValidationInfo, **kwargs
     ) -> Any:
         value_type = info.data.get("type")
         match value_type:  # noqa
