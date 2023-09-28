@@ -199,6 +199,8 @@
                                 :configuration="field"
                                 :index="fieldIndex"
                                 :suffix="element.suffix"
+                                :key="timestamp"
+                                :force-internal="forceInternal(`${(field as TemplateField).key}_${element.suffix}`)"
                                 @update-configuration="
                                   updateFullModeConfiguration
                                 "
@@ -350,6 +352,8 @@
                                 :configuration="field"
                                 :index="fieldIndex"
                                 :suffix="element.suffix"
+                                :key="timestamp"
+                                :force-internal="forceInternal(`${(field as TemplateField).key}_${element.suffix}`)"
                                 @update-configuration="
                                   updateFullModeConfiguration
                                 "
@@ -517,6 +521,8 @@
                                 :configuration="field"
                                 :index="fieldIndex"
                                 :suffix="element.suffix"
+                                :key="timestamp"
+                                :force-internal="forceInternal(`${(field as TemplateField).key}_${element.suffix}`)"
                                 @update-configuration="
                                   updateFullModeConfiguration
                                 "
@@ -783,6 +789,8 @@
                                 :configuration="field"
                                 :index="fieldIndex"
                                 :suffix="element.suffix"
+                                :key="timestamp"
+                                :force-internal="forceInternal(`${(field as TemplateField).key}_${element.suffix}`)"
                                 @update-configuration="
                                   updateFullModeConfiguration
                                 "
@@ -1009,6 +1017,7 @@ import type {
   Template,
   RelatedActivity,
   RelatedTemplates,
+  TemplateField,
 } from "@/types/templates";
 import type {
   Activity,
@@ -1736,6 +1745,7 @@ function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
 }
 
 // Save experiment configuration during drag to prevent a reset
+const timestamp = ref<number>(0);
 const configurationHolder = ref<Configuration | null>(null);
 function onDragStart() {
   console.log("@start");
@@ -1751,6 +1761,7 @@ function onDragStart() {
       JSON.stringify(experiment.value?.configuration)
     );
   }
+  console.log("configurationHolder is ready:");
   console.log(configurationHolder.value);
   console.log(
     (configurationHolder.value!.virtual_service_name_M001 as EnvConfiguration)
@@ -1761,9 +1772,9 @@ function onDragStart() {
 function onDragEnd() {
   console.log("@end");
   console.log(experiment.value?.configuration);
-  if (configurationHolder.value) {
-    experiment.value!.configuration = configurationHolder.value;
-  }
+  // if (configurationHolder.value) {
+  //   experiment.value!.configuration = configurationHolder.value;
+  // }
   console.log("this is the configurationHolder");
   console.log(configurationHolder.value);
   console.log("this a particular value");
@@ -1773,6 +1784,33 @@ function onDragEnd() {
   );
   console.log("actual config looks like this");
   console.log(experiment.value?.configuration);
+  timestamp.value = new Date().valueOf();
+  console.log("actual config after key update");
+  console.log(experiment.value?.configuration);
+}
+
+function forceInternal(suffixedKey: string): string | null {
+  // console.log(
+  //   (experiment!.value!.configuration![suffixedKey]! as EnvConfiguration)
+  //     .default
+  // );
+  console.log(`calling forceInternal() for ${suffixedKey}`);
+  if (configurationHolder.value) {
+    console.log("with holder");
+    if (configurationHolder.value[suffixedKey]) {
+      console.log(
+        "returned value",
+        (configurationHolder.value[suffixedKey] as EnvConfiguration)
+          .default as string
+      );
+      return (configurationHolder.value[suffixedKey] as EnvConfiguration)
+        .default as string;
+    }
+
+    // return (experiment!.value!.configuration![suffixedKey]! as EnvConfiguration)
+    //   .default as string;
+  }
+  return null;
 }
 
 // This function is used to revert an activity to it's original block

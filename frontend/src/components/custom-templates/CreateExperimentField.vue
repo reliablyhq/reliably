@@ -116,9 +116,11 @@ const props = defineProps<{
   configuration: TemplateField;
   index: number;
   suffix?: string;
+  forceInternal?: string | null;
   previewMode?: boolean;
 }>();
-const { configuration, index, suffix, previewMode } = toRefs(props);
+const { configuration, index, suffix, forceInternal, previewMode } =
+  toRefs(props);
 
 const emit = defineEmits<{
   (
@@ -222,36 +224,48 @@ const envVarType = computed<string | null>(() => {
   }
 });
 
+// Force internal value from existing configuration
+// Currently used because of Vue.Draggable resetting the internal value
+const forcedDefault = ref<string | null>(null);
+
 function refreshInternals() {
   console.log("refreshing internals");
-  if (
-    configuration.value.default !== null &&
-    configuration.value.default !== undefined
-  ) {
-    if (configuration.value.type === "string") {
-      internalValue.value = configuration.value.default as string;
-    } else if (
-      configuration.value.type === "float" ||
-      configuration.value.type === "integer"
+  if (forceInternal && forceInternal.value) {
+    console.log("with forcedValue");
+    internalValue.value = forceInternal.value;
+  } else {
+    console.log("without forcedValue");
+    if (
+      configuration.value.default !== null &&
+      configuration.value.default !== undefined
     ) {
-      internalValue.value = (configuration.value.default as number).toString();
-    } else if (configuration.value.type === "boolean") {
-      if (configuration.value.default !== "") {
-        internalValue.value = configuration.value.default ? "true" : "false";
+      if (configuration.value.type === "string") {
+        internalValue.value = configuration.value.default as string;
+      } else if (
+        configuration.value.type === "float" ||
+        configuration.value.type === "integer"
+      ) {
+        internalValue.value = (
+          configuration.value.default as number
+        ).toString();
+      } else if (configuration.value.type === "boolean") {
+        if (configuration.value.default !== "") {
+          internalValue.value = configuration.value.default ? "true" : "false";
+        } else {
+          internalValue.value = null;
+        }
       } else {
-        internalValue.value = null;
+        if (configuration.value.default !== "") {
+          internalValue.value = JSON.stringify(
+            configuration.value.default,
+            null,
+            2
+          );
+        }
       }
     } else {
-      if (configuration.value.default !== "") {
-        internalValue.value = JSON.stringify(
-          configuration.value.default,
-          null,
-          2
-        );
-      }
+      internalValue.value = null;
     }
-  } else {
-    internalValue.value = null;
   }
 }
 
@@ -264,8 +278,17 @@ watch(
   { deep: true }
 );
 
+watch(forceInternal!, () => {
+  console.log(
+    `watched forceInternal on ${configuration.value.key} with value ${forceInternal?.value}`
+  );
+  forcedDefault.value = forceInternal?.value!;
+  refreshInternals();
+});
+
 onMounted(() => {
   handleNoDefault();
+  console.log("forceInternal !", forceInternal?.value);
   refreshInternals();
   emitConfiguration(); // Send internal value to override defaults
 });
