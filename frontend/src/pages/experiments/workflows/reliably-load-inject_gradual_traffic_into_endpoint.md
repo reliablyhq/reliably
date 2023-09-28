@@ -56,7 +56,7 @@ type: action
 | **step_additional_vu**         | integer | 1     | No      | Additional Virtual User Per Step              | How many new virtual users to add at each step                                                    |
 | **vu_per_second_rate** | integer  | 1    | No       | Virtual User Per Second     | Rate of virtual user per second |
 | **test_duration**    | integer    | 30    | No       | Load Test Duration | Total duration of the load test                                                     |
-| **results_json_filepath**    | string    | null    | No       | Local Path of Load Test Results | Path to a local file where results will be written to                                                     |
+| **results_json_filepath**    | string    | /tmp/results.json    | No       | Local Path of Load Test Results | Path to a local file where results will be written to                                                     |
 | **enable_opentracing**    | boolean    | false    | No       | Enable Open Telemetry Traces | Enable Open Telemetry traces for load tests requests. Requires that the Open Telemetry environment variables are properly populated during the execution                                                      |
 
 Load traffic into the given endpoint. Uses an approach that creates an incremental load into the endpoint rather than swarming it. The point of this action is to ensure your endpoint is active while you perform another action. This you means you likely want to run this action in the background.

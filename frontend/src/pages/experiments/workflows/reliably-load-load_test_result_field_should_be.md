@@ -55,10 +55,10 @@ type: probe
 
 | Name             | Type    | Default | Required | Title             | Description                                                                                                 |
 | ---------------- | ------- | ------- | -------- | ----------------- | ----------------------------------------------------------------------------------------------------------- |
-| **result_filepath**     | string  |         | Yes      | Result File Path          | Path to a local file that was created via the `inject_gradual_traffic_into_endpoint` action                                                                  |
-| **field**         | string |      | Yes      | Field              | Fiel name, of the result file, to read a value from                                                |
-| **expect**         | integer |      | Yes      | Expected Value              | Value expected in the results                                                    |
-| **result_item_name**    | string    | null    | No       | Endpoint Path | When several path were recorded during the load tests, use the field to select the path you want to verify                                                     |
+| **result_filepath**     | string  | /tmp/results.json | Yes      | Result File Path          | Path to a local file that was created via the `inject_gradual_traffic_into_endpoint` action                                                                  |
+| **field**         | string | num_failures | Yes      | Field              | Fiel name, of the result file, to read a value from                                                |
+| **expect**         | integer | 0 | Yes      | Expected Value              | Value expected in the results                                                    |
+| **result_item_name**    | string    | /    | No       | Endpoint Path | When several path were recorded during the load tests, use the field to select the path you want to verify                                                     |
 | **pass_if_file_is_missing** | boolean  | true    | No       | Allow Missing Result File     | Act as if succeeded when file is missing |
 
 Reads a load test result and compares the field’s value to less than the expected given value.
