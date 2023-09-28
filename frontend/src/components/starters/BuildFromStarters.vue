@@ -1315,9 +1315,15 @@ function handleBackgroundChange(where: string, index: number) {
       fullModeTemplate.value.hypothesis[index].background;
     experiment.value!["steady-state-hypothesis"]!.probes![index].background =
       background;
-  } else if (where === "method") {
+  } else if (where === "warmup") {
     const background: boolean = fullModeTemplate.value.method[index].background;
     experiment.value!.method![index].background = background;
+  } else if (where === "method") {
+    const background: boolean = fullModeTemplate.value.method[index].background;
+    // We need to account for the number of activities in the warm up
+    const warmupLength: number = fullModeTemplate.value.warmup.length;
+    const newIndex: number = index + warmupLength;
+    experiment.value!.method![newIndex].background = background;
   } else {
     if (where === "rollbacks") {
       const background: boolean =
