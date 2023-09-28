@@ -1316,7 +1316,7 @@ function handleBackgroundChange(where: string, index: number) {
     experiment.value!["steady-state-hypothesis"]!.probes![index].background =
       background;
   } else if (where === "warmup") {
-    const background: boolean = fullModeTemplate.value.method[index].background;
+    const background: boolean = fullModeTemplate.value.warmup[index].background;
     experiment.value!.method![index].background = background;
   } else if (where === "method") {
     const background: boolean = fullModeTemplate.value.method[index].background;
