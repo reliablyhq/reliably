@@ -1673,7 +1673,7 @@ function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
           const n: Notification = {
             title: "Actions can't be added to your Verification",
             message:
-              "The Verification block can only use Probes. Your Action was put back to it's original place.",
+              "The Verification block can only use Probes. Your Action was put back to its original place.",
             type: "error",
           };
           addNotification(n);
@@ -1698,7 +1698,7 @@ function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
           const n: Notification = {
             title: "Probes can't be added to your Rollbacks",
             message:
-              "The Rollbacks block can only use Actions. Your Probe was put back to it's original place.",
+              "The Rollbacks block can only use Actions. Your Probe was put back to its original place.",
             type: "error",
           };
           addNotification(n);
