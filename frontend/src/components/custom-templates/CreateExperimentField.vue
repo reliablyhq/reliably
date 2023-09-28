@@ -223,6 +223,7 @@ const envVarType = computed<string | null>(() => {
 });
 
 function refreshInternals() {
+  console.log("refreshing internals");
   if (
     configuration.value.default !== null &&
     configuration.value.default !== undefined

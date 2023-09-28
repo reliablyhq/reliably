@@ -397,6 +397,13 @@
             </div>
             <ActivityStreamLink />
           </div>
+          <div>
+            <p>kunhkung</p>
+            <input
+              type="text"
+              v-model="(experiment!.configuration!.virtual_service_name_M001! as EnvConfiguration).default"
+            />
+          </div>
           <div ref="hypothesisWrapper">
             <h3>
               Verification
@@ -1757,7 +1764,9 @@ function onDragEnd() {
   if (configurationHolder.value) {
     experiment.value!.configuration = configurationHolder.value;
   }
+  console.log("this is the configurationHolder");
   console.log(configurationHolder.value);
+  console.log("this a particular value");
   console.log(
     (configurationHolder.value!.virtual_service_name_M001 as EnvConfiguration)
       .default
