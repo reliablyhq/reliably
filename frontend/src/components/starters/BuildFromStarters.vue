@@ -401,13 +401,6 @@
             </div>
             <ActivityStreamLink />
           </div>
-          <div>
-            <p>kunhkung</p>
-            <input
-              type="text"
-              v-model="(experiment!.configuration!.virtual_service_name_M001! as EnvConfiguration).default"
-            />
-          </div>
           <div ref="hypothesisWrapper">
             <h3>
               Verification
@@ -1594,7 +1587,6 @@ const moveActivityTo = ref<{
 } | null>(null);
 
 function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
-  console.log("@change");
   if (event.moved) {
     const moved = event.moved;
     if (block === "method") {
@@ -1748,67 +1740,27 @@ function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
 const timestamp = ref<number>(0);
 const configurationHolder = ref<Configuration | null>(null);
 function onDragStart() {
-  console.log("@start");
-  console.log(experiment.value?.configuration);
-  console.log(
-    (
-      experiment.value?.configuration!
-        .virtual_service_name_M001! as EnvConfiguration
-    ).default!
-  );
   if (experiment.value?.configuration) {
     configurationHolder.value = JSON.parse(
       JSON.stringify(experiment.value?.configuration)
     );
   }
-  console.log("configurationHolder is ready:");
-  console.log(configurationHolder.value);
-  console.log(
-    (configurationHolder.value!.virtual_service_name_M001 as EnvConfiguration)
-      .default
-  );
 }
 
 function onDragEnd() {
-  console.log("@end");
-  console.log(experiment.value?.configuration);
-  // if (configurationHolder.value) {
-  //   experiment.value!.configuration = configurationHolder.value;
-  // }
-  console.log("this is the configurationHolder");
-  console.log(configurationHolder.value);
-  console.log("this a particular value");
-  console.log(
-    (configurationHolder.value!.virtual_service_name_M001 as EnvConfiguration)
-      .default
-  );
-  console.log("actual config looks like this");
-  console.log(experiment.value?.configuration);
+  // This forces the component to refresh
+  // and check for an existing internal value in the experiment configuration
   timestamp.value = new Date().valueOf();
-  console.log("actual config after key update");
-  console.log(experiment.value?.configuration);
 }
 
+// Get the internal value of the component
+// from the stored experiment configuration
 function forceInternal(suffixedKey: string): string | null {
-  // console.log(
-  //   (experiment!.value!.configuration![suffixedKey]! as EnvConfiguration)
-  //     .default
-  // );
-  console.log(`calling forceInternal() for ${suffixedKey}`);
   if (configurationHolder.value) {
-    console.log("with holder");
     if (configurationHolder.value[suffixedKey]) {
-      console.log(
-        "returned value",
-        (configurationHolder.value[suffixedKey] as EnvConfiguration)
-          .default as string
-      );
       return (configurationHolder.value[suffixedKey] as EnvConfiguration)
         .default as string;
     }
-
-    // return (experiment!.value!.configuration![suffixedKey]! as EnvConfiguration)
-    //   .default as string;
   }
   return null;
 }
@@ -2321,8 +2273,6 @@ function updateFullModeConfiguration(
       }
     }
   }
-  console.log("updateFullModeConfiguration");
-  console.log(experiment.value?.configuration);
 }
 
 /*

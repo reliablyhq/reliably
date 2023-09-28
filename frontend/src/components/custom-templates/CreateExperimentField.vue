@@ -224,17 +224,12 @@ const envVarType = computed<string | null>(() => {
   }
 });
 
-// Force internal value from existing configuration
-// Currently used because of Vue.Draggable resetting the internal value
-const forcedDefault = ref<string | null>(null);
-
 function refreshInternals() {
-  console.log("refreshing internals");
   if (forceInternal && forceInternal.value) {
-    console.log("with forcedValue");
+    // Force internal value from existing configuration
+    // Used because of Vue.Draggable resetting the internal value
     internalValue.value = forceInternal.value;
   } else {
-    console.log("without forcedValue");
     if (
       configuration.value.default !== null &&
       configuration.value.default !== undefined
@@ -278,17 +273,8 @@ watch(
   { deep: true }
 );
 
-watch(forceInternal!, () => {
-  console.log(
-    `watched forceInternal on ${configuration.value.key} with value ${forceInternal?.value}`
-  );
-  forcedDefault.value = forceInternal?.value!;
-  refreshInternals();
-});
-
 onMounted(() => {
   handleNoDefault();
-  console.log("forceInternal !", forceInternal?.value);
   refreshInternals();
   emitConfiguration(); // Send internal value to override defaults
 });
