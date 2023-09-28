@@ -133,6 +133,8 @@
                   group="activities"
                   item-key="name"
                   @change="handleDragEvent($event, 'warmup')"
+                  @start="onDragStart"
+                  @end="onDragEnd"
                 >
                   <template #item="{ element, index }">
                     <div class="activityWrapper">
@@ -282,6 +284,8 @@
                   group="activities"
                   item-key="name"
                   @change="handleDragEvent($event, 'method')"
+                  @start="onDragStart"
+                  @end="onDragEnd"
                 >
                   <template #item="{ element, index }">
                     <div class="activityWrapper">
@@ -440,6 +444,8 @@
                   group="activities"
                   item-key="name"
                   @change="handleDragEvent($event, 'hypothesis')"
+                  @start="onDragStart"
+                  @end="onDragEnd"
                 >
                   <template #item="{ element, index }">
                     <div class="activityWrapper">
@@ -704,6 +710,8 @@
                   group="activities"
                   item-key="name"
                   @change="handleDragEvent($event, 'rollbacks')"
+                  @start="onDragStart"
+                  @end="onDragEnd"
                 >
                   <template #item="{ element, index }">
                     <div class="activityWrapper">
@@ -978,6 +986,7 @@
 import { ref, onMounted, computed, watch } from "vue";
 import { useStore } from "@nanostores/vue";
 import draggable from "vuedraggable";
+import { cloneDeep } from "lodash-es";
 
 import type {
   Configuration,
@@ -1569,6 +1578,7 @@ const moveActivityTo = ref<{
 } | null>(null);
 
 function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
+  console.log("@change");
   if (event.moved) {
     const moved = event.moved;
     if (block === "method") {
@@ -1716,6 +1726,44 @@ function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
       }
     }
   }
+}
+
+// Save experiment configuration during drag to prevent a reset
+const configurationHolder = ref<Configuration | null>(null);
+function onDragStart() {
+  console.log("@start");
+  console.log(experiment.value?.configuration);
+  console.log(
+    (
+      experiment.value?.configuration!
+        .virtual_service_name_M001! as EnvConfiguration
+    ).default!
+  );
+  if (experiment.value?.configuration) {
+    configurationHolder.value = JSON.parse(
+      JSON.stringify(experiment.value?.configuration)
+    );
+  }
+  console.log(configurationHolder.value);
+  console.log(
+    (configurationHolder.value!.virtual_service_name_M001 as EnvConfiguration)
+      .default
+  );
+}
+
+function onDragEnd() {
+  console.log("@end");
+  console.log(experiment.value?.configuration);
+  if (configurationHolder.value) {
+    experiment.value!.configuration = configurationHolder.value;
+  }
+  console.log(configurationHolder.value);
+  console.log(
+    (configurationHolder.value!.virtual_service_name_M001 as EnvConfiguration)
+      .default
+  );
+  console.log("actual config looks like this");
+  console.log(experiment.value?.configuration);
 }
 
 // This function is used to revert an activity to it's original block
@@ -2226,6 +2274,8 @@ function updateFullModeConfiguration(
       }
     }
   }
+  console.log("updateFullModeConfiguration");
+  console.log(experiment.value?.configuration);
 }
 
 /*
