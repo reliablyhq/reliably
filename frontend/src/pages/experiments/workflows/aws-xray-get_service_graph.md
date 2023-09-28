@@ -2,7 +2,7 @@
 name: get_service_graph
 target: AWS
 category: XRay
-type: probes
+type: probe
 module: chaosaws.xray.probes
 description: Get a service graph
 layout: src/layouts/ActivityLayout.astro

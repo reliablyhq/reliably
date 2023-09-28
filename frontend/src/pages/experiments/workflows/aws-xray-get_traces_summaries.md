@@ -2,7 +2,7 @@
 name: get_traces_summaries
 target: AWS
 category: XRay
-type: probes
+type: probe
 module: chaosaws.xray.probes
 description: Return XRay trace summaries
 layout: src/layouts/ActivityLayout.astro
