@@ -116,9 +116,11 @@ const props = defineProps<{
   configuration: TemplateField;
   index: number;
   suffix?: string;
+  forceInternal?: string | boolean | number | object | null;
   previewMode?: boolean;
 }>();
-const { configuration, index, suffix, previewMode } = toRefs(props);
+const { configuration, index, suffix, forceInternal, previewMode } =
+  toRefs(props);
 
 const emit = defineEmits<{
   (
@@ -223,34 +225,65 @@ const envVarType = computed<string | null>(() => {
 });
 
 function refreshInternals() {
-  if (
+  const isForced: boolean =
+    forceInternal !== undefined && forceInternal.value !== null;
+  const hasConfig: boolean =
     configuration.value.default !== null &&
-    configuration.value.default !== undefined
-  ) {
-    if (configuration.value.type === "string") {
+    configuration.value.default !== undefined;
+  const type: string = configuration.value.type;
+
+  if (type === "string") {
+    if (isForced) {
+      internalValue.value = forceInternal!.value as string;
+    } else if (hasConfig) {
       internalValue.value = configuration.value.default as string;
-    } else if (
-      configuration.value.type === "float" ||
-      configuration.value.type === "integer"
-    ) {
+    } else {
+      internalValue.value = null;
+    }
+  } else if (type === "float" || type === "integer") {
+    if (isForced) {
+      internalValue.value = (forceInternal!.value as number).toString();
+    } else if (hasConfig) {
       internalValue.value = (configuration.value.default as number).toString();
-    } else if (configuration.value.type === "boolean") {
+    } else {
+      internalValue.value = null;
+    }
+  } else if (type === "boolean") {
+    if (isForced) {
+      if (forceInternal!.value !== "") {
+        internalValue.value = forceInternal!.value ? "true" : "false";
+      } else {
+        internalValue.value = null;
+      }
+    } else if (hasConfig) {
       if (configuration.value.default !== "") {
         internalValue.value = configuration.value.default ? "true" : "false";
       } else {
         internalValue.value = null;
       }
     } else {
+      internalValue.value = null;
+    }
+  } else {
+    if (isForced) {
+      if (forceInternal!.value !== "") {
+        internalValue.value = JSON.stringify(forceInternal!.value, null, 2);
+      } else {
+        internalValue.value = null;
+      }
+    } else if (hasConfig) {
       if (configuration.value.default !== "") {
         internalValue.value = JSON.stringify(
           configuration.value.default,
           null,
           2
         );
+      } else {
+        internalValue.value = null;
       }
+    } else {
+      internalValue.value = null;
     }
-  } else {
-    internalValue.value = null;
   }
 }
 

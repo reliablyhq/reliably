@@ -133,6 +133,8 @@
                   group="activities"
                   item-key="name"
                   @change="handleDragEvent($event, 'warmup')"
+                  @start="onDragStart"
+                  @end="onDragEnd"
                 >
                   <template #item="{ element, index }">
                     <div class="activityWrapper">
@@ -197,6 +199,8 @@
                                 :configuration="field"
                                 :index="fieldIndex"
                                 :suffix="element.suffix"
+                                :key="timestamp"
+                                :force-internal="forceInternal(`${(field as TemplateField).key}_${element.suffix}`)"
                                 @update-configuration="
                                   updateFullModeConfiguration
                                 "
@@ -282,6 +286,8 @@
                   group="activities"
                   item-key="name"
                   @change="handleDragEvent($event, 'method')"
+                  @start="onDragStart"
+                  @end="onDragEnd"
                 >
                   <template #item="{ element, index }">
                     <div class="activityWrapper">
@@ -346,6 +352,8 @@
                                 :configuration="field"
                                 :index="fieldIndex"
                                 :suffix="element.suffix"
+                                :key="timestamp"
+                                :force-internal="forceInternal(`${(field as TemplateField).key}_${element.suffix}`)"
                                 @update-configuration="
                                   updateFullModeConfiguration
                                 "
@@ -440,6 +448,8 @@
                   group="activities"
                   item-key="name"
                   @change="handleDragEvent($event, 'hypothesis')"
+                  @start="onDragStart"
+                  @end="onDragEnd"
                 >
                   <template #item="{ element, index }">
                     <div class="activityWrapper">
@@ -504,6 +514,8 @@
                                 :configuration="field"
                                 :index="fieldIndex"
                                 :suffix="element.suffix"
+                                :key="timestamp"
+                                :force-internal="forceInternal(`${(field as TemplateField).key}_${element.suffix}`)"
                                 @update-configuration="
                                   updateFullModeConfiguration
                                 "
@@ -704,6 +716,8 @@
                   group="activities"
                   item-key="name"
                   @change="handleDragEvent($event, 'rollbacks')"
+                  @start="onDragStart"
+                  @end="onDragEnd"
                 >
                   <template #item="{ element, index }">
                     <div class="activityWrapper">
@@ -768,6 +782,8 @@
                                 :configuration="field"
                                 :index="fieldIndex"
                                 :suffix="element.suffix"
+                                :key="timestamp"
+                                :force-internal="forceInternal(`${(field as TemplateField).key}_${element.suffix}`)"
                                 @update-configuration="
                                   updateFullModeConfiguration
                                 "
@@ -978,6 +994,7 @@
 import { ref, onMounted, computed, watch } from "vue";
 import { useStore } from "@nanostores/vue";
 import draggable from "vuedraggable";
+import { cloneDeep } from "lodash-es";
 
 import type {
   Configuration,
@@ -993,6 +1010,7 @@ import type {
   Template,
   RelatedActivity,
   RelatedTemplates,
+  TemplateField,
 } from "@/types/templates";
 import type {
   Activity,
@@ -1716,6 +1734,35 @@ function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
       }
     }
   }
+}
+
+// Save experiment configuration during drag to prevent a reset
+const timestamp = ref<number>(0);
+const configurationHolder = ref<Configuration | null>(null);
+function onDragStart() {
+  if (experiment.value?.configuration) {
+    configurationHolder.value = JSON.parse(
+      JSON.stringify(experiment.value?.configuration)
+    );
+  }
+}
+
+function onDragEnd() {
+  // This forces the component to refresh
+  // and check for an existing internal value in the experiment configuration
+  timestamp.value = new Date().valueOf();
+}
+
+// Get the internal value of the component
+// from the stored experiment configuration
+function forceInternal(suffixedKey: string): string | null {
+  if (configurationHolder.value) {
+    if (configurationHolder.value[suffixedKey]) {
+      return (configurationHolder.value[suffixedKey] as EnvConfiguration)
+        .default as string;
+    }
+  }
+  return null;
 }
 
 // This function is used to revert an activity to it's original block
