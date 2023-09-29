@@ -107,7 +107,7 @@ const confKeys = computed<string[]>(() => {
   display: flex;
   gap: var(--space-medium);
   margin: 0;
-  padding: var(--space-small);
+  padding: var(--space-small) calc(var(--space-small) / 2);
 
   background-color: var(--section-background);
   border-radius: var(--border-radius-s);
@@ -133,6 +133,8 @@ const confKeys = computed<string[]>(() => {
   }
 
   dt {
+    padding-left: calc(var(--space-small) / 2);
+
     color: var(--text-color-dim);
     font-size: 1.4rem;
     text-transform: uppercase;
@@ -146,11 +148,19 @@ const confKeys = computed<string[]>(() => {
       > li {
         display: table-row;
 
+        &:hover {
+          background-color: var(--grey-200);
+        }
+
         > div {
           display: table-cell;
           padding-top: 0.6rem;
           padding-right: var(--space-small);
           padding-bottom: 0.6rem;
+
+          &:first-child {
+            padding-left: calc(var(--space-small) / 2);
+          }
         }
       }
     }
