@@ -325,7 +325,7 @@ async def count_executions_per_user(
             account.models.User,
             account.models.User.id == models.Execution.user_id,
         )
-        .group_by(models.Execution.user_id)
+        .group_by(models.Execution.user_id, account.models.User.id)
     )
 
     result = await db.execute(q)
