@@ -3,8 +3,8 @@
     <div v-if="env" class="executionEnvironment__variables">
       <dt>Variables</dt>
       <dd>
-        <ul v-if="env && env.envvars.length" class="list-reset">
-          <li v-for="(v, index) in env.envvars" :key="index">
+        <ul v-if="env && sortedVars.length" class="list-reset">
+          <li v-for="(v, index) in sortedVars" :key="index">
             <div class="jsonString jsonString--envvar">{{ v.var_name }}</div>
             <div class="jsonString">{{ v.value }}</div>
           </li>
@@ -79,7 +79,7 @@
 
 <script setup lang="ts">
 import { toRefs, computed } from "vue";
-import type { Environment } from "@/types/environments";
+import type { Environment, Var, Secret } from "@/types/environments";
 import type { Configuration, EnvConfiguration } from "@/types/experiments";
 import { hasProp } from "@/utils/objects";
 
@@ -96,6 +96,16 @@ const confKeys = computed<string[]>(() => {
       return k !== "reliably_url";
     });
     return filteredKeys.sort();
+  } else {
+    return [];
+  }
+});
+
+const sortedVars = computed<Var[]>(() => {
+  if (env?.value?.envvars.length) {
+    return env.value.envvars.sort((a, b) => {
+      return a.var_name.localeCompare(b.var_name);
+    });
   } else {
     return [];
   }
