@@ -19,6 +19,7 @@ import type {
   SeriesExecutionsForMatrixDataset,
   SeriesContributionsForExecutionsPayload,
   SeriesExecutionsPerExperiment,
+  SeriesMetrics,
 } from "@/types/series";
 import type { Notification } from "@/types/ui-types";
 
@@ -44,6 +45,9 @@ const ExePExpUrl: string = useMockApi
 const matrixUrl: string = useMockApi
   ? "series-executions-calendar"
   : "series/executions/calendar";
+const execMetricsUrl: string = useMockApi
+  ? "series-executions-metrics/1"
+  : "series/executions/metrics";
 /* c8 ignore stop */
 
 const context = useStore(organizationToken);
@@ -499,3 +503,77 @@ export const loadExePerExp = async (id: string) => {
   }
 };
 // End Contributions for Experiments
+
+// Metrics
+export const metrics = map<SeriesMetrics>({
+  distribution: {
+    per_user: {
+      total: [],
+      current_week: [],
+    },
+    per_period: {
+      per_day: [],
+      per_week: [],
+      per_month: [],
+    },
+  },
+  state: "empty",
+});
+
+const updateMetrics = action(
+  metrics,
+  "updateMetrics",
+  async (store, data: SeriesMetrics) => {
+    store.set(data);
+    return store.get();
+  }
+);
+
+const fetchMetrics = async () => {
+  metrics.setKey("state", "loading");
+  const url = `${baseApiUrl}/organization/${context.value}/${execMetricsUrl}`;
+  try {
+    const response = await fetch(url);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const json: SeriesMetrics = await response.json();
+      let data: SeriesMetrics = {
+        distribution: json.distribution,
+        state: "ready",
+      };
+      updateMetrics(data);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Metrics couldn't be fetched",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+    metrics.setKey("state", "error");
+  }
+};
+
+// This is the method to call from components
+export const loadMetrics = async () => {
+  increaseLoaderCounter();
+  let current: SeriesMetrics = metrics.get();
+  /* c8 ignore start */
+  // I'll find out how to test this later ;)
+  if (current.state === "loading") {
+    // Do nothing.
+    // All components expecting data will be updated when stats are ready
+    decreaseLoaderCounter();
+    return;
+  }
+  /* c8 ignore stop */
+  try {
+    await fetchMetrics();
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+// End Metrics

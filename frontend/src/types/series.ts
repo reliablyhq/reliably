@@ -79,3 +79,48 @@ export interface SeriesExecutionsPerExperiment {
   datasets: SeriesExecutionsPerExperimentDataset[];
   state?: string;
 }
+
+export interface SeriesMetrics {
+  distribution: {
+    per_user: {
+      total: SeriesMetricsUserTotal[];
+      current_week: SeriesMetricsUserWeek[];
+    };
+    per_period: {
+      per_day: SeriesMetricsPeriod[];
+      per_week: SeriesMetricsPeriod[];
+      per_month: SeriesMetricsPeriod[];
+    };
+  };
+  state?: string;
+}
+
+export interface SeriesMetricsUserTotal {
+  user_id: string;
+  count: number;
+}
+
+export interface SeriesMetricsUserWeek {
+  user_id: string;
+  username: string;
+  execution_id: string;
+  started_on: string;
+  status:
+    | "deviated"
+    | "completed"
+    | "interrupted"
+    | "aborted"
+    | "pause"
+    | "running"
+    | "failed";
+  deviated: boolean;
+  plan_title: string;
+  plan_id: string;
+  experiment_id: string;
+  duration: number;
+}
+
+export interface SeriesMetricsPeriod {
+  day: string;
+  count: number;
+}
