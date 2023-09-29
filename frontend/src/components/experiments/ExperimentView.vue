@@ -134,6 +134,13 @@
         </div>
       </div>
     </section>
+    <section
+      v-if="experimentEnv || experimentConf"
+      class="executionSection executionSection--env"
+    >
+      <h2>Configuration</h2>
+      <ExecutionEnvironment :env="experimentEnv" :conf="experimentConf" />
+    </section>
     <section class="experimentExecutionsChart">
       <ExecutionsPerExperimentStack :experimentId="exp.id" />
     </section>
@@ -189,6 +196,7 @@ import ConfirmDeleteExperiment from "@/components/experiments/ConfirmDeleteExper
 import ExperimentScore from "@/components/experiments/ExperimentScore.vue";
 import ExperimentFreshness from "@/components/experiments/ExperimentFreshness.vue";
 import ExperimentTrend from "@/components/experiments/ExperimentTrend.vue";
+import ExecutionEnvironment from "@/components/executions/ExecutionEnvironment.vue";
 import ContributionsRadar from "@/components/charts/ContributionsRadar.vue";
 import SshProbesList from "@/components/experiments/SshProbesList.vue";
 import ExperimentGenericList from "@/components/experiments/ExperimentGenericList.vue";
@@ -300,6 +308,15 @@ const hasRollbacks = computed<boolean>(() => {
     return false;
   }
   return exp.value.definition.rollbacks.length > 0;
+});
+
+const experimentEnv = null;
+const experimentConf = computed(() => {
+  if (exp.value?.definition.configuration) {
+    return exp.value.definition.configuration;
+  } else {
+    return null;
+  }
 });
 
 const isDefinitionDisplayed = ref<boolean>(false);

@@ -1,6 +1,6 @@
 <template>
   <dl class="executionEnvironment">
-    <div class="executionEnvironment__variables">
+    <div v-if="env" class="executionEnvironment__variables">
       <dt>Variables</dt>
       <dd>
         <ul v-if="env && env.envvars.length" class="list-reset">
@@ -12,7 +12,7 @@
         <p v-else>-</p>
       </dd>
     </div>
-    <div class="executionEnvironment__secrets">
+    <div v-if="env" class="executionEnvironment__secrets">
       <dt>Secrets</dt>
       <dd>
         <ul v-if="env && env.secrets.length" class="list-reset">
@@ -29,7 +29,7 @@
         <p v-else>-</p>
       </dd>
     </div>
-    <div class="executionEnvironment__configuration">
+    <div v-if="conf" class="executionEnvironment__configuration">
       <dt>Configuration</dt>
       <dd>
         <ul v-if="conf && confKeys.length" class="list-reset">
@@ -40,7 +40,7 @@
             </template>
             <template v-else-if="typeof conf[k] === 'number'">
               <div class="jsonString jsonString--envvar">{{ k }}</div>
-              <div class="jsonString">{{ conf[k].toString() }}</div>
+              <div class="jsonString">{{ conf[k]!.toString() }}</div>
             </template>
             <template v-else-if="Array.isArray(conf[k])">
               <div class="jsonString jsonString--envvar">{{ k }}</div>
