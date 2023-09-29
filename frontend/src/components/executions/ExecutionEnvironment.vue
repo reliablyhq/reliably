@@ -32,36 +32,10 @@
     <div v-if="conf" class="executionEnvironment__configuration">
       <dt>Configuration</dt>
       <dd>
-        <ul v-if="conf && confKeys.length" class="list-reset">
-          <li v-for="(k, index) in confKeys" :key="index">
-            <template v-if="typeof conf[k] === 'string'">
-              <div class="jsonString jsonString--envvar">{{ k }}</div>
-              <div class="jsonString">{{ conf[k] }}</div>
-            </template>
-            <template v-else-if="typeof conf[k] === 'number'">
-              <div class="jsonString jsonString--envvar">{{ k }}</div>
-              <div class="jsonString">{{ conf[k]!.toString() }}</div>
-            </template>
-            <template v-else-if="Array.isArray(conf[k])">
-              <div class="jsonString jsonString--envvar">{{ k }}</div>
-              <div class="jsonString">
-                [{{ (conf[k] as string[]).join(", ") }}]
-              </div>
-            </template>
-            <template v-else-if="hasProp((conf[k] as Object), 'key')">
-              <div class="jsonString jsonString--envvar">
-                {{ (conf[k] as EnvConfiguration).key }}
-              </div>
-              <div class="jsonString">
-                {{ (conf[k] as EnvConfiguration).default }}
-              </div>
-            </template>
-            <template v-else>
-              <div class="jsonString jsonString--envvar">{{ k }}</div>
-              <div class="jsonString">
-                {{ conf[k] }}
-              </div>
-            </template>
+        <ul v-if="conf && configurationArray.length" class="list-reset">
+          <li v-for="(k, index) in configurationArray" :key="index">
+            <div class="jsonString jsonString--envvar">{{ k.key }}</div>
+            <div class="jsonString">{{ k.value }}</div>
           </li>
         </ul>
         <p v-else>-</p>
@@ -78,11 +52,10 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, computed } from "vue";
+import { toRefs, ref, computed, onMounted } from "vue";
 import type { Environment, Var, Secret } from "@/types/environments";
 import type { Configuration, EnvConfiguration } from "@/types/experiments";
 import { hasProp } from "@/utils/objects";
-import { filter } from "lodash-es";
 
 const props = defineProps<{
   env?: Environment | null;
@@ -90,18 +63,49 @@ const props = defineProps<{
 }>();
 const { env, conf } = toRefs(props);
 
-const confKeys = computed<string[]>(() => {
+const configurationArray = ref<{ key: string; value: string }[]>([]);
+function buildConfigurationArray() {
   if (conf && conf.value) {
     const keys: string[] = Object.keys(conf.value);
     const filteredKeys = keys.filter((k) => {
       return k !== "reliably_url";
     });
-    filteredKeys.sort();
-    return filteredKeys;
+    filteredKeys.forEach((k) => {
+      if (typeof conf!.value![k] === "string") {
+        configurationArray.value.push({
+          key: k,
+          value: conf!.value![k] as string,
+        });
+      } else if (typeof conf!.value![k] === "number") {
+        configurationArray.value.push({
+          key: k,
+          value: (conf!.value![k] as number).toString(),
+        });
+      } else if (Array.isArray(conf!.value![k])) {
+        const v: string = (conf!.value![k] as string[]).join(", ");
+        configurationArray.value.push({
+          key: k,
+          value: `[${v}]`,
+        });
+      } else if (hasProp(conf!.value![k] as Object, "key")) {
+        configurationArray.value.push({
+          key: (conf!.value![k] as EnvConfiguration).key,
+          value: (conf!.value![k] as EnvConfiguration).default,
+        });
+      } else {
+        configurationArray.value.push({
+          key: k,
+          value: conf!.value![k] as string,
+        });
+      }
+    });
+    configurationArray.value.sort((a, b) => {
+      return a.key.localeCompare(b.key);
+    });
   } else {
     return [];
   }
-});
+}
 
 const sortedVars = computed<Var[]>(() => {
   if (env?.value?.envvars.length) {
@@ -123,6 +127,10 @@ const sortedSecrets = computed<Secret[]>(() => {
   } else {
     return [];
   }
+});
+
+onMounted(() => {
+  buildConfigurationArray();
 });
 </script>
 
