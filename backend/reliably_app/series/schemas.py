@@ -74,6 +74,7 @@ class ExperimentScoreTrend(BaseSchema):
 
 class ExecutionMetricsCountPerUser(BaseSchema):
     user_id: UUID4
+    username: str
     count: int = 0
 
 

@@ -311,18 +311,27 @@ async def compute_metrics(
 async def count_executions_per_user(
     db: AsyncSession, org_id: UUID4
 ) -> List[Dict[str, str | int]]:
+    from reliably_app import account
+
     q = (
         select(
             models.Execution.user_id,
+            account.models.User.username.label("username"),
             func.count(func.distinct(models.Execution.id)).label("count"),
         )
         .where(models.Execution.org_id == str(org_id))
         .where(models.Execution.user_id.is_not(None))
+        .join(
+            account.models.User,
+            account.models.User.id == models.Execution.user_id,
+        )
         .group_by(models.Execution.user_id)
     )
 
     result = await db.execute(q)
-    return [{"user_id": r[0], "count": r[1]} for r in result.all()]
+    return [
+        {"user_id": r[0], "username": r[1], "count": r[2]} for r in result.all()
+    ]
 
 
 async def executions_per_user_this_week(
