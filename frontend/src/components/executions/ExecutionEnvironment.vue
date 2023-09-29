@@ -15,8 +15,8 @@
     <div v-if="env" class="executionEnvironment__secrets">
       <dt>Secrets</dt>
       <dd>
-        <ul v-if="env && env.secrets.length" class="list-reset">
-          <li v-for="(s, index) in env.secrets" :key="index">
+        <ul v-if="env && sortedSecrets.length" class="list-reset">
+          <li v-for="(s, index) in sortedSecrets" :key="index">
             <div v-if="s.path" class="jsonString jsonString--envvar">
               {{ s.path }}
             </div>
@@ -105,6 +105,18 @@ const sortedVars = computed<Var[]>(() => {
   if (env?.value?.envvars.length) {
     return env.value.envvars.sort((a, b) => {
       return a.var_name.localeCompare(b.var_name);
+    });
+  } else {
+    return [];
+  }
+});
+
+const sortedSecrets = computed<Secret[]>(() => {
+  if (env?.value?.secrets.length) {
+    return env.value.secrets.sort((a, b) => {
+      let aKey: string = a.var_name ? a.var_name : a.path!;
+      let bKey: string = b.var_name ? b.var_name : b.path!;
+      return aKey.localeCompare(bKey);
     });
   } else {
     return [];
