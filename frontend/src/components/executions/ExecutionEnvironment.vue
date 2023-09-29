@@ -95,7 +95,7 @@ const confKeys = computed<string[]>(() => {
     const filteredKeys = keys.filter((k) => {
       return k !== "reliably_url";
     });
-    return filteredKeys;
+    return filteredKeys.sort();
   } else {
     return [];
   }
