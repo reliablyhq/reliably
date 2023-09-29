@@ -82,6 +82,7 @@ import { toRefs, computed } from "vue";
 import type { Environment, Var, Secret } from "@/types/environments";
 import type { Configuration, EnvConfiguration } from "@/types/experiments";
 import { hasProp } from "@/utils/objects";
+import { filter } from "lodash-es";
 
 const props = defineProps<{
   env?: Environment | null;
@@ -95,7 +96,8 @@ const confKeys = computed<string[]>(() => {
     const filteredKeys = keys.filter((k) => {
       return k !== "reliably_url";
     });
-    return filteredKeys.sort();
+    filteredKeys.sort();
+    return filteredKeys;
   } else {
     return [];
   }
