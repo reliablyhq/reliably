@@ -15,7 +15,12 @@
   cursor: pointer;
   font-size: 1.6rem;
 
-  &:hover {
+  &:hover,
+  &--active {
     background-color: var(--pill-background-hover);
+  }
+
+  &--active {
+    color: var(--text-color-bright);
   }
 }
