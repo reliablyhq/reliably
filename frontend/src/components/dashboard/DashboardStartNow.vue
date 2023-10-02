@@ -3,31 +3,10 @@
     <LoadingPlaceholder size="fill" v-if="isLoading" />
     <template v-else-if="hasData || isMessageDismissed">
       <section class="dashboardItem">
-        <h2>
-          Experiments Contributions
-          <span
-            class="hasTooltip hasTooltip--bottom-right"
-            aria-label="The contributions declared by your experiments"
-          >
-            <HelpCircle />
-          </span>
-        </h2>
-        <ExperimentsContributionsRadar client:load />
+        <h2>Executions per user</h2>
+        <UserMetrics client:load />
       </section>
-      <section class="dashboardItem">
-        <h2>
-          Executions Contributions
-          <span
-            class="hasTooltip hasTooltip--bottom-right"
-            aria-label="Aggregates the contributions 
-declared by your experiments 
-each time they are actually run"
-          >
-            <HelpCircle />
-          </span>
-        </h2>
-        <ExecutionsContributionsRadar client:load />
-      </section>
+      <section class="dashboardItem"></section>
     </template>
     <div v-else class="dashboardStartNow__message">
       <h2>Welcome!</h2>
@@ -63,6 +42,7 @@ import { contributionsForRadar, loadContributionsData } from "@/stores/series";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import ExperimentsContributionsRadar from "@/components/charts/ExperimentsContributionsRadar.vue";
 import ExecutionsContributionsRadar from "@/components/charts/ExecutionsContributionsRadar.vue";
+import UserMetrics from "@/components/charts/UserMetrics.vue";
 import HelpCircle from "@/components/svg/HelpCircle.vue";
 
 const isMounting = ref<boolean>(true);

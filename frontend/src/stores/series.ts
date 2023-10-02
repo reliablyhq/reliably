@@ -506,7 +506,7 @@ export const loadExePerExp = async (id: string) => {
 
 // Metrics
 export const metrics = map<SeriesMetrics>({
-  distribution: {
+  distributions: {
     per_user: {
       total: [],
       current_week: [],
@@ -541,7 +541,7 @@ const fetchMetrics = async () => {
     } else {
       const json: SeriesMetrics = await response.json();
       let data: SeriesMetrics = {
-        distribution: json.distribution,
+        distributions: json.distributions,
         state: "ready",
       };
       updateMetrics(data);

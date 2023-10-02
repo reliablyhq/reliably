@@ -81,7 +81,7 @@ export interface SeriesExecutionsPerExperiment {
 }
 
 export interface SeriesMetrics {
-  distribution: {
+  distributions: {
     per_user: {
       total: SeriesMetricsUserTotal[];
       current_week: SeriesMetricsUserWeek[];
@@ -97,6 +97,7 @@ export interface SeriesMetrics {
 
 export interface SeriesMetricsUserTotal {
   user_id: string;
+  username: string;
   count: number;
 }
 

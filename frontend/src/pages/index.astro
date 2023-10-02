@@ -4,6 +4,7 @@ import { Icon } from "astro-icon";
 import ExperimentsContributionsRadar from "@/components/charts/ExperimentsContributionsRadar.vue";
 import ExecutionsContributionsRadar from "@/components/charts/ExecutionsContributionsRadar.vue";
 import DashboardStartNow from "@/components/dashboard/DashboardStartNow.vue";
+import DashboardRadars from "@/components/dashboard/DashboardRadars.vue";
 import AsyncExecutionsMatrix from "@/components/charts/AsyncExecutionsMatrix.vue";
 import DashboardActions from "@/components/_ui/DashboardActions.vue";
 import ContributionsScatterChart from "@/components/charts/ContributionsScatterChart.vue";
@@ -22,17 +23,8 @@ import URLParametersHandler from "@/components/_ui/URLParametersHandler.vue";
         <AsyncExecutionsMatrix client:load />
       </section>
       <DashboardActions client:load />
-      <section class="dashboardItem dashboardItem--wide">
-        <h2>
-          Executions Contributions Timeline
-          <span
-            class="hasTooltip hasTooltip--bottom-right"
-            aria-label="Displays the contributions for your recent executions"
-          >
-            <Icon name="help-circle" />
-          </span>
-        </h2>
-        <ContributionsScatterChart client:load />
+      <DashboardRadars client:load />
+      <section class="dashboardItem dasboardItem--medium">
       </section>
     </div>
     <URLParametersHandler client:load />
