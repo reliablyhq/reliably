@@ -234,9 +234,14 @@ function display(period: string) {
 
 const dayChartOptions = ref({
   type: "line",
-  showLine: false, // disable for all datasets
   responsive: true,
   maintainAspectRatio: false,
+  datasets: {
+    line: {
+      spanGaps: true,
+      tension: 0.2,
+    },
+  },
   scales: {
     x: {
       type: "time",
@@ -289,9 +294,14 @@ const dayChartOptions = ref({
 
 const weekChartOptions = ref({
   type: "line",
-  showLine: false, // disable for all datasets
   responsive: true,
   maintainAspectRatio: false,
+  datasets: {
+    line: {
+      spanGaps: true,
+      tension: 0.2,
+    },
+  },
   scales: {
     x: {
       type: "time",
@@ -304,6 +314,13 @@ const weekChartOptions = ref({
       },
       min: weekChartMin,
       max: weekChartMax,
+      ticks: {
+        // align: "center",
+        // labelOffset: 84,
+        autoSkip: false,
+        maxRotation: 90,
+        minRotation: 90,
+      },
     },
     y: {
       min: 0,
@@ -337,7 +354,7 @@ const weekChartOptions = ref({
       callbacks: {
         title: function (context: ChartTooltipContext[]) {
           const monday = dayjs(context[0].parsed.x);
-          return `Week starting ${monday.format("dddd MMMM D, YYYY")}`;
+          return `Week starting ${monday.format("MMMM D, YYYY")}`;
         },
       },
     },
@@ -346,9 +363,14 @@ const weekChartOptions = ref({
 
 const monthChartOptions = ref({
   type: "line",
-  showLine: false, // disable for all datasets
   responsive: true,
   maintainAspectRatio: false,
+  datasets: {
+    line: {
+      spanGaps: true,
+      tension: 0.2,
+    },
+  },
   scales: {
     x: {
       type: "time",
@@ -360,6 +382,11 @@ const monthChartOptions = ref({
       },
       min: monthChartMin,
       max: monthChartMax,
+      ticks: {
+        autoSkip: false,
+        maxRotation: 90,
+        minRotation: 90,
+      },
     },
     y: {
       min: 0,
@@ -415,6 +442,8 @@ onMounted(async () => {
 
     :deep(canvas) {
       max-width: 100%;
+
+      cursor: grab;
     }
   }
 
