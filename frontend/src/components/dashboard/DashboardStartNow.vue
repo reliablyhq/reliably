@@ -6,7 +6,10 @@
         <h2>Executions per user</h2>
         <UserMetrics client:load />
       </section>
-      <section class="dashboardItem"></section>
+      <section class="dashboardItem">
+        <h2>Executions</h2>
+        <PeriodMetrics client:load />
+      </section>
     </template>
     <div v-else class="dashboardStartNow__message">
       <h2>Welcome!</h2>
@@ -43,6 +46,7 @@ import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import ExperimentsContributionsRadar from "@/components/charts/ExperimentsContributionsRadar.vue";
 import ExecutionsContributionsRadar from "@/components/charts/ExecutionsContributionsRadar.vue";
 import UserMetrics from "@/components/charts/UserMetrics.vue";
+import PeriodMetrics from "@/components/charts/PeriodMetrics.vue";
 import HelpCircle from "@/components/svg/HelpCircle.vue";
 
 const isMounting = ref<boolean>(true);

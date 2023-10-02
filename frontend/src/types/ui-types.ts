@@ -46,6 +46,11 @@ export interface RadarChartDataSet {
   data: number[];
 }
 
+export interface RadarChartData {
+  labels: string[];
+  datasets: RadarChartDataSet[];
+}
+
 export interface PieChartDataSet {
   backgroundColor: string[];
   data: number[];

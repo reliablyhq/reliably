@@ -122,6 +122,8 @@ export interface SeriesMetricsUserWeek {
 }
 
 export interface SeriesMetricsPeriod {
-  day: string;
+  day?: string;
+  week?: string;
+  month?: string;
   count: number;
 }

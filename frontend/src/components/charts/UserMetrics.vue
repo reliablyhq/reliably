@@ -1,18 +1,5 @@
 <template>
   <div class="userMetrics">
-    <p v-if="!hasData">We don't have this data yet.</p>
-    <div v-else class="userMetrics__wrapper">
-      <Pie
-        v-if="displayedChart === 'total'"
-        :chart-data="pieData"
-        :chart-options="pieOptions"
-      />
-      <Bar
-        v-if="displayedChart === 'week'"
-        :chart-data="barData"
-        :chart-options="barOptions"
-      />
-    </div>
     <div class="userMetrics__controls">
       <button
         @click.prevent="displayTotal"
@@ -28,6 +15,19 @@
       >
         Last week
       </button>
+    </div>
+    <p v-if="!hasData">We don't have this data yet.</p>
+    <div v-else class="userMetrics__wrapper">
+      <Pie
+        v-if="displayedChart === 'total'"
+        :chart-data="pieData"
+        :chart-options="pieOptions"
+      />
+      <Bar
+        v-if="displayedChart === 'week'"
+        :chart-data="barData"
+        :chart-options="barOptions"
+      />
     </div>
   </div>
 </template>
@@ -199,6 +199,7 @@ onMounted(async () => {
     display: flex;
     justify-content: center;
     gap: var(--space-small);
+    margin-bottom: var(--space-small);
   }
 }
 </style>
