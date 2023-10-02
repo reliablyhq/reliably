@@ -30,19 +30,16 @@
         v-if="displayedChart === 'day'"
         :chart-data="dayData"
         :chart-options="dayChartOptions"
-        :key="`d-${refresher}`"
       />
       <Line
         v-else-if="displayedChart === 'week'"
         :chart-data="weekData"
         :chart-options="weekChartOptions"
-        :key="`w-${refresher}`"
       />
       <Line
         v-else-if="displayedChart === 'month'"
         :chart-data="monthData"
         :chart-options="monthChartOptions"
-        :key="`m-${refresher}`"
       />
     </div>
   </div>
@@ -58,7 +55,6 @@ import "chartjs-adapter-dayjs-3";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import { metrics, loadMetrics } from "@/stores/series";
-import type { ChartData, StackBarsChartData } from "@/types/ui-types";
 
 const {
   Chart,
@@ -229,11 +225,6 @@ async function computeData() {
   isComputing.value = false;
 }
 
-const refresher = ref<number>(0);
-function forceRefreshCharts() {
-  refresher.value++;
-}
-
 watch(storedData, () => computeData());
 
 const displayedChart = ref<string>("day");
@@ -345,9 +336,7 @@ const weekChartOptions = ref({
     tooltip: {
       callbacks: {
         title: function (context: ChartTooltipContext[]) {
-          // console.log(context[0]);
           const monday = dayjs(context[0].parsed.x);
-          // console.log(monday);
           return `Week starting ${monday.format("dddd MMMM D, YYYY")}`;
         },
       },
@@ -403,9 +392,7 @@ const monthChartOptions = ref({
     tooltip: {
       callbacks: {
         title: function (context: ChartTooltipContext[]) {
-          // console.log(context[0]);
           const monday = dayjs(context[0].parsed.x);
-          // console.log(monday);
           return monday.format("MMMM YYYY");
         },
       },
