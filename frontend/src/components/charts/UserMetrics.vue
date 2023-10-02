@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, computed, onMounted } from "vue";
+import { ref, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 import { Pie, Bar } from "vue-chartjs";
 import * as ChartImport from "chart.js";
@@ -41,7 +41,6 @@ import dayjs from "dayjs";
 
 import { metrics, loadMetrics } from "@/stores/series";
 import type { ChartData, StackBarsChartData } from "@/types/ui-types";
-import type { SeriesMetrics } from "@/types/series";
 
 const {
   Chart,
@@ -62,30 +61,9 @@ Chart.register(
   LinearScale
 );
 
-// const props = defineProps<{
-//   metrics: SeriesMetrics | undefined;
-// }>();
-// const { metrics } = toRefs(props);
-
 const isMounting = ref<boolean>(true);
 const hasData = ref<boolean>(false);
 const storedData = useStore(metrics);
-// const isLoading = computed(() => {
-//   return (
-//     isMounting.value ||
-//     storedData.value.state === "empty" ||
-//     storedData.value.state === "loading"
-//   );
-// });
-
-// const isLoading = ref(true);
-// const hasTotalData = computed<boolean>(() => {
-//   if (metrics.value === undefined) {
-//     return false;
-//   } else {
-//     return metrics.value.distribution.per_user.total.length > 0;
-//   }
-// });
 
 const pieData = ref<ChartData>({
   labels: [],
@@ -149,10 +127,6 @@ async function getData(): Promise<void> {
           data: [0, 0, 0, 0, 0, 0, 0],
           backgroundColor: COLORS[counter % 7],
         };
-        console.log(counter);
-        console.log(counter % 7);
-        console.log(COLORS[counter % 7]);
-        console.log(typeof COLORS[counter % 7]);
         counter++;
       }
       const index = dayjs(entry.started_on).day() - movedDays.length;
@@ -161,7 +135,6 @@ async function getData(): Promise<void> {
     Object.keys(internalData).forEach((user) => {
       barData.value.datasets.push(internalData[user]);
     });
-    console.log(barData.value);
   }
 }
 
@@ -172,19 +145,6 @@ function displayTotal() {
 function displayWeek() {
   displayedChart.value = "week";
 }
-
-// function buildTotalData() {
-//   if (metrics.value !== undefined) {
-//     const data = metrics.value.distribution.per_user.total;
-//     data.forEach((set, index) => {
-//       pieData.value.labels.push(set.username);
-//       (pieData.value.datasets[0].backgroundColor as string[]).push(
-//         COLORS[index % 8]
-//       );
-//       pieData.value.datasets[0].data.push(set.count);
-//     });
-//   }
-// }
 
 const pieOptions = {
   responsive: true,
@@ -229,7 +189,6 @@ onMounted(async () => {
   margin-top: var(--space-small);
   &__wrapper {
     height: 30rem;
-    // width: calc(100% - 2 * var(--space-small));
 
     :deep(canvas) {
       max-width: 100%;
