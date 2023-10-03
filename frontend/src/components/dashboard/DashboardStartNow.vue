@@ -3,7 +3,15 @@
     <LoadingPlaceholder size="fill" v-if="isLoading" />
     <template v-else-if="hasData || isMessageDismissed">
       <section class="dashboardItem">
-        <h2>Executions per user</h2>
+        <h2>
+          Executions per user
+          <span
+            class="hasTooltip hasTooltip--bottom-right"
+            aria-label="All time executions, distributed by users"
+          >
+            <HelpCircle />
+          </span>
+        </h2>
         <MetricsExecutionsPerUser client:load />
       </section>
       <section class="dashboardItem">

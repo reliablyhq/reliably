@@ -154,7 +154,7 @@ function computeData() {
       }
       internalUserData[user].data[index]++;
 
-      const plan = entry.user_id;
+      const plan = entry.plan_id;
       if (!internalPlanData[plan]) {
         internalPlanData[plan] = {
           label: entry.plan_title,
