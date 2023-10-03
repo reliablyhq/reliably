@@ -183,7 +183,6 @@ async function getData(): Promise<void> {
 
 async function computeData() {
   isComputing.value = true;
-  // let internalUpper: number = 10;
   if (storedData.value.distributions.per_period.per_day.length === 0) {
     hasData.value = false;
   } else {
@@ -315,8 +314,6 @@ const weekChartOptions = ref({
       min: weekChartMin,
       max: weekChartMax,
       ticks: {
-        // align: "center",
-        // labelOffset: 84,
         autoSkip: false,
         maxRotation: 90,
         minRotation: 90,

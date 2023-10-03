@@ -45,39 +45,15 @@ import type { ChartData, StackBarsChartData } from "@/types/ui-types";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 
-const {
-  Chart,
-  Tooltip,
-  Legend,
-  // ArcElement,
-  BarElement,
-  // CategoryScale,
-  LinearScale,
-} = ChartImport;
+const { Chart, Tooltip, Legend, BarElement, CategoryScale, LinearScale } =
+  ChartImport;
 
-Chart.register(
-  Tooltip,
-  Legend,
-  // ArcElement,
-  BarElement,
-  // CategoryScale,
-  LinearScale
-);
+Chart.register(Tooltip, Legend, BarElement, CategoryScale, LinearScale);
 
 const isMounting = ref<boolean>(true);
 const isComputing = ref<boolean>(false);
 const hasData = ref<boolean>(false);
 const storedData = useStore(metrics);
-
-// const pieData = ref<ChartData>({
-//   labels: [],
-//   datasets: [
-//     {
-//       backgroundColor: [],
-//       data: [],
-//     },
-//   ],
-// });
 
 const userData = ref<StackBarsChartData>({
   labels: [],
@@ -108,14 +84,6 @@ function computeData() {
     hasData.value = false;
   } else {
     hasData.value = true;
-    // const pData = storedData.value.distributions.per_user.total;
-    // pData.forEach((set, index) => {
-    //   pieData.value.labels.push(set.username);
-    //   (pieData.value.datasets[0].backgroundColor as string[]).push(
-    //     COLORS[index % 7]
-    //   );
-    //   pieData.value.datasets[0].data.push(set.count);
-    // });
     const rawData = storedData.value.distributions.per_user.current_week;
     let labels: string[] = ["S", "M", "T", "W", "T", "F", "S"];
     const today = dayjs().day();

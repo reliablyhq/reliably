@@ -10,12 +10,11 @@
 <script setup lang="ts">
 import { ref, watch, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
-import { Pie, Bar } from "vue-chartjs";
+import { Pie } from "vue-chartjs";
 import * as ChartImport from "chart.js";
-import dayjs from "dayjs";
 
 import { metrics, loadMetrics } from "@/stores/series";
-import type { ChartData, StackBarsChartData } from "@/types/ui-types";
+import type { ChartData } from "@/types/ui-types";
 
 const {
   Chart,
