@@ -106,7 +106,7 @@ onMounted(async () => {
   margin-top: var(--space-medium);
 
   &__wrapper {
-    height: 30rem;
+    height: 27rem;
 
     :deep(canvas) {
       max-width: 100%;

@@ -115,13 +115,13 @@ onMounted(async () => {
   margin-top: var(--space-small);
 
   .loadingPlaceholder {
-    height: 30rem;
+    height: 27rem;
   }
 
   &__wrapper {
     position: relative;
 
-    height: 30rem;
+    height: 27rem;
 
     :deep(canvas) {
       max-width: 100%;

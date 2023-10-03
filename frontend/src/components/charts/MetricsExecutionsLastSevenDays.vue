@@ -180,8 +180,9 @@ onMounted(async () => {
 <style lang="scss" scoped>
 .metricsExecutionsLastSevenDays {
   margin-top: var(--space-small);
+
   &__wrapper {
-    height: 30rem;
+    height: 27rem;
 
     :deep(canvas) {
       max-width: 100%;

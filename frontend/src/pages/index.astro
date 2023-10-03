@@ -36,7 +36,15 @@ import URLParametersHandler from "@/components/_ui/URLParametersHandler.vue";
       </section>
       <DashboardActions client:load />
       <section class="dashboardItem dashboardItem--wide">
-        <h2>Activity</h2>
+        <h2>
+          Activity
+          <span
+            class="hasTooltip hasTooltip--top-right"
+            aria-label="Each activity that benefits your resilience efforts awards you points: creating an experiment or a plan, running an experiment, etc."
+          >
+            <Icon name="help-circle" />
+          </span>
+        </h2>
         <AsyncExecutionsMatrix client:load />
       </section>
       </section>
