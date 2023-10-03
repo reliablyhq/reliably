@@ -182,7 +182,6 @@ const chartOptions = ref({
     tooltip: {
       callbacks: {
         label: function (context: ChartTooltipContext) {
-          console.log(context.dataset.label);
           let label: string[] = [];
           const words: string[] = context.dataset.label.split(" ");
           let line: string = "";
