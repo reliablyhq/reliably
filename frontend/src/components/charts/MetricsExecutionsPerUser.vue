@@ -103,7 +103,8 @@ onMounted(async () => {
 
 <style lang="scss" scoped>
 .metricsExecutionsPerUser {
-  margin-top: var(--space-small);
+  margin-top: var(--space-medium);
+
   &__wrapper {
     height: 30rem;
 
