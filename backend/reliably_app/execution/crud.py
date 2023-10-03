@@ -341,7 +341,7 @@ async def executions_per_user_this_week(
     from reliably_app import account, plan
 
     today = date.today()
-    start_of_week = today - timedelta(days=today.weekday())
+    start_of_week = today - timedelta(days=6)
 
     q = (
         select(
