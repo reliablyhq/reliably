@@ -90,13 +90,13 @@ const planData = ref<StackBarsChartData>({
 });
 
 const COLORS: string[] = [
-  "#488f31",
-  "#6aaa96",
-  "#aecdc2",
-  "#f1f1f1",
-  "#f0b8b8",
-  "#e67f83",
-  "#de425b",
+  "#f3a93c",
+  "#ee7d56",
+  "#de6177",
+  "#af588d",
+  "#3b4d7c",
+  "#3b4d7c",
+  "#163e59",
 ];
 
 async function getData(): Promise<void> {
