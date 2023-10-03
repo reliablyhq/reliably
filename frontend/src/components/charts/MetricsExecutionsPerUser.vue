@@ -8,7 +8,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, watch, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 import { Pie, Bar } from "vue-chartjs";
 import * as ChartImport from "chart.js";
@@ -37,6 +37,7 @@ Chart.register(
 );
 
 const isMounting = ref<boolean>(true);
+const isComputing = ref<boolean>(true);
 const hasData = ref<boolean>(false);
 const storedData = useStore(metrics);
 
@@ -62,6 +63,10 @@ const COLORS: string[] = [
 
 async function getData(): Promise<void> {
   await loadMetrics();
+}
+
+function computeData() {
+  isComputing.value = true;
   if (storedData.value.distributions.per_user.total.length === 0) {
     hasData.value = false;
   } else {
@@ -75,7 +80,10 @@ async function getData(): Promise<void> {
       pieData.value.datasets[0].data.push(set.count);
     });
   }
+  isComputing.value = false;
 }
+
+watch(storedData, () => computeData());
 
 const pieOptions = {
   responsive: true,
