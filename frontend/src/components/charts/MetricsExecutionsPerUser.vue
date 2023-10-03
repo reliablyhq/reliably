@@ -1,0 +1,115 @@
+<template>
+  <div class="metricsExecutionsPerUser">
+    <p v-if="!hasData">We don't have this data yet.</p>
+    <div v-else class="metricsExecutionsPerUser__wrapper">
+      <Pie :chart-data="pieData" :chart-options="pieOptions" />
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted } from "vue";
+import { useStore } from "@nanostores/vue";
+import { Pie, Bar } from "vue-chartjs";
+import * as ChartImport from "chart.js";
+import dayjs from "dayjs";
+
+import { metrics, loadMetrics } from "@/stores/series";
+import type { ChartData, StackBarsChartData } from "@/types/ui-types";
+
+const {
+  Chart,
+  Tooltip,
+  Legend,
+  ArcElement,
+  BarElement,
+  CategoryScale,
+  LinearScale,
+} = ChartImport;
+
+Chart.register(
+  Tooltip,
+  Legend,
+  ArcElement,
+  BarElement,
+  CategoryScale,
+  LinearScale
+);
+
+const isMounting = ref<boolean>(true);
+const hasData = ref<boolean>(false);
+const storedData = useStore(metrics);
+
+const pieData = ref<ChartData>({
+  labels: [],
+  datasets: [
+    {
+      backgroundColor: [],
+      data: [],
+    },
+  ],
+});
+
+const COLORS: string[] = [
+  "#488f31",
+  "#6aaa96",
+  "#aecdc2",
+  "#f1f1f1",
+  "#f0b8b8",
+  "#e67f83",
+  "#de425b",
+];
+
+async function getData(): Promise<void> {
+  await loadMetrics();
+  if (storedData.value.distributions.per_user.total.length === 0) {
+    hasData.value = false;
+  } else {
+    hasData.value = true;
+    const pData = storedData.value.distributions.per_user.total;
+    pData.forEach((set, index) => {
+      pieData.value.labels.push(set.username);
+      (pieData.value.datasets[0].backgroundColor as string[]).push(
+        COLORS[index % 7]
+      );
+      pieData.value.datasets[0].data.push(set.count);
+    });
+  }
+}
+
+const pieOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: {
+      display: false,
+    },
+  },
+};
+
+onMounted(async () => {
+  isMounting.value = true;
+  await getData();
+  isMounting.value = false;
+});
+</script>
+
+<style lang="scss" scoped>
+.metricsExecutionsPerUser {
+  margin-top: var(--space-small);
+  &__wrapper {
+    height: 30rem;
+
+    :deep(canvas) {
+      max-width: 100%;
+    }
+  }
+
+  &__controls {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-small);
+    margin-bottom: var(--space-small);
+  }
+}
+</style>

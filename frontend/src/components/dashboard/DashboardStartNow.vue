@@ -4,11 +4,19 @@
     <template v-else-if="hasData || isMessageDismissed">
       <section class="dashboardItem">
         <h2>Executions per user</h2>
-        <UserMetrics client:load />
+        <MetricsExecutionsPerUser client:load />
       </section>
       <section class="dashboardItem">
-        <h2>Executions</h2>
-        <PeriodMetrics client:load />
+        <h2>
+          Last 7 days
+          <span
+            class="hasTooltip hasTooltip--bottom-right"
+            aria-label="Executions distribution during the last 7 days"
+          >
+            <HelpCircle />
+          </span>
+        </h2>
+        <MetricsExecutionsLastSevenDays client:load />
       </section>
     </template>
     <div v-else class="dashboardStartNow__message">
@@ -45,8 +53,8 @@ import { contributionsForRadar, loadContributionsData } from "@/stores/series";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import ExperimentsContributionsRadar from "@/components/charts/ExperimentsContributionsRadar.vue";
 import ExecutionsContributionsRadar from "@/components/charts/ExecutionsContributionsRadar.vue";
-import UserMetrics from "@/components/charts/UserMetrics.vue";
-import PeriodMetrics from "@/components/charts/PeriodMetrics.vue";
+import MetricsExecutionsPerUser from "@/components/charts/MetricsExecutionsPerUser.vue";
+import MetricsExecutionsLastSevenDays from "@/components/charts/MetricsExecutionsLastSevenDays.vue";
 import HelpCircle from "@/components/svg/HelpCircle.vue";
 
 const isMounting = ref<boolean>(true);

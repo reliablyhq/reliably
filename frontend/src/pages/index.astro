@@ -4,6 +4,7 @@ import { Icon } from "astro-icon";
 import ExperimentsContributionsRadar from "@/components/charts/ExperimentsContributionsRadar.vue";
 import ExecutionsContributionsRadar from "@/components/charts/ExecutionsContributionsRadar.vue";
 import DashboardStartNow from "@/components/dashboard/DashboardStartNow.vue";
+import PeriodMetrics from "@/components/charts/PeriodMetrics.vue";
 import DashboardRadars from "@/components/dashboard/DashboardRadars.vue";
 import AsyncExecutionsMatrix from "@/components/charts/AsyncExecutionsMatrix.vue";
 import DashboardActions from "@/components/_ui/DashboardActions.vue";
@@ -18,13 +19,18 @@ import URLParametersHandler from "@/components/_ui/URLParametersHandler.vue";
   <div class="container">
     <div class="dashboard">
       <DashboardStartNow client:load />
+        <section class="dashboardItem">
+        <h2>Executions</h2>
+        <PeriodMetrics client:load />
+      </section>
+      <section class="dashboardItem">
+      </section>
+      <DashboardActions client:load />
+      <DashboardRadars client:load />
       <section class="dashboardItem dashboardItem--medium">
         <h2>Executions</h2>
         <AsyncExecutionsMatrix client:load />
       </section>
-      <DashboardActions client:load />
-      <DashboardRadars client:load />
-      <section class="dashboardItem dasboardItem--medium">
       </section>
     </div>
     <URLParametersHandler client:load />
