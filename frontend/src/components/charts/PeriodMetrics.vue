@@ -56,6 +56,8 @@ import "chartjs-adapter-dayjs-3";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import { metrics, loadMetrics } from "@/stores/series";
 
+import type { ChartTooltipContext } from "@/types/ui-types";
+
 const {
   Chart,
   CategoryScale,
@@ -112,15 +114,6 @@ interface TimeDataSet {
   fill: boolean;
   tension: number;
   data: TimeDataSetPoint[];
-}
-
-interface ChartTooltipContext {
-  label: string;
-  parsed: {
-    x: number;
-    y: number;
-  };
-  [key: string]: any;
 }
 
 const dayData = ref<{ datasets: TimeDataSet[] }>({

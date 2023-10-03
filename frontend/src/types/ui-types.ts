@@ -98,6 +98,22 @@ export interface SharedChartOptions {
   maintainAspectRatio: boolean;
 }
 
+export interface ChartTooltipContext {
+  label: string;
+  dataset: {
+    label: string;
+    backgroundColor: string;
+    data: number[];
+  };
+  datasetIndex: number;
+  dataIndex: number;
+  parsed: {
+    x: number;
+    y: number;
+  };
+  [key: string]: any;
+}
+
 export interface DashboardNumber {
   legend: string;
   value: string;

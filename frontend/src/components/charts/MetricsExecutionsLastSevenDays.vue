@@ -41,7 +41,7 @@ import * as ChartImport from "chart.js";
 import dayjs from "dayjs";
 
 import { metrics, loadMetrics } from "@/stores/series";
-import type { ChartData, StackBarsChartData } from "@/types/ui-types";
+import type { ChartTooltipContext, StackBarsChartData } from "@/types/ui-types";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 
@@ -179,14 +179,29 @@ const chartOptions = ref({
     legend: {
       display: false,
     },
-    // tooltip: {
-    //   callbacks: {
-    //     title: function (context: any) {
-    //       console.log(context);
-    //       // return dayjs(context[0].label).format("MMMM D, YYYY");
-    //     },
-    //   },
-    // },
+    tooltip: {
+      callbacks: {
+        label: function (context: ChartTooltipContext) {
+          console.log(context.dataset.label);
+          let label: string[] = [];
+          const words: string[] = context.dataset.label.split(" ");
+          let line: string = "";
+          words.forEach((word) => {
+            if (line.length + word.length < 40) {
+              line = `${line} ${word}`;
+            } else {
+              label.push(line);
+              line = "";
+              line = word;
+            }
+          });
+          line = `${line}: ${context.dataset.data[context.dataIndex]}`;
+          label.push(line);
+          line = "";
+          return label;
+        },
+      },
+    },
   },
 });
 
