@@ -467,28 +467,28 @@ async def impact_per_plan_dist(
             func.count(func.distinct(models.Execution.id)).label("count"),
             func.sum(
                 case(
-                    [
-                        models.Execution.result["deviated"] == "true",
+                    (
+                        models.Execution.result["deviated"].astext == "true",
                         literal_column("1"),
-                    ],
+                    ),
                     else_=literal_column("0"),
                 )
-            ),
+            ).label("deviated"),
             func.sum(
                 case(
-                    [
-                        models.Execution.result["status"] == "failed",
+                    (
+                        models.Execution.result["status"].astext == "failed",
                         literal_column("1"),
-                    ],
+                    ),
                     else_=literal_column("0"),
                 )
-            ),
+            ).label("failed"),
         )
         .where(models.Execution.org_id == str(org_id))
         .where(models.Execution.user_id.is_not(None))
         .where(models.Execution.created_date >= start_of_week)
         .join(plan.models.Plan, plan.models.Plan.id == models.Execution.plan_id)
-        .group_by("plan_id", "plan_title")
+        .group_by(plan.models.Plan.id, "plan_title")
     )
 
     result = await db.execute(q)

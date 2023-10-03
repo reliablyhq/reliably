@@ -121,14 +121,14 @@ class ExecutionMetricsPeriodDistribution(BaseSchema):
 
 class ImpactDistributionPerPlan(BaseSchema):
     plan_id: UUID4
-    plan_name: str
+    plan_title: str
     total: int = 0
     deviated: int = 0
     failed: int = 0
 
 
 class Impacts(BaseSchema):
-    per_plan: ImpactDistributionPerPlan
+    per_plan: List[ImpactDistributionPerPlan]
 
 
 class ExecutionMetricsDistribution(BaseSchema):
