@@ -2,7 +2,16 @@ from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, cast
 
 from pydantic import UUID4
-from sqlalchemy import asc, delete, desc, func, select, update
+from sqlalchemy import (
+    asc,
+    case,
+    delete,
+    desc,
+    func,
+    literal_column,
+    select,
+    update,
+)
 from sqlalchemy.engine import Row
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -295,6 +304,8 @@ async def compute_metrics(
 
     per_user_this_week = await executions_per_user_this_week(db, org_id)
 
+    impact_per_plan = await impact_per_plan_dist(db, org_id)
+
     return {
         "per_period": {
             "per_day": per_day,
@@ -305,6 +316,7 @@ async def compute_metrics(
             "total": per_user_total,
             "current_week": per_user_this_week,
         },
+        "impacts": {"per_plan": impact_per_plan},
     }
 
 
@@ -437,3 +449,56 @@ async def count_executions_week(
 
     result = await db.execute(q)
     return [{"week": r[0], "count": r[1]} for r in result.all()]
+
+
+async def impact_per_plan_dist(
+    db: AsyncSession,
+    org_id: UUID4,
+) -> List[Dict[str, Any]]:
+    from reliably_app import plan
+
+    today = date.today()
+    start_of_week = today - timedelta(days=6)
+
+    q = (
+        select(
+            plan.models.Plan.id.label("plan_id"),
+            plan.models.Plan.definition["title"].label("plan_title"),
+            func.count(func.distinct(models.Execution.id)).label("count"),
+            func.sum(
+                case(
+                    [
+                        models.Execution.result["deviated"] == "true",
+                        literal_column("1"),
+                    ],
+                    else_=literal_column("0"),
+                )
+            ),
+            func.sum(
+                case(
+                    [
+                        models.Execution.result["status"] == "failed",
+                        literal_column("1"),
+                    ],
+                    else_=literal_column("0"),
+                )
+            ),
+        )
+        .where(models.Execution.org_id == str(org_id))
+        .where(models.Execution.user_id.is_not(None))
+        .where(models.Execution.created_date >= start_of_week)
+        .join(plan.models.Plan, plan.models.Plan.id == models.Execution.plan_id)
+        .group_by("plan_id", "plan_title")
+    )
+
+    result = await db.execute(q)
+    return [
+        {
+            "plan_id": r[0],
+            "plan_title": r[1],
+            "total": r[2],
+            "deviated": r[3],
+            "failed": r[4],
+        }
+        for r in result.all()
+    ]
