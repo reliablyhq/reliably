@@ -434,6 +434,11 @@ onMounted(async () => {
 <style lang="scss" scoped>
 .periodMetrics {
   margin-top: var(--space-small);
+
+  .loadingPlaceholder {
+    height: 30rem;
+  }
+
   &__wrapper {
     height: 30rem;
 

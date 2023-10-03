@@ -6,9 +6,9 @@ import ExecutionsContributionsRadar from "@/components/charts/ExecutionsContribu
 import DashboardStartNow from "@/components/dashboard/DashboardStartNow.vue";
 import PeriodMetrics from "@/components/charts/PeriodMetrics.vue";
 import DashboardRadars from "@/components/dashboard/DashboardRadars.vue";
+import DashboardContributions from "@/components/dashboard/DashboardContributions.vue";
 import AsyncExecutionsMatrix from "@/components/charts/AsyncExecutionsMatrix.vue";
 import DashboardActions from "@/components/_ui/DashboardActions.vue";
-import ContributionsScatterChart from "@/components/charts/ContributionsScatterChart.vue";
 import URLParametersHandler from "@/components/_ui/URLParametersHandler.vue";
 ---
 
@@ -31,6 +31,8 @@ import URLParametersHandler from "@/components/_ui/URLParametersHandler.vue";
         <PeriodMetrics client:load />
       </section>
       <section class="dashboardItem">
+        <h2>Contributions</h2>
+        <DashboardContributions client:load />
       </section>
       <DashboardActions client:load />
       <DashboardRadars client:load />

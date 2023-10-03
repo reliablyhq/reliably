@@ -39,6 +39,7 @@ export interface RadarChartDataSet {
   label: string;
   backgroundColor: string;
   borderColor: string;
+  borderWidth?: number;
   pointBackgroundColor: string;
   pointBorderColor: string;
   pointHoverBackgroundColor: string;
