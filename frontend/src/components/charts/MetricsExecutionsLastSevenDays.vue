@@ -85,11 +85,17 @@ function computeData() {
   } else {
     hasData.value = true;
     const rawData = storedData.value.distributions.per_user.current_week;
-    let labels: string[] = ["S", "M", "T", "W", "T", "F", "S"];
+    // let labels: string[] = ["S", "M", "T", "W", "T", "F", "S"];
+    let labels: string[] = [];
+    for (let i = 0; i++, i <= 7; ) {
+      labels.unshift(
+        dayjs()
+          .subtract(i - 1, "days")
+          .format("ddd MMM D, YYYY")
+      );
+    }
     const today = dayjs().day();
-    const movedDays = labels.slice(0, today + 1);
-    labels.splice(0, today + 1);
-    labels.push(...movedDays);
+    const movedDays = today + 1;
     userData.value.labels = labels;
     planData.value.labels = labels;
     let userCounter: number = 0;
@@ -109,7 +115,7 @@ function computeData() {
       };
     } = {};
     rawData.forEach((entry) => {
-      const index = dayjs(entry.started_on).day() - movedDays.length;
+      const index = dayjs(entry.started_on).day() - movedDays;
 
       const user = entry.user_id;
       if (!internalUserData[user]) {
@@ -155,6 +161,12 @@ const chartOptions = ref({
   scales: {
     x: {
       stacked: true,
+      ticks: {
+        callback: function (value: number): string {
+          const label: string = (this as any).getLabelForValue(value);
+          return dayjs(label).format("dd")[0];
+        },
+      },
     },
     y: {
       stacked: true,
@@ -167,6 +179,14 @@ const chartOptions = ref({
     legend: {
       display: false,
     },
+    // tooltip: {
+    //   callbacks: {
+    //     title: function (context: any) {
+    //       console.log(context);
+    //       // return dayjs(context[0].label).format("MMMM D, YYYY");
+    //     },
+    //   },
+    // },
   },
 });
 
