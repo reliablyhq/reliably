@@ -46,54 +46,6 @@ each time they are actually run"
         </span>
       </div>
     </div>
-    <!-- <LoadingPlaceholder size="fill" v-if="isLoading" />
-    <template v-else-if="hasData || isMessageDismissed">
-      <section class="dashboardItem">
-        <h2>
-          Experiments Contributions
-          <span
-            class="hasTooltip hasTooltip--bottom-right"
-            aria-label="The contributions declared by your experiments"
-          >
-            <HelpCircle />
-          </span>
-        </h2>
-      </section>
-      <section class="dashboardItem">
-        <h2>
-          Executions Contributions
-          <span
-            class="hasTooltip hasTooltip--bottom-right"
-            aria-label="Aggregates the contributions 
-declared by your experiments 
-each time they are actually run"
-          >
-            <HelpCircle />
-          </span>
-        </h2>
-      </section>
-    </template> -->
-    <!-- <div v-else class="dashboardStartNow__message">
-      <h2>Welcome!</h2>
-      <p class="text-center">You don't have any experiments yet.</p>
-      <p class="text-center">
-        You can
-        <a href="/experiments/new/"
-          >upload an existing Chaos Toolkit experiment</a
-        ><br />
-        or get started with one of our 250+ ready-to-run experiments
-      </p>
-      <div class="dashboardStartNow__actions">
-        <a
-          href="/experiments/custom-templates/create/?activity=reliably-tls-verify_certificate"
-          class="button button--primary"
-          >Let's go</a
-        >
-        <button @click.prevent="dismissMessage" class="button button--ghost">
-          Dismiss
-        </button>
-      </div>
-    </div> -->
   </div>
 </template>
 
@@ -121,7 +73,6 @@ const isLoading = computed(() => {
     storedData.value.state === "loading"
   );
 });
-const isMessageDismissed = ref<boolean>(false);
 
 const displayedChart = ref<string>("experiment");
 function display(data: string) {
@@ -152,22 +103,8 @@ async function getData(): Promise<void> {
   }
 }
 
-// function getMessageStatus() {
-//   const dismissedStatus = localStorage.getItem(
-//     "reliably:isStartMessageDismissed"
-//   );
-//   if (dismissedStatus === "true") {
-//     isMessageDismissed.value = true;
-//   }
-// }
-// function dismissMessage() {
-//   localStorage.setItem("reliably:isStartMessageDismissed", "true");
-//   isMessageDismissed.value = true;
-// }
-
 onMounted(async () => {
   isMounting.value = true;
-  // getMessageStatus();
   await getData();
   isMounting.value = false;
 });
@@ -210,51 +147,4 @@ onMounted(async () => {
     }
   }
 }
-// .dashboardStartNow {
-//   display: flex;
-//   gap: var(--space-medium);
-//   grid-column-end: span 2;
-
-//   .loadingPlaceholder {
-//     flex: 1 0 auto;
-//   }
-
-//   .dashboardItem {
-//     flex: 1;
-//   }
-
-//   &__message {
-//     display: flex;
-//     flex: 1 0 auto;
-//     flex-direction: column;
-//     align-items: center;
-//     justify-content: center;
-//     gap: var(--space-medium);
-//     grid-column-end: span 2;
-//     padding: var(--space-small);
-
-//     background-color: var(--pink-100);
-//     border-radius: var(--border-radius-m);
-
-//     color: var(--pink-800);
-
-//     h2 {
-//       margin-bottom: 0;
-
-//       color: var(--pink-900);
-//       font-size: 4.8rem;
-//       line-height: 1;
-//     }
-
-//     p {
-//       margin-top: 0;
-//     }
-//   }
-
-//   &__actions {
-//     display: flex;
-//     justify-content: center;
-//     gap: var(--space-small);
-//   }
-// }
 </style>
