@@ -129,6 +129,7 @@ class ImpactDistributionPerPlan(BaseSchema):
 
 class ImpactDistributionPerTag(BaseSchema):
     tag: str
+    total: int = 0
     deviated: int = 0
     completed: int = 0
 

@@ -5,15 +5,14 @@ from pydantic import UUID4
 from sqlalchemy import (
     asc,
     case,
-    cast as sa_cast,
     delete,
     desc,
     func,
     literal_column,
     select,
+    text,
     update,
 )
-from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.engine import Row
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -516,10 +515,14 @@ async def impact_per_tag_dist(
 
     q = (
         select(
-            func.jsonb_array_elements_text(
-                sa_cast(models.Execution.result, JSONB),
-                literal_column("'{experiment,tags}'"),
+            func.distinct(
+                func.jsonb_array_elements_text(
+                    text(
+                        f"{models.Execution.__tablename__}.result #> '{{experiment,tags}}'"  # noqa
+                    )
+                )
             ).label("tags"),
+            func.count(func.distinct(models.Execution.id)).label("count"),
             func.sum(
                 case(
                     (
@@ -549,8 +552,9 @@ async def impact_per_tag_dist(
     return [
         {
             "tag": r[0],
-            "deviated": r[1],
-            "completed": r[2],
+            "total": r[1],
+            "deviated": r[2],
+            "completed": r[3],
         }
         for r in result.all()
     ]
