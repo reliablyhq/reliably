@@ -205,7 +205,7 @@ const chartOptions = ref({
                 ];
           return `Total: ${originalData.total}. Deviated: ${
             originalData.deviated
-          }. Completed: ${originalData.completed}. Other: ${
+          }. Completed: ${originalData.completed}. Unconclusive: ${
             originalData.total -
             (originalData.completed + originalData.deviated)
           }`;
