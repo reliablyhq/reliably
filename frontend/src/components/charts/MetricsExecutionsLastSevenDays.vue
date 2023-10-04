@@ -115,7 +115,10 @@ function computeData() {
       };
     } = {};
     rawData.forEach((entry) => {
-      const index = dayjs(entry.started_on).day() - movedDays;
+      let index = dayjs(entry.started_on).day() - movedDays;
+      if (index < 0) {
+        index = index + 7;
+      }
 
       const user = entry.user_id;
       if (!internalUserData[user]) {
