@@ -42,7 +42,7 @@ import { Bar } from "vue-chartjs";
 import * as ChartImport from "chart.js";
 
 import { metrics, loadMetrics } from "@/stores/series";
-import type { StackBarsChartData } from "@/types/ui-types";
+import type { ChartTooltipContext, StackBarsChartData } from "@/types/ui-types";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 
@@ -170,6 +170,28 @@ const chartOptions = ref({
   plugins: {
     legend: {
       display: false,
+    },
+    tooltip: {
+      callbacks: {
+        title: function (context: ChartTooltipContext[]) {
+          const ctx = context[0];
+          let title: string = "";
+          const words: string[] = ctx.label.split(" ");
+          words.every((word) => {
+            if (title.length + word.length < 40) {
+              title = `${title} ${word}`;
+              return true;
+            } else {
+              return false;
+            }
+          });
+          if (title === ctx.label) {
+            return title;
+          } else {
+            return `${title}...`;
+          }
+        },
+      },
     },
   },
 });
