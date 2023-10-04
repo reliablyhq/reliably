@@ -93,19 +93,19 @@ function computeData() {
       pData.forEach((plan) => {
         const score: number =
           plan.deviated + plan.completed === 0
-            ? 0
+            ? NaN
             : (plan.deviated / (plan.deviated + plan.completed)) * 100;
         let dataset: ScatterChartDataSet = {
           label: plan.plan_title,
           data: [
             {
               x: plan.total,
-              y: score,
+              y: Number.isNaN(score) ? 0 : score,
             },
           ],
           backgroundColor: "#f3a93c",
         };
-        if (score === 0) {
+        if (Number.isNaN(score)) {
           dataset.backgroundColor = "hsl(285, 92%, 25%)";
         } else if (score <= 30) {
           dataset.backgroundColor = "hsl(137, 57%, 41%)";
