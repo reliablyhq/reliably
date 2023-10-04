@@ -83,7 +83,23 @@ const planData = ref<StackBarsChartData>({
 
 const tagData = ref<StackBarsChartData>({
   labels: [],
-  datasets: [],
+  datasets: [
+    {
+      label: "Deviated",
+      data: [],
+      backgroundColor: "hsl(0, 58%, 65%)",
+    },
+    {
+      label: "Did not finish (failed, interrupted...)",
+      data: [],
+      backgroundColor: "hsl(234.55, 22.45%, 90.39%)",
+    },
+    {
+      label: "Completed",
+      data: [],
+      backgroundColor: "hsl(103, 44%, 65%)",
+    },
+  ],
 });
 
 async function getData(): Promise<void> {
