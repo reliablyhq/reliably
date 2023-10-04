@@ -79,6 +79,12 @@ export interface StackBarsChartDataSet {
   data: number[];
 }
 
+export interface ScatterChartDataSet {
+  label: string;
+  backgroundColor?: string | string[];
+  data: { x: number; y: number }[];
+}
+
 export interface ChartData {
   labels: string[];
   datasets:
@@ -93,9 +99,19 @@ export interface StackBarsChartData {
   datasets: StackBarsChartDataSet[];
 }
 
+export interface ScatterChartData {
+  labels: string[];
+  datasets: ScatterChartDataSet[];
+}
+
 export interface SharedChartOptions {
   responsive: boolean;
   maintainAspectRatio: boolean;
+}
+
+export interface ChartCoordinates {
+  x: number;
+  y: number;
 }
 
 export interface ChartTooltipContext {
@@ -103,7 +119,7 @@ export interface ChartTooltipContext {
   dataset: {
     label: string;
     backgroundColor: string;
-    data: number[];
+    data: number[] | ChartCoordinates[];
   };
   datasetIndex: number;
   dataIndex: number;
