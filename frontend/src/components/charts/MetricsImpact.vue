@@ -69,7 +69,7 @@ const planData = ref<StackBarsChartData>({
       backgroundColor: "hsl(0, 58%, 65%)",
     },
     {
-      label: "Failed",
+      label: "Did not finish (failed, interrupted...)",
       data: [],
       backgroundColor: "hsl(234.55, 22.45%, 90.39%)",
     },
@@ -107,10 +107,10 @@ function computeData() {
       pData.forEach((plan) => {
         planData.value.labels.push(plan.plan_title);
         planData.value.datasets[0].data.push(plan.deviated);
-        planData.value.datasets[1].data.push(plan.failed);
-        planData.value.datasets[2].data.push(
-          plan.total - (plan.deviated + plan.failed)
+        planData.value.datasets[1].data.push(
+          plan.total - (plan.deviated + plan.completed)
         );
+        planData.value.datasets[2].data.push(plan.completed);
       });
     }
 
@@ -118,10 +118,10 @@ function computeData() {
       tData.forEach((tag) => {
         tagData.value.labels.push(tag.tag);
         tagData.value.datasets[0].data.push(tag.deviated);
-        tagData.value.datasets[1].data.push(tag.failed);
-        tagData.value.datasets[2].data.push(
-          tag.total - (tag.deviated + tag.failed)
+        tagData.value.datasets[1].data.push(
+          tag.total - (tag.deviated + tag.completed)
         );
+        tagData.value.datasets[2].data.push(tag.completed);
       });
     }
   }

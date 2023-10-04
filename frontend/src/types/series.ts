@@ -137,12 +137,12 @@ export interface SeriesPlanImpact {
   plan_title: string;
   total: number;
   deviated: number;
-  failed: number;
+  completed: number;
 }
 
 export interface SeriesTagImpact {
   tag: string;
   total: number;
   deviated: number;
-  failed: number;
+  completed: number;
 }
