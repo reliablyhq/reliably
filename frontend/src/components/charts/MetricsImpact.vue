@@ -29,7 +29,7 @@
         v-if="displayedChart === 'tag'"
         :style="`height: ${tagData.labels.length * 6}rem`"
       >
-        <Bar :chart-data="planData" :chart-options="chartOptions" />
+        <Bar :chart-data="tagData" :chart-options="chartOptions" />
       </div>
     </div>
   </div>
@@ -161,6 +161,9 @@ const chartOptions = ref({
     x: {
       stacked: true,
       position: "top",
+      ticks: {
+        stepSize: 1,
+      },
     },
     y: {
       stacked: true,
