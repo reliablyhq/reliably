@@ -516,6 +516,10 @@ export const metrics = map<SeriesMetrics>({
       per_week: [],
       per_month: [],
     },
+    impacts: {
+      per_plan: [],
+      per_tag: [],
+    },
   },
   state: "empty",
 });
