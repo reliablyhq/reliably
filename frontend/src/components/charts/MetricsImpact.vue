@@ -40,10 +40,9 @@ import { ref, watch, onMounted, computed } from "vue";
 import { useStore } from "@nanostores/vue";
 import { Bar } from "vue-chartjs";
 import * as ChartImport from "chart.js";
-import dayjs from "dayjs";
 
 import { metrics, loadMetrics } from "@/stores/series";
-import type { ChartTooltipContext, StackBarsChartData } from "@/types/ui-types";
+import type { StackBarsChartData } from "@/types/ui-types";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 
@@ -60,8 +59,6 @@ const hasData = computed<boolean>(() => {
   return hasPlanData.value || hasTagData.value;
 });
 const storedData = useStore(metrics);
-const planWrapper = ref(null);
-const tagWrapper = ref(null);
 
 const planData = ref<StackBarsChartData>({
   labels: [],
@@ -88,16 +85,6 @@ const tagData = ref<StackBarsChartData>({
   labels: [],
   datasets: [],
 });
-
-// const COLORS: string[] = [
-//   "#f3a93c",
-//   "#ee7d56",
-//   "#de6177",
-//   "#af588d",
-//   "#3b4d7c",
-//   "#3b4d7c",
-//   "#163e59",
-// ];
 
 async function getData(): Promise<void> {
   await loadMetrics();
@@ -155,22 +142,12 @@ const chartOptions = ref({
   indexAxis: "y",
   maxBarThickness: 12,
   scales: {
-    // yAxes: [{ ticks: { mirror: true } }],
     x: {
       stacked: true,
       position: "top",
-      // gridLines: {
-      //   drawBorder: false,
-      // },
-      ticks: {
-        // mirror: true,
-      },
     },
     y: {
       stacked: true,
-      // gridLines: {
-      //   drawBorder: false,
-      // },
       grid: {
         display: false,
       },
@@ -178,13 +155,8 @@ const chartOptions = ref({
         color: "hsl(240, 3.7%, 15.88%)",
         mirror: true,
         labelOffset: -20,
-        // padding: {
-        //   top: -20,
-        // },
         z: 10,
-        callback: function (value: any, index: any, ticks: any): string {
-          // const label: string = (this as any).getLabelForValue(value);
-          // return dayjs(label).format("dd")[0];
+        callback: function (value: number): string {
           const label: string = (this as any).getLabelForValue(value);
           if (label.length <= 42) {
             return label;
@@ -192,11 +164,6 @@ const chartOptions = ref({
             return `${label.substring(0, 39)}...`;
           }
         },
-        // stepSize: 1,
-        // autoSkip: false,
-        // maxRotation: 90,
-        // minRotation: 90,
-        // padding: -110,
       },
     },
   },
@@ -204,28 +171,6 @@ const chartOptions = ref({
     legend: {
       display: false,
     },
-    // tooltip: {
-    //   callbacks: {
-    //     label: function (context: ChartTooltipContext) {
-    //       let label: string[] = [];
-    //       const words: string[] = context.dataset.label.split(" ");
-    //       let line: string = "";
-    //       words.forEach((word) => {
-    //         if (line.length + word.length < 40) {
-    //           line = `${line} ${word}`;
-    //         } else {
-    //           label.push(line);
-    //           line = "";
-    //           line = word;
-    //         }
-    //       });
-    //       line = `${line}: ${context.dataset.data[context.dataIndex]}`;
-    //       label.push(line);
-    //       line = "";
-    //       return label;
-    //     },
-    //   },
-    // },
   },
 });
 
