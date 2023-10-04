@@ -2,19 +2,19 @@
   <div class="executionsMatrixWrapper">
     <LoadingPlaceholder size="fill" v-if="isLoading" />
     <div v-else class="executionsMatrix">
-      <svg width="480" height="170">
+      <svg width="480" height="120">
         <g transform="translate(40, 18)">
           <g
             v-for="(w, windex) in storedData.data.weeks"
-            :transform="`translate(${windex * 22}, 0)`"
+            :transform="`translate(${windex * 16}, 0)`"
             class="executionsMatrix__week"
           >
             <rect
               v-for="(d, dindex) in w.days"
-              width="14"
-              height="14"
+              width="10"
+              height="10"
               x="0"
-              :y="dindex * 22"
+              :y="dindex * 15"
               class="executionsMatrix__day"
               :data-date="d.date"
               :data-level="computeDataLevel(d.total)"
@@ -49,7 +49,7 @@
             class="executionsMatrix__label"
             text-anchor="start"
             dx="-30"
-            dy="33"
+            dy="24"
           >
             Mon
           </text>
@@ -57,7 +57,7 @@
             class="executionsMatrix__label"
             text-anchor="start"
             dx="-30"
-            dy="56"
+            dy="39"
             style="display: none"
           >
             Tue
@@ -66,7 +66,7 @@
             class="executionsMatrix__label"
             text-anchor="start"
             dx="-30"
-            dy="78"
+            dy="55"
           >
             Wed
           </text>
@@ -74,7 +74,7 @@
             class="executionsMatrix__label"
             text-anchor="start"
             dx="-30"
-            dy="100"
+            dy="70"
             style="display: none"
           >
             Thu
@@ -83,7 +83,7 @@
             class="executionsMatrix__label"
             text-anchor="start"
             dx="-30"
-            dy="121"
+            dy="85"
           >
             Fri
           </text>
@@ -91,7 +91,7 @@
             class="executionsMatrix__label"
             text-anchor="start"
             dx="-30"
-            dy="142"
+            dy="99"
             style="display: none"
           >
             Sat
@@ -212,11 +212,11 @@ function computeDataLevel(n: number): number {
 
 function computeDataText(d: SeriesExecutionsForMatrixDay): string {
   if (d.total === 0) {
-    return `No activity on ${dayjs(d.date).format("MMMM D, YYYY")}`;
+    return `No executions on ${dayjs(d.date).format("MMMM D, YYYY")}`;
   } else if (d.total === 1) {
-    return `1 activity on ${dayjs(d.date).format("MMMM D, YYYY")}`;
+    return `1 execution on ${dayjs(d.date).format("MMMM D, YYYY")}`;
   } else {
-    return `${d.total} activities on ${dayjs(d.date).format("MMMM D, YYYY")}`;
+    return `${d.total} executions on ${dayjs(d.date).format("MMMM D, YYYY")}`;
   }
 }
 
@@ -254,22 +254,22 @@ function computeTipX(week: string): string {
   let weekAsInt: number = parseInt(week);
   if (weekAsInt < 10) {
     tipPosition.value = "left";
-    let value = (weekAsInt * 22 + 48).toString();
+    let value = (weekAsInt * 16 + 45).toString();
     return `left: ${value}px;`;
   } else if (weekAsInt < 20) {
     tipPosition.value = "center";
-    let value = (weekAsInt * 22 + 60).toString();
+    let value = (weekAsInt * 16 + 58).toString();
     return `left: ${value}px; transform: translateX(-50%);`;
   } else {
     tipPosition.value = "right";
     let numberOfWeeks = storedData.value.data.weeks.length;
-    let value = ((numberOfWeeks - weekAsInt) * 22 + 232).toString();
+    let value = ((numberOfWeeks - weekAsInt) * 16 + 6).toString();
     return `right: ${value}px;`;
   }
 }
 
 function computeTipY(day: string): string {
-  let value: string = ((parseInt(day) % 7) * 22 - 2).toString();
+  let value: string = ((parseInt(day) % 7) * 15 + 14).toString();
   return `top: ${value}px;`;
 }
 
@@ -287,8 +287,8 @@ onMounted(async () => {
 <style lang="scss">
 .executionsMatrixWrapper {
   flex: 1 1 auto;
-  height: 26rem;
-  padding-top: var(--space-medium);
+  height: 30rem;
+  padding-top: var(--space-large);
 }
 
 .executionsMatrix {

@@ -8,6 +8,7 @@ import PeriodMetrics from "@/components/charts/PeriodMetrics.vue";
 // import DashboardRadars from "@/components/dashboard/DashboardRadars.vue";
 import DashboardContributions from "@/components/dashboard/DashboardContributions.vue";
 import MetricsImpact from "@/components/charts/MetricsImpact.vue";
+import MetricsImpactScatter from "@/components/charts/MetricsImpactScatter.vue";
 import AsyncExecutionsMatrix from "@/components/charts/AsyncExecutionsMatrix.vue";
 import DashboardActions from "@/components/_ui/DashboardActions.vue";
 import URLParametersHandler from "@/components/_ui/URLParametersHandler.vue";
@@ -36,7 +37,11 @@ import URLParametersHandler from "@/components/_ui/URLParametersHandler.vue";
         <DashboardContributions client:load />
       </section>
       <DashboardActions client:load />
-      <section class="dashboardItem dashboardItem--wide">
+      <section class="dashboardItem dashboardItem--medium">
+        <h2>Impact</h2>
+        <MetricsImpactScatter client:load />
+      </section>
+      <section class="dashboardItem dashboardItem--medium">
         <h2>
           Activity
           <span
@@ -47,10 +52,6 @@ import URLParametersHandler from "@/components/_ui/URLParametersHandler.vue";
           </span>
         </h2>
         <AsyncExecutionsMatrix client:load />
-      </section>
-      <section class="dashboardItem">
-        <h2>Impact</h2>
-        <MetricsImpact client:load />
       </section>
     </div>
     <URLParametersHandler client:load />
