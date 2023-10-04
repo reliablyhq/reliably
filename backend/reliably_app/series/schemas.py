@@ -124,11 +124,18 @@ class ImpactDistributionPerPlan(BaseSchema):
     plan_title: str
     total: int = 0
     deviated: int = 0
-    failed: int = 0
+    completed: int = 0
+
+
+class ImpactDistributionPerTag(BaseSchema):
+    tag: str
+    deviated: int = 0
+    completed: int = 0
 
 
 class Impacts(BaseSchema):
     per_plan: List[ImpactDistributionPerPlan]
+    per_tag: List[ImpactDistributionPerTag]
 
 
 class ExecutionMetricsDistribution(BaseSchema):

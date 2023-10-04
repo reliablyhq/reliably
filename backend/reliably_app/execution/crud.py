@@ -5,6 +5,7 @@ from pydantic import UUID4
 from sqlalchemy import (
     asc,
     case,
+    cast as sa_cast,
     delete,
     desc,
     func,
@@ -12,6 +13,7 @@ from sqlalchemy import (
     select,
     update,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.engine import Row
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -305,6 +307,7 @@ async def compute_metrics(
     per_user_this_week = await executions_per_user_this_week(db, org_id)
 
     impact_per_plan = await impact_per_plan_dist(db, org_id)
+    impact_per_tag = await impact_per_tag_dist(db, org_id)
 
     return {
         "per_period": {
@@ -316,7 +319,7 @@ async def compute_metrics(
             "total": per_user_total,
             "current_week": per_user_this_week,
         },
-        "impacts": {"per_plan": impact_per_plan},
+        "impacts": {"per_plan": impact_per_plan, "per_tag": impact_per_tag},
     }
 
 
@@ -477,12 +480,12 @@ async def impact_per_plan_dist(
             func.sum(
                 case(
                     (
-                        models.Execution.result["status"].astext == "failed",
+                        models.Execution.result["status"].astext == "completed",
                         literal_column("1"),
                     ),
                     else_=literal_column("0"),
                 )
-            ).label("failed"),
+            ).label("completed"),
         )
         .where(models.Execution.org_id == str(org_id))
         .where(models.Execution.user_id.is_not(None))
@@ -498,7 +501,56 @@ async def impact_per_plan_dist(
             "plan_title": r[1],
             "total": r[2],
             "deviated": r[3],
-            "failed": r[4],
+            "completed": r[4],
+        }
+        for r in result.all()
+    ]
+
+
+async def impact_per_tag_dist(
+    db: AsyncSession,
+    org_id: UUID4,
+) -> List[Dict[str, Any]]:
+    today = date.today()
+    start_of_week = today - timedelta(days=6)
+
+    q = (
+        select(
+            func.jsonb_array_elements_text(
+                sa_cast(models.Execution.result, JSONB),
+                literal_column("'{experiment,tags}'"),
+            ).label("tags"),
+            func.sum(
+                case(
+                    (
+                        models.Execution.result["deviated"].astext == "true",
+                        literal_column("1"),
+                    ),
+                    else_=literal_column("0"),
+                )
+            ).label("deviated"),
+            func.sum(
+                case(
+                    (
+                        models.Execution.result["status"].astext == "completed",
+                        literal_column("1"),
+                    ),
+                    else_=literal_column("0"),
+                )
+            ).label("completed"),
+        )
+        .where(models.Execution.org_id == str(org_id))
+        .where(models.Execution.user_id.is_not(None))
+        .where(models.Execution.created_date >= start_of_week)
+        .group_by("tags")
+    )
+
+    result = await db.execute(q)
+    return [
+        {
+            "tag": r[0],
+            "deviated": r[1],
+            "completed": r[2],
         }
         for r in result.all()
     ]
