@@ -63,7 +63,6 @@ import { contributionsForRadar, loadContributionsData } from "@/stores/series";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import ExperimentsContributionsRadar from "@/components/charts/ExperimentsContributionsRadar.vue";
 import ExecutionsContributionsRadar from "@/components/charts/ExecutionsContributionsRadar.vue";
-import UserMetrics from "@/components/charts/UserMetrics.vue";
 import HelpCircle from "@/components/svg/HelpCircle.vue";
 
 const isMounting = ref<boolean>(true);

@@ -56,6 +56,8 @@ import "chartjs-adapter-dayjs-3";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import { metrics, loadMetrics } from "@/stores/series";
 
+import type { ChartTooltipContext } from "@/types/ui-types";
+
 const {
   Chart,
   CategoryScale,
@@ -86,13 +88,13 @@ Chart.register(
 );
 
 const COLORS: string[] = [
-  "#488f31",
-  "#6aaa96",
-  "#aecdc2",
-  "#f1f1f1",
-  "#f0b8b8",
-  "#e67f83",
-  "#de425b",
+  "#f3a93c",
+  "#ee7d56",
+  "#de6177",
+  "#af588d",
+  "#3b4d7c",
+  "#3b4d7c",
+  "#163e59",
 ];
 
 const isMounting = ref<boolean>(true);
@@ -112,15 +114,6 @@ interface TimeDataSet {
   fill: boolean;
   tension: number;
   data: TimeDataSetPoint[];
-}
-
-interface ChartTooltipContext {
-  label: string;
-  parsed: {
-    x: number;
-    y: number;
-  };
-  [key: string]: any;
 }
 
 const dayData = ref<{ datasets: TimeDataSet[] }>({
@@ -183,7 +176,6 @@ async function getData(): Promise<void> {
 
 async function computeData() {
   isComputing.value = true;
-  // let internalUpper: number = 10;
   if (storedData.value.distributions.per_period.per_day.length === 0) {
     hasData.value = false;
   } else {
@@ -315,8 +307,6 @@ const weekChartOptions = ref({
       min: weekChartMin,
       max: weekChartMax,
       ticks: {
-        // align: "center",
-        // labelOffset: 84,
         autoSkip: false,
         maxRotation: 90,
         minRotation: 90,
@@ -437,8 +427,13 @@ onMounted(async () => {
 <style lang="scss" scoped>
 .periodMetrics {
   margin-top: var(--space-small);
+
+  .loadingPlaceholder {
+    height: 27rem;
+  }
+
   &__wrapper {
-    height: 30rem;
+    height: 27rem;
 
     :deep(canvas) {
       max-width: 100%;

@@ -39,6 +39,7 @@ export interface RadarChartDataSet {
   label: string;
   backgroundColor: string;
   borderColor: string;
+  borderWidth?: number;
   pointBackgroundColor: string;
   pointBorderColor: string;
   pointHoverBackgroundColor: string;
@@ -95,6 +96,22 @@ export interface StackBarsChartData {
 export interface SharedChartOptions {
   responsive: boolean;
   maintainAspectRatio: boolean;
+}
+
+export interface ChartTooltipContext {
+  label: string;
+  dataset: {
+    label: string;
+    backgroundColor: string;
+    data: number[];
+  };
+  datasetIndex: number;
+  dataIndex: number;
+  parsed: {
+    x: number;
+    y: number;
+  };
+  [key: string]: any;
 }
 
 export interface DashboardNumber {

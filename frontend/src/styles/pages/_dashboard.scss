@@ -16,6 +16,9 @@
       grid-column-end: span 2;
     }
     &--wide {
+      grid-column: 1 / span 3;
+    }
+    &--full {
       grid-column: 1 / span 4;
     }
 

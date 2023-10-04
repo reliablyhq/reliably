@@ -91,6 +91,10 @@ export interface SeriesMetrics {
       per_week: SeriesMetricsPeriod[];
       per_month: SeriesMetricsPeriod[];
     };
+    impacts: {
+      per_plan: SeriesPlanImpact[];
+      per_tag: SeriesTagImpact[];
+    };
   };
   state?: string;
 }
@@ -126,4 +130,19 @@ export interface SeriesMetricsPeriod {
   week?: string;
   month?: string;
   count: number;
+}
+
+export interface SeriesPlanImpact {
+  plan_id: string;
+  plan_title: string;
+  total: number;
+  deviated: number;
+  failed: number;
+}
+
+export interface SeriesTagImpact {
+  tag: string;
+  total: number;
+  deviated: number;
+  failed: number;
 }

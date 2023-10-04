@@ -4,10 +4,12 @@ import { Icon } from "astro-icon";
 import ExperimentsContributionsRadar from "@/components/charts/ExperimentsContributionsRadar.vue";
 import ExecutionsContributionsRadar from "@/components/charts/ExecutionsContributionsRadar.vue";
 import DashboardStartNow from "@/components/dashboard/DashboardStartNow.vue";
-import DashboardRadars from "@/components/dashboard/DashboardRadars.vue";
+import PeriodMetrics from "@/components/charts/PeriodMetrics.vue";
+// import DashboardRadars from "@/components/dashboard/DashboardRadars.vue";
+import DashboardContributions from "@/components/dashboard/DashboardContributions.vue";
+import MetricsImpact from "@/components/charts/MetricsImpact.vue";
 import AsyncExecutionsMatrix from "@/components/charts/AsyncExecutionsMatrix.vue";
 import DashboardActions from "@/components/_ui/DashboardActions.vue";
-import ContributionsScatterChart from "@/components/charts/ContributionsScatterChart.vue";
 import URLParametersHandler from "@/components/_ui/URLParametersHandler.vue";
 ---
 
@@ -18,13 +20,37 @@ import URLParametersHandler from "@/components/_ui/URLParametersHandler.vue";
   <div class="container">
     <div class="dashboard">
       <DashboardStartNow client:load />
-      <section class="dashboardItem dashboardItem--medium">
-        <h2>Executions</h2>
-        <AsyncExecutionsMatrix client:load />
+        <section class="dashboardItem">
+        <h2>Executions trends
+          <span
+            class="hasTooltip hasTooltip--bottom-right"
+            aria-label="Deleted executions are not counted. Scroll to view older data."
+          >
+            <Icon name="help-circle" />
+          </span>
+        </h2>
+        <PeriodMetrics client:load />
+      </section>
+      <section class="dashboardItem">
+        <h2>Contributions</h2>
+        <DashboardContributions client:load />
       </section>
       <DashboardActions client:load />
-      <DashboardRadars client:load />
-      <section class="dashboardItem dasboardItem--medium">
+      <section class="dashboardItem dashboardItem--wide">
+        <h2>
+          Activity
+          <span
+            class="hasTooltip hasTooltip--top-right"
+            aria-label="Each activity that benefits your resilience efforts awards you points: creating an experiment or a plan, running an experiment, etc."
+          >
+            <Icon name="help-circle" />
+          </span>
+        </h2>
+        <AsyncExecutionsMatrix client:load />
+      </section>
+      <section class="dashboardItem">
+        <h2>Impact</h2>
+        <MetricsImpact client:load />
       </section>
     </div>
     <URLParametersHandler client:load />
