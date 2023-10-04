@@ -42,7 +42,6 @@ import * as ChartImport from "chart.js";
 import { metrics, loadMetrics } from "@/stores/series";
 import type {
   ChartTooltipContext,
-  ChartCoordinates,
   ScatterChartData,
   ScatterChartDataSet,
 } from "@/types/ui-types";
@@ -159,8 +158,6 @@ const chartOptions = ref({
   responsive: true,
   maintainAspectRatio: false,
   pointRadius: 6,
-  // indexAxis: "y",
-  // maxBarThickness: 12,
   scales: {
     x: {
       title: {
@@ -169,10 +166,7 @@ const chartOptions = ref({
       },
       min: 0,
       suggestedMax: 10,
-      //     stacked: true,
-      //     position: "top",
       ticks: {
-        // stepSize: 1,
         precision: 0,
       },
     },
@@ -181,30 +175,10 @@ const chartOptions = ref({
         display: true,
         text: "Deviation percentage",
       },
-      // min: 0,
-      // max: 100,
       afterDataLimits: (scale: any) => {
         scale.max = 100;
         scale.min = 0;
       },
-      //     stacked: true,
-      //     grid: {
-      //       display: false,
-      //     },
-      //     ticks: {
-      //       color: "hsl(240, 3.7%, 15.88%)",
-      //       mirror: true,
-      //       labelOffset: -20,
-      //       z: 10,
-      //       callback: function (value: number): string {
-      //         const label: string = (this as any).getLabelForValue(value);
-      //         if (label.length <= 42) {
-      //           return label;
-      //         } else {
-      //           return `${label.substring(0, 39)}...`;
-      //         }
-      //       },
-      //     },
     },
   },
   plugins: {
@@ -214,23 +188,6 @@ const chartOptions = ref({
     tooltip: {
       callbacks: {
         title: function (context: ChartTooltipContext[]) {
-          // console.log(context);
-          // const ctx = context[0];
-          // let title: string = "";
-          // const words: string[] = ctx.label.split(" ");
-          // words.every((word) => {
-          //   if (title.length + word.length < 40) {
-          //     title = `${title} ${word}`;
-          //     return true;
-          //   } else {
-          //     return false;
-          //   }
-          // });
-          // if (title === ctx.label) {
-          //   return title;
-          // } else {
-          //   return `${title}...`;
-          // }
           const title: string[] = [];
           context.forEach((ctx) => {
             title.push(ctx.dataset.label);
@@ -275,10 +232,6 @@ onMounted(async () => {
     > div {
       max-height: 100%;
     }
-
-    // :deep(canvas) {
-    //   max-width: 100%;
-    // }
   }
 
   &__controls {
