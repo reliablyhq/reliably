@@ -42,7 +42,7 @@ import { Bar } from "vue-chartjs";
 import * as ChartImport from "chart.js";
 
 import { metrics, loadMetrics } from "@/stores/series";
-import type { StackBarsChartData } from "@/types/ui-types";
+import type { ChartTooltipContext, StackBarsChartData } from "@/types/ui-types";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 
@@ -69,7 +69,7 @@ const planData = ref<StackBarsChartData>({
       backgroundColor: "hsl(0, 58%, 65%)",
     },
     {
-      label: "Failed",
+      label: "Did not finish (failed, interrupted...)",
       data: [],
       backgroundColor: "hsl(234.55, 22.45%, 90.39%)",
     },
@@ -107,10 +107,10 @@ function computeData() {
       pData.forEach((plan) => {
         planData.value.labels.push(plan.plan_title);
         planData.value.datasets[0].data.push(plan.deviated);
-        planData.value.datasets[1].data.push(plan.failed);
-        planData.value.datasets[2].data.push(
-          plan.total - (plan.deviated + plan.failed)
+        planData.value.datasets[1].data.push(
+          plan.total - (plan.deviated + plan.completed)
         );
+        planData.value.datasets[2].data.push(plan.completed);
       });
     }
 
@@ -118,10 +118,10 @@ function computeData() {
       tData.forEach((tag) => {
         tagData.value.labels.push(tag.tag);
         tagData.value.datasets[0].data.push(tag.deviated);
-        tagData.value.datasets[1].data.push(tag.failed);
-        tagData.value.datasets[2].data.push(
-          tag.total - (tag.deviated + tag.failed)
+        tagData.value.datasets[1].data.push(
+          tag.total - (tag.deviated + tag.completed)
         );
+        tagData.value.datasets[2].data.push(tag.completed);
       });
     }
   }
@@ -170,6 +170,28 @@ const chartOptions = ref({
   plugins: {
     legend: {
       display: false,
+    },
+    tooltip: {
+      callbacks: {
+        title: function (context: ChartTooltipContext[]) {
+          const ctx = context[0];
+          let title: string = "";
+          const words: string[] = ctx.label.split(" ");
+          words.every((word) => {
+            if (title.length + word.length < 40) {
+              title = `${title} ${word}`;
+              return true;
+            } else {
+              return false;
+            }
+          });
+          if (title === ctx.label) {
+            return title;
+          } else {
+            return `${title}...`;
+          }
+        },
+      },
     },
   },
 });
