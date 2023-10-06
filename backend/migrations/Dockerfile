@@ -1,4 +1,4 @@
-FROM python:3-slim AS build-venv
+FROM python:3.11-slim AS build-venv
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -20,7 +20,7 @@ RUN apt-get update && \
     apt-get remove -y build-essential gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
-FROM python:3-slim
+FROM python:3.11-slim
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends libpq5 && \
