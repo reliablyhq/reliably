@@ -570,13 +570,18 @@ async def get_experiment_scores(
 ) -> List[Dict[str, Any]]:
     sub = select(
         models.Execution.org_id,
-        models.Execution.user_id,
         models.Execution.experiment_id,
         models.Execution.created_date,
         models.Execution.result["status"].astext.label("status"),
         models.Execution.result["deviated"]
         .astext.cast(Boolean)
         .label("deviated"),
+        func.row_number()
+        .over(
+            partition_by=models.Execution.experiment_id,
+            order_by=desc(models.Execution.created_date),
+        )
+        .label("rownum"),
     ).subquery()
 
     q = (
@@ -638,7 +643,7 @@ async def get_experiment_scores(
         )
         .select_from(sub)
         .where(sub.c.org_id == str(org_id))
-        .where(sub.c.user_id.is_not(None))
+        .where(sub.c.rownum <= 10)
         .group_by(sub.c.experiment_id)
     )
 
