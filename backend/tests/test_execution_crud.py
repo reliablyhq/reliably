@@ -459,3 +459,5 @@ async def test_compute_execution_metrics(stack_ready, fake: Faker):
     async with SessionLocal() as db:
         metrics = await crud.compute_metrics(db, org_id)
         series.schemas.ExecutionMetrics(distributions=metrics)
+
+    print(metrics)

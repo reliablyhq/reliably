@@ -1,7 +1,8 @@
 from datetime import date, datetime
-from typing import Any, Dict, Iterator, List, Literal, Tuple
+from decimal import Decimal
+from typing import Annotated, Any, Dict, Iterator, List, Literal, Tuple
 
-from pydantic import UUID4, RootModel
+from pydantic import UUID4, PlainSerializer, RootModel
 
 from reliably_app.schemas import BaseSchema
 
@@ -139,18 +140,27 @@ class Impacts(BaseSchema):
     per_tag: List[ImpactDistributionPerTag]
 
 
+class ScorePerExperiment(BaseSchema):
+    experiment_id: UUID4
+    freshness: int
+    score: Annotated[
+        Decimal,
+        PlainSerializer(
+            lambda x: float(x), return_type=float, when_used="json"
+        ),
+    ]
+
+
+class Scores(BaseSchema):
+    per_experiment: List[ScorePerExperiment]
+
+
 class ExecutionMetricsDistribution(BaseSchema):
     per_user: ExecutionMetricsUserDistribution
     per_period: ExecutionMetricsPeriodDistribution
     impacts: Impacts
+    scores: Scores
 
 
 class ExecutionMetrics(BaseSchema):
     distributions: ExecutionMetricsDistribution
-
-
-# select experiment_id, jsonb_build_object('id', id, 'ts', dt),
-# probe -> 'activity' ->> 'name', probe ->> 'duration'
-# from (select experiment_id, id, result ->> 'start' as dt,
-# jsonb_path_query(result, '$.steady_states.**.probes[*]') as probe from
-# executions limit 3) as probes;

@@ -3,6 +3,7 @@ from typing import Any, Dict, List, cast
 
 from pydantic import UUID4
 from sqlalchemy import (
+    Boolean,
     asc,
     case,
     delete,
@@ -308,6 +309,8 @@ async def compute_metrics(
     impact_per_plan = await impact_per_plan_dist(db, org_id)
     impact_per_tag = await impact_per_tag_dist(db, org_id)
 
+    exp_scores = await get_experiment_scores(db, org_id)
+
     return {
         "per_period": {
             "per_day": per_day,
@@ -319,6 +322,7 @@ async def compute_metrics(
             "current_week": per_user_this_week,
         },
         "impacts": {"per_plan": impact_per_plan, "per_tag": impact_per_tag},
+        "scores": {"per_experiment": exp_scores},
     }
 
 
@@ -555,6 +559,95 @@ async def impact_per_tag_dist(
             "total": r[1],
             "deviated": r[2],
             "completed": r[3],
+        }
+        for r in result.all()
+    ]
+
+
+async def get_experiment_scores(
+    db: AsyncSession,
+    org_id: UUID4,
+) -> List[Dict[str, Any]]:
+    sub = select(
+        models.Execution.org_id,
+        models.Execution.user_id,
+        models.Execution.experiment_id,
+        models.Execution.created_date,
+        models.Execution.result["status"].astext.label("status"),
+        models.Execution.result["deviated"]
+        .astext.cast(Boolean)
+        .label("deviated"),
+    ).subquery()
+
+    q = (
+        select(
+            sub.c.experiment_id,
+            case(
+                (
+                    func.date_part(
+                        "day", func.age((func.array_agg(sub.c.created_date))[1])
+                    )
+                    == 0,
+                    literal_column("100"),
+                ),
+                (
+                    func.date_part(
+                        "day", func.age((func.array_agg(sub.c.created_date))[1])
+                    )
+                    > 28,
+                    literal_column("0"),
+                ),
+                else_=func.round(
+                    0.14656
+                    * func.date_part(
+                        "day", func.age((func.array_agg(sub.c.created_date))[1])
+                    )
+                    * func.date_part(
+                        "day", func.age((func.array_agg(sub.c.created_date))[1])
+                    )
+                    - 7.7048
+                    * func.date_part(
+                        "day", func.age((func.array_agg(sub.c.created_date))[1])
+                    )
+                    + 103.79
+                ),
+            ).label("freshness"),
+            func.round(
+                func.avg(
+                    case(
+                        (
+                            sub.c.deviated,
+                            literal_column("0"),
+                        ),
+                        (
+                            sub.c.status == "failed",
+                            literal_column("0.5"),
+                        ),
+                        (
+                            sub.c.status == "completed",
+                            literal_column("1.0"),
+                        ),
+                        (
+                            sub.c.status == "aborted",
+                            literal_column("0"),
+                        ),
+                        else_=literal_column("0"),
+                    )
+                )
+            ).label("score"),
+        )
+        .select_from(sub)
+        .where(sub.c.org_id == str(org_id))
+        .where(sub.c.user_id.is_not(None))
+        .group_by(sub.c.experiment_id)
+    )
+
+    result = await db.execute(q)
+    return [
+        {
+            "experiment_id": r[0],
+            "freshness": r[1],
+            "score": r[2],
         }
         for r in result.all()
     ]
