@@ -568,21 +568,25 @@ async def get_experiment_scores(
     db: AsyncSession,
     org_id: UUID4,
 ) -> List[Dict[str, Any]]:
-    sub = select(
-        models.Execution.org_id,
-        models.Execution.experiment_id,
-        models.Execution.created_date,
-        models.Execution.result["status"].astext.label("status"),
-        models.Execution.result["deviated"]
-        .astext.cast(Boolean)
-        .label("deviated"),
-        func.row_number()
-        .over(
-            partition_by=models.Execution.experiment_id,
-            order_by=desc(models.Execution.created_date),
+    sub = (
+        select(
+            models.Execution.org_id,
+            models.Execution.experiment_id,
+            models.Execution.created_date,
+            models.Execution.result["status"].astext.label("status"),
+            models.Execution.result["deviated"]
+            .astext.cast(Boolean)
+            .label("deviated"),
+            func.row_number()
+            .over(
+                partition_by=models.Execution.experiment_id,
+                order_by=desc(models.Execution.created_date),
+            )
+            .label("rownum"),
         )
-        .label("rownum"),
-    ).subquery()
+        .where(models.Execution.org_id == str(org_id))
+        .subquery()
+    )
 
     q = (
         select(
