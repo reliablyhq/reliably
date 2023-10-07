@@ -594,14 +594,18 @@ async def get_experiment_scores(
             case(
                 (
                     func.date_part(
-                        "day", func.age((func.array_agg(sub.c.created_date))[1])
+                        "day",
+                        func.current_timestamp()
+                        - (func.array_agg(sub.c.created_date))[1],
                     )
                     == 0,
                     literal_column("100"),
                 ),
                 (
                     func.date_part(
-                        "day", func.age((func.array_agg(sub.c.created_date))[1])
+                        "day",
+                        func.current_timestamp()
+                        - (func.array_agg(sub.c.created_date))[1],
                     )
                     > 28,
                     literal_column("0"),
@@ -609,14 +613,20 @@ async def get_experiment_scores(
                 else_=func.round(
                     0.14656
                     * func.date_part(
-                        "day", func.age((func.array_agg(sub.c.created_date))[1])
+                        "day",
+                        func.current_timestamp()
+                        - (func.array_agg(sub.c.created_date))[1],
                     )
                     * func.date_part(
-                        "day", func.age((func.array_agg(sub.c.created_date))[1])
+                        "day",
+                        func.current_timestamp()
+                        - (func.array_agg(sub.c.created_date))[1],
                     )
                     - 7.7048
                     * func.date_part(
-                        "day", func.age((func.array_agg(sub.c.created_date))[1])
+                        "day",
+                        func.current_timestamp()
+                        - (func.array_agg(sub.c.created_date))[1],
                     )
                     + 103.79
                 ),
