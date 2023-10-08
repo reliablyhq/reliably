@@ -569,6 +569,8 @@ async def get_experiment_scores(
     db: AsyncSession,
     org_id: UUID4,
 ) -> List[Dict[str, Any]]:
+    from reliably_app import experiment
+
     sub = (
         select(
             models.Execution.org_id,
@@ -592,6 +594,7 @@ async def get_experiment_scores(
     q = (
         select(
             sub.c.experiment_id,
+            experiment.models.Experiment.definition["title"].label("title"),
             case(
                 (
                     func.date_part(
@@ -658,17 +661,25 @@ async def get_experiment_scores(
             ).label("score"),
         )
         .select_from(sub)
+        .join(
+            experiment.models.Experiment,
+            experiment.models.Experiment.id == sub.c.experiment_id,
+        )
         .where(sub.c.org_id == str(org_id))
         .where(sub.c.rownum <= 10)
-        .group_by(sub.c.experiment_id)
+        .group_by(
+            sub.c.experiment_id,
+            experiment.models.Experiment.definition["title"],
+        )
     )
 
     result = await db.execute(q)
     return [
         {
             "experiment_id": r[0],
-            "freshness": r[1],
-            "score": r[2],
+            "experiment_title": r[1],
+            "freshness": r[2],
+            "score": r[3],
         }
         for r in result.all()
     ]
@@ -678,6 +689,8 @@ async def get_plan_scores(
     db: AsyncSession,
     org_id: UUID4,
 ) -> List[Dict[str, Any]]:
+    from reliably_app import plan
+
     sub = (
         select(
             models.Execution.org_id,
@@ -701,6 +714,7 @@ async def get_plan_scores(
     q = (
         select(
             sub.c.plan_id,
+            plan.models.Plan.definition["title"].label("title"),
             case(
                 (
                     func.date_part(
@@ -767,18 +781,20 @@ async def get_plan_scores(
             ).label("score"),
         )
         .select_from(sub)
+        .join(plan.models.Plan, plan.models.Plan.id == sub.c.plan_id)
         .where(sub.c.org_id == str(org_id))
         .where(sub.c.rownum <= 10)
         .where(sub.c.plan_id.is_not(None))
-        .group_by(sub.c.plan_id)
+        .group_by(sub.c.plan_id, plan.models.Plan.definition["title"])
     )
 
     result = await db.execute(q)
     return [
         {
             "plan_id": r[0],
-            "freshness": r[1],
-            "score": r[2],
+            "plan_title": r[1],
+            "freshness": r[2],
+            "score": r[3],
         }
         for r in result.all()
     ]
