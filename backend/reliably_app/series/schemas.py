@@ -151,8 +151,20 @@ class ScorePerExperiment(BaseSchema):
     ]
 
 
+class ScorePerPlan(BaseSchema):
+    plan_id: UUID4
+    freshness: int
+    score: Annotated[
+        Decimal,
+        PlainSerializer(
+            lambda x: float(x), return_type=float, when_used="json"
+        ),
+    ]
+
+
 class Scores(BaseSchema):
     per_experiment: List[ScorePerExperiment]
+    per_plan: List[ScorePerPlan]
 
 
 class ExecutionMetricsDistribution(BaseSchema):

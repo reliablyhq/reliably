@@ -310,6 +310,7 @@ async def compute_metrics(
     impact_per_tag = await impact_per_tag_dist(db, org_id)
 
     exp_scores = await get_experiment_scores(db, org_id)
+    plan_scores = await get_plan_scores(db, org_id)
 
     return {
         "per_period": {
@@ -322,7 +323,7 @@ async def compute_metrics(
             "current_week": per_user_this_week,
         },
         "impacts": {"per_plan": impact_per_plan, "per_tag": impact_per_tag},
-        "scores": {"per_experiment": exp_scores},
+        "scores": {"per_experiment": exp_scores, "per_plan": plan_scores},
     }
 
 
@@ -660,6 +661,116 @@ async def get_experiment_scores(
         .where(sub.c.org_id == str(org_id))
         .where(sub.c.rownum <= 10)
         .group_by(sub.c.experiment_id)
+    )
+
+    result = await db.execute(q)
+    return [
+        {
+            "experiment_id": r[0],
+            "freshness": r[1],
+            "score": r[2],
+        }
+        for r in result.all()
+    ]
+
+
+async def get_plan_scores(
+    db: AsyncSession,
+    org_id: UUID4,
+) -> List[Dict[str, Any]]:
+    sub = (
+        select(
+            models.Execution.org_id,
+            models.Execution.plan_id,
+            models.Execution.created_date,
+            models.Execution.result["status"].astext.label("status"),
+            models.Execution.result["deviated"]
+            .astext.cast(Boolean)
+            .label("deviated"),
+            func.row_number()
+            .over(
+                partition_by=models.Execution.experiment_id,
+                order_by=desc(models.Execution.created_date),
+            )
+            .label("rownum"),
+        )
+        .where(models.Execution.org_id == str(org_id))
+        .subquery()
+    )
+
+    q = (
+        select(
+            sub.c.plan_id,
+            case(
+                (
+                    func.date_part(
+                        "day",
+                        func.current_timestamp()
+                        - (func.array_agg(sub.c.created_date))[1],
+                    )
+                    == 0,
+                    literal_column("100"),
+                ),
+                (
+                    func.date_part(
+                        "day",
+                        func.current_timestamp()
+                        - (func.array_agg(sub.c.created_date))[1],
+                    )
+                    > 28,
+                    literal_column("0"),
+                ),
+                else_=func.round(
+                    0.14656
+                    * func.date_part(
+                        "day",
+                        func.current_timestamp()
+                        - (func.array_agg(sub.c.created_date))[1],
+                    )
+                    * func.date_part(
+                        "day",
+                        func.current_timestamp()
+                        - (func.array_agg(sub.c.created_date))[1],
+                    )
+                    - 7.7048
+                    * func.date_part(
+                        "day",
+                        func.current_timestamp()
+                        - (func.array_agg(sub.c.created_date))[1],
+                    )
+                    + 103.79
+                ),
+            ).label("freshness"),
+            func.round(
+                func.avg(
+                    case(
+                        (
+                            sub.c.deviated,
+                            literal_column("0"),
+                        ),
+                        (
+                            sub.c.status == "failed",
+                            literal_column("0.5"),
+                        ),
+                        (
+                            sub.c.status == "completed",
+                            literal_column("1.0"),
+                        ),
+                        (
+                            sub.c.status == "aborted",
+                            literal_column("0"),
+                        ),
+                        else_=literal_column("0"),
+                    )
+                ),
+                2,
+            ).label("score"),
+        )
+        .select_from(sub)
+        .where(sub.c.org_id == str(org_id))
+        .where(sub.c.rownum <= 10)
+        .where(sub.c.plan_id.is_not(None))
+        .group_by(sub.c.plan_id)
     )
 
     result = await db.execute(q)
