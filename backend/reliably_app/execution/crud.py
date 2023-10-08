@@ -652,7 +652,8 @@ async def get_experiment_scores(
                         ),
                         else_=literal_column("0"),
                     )
-                ), 2
+                ),
+                2,
             ).label("score"),
         )
         .select_from(sub)
