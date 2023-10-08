@@ -594,7 +594,9 @@ async def get_experiment_scores(
     q = (
         select(
             sub.c.experiment_id,
-            experiment.models.Experiment.definition["title"].label("title"),
+            experiment.models.Experiment.definition["title"].astext.label(
+                "title"
+            ),
             case(
                 (
                     func.date_part(
@@ -669,7 +671,7 @@ async def get_experiment_scores(
         .where(sub.c.rownum <= 10)
         .group_by(
             sub.c.experiment_id,
-            experiment.models.Experiment.definition["title"],
+            "title",
         )
     )
 
@@ -714,7 +716,7 @@ async def get_plan_scores(
     q = (
         select(
             sub.c.plan_id,
-            plan.models.Plan.definition["title"].label("title"),
+            plan.models.Plan.definition["title"].astext.label("title"),
             case(
                 (
                     func.date_part(
@@ -785,7 +787,7 @@ async def get_plan_scores(
         .where(sub.c.org_id == str(org_id))
         .where(sub.c.rownum <= 10)
         .where(sub.c.plan_id.is_not(None))
-        .group_by(sub.c.plan_id, plan.models.Plan.definition["title"])
+        .group_by(sub.c.plan_id, "title")
     )
 
     result = await db.execute(q)
