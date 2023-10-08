@@ -776,7 +776,7 @@ async def get_plan_scores(
     result = await db.execute(q)
     return [
         {
-            "experiment_id": r[0],
+            "plan_id": r[0],
             "freshness": r[1],
             "score": r[2],
         }
