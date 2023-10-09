@@ -43,7 +43,7 @@ import { metrics, loadMetrics } from "@/stores/series";
 import type {
   ChartTooltipContext,
   BubbleChartData,
-  ChartCoordinates,
+  BubbleChartCoordinates,
 } from "@/types/ui-types";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
@@ -268,12 +268,12 @@ const chartOptions = ref({
           return title;
         },
         label: function (context: ChartTooltipContext) {
-          const d: ChartCoordinates = context.dataset.data[
+          const d: BubbleChartCoordinates = context.dataset.data[
             context.dataIndex
-          ] as ChartCoordinates;
+          ] as BubbleChartCoordinates;
           const score: string = scoreNumberToLetter(d.y);
           const freshness: string = `${d.x.toString()}%`;
-          return `Score: ${score}. Freshness: ${freshness}.`;
+          return `Score: ${score}. Freshness: ${freshness}. Executions: ${d.r}`;
         },
       },
     },
