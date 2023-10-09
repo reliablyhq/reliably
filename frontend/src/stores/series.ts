@@ -520,6 +520,10 @@ export const metrics = map<SeriesMetrics>({
       per_plan: [],
       per_tag: [],
     },
+    scores: {
+      per_experiment: [],
+      per_plan: [],
+    },
   },
   state: "empty",
 });
