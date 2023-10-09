@@ -255,13 +255,17 @@ const chartOptions = ref({
     tooltip: {
       callbacks: {
         title: function (context: ChartTooltipContext[]) {
+          const title: string[] = [];
           const titles: Array<string[]> =
             displayedChart.value === "experiment"
               ? experimentTitles.value
               : planTitles.value;
-          const datasetIndex: number = context[0].datasetIndex;
-          const index: number = context[0].dataIndex;
-          return titles[datasetIndex][index];
+          context.forEach((ctx) => {
+            const datasetIndex: number = ctx.datasetIndex;
+            const index: number = ctx.dataIndex;
+            title.push(titles[datasetIndex][index]);
+          });
+          return title;
         },
         label: function (context: ChartTooltipContext) {
           const d: ChartCoordinates = context.dataset.data[
