@@ -650,7 +650,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-google-cloud-platform"
-version = "0.12.1"
+version = "0.12.2"
 requires_python = ">=3.7"
 summary = "Google Cloud Platform extension for the Chaos Toolkit"
 dependencies = [
@@ -671,8 +671,8 @@ dependencies = [
     "grafeas",
 ]
 files = [
-    {file = "chaostoolkit-google-cloud-platform-0.12.1.tar.gz", hash = "sha256:f264b7033cf5ebded0a19ac7c2b46160c5d15b6c7807ce29e019b24068fd9a83"},
-    {file = "chaostoolkit_google_cloud_platform-0.12.1-py2.py3-none-any.whl", hash = "sha256:0ab3cc39fa0f61a5cb6f552bb711e1e223fe24644b9589936607fe2282ac6d04"},
+    {file = "chaostoolkit-google-cloud-platform-0.12.2.tar.gz", hash = "sha256:86457bcca09589342bd7e03df4071d8709ae376b9d152f143ac07ffe2dbd3508"},
+    {file = "chaostoolkit_google_cloud_platform-0.12.2-py2.py3-none-any.whl", hash = "sha256:2e4c6d88869d0e036651ef87afde7e69810aa499677fe2fd34af90338b58e34c"},
 ]
 
 [[package]]
