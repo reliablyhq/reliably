@@ -221,6 +221,10 @@ const GCPCATEGORIES = [
     displayName: "Load Balancer",
   },
   {
+    name: "monitoring",
+    displayName: "Monitoring",
+  },
+  {
     name: "sql",
     displayName: "SQL",
   },
