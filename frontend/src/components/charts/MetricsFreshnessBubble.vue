@@ -255,40 +255,20 @@ const chartOptions = ref({
     tooltip: {
       callbacks: {
         title: function (context: ChartTooltipContext[]) {
-          // const title: string[] = [];
           const titles: Array<string[]> =
             displayedChart.value === "experiment"
               ? experimentTitles.value
               : planTitles.value;
           const datasetIndex: number = context[0].datasetIndex;
           const index: number = context[0].dataIndex;
-          // console.log("full");
-          // console.log(context);
-          // context.forEach((ctx) => {
-          // title.push(ctx.dataset.label);
-          // console.log("each");
-          // console.log(ctx.dataset.label);
-          // });
           return titles[datasetIndex][index];
         },
         label: function (context: ChartTooltipContext) {
-          console.log(context);
           const d: ChartCoordinates = context.dataset.data[
             context.dataIndex
           ] as ChartCoordinates;
           const score: string = scoreNumberToLetter(d.y);
           const freshness: string = `${d.x.toString()}%`;
-          // const datasetIndex: number = context.datasetIndex;
-          // const index: number = context.dataIndex;
-          // const originalData =
-          //   displayedChart.value === "experiment"
-          //     ? storedData.value.distributions.scores.per_experiment[
-          //         context.datasetIndex
-          //       ]
-          //     : storedData.value.distributions.scores.per_plan[
-          //         context.datasetIndex
-          //       ];
-          // // console.log(originalData);
           return `Score: ${score}. Freshness: ${freshness}.`;
         },
       },
