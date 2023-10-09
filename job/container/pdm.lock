@@ -650,7 +650,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-google-cloud-platform"
-version = "0.12.2"
+version = "0.12.3"
 requires_python = ">=3.7"
 summary = "Google Cloud Platform extension for the Chaos Toolkit"
 dependencies = [
@@ -671,8 +671,8 @@ dependencies = [
     "grafeas",
 ]
 files = [
-    {file = "chaostoolkit-google-cloud-platform-0.12.2.tar.gz", hash = "sha256:86457bcca09589342bd7e03df4071d8709ae376b9d152f143ac07ffe2dbd3508"},
-    {file = "chaostoolkit_google_cloud_platform-0.12.2-py2.py3-none-any.whl", hash = "sha256:2e4c6d88869d0e036651ef87afde7e69810aa499677fe2fd34af90338b58e34c"},
+    {file = "chaostoolkit-google-cloud-platform-0.12.3.tar.gz", hash = "sha256:109415e9381c8b7d6588d1beb0b2ff9a0a9dabd25fe7549a99a715dafe68d7bc"},
+    {file = "chaostoolkit_google_cloud_platform-0.12.3-py2.py3-none-any.whl", hash = "sha256:43175959f12bee41dd21d15e88ae205c3923a383b47c5e29edaa40ecac6bcd9f"},
 ]
 
 [[package]]
@@ -1426,7 +1426,7 @@ files = [
 
 [[package]]
 name = "google-cloud-monitoring"
-version = "2.15.1"
+version = "2.16.0"
 requires_python = ">=3.7"
 summary = "Stackdriver Monitoring API client library"
 dependencies = [
@@ -1436,8 +1436,8 @@ dependencies = [
     "protobuf!=3.20.0,!=3.20.1,!=4.21.0,!=4.21.1,!=4.21.2,!=4.21.3,!=4.21.4,!=4.21.5,<5.0.0dev,>=3.19.5",
 ]
 files = [
-    {file = "google-cloud-monitoring-2.15.1.tar.gz", hash = "sha256:086a845a34a6e105ab8a3a4809392ea6367a65b28b7561c26101534a8705ed37"},
-    {file = "google_cloud_monitoring-2.15.1-py2.py3-none-any.whl", hash = "sha256:4394e5e031f30d622a24739678ec48a45400ead94af9a6032cbff7f66194dc12"},
+    {file = "google-cloud-monitoring-2.16.0.tar.gz", hash = "sha256:3d1851009312ada5e8abf20ff761af8474b753060ab6e0b7d6ec47bc11f2b136"},
+    {file = "google_cloud_monitoring-2.16.0-py2.py3-none-any.whl", hash = "sha256:5e7a7161ca48b534e4f9b62f2e210364f7a1cde1ac21503089a0daedfa079441"},
 ]
 
 [[package]]
