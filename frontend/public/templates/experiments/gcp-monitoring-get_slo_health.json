@@ -53,8 +53,8 @@
           "key": "per_series_aligner",
           "help": "Describes how to bring the data points in a single time series into temporal alignment",
           "placeholder": "",
-          "default": 12,
-          "type": "integer",
+          "default": "ALIGN_MEAN",
+          "type": "string",
           "required": false
         },
         {
@@ -62,7 +62,7 @@
           "key": "cross_series_reducer",
           "help": "Reduction operation to be used to combine time series into a single time series",
           "placeholder": "",
-          "default": "1",
+          "default": "REDUCE_MEAN",
           "type": "string",
           "required": false
         },
@@ -114,13 +114,13 @@
         "per_series_aligner": {
           "type": "env",
           "key": "RELIABLY_PARAM_PER_SERIES_ALIGNER",
-          "default": 12,
-          "env_var_type": "int"
+          "default": "ALIGN_MEAN",
+          "env_var_type": "str"
         },
         "cross_series_reducer": {
           "type": "env",
           "key": "RELIABLY_PARAM_CROSS_SERIES_REDUCER",
-          "default": "1",
+          "default": "REDUCE_MEAN",
           "env_var_type": "str"
         },
         "group_by_fields": {

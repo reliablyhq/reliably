@@ -55,9 +55,9 @@ type: probe
 | **end_time** | string | now    | No       | End Window | |
 | **window** | string | 5 minutes    | No       | Window Length | |
 | **alignment_period** | integer | 60    | No       | Alignment Period | Interval, in seconds, that is used to divide the data into consistent blocks of time |
-| **per_series_aligner** | integer | 12    | No       | Per Series Aligner | Describes how to bring the data points in a single time series into temporal alignment |
-| **cross_series_reducer** | string | 1    | No       | Cross Series Reducer | Reduction operation to be used to combine time series into a single time series |
-| **group_by_fields** | string |  ""   | No       | Group By Fields | Comma-separated set of fields to preserve when Cross Series Reducer is specified |
+| **per_series_aligner** | string | ALIGN_MEAN    | No       | Per Series Aligner | Describes how to bring the data points in a single time series into temporal alignment |
+| **cross_series_reducer** | string | REDUCE_MEAN    | No       | Cross Series Reducer | Reduction operation to be used to combine time series into a single time series |
+| **group_by_fields** | string |  ""  | No       | Group By Fields | Comma-separated set of fields to preserve when Cross Series Reducer is specified |
 
 See [https://cloud.google.com/stackdriver/docs/solutions/slo-monitoring/api/timeseries-selectors](https://cloud.google.com/stackdriver/docs/solutions/slo-monitoring/api/timeseries-selectors)
 
@@ -68,15 +68,14 @@ For aggregation, see also
 
 ```python
 def get_slo_health(
-    name: str,
-    end_time: str = "now",
-    window: str = "5 minutes",
-    alignment_period: int = 60,
-    per_series_aligner: int = monitoring_v3.Aggregation.Aligner.ALIGN_MEAN,
-    cross_series_reducer: int = monitoring_v3.Aggregation.Reducer.REDUCE_MEAN,
-    group_by_fields: Optional[List[str]] = None,
-    configuration: Configuration = None,
-    secrets: Secrets = None,
-):
+        name: str,
+        end_time: str = 'now',
+        window: str = '5 minutes',
+        alignment_period: int = 60,
+        per_series_aligner: str = 'ALIGN_MEAN',
+        cross_series_reducer: int = 'REDUCE_COUNT',
+        group_by_fields: Union[str, List[str], NoneType] = None,
+        configuration: Dict[str, Dict[str, str]] = None,
+        secrets: Dict[str, Dict[str, str]] = None) -> List[Dict[str, Any]]:
     pass
 ```
