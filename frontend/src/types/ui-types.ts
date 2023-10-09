@@ -84,10 +84,22 @@ export interface ChartCoordinates {
   y: number;
 }
 
+export interface BubbleChartCoordinates {
+  x: number;
+  y: number;
+  r: number;
+}
+
 export interface ScatterChartDataSet {
   label: string;
   backgroundColor?: string | string[];
   data: ChartCoordinates[];
+}
+
+export interface BubbleChartDataSet {
+  label: string;
+  backgroundColor?: string | string[];
+  data: BubbleChartCoordinates[];
 }
 
 export interface ChartData {
@@ -107,6 +119,11 @@ export interface StackBarsChartData {
 export interface ScatterChartData {
   labels: string[];
   datasets: ScatterChartDataSet[];
+}
+
+export interface BubbleChartData {
+  labels: string[];
+  datasets: BubbleChartDataSet[];
 }
 
 export interface SharedChartOptions {

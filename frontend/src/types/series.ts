@@ -95,6 +95,10 @@ export interface SeriesMetrics {
       per_plan: SeriesPlanImpact[];
       per_tag: SeriesTagImpact[];
     };
+    scores: {
+      per_experiment: SeriesExperimentScore[];
+      per_plan: SeriesPlanScore[];
+    };
   };
   state?: string;
 }
@@ -145,4 +149,28 @@ export interface SeriesTagImpact {
   total: number;
   deviated: number;
   completed: number;
+}
+
+export interface SeriesPlanImpact {
+  plan_id: string;
+  plan_title: string;
+  total: number;
+  deviated: number;
+  completed: number;
+}
+
+export interface SeriesExperimentScore {
+  experiment_id: string;
+  experiment_title: string;
+  execution_count: number;
+  freshness: number;
+  score: number;
+}
+
+export interface SeriesPlanScore {
+  plan_id: string;
+  plan_title: string | null;
+  execution_count: number;
+  freshness: number;
+  score: number;
 }
