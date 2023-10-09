@@ -818,7 +818,7 @@ async def get_running_count(db: AsyncSession, org_id: UUID4) -> int:
         )
         .where(models.Execution.org_id == str(org_id))
         .where(models.Execution.user_id.is_not(None))
-        .where(models.Execution.user_state["current"] == "running")
+        .where(models.Execution.user_state["current"].astext == "running")
     )
 
     result = await db.execute(q)
