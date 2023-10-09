@@ -67,22 +67,22 @@ const experimentData = ref<BubbleChartData>({
     {
       label: "A",
       data: [],
-      backgroundColor: "hsl(0, 58%, 65%)",
+      backgroundColor: "hsl(120, 42%, 53%)",
     },
     {
       label: "B",
       data: [],
-      backgroundColor: "hsl(234.55, 22.45%, 90.39%)",
+      backgroundColor: "hsl(56, 91%, 49%)",
     },
     {
       label: "C",
       data: [],
-      backgroundColor: "hsl(103, 44%, 65%)",
+      backgroundColor: "rgb(255, 165, 0)",
     },
     {
       label: "D",
       data: [],
-      backgroundColor: "hsl(103, 44%, 65%)",
+      backgroundColor: "rgb(255, 60, 88)",
     },
   ],
 });
@@ -94,22 +94,22 @@ const planData = ref<BubbleChartData>({
     {
       label: "A",
       data: [],
-      backgroundColor: "hsl(0, 58%, 65%)",
+      backgroundColor: "hsl(120, 42%, 53%)",
     },
     {
       label: "B",
       data: [],
-      backgroundColor: "hsl(234.55, 22.45%, 90.39%)",
+      backgroundColor: "hsl(56, 91%, 49%)",
     },
     {
       label: "C",
       data: [],
-      backgroundColor: "hsl(103, 44%, 65%)",
+      backgroundColor: "rgb(255, 165, 0)",
     },
     {
       label: "D",
       data: [],
-      backgroundColor: "hsl(103, 44%, 65%)",
+      backgroundColor: "rgb(255, 60, 88)",
     },
   ],
 });
