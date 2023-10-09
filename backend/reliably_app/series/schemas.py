@@ -142,6 +142,7 @@ class Impacts(BaseSchema):
 
 class ScorePerExperiment(BaseSchema):
     experiment_id: UUID4
+    execution_count: int
     experiment_title: str | None = None
     freshness: int
     score: Annotated[
@@ -154,6 +155,7 @@ class ScorePerExperiment(BaseSchema):
 
 class ScorePerPlan(BaseSchema):
     plan_id: UUID4
+    execution_count: int
     plan_title: str | None = None
     freshness: int
     score: Annotated[

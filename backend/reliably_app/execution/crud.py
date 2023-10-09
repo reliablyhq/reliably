@@ -573,6 +573,7 @@ async def get_experiment_scores(
 
     sub = (
         select(
+            models.Execution.id,
             models.Execution.org_id,
             models.Execution.experiment_id,
             models.Execution.created_date,
@@ -594,6 +595,7 @@ async def get_experiment_scores(
     q = (
         select(
             sub.c.experiment_id,
+            func.count(func.distinct(sub.c.id)).label("count"),
             experiment.models.Experiment.definition["title"].astext.label(
                 "title"
             ),
@@ -679,9 +681,10 @@ async def get_experiment_scores(
     return [
         {
             "experiment_id": r[0],
-            "experiment_title": r[1],
-            "freshness": r[2],
-            "score": r[3],
+            "execution_count": r[1],
+            "experiment_title": r[2],
+            "freshness": r[3],
+            "score": r[4],
         }
         for r in result.all()
     ]
@@ -695,6 +698,7 @@ async def get_plan_scores(
 
     sub = (
         select(
+            models.Execution.id,
             models.Execution.org_id,
             models.Execution.plan_id,
             models.Execution.created_date,
@@ -716,6 +720,7 @@ async def get_plan_scores(
     q = (
         select(
             sub.c.plan_id,
+            func.count(func.distinct(sub.c.id)).label("count"),
             plan.models.Plan.definition["title"].astext.label("title"),
             case(
                 (
@@ -794,9 +799,10 @@ async def get_plan_scores(
     return [
         {
             "plan_id": r[0],
-            "plan_title": r[1],
-            "freshness": r[2],
-            "score": r[3],
+            "execution_count": r[1],
+            "plan_title": r[2],
+            "freshness": r[3],
+            "score": r[4],
         }
         for r in result.all()
     ]
