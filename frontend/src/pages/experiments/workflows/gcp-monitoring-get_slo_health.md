@@ -57,7 +57,7 @@ type: probe
 | **alignment_period** | integer | 60    | No       | Alignment Period | Interval, in seconds, that is used to divide the data into consistent blocks of time |
 | **per_series_aligner** | integer | 12    | No       | Per Series Aligner | Describes how to bring the data points in a single time series into temporal alignment |
 | **cross_series_reducer** | string | 1    | No       | Cross Series Reducer | Reduction operation to be used to combine time series into a single time series |
-| **group_by_fields** | list |  null   | No       | Group By Fields | Set of fields to preserve when Cross Series Reducer is specified |
+| **group_by_fields** | string |  ""   | No       | Group By Fields | Comma-separated set of fields to preserve when Cross Series Reducer is specified |
 
 See [https://cloud.google.com/stackdriver/docs/solutions/slo-monitoring/api/timeseries-selectors](https://cloud.google.com/stackdriver/docs/solutions/slo-monitoring/api/timeseries-selectors)
 

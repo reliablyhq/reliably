@@ -2,8 +2,8 @@
   "metadata": {
     "name": "get_slo_burn_rate",
     "labels": [
-      "Google Cloud",
-      "SLO"
+      "Monitoring",
+      "Google Cloud"
     ],
     "annotations": null
   },
@@ -56,8 +56,8 @@
       "contributions": {},
       "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "Google Cloud",
-        "SLO"
+        "Monitoring",
+        "Google Cloud"
       ],
       "configuration": {
         "name": {
