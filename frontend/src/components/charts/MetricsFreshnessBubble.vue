@@ -87,6 +87,7 @@ const experimentData = ref<BubbleChartData>({
   ],
 });
 const experimentTitles = ref<Array<string[]>>([[], [], [], []]);
+const experimentExecutions = ref<Array<number[]>>([[], [], [], []]);
 
 const planData = ref<BubbleChartData>({
   labels: [],
@@ -114,6 +115,7 @@ const planData = ref<BubbleChartData>({
   ],
 });
 const planTitles = ref<Array<string[]>>([[], [], [], []]);
+const planExecutions = ref<Array<number[]>>([[], [], [], []]);
 
 async function getData(): Promise<void> {
   await loadMetrics();
@@ -132,36 +134,65 @@ function computeData() {
     const eData = storedData.value.distributions.scores.per_experiment;
     const pData = storedData.value.distributions.scores.per_plan;
 
+    let maxExperimentExecutions: number = 0;
+    let maxPlanExecutions: number = 0;
+    eData.forEach((experiment) => {
+      if (experiment.execution_count > maxExperimentExecutions) {
+        maxExperimentExecutions = experiment.execution_count;
+      }
+    });
+    pData.forEach((plan) => {
+      if (plan.execution_count > maxPlanExecutions) {
+        maxPlanExecutions = plan.execution_count;
+      }
+    });
+
     if (hasExperimentData.value) {
       eData.forEach((experiment) => {
         if (experiment.score >= 0.9) {
           experimentData.value.datasets[0].data.push({
             x: experiment.freshness,
             y: experiment.score,
-            r: experiment.execution_count,
+            r: executionCountToRadius(
+              experiment.execution_count,
+              maxExperimentExecutions
+            ),
           });
           experimentTitles.value[0].push(experiment.experiment_title);
+          experimentExecutions.value[0].push(experiment.execution_count);
         } else if (experiment.score >= 0.7) {
           experimentData.value.datasets[1].data.push({
             x: experiment.freshness,
             y: experiment.score,
-            r: experiment.execution_count,
+            r: executionCountToRadius(
+              experiment.execution_count,
+              maxExperimentExecutions
+            ),
           });
           experimentTitles.value[1].push(experiment.experiment_title);
+          experimentExecutions.value[1].push(experiment.execution_count);
         } else if (experiment.score >= 0.5) {
           experimentData.value.datasets[2].data.push({
             x: experiment.freshness,
             y: experiment.score,
-            r: experiment.execution_count,
+            r: executionCountToRadius(
+              experiment.execution_count,
+              maxExperimentExecutions
+            ),
           });
           experimentTitles.value[2].push(experiment.experiment_title);
+          experimentExecutions.value[2].push(experiment.execution_count);
         } else {
           experimentData.value.datasets[3].data.push({
             x: experiment.freshness,
             y: experiment.score,
-            r: experiment.execution_count,
+            r: executionCountToRadius(
+              experiment.execution_count,
+              maxExperimentExecutions
+            ),
           });
           experimentTitles.value[3].push(experiment.experiment_title);
+          experimentExecutions.value[3].push(experiment.execution_count);
         }
       });
     }
@@ -173,30 +204,34 @@ function computeData() {
           planData.value.datasets[0].data.push({
             x: plan.freshness,
             y: plan.score,
-            r: plan.execution_count,
+            r: 2 * plan.execution_count,
           });
           planTitles.value[0].push(p);
+          planExecutions.value[0].push(plan.execution_count);
         } else if (plan.score >= 0.7) {
           planData.value.datasets[1].data.push({
             x: plan.freshness,
             y: plan.score,
-            r: plan.execution_count,
+            r: executionCountToRadius(plan.execution_count, maxPlanExecutions),
           });
           planTitles.value[1].push(p);
+          planExecutions.value[1].push(plan.execution_count);
         } else if (plan.score >= 0.5) {
           planData.value.datasets[2].data.push({
             x: plan.freshness,
             y: plan.score,
-            r: plan.execution_count,
+            r: executionCountToRadius(plan.execution_count, maxPlanExecutions),
           });
           planTitles.value[2].push(p);
+          planExecutions.value[2].push(plan.execution_count);
         } else {
           planData.value.datasets[3].data.push({
             x: plan.freshness,
             y: plan.score,
-            r: plan.execution_count,
+            r: executionCountToRadius(plan.execution_count, maxPlanExecutions),
           });
           planTitles.value[3].push(p);
+          planExecutions.value[3].push(plan.execution_count);
         }
       });
     }
@@ -273,12 +308,44 @@ const chartOptions = ref({
           ] as BubbleChartCoordinates;
           const score: string = scoreNumberToLetter(d.y);
           const freshness: string = `${d.x.toString()}%`;
-          return `Score: ${score}. Freshness: ${freshness}. Executions: ${d.r}`;
+          const executions: Array<number[]> =
+            displayedChart.value === "experiment"
+              ? experimentExecutions.value
+              : planExecutions.value;
+          const datasetIndex: number = context.datasetIndex;
+          const index: number = context.dataIndex;
+          const count: string = executions[datasetIndex][index].toString();
+          return `Score: ${score}. Freshness: ${freshness}. Executions: ${count}`;
         },
       },
     },
   },
 });
+
+// Helpers
+function executionCountToRadius(count: number, max: number): number {
+  if (count > 0.9 * max) {
+    return 14;
+  } else if (count > 0.8 * max) {
+    return 13;
+  } else if (count > 0.7 * max) {
+    return 12;
+  } else if (count > 0.6 * max) {
+    return 11;
+  } else if (count > 0.5 * max) {
+    return 10;
+  } else if (count > 0.4 * max) {
+    return 9;
+  } else if (count > 0.3 * max) {
+    return 8;
+  } else if (count > 0.2 * max) {
+    return 7;
+  } else if (count > 0.1 * max) {
+    return 6;
+  } else {
+    return 5;
+  }
+}
 
 function scoreNumberToLetter(score: number): string {
   if (score >= 0.9) {
