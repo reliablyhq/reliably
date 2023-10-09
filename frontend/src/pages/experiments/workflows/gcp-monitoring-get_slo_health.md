@@ -1,0 +1,82 @@
+---
+name: get_slo_health
+target: Google Cloud
+category: Monitoring
+type: probe
+module: chaosgcp.monitoring.probes
+description: Answers the question, “During a given alignment period, what was the ratio of good requests to total requests?”
+layout: src/layouts/ActivityLayout.astro
+---
+
+|            |                      |
+| ---------- | -------------------- |
+| **Type**   | action               |
+| **Module** | chaosgcp.monitoring.probes |
+| **Name**   | get_slo_health     |
+| **Return** | list              |
+
+**Usage**
+
+JSON
+
+```json
+{
+  "name": "get-slo-health",
+  "type": "probe",
+  "provider": {
+    "type": "python",
+    "module": "chaosgcp.monitoring.probes",
+    "func": "get_slo_health",
+    "arguments": {
+      "name": ""
+    }
+  }
+}
+```
+
+YAML
+
+```yaml
+name: get-slo-health
+provider:
+  arguments:
+    name: ''
+  func: get_slo_health
+  module: chaosgcp.monitoring.probes
+  type: python
+type: probe
+```
+
+**Arguments**
+
+| Name                    | Type    | Default | Required | Title               | Description                               |
+| ----------------------- | ------- | ------- | -------- | ------------------- | ----------------------------------------- |
+| **name**         | string  |         | Yes      | Name         | The full path to the SLO name such as `projects/<project_id>/services/<service_name>/serviceLevelObjectives/<slo_id>` |
+| **end_time** | string | now    | No       | End Window | |
+| **window** | string | 5 minutes    | No       | Window Length | |
+| **alignment_period** | integer | 60    | No       | Alignment Period | Interval, in seconds, that is used to divide the data into consistent blocks of time |
+| **per_series_aligner** | integer | 12    | No       | Per Series Aligner | Describes how to bring the data points in a single time series into temporal alignment |
+| **cross_series_reducer** | string | 1    | No       | Cross Series Reducer | Reduction operation to be used to combine time series into a single time series |
+| **group_by_fields** | list |  null   | No       | Group By Fields | Set of fields to preserve when Cross Series Reducer is specified |
+
+See [https://cloud.google.com/stackdriver/docs/solutions/slo-monitoring/api/timeseries-selectors](https://cloud.google.com/stackdriver/docs/solutions/slo-monitoring/api/timeseries-selectors)
+
+For aggregation, see also
+[this](https://cloud.google.com/python/docs/reference/monitoring/latest/google.cloud.monitoring_v3.types.Aggregation)
+
+**Signature**
+
+```python
+def get_slo_health(
+    name: str,
+    end_time: str = "now",
+    window: str = "5 minutes",
+    alignment_period: int = 60,
+    per_series_aligner: int = monitoring_v3.Aggregation.Aligner.ALIGN_MEAN,
+    cross_series_reducer: int = monitoring_v3.Aggregation.Reducer.REDUCE_MEAN,
+    group_by_fields: Optional[List[str]] = None,
+    configuration: Configuration = None,
+    secrets: Secrets = None,
+):
+    pass
+```
