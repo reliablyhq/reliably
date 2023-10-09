@@ -298,7 +298,7 @@ async def get_user_state(
 
 async def compute_metrics(
     db: AsyncSession, org_id: UUID4
-) -> Dict[str, Dict[str, Any]]:
+) -> Dict[str, int | Dict[str, Any]]:
     per_day = await count_executions_per_day(db, org_id)
     per_month = await count_executions_month(db, org_id)
     per_week = await count_executions_week(db, org_id)
@@ -312,6 +312,8 @@ async def compute_metrics(
     exp_scores = await get_experiment_scores(db, org_id)
     plan_scores = await get_plan_scores(db, org_id)
 
+    running_count = await get_running_count(db, org_id)
+
     return {
         "per_period": {
             "per_day": per_day,
@@ -324,6 +326,7 @@ async def compute_metrics(
         },
         "impacts": {"per_plan": impact_per_plan, "per_tag": impact_per_tag},
         "scores": {"per_experiment": exp_scores, "per_plan": plan_scores},
+        "running_count": running_count,
     }
 
 
@@ -806,3 +809,17 @@ async def get_plan_scores(
         }
         for r in result.all()
     ]
+
+
+async def get_running_count(db: AsyncSession, org_id: UUID4) -> int:
+    q = (
+        select(
+            func.count(func.distinct(models.Execution.id)).label("count"),
+        )
+        .where(models.Execution.org_id == str(org_id))
+        .where(models.Execution.user_id.is_not(None))
+        .where(models.Execution.user_state["current"] == "running")
+    )
+
+    result = await db.execute(q)
+    return result.scalar_one_or_none() or 0

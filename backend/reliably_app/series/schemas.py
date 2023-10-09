@@ -172,6 +172,7 @@ class Scores(BaseSchema):
 
 
 class ExecutionMetricsDistribution(BaseSchema):
+    running_count: int
     per_user: ExecutionMetricsUserDistribution
     per_period: ExecutionMetricsPeriodDistribution
     impacts: Impacts
