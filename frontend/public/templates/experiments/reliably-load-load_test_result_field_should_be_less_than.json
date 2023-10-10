@@ -17,7 +17,7 @@
           "key": "result_filepath",
           "help": "Path to a local file that was created via the inject_gradual_traffic_into_endpoint action",
           "placeholder": "",
-          "default": "",
+          "default": "/tmp/results.json",
           "type": "string",
           "required": true
         },
@@ -26,7 +26,7 @@
           "key": "field",
           "help": "Fiel name, of the result file, to read a value from",
           "placeholder": "",
-          "default": "",
+          "default": "num_failures",
           "type": "string",
           "required": true
         },
@@ -35,7 +35,7 @@
           "key": "expect",
           "help": "Value expected in the results",
           "placeholder": "",
-          "default": "",
+          "default": 1,
           "type": "integer",
           "required": true
         },
@@ -44,7 +44,7 @@
           "key": "result_item_name",
           "help": "When several path were recorded during the load tests, use the field to select the path you want to verify",
           "placeholder": "",
-          "default": null,
+          "default": "/",
           "type": "string",
           "required": false
         },
@@ -72,24 +72,25 @@
         "result_filepath": {
           "type": "env",
           "key": "RELIABLY_PARAM_RESULT_FILEPATH",
-          "default": "",
+          "default": "/tmp/results.json",
           "env_var_type": "str"
         },
         "field": {
           "type": "env",
           "key": "RELIABLY_PARAM_FIELD",
-          "default": "",
+          "default": "num_failures",
           "env_var_type": "str"
         },
         "expect": {
           "type": "env",
           "key": "RELIABLY_PARAM_EXPECT",
-          "default": "",
+          "default": 1,
           "env_var_type": "int"
         },
         "result_item_name": {
           "type": "env",
           "key": "RELIABLY_PARAM_RESULT_ITEM_NAME",
+          "default": "/",
           "env_var_type": "str"
         },
         "pass_if_file_is_missing": {
