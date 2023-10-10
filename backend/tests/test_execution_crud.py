@@ -449,7 +449,13 @@ async def test_compute_execution_metrics(stack_ready, fake: Faker):
         result={
             "status": "completed",
             "deviated": True,
-            "duration": 1.78
+            "duration": 1.78,
+            "experiment": {
+                "contributions": {
+                    "availability": "high",
+                    "latency": "low"
+                }
+            }
         },
         plan_id=p.id
     )

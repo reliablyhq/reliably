@@ -171,12 +171,28 @@ class Scores(BaseSchema):
     per_plan: List[ScorePerPlan]
 
 
+class ContributionsPerExperiment(BaseSchema):
+    name: str
+    count: int
+
+
+class ContributionsPerExecution(BaseSchema):
+    name: str
+    count: int
+
+
+class Contributions(BaseSchema):
+    per_experiment: List[ContributionsPerExperiment]
+    per_execution: List[ContributionsPerExecution]
+
+
 class ExecutionMetricsDistribution(BaseSchema):
     running_count: int
     per_user: ExecutionMetricsUserDistribution
     per_period: ExecutionMetricsPeriodDistribution
     impacts: Impacts
     scores: Scores
+    contributions: Contributions
 
 
 class ExecutionMetrics(BaseSchema):

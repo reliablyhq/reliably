@@ -314,6 +314,9 @@ async def compute_metrics(
 
     running_count = await get_running_count(db, org_id)
 
+    contrib_per_experiment = await get_contributions_per_experiment(db, org_id)
+    contrib_per_executions = await get_contributions_per_execution(db, org_id)
+
     return {
         "per_period": {
             "per_day": per_day,
@@ -327,6 +330,10 @@ async def compute_metrics(
         "impacts": {"per_plan": impact_per_plan, "per_tag": impact_per_tag},
         "scores": {"per_experiment": exp_scores, "per_plan": plan_scores},
         "running_count": running_count,
+        "contributions": {
+            "per_experiment": contrib_per_experiment,
+            "per_execution": contrib_per_executions,
+        },
     }
 
 
@@ -823,3 +830,73 @@ async def get_running_count(db: AsyncSession, org_id: UUID4) -> int:
 
     result = await db.execute(q)
     return result.scalar_one_or_none() or 0
+
+
+async def get_contributions_per_experiment(
+    db: AsyncSession, org_id: UUID4
+) -> List[Dict[str, Any]]:
+    from reliably_app import experiment
+
+    sub = (
+        select(
+            experiment.models.Experiment.org_id,
+            func.jsonb_object_keys(
+                experiment.models.Experiment.definition["contributions"]
+            ).label("contrib"),
+        )
+        .where(experiment.models.Experiment.org_id == str(org_id))
+        .subquery()
+    )
+
+    q = (
+        select(
+            sub.c.contrib,
+            func.count(sub.c.contrib).label("count"),
+        )
+        .select_from(sub)
+        .where(experiment.models.Experiment.org_id == str(org_id))
+        .group_by(sub.c.contrib)
+    )
+
+    result = await db.execute(q)
+    return [
+        {
+            "name": r[0],
+            "count": r[1],
+        }
+        for r in result.all()
+    ]
+
+
+async def get_contributions_per_execution(
+    db: AsyncSession, org_id: UUID4
+) -> List[Dict[str, Any]]:
+    sub = (
+        select(
+            models.Execution.org_id,
+            func.jsonb_object_keys(
+                models.Execution.result["experiment"]["contributions"]
+            ).label("contrib"),
+        )
+        .where(models.Execution.org_id == str(org_id))
+        .subquery()
+    )
+
+    q = (
+        select(
+            sub.c.contrib,
+            func.count(sub.c.contrib).label("count"),
+        )
+        .select_from(sub)
+        .where(models.Execution.org_id == str(org_id))
+        .group_by(sub.c.contrib)
+    )
+
+    result = await db.execute(q)
+    return [
+        {
+            "name": r[0],
+            "count": r[1],
+        }
+        for r in result.all()
+    ]
