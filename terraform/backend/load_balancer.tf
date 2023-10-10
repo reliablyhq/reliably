@@ -14,6 +14,7 @@ module "lb-http" {
   random_certificate_suffix       = true
   use_ssl_certificates            = false
   https_redirect                  = true
+  load_balancing_scheme           = "EXTERNAL_MANAGED"
 
   backends = {
     default = {
@@ -25,6 +26,7 @@ module "lb-http" {
       custom_request_headers  = null
       custom_response_headers = null
       edge_security_policy    = null
+      session_affinity        = "HTTP_COOKIE"
       security_policy         = google_compute_security_policy.cloud-armor-security-policy[0].id
 
       cdn_policy = {
@@ -67,7 +69,8 @@ module "lb-http" {
       custom_request_headers  = null
       custom_response_headers = null
       edge_security_policy    = null
-      security_policy         = google_compute_security_policy.cloud-armor-security-policy[0].id
+
+      security_policy = google_compute_security_policy.cloud-armor-security-policy[0].id
 
       health_check = {
         check_interval_sec = 10
