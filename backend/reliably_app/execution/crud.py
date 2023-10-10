@@ -854,7 +854,7 @@ async def get_contributions_per_experiment(
             func.count(sub.c.contrib).label("count"),
         )
         .select_from(sub)
-        .where(experiment.models.Experiment.org_id == str(org_id))
+        .where(sub.c.org_id == str(org_id))
         .group_by("contrib")
     )
 
@@ -873,6 +873,7 @@ async def get_contributions_per_execution(
 ) -> List[Dict[str, Any]]:
     sub = (
         select(
+            models.Execution.id.label("execution_id"),
             models.Execution.org_id,
             func.jsonb_object_keys(
                 models.Execution.result["experiment"]["contributions"]
@@ -888,7 +889,7 @@ async def get_contributions_per_execution(
             func.count(sub.c.contrib).label("count"),
         )
         .select_from(sub)
-        .where(models.Execution.org_id == str(org_id))
+        .where(sub.c.org_id == str(org_id))
         .group_by("contrib")
     )
 
