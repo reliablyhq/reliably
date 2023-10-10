@@ -1,10 +1,22 @@
 
+resource "random_password" "lbsuffix" {
+  length  = 8
+  special = false
+  upper   = false
+
+  // force recreating everytime
+  keepers = {
+    uuid = "${uuid()}"
+  }
+}
+
+
 module "lb-http" {
   source  = "GoogleCloudPlatform/lb-http/google//modules/serverless_negs"
   version = "~> 9.0"
 
   project        = data.google_project.project.number
-  name           = "main-lb"
+  name           = "main-lb-${random_password.lbsuffix.result}"
   url_map        = google_compute_url_map.default.id
   create_url_map = false
 
