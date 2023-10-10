@@ -1,12 +1,6 @@
-
-resource "random_password" "lbsuffix" {
-  length  = 8
-  special = false
-  upper   = false
-
-  // force recreating everytime
+resource "random_pet" "lbsuffix" {
   keepers = {
-    uuid = "${uuid()}"
+    revision = "v0"
   }
 }
 
@@ -180,7 +174,7 @@ module "lb-http" {
 
 resource "google_compute_url_map" "default" {
   project         = data.google_project.project.number
-  name            = "main-urlmap-${random_password.lbsuffix.result}"
+  name            = "main-urlmap-${random_password.lbsuffix.id}"
   default_service = module.lb-http.backend_services["default"].self_link
 
 
