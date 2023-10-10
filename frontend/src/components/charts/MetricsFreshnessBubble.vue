@@ -279,12 +279,6 @@ const chartOptions = ref({
             return "";
           }
         },
-        // fontColor: [
-        //   "hsl(120, 42%, 53%)",
-        //   "hsl(56, 91%, 49%)",
-        //   "rgb(255, 165, 0)",
-        //   "rgb(255, 60, 88)",
-        // ],
         font: {
           weight: "bold",
         },

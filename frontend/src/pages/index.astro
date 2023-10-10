@@ -26,7 +26,7 @@ import URLParametersHandler from "@/components/_ui/URLParametersHandler.vue";
         <h2>Executions trends
           <span
             class="hasTooltip hasTooltip--bottom-right"
-            aria-label="Deleted executions are not counted. Scroll to view older data."
+            aria-label="Deleted executions are not counted. Drag to view older data."
           >
             <Icon name="help-circle" />
           </span>
@@ -39,11 +39,27 @@ import URLParametersHandler from "@/components/_ui/URLParametersHandler.vue";
       </section>
       <DashboardActions client:load />
       <section class="dashboardItem dashboardItem--medium">
-        <h2>Impact</h2>
+        <h2>
+          Impact
+          <span
+            class="hasTooltip hasTooltip--bottom-right"
+            aria-label="This chart shows of often executions and plans are run, and how often they deviate."
+          >
+            <Icon name="help-circle" />
+          </span>
+        </h2>
         <MetricsImpactScatter client:load />
       </section>
       <section class="dashboardItem dashboardItem--medium">
-        <h2>Scores</h2>
+        <h2>
+          Scores
+          <span
+            class="hasTooltip hasTooltip--bottom-right"
+            aria-label="Your score is computed from the number of deviated executions against the total number of finished executions. The freshness represent how recently your experiment was last run. Fresher executions are more relevant than older ones."
+          >
+            <Icon name="help-circle" />
+          </span>
+        </h2>
         <MetricsFreshnessBubble client:load />
       </section>
       <!-- <section class="dashboardItem dashboardItem--medium">
