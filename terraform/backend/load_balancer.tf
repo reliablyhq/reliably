@@ -10,7 +10,7 @@ module "lb-http" {
   version = "~> 9.0"
 
   project        = data.google_project.project.number
-  name           = "main-lb"
+  name           = "main-lb-${random_pet.lbsuffix.id}"
   url_map        = google_compute_url_map.default.id
   create_url_map = false
 
