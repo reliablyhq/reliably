@@ -855,7 +855,7 @@ async def get_contributions_per_experiment(
         )
         .select_from(sub)
         .where(experiment.models.Experiment.org_id == str(org_id))
-        .group_by(sub.c.contrib)
+        .group_by("contrib")
     )
 
     result = await db.execute(q)
@@ -889,7 +889,7 @@ async def get_contributions_per_execution(
         )
         .select_from(sub)
         .where(models.Execution.org_id == str(org_id))
-        .group_by(sub.c.contrib)
+        .group_by("contrib")
     )
 
     result = await db.execute(q)
