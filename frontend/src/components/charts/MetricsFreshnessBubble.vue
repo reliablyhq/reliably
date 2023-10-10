@@ -47,6 +47,7 @@ import type {
 } from "@/types/ui-types";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
+import { xor } from "lodash-es";
 
 const { Chart, Tooltip, Legend, PointElement, LinearScale } = ChartImport;
 
@@ -259,8 +260,49 @@ const chartOptions = ref({
       },
       min: 0,
       max: 100,
+      // grid: {
+      //   display: false,
+      // },
       ticks: {
         precision: 0,
+        stepSize: 10,
+        callback: function (value: number, index: number) {
+          if (value === 90) {
+            return "Fresh";
+          } else if (value === 70) {
+            return "Good";
+          } else if (value === 40) {
+            return "Old";
+          } else if (value === 10) {
+            return "Too old";
+          } else {
+            return "";
+          }
+        },
+        // fontColor: [
+        //   "hsl(120, 42%, 53%)",
+        //   "hsl(56, 91%, 49%)",
+        //   "rgb(255, 165, 0)",
+        //   "rgb(255, 60, 88)",
+        // ],
+        font: {
+          weight: "bold",
+        },
+        color: (c: {
+          index: number;
+          tick: { value: number; label: string };
+          type: "tick";
+        }) => {
+          if (c.tick.label === "Fresh") {
+            return "hsl(124, 32%, 48%)";
+          } else if (c.tick.label === "Good") {
+            return "hsl(56, 94%, 40%)";
+          } else if (c.tick.label === "Old") {
+            return "rgb(255, 165, 0)";
+          } else if (c.tick.label === "Too old") {
+            return "hsl(0, 79%, 40%)";
+          }
+        },
       },
       afterDataLimits: (scale: any) => {
         scale.max = 100;
@@ -272,9 +314,19 @@ const chartOptions = ref({
         display: true,
         text: "Score",
       },
-      scales: {
-        ticks: {
-          precision: 0,
+      ticks: {
+        precision: 1,
+        labelOffset: 12,
+        callback: function (value: number, index: number) {
+          if (value === 1) {
+            return "A";
+          } else if (value === 0.9) {
+            return "B";
+          } else if (value === 0.7) {
+            return "C";
+          } else if (value === 0.5) {
+            return "D";
+          }
         },
       },
       afterDataLimits: (scale: any) => {
