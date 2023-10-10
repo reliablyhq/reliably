@@ -1,5 +1,5 @@
 
-resource "random_password" "lbname" {
+resource "random_password" "lbsuffix" {
   length  = 8
   special = false
   upper   = false
