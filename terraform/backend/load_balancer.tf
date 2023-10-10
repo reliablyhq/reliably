@@ -174,7 +174,7 @@ module "lb-http" {
 
 resource "google_compute_url_map" "default" {
   project         = data.google_project.project.number
-  name            = "main-urlmap-${random_password.lbsuffix.id}"
+  name            = "main-urlmap-${random_pet.lbsuffix.id}"
   default_service = module.lb-http.backend_services["default"].self_link
 
 
