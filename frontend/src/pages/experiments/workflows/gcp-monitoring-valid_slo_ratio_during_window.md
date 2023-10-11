@@ -52,7 +52,7 @@ type: probe
 
 | Name                    | Type    | Default | Required | Title               | Description                               |
 | ----------------------- | ------- | ------- | -------- | ------------------- | ----------------------------------------- |
-| **name**         | string  |         | Yes      | Name         | The full path to the SLO name such as `projects/<project_id>/services/<service_name>/serviceLevelObjectives/<slo_id>` |
+| **name**         | string  |         | Yes      | Name         | The full path to the SLO name such as `projects/PROJECT_ID/services/SVC_NAME/serviceLevelObjectives/SLO_ID` |
 | **expected_ratio** | float | 0.5    | No       | Successful Intervals Ratio | Ratio of intervals in that window which have successfully reached at least the minimal level. For instance, 0.5 means 50% have reached the level |
 | **min_level** | float | 0.9    | No       | Minimal Level | SLO value to be reached by each interval to be considered successful |
 | **end_time** | string | now    | No       | End Window | |

@@ -51,7 +51,7 @@ type: probe
 
 | Name                    | Type    | Default | Required | Title               | Description                               |
 | ----------------------- | ------- | ------- | -------- | ------------------- | ----------------------------------------- |
-| **name**         | string  |         | Yes      | Name         | The full path to the SLO name such as `projects/<project_id>/services/<service_name>/serviceLevelObjectives/<slo_id>` |
+| **name**         | string  |         | Yes      | Name         | The full path to the SLO name such as `projects/PROJECT_ID/services/SVC_NAME/serviceLevelObjectives/SLO_ID` |
 | **end_time** | string | now    | No       | End Window | |
 | **window** | string | 5 minutes    | No       | Window Length | |
 | **loopback_period**    | string | 300s    | No       | Loopback Period             | Rate within which to compute number of bad requests   |

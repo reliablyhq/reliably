@@ -15,7 +15,7 @@
         {
           "title": "Name",
           "key": "name",
-          "help": "The full path to the SLO name such as projects/&lt;project_id&gt;/services/&lt;service_name&gt;/serviceLevelObjectives/&lt;slo_id&gt;",
+          "help": "The full path to the SLO name such as projects/PROJECT_ID/services/SVC_NAME/serviceLevelObjectives/SLO_ID",
           "placeholder": "",
           "default": "",
           "type": "string",
