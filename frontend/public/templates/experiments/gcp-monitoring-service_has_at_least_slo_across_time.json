@@ -33,7 +33,7 @@
         {
           "title": "Minimal Level",
           "key": "min_level",
-          "help": "Treshold which indicates a particular interval of the window is not matching our expectation",
+          "help": "SLO value to be reached by each interval to be considered successful",
           "placeholder": "",
           "default": 0.9,
           "type": "float",

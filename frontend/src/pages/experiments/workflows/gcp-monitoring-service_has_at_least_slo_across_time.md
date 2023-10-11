@@ -54,7 +54,7 @@ type: probe
 | ----------------------- | ------- | ------- | -------- | ------------------- | ----------------------------------------- |
 | **name**         | string  |         | Yes      | Name         | The full path to the SLO name such as `projects/<project_id>/services/<service_name>/serviceLevelObjectives/<slo_id>` |
 | **expected_ratio** | float | 0.5    | No       | Successful Intervals Ratio | Ratio of intervals in that window which have successfully reached at least the minimal level. For instance, 0.5 means 50% have reached the level |
-| **min_level** | float | 0.9    | No       | Minimal Level | Treshold which indicates a particular interval of the window is not matching our expectation |
+| **min_level** | float | 0.9    | No       | Minimal Level | SLO value to be reached by each interval to be considered successful |
 | **end_time** | string | now    | No       | End Window | |
 | **window** | string | 5 minutes    | No       | Window Length | |
 | **alignment_period** | integer | 60    | No       | Alignment Period | Interval, in seconds, that is used to divide the data into consistent blocks of time |
