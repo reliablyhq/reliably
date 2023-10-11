@@ -4,7 +4,7 @@ target: Google Cloud
 category: Monitoring
 type: probe
 module: chaosgcp.monitoring.probes
-description: 
+description: Verifies that SLO is matching expectation over a period of time
 layout: src/layouts/ActivityLayout.astro
 block: hypothesis
 ---
