@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "name": "service_has_at_least_slo_across_time",
+    "name": "valid_slo_ratio_during_window",
     "labels": [
-      "Monitoring",
-      "Google Cloud"
+      "Google Cloud",
+      "Monitoring"
     ],
     "annotations": null
   },
@@ -101,8 +101,8 @@
       "contributions": {},
       "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "Monitoring",
-        "Google Cloud"
+        "Google Cloud",
+        "Monitoring"
       ],
       "configuration": {
         "name": {
@@ -166,13 +166,13 @@
         "title": "Verify the conditions of your system",
         "probes": [
           {
-            "name": "service-has-at-least-slo-across-time",
+            "name": "valid-slo-ratio-during-window",
             "type": "probe",
             "tolerance": null,
             "provider": {
               "type": "python",
               "module": "chaosgcp.monitoring.probes",
-              "func": "service_has_at_least_slo_across_time",
+              "func": "valid_slo_ratio_during_window",
               "arguments": {
                 "name": "${name}",
                 "expected_ratio": "${expected_ratio}",

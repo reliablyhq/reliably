@@ -1,5 +1,5 @@
 ---
-name: service_has_at_least_slo_across_time
+name: valid_slo_ratio_during_window
 target: Google Cloud
 category: Monitoring
 type: probe
@@ -13,7 +13,7 @@ block: hypothesis
 | ---------- | -------------------- |
 | **Type**   | action               |
 | **Module** | chaosgcp.monitoring.probes |
-| **Name**   | get_slo_health     |
+| **Name**   | valid_slo_ratio_during_window     |
 | **Return** | list              |
 
 **Usage**
@@ -22,12 +22,12 @@ JSON
 
 ```json
 {
-  "name": "service-has-at-least-slo-across-time",
+  "name": "valid-slo-ratio-during-window",
   "type": "probe",
   "provider": {
     "type": "python",
     "module": "chaosgcp.monitoring.probes",
-    "func": "service_has_at_least_slo_across_time",
+    "func": "valid_slo_ratio_during_window",
     "arguments": {
       "name": ""
     }
@@ -38,11 +38,11 @@ JSON
 YAML
 
 ```yaml
-name: service-has-at-least-slo-across-time
+name: valid-slo-ratio-during-window
 provider:
   arguments:
     name: ''
-  func: service_has_at_least_slo_across_time
+  func: valid_slo_ratio_during_window
   module: chaosgcp.monitoring.probes
   type: python
 type: probe
@@ -70,7 +70,7 @@ For aggregation, see also
 **Signature**
 
 ```python
-def service_has_at_least_slo_across_time(
+def valid_slo_ratio_during_window(
         name: str,
         expected_ratio: float = 0.9,
         min_level: float = 0.9,
