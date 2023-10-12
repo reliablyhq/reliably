@@ -297,6 +297,7 @@ watch(
 );
 
 onMounted(() => {
+  console.log(`Mounting ${index.value}`);
   handleNoDefault();
   refreshInternals();
   emitConfiguration(); // Send internal value to override defaults
