@@ -56,7 +56,7 @@ type: action
 | Name                    | Type    | Default | Required | Title               | Description                               |
 | ----------------------- | ------- | ------- | -------- | ------------------- | ----------------------------------------- |
 | **parent**         | string  |         | Yes      | Project Path         | Full project path |
-| **service_id** | string | now    | Yes       | Service Name | Name used to identify the service |
+| **service_id** | string |     | Yes       | Service Name | Name used to identify the service |
 | **description** | string | ""    | No       | Description |  |
 | **container** | object |     | Yes       | Container Definition | JSON encoded description of the container |
 | **max_instance_request_concurrency** | integer |   30  | No       | Request Concurrency | Maximum requests concurrency per instance |

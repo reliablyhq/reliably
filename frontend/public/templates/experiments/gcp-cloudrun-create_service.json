@@ -2,8 +2,8 @@
   "metadata": {
     "name": "create_service",
     "labels": [
-      "Google Cloud",
-      "Cloud Run"
+      "Cloud Run",
+      "Google Cloud"
     ],
     "annotations": null
   },
@@ -26,7 +26,7 @@
           "key": "service_id",
           "help": "Name used to identify the service",
           "placeholder": "",
-          "default": "now",
+          "default": "",
           "type": "string",
           "required": true
         },
@@ -110,8 +110,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Google Cloud",
-        "Cloud Run"
+        "Cloud Run",
+        "Google Cloud"
       ],
       "configuration": {
         "parent": {
@@ -123,7 +123,7 @@
         "service_id": {
           "type": "env",
           "key": "RELIABLY_PARAM_SERVICE_ID",
-          "default": "now",
+          "default": "",
           "env_var_type": "str"
         },
         "description": {

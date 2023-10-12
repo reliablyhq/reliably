@@ -2,8 +2,8 @@
   "metadata": {
     "name": "get_service",
     "labels": [
-      "Google Cloud",
-      "Cloud Run"
+      "Cloud Run",
+      "Google Cloud"
     ],
     "annotations": null
   },
@@ -29,8 +29,8 @@
       "contributions": {},
       "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "Google Cloud",
-        "Cloud Run"
+        "Cloud Run",
+        "Google Cloud"
       ],
       "configuration": {
         "name": {
