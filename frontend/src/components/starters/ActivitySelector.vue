@@ -213,6 +213,14 @@ const AZURECATEGORIES = [
 
 const GCPCATEGORIES = [
   {
+    name: "artifact",
+    displayName: "Artifact",
+  },
+  {
+    name: "cloudrun",
+    displayName: "Cloud Run",
+  },
+  {
     name: "gke",
     displayName: "GKE",
   },
