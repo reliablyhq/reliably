@@ -1,8 +1,10 @@
+import asyncio
 import base64
 import importlib.resources
 import os
 import secrets
 import shutil
+import string
 from importlib.metadata import metadata
 from ipaddress import IPv4Address
 from pathlib import Path
@@ -23,9 +25,11 @@ try:
 except ImportError:
     pass
 
+from reliably_app import account, hasher
 from reliably_app.__version__ import __version__
 from reliably_app.cli.pidfile import pidfile, terminate_running_server
 from reliably_app.config import get_settings
+from reliably_app.database import AsyncSession, create_db_engine
 from reliably_app.main import create_app
 
 cli = typer.Typer()
@@ -34,6 +38,7 @@ config = typer.Typer()
 doc = typer.Typer()
 system = typer.Typer()
 systemd = typer.Typer()
+user = typer.Typer()
 
 
 @cli.command()
@@ -383,6 +388,35 @@ And disable the service like this:
 
 system.add_typer(systemd, name="systemd", help="Systemd management")
 cli.add_typer(system, name="system", help="System information and commands")
+
+
+@user.command()
+def reset_password(
+    email: str,
+    password: str = typer.Option(
+        None, help="Password to use. If not set, autogenerate a password"
+    ),
+    env_file: Path = typer.Option(
+        Path(".env"), help="Path to the configuration file"
+    ),
+) -> None:
+    if not password:
+        alphabet = string.ascii_letters + string.digits + "-+_!@#$%^&*.,?"
+        password = "".join(secrets.choice(alphabet) for i in range(12))
+
+    async def update() -> None:
+        settings = get_settings(str(env_file.absolute()))
+        engine = create_db_engine(settings)
+
+        async with AsyncSession(bind=engine) as db:
+            await account.crud.reset_password(db, email, hasher.hash(password))
+
+    asyncio.run(update())
+
+    console.print(f"New password: {password}")
+
+
+cli.add_typer(user, name="user", help="Users management")
 
 
 if __name__ == "__main__":

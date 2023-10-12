@@ -2,7 +2,7 @@ from typing import List, cast
 
 from authlib.oidc.core import UserInfo
 from pydantic import UUID4
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -96,3 +96,13 @@ async def get_user_by_email_and_password(
     )
 
     return results.scalar()
+
+
+async def reset_password(db: AsyncSession, email: str, password: str) -> None:
+    await db.execute(
+        update(models.User)
+        .where(models.User.email == email)
+        .values(password=password)
+    )
+
+    await db.commit()
