@@ -311,7 +311,8 @@
                 <div class="inputWrapper">
                   <CreateExperimentField
                     :configuration="templateFields[index]"
-                    :index="1"
+                    :force-internal="null"
+                    :index="index"
                     :previewMode="true"
                   />
                 </div>

@@ -18,6 +18,7 @@
           <CreateExperimentField
             :configuration="field"
             :index="1"
+            :force-internal="null"
             :previewMode="true"
           />
         </form>

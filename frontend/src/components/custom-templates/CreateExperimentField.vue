@@ -116,7 +116,7 @@ const props = defineProps<{
   configuration: TemplateField;
   index: number;
   suffix?: string;
-  forceInternal?: string | boolean | number | object | null;
+  forceInternal: string | boolean | number | object | null;
   previewMode?: boolean;
 }>();
 const { configuration, index, suffix, forceInternal, previewMode } =
