@@ -227,6 +227,7 @@
             :configuration="field"
             :index="fieldIndex"
             :suffix="suffix"
+            :force-internal="null"
             @update-configuration="updateToleranceProbeConfiguration"
           />
         </li>

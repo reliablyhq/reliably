@@ -94,6 +94,7 @@
                 <CreateExperimentField
                   :configuration="conf"
                   :index="index"
+                  :force-internal="null"
                   @update-configuration="updateConfiguration"
                 />
               </li>
