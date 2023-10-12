@@ -11,7 +11,7 @@ block: hypothesis
 
 |            |                      |
 | ---------- | -------------------- |
-| **Type**   | action               |
+| **Type**   | probe               |
 | **Module** | chaosgcp.monitoring.probes |
 | **Name**   | valid_slo_ratio_during_window     |
 | **Return** | list              |

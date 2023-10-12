@@ -10,7 +10,7 @@ layout: src/layouts/ActivityLayout.astro
 
 |            |                      |
 | ---------- | -------------------- |
-| **Type**   | action               |
+| **Type**   | probe               |
 | **Module** | chaosgcp.monitoring.probes |
 | **Name**   | get_slo_health     |
 | **Return** | list              |
