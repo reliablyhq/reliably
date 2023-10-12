@@ -409,6 +409,10 @@ def reset_password(
         engine = create_db_engine(settings)
 
         async with AsyncSession(bind=engine) as db:
+            if await account.crud.get_user_by_email(db, email) is None:
+                console.print("Unknown user")
+                raise typer.Exit(1)
+
             await account.crud.reset_password(db, email, hasher.hash(password))
 
     asyncio.run(update())
