@@ -51,7 +51,7 @@ type: probe
 
 | Name                    | Type    | Default | Required | Title               | Description                               |
 | ----------------------- | ------- | ------- | -------- | ------------------- | ----------------------------------------- |
-| **parent**         | string  |         | Yes      | Project Path         | Full project path such as projects/{project}/locations/{location} |
+| **parent**         | string  |         | Yes      | Project Path         | Full project path such as projects/PROJECT_ID/locations/LOC |
 
 See [https://cloud.google.com/python/docs/reference/run/latest/google.cloud.run_v2.services.services.ServicesClient#google_cloud_run_v2_services_services_ServicesClient_list_services](https://cloud.google.com/python/docs/reference/run/latest/google.cloud.run_v2.services.services.ServicesClient#google_cloud_run_v2_services_services_ServicesClient_list_services)
 
