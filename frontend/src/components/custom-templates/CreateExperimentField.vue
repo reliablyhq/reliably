@@ -232,11 +232,8 @@ function refreshInternals() {
     configuration.value.default !== undefined;
   const type: string = configuration.value.type;
 
-  console.log("type", type);
   if (type === "string") {
-    console.log("type is string");
     if (isForced) {
-      console.log("isForced");
       internalValue.value = forceInternal!.value as string;
     } else if (hasConfig) {
       internalValue.value = configuration.value.default as string;
