@@ -6,6 +6,7 @@ type: probe
 module: chaosgcp.artifact.probes
 description: Does the most recent tag have any severe or critical vulnerabilities.
 layout: src/layouts/ActivityLayout.astro
+block: hypothesis
 ---
 
 |            |                      |

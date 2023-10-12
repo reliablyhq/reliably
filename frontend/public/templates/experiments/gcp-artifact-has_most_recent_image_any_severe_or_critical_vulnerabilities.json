@@ -56,21 +56,26 @@
         }
       },
       "extensions": [],
-      "method": [
-        {
-          "name": "has-most-recent-image-any-severe-or-critical-vulnerabilities",
-          "type": "probe",
-          "provider": {
-            "type": "python",
-            "module": "chaosgcp.artifact.probes",
-            "func": "has_most_recent_image_any_severe_or_critical_vulnerabilities",
-            "arguments": {
-              "repository": "${repository}",
-              "package_name": "${package_name}"
+      "method": [],
+      "steady-state-hypothesis": {
+        "title": "Verify the conditions of your system",
+        "probes": [
+          {
+            "name": "has-most-recent-image-any-severe-or-critical-vulnerabilities",
+            "type": "probe",
+            "tolerance": null,
+            "provider": {
+              "type": "python",
+              "module": "chaosgcp.artifact.probes",
+              "func": "has_most_recent_image_any_severe_or_critical_vulnerabilities",
+              "arguments": {
+                "repository": "${repository}",
+                "package_name": "${package_name}"
+              }
             }
           }
-        }
-      ]
+        ]
+      }
     }
   }
 }
