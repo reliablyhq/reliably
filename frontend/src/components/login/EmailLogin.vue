@@ -14,6 +14,7 @@
           v-model="loginEmail"
           ref="emailInput"
           required
+          @keyup.enter="captureEnter"
         />
         <ul v-if="emailHasErrors" class="inputWrapper__help list-reset">
           <li v-for="(e, index) in emailErrors" :key="index">{{ e }}</li>
@@ -34,6 +35,7 @@
             v-model="loginPassword"
             autocomplete="off"
             required
+            @keyup.enter="captureEnter"
           />
           <input
             v-else
@@ -44,6 +46,7 @@
             v-model="loginPassword"
             autocomplete="new-password"
             required
+            @keyup.enter="captureEnter"
           />
         </template>
         <template v-else>
@@ -56,6 +59,7 @@
             v-model="loginPassword"
             autocomplete="off"
             required
+            @keyup.enter="captureEnter"
           />
           <input
             v-else
@@ -65,6 +69,7 @@
             placeholder="••••••••"
             v-model="loginPassword"
             required
+            @keyup.enter="captureEnter"
           />
         </template>
 
@@ -103,6 +108,7 @@
           </ul>
         </div>
         <button
+          type="button"
           @click.prevent="togglePasswordVisibility"
           class="revealPassword hasTooltip hasTooltip--bottom-center"
           :label="revealPasswordMessage"
@@ -140,12 +146,20 @@
         </p>
       </div>
       <div v-if="register" class="inputWrapper">
-        <button @click.prevent="submitRegister" class="button button--primary">
+        <button
+          type="button"
+          @click.prevent="submitRegister"
+          class="button button--primary"
+        >
           Register
         </button>
       </div>
       <div v-else class="inputWrapper">
-        <button @click.prevent="submitLogin" class="button button--primary">
+        <button
+          type="button"
+          @click.prevent="submitLogin"
+          class="button button--primary"
+        >
           Login
         </button>
       </div>
@@ -229,6 +243,14 @@ function setInviteHash() {
   let p = new URLSearchParams(location.search);
   if (p.has("invite")) {
     inviteHash.value = p.get("invite")!;
+  }
+}
+
+function captureEnter() {
+  if (register.value) {
+    submitRegister();
+  } else {
+    submitLogin();
   }
 }
 
