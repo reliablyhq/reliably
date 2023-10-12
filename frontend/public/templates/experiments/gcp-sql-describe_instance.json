@@ -1,7 +1,10 @@
 {
   "metadata": {
     "name": "describe_instance",
-    "labels": ["SQL", "Google Cloud"],
+    "labels": [
+      "SQL",
+      "Google Cloud"
+    ],
     "annotations": null
   },
   "spec": {
@@ -25,7 +28,10 @@
       "title": "Displays configuration and metadata about a Cloud SQL instance",
       "contributions": {},
       "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
-      "tags": ["SQL", "Google Cloud"],
+      "tags": [
+        "SQL",
+        "Google Cloud"
+      ],
       "configuration": {
         "instance_id": {
           "type": "env",
