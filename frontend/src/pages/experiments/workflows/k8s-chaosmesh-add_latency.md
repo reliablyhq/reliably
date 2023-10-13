@@ -90,6 +90,15 @@ def add_latency(name: str,
                 latency: Optional[str] = None,
                 correlation: Optional[str] = None,
                 jitter: Optional[str] = None,
+                external_targets: Union[str, List[str], NoneType] = None,
+                target_mode: Optional[str] = 'one',
+                target_mode_value: Optional[str] = None,
+                target_namespaces_selectors: Union[str, List[str],
+                                                   NoneType] = None,
+                target_label_selectors: Union[str, Dict[str, Any],
+                                              NoneType] = None,
+                target_annotations_selectors: Union[str, Dict[str, Any],
+                                                    NoneType] = None,
                 secrets: Dict[str, Dict[str, str]] = None) -> Dict[str, Any]:
     pass
 ```
