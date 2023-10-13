@@ -66,6 +66,11 @@ type: action
 | **mode** | string | one    | No       | Mode | Mode of fault injection: `one`, `all`, `fixed`, `fixed-percent`, `random-max-percent`     |
 | **mode_value** | string |     | No       | Mode Value | Value depending on the mode above    |
 | **external_targets** | string |     | No       | External Targets | IPv4 or domain targetted by the fault when direction is set to "to"   |
+| **target_namespaces_selectors** | string |  | No       | Target Namespaces Selectors | Comma-separated list of namespaces to scope the fault to the right target pod. Only works when direction is set to `both` or `from`     |
+| **target_label_selectors** | string |  | No       | Target Label Selectors | Comma-separated list of key=value pairs to scope the network fault to the right target pod. Only works when direction is set to `both` or `from`     |
+| **target_annotations_selectors** | string |  | No       | Target Annotation Selectors | Comma-separated list of key=value pairs to scope the fault to the right target pod. Only works when direction is set to `both` or `from`      |
+| **target_mode** | string | one    | No       | Target Mode | Target Mode of fault injection: `one`, `all`, `fixed`, `fixed-percent`, `random-max-percent`     |
+| **target_mode_value** | string |     | No       | Target Mode Value | Value depending on the mode above    |
 
 This action relies on [Chaos Mesh](https://chaos-mesh.org/docs/simulate-network-chaos-on-kubernetes/)
 to perform the fault. Make sure to install it before hand.

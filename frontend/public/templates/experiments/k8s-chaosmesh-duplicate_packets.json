@@ -2,8 +2,8 @@
   "metadata": {
     "name": "duplicate_packets",
     "labels": [
-      "Network",
-      "Kubernetes"
+      "Kubernetes",
+      "Network"
     ],
     "annotations": null
   },
@@ -101,6 +101,60 @@
           "default": "",
           "type": "string",
           "required": false
+        },
+        {
+          "title": "External Targets",
+          "key": "external_targets",
+          "help": "IPv4 or domain targetted by the fault when direction is set to \"to",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": false
+        },
+        {
+          "title": "Target Namespaces Selectors",
+          "key": "target_namespaces_selectors",
+          "help": "Comma-separated list of namespaces to scope the fault to the right target pod. Only works when direction is set to both or from",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": false
+        },
+        {
+          "title": "Target Label Selectors",
+          "key": "target_label_selectors",
+          "help": "Comma-separated list of key=value pairs to scope the network fault to the right target pod. Only works when direction is set to both or from",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": false
+        },
+        {
+          "title": "Target Annotation Selectors",
+          "key": "target_annotations_selectors",
+          "help": "Comma-separated list of key=value pairs to scope the fault to the right target pod. Only works when direction is set to both or from",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": false
+        },
+        {
+          "title": "Target Mode",
+          "key": "target_mode",
+          "help": "Target Mode of fault injection: one, all, fixed, fixed-percent, random-max-percent",
+          "placeholder": "",
+          "default": "one",
+          "type": "string",
+          "required": false
+        },
+        {
+          "title": "Target Mode Value",
+          "key": "target_mode_value",
+          "help": "Value depending on the mode above",
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": false
         }
       ]
     },
@@ -110,8 +164,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Network",
-        "Kubernetes"
+        "Kubernetes",
+        "Network"
       ],
       "configuration": {
         "name": {
@@ -173,6 +227,42 @@
           "key": "RELIABLY_PARAM_MODE_VALUE",
           "default": "",
           "env_var_type": "str"
+        },
+        "external_targets": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_EXTERNAL_TARGETS",
+          "default": "",
+          "env_var_type": "str"
+        },
+        "target_namespaces_selectors": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TARGET_NAMESPACES_SELECTORS",
+          "default": "",
+          "env_var_type": "str"
+        },
+        "target_label_selectors": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TARGET_LABEL_SELECTORS",
+          "default": "",
+          "env_var_type": "str"
+        },
+        "target_annotations_selectors": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TARGET_ANNOTATIONS_SELECTORS",
+          "default": "",
+          "env_var_type": "str"
+        },
+        "target_mode": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TARGET_MODE",
+          "default": "one",
+          "env_var_type": "str"
+        },
+        "target_mode_value": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TARGET_MODE_VALUE",
+          "default": "",
+          "env_var_type": "str"
         }
       },
       "extensions": [],
@@ -194,7 +284,13 @@
               "label_selectors": "${label_selectors}",
               "annotations_selectors": "${annotations_selectors}",
               "mode": "${mode}",
-              "mode_value": "${mode_value}"
+              "mode_value": "${mode_value}",
+              "external_targets": "${external_targets}",
+              "target_namespaces_selectors": "${target_namespaces_selectors}",
+              "target_label_selectors": "${target_label_selectors}",
+              "target_annotations_selectors": "${target_annotations_selectors}",
+              "target_mode": "${target_mode}",
+              "target_mode_value": "${target_mode_value}"
             }
           }
         }

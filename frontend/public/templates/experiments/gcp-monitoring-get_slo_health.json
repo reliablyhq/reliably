@@ -2,8 +2,8 @@
   "metadata": {
     "name": "get_slo_health",
     "labels": [
-      "Monitoring",
-      "Google Cloud"
+      "Google Cloud",
+      "Monitoring"
     ],
     "annotations": null
   },
@@ -83,8 +83,8 @@
       "contributions": {},
       "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "Monitoring",
-        "Google Cloud"
+        "Google Cloud",
+        "Monitoring"
       ],
       "configuration": {
         "name": {

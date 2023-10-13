@@ -1,7 +1,10 @@
 {
   "metadata": {
     "name": "pods_not_in_phase",
-    "labels": ["Kubernetes", "Pod"],
+    "labels": [
+      "Kubernetes",
+      "Pod"
+    ],
     "annotations": null
   },
   "spec": {
@@ -43,7 +46,10 @@
       "title": "Lookup a pod by label_selector in the namespace ns",
       "contributions": {},
       "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
-      "tags": ["Kubernetes", "Pod"],
+      "tags": [
+        "Kubernetes",
+        "Pod"
+      ],
       "configuration": {
         "ns": {
           "type": "env",
