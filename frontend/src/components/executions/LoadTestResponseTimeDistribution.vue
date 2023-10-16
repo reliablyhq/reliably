@@ -1,7 +1,6 @@
 <template>
   <div class="loadTestCharts" v-if="!isLoading">
     <div class="distributionBarChart">
-      <p>Response Time Distribution</p>
       <Bar
         :chart-data="distributionBarChartData"
         :options="distributionBarChartOptions"
