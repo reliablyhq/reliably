@@ -60,15 +60,15 @@ type: action
 | **jitter** | string |     | No       | Jitter | How much jitter to set, for instance `1ms`    |
 | **correlation** | string |     | No       | Correlation | How much correlation between two pass of latency injection. Between 0 and 100    |
 | **ns** | string | default    | No       | Namespace | Namespace where to apply the fault      |
-| **namespaces_selectors** | string |  | No       | Namespaces Selectors | Comma-separated list of namespaces to scope the fault to      |
-| **label_selectors** | string |  | No       | Label Selectors | Comma-separated list of key=value pairs to scope the fault to      |
-| **annotations_selectors** | string |  | No       | Annotation Selectors | Comma-separated list of key=value pairs to scope the fault to      |
+| **namespaces_selectors** | string |  | No       | Namespaces Selectors | Comma-separated list of namespaces to scope the pod which is submitted to latency     |
+| **label_selectors** | string |  | No       | Label Selectors | Comma-separated list of key=value pairs to scope the pod which is submitted to latency      |
+| **annotations_selectors** | string |  | No       | Annotation Selectors | Comma-separated list of key=value pairs to scope the  pod which is submitted to latency     |
 | **mode** | string | one    | No       | Mode | Mode of fault injection: `one`, `all`, `fixed`, `fixed-percent`, `random-max-percent`     |
-| **mode_value** | string |     | No       | Mode Value | Value depending on the mode above    |
+| **mode_value** | string |     | No       | Mode Value | Value depending on the mode above. It must be set when mode is `fixed`, `fixed-percent` or `random-max-percent`    |
 | **external_targets** | string |     | No       | External Targets | IPv4 or domain targetted by the fault when direction is set to "to"   |
-| **target_namespaces_selectors** | string |  | No       | Target Namespaces Selectors | Comma-separated list of namespaces to scope the fault to the right target pod. Only works when direction is set to `both` or `from`     |
-| **target_label_selectors** | string |  | No       | Target Label Selectors | Comma-separated list of key=value pairs to scope the network fault to the right target pod. Only works when direction is set to `both` or `from`     |
-| **target_annotations_selectors** | string |  | No       | Target Annotation Selectors | Comma-separated list of key=value pairs to scope the fault to the right target pod. Only works when direction is set to `both` or `from`      |
+| **target_namespaces_selectors** | string |  | No       | Target Namespaces Selectors | Comma-separated list of namespaces to limit the latency on the link with that specific pod. Only required when direction is set to `both` or `from`     |
+| **target_label_selectors** | string |  | No       | Target Label Selectors | Comma-separated list of key=value pairs to limit the latency on the link with that specific pod. Only required when direction is set to `both` or `from`     |
+| **target_annotations_selectors** | string |  | No       | Target Annotation Selectors | Comma-separated list of key=value pairs to limit the latency on the link with that specific pod. Only required when direction is set to `both` or `from`      |
 | **target_mode** | string | one    | No       | Target Mode | Target Mode of fault injection: `one`, `all`, `fixed`, `fixed-percent`, `random-max-percent`     |
 | **target_mode_value** | string |     | No       | Target Mode Value | Value depending on the mode above    |
 
