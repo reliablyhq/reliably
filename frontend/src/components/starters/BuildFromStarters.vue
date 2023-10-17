@@ -883,11 +883,6 @@
         </button>
       </section>
     </div>
-    <div>
-      <pre>
-        {{ JSON.stringify(experiment, null, 2) }}
-      </pre>
-    </div>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
   <ModalWindow
@@ -1543,6 +1538,7 @@ function addRelatedActivities(ids?: string[], block?: ActivityBlock) {
         index,
         relatedActivitiesTemplates.value[a.name] as Template
       );
+      suffixCounter.value++;
     });
   }
   closeRelatedActivities();
