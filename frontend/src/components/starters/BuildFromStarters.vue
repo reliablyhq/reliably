@@ -1538,6 +1538,7 @@ function addRelatedActivities(ids?: string[], block?: ActivityBlock) {
         index,
         relatedActivitiesTemplates.value[a.name] as Template
       );
+      suffixCounter.value++;
     });
   }
   closeRelatedActivities();
@@ -1906,7 +1907,6 @@ async function handleInsertActivity(
     const suffixNumber: string = `${suffixCounter.value
       .toString()
       .padStart(3, "0")}`;
-
     if (to === "method") {
       fullModeTemplate.value.method.splice(index, 0, {
         template: templateToInsert,
@@ -2209,34 +2209,34 @@ function updateFullModeConfiguration(
       }
       if (value !== null && value !== undefined) {
         experiment.value.configuration[suffixedKey] = {
-          key: suffixedKey.toUpperCase(),
+          key: `RELIABLY_PARAM_${suffixedKey.toUpperCase()}`,
           type: "env",
           env_var_type: evt,
           default: value,
         };
       } else if (evt === "int" || evt === "float" || evt === "bool") {
         experiment.value.configuration[suffixedKey] = {
-          key: suffixedKey.toUpperCase(),
+          key: `RELIABLY_PARAM_${suffixedKey.toUpperCase()}`,
           type: "env",
           env_var_type: evt,
         };
       } else if (evt === "str") {
         experiment.value.configuration[suffixedKey] = {
-          key: suffixedKey.toUpperCase(),
+          key: `RELIABLY_PARAM_${suffixedKey.toUpperCase()}`,
           type: "env",
           env_var_type: evt,
           default: "",
         };
       } else if (evt === "json") {
         experiment.value.configuration[suffixedKey] = {
-          key: suffixedKey.toUpperCase(),
+          key: `RELIABLY_PARAM_${suffixedKey.toUpperCase()}`,
           type: "env",
           env_var_type: evt,
           default: null,
         };
       } else {
         experiment.value.configuration[suffixedKey] = {
-          key: suffixedKey.toUpperCase(),
+          key: `RELIABLY_PARAM_${suffixedKey.toUpperCase()}`,
           type: "env",
           env_var_type: evt,
         };
