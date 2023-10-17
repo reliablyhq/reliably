@@ -883,6 +883,11 @@
         </button>
       </section>
     </div>
+    <div>
+      <pre>
+      {{ JSON.stringify(experiment, null, 2) }}
+      </pre>
+    </div>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
   <ModalWindow
@@ -1131,6 +1136,8 @@ async function setExperiment() {
       // We're suffixing experiment configuration entries
       // and corresponding method arguments
       const tmp = experiment.value!.configuration![k];
+      console.log("this is from the first experiment");
+      console.log(tmp);
       let newKey: string = `${k}_M001`;
       if (starterType.value === "hypothesis") {
         newKey = `${k}_H001`;
@@ -1892,6 +1899,9 @@ async function handleInsertActivity(
   index: number,
   template?: Template
 ) {
+  console.log("handleInsertActivity");
+  console.log("provided template");
+  console.log(template);
   let templateToInsert: Template | null = null;
   if (id) {
     await fetchActionTemplate(id);
@@ -1906,7 +1916,8 @@ async function handleInsertActivity(
     const suffixNumber: string = `${suffixCounter.value
       .toString()
       .padStart(3, "0")}`;
-
+    console.log("we'll be inserting this template");
+    console.log(templateToInsert);
     if (to === "method") {
       fullModeTemplate.value.method.splice(index, 0, {
         template: templateToInsert,
@@ -2154,8 +2165,14 @@ function updateFullModeConfiguration(
   suffix: string | undefined
 ) {
   if (experiment.value?.configuration !== undefined) {
+    console.log("original key");
+    console.log(key);
+    console.log("suffixedKey");
     const suffixedKey: string = `${key}_${suffix}`;
+    console.log(suffixedKey);
     const target = experiment.value.configuration[suffixedKey];
+    console.log("target");
+    console.log(target);
     if (
       hasProp(target as object, "type") &&
       (target as EnvConfiguration).type === "env"
@@ -2208,35 +2225,36 @@ function updateFullModeConfiguration(
         evt = "json";
       }
       if (value !== null && value !== undefined) {
+        console.log("I'm here");
         experiment.value.configuration[suffixedKey] = {
-          key: suffixedKey.toUpperCase(),
+          key: `RELIABLY_PARAM_${suffixedKey.toUpperCase()}`,
           type: "env",
           env_var_type: evt,
           default: value,
         };
       } else if (evt === "int" || evt === "float" || evt === "bool") {
         experiment.value.configuration[suffixedKey] = {
-          key: suffixedKey.toUpperCase(),
+          key: `RELIABLY_PARAM_${suffixedKey.toUpperCase()}`,
           type: "env",
           env_var_type: evt,
         };
       } else if (evt === "str") {
         experiment.value.configuration[suffixedKey] = {
-          key: suffixedKey.toUpperCase(),
+          key: `RELIABLY_PARAM_${suffixedKey.toUpperCase()}`,
           type: "env",
           env_var_type: evt,
           default: "",
         };
       } else if (evt === "json") {
         experiment.value.configuration[suffixedKey] = {
-          key: suffixedKey.toUpperCase(),
+          key: `RELIABLY_PARAM_${suffixedKey.toUpperCase()}`,
           type: "env",
           env_var_type: evt,
           default: null,
         };
       } else {
         experiment.value.configuration[suffixedKey] = {
-          key: suffixedKey.toUpperCase(),
+          key: `RELIABLY_PARAM_${suffixedKey.toUpperCase()}`,
           type: "env",
           env_var_type: evt,
         };
