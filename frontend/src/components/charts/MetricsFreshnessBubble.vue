@@ -258,8 +258,8 @@ const chartOptions = ref({
         display: true,
         text: "Freshness",
       },
-      min: 0,
-      max: 100,
+      suggestedMin: -10,
+      suggestedMax: 110,
       // grid: {
       //   display: false,
       // },
