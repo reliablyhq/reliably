@@ -1,7 +1,7 @@
 <template>
   <p>You are about to delete an environment. This action cannot be undone.</p>
   <p>Type 'DELETE' to proceed.</p>
-  <form class="form">
+  <form class="form" @submit.prevent="proceed">
     <div class="inputWrapper">
       <label for="confirmDelete"></label>
       <input
@@ -45,20 +45,22 @@ const cancel = () => {
 };
 
 const proceed = async () => {
-  let s: boolean = await deleteEnvironment(id.value);
-  if (s) {
-    if (inPlace?.value === true) {
-      let p: number = 1;
-      if (page !== undefined && page.value) {
-        p = page.value;
+  if (confirmation.value === "DELETE") {
+    let s: boolean = await deleteEnvironment(id.value);
+    if (s) {
+      if (inPlace?.value === true) {
+        let p: number = 1;
+        if (page !== undefined && page.value) {
+          p = page.value;
+        }
+        await fetchEnvironments(p);
+        emit("close");
+      } else {
+        window.location.replace("/environments");
       }
-      await fetchEnvironments(p);
-      emit("close");
     } else {
-      window.location.replace("/environments");
+      emit("close");
     }
-  } else {
-    emit("close");
   }
 };
 </script>

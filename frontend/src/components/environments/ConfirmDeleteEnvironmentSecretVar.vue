@@ -1,7 +1,7 @@
 <template>
   <p>You are about to delete a {{ type }}. This action cannot be undone.</p>
   <p>Type 'DELETE' to proceed.</p>
-  <form class="form">
+  <form class="form" @submit.prevent="proceed">
     <div class="inputWrapper">
       <label for="confirmDelete"></label>
       <input
@@ -50,18 +50,24 @@ const cancel = () => {
 };
 
 const proceed = async () => {
-  let key: string = "";
-  if (type.value === "secret") {
-    key = (target.value as Secret).key;
-  } else if (type.value === "variable") {
-    key = (target.value as Var).var_name;
-  }
-  let s: boolean = await deleteEnvironmentSecretVar(key, type.value, env.value);
-  if (s) {
-    emit("refresh-environment");
-    emit("close");
-  } else {
-    emit("close");
+  if (confirmation.value === "DELETE") {
+    let key: string = "";
+    if (type.value === "secret") {
+      key = (target.value as Secret).key;
+    } else if (type.value === "variable") {
+      key = (target.value as Var).var_name;
+    }
+    let s: boolean = await deleteEnvironmentSecretVar(
+      key,
+      type.value,
+      env.value
+    );
+    if (s) {
+      emit("refresh-environment");
+      emit("close");
+    } else {
+      emit("close");
+    }
   }
 };
 </script>
