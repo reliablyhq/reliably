@@ -1,7 +1,7 @@
 <template>
   <p>You are about to delete a plan. This action cannot be undone.</p>
   <p>Type 'DELETE' to proceed.</p>
-  <form class="form">
+  <form class="form" @submit.prevent="proceed">
     <div class="inputWrapper">
       <label for="confirmDelete"></label>
       <input
@@ -46,19 +46,21 @@ const cancel = () => {
 };
 
 const proceed = async () => {
-  await deletePlan(id.value);
-  if (store !== undefined && store.value !== undefined) {
-    await fetchRelatedPlans(store.value.id, store.value.name);
-    emit("close");
-  } else if (inPlace?.value === true) {
-    let p: number = 1;
-    if (page !== undefined && page.value) {
-      p = page.value;
+  if (confirmation.value === "DELETE") {
+    await deletePlan(id.value);
+    if (store !== undefined && store.value !== undefined) {
+      await fetchRelatedPlans(store.value.id, store.value.name);
+      emit("close");
+    } else if (inPlace?.value === true) {
+      let p: number = 1;
+      if (page !== undefined && page.value) {
+        p = page.value;
+      }
+      await fetchPlans(p);
+      emit("close");
+    } else {
+      window.location.replace("/plans/");
     }
-    await fetchPlans(p);
-    emit("close");
-  } else {
-    window.location.replace("/plans/");
   }
 };
 </script>

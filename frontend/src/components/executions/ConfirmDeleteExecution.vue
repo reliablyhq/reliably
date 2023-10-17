@@ -1,7 +1,7 @@
 <template>
   <p>You are about to delete an execution. This action cannot be undone.</p>
   <p>Type 'DELETE' to proceed.</p>
-  <form class="form">
+  <form class="form" @submit.prevent="proceed">
     <div class="inputWrapper">
       <label for="confirmDelete"></label>
       <input
@@ -48,25 +48,27 @@ const cancel = () => {
 };
 
 const proceed = async () => {
-  await deleteExecution(id.value, exp.value);
-  if (inPlace?.value === true) {
-    let p: number = 1;
-    if (page !== undefined && page.value) {
-      p = page.value;
+  if (confirmation.value === "DELETE") {
+    await deleteExecution(id.value, exp.value);
+    if (inPlace?.value === true) {
+      let p: number = 1;
+      if (page !== undefined && page.value) {
+        p = page.value;
+      }
+      await fetchExecutions(p);
+      emit("close");
+    } else if (onExp !== undefined && onExp.value === true) {
+      let p: number = 1;
+      if (page !== undefined && page.value) {
+        p = page.value;
+      }
+      await fetchExecutions(p, exp.value);
+      emit("close");
+    } else if (toExp?.value === true) {
+      window.location.replace(`/experiments/?view=${exp}`);
+    } else {
+      window.location.replace("/executions/");
     }
-    await fetchExecutions(p);
-    emit("close");
-  } else if (onExp !== undefined && onExp.value === true) {
-    let p: number = 1;
-    if (page !== undefined && page.value) {
-      p = page.value;
-    }
-    await fetchExecutions(p, exp.value);
-    emit("close");
-  } else if (toExp?.value === true) {
-    window.location.replace(`/experiments/?view=${exp}`);
-  } else {
-    window.location.replace("/executions/");
   }
 };
 </script>

@@ -2,7 +2,7 @@
   <p>You are about to delete an experiment. This action cannot be undone.</p>
   <p>Deleting an experiment will also delete all associated executions.</p>
   <p>Type 'DELETE' to proceed.</p>
-  <form class="form">
+  <form class="form" @submit.prevent="proceed">
     <div class="inputWrapper">
       <label for="confirmDelete"></label>
       <input
@@ -13,8 +13,11 @@
       />
     </div>
     <div class="inputWrapper">
-      <button @click.prevent="cancel" class="button">Cancel</button>
+      <button type="button" @click.prevent="cancel" class="button">
+        Cancel
+      </button>
       <button
+        type="button"
         @click.prevent="proceed"
         class="button button--destructive"
         :disabled="confirmation !== 'DELETE'"
@@ -47,20 +50,22 @@ const cancel = () => {
 };
 
 const proceed = async () => {
-  let s: boolean = await deleteExperiment(id.value);
-  if (s) {
-    if (inPlace?.value === true) {
-      let p: number = 1;
-      if (page !== undefined && page.value) {
-        p = page.value;
+  if (confirmation.value === "DELETE") {
+    let s: boolean = await deleteExperiment(id.value);
+    if (s) {
+      if (inPlace?.value === true) {
+        let p: number = 1;
+        if (page !== undefined && page.value) {
+          p = page.value;
+        }
+        await fetchExperiments(p);
+        emit("close");
+      } else {
+        window.location.replace("/experiments/");
       }
-      await fetchExperiments(p);
-      emit("close");
     } else {
-      window.location.replace("/experiments/");
+      emit("close");
     }
-  } else {
-    emit("close");
   }
 };
 </script>

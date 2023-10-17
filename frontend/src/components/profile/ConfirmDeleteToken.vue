@@ -5,7 +5,7 @@
     to stop functioning.
   </p>
   <p>Type 'DELETE' to proceed.</p>
-  <form class="form">
+  <form class="form" @submit.prevent="proceed">
     <div class="inputWrapper">
       <label for="confirmDelete"></label>
       <input
@@ -49,9 +49,11 @@ const cancel = () => {
 };
 
 const proceed = async () => {
-  await deleteToken(id.value, org.value);
-  await fetchTokens();
-  emit("close");
+  if (confirmation.value === "DELETE") {
+    await deleteToken(id.value, org.value);
+    await fetchTokens();
+    emit("close");
+  }
 };
 </script>
 
