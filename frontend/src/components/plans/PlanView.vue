@@ -441,7 +441,7 @@ async function handleMultiButtonAction(action: string) {
     displayDelete();
   } else if (action === "rerun") {
     await rerunPlan(p.value!.id);
-    forcedStatus.value = "re-running...";
+    forcedStatus.value = "rerunning";
     refreshInterval = setInterval(refreshPlan, 10000);
   }
 }
@@ -523,7 +523,11 @@ const closeDelete = () => {
 
 let refreshInterval: ReturnType<typeof setInterval>;
 async function refreshPlan(): Promise<void> {
-  resetForcedStatus();
+  if (p.value!.status === "created") {
+    // When re-running a plan, it's status might still be "Completed" on the
+    // first refresh. If it's the case, we force it to still display "Re-running..."
+    resetForcedStatus();
+  }
   await getPlan();
   getLastNext();
   if (p.value?.executions_count) {

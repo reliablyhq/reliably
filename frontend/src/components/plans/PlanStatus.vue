@@ -24,7 +24,10 @@ const { status } = toRefs(props);
 const statusClass = computed<string>(() => {
   if (status.value.status === "creating") {
     return "planStatus--creating";
-  } else if (status.value.status === "created") {
+  } else if (
+    status.value.status === "created" ||
+    status.value.status === "rerunning"
+  ) {
     return "planStatus--scheduled";
   } else if (
     status.value.status === "creation error" ||
@@ -86,6 +89,8 @@ const statusLabel = computed<string>(() => {
     return "Resuming";
   } else if (status.value.status === "deleting") {
     return "Deleting";
+  } else if (status.value.status === "rerunning") {
+    return "Re-running...";
   } else {
     return "Unknown";
   }
