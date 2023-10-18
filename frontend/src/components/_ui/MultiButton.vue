@@ -47,12 +47,13 @@ const emit = defineEmits<{
 
 const multiButton = ref();
 
-onClickOutside(multiButton, (event) => {
+onClickOutside(multiButton, () => {
   multiButton.value.removeAttribute("open");
 });
 
 function handleAction(action: string) {
   emit("emitAction", action);
+  multiButton.value.removeAttribute("open");
 }
 </script>
 
