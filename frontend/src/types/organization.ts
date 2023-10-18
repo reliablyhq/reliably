@@ -10,6 +10,13 @@ export interface OrganizationUsersPayload {
   items: OrganizationUser[];
 }
 
+export interface OrganizationUsersPage {
+  page: number;
+  users: OrganizationUser[];
+  total: number;
+  state: string;
+}
+
 export interface OrganizationUsers {
   users: OrganizationUser[];
   state: string;

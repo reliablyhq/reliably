@@ -86,7 +86,7 @@
       </dl>
     </section>
 
-    <section class="billingUsers">
+    <section class="billingUsers" ref="billingUsers">
       <h2>Team Members</h2>
       <ul class="usersList tableList">
         <li class="tableList__row tableList__row--header">
@@ -276,6 +276,11 @@ const remaining = computed<RemainingForUi>(() => {
 });
 
 const usersList = useStore(users);
+const usersPage = ref<number>(1);
+const billingUsers = ref(null); // The template element
+async function getUsers() {
+  await fetchUsers(usersPage.value);
+}
 
 const areInvitationsDisabled = computed<boolean>(() => {
   return currentSub.value.plan.name === "free";
@@ -332,6 +337,11 @@ async function handleURLParams() {
     subscriptionId = params.get("orgid")!;
   }
 
+  if (params.has("users")) {
+    usersPage.value = parseInt(params.get("users")!);
+    (billingUsers.value! as HTMLElement).scrollIntoView();
+  }
+
   // Redirect if not in right organization
   if (
     subscriptionStatus !== "" &&
@@ -377,7 +387,7 @@ onMounted(async () => {
     await setOrganizationName();
   }
   await fetchCurrentSubscription();
-  await fetchUsers();
+  await getUsers();
   await getInvitationLink();
   updateDisplayedLink();
 });
