@@ -883,6 +883,11 @@
         </button>
       </section>
     </div>
+    <div>
+      <pre>
+        {{ JSON.stringify(experiment, null, 2) }}
+      </pre>
+    </div>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
   <ModalWindow
@@ -1576,6 +1581,16 @@ function discardActivitiesFromAssistant(block?: ActivityBlock, ids?: string[]) {
   closeRelatedAssistant();
 }
 
+// We sometimes have to hold the configuration to prevent it being overwritten
+// when moving items, or when inserting an item before another one.
+function holdConfiguration() {
+  if (experiment.value?.configuration) {
+    configurationHolder.value = JSON.parse(
+      JSON.stringify(experiment.value?.configuration)
+    );
+  }
+}
+
 // Drag and drop
 // moveActivityTo is used to temporarily store an activity destination
 // when it's moved from one stream ("block") to another
@@ -1741,11 +1756,7 @@ function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
 const timestamp = ref<number>(0);
 const configurationHolder = ref<Configuration | null>(null);
 function onDragStart() {
-  if (experiment.value?.configuration) {
-    configurationHolder.value = JSON.parse(
-      JSON.stringify(experiment.value?.configuration)
-    );
-  }
+  holdConfiguration();
 }
 
 function onDragEnd() {
@@ -1757,6 +1768,7 @@ function onDragEnd() {
 // Get the internal value of the component
 // from the stored experiment configuration
 function forceInternal(suffixedKey: string): string | null {
+  console.log("forceInternal:", suffixedKey);
   if (configurationHolder.value) {
     if (configurationHolder.value[suffixedKey]) {
       return (configurationHolder.value[suffixedKey] as EnvConfiguration)
@@ -1893,6 +1905,19 @@ async function handleInsertActivity(
   index: number,
   template?: Template
 ) {
+  // This will be useful if we insert an activity before another one
+  holdConfiguration();
+  console.log("A");
+  if (
+    experiment.value?.configuration &&
+    experiment.value?.configuration["virtual_service_name_M002"]
+  ) {
+    console.log(
+      experiment.value?.configuration["virtual_service_name_M002"].default
+    );
+  } else {
+    console.log("undefined");
+  }
   let templateToInsert: Template | null = null;
   if (id) {
     await fetchActionTemplate(id);
@@ -1903,11 +1928,33 @@ async function handleInsertActivity(
     templateToInsert = template;
   }
   if (templateToInsert) {
+    console.log("B");
+    if (
+      experiment.value?.configuration &&
+      experiment.value?.configuration["virtual_service_name_M002"]
+    ) {
+      console.log(
+        experiment.value?.configuration["virtual_service_name_M002"].default
+      );
+    } else {
+      console.log("undefined");
+    }
     const fieldsStatus = setRequiredFieldStatus(templateToInsert);
     const suffixNumber: string = `${suffixCounter.value
       .toString()
       .padStart(3, "0")}`;
     if (to === "method") {
+      console.log("C");
+      if (
+        experiment.value?.configuration &&
+        experiment.value?.configuration["virtual_service_name_M002"]
+      ) {
+        console.log(
+          experiment.value?.configuration["virtual_service_name_M002"].default
+        );
+      } else {
+        console.log("undefined");
+      }
       fullModeTemplate.value.method.splice(index, 0, {
         template: templateToInsert,
         suffix: `M${suffixNumber}`,
@@ -1917,6 +1964,17 @@ async function handleInsertActivity(
       const activity = JSON.parse(
         JSON.stringify(templateToInsert.manifest.spec.template.method![0])
       );
+      console.log("D");
+      if (
+        experiment.value?.configuration &&
+        experiment.value?.configuration["virtual_service_name_M002"]
+      ) {
+        console.log(
+          experiment.value?.configuration["virtual_service_name_M002"].default
+        );
+      } else {
+        console.log("undefined");
+      }
       if (activity.provider.arguments) {
         Object.keys(activity.provider.arguments).forEach((k) => {
           const value = (
@@ -1941,6 +1999,17 @@ async function handleInsertActivity(
         0,
         activity as Probe | Action
       );
+      console.log("E");
+      if (
+        experiment.value?.configuration &&
+        experiment.value?.configuration["virtual_service_name_M002"]
+      ) {
+        console.log(
+          experiment.value?.configuration["virtual_service_name_M002"].default
+        );
+      } else {
+        console.log("undefined");
+      }
     } else if (to === "warmup") {
       fullModeTemplate.value.warmup.splice(index, 0, {
         template: templateToInsert,
@@ -2023,6 +2092,20 @@ async function handleInsertActivity(
       }
       experiment.value?.rollbacks!.splice(index, 0, activity as Action);
     }
+    console.log("F");
+    if (
+      experiment.value?.configuration &&
+      experiment.value?.configuration["virtual_service_name_M002"]
+    ) {
+      console.log(
+        experiment.value?.configuration["virtual_service_name_M002"].default
+      );
+    } else {
+      console.log("undefined");
+    }
+    // Force refresh to re-inject existing values
+    // that might have been overwritten
+    timestamp.value = new Date().valueOf();
   }
   if (id) {
     // Template was inserted by the user, not by the assistant
@@ -2153,6 +2236,7 @@ function updateFullModeConfiguration(
   newStatus: boolean,
   suffix: string | undefined
 ) {
+  console.log(`updating for ${key} with ${value}`);
   if (experiment.value?.configuration !== undefined) {
     const suffixedKey: string = `${key}_${suffix}`;
     const target = experiment.value.configuration[suffixedKey];
