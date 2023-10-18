@@ -526,6 +526,9 @@ async function refreshPlan(): Promise<void> {
   resetForcedStatus();
   await getPlan();
   getLastNext();
+  if (p.value?.executions_count) {
+    await fetchPlanExecutions(p.value!.id, executionsPage.value);
+  }
   if (
     computedStatus.value.status === "completed" ||
     computedStatus.value.status === "creation error" ||
