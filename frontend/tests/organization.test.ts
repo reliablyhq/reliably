@@ -24,6 +24,7 @@ import { organizationToken } from "../src/stores/user";
 import type {
   OrganizationUser,
   OrganizationUsers,
+  OrganizationUsersPage,
   OrganizationUsersPayload,
   InvitationLink,
   InvitationLinkPayload,
@@ -51,15 +52,17 @@ test("fetch users", async () => {
   const mockResponse: OrganizationUsersPayload = JSON.parse(
     readFileSync(join(__dirname, "./data/organization/users.json"), "utf-8")
   );
-  const expected: OrganizationUsers = {
+  const expected: OrganizationUsersPage = {
+    page: 1,
     users: mockResponse.items,
+    total: 1,
     state: "ready",
   };
   fetchMock.mock(
     "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/users",
     mockResponse
   );
-  await fetchUsers();
+  await fetchUsers(1);
   const x = users.get();
   assert.equal(x, expected);
   fetchMock.restore();
@@ -71,7 +74,7 @@ test("catch error while fetching users", async () => {
     "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/users",
     404
   );
-  await fetchUsers();
+  await fetchUsers(1);
   const x: Notification[] = notifications.get();
   assert.equal(x.length, notificationsBefore.length + 1);
   assert.equal(x[x.length - 1].title, "Users couldn't be fetched");
@@ -95,7 +98,7 @@ test("remove user", async () => {
     mockResponseBefore,
     { overwriteRoutes: true }
   );
-  await fetchUsers();
+  await fetchUsers(1);
   const before: OrganizationUsers = users.get();
   fetchMock.mock(
     `https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/users/${idToRemove}`,
@@ -108,7 +111,7 @@ test("remove user", async () => {
     mockResponseAfter,
     { overwriteRoutes: true }
   );
-  await fetchUsers();
+  await fetchUsers(1);
   const after: OrganizationUsers = users.get();
   const x: number = before.users.length - after.users.length;
   assert.equal(x, 1); // We have deleted something
@@ -116,7 +119,7 @@ test("remove user", async () => {
   const y = after.users.findIndex((u: OrganizationUser) => {
     u.id === idToRemove;
   });
-  assert.equal(y, expected); // Deployment can't be found
+  assert.equal(y, expected); // User can't be found
 });
 
 test("catch error while removing user", async () => {
