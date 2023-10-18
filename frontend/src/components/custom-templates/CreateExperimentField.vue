@@ -116,7 +116,7 @@ const props = defineProps<{
   configuration: TemplateField;
   index: number;
   suffix?: string;
-  forceInternal: string | boolean | number | object | null;
+  forceInternal: string | boolean | number | object | null | undefined;
   previewMode?: boolean;
 }>();
 const { configuration, index, suffix, forceInternal, previewMode } =
@@ -226,7 +226,9 @@ const envVarType = computed<string | null>(() => {
 
 function refreshInternals() {
   const isForced: boolean =
-    forceInternal !== undefined && forceInternal.value !== null;
+    forceInternal !== undefined &&
+    forceInternal.value !== null &&
+    forceInternal.value !== undefined;
   const hasConfig: boolean =
     configuration.value.default !== null &&
     configuration.value.default !== undefined;

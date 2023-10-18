@@ -883,6 +883,11 @@
         </button>
       </section>
     </div>
+    <div>
+      <pre>
+        {{ JSON.stringify(experiment, null, 2) }}
+      </pre>
+    </div>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
   <ModalWindow
@@ -1576,6 +1581,16 @@ function discardActivitiesFromAssistant(block?: ActivityBlock, ids?: string[]) {
   closeRelatedAssistant();
 }
 
+// We sometimes have to hold the configuration to prevent it being overwritten
+// when moving items, or when inserting an item before another one.
+function holdConfiguration() {
+  if (experiment.value?.configuration) {
+    configurationHolder.value = JSON.parse(
+      JSON.stringify(experiment.value?.configuration)
+    );
+  }
+}
+
 // Drag and drop
 // moveActivityTo is used to temporarily store an activity destination
 // when it's moved from one stream ("block") to another
@@ -1741,11 +1756,7 @@ function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
 const timestamp = ref<number>(0);
 const configurationHolder = ref<Configuration | null>(null);
 function onDragStart() {
-  if (experiment.value?.configuration) {
-    configurationHolder.value = JSON.parse(
-      JSON.stringify(experiment.value?.configuration)
-    );
-  }
+  holdConfiguration();
 }
 
 function onDragEnd() {
@@ -1893,6 +1904,8 @@ async function handleInsertActivity(
   index: number,
   template?: Template
 ) {
+  // This will be useful if we insert an activity before another one
+  holdConfiguration();
   let templateToInsert: Template | null = null;
   if (id) {
     await fetchActionTemplate(id);
@@ -2023,6 +2036,9 @@ async function handleInsertActivity(
       }
       experiment.value?.rollbacks!.splice(index, 0, activity as Action);
     }
+    // Force refresh to re-inject existing values
+    // that might have been overwritten
+    timestamp.value = new Date().valueOf();
   }
   if (id) {
     // Template was inserted by the user, not by the assistant
