@@ -1,9 +1,11 @@
+
 // Do not remove the (empty) line above it helps with code coverage in c8
 import { atom, action, map, actionFor, task } from "nanostores";
 import type {
   OrganizationUser,
   OrganizationUsersPayload,
   OrganizationUsers,
+  OrganizationUsersPage,
   InvitationLinkPayload,
   InvitationLink,
 } from "@/types/organization";
@@ -19,27 +21,34 @@ const baseApiUrl: string =
   import.meta.env === undefined
     ? "https://62ff903e9350a1e548e1952e.mockapi.io/api"
     : import.meta.env.PUBLIC_API_URL;
+
+const useMockApi =
+  baseApiUrl === "https://62ff903e9350a1e548e1952e.mockapi.io/api";
+
+const apiUrlPrefix: string = useMockApi ? "&limit=10" : "";
 /* c8 ignore stop */
 
 const context = useStore(organizationToken);
 
-export const users = map<OrganizationUsers>({
+export const users = map<OrganizationUsersPage>({
+  page: 0,
   users: [],
+  total: 0,
   state: "empty",
 });
 
 export const updateUsers = action(
   users,
   "updateUsers",
-  async (store, data: OrganizationUsers) => {
+  async (store, data: OrganizationUsersPage) => {
     store.set(data);
     return store.get();
   }
 );
 
-export const fetchUsers = async () => {
+export const fetchUsers = async (page: number) => {
   increaseLoaderCounter();
-  const url = `${baseApiUrl}/organization/${context.value}/users`;
+  const url = `${baseApiUrl}/organization/${context.value}/users?page=${page}${apiUrlPrefix}`;
   try {
     const response = await fetch(url);
     if (response.status === 403) {
@@ -48,8 +57,10 @@ export const fetchUsers = async () => {
       throw new Error(response.statusText);
     } else {
       const e: OrganizationUsersPayload = await response.json();
-      let data: OrganizationUsers = {
+      let data: OrganizationUsersPage = {
+        page: page,
         users: e.items,
+        total: e.count,
         state: "ready",
       };
       updateUsers(data);
