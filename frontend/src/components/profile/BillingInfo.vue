@@ -102,6 +102,7 @@
           :key="user.id"
         />
       </ul>
+      <Pager v-if="usersList.total > 10" :page="pagerData" />
     </section>
 
     <section class="invitationLink">
@@ -183,11 +184,14 @@ import {
 } from "@/stores/organization";
 import { addNotification } from "@/stores/notifications";
 
+import type { PagerData } from "@/types/pager";
+
 import UserPreview from "@/components/profile/UserPreview.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import PlanUpgrade from "@/components/profile/PlanUpgrade.vue";
 import HelpCircle from "@/components/svg/HelpCircle.vue";
 import CloseIcon from "@/components/svg/CloseIcon.vue";
+import Pager from "@/components/_ui/Pager.vue";
 
 import type { RemainingForUi } from "@/types/subscriptions";
 import type { Notification } from "@/types/ui-types";
@@ -278,9 +282,25 @@ const remaining = computed<RemainingForUi>(() => {
 const usersList = useStore(users);
 const usersPage = ref<number>(1);
 const billingUsers = ref(null); // The template element
+const pagerData = ref<PagerData>({
+  currentPage: 1,
+  lastPage: 1,
+  urlBase: "",
+});
+
 async function getUsers() {
   await fetchUsers(usersPage.value);
+  (billingUsers.value! as HTMLElement).scrollIntoView(true);
 }
+
+const getpagerData = () => {
+  let pager: PagerData = {
+    currentPage: usersPage.value!,
+    lastPage: Math.ceil(usersList.value.total / 10),
+    urlBase: "/settings/organization/?users=",
+  };
+  pagerData.value = pager;
+};
 
 const areInvitationsDisabled = computed<boolean>(() => {
   return currentSub.value.plan.name === "free";
@@ -339,7 +359,6 @@ async function handleURLParams() {
 
   if (params.has("users")) {
     usersPage.value = parseInt(params.get("users")!);
-    (billingUsers.value! as HTMLElement).scrollIntoView();
   }
 
   // Redirect if not in right organization
@@ -388,6 +407,7 @@ onMounted(async () => {
   }
   await fetchCurrentSubscription();
   await getUsers();
+  getpagerData();
   await getInvitationLink();
   updateDisplayedLink();
 });
