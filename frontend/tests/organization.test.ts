@@ -55,11 +55,11 @@ test("fetch users", async () => {
   const expected: OrganizationUsersPage = {
     page: 1,
     users: mockResponse.items,
-    total: 1,
+    total: 4,
     state: "ready",
   };
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/users",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/users?page=1&limit=10",
     mockResponse
   );
   await fetchUsers(1);
@@ -71,7 +71,7 @@ test("fetch users", async () => {
 test("catch error while fetching users", async () => {
   const notificationsBefore: Notification[] = notifications.get();
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/users",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/users?page=1&limit=10",
     404
   );
   await fetchUsers(1);
@@ -94,7 +94,7 @@ test("remove user", async () => {
     )
   );
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/users",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/users?page=1&limit=10",
     mockResponseBefore,
     { overwriteRoutes: true }
   );
@@ -107,7 +107,7 @@ test("remove user", async () => {
   );
   await removeUser(idToRemove, nameToRemove);
   fetchMock.mock(
-    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/users",
+    "https://62ff903e9350a1e548e1952e.mockapi.io/api/organization/1/users?page=1&limit=10",
     mockResponseAfter,
     { overwriteRoutes: true }
   );
