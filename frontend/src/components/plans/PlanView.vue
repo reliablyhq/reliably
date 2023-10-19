@@ -521,17 +521,23 @@ const closeDelete = () => {
   isDeleteDisplayed.value = false;
 };
 
+const expectingExecution = ref<boolean>(false);
+
 let refreshInterval: ReturnType<typeof setInterval>;
 async function refreshPlan(): Promise<void> {
-  if (p.value!.status === "created") {
+  if (p.value!.status === "created" || p.value!.status === "running") {
     // When re-running a plan, it's status might still be "Completed" on the
-    // first refresh. If it's the case, we force it to still display "Re-running..."
+    // first refresh. If it's the case, we force it to still display
+    // "Re-running..."
     resetForcedStatus();
   }
   await getPlan();
   getLastNext();
   if (p.value?.executions_count) {
     await fetchPlanExecutions(p.value!.id, executionsPage.value);
+  }
+  if (computedStatus.value.status === "running") {
+    expectingExecution.value = false;
   }
   if (
     computedStatus.value.status === "creation error" ||
@@ -543,18 +549,25 @@ async function refreshPlan(): Promise<void> {
     if (p.value!.definition.schedule.type === "now") {
       clearInterval(refreshInterval);
     } else if (p.value!.definition.schedule.type === "cron") {
+      forcedStatus.value = "scheduled";
       const n = getPlanNextRun(p.value?.definition.schedule, null, "date");
       const now = dayjs();
       const when = -1 * now.diff(n, "minute");
       console.log("when");
       console.log(when);
       if (when > 1) {
-        // Next run is in more than on minute.
-        // No need to refresh every 10 seconds.
-        clearInterval(refreshInterval);
-        // We'll one minute before next planned run.
-        refreshInterval = setInterval(refreshPlan, 60000 + (when - 1));
+        if (expectingExecution.value === false) {
+          // Next run is in more than on minute.
+          // No need to refresh every 10 seconds.
+          clearInterval(refreshInterval);
+          // We'll one minute before next planned run.
+          refreshInterval = setInterval(refreshPlan, 60000 + (when - 1));
+        }
       } else {
+        // More often than not, the cron "resets" (meaning when > 1) before the
+        // execution actualy starts and the plan status is changed. In this
+        // case, we stil want to continue fetching every 10 seconds.
+        expectingExecution.value = true;
         clearInterval(refreshInterval);
         refreshInterval = setInterval(refreshPlan, 10000);
       }
