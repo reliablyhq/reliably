@@ -545,7 +545,7 @@ async function refreshPlan(): Promise<void> {
     } else if (p.value!.definition.schedule.type === "cron") {
       const n = getPlanNextRun(p.value?.definition.schedule, null, "date");
       const now = dayjs();
-      const when = Math.abs(now.diff(n, "minute"));
+      const when = -1 * now.diff(n, "minute");
       console.log("when");
       console.log(when);
       if (when > 1) {
