@@ -555,6 +555,7 @@ async function refreshPlan(): Promise<void> {
         // We'll one minute before next planned run.
         refreshInterval = setInterval(refreshPlan, 60000 + (when - 1));
       } else {
+        clearInterval(refreshInterval);
         refreshInterval = setInterval(refreshPlan, 10000);
       }
     }
