@@ -57,7 +57,10 @@ const statusClass = computed<string>(() => {
 const statusLabel = computed<string>(() => {
   if (status.value.status === "creating") {
     return "Creating...";
-  } else if (status.value.status === "created") {
+  } else if (
+    status.value.status === "created" ||
+    status.value.status === "scheduled"
+  ) {
     return status.value.error === null ? "Scheduled" : "Error after creation";
   } else if (status.value.status === "creation error") {
     return status.value.error === null

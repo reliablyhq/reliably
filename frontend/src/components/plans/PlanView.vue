@@ -538,6 +538,7 @@ async function refreshPlan(): Promise<void> {
   }
   if (computedStatus.value.status === "running") {
     expectingExecution.value = false;
+    resetForcedStatus();
   }
   if (
     computedStatus.value.status === "creation error" ||
@@ -553,8 +554,6 @@ async function refreshPlan(): Promise<void> {
       const n = getPlanNextRun(p.value?.definition.schedule, null, "date");
       const now = dayjs();
       const when = -1 * now.diff(n, "minute");
-      console.log("when");
-      console.log(when);
       if (when > 1) {
         if (expectingExecution.value === false) {
           // Next run is in more than on minute.
