@@ -164,7 +164,6 @@
           </div>
         </li>
       </ul>
-      <Pager v-if="planExecs.total > 10" :page="pagerData" />
     </section>
     <section class="planExecutions">
       <h2>Executions</h2>
