@@ -533,7 +533,6 @@ async function refreshPlan(): Promise<void> {
   if (p.value?.executions_count) {
     await fetchPlanExecutions(p.value!.id, executionsPage.value);
   }
-  refreshInterval = setInterval(refreshPlan, 10000);
   if (
     computedStatus.value.status === "creation error" ||
     computedStatus.value.status === "deletion error" ||
@@ -550,8 +549,9 @@ async function refreshPlan(): Promise<void> {
       if (when > 1) {
         // Next run is in more than on minute.
         // No need to refresh every 10 seconds.
-        // We'll refresh every minute.
-        refreshInterval = setInterval(refreshPlan, 60000);
+        clearInterval(refreshInterval);
+        // We'll one minute before next planned run.
+        refreshInterval = setInterval(refreshPlan, 60000 + (when - 1));
       }
     }
   }
