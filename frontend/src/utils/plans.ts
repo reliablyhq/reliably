@@ -21,6 +21,12 @@ export function getPlanLastRun(plan: Plan): string | null {
   }
 }
 
+/************************************
+ * Params
+ * schedule: A plan schedule
+ * prev: not used at the moment
+ * returnType: "string" (default, for display) or "date" (for further use)
+ */
 export function getPlanNextRun(
   schedule:
     | {
@@ -29,7 +35,8 @@ export function getPlanNextRun(
         via_agent?: boolean;
       }
     | undefined,
-  prev: string | null
+  prev: string | null,
+  returnType?: string
 ): string | null {
   if (schedule === undefined || schedule.type === "now") {
     return null;
@@ -39,7 +46,17 @@ export function getPlanNextRun(
       return null;
     } else {
       const next = Cron(schedule.pattern!).nextRun();
-      return next !== null ? humanReadableTime(next, "shortest") : null;
+      if (next === null) {
+        return null;
+      } else if (returnType !== undefined) {
+        if (returnType === "date") {
+          return next;
+        } else if (returnType === "string") {
+          return humanReadableTime(next, "shortest");
+        }
+      } else {
+        return humanReadableTime(next, "shortest");
+      }
     }
   } else {
     return null;

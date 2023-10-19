@@ -533,13 +533,27 @@ async function refreshPlan(): Promise<void> {
   if (p.value?.executions_count) {
     await fetchPlanExecutions(p.value!.id, executionsPage.value);
   }
+  refreshInterval = setInterval(refreshPlan, 10000);
   if (
-    computedStatus.value.status === "completed" ||
     computedStatus.value.status === "creation error" ||
     computedStatus.value.status === "deletion error" ||
     computedStatus.value.status === "error"
   ) {
     clearInterval(refreshInterval);
+  } else if (computedStatus.value.status === "completed") {
+    if (p.value!.definition.schedule.type === "now") {
+      clearInterval(refreshInterval);
+    } else if (p.value!.definition.schedule.type === "cron") {
+      const n = getPlanNextRun(p.value?.definition.schedule, null, "date");
+      const now = dayjs();
+      const when = now.diff(n, "minute");
+      if (when > 1) {
+        // Next run is in more than on minute.
+        // No need to refresh every 10 seconds.
+        // We'll refresh every minute.
+        refreshInterval = setInterval(refreshPlan, 60000);
+      }
+    }
   }
 }
 
