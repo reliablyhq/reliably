@@ -39,14 +39,10 @@
     <section class="planInfo">
       <PlanStatus :status="computedStatus" />
       Created
-      <TimeAgo
-        :timestamp="p.created_date!"
-        :key="(p.created_date! as string)"
-      /><span v-if="lastRunTimestamp !== null"
+      <TimeAgo :timestamp="p.created_date!" :key="timestampRefresher" /><span
+        v-if="lastRunTimestamp !== null"
         >, last run
-        <TimeAgo
-          :timestamp="lastRunTimestamp"
-          :key="(p.created_date! as string)"
+        <TimeAgo :timestamp="lastRunTimestamp" :key="timestampRefresher"
       /></span>
     </section>
     <section class="planDetails">
@@ -178,6 +174,7 @@
           :key="index"
           :execution="(ex as Execution)"
           :page="executionsPage"
+          :refresher="timestampRefresher"
         />
       </ul>
       <p v-else>This plan has no executions yet.</p>
@@ -528,9 +525,11 @@ const closeDelete = () => {
 };
 
 const expectingExecution = ref<boolean>(false);
+const timestampRefresher = ref<number>(0);
 
 let refreshInterval: ReturnType<typeof setInterval>;
 async function refreshPlan(): Promise<void> {
+  timestampRefresher.value = dayjs().valueOf();
   if (p.value!.status === "created" || p.value!.status === "running") {
     // When re-running a plan, it's status might still be "Completed" on the
     // first refresh. If it's the case, we force it to still display
