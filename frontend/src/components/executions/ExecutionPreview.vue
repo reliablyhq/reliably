@@ -28,7 +28,7 @@
     <div class="tableList__cell tableList__cell--middle">
       <TimeAgo
         :timestamp="execution.created_date.toString()"
-        :key="execution.created_date.toString()"
+        :key="timestampRefresher"
       />
     </div>
     <div class="tableList__cell tableList__cell--small">
@@ -55,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, computed } from "vue";
+import { toRefs, ref, computed, watch } from "vue";
 import type { Execution } from "@/types/executions";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
@@ -67,8 +67,9 @@ import DeleteButton from "@/components/_ui/DeleteButton.vue";
 const props = defineProps<{
   execution: Execution;
   page?: number;
+  refresher?: number;
 }>();
-const { execution, page } = toRefs(props);
+const { execution, page, refresher } = toRefs(props);
 
 const status = computed<string>(() => {
   if (
@@ -91,6 +92,14 @@ const displayDelete = () => {
 const closeDelete = () => {
   isDeleteDisplayed.value = false;
 };
+
+const timestampRefresher = computed<number>(() => {
+  if (refresher && refresher.value !== undefined) {
+    return refresher.value;
+  } else {
+    return 0;
+  }
+});
 </script>
 
 <style lang="scss" scoped>
