@@ -545,7 +545,7 @@ async function refreshPlan(): Promise<void> {
     } else if (p.value!.definition.schedule.type === "cron") {
       const n = getPlanNextRun(p.value?.definition.schedule, null, "date");
       const now = dayjs();
-      const when = now.diff(n, "minute");
+      const when = Math.abs(now.diff(n, "minute"));
       console.log("when");
       console.log(when);
       if (when > 1) {
@@ -554,6 +554,8 @@ async function refreshPlan(): Promise<void> {
         clearInterval(refreshInterval);
         // We'll one minute before next planned run.
         refreshInterval = setInterval(refreshPlan, 60000 + (when - 1));
+      } else {
+        refreshInterval = setInterval(refreshPlan, 10000);
       }
     }
   }
