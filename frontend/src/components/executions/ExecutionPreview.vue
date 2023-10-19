@@ -26,7 +26,10 @@
       </div>
     </div>
     <div class="tableList__cell tableList__cell--middle">
-      <TimeAgo :timestamp="execution.created_date.toString()" />
+      <TimeAgo
+        :timestamp="execution.created_date.toString()"
+        :key="execution.created_date.toString()"
+      />
     </div>
     <div class="tableList__cell tableList__cell--small">
       <DeleteButton @click.prevent="displayDelete" />

@@ -26,7 +26,8 @@ const statusClass = computed<string>(() => {
     return "planStatus--creating";
   } else if (
     status.value.status === "created" ||
-    status.value.status === "rerunning"
+    status.value.status === "rerunning" ||
+    status.value.status === "scheduled"
   ) {
     return "planStatus--scheduled";
   } else if (
