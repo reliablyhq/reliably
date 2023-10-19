@@ -564,6 +564,9 @@ async function refreshPlan(): Promise<void> {
           refreshInterval = setInterval(refreshPlan, 60000 + (when - 1));
         }
       } else {
+        // More often than not, the cron "resets" (meaning when > 1) before the
+        // execution actualy starts and the plan status is changed. In this
+        // case, we stil want to continue fetching every 10 seconds.
         expectingExecution.value = true;
         clearInterval(refreshInterval);
         refreshInterval = setInterval(refreshPlan, 10000);
