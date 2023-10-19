@@ -554,12 +554,12 @@ async function refreshPlan(): Promise<void> {
     if (p.value!.definition.schedule.type === "now") {
       clearInterval(refreshInterval);
     } else if (p.value!.definition.schedule.type === "cron") {
-      forcedStatus.value = "scheduled";
       const n = getPlanNextRun(p.value?.definition.schedule, null, "date");
       const now = dayjs();
       const when = -1 * now.diff(n, "minute");
       if (when > 1) {
         if (expectingExecution.value === false) {
+          forcedStatus.value = "scheduled";
           // Next run is in more than on minute.
           // No need to refresh every 10 seconds.
           clearInterval(refreshInterval);
