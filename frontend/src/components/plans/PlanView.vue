@@ -546,6 +546,8 @@ async function refreshPlan(): Promise<void> {
       const n = getPlanNextRun(p.value?.definition.schedule, null, "date");
       const now = dayjs();
       const when = now.diff(n, "minute");
+      console.log("when");
+      console.log(when);
       if (when > 1) {
         // Next run is in more than on minute.
         // No need to refresh every 10 seconds.
