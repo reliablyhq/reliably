@@ -38,9 +38,15 @@
     </header>
     <section class="planInfo">
       <PlanStatus :status="computedStatus" />
-      Created <TimeAgo :timestamp="p.created_date!" /><span
-        v-if="lastRunTimestamp !== null"
-        >, last run <TimeAgo :timestamp="lastRunTimestamp"
+      Created
+      <TimeAgo
+        :timestamp="p.created_date!"
+        :key="(p.created_date! as string)"
+      /><span v-if="lastRunTimestamp !== null"
+        >, last run
+        <TimeAgo
+          :timestamp="lastRunTimestamp"
+          :key="(p.created_date! as string)"
       /></span>
     </section>
     <section class="planDetails">
