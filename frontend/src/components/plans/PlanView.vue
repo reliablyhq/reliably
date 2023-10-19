@@ -550,7 +550,10 @@ async function refreshPlan(): Promise<void> {
     computedStatus.value.status === "error"
   ) {
     clearInterval(refreshInterval);
-  } else if (computedStatus.value.status === "completed") {
+  } else if (
+    computedStatus.value.status === "completed" ||
+    computedStatus.value.status === "scheduled"
+  ) {
     if (p.value!.definition.schedule.type === "now") {
       clearInterval(refreshInterval);
     } else if (p.value!.definition.schedule.type === "cron") {
