@@ -55,13 +55,6 @@
           title="Re-run experiment"
           :options="rerunOptions"
         />
-        <!-- <a
-          v-if="executionPlan"
-          :href="`/plans/view/?id=${executionPlan.id}&rerun=true`"
-          class="button button--creative"
-        >
-          Re-run experiment</a
-        > -->
         <a
           v-else
           :href="`/plans/new/?exp=${exec.experiment_id}`"

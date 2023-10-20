@@ -17,6 +17,7 @@
           class="multiButton__item"
           :class="{ 'multiButton__item--warning': button.warning }"
           :href="button.link"
+          @click.prevent="closeButton()"
         >
           <MultiButtonIcon :icon="button.icon" />
           {{ button.label }}
@@ -48,11 +49,15 @@ const emit = defineEmits<{
 const multiButton = ref();
 
 onClickOutside(multiButton, () => {
-  multiButton.value.removeAttribute("open");
+  closeButton();
 });
 
 function handleAction(action: string) {
+  closeButton();
   emit("emitAction", action);
+}
+
+function closeButton() {
   multiButton.value.removeAttribute("open");
 }
 </script>

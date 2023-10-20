@@ -265,7 +265,8 @@ const getCurrentId = () => {
   }
   if (params.has("rerun")) {
     if (params.get("rerun") === "true") {
-      rerun();
+      shouldRerun.value = true;
+      // We will rerun the plan as soon as it's fetched.
     }
   }
 };
@@ -446,7 +447,7 @@ async function handleMultiButtonAction(action: string) {
   if (action === "delete") {
     displayDelete();
   } else if (action === "rerun") {
-    shouldRerun.value = true; // We will rerun the plan as soon as it's fetched.
+    rerun();
   }
 }
 
@@ -596,6 +597,9 @@ onMounted(async () => {
   getCurrentId();
   getPlanExecutionsPage();
   await getPlan();
+  console.log("after getPlan()");
+
+  console.log(p.value);
   setTitleTag();
   getLastNext();
   await getDeployment();
