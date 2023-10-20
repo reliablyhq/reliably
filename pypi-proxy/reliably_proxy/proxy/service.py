@@ -31,7 +31,7 @@ async def simple(
     if not customer.scope:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
-    h = f"""<html><head><title>Reliably Python Package Index</title></head><body><a href="/reliably-app-{customer.scope}[onpremise]/"></a></body></html>"""  # noqa E501
+    h = f"""<html><head><title>Reliably Python Package Index</title></head><body><a href="/pypi/reliably-app-{customer.scope}/"></a></body></html>"""  # noqa E501
 
     return HTMLResponse(h)
 
