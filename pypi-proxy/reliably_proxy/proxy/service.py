@@ -3,7 +3,7 @@ from urllib.parse import urljoin
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.requests import Request
-from fastapi.responses import JSONResponse, HTMLResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from starlette.background import BackgroundTask
 
 from reliably_proxy.proxy import models, validators
@@ -17,13 +17,13 @@ client = httpx.AsyncClient(http2=True)
 
 @router.get("")
 async def index(
-    customer: models.Customer = Depends(validators.valid_customer)
+    customer: models.Customer = Depends(validators.valid_customer),
 ) -> JSONResponse:
-    return None
+    return JSONResponse(None)
 
 
 @router.get("/{package}/")
-async def index(
+async def packages(
     request: Request,
     package: str = Depends(validators.valid_allowed_project),
     customer: models.Customer = Depends(validators.valid_customer),
