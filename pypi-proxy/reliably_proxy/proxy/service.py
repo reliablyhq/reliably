@@ -37,8 +37,8 @@ async def packages(
     if not token:
         token = await get_gcp_token()
 
-    public_base_url = request.app.public_base_url
-    base_url = request.app.registry_base_url
+    public_base_url = str(request.app.public_base_url)
+    base_url = str(request.app.registry_base_url)
     url = f"{base_url}/simple/{package}/"
 
     async with httpx.AsyncClient(http2=True) as c:
@@ -72,7 +72,7 @@ async def fetch(
     if not token:
         token = await get_gcp_token()
 
-    base_url = request.app.registry_base_url
+    base_url = str(request.app.registry_base_url)
     url = f"{base_url}/{package}/{blob}"
 
     async with httpx.AsyncClient(http2=True) as c:
