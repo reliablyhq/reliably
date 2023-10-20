@@ -15,6 +15,7 @@ router = APIRouter(prefix="/pypi")
 client = httpx.AsyncClient(http2=True)
 
 
+@router.head("")
 @router.get("")
 async def index(
     customer: models.Customer = Depends(validators.valid_customer),
@@ -22,6 +23,7 @@ async def index(
     return JSONResponse(None)
 
 
+@router.head("/{package}/")
 @router.get("/{package}/")
 async def packages(
     request: Request,
