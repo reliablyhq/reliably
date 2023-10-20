@@ -17,7 +17,7 @@
           class="multiButton__item"
           :class="{ 'multiButton__item--warning': button.warning }"
           :href="button.link"
-          @click.prevent="closeButton()"
+          @click="closeButton()"
         >
           <MultiButtonIcon :icon="button.icon" />
           {{ button.label }}
