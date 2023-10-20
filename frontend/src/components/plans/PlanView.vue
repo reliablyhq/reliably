@@ -229,7 +229,6 @@ import NoData from "@/components/_ui/NoData.vue";
 import MultiButton from "@/components/_ui/MultiButton.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
-import Pager from "@/components/_ui/Pager.vue";
 import ConfirmDeletePlan from "@/components/plans/ConfirmDeletePlan.vue";
 import PlanStatus from "@/components/plans/PlanStatus.vue";
 import IntegrationPreview from "@/components/integrations/IntegrationPreview.vue";

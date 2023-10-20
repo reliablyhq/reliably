@@ -50,13 +50,18 @@
         >
           Delete execution
         </button>
-        <a
+        <MultiButton
+          v-if="executionPlan"
+          title="Re-run experiment"
+          :options="rerunOptions"
+        />
+        <!-- <a
           v-if="executionPlan"
           :href="`/plans/view/?id=${executionPlan.id}&rerun=true`"
           class="button button--creative"
         >
           Re-run experiment</a
-        >
+        > -->
         <a
           v-else
           :href="`/plans/new/?exp=${exec.experiment_id}`"
@@ -258,6 +263,7 @@ import ChatGptChat from "@/components/_ui/ChatGptChat.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
+import MultiButton from "@/components/_ui/MultiButton.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
 import ConfirmDeleteExecution from "@/components/executions/ConfirmDeleteExecution.vue";
 import ConfirmStopExecution from "@/components/executions/ConfirmStopExecution.vue";
@@ -277,6 +283,7 @@ import {
 } from "@/utils/strings";
 import { hasProp } from "@/utils/objects";
 import type { Environment } from "@/types/environments";
+import type { MultiButtonOption } from "@/types/ui-types";
 
 const baseApiUrl: string = import.meta.env.PUBLIC_API_URL;
 
@@ -492,6 +499,33 @@ const displayAssistant = computed<boolean>(() => {
   }
 });
 
+const rerunOptions = ref<MultiButtonOption[]>([
+  {
+    label: "Use existing plan",
+    link: "#",
+    icon: "refresh",
+  },
+  {
+    label: "Create new plan",
+    link: "#",
+    icon: "copy",
+  },
+]);
+
+function updateRerunOptionsLinks() {
+  if (executionPlan.value) {
+    rerunOptions.value[0].link = `/plans/view/?id=${executionPlan.value.id}&rerun=true`;
+  } else {
+    rerunOptions.value.shift();
+  }
+
+  if (exec.value) {
+    rerunOptions.value[1].link = `/plans/new/?exp=${exec.value.experiment_id}`;
+  } else {
+    rerunOptions.value.pop();
+  }
+}
+
 const isDeleteDisplayed = ref<boolean>(false);
 
 const displayDelete = () => {
@@ -553,6 +587,8 @@ onMounted(async () => {
   checkTriggeredProbes();
   await getPlanEnv();
   isLoading.value = false;
+
+  updateRerunOptionsLinks();
 
   refreshInterval = setInterval(refreshExecution, 10000);
 });
