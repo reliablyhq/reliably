@@ -50,7 +50,7 @@ export function getPlanNextRun(
         return null;
       } else if (returnType !== undefined) {
         if (returnType === "date") {
-          return next;
+          return next.toISOString();
         } else if (returnType === "string") {
           return humanReadableTime(next, "shortest");
         }
@@ -61,4 +61,5 @@ export function getPlanNextRun(
   } else {
     return null;
   }
+  return null;
 }
