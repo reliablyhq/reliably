@@ -86,7 +86,7 @@ def application(envfile: str) -> FastAPI:
 
 @pytest.fixture
 def alembic_engine(settings: Settings):
-    url = settings.DATABASE_URL.replace("+asyncpg", "")
+    url = str(settings.DATABASE_URL).replace("+asyncpg", "")
     engine = create_engine(url, echo=False, future=True)
     yield engine
     engine.dispose()

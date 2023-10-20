@@ -1,6 +1,7 @@
 from logging.config import fileConfig
 
 from alembic import context
+from pydantic_settings import SettingsConfigDict
 from sqlalchemy import engine_from_config, pool
 
 from reliably_proxy.config import Settings
@@ -9,11 +10,11 @@ from reliably_proxy.models import import_models
 
 
 class MigrationSettings(Settings):
-    REGISTRY_URL = "http://localhost:8091"
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8"
+    )
 
-    class Config:
-        env_file = "../migrations/.env"
-        env_file_encoding = "utf-8"
+    REGISTRY_URL: str = "http://localhost:8091"
 
 
 config = context.config
