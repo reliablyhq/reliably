@@ -597,9 +597,6 @@ onMounted(async () => {
   getCurrentId();
   getPlanExecutionsPage();
   await getPlan();
-  console.log("after getPlan()");
-
-  console.log(p.value);
   setTitleTag();
   getLastNext();
   await getDeployment();
