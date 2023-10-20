@@ -52,7 +52,7 @@
         </button>
         <a
           v-if="executionPlan"
-          :href="`/plans/view/?id=${exec.experiment_id}&rerun=true`"
+          :href="`/plans/view/?id=${executionPlan.id}&rerun=true`"
           class="button button--creative"
         >
           Re-run experiment</a
