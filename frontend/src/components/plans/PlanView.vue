@@ -447,10 +447,11 @@ async function handleMultiButtonAction(action: string) {
   if (action === "delete") {
     displayDelete();
   } else if (action === "rerun") {
-    await rerun();
+    shouldRerun.value = true; // We will rerun the plan as soon as it's fetched.
   }
 }
 
+const shouldRerun = ref<boolean>(false);
 async function rerun() {
   await rerunPlan(p.value!.id);
   forcedStatus.value = "rerunning";
@@ -606,6 +607,11 @@ onMounted(async () => {
   }
   updateManageActions();
   getPagerData();
+
+  if (shouldRerun.value) {
+    await rerun();
+  }
+
   isLoading.value = false;
 
   refreshInterval = setInterval(refreshPlan, 10000);
