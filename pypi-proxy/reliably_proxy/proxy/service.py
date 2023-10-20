@@ -23,6 +23,19 @@ async def index(
     return JSONResponse(None)
 
 
+@router.head("/simple")
+@router.get("/simple")
+async def simple(
+    customer: models.Customer = Depends(validators.valid_customer),
+) -> HTMLResponse:
+    if not customer.scope:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    h = f"""<html><head><title>Reliably Python Package Index</title></head><body><a href="/reliably-app-{customer.scope}[onpremise]/"></a></body></html>"""  # noqa E501
+
+    return HTMLResponse(h)
+
+
 @router.head("/{package}/")
 @router.get("/{package}/")
 async def packages(
