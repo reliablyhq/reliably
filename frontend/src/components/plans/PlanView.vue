@@ -264,6 +264,11 @@ const getCurrentId = () => {
   if (params.has("id")) {
     id.value = params.get("id")!;
   }
+  if (params.has("rerun")) {
+    if (params.get("rerun") === "true") {
+      rerun();
+    }
+  }
 };
 
 const getPlanExecutionsPage = () => {
@@ -442,10 +447,14 @@ async function handleMultiButtonAction(action: string) {
   if (action === "delete") {
     displayDelete();
   } else if (action === "rerun") {
-    await rerunPlan(p.value!.id);
-    forcedStatus.value = "rerunning";
-    refreshInterval = setInterval(refreshPlan, 10000);
+    await rerun();
   }
+}
+
+async function rerun() {
+  await rerunPlan(p.value!.id);
+  forcedStatus.value = "rerunning";
+  refreshInterval = setInterval(refreshPlan, 10000);
 }
 
 // const duplicateEnvironment = computed<string>(() => {
