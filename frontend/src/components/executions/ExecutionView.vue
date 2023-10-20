@@ -51,6 +51,14 @@
           Delete execution
         </button>
         <a
+          v-if="executionPlan"
+          :href="`/plans/view/?id=${exec.experiment_id}&rerun=true`"
+          class="button button--creative"
+        >
+          Re-run experiment</a
+        >
+        <a
+          v-else
           :href="`/plans/new/?exp=${exec.experiment_id}`"
           class="button button--creative"
         >
