@@ -883,11 +883,6 @@
         </button>
       </section>
     </div>
-    <div>
-      <pre>
-        {{ JSON.stringify(experiment, null, 2) }}
-      </pre>
-    </div>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
   <ModalWindow
