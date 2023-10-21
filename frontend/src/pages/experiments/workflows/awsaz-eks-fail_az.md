@@ -7,6 +7,8 @@ module: azchaosaws.eks.actions
 description: |
   Simulates the loss of an AZ in an AWS Region for EKS clusters with managed nodegroups
 layout: src/layouts/ActivityLayout.astro
+related: |
+    - rollbacks:awsaz-eks-recover_az
 setup: |
     const default_tags = '{"Key": "AZ_FAILURE", "Value": "True"}';
 ---
@@ -62,9 +64,9 @@ type: action
 | Name | Type | Default | Required | Title | Description |
 | --------------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
 | **az**      | string |  | Yes | Availability Zone | AZ to target |
-| **tags**      | List[Dict[str, str]] | [{default_tags}] | No | Tags | Match only resources with these tags |
-| **failure_type**      | str | network | No | Failure Type | Type of failure to apply: network, instance
-| **dry_run**      | bool | false | No | Dry Run | Only perform a dry run for it |
+| **tags**      | mapping | [{default_tags}] | No | Tags | Match only resources with these tags |
+| **failure_type**      | string | network | No | Failure Type | Type of failure to apply: network, instance |
+| **dry_run**      | boolean | false | No | Dry Run | Only perform a dry run for it |
 
 Required:
 
