@@ -7,6 +7,9 @@ module: chaosk8s.node.actions
 description: |
   Drain nodes matching the given label or name, so that no pods are scheduled on them any longer and running pods are evicted
 layout: src/layouts/ActivityLayout.astro
+related: |
+    - method:k8s-node-get_nodes
+    - rollbacks:k8s-node-uncordon_node
 ---
 
 |            |                       |
