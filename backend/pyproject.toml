@@ -49,6 +49,7 @@ dependencies = [
     "kubernetes>=27.2.0",
     "pydantic-settings>=2.0.2",
     "pytz>=2023.3",
+    "certifi>=2023.7.22",
 ]
 
 [project.license]

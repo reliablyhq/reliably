@@ -1,3 +1,4 @@
+import certifi  # noqa
 from fastapi import FastAPI
 
 from reliably_app.background import run_background_tasks
