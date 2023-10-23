@@ -51,9 +51,9 @@ import SettingsIcon from "@/components/svg/SettingsIcon.vue";
 <style lang="scss">
 .dashboardActions {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: var(--space-medium);
-  grid-column: 1 / span 4;
+  grid-column: 1 / span 2;
 
   .dashboardAction {
     display: flex;
