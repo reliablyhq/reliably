@@ -4,39 +4,7 @@
     class="builder"
     v-else-if="temp !== undefined && temp !== null && temp.id !== undefined"
   >
-    <header class="pageHeader">
-      <div v-if="!editTitle">
-        <h1 class="pageHeader__title">
-          {{ experiment!.title }}
-        </h1>
-        <button
-          class="button button--creative button--small"
-          @click.prevent="toggleEditTitle"
-        >
-          Edit experiment title
-        </button>
-      </div>
-      <div v-else>
-        <div class="inputWrapper inputWrapper--wide">
-          <input type="text" id="experimentTitle" v-model="experimentTitle" />
-          <label for="experimentTitle" class="screen-reader-text">
-            Edit experiment title
-          </label>
-          <button
-            class="button button--creative button--small"
-            @click.prevent="saveTitle"
-          >
-            Save
-          </button>
-          <button
-            class="button button--ghost button--small"
-            @click.prevent="toggleEditTitle"
-          >
-            Cancel
-          </button>
-        </div>
-      </div>
-    </header>
+    <BuilderHeader :experiment="experiment" @update-title="updateTitle" />
     <p class="builder__intro">
       Add one or more activities and fill the form with the requested
       information, to create a new experiment. You can then run it wherever you
@@ -883,6 +851,11 @@
         </button>
       </section>
     </div>
+    <div>
+      <pre>
+        {{ JSON.stringify(experiment, null, 2) }}
+      </pre>
+    </div>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
   <ModalWindow
@@ -1038,6 +1011,7 @@ import ActivityFormStatus from "@/components/starters/ActivityFormStatus.vue";
 import ActivityLink from "@/components/starters/ActivityLink.vue";
 import ActivityStreamLink from "@/components/starters/ActivityStreamLink.vue";
 import ProbeTolerance from "@/components/starters/ProbeTolerance.vue";
+import BuilderHeader from "@/components/starters/BuilderHeader.vue";
 import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
@@ -1264,20 +1238,9 @@ const setMetaData = () => {
   document.title = title;
 };
 
-const editTitle = ref<boolean>(false);
-const experimentTitle = ref<string>("");
-function toggleEditTitle() {
-  editTitle.value = !editTitle.value;
-}
-function getExperimentTitle() {
-  if (experiment.value) {
-    experimentTitle.value = experiment.value.title;
-  }
-}
-function saveTitle() {
+function updateTitle(title: string) {
   if (experiment.value !== null) {
-    experiment.value.title = experimentTitle.value;
-    toggleEditTitle();
+    experiment.value.title = title;
   }
 }
 
@@ -2338,7 +2301,6 @@ onMounted(async () => {
   await getTemplate();
   setMetaData();
   await setExperiment();
-  getExperimentTitle();
   getExperimentDescription();
   getExperimentContributions();
   getExperimentTags();
@@ -2351,46 +2313,6 @@ onMounted(async () => {
 @use "../../styles/abstracts/mixins" as *;
 
 .builder {
-  header > div {
-    display: flex;
-    align-items: flex-start;
-    width: 100%;
-
-    > button {
-      margin-top: 1.2rem;
-      margin-left: auto;
-    }
-
-    .inputWrapper {
-      display: flex;
-      align-items: center;
-      width: 100%;
-
-      input {
-        flex: 0 1 auto;
-        margin-right: auto;
-        padding: 0.5em;
-        width: calc(100% - 16rem);
-
-        background-color: var(--form-input-background);
-        border: 0.1rem solid var(--form-input-border);
-        border-radius: var(--border-radius-m);
-
-        color: var(--text-color);
-        font-family: var(--body-font);
-        font-size: 2.1rem;
-
-        &:focus {
-          outline: 2px solid var(--form-input-focus);
-        }
-      }
-
-      button {
-        margin-left: var(--space-small);
-      }
-    }
-  }
-
   &__intro {
     max-width: 70ch;
 
