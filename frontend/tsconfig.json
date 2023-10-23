@@ -31,6 +31,7 @@
     "src/**/*.ts",
     "src/**/*.vue",
     "tests/**/*.ts",
+    "src/**/*.astro",
     "tests/loader.test.ts"
   ]
 }
