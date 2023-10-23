@@ -22,8 +22,9 @@ import URLParametersHandler from "@/components/_ui/URLParametersHandler.vue";
   <div class="container">
     <div class="dashboard">
       <DashboardStartNow client:load />
-        <section class="dashboardItem">
-        <h2>Executions trends
+      <section class="dashboardItem">
+        <h2>
+          Executions trends
           <span
             class="hasTooltip hasTooltip--bottom-right"
             aria-label="Deleted executions are not counted. Drag to view older data."
@@ -38,6 +39,18 @@ import URLParametersHandler from "@/components/_ui/URLParametersHandler.vue";
         <DashboardContributions client:load />
       </section>
       <DashboardActions client:load />
+      <section class="dashboardItem dashboardItem--medium">
+        <h2>
+          Activity
+          <span
+            class="hasTooltip hasTooltip--top-right"
+            aria-label="Each activity that benefits your resilience efforts awards you points: creating an experiment or a plan, running an experiment, etc."
+          >
+            <Icon name="help-circle" />
+          </span>
+        </h2>
+        <AsyncExecutionsMatrix client:load />
+      </section>
       <section class="dashboardItem dashboardItem--medium">
         <h2>
           Impact
@@ -62,18 +75,6 @@ import URLParametersHandler from "@/components/_ui/URLParametersHandler.vue";
         </h2>
         <MetricsFreshnessBubble client:load />
       </section>
-      <!-- <section class="dashboardItem dashboardItem--medium">
-        <h2>
-          Activity
-          <span
-            class="hasTooltip hasTooltip--top-right"
-            aria-label="Each activity that benefits your resilience efforts awards you points: creating an experiment or a plan, running an experiment, etc."
-          >
-            <Icon name="help-circle" />
-          </span>
-        </h2>
-        <AsyncExecutionsMatrix client:load />
-      </section> -->
     </div>
     <URLParametersHandler client:load />
   </div>

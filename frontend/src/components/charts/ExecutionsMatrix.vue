@@ -287,8 +287,7 @@ onMounted(async () => {
 <style lang="scss">
 .executionsMatrixWrapper {
   flex: 1 1 auto;
-  height: 30rem;
-  padding-top: var(--space-large);
+  padding-top: var(--space-small);
 }
 
 .executionsMatrix {
