@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import BuildFromStarters from "@/components/starters/BuildFromStarters.vue";
+import Builder from "@/components/starters/Builder.vue";
 ---
 
 <BaseLayout
@@ -8,6 +8,6 @@ import BuildFromStarters from "@/components/starters/BuildFromStarters.vue";
   description="Quickly create experiments from a custom template"
 >
   <div class="container">
-    <BuildFromStarters client:load />
+    <Builder client:load />
   </div>
 </BaseLayout>

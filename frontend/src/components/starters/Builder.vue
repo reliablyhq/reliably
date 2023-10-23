@@ -1,7 +1,7 @@
 <template>
   <LoadingPlaceholder size="large" v-if="isLoading" />
   <article
-    class="buildFromStarters"
+    class="builder"
     v-else-if="temp !== undefined && temp !== null && temp.id !== undefined"
   >
     <header class="pageHeader">
@@ -37,14 +37,14 @@
         </div>
       </div>
     </header>
-    <p class="buildFromStarters__intro">
+    <p class="builder__intro">
       Add one or more activities and fill the form with the requested
       information, to create a new experiment. You can then run it wherever you
       want: on your own system, with a Reliably Deployment, or in the Reliably
       Cloud.
     </p>
-    <div class="buildFromStarters__meta">
-      <div class="buildFromStarters__description">
+    <div class="builder__meta">
+      <div class="builder__description">
         <h2>Description</h2>
         <div v-if="!editDescription">
           <p>{{ temp.manifest.spec.template.description }}</p>
@@ -79,20 +79,20 @@
           </div>
         </form>
       </div>
-      <div class="buildFromStarters__tags">
+      <div class="builder__tags">
         <h2>Tags</h2>
         <form class="form">
           <ExperimentTags v-model="tags" :hideLabel="true" />
         </form>
       </div>
-      <div class="buildFromStarters__contributions">
+      <div class="builder__contributions">
         <h2>Contributions</h2>
         <form class="form">
           <ExperimentContributions v-model="contributions" :hideLabel="true" />
         </form>
       </div>
     </div>
-    <div class="buildFromStarters__form">
+    <div class="builder__form">
       <div>
         <section class="experimentWorkflow">
           <div ref="warmupWrapper">
@@ -2350,7 +2350,7 @@ onMounted(async () => {
 <style lang="scss" scoped>
 @use "../../styles/abstracts/mixins" as *;
 
-.buildFromStarters {
+.builder {
   header > div {
     display: flex;
     align-items: flex-start;
