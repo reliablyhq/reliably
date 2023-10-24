@@ -44,7 +44,7 @@
           "key": "http_status",
           "help": "HTTP status to set on responses",
           "placeholder": "",
-          "default": "",
+          "default": 404,
           "type": "integer",
           "required": true
         },
@@ -53,8 +53,8 @@
           "key": "percentage",
           "help": "Percentage of requests impacted by the fault",
           "placeholder": "",
-          "default": null,
-          "type": "number",
+          "default": 30.0,
+          "type": "float",
           "required": false
         }
       ]
@@ -90,12 +90,13 @@
         "http_status": {
           "type": "env",
           "key": "RELIABLY_PARAM_HTTP_STATUS",
-          "default": "",
+          "default": 404,
           "env_var_type": "int"
         },
         "percentage": {
           "type": "env",
           "key": "RELIABLY_PARAM_PERCENTAGE",
+          "default": 30.0,
           "env_var_type": "float"
         }
       },

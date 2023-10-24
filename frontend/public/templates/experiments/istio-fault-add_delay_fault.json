@@ -62,8 +62,8 @@
           "key": "percentage",
           "help": "Percentage of requests impacted by the fault",
           "placeholder": "",
-          "default": null,
-          "type": "number",
+          "default": 30.0,
+          "type": "float",
           "required": false
         }
       ]
@@ -110,6 +110,7 @@
         "percentage": {
           "type": "env",
           "key": "RELIABLY_PARAM_PERCENTAGE",
+          "default": 30.0,
           "env_var_type": "float"
         }
       },

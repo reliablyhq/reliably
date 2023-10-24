@@ -58,8 +58,8 @@ type: action
 | **virtual_service_name** | string  |                                | Yes      | Virtual Service Name                         | Name of the target virtual service |
 | **ns**                   | string  | "default"                      | No       | Namespace                                    |                                    |
 | **version**              | string  | "networking.istio.io/v1alpha3" | No       | Version                                      | Istio fault injection version      |
-| **http_status**          | integer |                                | Yes      | Status                                       | HTTP status to set on responses    |
-| **percentage**           | number  | null                           | No       | Volume | Percentage of requests impacted by the fault |
+| **http_status**          | integer | 404                            | Yes      | Status                                       | HTTP status to set on responses    |
+| **percentage**           | float  | 30.0                           | No       | Volume | Percentage of requests impacted by the fault |
 
 See [https://istio.io/docs/reference/config/istio.networking.v1alpha3/#HTTPFaultInjection-Abort](https://istio.io/docs/reference/config/istio.networking.v1alpha3/#HTTPFaultInjection-Abort)
 
