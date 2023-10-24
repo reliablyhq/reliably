@@ -11,55 +11,12 @@
       want: on your own system, with a Reliably Deployment, or in the Reliably
       Cloud.
     </p>
-    <div class="builder__meta">
-      <div class="builder__description">
-        <h2>Description</h2>
-        <div v-if="!editDescription">
-          <p>{{ temp.manifest.spec.template.description }}</p>
-          <button
-            class="button button--creative button--small"
-            @click.prevent="toggleEditDescription"
-          >
-            Edit description
-          </button>
-        </div>
-        <form v-else class="form">
-          <div class="inputWrapper inputWrapper--wide">
-            <textarea
-              id="experimentDescription"
-              v-model="experimentDescription"
-            />
-            <label for="experimentDescription" class="screen-reader-text">
-              Edit experiment description
-            </label>
-            <button
-              class="button button--creative button--small"
-              @click.prevent="saveDescription"
-            >
-              Save
-            </button>
-            <button
-              class="button button--ghost button--small"
-              @click.prevent="toggleEditDescription"
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      </div>
-      <div class="builder__tags">
-        <h2>Tags</h2>
-        <form class="form">
-          <ExperimentTags v-model="tags" :hideLabel="true" />
-        </form>
-      </div>
-      <div class="builder__contributions">
-        <h2>Contributions</h2>
-        <form class="form">
-          <ExperimentContributions v-model="contributions" :hideLabel="true" />
-        </form>
-      </div>
-    </div>
+    <BuilderMeta
+      :experiment="experiment"
+      @update-description="updateDescription"
+      @update-tags="updateTags"
+      @update-contributions="updateContributions"
+    />
     <div class="builder__form">
       <div>
         <section class="experimentWorkflow">
@@ -1012,6 +969,7 @@ import ActivityLink from "@/components/starters/ActivityLink.vue";
 import ActivityStreamLink from "@/components/starters/ActivityStreamLink.vue";
 import ProbeTolerance from "@/components/starters/ProbeTolerance.vue";
 import BuilderHeader from "@/components/starters/BuilderHeader.vue";
+import BuilderMeta from "@/components/starters/BuilderMeta.vue";
 import ExperimentTags from "@/components/experiments/ExperimentTags.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
@@ -1244,51 +1202,23 @@ function updateTitle(title: string) {
   }
 }
 
-const editDescription = ref<boolean>(false);
-const experimentDescription = ref<string>("");
-function toggleEditDescription() {
-  editDescription.value = !editDescription.value;
-}
-function getExperimentDescription() {
-  if (experiment.value) {
-    experimentDescription.value = experiment.value.description;
-  }
-}
-function saveDescription() {
+function updateDescription(description: string) {
   if (experiment.value !== null) {
-    experiment.value.description = experimentDescription.value;
-    toggleEditDescription();
+    experiment.value.description = description;
   }
 }
 
-const contributions = ref<Contributions>({
-  availability: "none",
-  latency: "none",
-  security: "none",
-  errors: "none",
-});
-function getExperimentContributions() {
-  const c: Contributions | undefined = experiment.value?.contributions;
-  if (c !== undefined && Object.keys(c).length) {
-    contributions.value = c;
-  } else {
-    experiment.value!.contributions = contributions.value;
+function updateTags(tags: string[]) {
+  if (experiment.value !== null) {
+    experiment.value.tags = tags;
   }
 }
-watch(contributions, () => {
-  experiment.value!.contributions = contributions.value;
-});
 
-const tags = ref<string[]>([]);
-function getExperimentTags() {
-  const t: string[] | undefined = experiment.value?.tags;
-  if (t !== undefined) {
-    tags.value = t;
+function updateContributions(contributions: Contributions) {
+  if (experiment.value !== null) {
+    experiment.value.contributions = contributions;
   }
 }
-watch(tags, () => {
-  experiment.value!.tags = tags.value;
-});
 
 function handleBackgroundChange(where: string, index: number) {
   if (where === "hypothesis") {
@@ -2301,9 +2231,6 @@ onMounted(async () => {
   await getTemplate();
   setMetaData();
   await setExperiment();
-  getExperimentDescription();
-  getExperimentContributions();
-  getExperimentTags();
   initializeForm();
   isLoading.value = false;
 });
@@ -2326,27 +2253,6 @@ onMounted(async () => {
 
   > section + section {
     margin-top: var(--space-large);
-  }
-
-  &__meta {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-medium);
-    margin: var(--space-medium) 0;
-    padding: var(--space-small);
-
-    background-color: var(--section-background);
-    border-radius: var(--border-radius-m);
-  }
-
-  &__description {
-    button {
-      margin-top: var(--space-small);
-    }
-
-    textarea {
-      height: 16rem;
-    }
   }
 
   &__view {

@@ -1,6 +1,6 @@
 <template>
   <header class="builderHeader pageHeader">
-    <div v-if="!editTitle">
+    <div v-if="!isTitleEditable">
       <h1 class="pageHeader__title">
         {{ experiment!.title }}
       </h1>
@@ -48,10 +48,10 @@ const emit = defineEmits<{
 }>();
 
 const experimentTitle = ref<string>("");
-const editTitle = ref<boolean>(false);
+const isTitleEditable = ref<boolean>(false);
 
 function toggleEditTitle() {
-  editTitle.value = !editTitle.value;
+  isTitleEditable.value = !isTitleEditable.value;
 }
 
 function getExperimentTitle() {
