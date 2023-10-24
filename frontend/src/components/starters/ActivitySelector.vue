@@ -12,6 +12,7 @@
           <option value="chaosgandi">Gandi</option>
           <option value="chaosgcp">Google Cloud</option>
           <option value="chaosk6">Grafana k6</option>
+          <option value="chaoshoneycomb">Honeycomb</option>
           <option value="chaosistio">Istio</option>
           <option value="chaosk8s">Kubernetes</option>
           <option value="chaosprometheus">Prometheus</option>
@@ -284,6 +285,13 @@ const TOXIPROXYCATEGORIES = [
   },
 ];
 
+const HONEYCOMBCATEGORIES = [
+  {
+    name: "SLO",
+    displayName: "SLO",
+  },
+];
+
 const filterTarget = ref<string>("all");
 const filterCategory = ref<string>("");
 const filterType = ref<string>("");
@@ -331,6 +339,8 @@ function handleTargetChange(newTarget: string) {
       cats.push(...K8SCATEGORIES);
     } else if (newTarget === "chaostoxi") {
       cats.push(...TOXIPROXYCATEGORIES);
+    } else if (newTarget === "chaoshoneycomb") {
+      cats.push(...HONEYCOMBCATEGORIES);
     }
   }
 
