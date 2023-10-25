@@ -1,19 +1,19 @@
 ---
 name: get_docker_image_version_from_tag
 target: Google Cloud
-category: Cloud Run
+category: Artifact
 type: probe
 module: chaosgcp.artifact.probes
 description: Get image version (sha256) for most recent tag.
 layout: src/layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | probe               |
-| **Module** | chaosgcp.artifact.probes |
-| **Name**   | get_docker_image_version_from_tag     |
-| **Return** | mapping              |
+|            |                                   |
+| ---------- | --------------------------------- |
+| **Type**   | probe                             |
+| **Module** | chaosgcp.artifact.probes          |
+| **Name**   | get_docker_image_version_from_tag |
+| **Return** | mapping                           |
 
 **Usage**
 
@@ -41,8 +41,8 @@ YAML
 name: get-docker-image-version-from-tag
 provider:
   arguments:
-    package_name: ''
-    repository: ''
+    package_name: ""
+    repository: ""
   func: get_docker_image_version_from_tag
   module: chaosgcp.artifact.probes
   type: python
@@ -51,11 +51,11 @@ type: probe
 
 **Arguments**
 
-| Name                    | Type    | Default | Required | Title               | Description                               |
-| ----------------------- | ------- | ------- | -------- | ------------------- | ----------------------------------------- |
-| **repository**         | string  |         | Yes      | Repository         | Name of the repository |
-| **package_name** | string |     | Yes       | Container Name | Name of the container in the repository |
-| **tag** | string |  latest   | No       | Tag | Version information for this particular tag |
+| Name             | Type   | Default | Required | Title          | Description                                 |
+| ---------------- | ------ | ------- | -------- | -------------- | ------------------------------------------- |
+| **repository**   | string |         | Yes      | Repository     | Name of the repository                      |
+| **package_name** | string |         | Yes      | Container Name | Name of the container in the repository     |
+| **tag**          | string | latest  | No       | Tag            | Version information for this particular tag |
 
 **Signature**
 

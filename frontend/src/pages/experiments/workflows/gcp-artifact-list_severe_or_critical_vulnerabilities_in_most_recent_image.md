@@ -1,19 +1,19 @@
 ---
 name: list_severe_or_critical_vulnerabilities_in_most_recent_image
 target: Google Cloud
-category: Cloud Run
+category: Artifact
 type: probe
 module: chaosgcp.artifact.probes
 description: List all severe and critical vulnerabilities for the most recent tag
 layout: src/layouts/ActivityLayout.astro
 ---
 
-|            |                      |
-| ---------- | -------------------- |
-| **Type**   | probe               |
-| **Module** | chaosgcp.artifact.probes |
-| **Name**   | list_severe_or_critical_vulnerabilities_in_most_recent_image     |
-| **Return** | list              |
+|            |                                                              |
+| ---------- | ------------------------------------------------------------ |
+| **Type**   | probe                                                        |
+| **Module** | chaosgcp.artifact.probes                                     |
+| **Name**   | list_severe_or_critical_vulnerabilities_in_most_recent_image |
+| **Return** | list                                                         |
 
 **Usage**
 
@@ -41,8 +41,8 @@ YAML
 name: list-severe-or-critical-vulnerabilities-in-most-recent-image
 provider:
   arguments:
-    package_name: ''
-    repository: ''
+    package_name: ""
+    repository: ""
   func: list_severe_or_critical_vulnerabilities_in_most_recent_image
   module: chaosgcp.artifact.probes
   type: python
@@ -51,10 +51,10 @@ type: probe
 
 **Arguments**
 
-| Name                    | Type    | Default | Required | Title               | Description                               |
-| ----------------------- | ------- | ------- | -------- | ------------------- | ----------------------------------------- |
-| **repository**         | string  |         | Yes      | Repository         | Name of the repository |
-| **package_name** | string |     | Yes       | Container Name | Name of the container in the repository |
+| Name             | Type   | Default | Required | Title          | Description                             |
+| ---------------- | ------ | ------- | -------- | -------------- | --------------------------------------- |
+| **repository**   | string |         | Yes      | Repository     | Name of the repository                  |
+| **package_name** | string |         | Yes      | Container Name | Name of the container in the repository |
 
 **Signature**
 
