@@ -1,7 +1,7 @@
 ---
 name: get_container_most_recent_image_vulnerabilities_occurences
 target: Google Cloud
-category: Cloud Run
+category: Artifact
 type: probe
 module: chaosgcp.artifact.probes
 description: Does the most recent tag have any severe or critical vulnerabilities.
