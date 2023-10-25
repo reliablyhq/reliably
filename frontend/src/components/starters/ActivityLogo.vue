@@ -8,6 +8,7 @@
     <GoogleCloudLogo v-else-if="target === 'Google Cloud'" />
     <K6Logo v-else-if="target === 'k6'" />
     <IstioLogo v-else-if="target === 'Istio'" />
+    <HoneycombMark v-else-if="target === 'Honeycomb'" />
     <KubernetesLogo v-else-if="target === 'Kubernetes'" />
     <PrometheusLogo v-else-if="target === 'Prometheus'" />
     <ReliablyLogo v-else-if="target === 'reliability'" />
@@ -29,6 +30,7 @@ import DynatraceLogo from "@/components/svg/DynatraceLogo.vue";
 import GandiLogo from "@/components/svg/GandiLogo.vue";
 import GoogleCloudLogo from "@/components/svg/GoogleCloudLogo.vue";
 import IstioLogo from "@/components/svg/IstioLogo.vue";
+import HoneycombMark from "@/components/svg/HoneycombMark.vue";
 import K6Logo from "@/components/svg/K6Logo.vue";
 import KubernetesLogo from "@/components/svg/KubernetesLogoBlue.vue";
 import PrometheusLogo from "@/components/svg/PrometheusLogo.vue";
