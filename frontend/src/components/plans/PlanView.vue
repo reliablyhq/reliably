@@ -560,14 +560,16 @@ async function refreshPlan(): Promise<void> {
     computedStatus.value.status === "error"
   ) {
     clearInterval(refreshInterval);
-  } else if (
-    computedStatus.value.status === "completed" ||
-    computedStatus.value.status === "scheduled" ||
-    computedStatus.value.status === "created"
-  ) {
-    if (p.value!.definition.schedule.type === "now") {
+  } else if (p.value!.definition.schedule.type === "now") {
+    if (computedStatus.value.status === "completed") {
       clearInterval(refreshInterval);
-    } else if (p.value!.definition.schedule.type === "cron") {
+    }
+  } else if (p.value!.definition.schedule.type === "cron") {
+    if (
+      computedStatus.value.status === "completed" ||
+      computedStatus.value.status === "scheduled" ||
+      computedStatus.value.status === "created"
+    ) {
       const n = getPlanNextRun(p.value?.definition.schedule, null, "date");
       const now = dayjs();
       const when = -1 * now.diff(n, "minute");
