@@ -7,6 +7,8 @@ module: chaosgcp.lb.actions
 description: |
   Add/set delay for a percentage of requests going through a url map on a given path
 layout: src/layouts/ActivityLayout.astro
+related: |
+    - rollbacks:gcp-lb-remove_fault_injection_traffic_policy
 ---
 
 |            |                               |

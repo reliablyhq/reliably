@@ -100,7 +100,17 @@
           "env_var_type": "int"
         }
       },
-      "extensions": [],
+      "extensions": [
+        {
+          "name": "chatgpt",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Describe what we can do to investigate an incident where our Google Cloud Load Balancer starts returning HTTP errors? What would be a good approach to reduce our mean-time to detection?"
+            }
+          ]
+        }
+      ],
       "method": [
         {
           "name": "inject-traffic-faults",
@@ -119,6 +129,12 @@
           }
         }
       ]
-    }
+    },
+    "related": [
+      {
+        "block": "rollbacks",
+        "name": "gcp-lb-remove_fault_injection_traffic_policy"
+      }
+    ]
   }
 }

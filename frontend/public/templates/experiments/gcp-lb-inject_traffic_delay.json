@@ -135,6 +135,12 @@
           }
         }
       ]
-    }
+    },
+    "related": [
+      {
+        "block": "rollbacks",
+        "name": "gcp-lb-remove_fault_injection_traffic_policy"
+      }
+    ]
   }
 }

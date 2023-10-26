@@ -7,6 +7,10 @@ module: chaosgcp.lb.actions
 description: |
   Add/set HTTP status codes for a percentage of requests going through a url map on a given path
 layout: src/layouts/ActivityLayout.astro
+assistant: |
+  Describe what we can do to investigate an incident where our Google Cloud Load Balancer starts returning HTTP errors? What would be a good approach to reduce our mean-time to detection?
+related: |
+    - rollbacks:gcp-lb-remove_fault_injection_traffic_policy
 ---
 
 |            |                               |
