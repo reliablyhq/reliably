@@ -1,3 +1,7 @@
+import { fetchRelatedActionTemplates } from "@/stores/templates";
+
+import type { Template, RelatedActivity } from "@/types/templates";
+import type { ExperimentDefinition, Runtime } from "@/types/experiments";
 import type { Activity, TemplateActivity } from "@/types/ui-types";
 
 export function getActivityMeta(activity: TemplateActivity): Activity {
@@ -34,4 +38,184 @@ export function getActivityMeta(activity: TemplateActivity): Activity {
     description: description,
     module: module,
   };
+}
+
+export async function setExperimentFromTemplate(template: Template | null) {
+  let e: ExperimentDefinition | null = null;
+  let type: "method" | "hypothesis" | "rollbacks" = "method";
+
+  if (template !== null) {
+    e = template.manifest.spec.template;
+
+    if (e["steady-state-hypothesis"] === undefined) {
+      e["steady-state-hypothesis"] = {
+        title: "Steady-State Hypothesis",
+        probes: [],
+      };
+    }
+    if (e.method === undefined) {
+      e.method = [];
+    }
+    if (e.rollbacks === undefined) {
+      e.rollbacks = [];
+    }
+
+    type = getStarterType(e);
+
+    Object.keys(e.configuration!).forEach((k) => {
+      // We're suffixing experiment configuration entries
+      // and corresponding method arguments
+      const tmp = e!.configuration![k];
+      let newKey: string = `${k}_M001`;
+      if (type === "hypothesis") {
+        newKey = `${k}_H001`;
+      } else if (type === "rollbacks") {
+        newKey = `${k}_R001`;
+      }
+      e!.configuration![newKey] = tmp;
+      delete e!.configuration![k];
+      let value: string = "";
+      if (type === "method") {
+        value = (
+          e!.method![0].provider.arguments! as {
+            [key: string]: string;
+          }
+        )[k]; // Looks like "${something}"
+      } else if (type === "hypothesis") {
+        value = (
+          e!["steady-state-hypothesis"]?.probes![0].provider.arguments! as {
+            [key: string]: string;
+          }
+        )[k];
+      } else if (type === "rollbacks") {
+        value = (
+          e!.rollbacks![0].provider.arguments! as {
+            [key: string]: string;
+          }
+        )[k];
+      }
+
+      if (type === "method") {
+        const newValue = [
+          value.slice(0, value.length - 1),
+          "_M001",
+          value.slice(value.length - 1),
+        ].join(""); // Looks like "${something_M001}"
+        (
+          e!.method![0].provider.arguments! as {
+            [key: string]: string;
+          }
+        )[k] = newValue;
+      } else if (type === "hypothesis") {
+        const newValue = [
+          value.slice(0, value.length - 1),
+          "_H001",
+          value.slice(value.length - 1),
+        ].join(""); // Looks like "${something_H001}"
+        (
+          e!["steady-state-hypothesis"]?.probes![0].provider.arguments! as {
+            [key: string]: string;
+          }
+        )[k] = newValue;
+      } else if (type === "rollbacks") {
+        const newValue = [
+          value.slice(0, value.length - 1),
+          "_R001",
+          value.slice(value.length - 1),
+        ].join(""); // Looks like "${something_R001}"
+        (
+          e!.rollbacks![0].provider.arguments! as {
+            [key: string]: string;
+          }
+        )[k] = newValue;
+      }
+    });
+
+    e.runtime = setExperimentRuntime(e);
+  }
+
+  return { e, type };
+}
+
+export async function getRelatedActivities(
+  template: Template | null
+): Promise<RelatedActivity[]> {
+  let activities: RelatedActivity[] = [];
+  if (template !== null) {
+    if (template.manifest.spec.related) {
+      template.manifest.spec.related.forEach((a: RelatedActivity) => {
+        activities.push({
+          name: a.name,
+          block: a.block,
+        });
+      });
+      await fetchRelatedActionTemplates(activities);
+    }
+  }
+  return activities;
+}
+
+// Not exported
+
+function getStarterType(
+  experiment: ExperimentDefinition
+): "method" | "hypothesis" | "rollbacks" {
+  let type: "method" | "hypothesis" | "rollbacks" = "method";
+  if (experiment.method === undefined || experiment.method.length === 0) {
+    if (
+      experiment["steady-state-hypothesis"] !== undefined &&
+      experiment["steady-state-hypothesis"].probes!.length
+    ) {
+      return "hypothesis";
+    } else if (
+      experiment.rollbacks !== undefined &&
+      experiment.rollbacks.length
+    ) {
+      return "rollbacks";
+    }
+  }
+  return type;
+}
+
+function setExperimentRuntime(experiment: ExperimentDefinition): Runtime {
+  const defaultRuntime: Runtime = {
+    hypothesis: {
+      strategy: "default",
+      frequency: 1,
+      fail_fast: false,
+    },
+    rollbacks: {
+      strategy: "default",
+    },
+  };
+  if (
+    experiment.runtime === undefined ||
+    Object.keys(experiment.runtime).length === 0
+  ) {
+    return defaultRuntime;
+  } else {
+    let runtime: Runtime = JSON.parse(JSON.stringify(experiment.runtime));
+    if (!runtime.rollbacks) {
+      runtime.rollbacks = defaultRuntime.rollbacks;
+    } else {
+      if (runtime.rollbacks.strategy === undefined) {
+        runtime.rollbacks!.strategy = defaultRuntime.rollbacks!.strategy;
+      }
+    }
+
+    if (!runtime.hypothesis) {
+      runtime.hypothesis = defaultRuntime.hypothesis;
+    } else {
+      if (runtime.hypothesis.strategy === undefined) {
+        runtime.hypothesis!.strategy = defaultRuntime.hypothesis!.strategy;
+      }
+      if (runtime.hypothesis.frequency === undefined) {
+        runtime.hypothesis.frequency = defaultRuntime.hypothesis!.frequency;
+      }
+      if (runtime.hypothesis.fail_fast === undefined) {
+        runtime.hypothesis.fail_fast = defaultRuntime.hypothesis!.fail_fast;
+      }
+    }
+    return runtime;
+  }
 }

@@ -350,6 +350,11 @@ import {
   updateConfigurationHolder,
 } from "@/stores/builder";
 
+import {
+  setExperimentFromTemplate,
+  getRelatedActivities,
+} from "@/utils/builder";
+
 import ActivitySelector from "@/components/starters/ActivitySelector.vue";
 import ActivityStreamLink from "@/components/starters/ActivityStreamLink.vue";
 import BuilderHeader from "@/components/starters/BuilderHeader.vue";
@@ -419,162 +424,15 @@ async function getTemplate() {
   }
 }
 
-async function setExperiment() {
-  if (temp.value !== null) {
-    experiment.value = temp.value.manifest.spec
-      .template as ExperimentDefinition;
-    if (experiment.value["steady-state-hypothesis"] === undefined) {
-      experiment.value["steady-state-hypothesis"] = {
-        title: "Steady-State Hypothesis",
-        probes: [],
-      };
-    }
-    if (experiment.value.method === undefined) {
-      experiment.value.method = [];
-    }
-    if (experiment.value.rollbacks === undefined) {
-      experiment.value.rollbacks = [];
-    }
+async function setup() {
+  const { e, type } = await setExperimentFromTemplate(temp.value as Template);
+  experiment.value = e;
+  starterType.value = type;
 
-    starterType.value = "method";
-    if (experiment.value.method.length === 0) {
-      if (experiment.value["steady-state-hypothesis"].probes!.length) {
-        starterType.value = "hypothesis";
-      } else if (experiment.value.rollbacks.length) {
-        starterType.value = "rollbacks";
-      }
-    }
-
-    Object.keys(experiment.value.configuration!).forEach((k) => {
-      // We're suffixing experiment configuration entries
-      // and corresponding method arguments
-      const tmp = experiment.value!.configuration![k];
-      let newKey: string = `${k}_M001`;
-      if (starterType.value === "hypothesis") {
-        newKey = `${k}_H001`;
-      } else if (starterType.value === "rollbacks") {
-        newKey = `${k}_R001`;
-      }
-      experiment.value!.configuration![newKey] = tmp;
-      delete experiment.value!.configuration![k];
-      let value: string = "";
-      if (starterType.value === "method") {
-        value = (
-          experiment.value!.method![0].provider.arguments! as {
-            [key: string]: string;
-          }
-        )[k]; // Looks like "${something}"
-      } else if (starterType.value === "hypothesis") {
-        value = (
-          experiment.value!["steady-state-hypothesis"]?.probes![0].provider
-            .arguments! as {
-            [key: string]: string;
-          }
-        )[k];
-      } else if (starterType.value === "rollbacks") {
-        value = (
-          experiment.value!.rollbacks![0].provider.arguments! as {
-            [key: string]: string;
-          }
-        )[k];
-      }
-
-      if (starterType.value === "method") {
-        const newValue = [
-          value.slice(0, value.length - 1),
-          "_M001",
-          value.slice(value.length - 1),
-        ].join(""); // Looks like "${something_M001}"
-        (
-          experiment.value!.method![0].provider.arguments! as {
-            [key: string]: string;
-          }
-        )[k] = newValue;
-      } else if (starterType.value === "hypothesis") {
-        const newValue = [
-          value.slice(0, value.length - 1),
-          "_H001",
-          value.slice(value.length - 1),
-        ].join(""); // Looks like "${something_H001}"
-        (
-          experiment.value!["steady-state-hypothesis"]?.probes![0].provider
-            .arguments! as {
-            [key: string]: string;
-          }
-        )[k] = newValue;
-      } else if (starterType.value === "rollbacks") {
-        const newValue = [
-          value.slice(0, value.length - 1),
-          "_R001",
-          value.slice(value.length - 1),
-        ].join(""); // Looks like "${something_R001}"
-        (
-          experiment.value!.rollbacks![0].provider.arguments! as {
-            [key: string]: string;
-          }
-        )[k] = newValue;
-      }
-    });
-
-    // Set experiment runtime
-    const defaultRuntime: Runtime = {
-      hypothesis: {
-        strategy: "default",
-        frequency: 1,
-        fail_fast: false,
-      },
-      rollbacks: {
-        strategy: "default",
-      },
-    };
-    if (
-      experiment.value.runtime === undefined ||
-      Object.keys(experiment.value.runtime).length === 0
-    ) {
-      // experiment.value.runtime = cloneDeep(defaultRuntime);
-      experiment.value.runtime = defaultRuntime;
-    } else {
-      if (!experiment.value.runtime.rollbacks) {
-        experiment.value.runtime.rollbacks = defaultRuntime.rollbacks;
-      } else {
-        if (experiment.value.runtime.rollbacks.strategy === undefined) {
-          experiment.value.runtime.rollbacks.strategy =
-            defaultRuntime.rollbacks!.strategy;
-        }
-      }
-
-      if (!experiment.value.runtime.hypothesis) {
-        experiment.value.runtime.hypothesis = defaultRuntime.hypothesis;
-      } else {
-        if (experiment.value.runtime.hypothesis.strategy === undefined) {
-          experiment.value.runtime.hypothesis.strategy =
-            defaultRuntime.hypothesis!.strategy;
-        }
-        if (experiment.value.runtime.hypothesis.frequency === undefined) {
-          experiment.value.runtime.hypothesis.frequency =
-            defaultRuntime.hypothesis!.frequency;
-        }
-        if (experiment.value.runtime.hypothesis.fail_fast === undefined) {
-          experiment.value.runtime.hypothesis.fail_fast =
-            defaultRuntime.hypothesis!.fail_fast;
-        }
-      }
-    }
-
-    // Handle related activities
-    if (temp.value.manifest.spec.related) {
-      temp.value.manifest.spec.related.forEach((a: RelatedActivity) => {
-        relatedActivities.value.push({
-          name: a.name,
-          block: a.block,
-        });
-      });
-      await fetchRelatedActionTemplates(relatedActivities.value);
-      areRelatedTemplatesReady.value = true;
-      if (relatedActivities.value.length) {
-        openRelatedActivities();
-      }
-    }
+  relatedActivities.value = await getRelatedActivities(temp.value as Template);
+  areRelatedTemplatesReady.value = true;
+  if (relatedActivities.value.length) {
+    openRelatedActivities();
   }
 }
 
@@ -1569,7 +1427,7 @@ onMounted(async () => {
   getCurrentId();
   await getTemplate();
   setMetaData();
-  await setExperiment();
+  await setup();
   initializeForm();
   isLoading.value = false;
 });
