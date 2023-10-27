@@ -16,7 +16,7 @@
           "title": "Name",
           "key": "name",
           "help": "Specifiy a node name or a label selector below",
-          "placeholder": "",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": false
@@ -25,7 +25,7 @@
           "title": "Label Selector",
           "key": "label_selector",
           "help": "Selectors to target the appropriate nodes",
-          "placeholder": "",
+          "placeholder": null,
           "default": null,
           "type": "string",
           "required": false
@@ -72,6 +72,10 @@
       ]
     },
     "related": [
+      {
+        "block": "method",
+        "name": "reliably-pauses-pause_execution"
+      },
       {
         "block": "method",
         "name": "k8s-node-get_nodes"

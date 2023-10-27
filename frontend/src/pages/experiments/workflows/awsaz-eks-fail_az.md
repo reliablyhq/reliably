@@ -8,6 +8,7 @@ description: |
   Simulates the loss of an AZ in an AWS Region for EKS clusters with managed nodegroups
 layout: src/layouts/ActivityLayout.astro
 related: |
+    - method:reliably-pauses-pause_execution
     - rollbacks:awsaz-eks-recover_az
 assistant: |
   Explain the role of an AWS Avaiability-Zone in an EKS cluster.

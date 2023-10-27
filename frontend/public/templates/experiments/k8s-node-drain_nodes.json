@@ -16,7 +16,7 @@
           "title": "Name",
           "key": "name",
           "help": "Specifiy a node name or a label selector below",
-          "placeholder": "",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": false
@@ -25,7 +25,7 @@
           "title": "Label Selector",
           "key": "label_selector",
           "help": "Selectors to target the appropriate nodes",
-          "placeholder": "",
+          "placeholder": null,
           "default": null,
           "type": "string",
           "required": false
@@ -34,7 +34,7 @@
           "title": "Delete Pods with a Local Storage",
           "key": "delete_pods_with_local_storage",
           "help": "Whether to also drain nodes where pods have a local storage attached",
-          "placeholder": "",
+          "placeholder": null,
           "default": false,
           "type": "boolean",
           "required": false
@@ -43,7 +43,7 @@
           "title": "Timeout",
           "key": "timeout",
           "help": "Timeout for the operation. Make sure to give plenty of time based on the nodes workload",
-          "placeholder": "",
+          "placeholder": null,
           "default": 120,
           "type": "integer",
           "required": false
@@ -52,7 +52,7 @@
           "title": "Nodes Amount",
           "key": "count",
           "help": "The number of nodes to drain",
-          "placeholder": "",
+          "placeholder": null,
           "type": "integer",
           "required": false
         },
@@ -60,7 +60,7 @@
           "title": "Per Pod Selection",
           "key": "pod_label_selector",
           "help": "Select nodes running the matching pods selection",
-          "placeholder": "",
+          "placeholder": null,
           "default": null,
           "type": "string",
           "required": false
@@ -69,7 +69,7 @@
           "title": "Pod Namespace",
           "key": "pod_namespace",
           "help": "Pods selection namespace",
-          "placeholder": "",
+          "placeholder": null,
           "default": null,
           "type": "string",
           "required": false
@@ -148,6 +148,10 @@
       ]
     },
     "related": [
+      {
+        "block": "method",
+        "name": "reliably-pauses-pause_execution"
+      },
       {
         "block": "method",
         "name": "k8s-node-get_nodes"
