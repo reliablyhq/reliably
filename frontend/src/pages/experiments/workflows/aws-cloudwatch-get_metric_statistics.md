@@ -6,6 +6,8 @@ type: probe
 module: chaosaws.cloudwatch.probes
 description: Get the value of a statistical calculation for a given metric
 layout: src/layouts/ActivityLayout.astro
+setup: |
+    const default_tags = '{\"Name\": \"LoadBalancer\", \"Value\": \"app/web\"}';
 ---
 
 |            |                            |
@@ -13,7 +15,7 @@ layout: src/layouts/ActivityLayout.astro
 | **Type**   | probe                      |
 | **Module** | chaosaws.cloudwatch.probes |
 | **Name**   | get_metric_statistics      |
-| **Return** | None                       |
+| **Return** | mapping                       |
 
 **Usage**
 
@@ -51,19 +53,18 @@ type: probe
 
 **Arguments**
 
-| Name                   | Type    | Default | Required | Title                                                                                | Description                                                         |
-| ---------------------- | ------- | ------- | -------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| **namespace**          | string  |         | Yes      | Namespace                                                                            | AWS Cloud Watch namespace                                           |
-| **metric_name**        | string  |         | Yes      | Metric Name                                                                          | Name of the metric to fetch data for                                |
-| **dimension_name**     | string  | null    | No       | Dimension Name                                                                       | Name of a dimension of the metric, or use dimensions below          |
-| **dimension_value**    | string  | null    | No       | Dimension Value                                                                      | Value for the dimension name above when set                         |
-| **dimensions**         | list    | null    | No       | Dimensions | List of dimension objects to fetch data for, when not using a single dimension above |
-| **statistic**          | string  | null    | No       | Statistic                                                                            | Type of data to return: Average, Sum, Minimum, Maximum, SampleCount |
-| **extended_statistic** | string  | null    | No       | Extended Statistic                                                                   |                                                                     |
-| **unit**               | string  | null    | No       | Unit Type                                                                            | The unit type of the data to collect                                |
-| **duration**           | integer | 300     | No       | Duration                                                                             | How far back should we start from the offset in seconds             |
-| **offset**             | integer | 0       | No       | Offset                                                                               | When do we start looking back in seconds from now                   |
-| **period**             | integer | 60      | No       | Period                                                                               | The window for which pull data points                               |
+| Name                   | Type    | Default | Required | Title   | Description    | Placeholder |
+| ---------------------- | ------- | ------- | -------- | ------- | -------------- | ----------- |
+| **namespace**          | string  |         | Yes      | Namespace                                                                            | AWS Cloud Watch namespace                                           | AWS/ApplicationELB |
+| **metric_name**        | string  |         | Yes      | Metric Name                                                                          | Name of the metric to fetch data for                                | HTTPCode_ELB_5XX_Count |
+| **dimension_name**     | string  | null    | No       | Dimension Name                                                                       | Name of a dimension of the metric, or use dimensions below          | LoadBalancer |
+| **dimension_value**    | string  | null    | No       | Dimension Value                                                                      | Value for the dimension name above when set                         | app/web |
+| **dimensions**         | list    | null    | No       | Dimensions | List of dimension objects to fetch data for, when not using a single dimension above  | [{default_tags}] |
+| **statistic**          | string  | null    | No       | Statistic                                                                            | Type of data to return: Average, Sum, Minimum, Maximum, SampleCount | Sum |
+| **extended_statistic** | string  | null    | No       | Extended Statistic                                                                   |                                                                     | |
+| **unit**               | string  | null    | No       | Unit Type                                                                            | The unit type of the data to collect                                | |
+| **duration**           | integer | 300     | No       | Duration                                                                             | How far back should we start from the offset in seconds             | |
+| **offset**             | integer | 0       | No       | Offset                                                                               | When do we start looking back in seconds from now                   | |
 
 The period for which the calculation will be performed is specified by a duration and an offset from the current time. Both are specified in seconds.
 

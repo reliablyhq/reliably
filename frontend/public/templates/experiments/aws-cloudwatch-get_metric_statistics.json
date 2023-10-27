@@ -1,7 +1,10 @@
 {
   "metadata": {
     "name": "get_metric_statistics",
-    "labels": ["CloudWatch", "AWS"],
+    "labels": [
+      "CloudWatch",
+      "AWS"
+    ],
     "annotations": null
   },
   "spec": {
@@ -13,7 +16,7 @@
           "title": "Namespace",
           "key": "namespace",
           "help": "AWS Cloud Watch namespace",
-          "placeholder": "",
+          "placeholder": "AWS/ApplicationELB",
           "default": "",
           "type": "string",
           "required": true
@@ -22,7 +25,7 @@
           "title": "Metric Name",
           "key": "metric_name",
           "help": "Name of the metric to fetch data for",
-          "placeholder": "",
+          "placeholder": "HTTPCode_ELB_5XX_Count",
           "default": "",
           "type": "string",
           "required": true
@@ -31,7 +34,7 @@
           "title": "Dimension Name",
           "key": "dimension_name",
           "help": "Name of a dimension of the metric, or use dimensions below",
-          "placeholder": "",
+          "placeholder": "LoadBalancer",
           "default": null,
           "type": "string",
           "required": false
@@ -40,7 +43,7 @@
           "title": "Dimension Value",
           "key": "dimension_value",
           "help": "Value for the dimension name above when set",
-          "placeholder": "",
+          "placeholder": "app/web",
           "default": null,
           "type": "string",
           "required": false
@@ -49,7 +52,7 @@
           "title": "Dimensions",
           "key": "dimensions",
           "help": "List of dimension objects to fetch data for, when not using a single dimension above",
-          "placeholder": "",
+          "placeholder": "[{default_tags}]",
           "default": null,
           "type": "object",
           "required": false
@@ -58,7 +61,7 @@
           "title": "Statistic",
           "key": "statistic",
           "help": "Type of data to return: Average, Sum, Minimum, Maximum, SampleCount",
-          "placeholder": "",
+          "placeholder": "Sum",
           "default": null,
           "type": "string",
           "required": false
@@ -98,15 +101,6 @@
           "default": 0,
           "type": "integer",
           "required": false
-        },
-        {
-          "title": "Period",
-          "key": "period",
-          "help": "The window for which pull data points",
-          "placeholder": "",
-          "default": 60,
-          "type": "integer",
-          "required": false
         }
       ]
     },
@@ -115,7 +109,10 @@
       "title": "Get the value of a statistical calculation for a given metric",
       "contributions": {},
       "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
-      "tags": ["CloudWatch", "AWS"],
+      "tags": [
+        "CloudWatch",
+        "AWS"
+      ],
       "configuration": {
         "namespace": {
           "type": "env",
@@ -170,12 +167,6 @@
           "key": "RELIABLY_PARAM_OFFSET",
           "default": 0,
           "env_var_type": "int"
-        },
-        "period": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_PERIOD",
-          "default": 60,
-          "env_var_type": "int"
         }
       },
       "extensions": [],
@@ -197,8 +188,7 @@
               "extended_statistic": "${extended_statistic}",
               "unit": "${unit}",
               "duration": "${duration}",
-              "offset": "${offset}",
-              "period": "${period}"
+              "offset": "${offset}"
             }
           }
         }
