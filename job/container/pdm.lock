@@ -406,22 +406,22 @@ files = [
 
 [[package]]
 name = "boto3"
-version = "1.28.72"
+version = "1.28.73"
 requires_python = ">= 3.7"
 summary = "The AWS SDK for Python"
 dependencies = [
-    "botocore<1.32.0,>=1.31.72",
+    "botocore<1.32.0,>=1.31.73",
     "jmespath<2.0.0,>=0.7.1",
     "s3transfer<0.8.0,>=0.7.0",
 ]
 files = [
-    {file = "boto3-1.28.72-py3-none-any.whl", hash = "sha256:73e2b56dcbe1b856274185c908dcb5973b007d62c74b646e6bd2ac09a303983a"},
-    {file = "boto3-1.28.72.tar.gz", hash = "sha256:cc7d939cdbb4ad3980274c96c589e95f028f740ac49a3547c8f4aaec6a7a6409"},
+    {file = "boto3-1.28.73-py3-none-any.whl", hash = "sha256:bbe377a288b6b12b526fae3b3d743318c6868626cf67e1e97f104345a5194b1e"},
+    {file = "boto3-1.28.73.tar.gz", hash = "sha256:a61cf96f7e196b1450afdf4856b7ea0e58080752e687b0011157be96934489be"},
 ]
 
 [[package]]
 name = "botocore"
-version = "1.31.72"
+version = "1.31.73"
 requires_python = ">= 3.7"
 summary = "Low-level, data-driven core of boto 3."
 dependencies = [
@@ -430,8 +430,8 @@ dependencies = [
     "urllib3<2.1,>=1.25.4; python_version >= \"3.10\"",
 ]
 files = [
-    {file = "botocore-1.31.72-py3-none-any.whl", hash = "sha256:1a0f5063a9a5e1ef40907c67778625cf14a8c47c8e09cd2b3f9dc53a8adb52cf"},
-    {file = "botocore-1.31.72.tar.gz", hash = "sha256:37763f40c2fcc48114015fe43bbd75ec1aabef48b418e1a5e28cb1c350967260"},
+    {file = "botocore-1.31.73-py3-none-any.whl", hash = "sha256:6e9caaa7205e0c0505f4868a4053e96eaf3f4b6bce0368a46970a8efeeacb492"},
+    {file = "botocore-1.31.73.tar.gz", hash = "sha256:5334c22d5a3f4643931896137c57b2496fef005b039d87d8740e7a28eb31519d"},
 ]
 
 [[package]]
@@ -574,7 +574,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-aws"
-version = "0.24.0"
+version = "0.25.0"
 requires_python = ">=3.7"
 summary = "Chaos Toolkit Extension for AWS"
 dependencies = [
@@ -584,8 +584,8 @@ dependencies = [
     "requests",
 ]
 files = [
-    {file = "chaostoolkit-aws-0.24.0.tar.gz", hash = "sha256:c8e316340926164d9bd9cb5b30416cb3b7940420b0f26b1983916e55e208bdcf"},
-    {file = "chaostoolkit_aws-0.24.0-py3-none-any.whl", hash = "sha256:a8669c566c67a0002c9f97ad67aa801618cce1f24e834133930f9b0ef256a3b3"},
+    {file = "chaostoolkit-aws-0.25.0.tar.gz", hash = "sha256:9f304e772e1cd431e50c011ab1e4409015e5d26f670e0e4a6b7fbb0504fbbec4"},
+    {file = "chaostoolkit_aws-0.25.0-py3-none-any.whl", hash = "sha256:e7e14705fe6001946f26a5f2ec2b48d42a4639c4c51e5b35c4a5235c71e8ff9f"},
 ]
 
 [[package]]
