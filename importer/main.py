@@ -13,7 +13,7 @@ import typer
 from mistune.plugins import table
 from mistune.util import safe_entity
 
-KEYS = ("name", "type", "default", "required", "title", "description")
+KEYS = ("name", "type", "default", "required", "title", "description", "placeholder")
 
 cli = typer.Typer()
 
@@ -103,6 +103,7 @@ def render_table_row(renderer, text):
         "required": False,
         "title": None,
         "description": None,
+        "placeholder": None,
     }
 
     return ""
@@ -121,6 +122,7 @@ def render_table_cell(renderer: 'ReliablyCatalogRenderer', text: str, align: Any
                 "required": False,
                 "title": None,
                 "description": None,
+                "placeholder": None,
             }
 
         key = KEYS[renderer.current_argument_index]
