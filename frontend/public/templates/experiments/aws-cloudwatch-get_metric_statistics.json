@@ -2,8 +2,8 @@
   "metadata": {
     "name": "get_metric_statistics",
     "labels": [
-      "CloudWatch",
-      "AWS"
+      "AWS",
+      "CloudWatch"
     ],
     "annotations": null
   },
@@ -52,7 +52,7 @@
           "title": "Dimensions",
           "key": "dimensions",
           "help": "List of dimension objects to fetch data for, when not using a single dimension above",
-          "placeholder": "[{default_tags}]",
+          "placeholder": "",
           "default": null,
           "type": "object",
           "required": false
@@ -110,8 +110,8 @@
       "contributions": {},
       "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "CloudWatch",
-        "AWS"
+        "AWS",
+        "CloudWatch"
       ],
       "configuration": {
         "namespace": {
