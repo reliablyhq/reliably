@@ -26,7 +26,7 @@
           "key": "tags",
           "help": "Match only resources with these tags",
           "placeholder": "",
-          "default": "[{\"Key\": \"AZ_FAILURE\", \"Value\": \"True\"}]",
+          "default": "[{\"Name\": \"\"}]",
           "type": "object",
           "required": false
         },
@@ -69,7 +69,7 @@
         "tags": {
           "type": "env",
           "key": "RELIABLY_PARAM_TAGS",
-          "default": "[{\"Key\": \"AZ_FAILURE\", \"Value\": \"True\"}]",
+          "default": "[{\"Name\": \"\"}]",
           "env_var_type": "json"
         },
         "failure_type": {
@@ -85,7 +85,29 @@
           "env_var_type": "bool"
         }
       },
-      "extensions": [],
+      "extensions": [
+        {
+          "name": "chatgpt",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Explain the role of an AWS Avaiability-Zone in an EKS cluster."
+            },
+            {
+              "role": "user",
+              "content": "What are the risks of a failing AZ?"
+            },
+            {
+              "role": "user",
+              "content": "What would be the good indicators to follow to detect such a failure? Give some examples with the aws CLI if you can. Or perhaps good Kubernetes approaches."
+            },
+            {
+              "role": "user",
+              "content": "What are good remediations to a failing AZ? Specially around availability and latency. Give some examples using kubectl if you can."
+            }
+          ]
+        }
+      ],
       "method": [
         {
           "name": "fail-az",

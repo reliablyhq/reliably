@@ -9,8 +9,13 @@ description: |
 layout: src/layouts/ActivityLayout.astro
 related: |
     - rollbacks:awsaz-eks-recover_az
+assistant: |
+  Explain the role of an AWS Avaiability-Zone in an EKS cluster.
+  What are the risks of a failing AZ?
+  What would be the good indicators to follow to detect such a failure? Give some examples with the `aws` CLI if you can. Or perhaps good Kubernetes approaches.
+  What are good remediations to a failing AZ? Specially around availability and latency. Give some examples using kubectl if you can.
 setup: |
-    const default_tags = '{"Key": "AZ_FAILURE", "Value": "True"}';
+    const default_tags = '{"Name": ""}';
 ---
 
 |            |                        |
@@ -76,7 +81,7 @@ Required:
 Optional:
 
 - failure_type: The failure type to simulate. (Accepted values: "network" | "instance") (Default: "network")
-- tags: A list of key/value pair to identify the cluster(s) by. (Default: `[{"AZ_FAILURE": "True"}]`)
+- tags: A list of key/value pair to identify the cluster(s) by. (Default: `[{"Name": ""}]`)
 
 **Return structure**
 
@@ -151,7 +156,7 @@ def fail_az(
     az: str = None,
     dry_run: bool = None,
     failure_type: str = "network",
-    tags: List[Dict[str, str]] = [{"AZ_FAILURE": "True"}],
+    tags: List[Dict[str, str]] = [{"Name": ""}],
     state_path: str = "fail_az.{}.json".format(__package__.split(".", 1)[1]),
     configuration: Configuration = None,
 ) -> Dict[str, Any]:
