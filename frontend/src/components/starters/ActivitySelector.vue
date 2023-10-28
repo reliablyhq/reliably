@@ -249,6 +249,14 @@ const K8SCATEGORIES = [
     displayName: "CRD",
   },
   {
+    name: "deployment",
+    displayName: "Deployment",
+  },
+  {
+    name: "event",
+    displayName: "Event",
+  },
+  {
     name: "networking",
     displayName: "Networking",
   },
