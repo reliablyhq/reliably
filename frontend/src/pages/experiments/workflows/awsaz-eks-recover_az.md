@@ -50,6 +50,7 @@ type: action
 
 | Name | Type | Default | Required | Title | Description |
 | ---- | ---- | ------- | -------- | ----- | ----------- |
+| **state_path** | string | /tmp/fail_eks_az.json | No | Local Path to Operation | Path to a local file that holds the information of this operation, defined in fail_az action. Unless you need to run this action multiple times in the same experiment, you can ignore this field |
 
 **Signature**
 

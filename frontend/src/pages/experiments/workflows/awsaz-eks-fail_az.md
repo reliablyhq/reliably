@@ -72,6 +72,7 @@ type: action
 | **az**      | string |  | Yes | Availability Zone | AZ to target |
 | **tags**      | mapping | [{default_tags}] | No | Tags | Match only resources with these tags |
 | **failure_type**      | string | network | No | Failure Type | Type of failure to apply: network, instance |
+| **state_path** | string | /tmp/fail_eks_az.json | No | Local Path to Operation | Path to a local file that holds the information of this operation, used by the recover_az action. Unless you need to run this action multiple times in the same experiment, you can ignore this field |
 | **dry_run**      | boolean | false | No | Dry Run | Only perform a dry run for it |
 
 Required:

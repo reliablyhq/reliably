@@ -40,6 +40,15 @@
           "required": false
         },
         {
+          "title": "Local Path to Operation",
+          "key": "state_path",
+          "help": "Path to a local file that holds the information of this operation, used by the recover_az action. Unless you need to run this action multiple times in the same experiment, you can ignore this field",
+          "placeholder": null,
+          "default": "/tmp/fail_eks_az.json",
+          "type": "string",
+          "required": false
+        },
+        {
           "title": "Dry Run",
           "key": "dry_run",
           "help": "Only perform a dry run for it",
@@ -76,6 +85,12 @@
           "type": "env",
           "key": "RELIABLY_PARAM_FAILURE_TYPE",
           "default": "network",
+          "env_var_type": "str"
+        },
+        "state_path": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_STATE_PATH",
+          "default": "/tmp/fail_eks_az.json",
           "env_var_type": "str"
         },
         "dry_run": {
@@ -120,6 +135,7 @@
               "az": "${az}",
               "tags": "${tags}",
               "failure_type": "${failure_type}",
+              "state_path": "${state_path}",
               "dry_run": "${dry_run}"
             }
           }
