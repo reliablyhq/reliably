@@ -707,7 +707,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-lib"
-version = "1.39.0"
+version = "1.40.0"
 requires_python = ">=3.7"
 summary = "Chaos Toolkit core library"
 dependencies = [
@@ -718,8 +718,8 @@ dependencies = [
     "requests~=2.21",
 ]
 files = [
-    {file = "chaostoolkit-lib-1.39.0.tar.gz", hash = "sha256:d69161665664d843599a70681b26822d7233528c2efa4ef56b88d7966308158e"},
-    {file = "chaostoolkit_lib-1.39.0-py2.py3-none-any.whl", hash = "sha256:9b768f1eb29ac933c99e9b423bc3702b3e6aa3edd520123c2d21cb485675e062"},
+    {file = "chaostoolkit-lib-1.40.0.tar.gz", hash = "sha256:22f8a66e75d8571c8aadb1d5ce03e4bc7d5c85d5ad3cb164a64dd9613e52e1f7"},
+    {file = "chaostoolkit_lib-1.40.0-py2.py3-none-any.whl", hash = "sha256:de467793d44c70ff453886ac21c01ae98a126f68860ca80d904c1d717fe3cd85"},
 ]
 
 [[package]]
