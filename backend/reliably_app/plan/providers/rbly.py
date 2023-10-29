@@ -315,7 +315,7 @@ async def create_job(
 ) -> None:
     plan_id = str(plan.id)
 
-    howlong = get_plan_max_duration(str(plan.org_id))
+    howlong = await get_plan_max_duration(str(plan.org_id))
 
     async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
         client.base_url = httpx.URL(base_url)
