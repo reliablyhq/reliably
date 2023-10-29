@@ -353,7 +353,7 @@ async def create_job(
                                     "spec": {
                                         "serviceAccountName": sa_email,
                                         "maxRetries": 0,
-                                        "timeoutSeconds": f"{howlong}m",
+                                        "timeoutSeconds": howlong,
                                         "containers": [
                                             {
                                                 "image": dep.image,
