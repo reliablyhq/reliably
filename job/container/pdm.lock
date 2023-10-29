@@ -690,7 +690,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-kubernetes"
-version = "0.32.1"
+version = "0.33.0"
 requires_python = ">=3.7"
 summary = "Chaos Toolkit Extension for Kubernetes"
 dependencies = [
@@ -701,8 +701,8 @@ dependencies = [
     "pyyaml",
 ]
 files = [
-    {file = "chaostoolkit-kubernetes-0.32.1.tar.gz", hash = "sha256:c3a392b7a48534e0e34d927fad1d9c4f01449587040f92763918303e340ee259"},
-    {file = "chaostoolkit_kubernetes-0.32.1-py3-none-any.whl", hash = "sha256:e0e4af7a9a34ce09adaf15cecc6de8630028a0879988061edde1d95bd20069b0"},
+    {file = "chaostoolkit-kubernetes-0.33.0.tar.gz", hash = "sha256:498312e0454f3c774fa369d478188b951565e3018baf1912fc9a4e74710a35de"},
+    {file = "chaostoolkit_kubernetes-0.33.0-py3-none-any.whl", hash = "sha256:090cf4bb00d53930d47b3a94f0ce8110faeca09892bdadc65c0700edb52062ac"},
 ]
 
 [[package]]
