@@ -12,6 +12,7 @@ from reliably_app.database import SessionLocal
 from reliably_app.observability import span
 from reliably_app.plan import schemas
 from reliably_app.plan.errors import PlanFailedError
+from reliably_app.plan.providers.utils import get_plan_max_duration
 
 __all__ = ["delete_plan", "execute_plan"]
 
@@ -314,6 +315,8 @@ async def create_job(
 ) -> None:
     plan_id = str(plan.id)
 
+    howlong = get_plan_max_duration(str(plan.org_id))
+
     async with httpx.AsyncClient(http2=True, timeout=60.0) as client:
         client.base_url = httpx.URL(base_url)
         client.headers = httpx.Headers(
@@ -350,6 +353,7 @@ async def create_job(
                                     "spec": {
                                         "serviceAccountName": sa_email,
                                         "maxRetries": 0,
+                                        "timeoutSeconds": f"{howlong}m",
                                         "containers": [
                                             {
                                                 "image": dep.image,

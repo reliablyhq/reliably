@@ -3,7 +3,13 @@ from typing import Any, Dict, List, cast
 
 from starlette.requests import Request
 
-from reliably_app import deployment, environment, experiment, integration
+from reliably_app import (
+    billing,
+    deployment,
+    environment,
+    experiment,
+    integration,
+)
 from reliably_app.database import SessionLocal
 from reliably_app.plan import errors, schemas
 
@@ -111,3 +117,25 @@ async def get_integrations_from_plan(
             )
 
         return results
+
+
+async def get_plan_max_duration(org_id: str) -> int:
+    async with SessionLocal() as db:
+        plan = await billing.crud.get_active_plan(db, org_id)  # type: ignore
+        if not plan:
+            return 0
+
+        billing_plan = billing.schemas.BillingPlan.model_validate(
+            plan, from_attributes=True
+        )
+        limits = billing_plan.definition.limits
+
+        match limits.name:
+            case "free":
+                return 600
+            case "start":
+                return 1800
+            case "scale":
+                return 3600
+
+    return 0
