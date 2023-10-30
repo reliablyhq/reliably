@@ -5,7 +5,7 @@
 groups = ["default"]
 strategy = ["cross_platform"]
 lock_version = "4.4"
-content_hash = "sha256:d9fb8c80dbc9143651a41d4b7adea43fba4c61a30055adb7034b4e7e758eca8c"
+content_hash = "sha256:3909052af3c5d1af53cbe3b08ef92c4e3c8d955e67fb6c22b4f0e6b889654fe2"
 
 [[package]]
 name = "adal"
@@ -686,6 +686,20 @@ dependencies = [
 files = [
     {file = "chaostoolkit-grafana-0.2.0.tar.gz", hash = "sha256:578ff9cfc5870cfc3dd31f5f718c4e7ba01ab695a9c259afe1e6e76ae2f0c1b5"},
     {file = "chaostoolkit_grafana-0.2.0-py2.py3-none-any.whl", hash = "sha256:d2242a9f01d96991f7a9d9054003d26380cad7099e9a277b5a8ed8eb5e3218a6"},
+]
+
+[[package]]
+name = "chaostoolkit-honeycomb"
+version = "0.1.1"
+requires_python = ">=3.7"
+summary = "Chaos Toolkit extension for Honeycomb"
+dependencies = [
+    "chaostoolkit-lib>=1.37",
+    "httpx[http2]>=0.24.1",
+]
+files = [
+    {file = "chaostoolkit_honeycomb-0.1.1-py3-none-any.whl", hash = "sha256:498ba90e9c2af2ef1d59762e499515cd5bb6747bf9d515ecbe4c5829b95e6e55"},
+    {file = "chaostoolkit_honeycomb-0.1.1.tar.gz", hash = "sha256:a10082b8a62e66675c7410653cfbca0cd0c27f7d33e675315627c5cef96b72e9"},
 ]
 
 [[package]]
