@@ -227,11 +227,11 @@ async def get_checkout_session(
                     session.to_dict_recursive(),
                 )
 
-            s.set_attribute("link", session.url)
+            s.set_attribute("link", session.url)  # type: ignore
             s.set_attribute("session_id", session_id)
             s.set_attribute("checkout_id", str(checkout.id))
 
-            return {"link": session.url, "err": ""}
+            return {"link": session.url, "err": ""}  # type: ignore
         except HTTPException:
             raise
         except Exception:

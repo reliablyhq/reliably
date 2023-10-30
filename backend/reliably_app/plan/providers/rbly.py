@@ -695,7 +695,9 @@ def build_env(
     envs.append({"name": "RELIABLY_SERVICE_HOST", "value": host})
     envs.append({"name": "RELIABLY_ORGANIZATION_ID", "value": org_id})
     envs.append({"name": "RELIABLY_SERVICE_TOKEN", "value": agent_token})
-    envs.append({"name": "RELIABLY_CATCH_SIGTERM_BEFORE_CHAOSTOOLKIT", "value": "1"})
+    envs.append(
+        {"name": "RELIABLY_CATCH_SIGTERM_BEFORE_CHAOSTOOLKIT", "value": "1"}
+    )
 
     return envs
 
