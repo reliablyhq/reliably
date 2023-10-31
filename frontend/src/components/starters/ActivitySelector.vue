@@ -298,6 +298,10 @@ const HONEYCOMBCATEGORIES = [
     name: "SLO",
     displayName: "SLO",
   },
+  {
+    name: "trigger",
+    displayName: "Trigger",
+  },
 ];
 
 const filterTarget = ref<string>("all");
