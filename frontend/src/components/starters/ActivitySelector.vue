@@ -299,6 +299,10 @@ const HONEYCOMBCATEGORIES = [
     displayName: "SLO",
   },
   {
+    name: "marker",
+    displayName: "Marker",
+  },
+  {
     name: "trigger",
     displayName: "Trigger",
   },

@@ -189,20 +189,20 @@ files = [
 
 [[package]]
 name = "awscli"
-version = "1.29.78"
+version = "1.29.79"
 requires_python = ">= 3.7"
 summary = "Universal Command Line Environment for AWS."
 dependencies = [
     "PyYAML<6.1,>=3.10",
-    "botocore==1.31.78",
+    "botocore==1.31.79",
     "colorama<0.4.5,>=0.2.5",
     "docutils<0.17,>=0.10",
     "rsa<4.8,>=3.1.2",
     "s3transfer<0.8.0,>=0.7.0",
 ]
 files = [
-    {file = "awscli-1.29.78-py3-none-any.whl", hash = "sha256:af054744dc66b10c3bf99866b02b6e2d6b328c6962c855fa90a50f86eb9429c1"},
-    {file = "awscli-1.29.78.tar.gz", hash = "sha256:504a42a57d834b2aecb1bbeacf298704b84f8aed606d6e050d5b9a08c5ba8ec2"},
+    {file = "awscli-1.29.79-py3-none-any.whl", hash = "sha256:a586d10088dda80b1a090f172f4c2e52846f68f09c5b6cd1477e9fc3c5ced61e"},
+    {file = "awscli-1.29.79.tar.gz", hash = "sha256:94a5999fc0460f2306a9e53b20ef441dce7f11000c1474419d596a08e63dd817"},
 ]
 
 [[package]]
@@ -405,12 +405,12 @@ files = [
 
 [[package]]
 name = "blinker"
-version = "1.6.3"
-requires_python = ">=3.7"
+version = "1.7.0"
+requires_python = ">=3.8"
 summary = "Fast, simple object-to-object and broadcast signaling"
 files = [
-    {file = "blinker-1.6.3-py3-none-any.whl", hash = "sha256:296320d6c28b006eb5e32d4712202dbcdcbf5dc482da298c2f44881c43884aaa"},
-    {file = "blinker-1.6.3.tar.gz", hash = "sha256:152090d27c1c5c722ee7e48504b02d76502811ce02e1523553b4cf8c8b3d3a8d"},
+    {file = "blinker-1.7.0-py3-none-any.whl", hash = "sha256:c3f865d4d54db7abc53758a01601cf343fe55b84c1de4e3fa910e420b438d5b9"},
+    {file = "blinker-1.7.0.tar.gz", hash = "sha256:e6820ff6fa4e4d1d8e2747c2283749c3f547e4fee112b98555cdcdae32996182"},
 ]
 
 [[package]]
@@ -424,22 +424,22 @@ files = [
 
 [[package]]
 name = "boto3"
-version = "1.28.75"
+version = "1.28.79"
 requires_python = ">= 3.7"
 summary = "The AWS SDK for Python"
 dependencies = [
-    "botocore<1.32.0,>=1.31.75",
+    "botocore<1.32.0,>=1.31.79",
     "jmespath<2.0.0,>=0.7.1",
     "s3transfer<0.8.0,>=0.7.0",
 ]
 files = [
-    {file = "boto3-1.28.75-py3-none-any.whl", hash = "sha256:b959decd588982bc919bfcbebc7916926b05003a0093e7f2845362da4f5dd9fc"},
-    {file = "boto3-1.28.75.tar.gz", hash = "sha256:63d772a784e8e35ee51974eb1c20dff5faa51b007d22c5647783f18966bf4042"},
+    {file = "boto3-1.28.79-py3-none-any.whl", hash = "sha256:02ce7dcad2d3b054cd99e7ca6df7a708e016a31b1c98b46d8df3b3891070c121"},
+    {file = "boto3-1.28.79.tar.gz", hash = "sha256:b8acb57a124434284d6ab69c61d32d70e84e13e2c27c33b4ad3c32f15ad407d3"},
 ]
 
 [[package]]
 name = "botocore"
-version = "1.31.78"
+version = "1.31.79"
 requires_python = ">= 3.7"
 summary = "Low-level, data-driven core of boto 3."
 dependencies = [
@@ -448,8 +448,8 @@ dependencies = [
     "urllib3<2.1,>=1.25.4; python_version >= \"3.10\"",
 ]
 files = [
-    {file = "botocore-1.31.78-py3-none-any.whl", hash = "sha256:a9ca8deeb3f47a10a25637859fee8d81cac2db37ace819d24471279e44879547"},
-    {file = "botocore-1.31.78.tar.gz", hash = "sha256:320c70bc412157813c2cf60217a592b4b345f8e97e4bf3b1ce49b6be69ed8965"},
+    {file = "botocore-1.31.79-py3-none-any.whl", hash = "sha256:6f1fc49e9e12f9772b4fef577837670bc84d772a7c946b4d08fe2890e34a4305"},
+    {file = "botocore-1.31.79.tar.gz", hash = "sha256:07ecb93833475dde68e5c0e02a7ccf8ca22caf68cdc892651c300529894133e1"},
 ]
 
 [[package]]
@@ -708,7 +708,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-honeycomb"
-version = "0.2.0"
+version = "0.3.0"
 requires_python = ">=3.7"
 summary = "Chaos Toolkit extension for Honeycomb"
 dependencies = [
@@ -716,8 +716,8 @@ dependencies = [
     "httpx[http2]>=0.24.1",
 ]
 files = [
-    {file = "chaostoolkit_honeycomb-0.2.0-py3-none-any.whl", hash = "sha256:94e858c0d38fb95e75301ebaaf519ac5a0e6dbaafe5c5d7a742636dfb39c6783"},
-    {file = "chaostoolkit_honeycomb-0.2.0.tar.gz", hash = "sha256:14de06add04f6703f24453d7bd96b39bd510b8e4d58c36b8743bfb80bb615e0e"},
+    {file = "chaostoolkit_honeycomb-0.3.0-py3-none-any.whl", hash = "sha256:7736a0ecb504191134e349246d08ea5bb0bffca2880b439b7571161845cecb07"},
+    {file = "chaostoolkit_honeycomb-0.3.0.tar.gz", hash = "sha256:d8cf0f3789e1f5782419195089fce8765ba6e900bab07942b35294f736f4d7c4"},
 ]
 
 [[package]]
@@ -1351,7 +1351,7 @@ files = [
 
 [[package]]
 name = "google-cloud-artifact-registry"
-version = "1.8.4"
+version = "1.9.0"
 requires_python = ">=3.7"
 summary = "Google Cloud Artifact Registry API client library"
 dependencies = [
@@ -1362,8 +1362,8 @@ dependencies = [
     "protobuf!=3.20.0,!=3.20.1,!=4.21.0,!=4.21.1,!=4.21.2,!=4.21.3,!=4.21.4,!=4.21.5,<5.0.0dev,>=3.19.5",
 ]
 files = [
-    {file = "google-cloud-artifact-registry-1.8.4.tar.gz", hash = "sha256:2deba5c9c0065cf8e2e63c547e93a4921867d57261d57d4a756be1031529e228"},
-    {file = "google_cloud_artifact_registry-1.8.4-py2.py3-none-any.whl", hash = "sha256:a5066555fe8324cc6e8498014b054b1d3e87a8f9e1b0fa1e47ba3bbc3daaa581"},
+    {file = "google-cloud-artifact-registry-1.9.0.tar.gz", hash = "sha256:3484d2a2c04fadfa480be16a554d01e47e4c4f4b5a123cd3725e865b4dd7f325"},
+    {file = "google_cloud_artifact_registry-1.9.0-py2.py3-none-any.whl", hash = "sha256:aeee14226b1636e7bc043476cff756876068872bda3246a3b124c39d3f4e3be8"},
 ]
 
 [[package]]
@@ -1398,7 +1398,7 @@ files = [
 
 [[package]]
 name = "google-cloud-container"
-version = "2.32.0"
+version = "2.33.0"
 requires_python = ">=3.7"
 summary = "Google Cloud Container API client library"
 dependencies = [
@@ -1408,8 +1408,8 @@ dependencies = [
     "protobuf!=3.20.0,!=3.20.1,!=4.21.0,!=4.21.1,!=4.21.2,!=4.21.3,!=4.21.4,!=4.21.5,<5.0.0dev,>=3.19.5",
 ]
 files = [
-    {file = "google-cloud-container-2.32.0.tar.gz", hash = "sha256:694fb8da77963653e1c70fa60928b4a11faf8e1f1580a39025053a3e1bcce6de"},
-    {file = "google_cloud_container-2.32.0-py2.py3-none-any.whl", hash = "sha256:a5555c6c19679332086859838fbaee468cb206e5e76365bb5027d5305a2c5bf4"},
+    {file = "google-cloud-container-2.33.0.tar.gz", hash = "sha256:76926649eecd8e6983a9dd06acbc66d5efd516fa3ae3e102351570b91a63ae62"},
+    {file = "google_cloud_container-2.33.0-py2.py3-none-any.whl", hash = "sha256:a4b8118049ab70a1652e644c484e6dc4a72632d724c72d002e80e69da14af8ef"},
 ]
 
 [[package]]
@@ -1770,18 +1770,16 @@ files = [
 
 [[package]]
 name = "httpcore"
-version = "0.18.0"
+version = "1.0.1"
 requires_python = ">=3.8"
 summary = "A minimal low-level HTTP client."
 dependencies = [
-    "anyio<5.0,>=3.0",
     "certifi",
     "h11<0.15,>=0.13",
-    "sniffio==1.*",
 ]
 files = [
-    {file = "httpcore-0.18.0-py3-none-any.whl", hash = "sha256:adc5398ee0a476567bf87467063ee63584a8bce86078bf748e48754f60202ced"},
-    {file = "httpcore-0.18.0.tar.gz", hash = "sha256:13b5e5cd1dca1a6636a6aaea212b19f4f85cd88c366a2b82304181b769aab3c9"},
+    {file = "httpcore-1.0.1-py3-none-any.whl", hash = "sha256:c5e97ef177dca2023d0b9aad98e49507ef5423e9f1d94ffe2cfe250aa28e63b0"},
+    {file = "httpcore-1.0.1.tar.gz", hash = "sha256:fce1ddf9b606cfb98132ab58865c3728c52c8e4c3c46e2aabb3674464a186e92"},
 ]
 
 [[package]]
@@ -1799,33 +1797,34 @@ files = [
 
 [[package]]
 name = "httpx"
-version = "0.25.0"
+version = "0.25.1"
 requires_python = ">=3.8"
 summary = "The next generation HTTP client."
 dependencies = [
+    "anyio",
     "certifi",
-    "httpcore<0.19.0,>=0.18.0",
+    "httpcore",
     "idna",
     "sniffio",
 ]
 files = [
-    {file = "httpx-0.25.0-py3-none-any.whl", hash = "sha256:181ea7f8ba3a82578be86ef4171554dd45fec26a02556a744db029a0a27b7100"},
-    {file = "httpx-0.25.0.tar.gz", hash = "sha256:47ecda285389cb32bb2691cc6e069e3ab0205956f681c5b2ad2325719751d875"},
+    {file = "httpx-0.25.1-py3-none-any.whl", hash = "sha256:fec7d6cc5c27c578a391f7e87b9aa7d3d8fbcd034f6399f9f79b45bcc12a866a"},
+    {file = "httpx-0.25.1.tar.gz", hash = "sha256:ffd96d5cf901e63863d9f1b4b6807861dbea4d301613415d9e6e57ead15fc5d0"},
 ]
 
 [[package]]
 name = "httpx"
-version = "0.25.0"
+version = "0.25.1"
 extras = ["http2"]
 requires_python = ">=3.8"
 summary = "The next generation HTTP client."
 dependencies = [
     "h2<5,>=3",
-    "httpx==0.25.0",
+    "httpx==0.25.1",
 ]
 files = [
-    {file = "httpx-0.25.0-py3-none-any.whl", hash = "sha256:181ea7f8ba3a82578be86ef4171554dd45fec26a02556a744db029a0a27b7100"},
-    {file = "httpx-0.25.0.tar.gz", hash = "sha256:47ecda285389cb32bb2691cc6e069e3ab0205956f681c5b2ad2325719751d875"},
+    {file = "httpx-0.25.1-py3-none-any.whl", hash = "sha256:fec7d6cc5c27c578a391f7e87b9aa7d3d8fbcd034f6399f9f79b45bcc12a866a"},
+    {file = "httpx-0.25.1.tar.gz", hash = "sha256:ffd96d5cf901e63863d9f1b4b6807861dbea4d301613415d9e6e57ead15fc5d0"},
 ]
 
 [[package]]
@@ -1952,7 +1951,7 @@ files = [
 
 [[package]]
 name = "locust"
-version = "2.18.0"
+version = "2.18.1"
 requires_python = ">=3.8"
 summary = "Developer friendly load testing framework"
 dependencies = [
@@ -1971,8 +1970,8 @@ dependencies = [
     "roundrobin>=0.0.2",
 ]
 files = [
-    {file = "locust-2.18.0-py3-none-any.whl", hash = "sha256:55036b2601ad7a2725885ceafb28f90390128a9a5dc631809da462f53b37cd56"},
-    {file = "locust-2.18.0.tar.gz", hash = "sha256:f8d668c2c33518c705664bc869791d58fc98ba8f1aadbf2335be36e4e681feae"},
+    {file = "locust-2.18.1-py3-none-any.whl", hash = "sha256:95cb37490487db693b9a85914ca13a962d74de7b9588519909a5a678512dfaef"},
+    {file = "locust-2.18.1.tar.gz", hash = "sha256:503985a240f8f8098636c9493689caca2cc923b83f241393bb2c92bde5801278"},
 ]
 
 [[package]]
@@ -2068,7 +2067,7 @@ files = [
 
 [[package]]
 name = "msal"
-version = "1.24.1"
+version = "1.25.0"
 requires_python = ">=2.7"
 summary = "The Microsoft Authentication Library (MSAL) for Python library"
 dependencies = [
@@ -2077,8 +2076,8 @@ dependencies = [
     "requests<3,>=2.0.0",
 ]
 files = [
-    {file = "msal-1.24.1-py2.py3-none-any.whl", hash = "sha256:ce4320688f95c301ee74a4d0e9dbcfe029a63663a8cc61756f40d0d0d36574ad"},
-    {file = "msal-1.24.1.tar.gz", hash = "sha256:aa0972884b3c6fdec53d9a0bd15c12e5bd7b71ac1b66d746f54d128709f3f8f8"},
+    {file = "msal-1.25.0-py2.py3-none-any.whl", hash = "sha256:386df621becb506bc315a713ec3d4d5b5d6163116955c7dde23622f156b81af6"},
+    {file = "msal-1.25.0.tar.gz", hash = "sha256:f44329fdb59f4f044c779164a34474b8a44ad9e4940afbc4c3a3a2bbe90324d9"},
 ]
 
 [[package]]
@@ -2656,17 +2655,17 @@ files = [
 
 [[package]]
 name = "protobuf"
-version = "4.24.4"
-requires_python = ">=3.7"
+version = "4.25.0"
+requires_python = ">=3.8"
 summary = ""
 files = [
-    {file = "protobuf-4.24.4-cp310-abi3-win32.whl", hash = "sha256:ec9912d5cb6714a5710e28e592ee1093d68c5ebfeda61983b3f40331da0b1ebb"},
-    {file = "protobuf-4.24.4-cp310-abi3-win_amd64.whl", hash = "sha256:1badab72aa8a3a2b812eacfede5020472e16c6b2212d737cefd685884c191085"},
-    {file = "protobuf-4.24.4-cp37-abi3-macosx_10_9_universal2.whl", hash = "sha256:8e61a27f362369c2f33248a0ff6896c20dcd47b5d48239cb9720134bef6082e4"},
-    {file = "protobuf-4.24.4-cp37-abi3-manylinux2014_aarch64.whl", hash = "sha256:bffa46ad9612e6779d0e51ae586fde768339b791a50610d85eb162daeb23661e"},
-    {file = "protobuf-4.24.4-cp37-abi3-manylinux2014_x86_64.whl", hash = "sha256:b493cb590960ff863743b9ff1452c413c2ee12b782f48beca77c8da3e2ffe9d9"},
-    {file = "protobuf-4.24.4-py3-none-any.whl", hash = "sha256:80797ce7424f8c8d2f2547e2d42bfbb6c08230ce5832d6c099a37335c9c90a92"},
-    {file = "protobuf-4.24.4.tar.gz", hash = "sha256:5a70731910cd9104762161719c3d883c960151eea077134458503723b60e3667"},
+    {file = "protobuf-4.25.0-cp310-abi3-win32.whl", hash = "sha256:5c1203ac9f50e4853b0a0bfffd32c67118ef552a33942982eeab543f5c634395"},
+    {file = "protobuf-4.25.0-cp310-abi3-win_amd64.whl", hash = "sha256:c40ff8f00aa737938c5378d461637d15c442a12275a81019cc2fef06d81c9419"},
+    {file = "protobuf-4.25.0-cp37-abi3-macosx_10_9_universal2.whl", hash = "sha256:cf21faba64cd2c9a3ed92b7a67f226296b10159dbb8fbc5e854fc90657d908e4"},
+    {file = "protobuf-4.25.0-cp37-abi3-manylinux2014_aarch64.whl", hash = "sha256:32ac2100b0e23412413d948c03060184d34a7c50b3e5d7524ee96ac2b10acf51"},
+    {file = "protobuf-4.25.0-cp37-abi3-manylinux2014_x86_64.whl", hash = "sha256:683dc44c61f2620b32ce4927de2108f3ebe8ccf2fd716e1e684e5a50da154054"},
+    {file = "protobuf-4.25.0-py3-none-any.whl", hash = "sha256:1a53d6f64b00eecf53b65ff4a8c23dc95df1fa1e97bb06b8122e5a64f49fc90a"},
+    {file = "protobuf-4.25.0.tar.gz", hash = "sha256:68f7caf0d4f012fd194a301420cf6aa258366144d814f358c5b32558228afa7c"},
 ]
 
 [[package]]
@@ -3213,15 +3212,15 @@ files = [
 
 [[package]]
 name = "ruamel-yaml"
-version = "0.18.3"
-requires_python = ">=3"
+version = "0.18.5"
+requires_python = ">=3.7"
 summary = "ruamel.yaml is a YAML parser/emitter that supports roundtrip preservation of comments, seq/map flow style, and map key order"
 dependencies = [
     "ruamel-yaml-clib>=0.2.7; platform_python_implementation == \"CPython\" and python_version < \"3.13\"",
 ]
 files = [
-    {file = "ruamel.yaml-0.18.3-py3-none-any.whl", hash = "sha256:b5d119e1f9678cf90b58f64bbd2a4e78af76860ae39fab3e73323e622b462df9"},
-    {file = "ruamel.yaml-0.18.3.tar.gz", hash = "sha256:36dbbe90390d977f957436570d2bd540bfd600e6ec5a1ea42bcdb9fc7963d802"},
+    {file = "ruamel.yaml-0.18.5-py3-none-any.whl", hash = "sha256:a013ac02f99a69cdd6277d9664689eb1acba07069f912823177c5eced21a6ada"},
+    {file = "ruamel.yaml-0.18.5.tar.gz", hash = "sha256:61917e3a35a569c1133a8f772e1226961bf5a1198bea7e23f06a0841dea1ab0e"},
 ]
 
 [[package]]
