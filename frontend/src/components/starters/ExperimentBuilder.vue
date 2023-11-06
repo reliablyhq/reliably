@@ -351,6 +351,7 @@ import {
 } from "@/stores/builder";
 
 import {
+  getTemplateFromId,
   setExperimentFromTemplate,
   getRelatedActivities,
 } from "@/utils/builder";
@@ -410,19 +411,19 @@ const possibleRelated = ref<{
   rollbacks: [],
 });
 
-function getCurrentId() {
-  let location = window.location;
-  let params = new URLSearchParams(location.search);
-  if (params.has("activity")) {
-    action.value = params.get("activity");
-  }
-}
+// function getCurrentId() {
+//   let location = window.location;
+//   let params = new URLSearchParams(location.search);
+//   if (params.has("activity")) {
+//     action.value = params.get("activity");
+//   }
+// }
 
-async function getTemplate() {
-  if (action.value) {
-    await fetchActionTemplate(action.value);
-  }
-}
+// async function getTemplate() {
+//   if (action.value) {
+//     await fetchActionTemplate(action.value);
+//   }
+// }
 
 async function setup() {
   const { e, type } = await setExperimentFromTemplate(temp.value as Template);
@@ -1424,8 +1425,9 @@ function postProcessExperiment(e: ExperimentDefinition) {
 
 onMounted(async () => {
   isLoading.value = true;
-  getCurrentId();
-  await getTemplate();
+  // getCurrentId();
+  // await getTemplate();
+  await getTemplateFromId();
   setMetaData();
   await setup();
   initializeForm();

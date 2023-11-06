@@ -1,8 +1,20 @@
-import { fetchRelatedActionTemplates } from "@/stores/templates";
+import {
+  fetchActionTemplate,
+  fetchRelatedActionTemplates,
+} from "@/stores/templates";
 
 import type { Template, RelatedActivity } from "@/types/templates";
 import type { ExperimentDefinition, Runtime } from "@/types/experiments";
 import type { Activity, TemplateActivity } from "@/types/ui-types";
+
+export async function getTemplateFromId() {
+  let location = window.location;
+  let params = new URLSearchParams(location.search);
+  if (params.has("activity")) {
+    const id: string = params.get("activity")!;
+    await fetchActionTemplate(id);
+  }
+}
 
 export function getActivityMeta(activity: TemplateActivity): Activity {
   const metadata = activity.template.manifest.metadata;
