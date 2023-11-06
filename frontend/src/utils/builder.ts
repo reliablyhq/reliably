@@ -1,3 +1,5 @@
+import { cloneDeep } from "lodash-es";
+
 import {
   fetchActionTemplate,
   fetchRelatedActionTemplates,
@@ -57,7 +59,7 @@ export async function setExperimentFromTemplate(template: Template | null) {
   let type: "method" | "hypothesis" | "rollbacks" = "method";
 
   if (template !== null) {
-    e = template.manifest.spec.template;
+    e = cloneDeep(template.manifest.spec.template);
 
     if (e["steady-state-hypothesis"] === undefined) {
       e["steady-state-hypothesis"] = {
