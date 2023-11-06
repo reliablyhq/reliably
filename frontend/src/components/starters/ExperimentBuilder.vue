@@ -310,8 +310,6 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from "vue";
 import { useStore } from "@nanostores/vue";
-import draggable from "vuedraggable";
-import { cloneDeep } from "lodash-es";
 
 import type {
   Configuration,
@@ -320,7 +318,6 @@ import type {
   Contributions,
   Probe,
   Action,
-  Runtime,
   HypothesisRuntime,
   RollbacksRuntime,
 } from "@/types/experiments";
@@ -345,10 +342,7 @@ import {
 } from "@/stores/templates";
 import { importExperiment } from "@/stores/experiments";
 import { addNotification } from "@/stores/notifications";
-import {
-  configurationHolder,
-  updateConfigurationHolder,
-} from "@/stores/builder";
+import { updateConfigurationHolder } from "@/stores/builder";
 
 import {
   getTemplateFromId,
@@ -410,20 +404,6 @@ const possibleRelated = ref<{
   method: [],
   rollbacks: [],
 });
-
-// function getCurrentId() {
-//   let location = window.location;
-//   let params = new URLSearchParams(location.search);
-//   if (params.has("activity")) {
-//     action.value = params.get("activity");
-//   }
-// }
-
-// async function getTemplate() {
-//   if (action.value) {
-//     await fetchActionTemplate(action.value);
-//   }
-// }
 
 async function setup() {
   const { e, type } = await setExperimentFromTemplate(temp.value as Template);
@@ -1425,8 +1405,6 @@ function postProcessExperiment(e: ExperimentDefinition) {
 
 onMounted(async () => {
   isLoading.value = true;
-  // getCurrentId();
-  // await getTemplate();
   await getTemplateFromId();
   setMetaData();
   await setup();
