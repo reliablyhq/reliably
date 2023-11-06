@@ -200,6 +200,18 @@
         </button>
       </section>
     </div>
+    <div>
+      <div>EXPERIMENT</div>
+      <pre style="background-color: rgb(157, 244, 199)">{{
+        JSON.stringify(experiment, null, 2)
+      }}</pre>
+      <div>END EXPERIMENT</div>
+      <div>TEMPLATE</div>
+      <pre style="background-color: rgb(221, 208, 236)">{{
+        JSON.stringify(fullModeTemplate, null, 2)
+      }}</pre>
+      <div>END TEMPLATE</div>
+    </div>
   </article>
   <NoData v-else message="We couldn't find an experiment with this ID." />
   <ModalWindow
@@ -330,6 +342,7 @@ import type {
 import type {
   TemplateActivity,
   ActivityBlock,
+  BuilderWorkflow,
   DraggableChangeEvent,
 } from "@/types/ui-types";
 import type { Notification } from "@/types/ui-types";
@@ -349,6 +362,7 @@ import {
   setExperimentFromTemplate,
   getRelatedActivities,
   postProcessExperiment,
+  addExperimentWorkflow,
 } from "@/utils/builder";
 
 import ActivitySelector from "@/components/starters/ActivitySelector.vue";
@@ -380,13 +394,7 @@ const relatedActivities = ref<RelatedActivity[]>([]);
 const relatedActivitiesTemplates = useStore(relatedTemplates);
 const areRelatedTemplatesReady = ref<boolean>(false);
 
-const fullModeTemplate = ref<{
-  hypothesis: TemplateActivity[];
-  warmup: TemplateActivity[];
-  method: TemplateActivity[];
-  rollbacks: TemplateActivity[];
-  configuration: Configuration;
-}>({
+const fullModeTemplate = ref<BuilderWorkflow>({
   hypothesis: [],
   warmup: [],
   method: [],
@@ -526,6 +534,7 @@ const isSubmitDisabled = computed<boolean>(() => {
 async function createExperiment() {
   if (experiment.value !== null) {
     postProcessExperiment(experiment.value);
+    addExperimentWorkflow(experiment.value, fullModeTemplate.value);
     importExperiment({ experiment: JSON.stringify(experiment.value) });
   }
 }
@@ -559,7 +568,7 @@ function initializeForm() {
     const existingKeys = Object.keys(experiment.value!.configuration!);
     existingKeys.forEach((key) => {
       const suffixedKey: string = `key_${suffix}`;
-      fullModeTemplate.value.configuration[suffixedKey] =
+      fullModeTemplate.value.configuration![suffixedKey] =
         experiment.value!.configuration![key];
     });
   }

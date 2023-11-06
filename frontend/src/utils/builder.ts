@@ -11,7 +11,11 @@ import type {
   Runtime,
   EnvConfiguration,
 } from "@/types/experiments";
-import type { Activity, TemplateActivity } from "@/types/ui-types";
+import type {
+  Activity,
+  TemplateActivity,
+  BuilderWorkflow,
+} from "@/types/ui-types";
 
 export async function getTemplateFromId() {
   let location = window.location;
@@ -221,8 +225,32 @@ export function postProcessExperiment(
   return e;
 }
 
-// Not exported
+/* addExperimentWorkflow saves the experiment workflow to the reliablyui
+ * extension so it can be used when editing the experiment
+ */
+export function addExperimentWorkflow(
+  e: ExperimentDefinition,
+  w: BuilderWorkflow
+) {
+  if (e.extensions === undefined) {
+    e.extensions = [];
+  }
+  let i: number = e.extensions.findIndex((ext) => {
+    ext.name === "reliablyui";
+  });
+  if (i === -1) {
+    e.extensions.push({ name: "reliablyui" });
+    i = e.extensions.length - 1;
+  }
+  e.extensions[i].workflow = {
+    hypothesis: w.hypothesis,
+    warmup: w.warmup,
+    method: w.method,
+    rollbacks: w.rollbacks,
+  } as BuilderWorkflow;
+}
 
+// Not exported
 function getStarterType(
   experiment: ExperimentDefinition
 ): "method" | "hypothesis" | "rollbacks" {

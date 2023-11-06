@@ -1,5 +1,5 @@
 import type { Template } from "@/types/templates";
-import type { Probe } from "@/types/experiments";
+import type { Configuration, Probe } from "@/types/experiments";
 
 export interface PageHeaderAction {
   label: string;
@@ -12,6 +12,15 @@ export interface NavLink {
   path: string;
   label: string;
   separator?: boolean;
+}
+
+// Builder
+export interface BuilderWorkflow {
+  hypothesis: TemplateActivity[];
+  warmup: TemplateActivity[];
+  method: TemplateActivity[];
+  rollbacks: TemplateActivity[];
+  configuration?: Configuration;
 }
 
 export interface Activity {
@@ -34,7 +43,105 @@ export interface TemplateActivity {
 }
 
 export type ActivityBlock = "warmup" | "method" | "hypothesis" | "rollbacks";
+// End Builder types
 
+// Draggable
+export interface DraggableChangeEvent {
+  moved?: DraggableMoved;
+  added?: DraggableAdded;
+  removed?: DraggableRemoved;
+}
+
+interface DraggableMoved {
+  newIndex: number;
+  oldIndex: number;
+  element: any;
+}
+
+interface DraggableAdded {
+  newIndex: number;
+  element: any;
+}
+
+interface DraggableRemoved {
+  oldIndex: number;
+  element: any;
+}
+// End draggable types
+
+export interface DashboardNumber {
+  legend: string;
+  value: string;
+}
+
+export interface Repository {
+  organization: string;
+  repository: string;
+}
+
+export interface Notification {
+  id?: string;
+  title: string;
+  message: string;
+  type?: string | null;
+  autoClose?: boolean;
+  hide?: boolean;
+  createdAt?: Date | string;
+}
+
+export interface ExperimentStarter {
+  title: string;
+  description: string;
+  tags: string[];
+  url: string;
+  color?: "pink" | "yellow" | "darkBlue" | "k8sBlue";
+  icon?: string;
+}
+
+export interface IntegrationDescription {
+  title: string;
+  description: string;
+  type: string;
+  url: string;
+  icon?: string;
+  alpha?: boolean;
+}
+
+// Assistant
+export interface ChatGptExtension {
+  name: "chatgpt";
+  messages: ChatGptMessage[];
+  results: ChatGptResult[];
+}
+
+interface ChatGptMessage {
+  role: string;
+  content: string;
+}
+
+interface ChatGptResult {
+  id: string;
+  model: string;
+  object: string;
+  created: number;
+  choices: ChatGptResultChoice[];
+  usage: ChatGptUsage;
+}
+
+interface ChatGptResultChoice {
+  index: string;
+  message: ChatGptMessage;
+  finish_reason: string;
+}
+
+interface ChatGptUsage {
+  prompt_tokens: number;
+  completion_tokens: number;
+  total_tokens: number;
+}
+// End Assistant types
+
+// Chart Types
 export interface RadarChartDataSet {
   label: string;
   backgroundColor: string;
@@ -145,105 +252,4 @@ export interface ChartTooltipContext {
     y: number;
   };
   [key: string]: any;
-}
-
-export interface DashboardNumber {
-  legend: string;
-  value: string;
-}
-
-export interface Repository {
-  organization: string;
-  repository: string;
-}
-
-export interface Notification {
-  id?: string;
-  title: string;
-  message: string;
-  type?: string | null;
-  autoClose?: boolean;
-  hide?: boolean;
-  createdAt?: Date | string;
-}
-
-export interface ExperimentStarter {
-  title: string;
-  description: string;
-  tags: string[];
-  url: string;
-  color?: "pink" | "yellow" | "darkBlue" | "k8sBlue";
-  icon?: string;
-}
-
-export interface IntegrationDescription {
-  title: string;
-  description: string;
-  type: string;
-  url: string;
-  icon?: string;
-  alpha?: boolean;
-}
-
-export interface ChatGptExtension {
-  name: "chatgpt";
-  messages: ChatGptMessage[];
-  results: ChatGptResult[];
-}
-
-interface ChatGptMessage {
-  role: string;
-  content: string;
-}
-
-interface ChatGptResult {
-  id: string;
-  model: string;
-  object: string;
-  created: number;
-  choices: ChatGptResultChoice[];
-  usage: ChatGptUsage;
-}
-
-interface ChatGptResultChoice {
-  index: string;
-  message: ChatGptMessage;
-  finish_reason: string;
-}
-
-interface ChatGptUsage {
-  prompt_tokens: number;
-  completion_tokens: number;
-  total_tokens: number;
-}
-
-export interface MultiButtonOption {
-  label: string;
-  action?: string;
-  link?: string;
-  icon?: string;
-  warning?: boolean;
-}
-
-// Draggable
-export interface DraggableChangeEvent {
-  moved?: DraggableMoved;
-  added?: DraggableAdded;
-  removed?: DraggableRemoved;
-}
-
-interface DraggableMoved {
-  newIndex: number;
-  oldIndex: number;
-  element: any;
-}
-
-interface DraggableAdded {
-  newIndex: number;
-  element: any;
-}
-
-interface DraggableRemoved {
-  oldIndex: number;
-  element: any;
 }
