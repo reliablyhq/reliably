@@ -8,7 +8,6 @@ COPY pyproject.toml pdm.lock /home/svc/
 RUN apt-get update && \
     apt-get install -y python3.11 python3-pip python3.11-venv curl && \
     apt-get install -y --no-install-recommends build-essential gcc && \
-    export PDM_VERSION=2.7.4 && \
     curl -sSL https://raw.githubusercontent.com/pdm-project/pdm/main/install-pdm.py | python3.11 - && \
     export PATH="$PATH:/root/.local/bin" && \
     pdm self update && \
