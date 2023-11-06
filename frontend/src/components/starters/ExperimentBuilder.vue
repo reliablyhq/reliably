@@ -524,9 +524,7 @@ const isSubmitDisabled = computed<boolean>(() => {
 
 async function createExperiment() {
   if (experiment.value !== null) {
-    if (action.value !== null) {
-      postProcessExperiment(experiment.value);
-    }
+    postProcessExperiment(experiment.value);
     importExperiment({ experiment: JSON.stringify(experiment.value) });
   }
 }
