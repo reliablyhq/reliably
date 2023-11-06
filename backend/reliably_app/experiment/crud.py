@@ -19,6 +19,7 @@ __all__ = [
     "get_all_experiments",
     "get_experiments_summary",
     "search_experiments_by_title",
+    "replace_experiment",
 ]
 logger = logging.getLogger("reliably_app")
 
@@ -185,6 +186,14 @@ async def delete_experiment(db: AsyncSession, exp_id: UUID4) -> None:
     await db.execute(
         delete(models.Experiment).where(models.Experiment.id == str(exp_id))
     )
+    await db.commit()
+
+
+async def replace_experiment(
+    db: AsyncSession, exp: models.Experiment, new_exp: schemas.ExperimentCreate
+) -> None:
+    exp.definition = new_exp.definition  # type: ignore
+    db.add(exp)
     await db.commit()
 
 

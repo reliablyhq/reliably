@@ -627,3 +627,41 @@ async def test_search_by_name(
     assert response.status_code == 200
     items = response.json()
     assert items["count"] == 0
+
+
+@pytest.mark.anyio
+async def test_replace_experiment(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hello world"})},
+    )
+    assert response.status_code == 201
+    exp = response.json()
+    assert "id" in exp
+    exp_id = exp["id"]
+    assert exp["org_id"] == str(authed_org.id)
+
+
+    response = await client.put(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{exp_id}",
+        headers=headers,
+        json={"definition": ujson.dumps({"title": "hi there"})},
+    )
+    assert response.status_code == 200
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/experiments/{exp_id}",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    exp = response.json()
+    assert "id" in exp
+    assert exp_id == exp["id"]
+    assert exp["definition"]["title"] == "hi there"
+
