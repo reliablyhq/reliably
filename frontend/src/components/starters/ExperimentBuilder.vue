@@ -344,8 +344,8 @@ import type {
   ActivityBlock,
   BuilderWorkflow,
   DraggableChangeEvent,
+  Notification,
 } from "@/types/ui-types";
-import type { Notification } from "@/types/ui-types";
 
 import {
   template,
@@ -358,7 +358,9 @@ import { addNotification } from "@/stores/notifications";
 import { updateConfigurationHolder } from "@/stores/builder";
 
 import {
-  getTemplateFromId,
+  defineMode,
+  // getTemplateFromId,
+  setExperimentFromId,
   setExperimentFromTemplate,
   getRelatedActivities,
   postProcessExperiment,
@@ -386,7 +388,7 @@ import SettingsIcon from "@/components/svg/SettingsIcon.vue";
 import { hasProp } from "@/utils/objects";
 
 const isLoading = ref(true);
-const action = ref<string | null>(null);
+const mode = ref<{ type: "build" | "edit"; id: string } | null>(null);
 const temp = useStore(template);
 const starterType = ref<string>("");
 const experiment = ref<ExperimentDefinition | null>(null);
@@ -1413,10 +1415,22 @@ function updateFullModeConfiguration(
 
 onMounted(async () => {
   isLoading.value = true;
-  await getTemplateFromId();
-  setMetaData();
-  await setup();
-  initializeForm();
+  mode.value = defineMode();
+  if (mode.value !== null) {
+    if (mode.value.type === "build") {
+      await fetchActionTemplate(mode.value.id);
+      setMetaData();
+      await setup();
+      initializeForm();
+    } else if (mode.value.type === "edit") {
+      const { d, w, total } = await setExperimentFromId(mode.value.id);
+      experiment.value = d;
+      if (w) {
+        fullModeTemplate.value = w;
+      }
+      suffixCounter.value = total;
+    }
+  }
   isLoading.value = false;
 });
 </script>
