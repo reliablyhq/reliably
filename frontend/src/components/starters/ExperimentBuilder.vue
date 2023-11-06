@@ -308,7 +308,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, watch } from "vue";
+import { ref, onMounted, computed } from "vue";
 import { useStore } from "@nanostores/vue";
 
 import type {
@@ -348,6 +348,7 @@ import {
   getTemplateFromId,
   setExperimentFromTemplate,
   getRelatedActivities,
+  postProcessExperiment,
 } from "@/utils/builder";
 
 import ActivitySelector from "@/components/starters/ActivitySelector.vue";
@@ -1355,51 +1356,51 @@ function updateFullModeConfiguration(
   }
 }
 
-/*
- * postProcessExperiment() delete the method arguments for which the
- * configuration environment variable provides no default value.
- * It also deletes the environment variable.
- * This aims at preventing unwanted behaviours when Chaos Toolkit runs the
- * experiment and expects a null value when no default is set, while maintaining
- * the Reliably app behaviour of not setting a default value to null when none
- * is provided.
- * IT SHOULD ONLY BE CALLED WHEN THE TEMPLATE HAS BEEN CALLED FROM A STARTER,
- * that is if action.value !== null and id.value === undefined
- * (one should never go without the other).
- */
-function postProcessExperiment(e: ExperimentDefinition) {
-  if (e.configuration !== undefined) {
-    const keys = Object.keys(e.configuration);
-    const keysCopy = [...keys];
-    const ssh = e["steady-state-hypothesis"];
-    const method = e.method;
-    const rollbacks = e.rollbacks;
-    const activitiesArray = [];
-    if (ssh !== undefined && ssh.probes !== undefined && ssh.probes.length) {
-      activitiesArray.push(...ssh.probes);
-    }
-    if (method !== undefined && method.length) {
-      activitiesArray.push(...method);
-    }
-    if (rollbacks !== undefined && rollbacks?.length) {
-      activitiesArray.push(...rollbacks);
-    }
-    activitiesArray.forEach((a) => {
-      const args = a.provider.arguments;
-      if (args !== undefined) {
-        keysCopy.forEach((key) => {
-          if (
-            e.configuration![key] &&
-            (e.configuration![key] as EnvConfiguration).default === undefined
-          ) {
-            delete (args as { [key: string]: string })[key];
-            delete e.configuration![key];
-          }
-        });
-      }
-    });
-  }
-}
+// /*
+//  * postProcessExperiment() delete the method arguments for which the
+//  * configuration environment variable provides no default value.
+//  * It also deletes the environment variable.
+//  * This aims at preventing unwanted behaviours when Chaos Toolkit runs the
+//  * experiment and expects a null value when no default is set, while maintaining
+//  * the Reliably app behaviour of not setting a default value to null when none
+//  * is provided.
+//  * IT SHOULD ONLY BE CALLED WHEN THE TEMPLATE HAS BEEN CALLED FROM A STARTER,
+//  * that is if action.value !== null and id.value === undefined
+//  * (one should never go without the other).
+//  */
+// function postProcessExperiment(e: ExperimentDefinition) {
+//   if (e.configuration !== undefined) {
+//     const keys = Object.keys(e.configuration);
+//     const keysCopy = [...keys];
+//     const ssh = e["steady-state-hypothesis"];
+//     const method = e.method;
+//     const rollbacks = e.rollbacks;
+//     const activitiesArray = [];
+//     if (ssh !== undefined && ssh.probes !== undefined && ssh.probes.length) {
+//       activitiesArray.push(...ssh.probes);
+//     }
+//     if (method !== undefined && method.length) {
+//       activitiesArray.push(...method);
+//     }
+//     if (rollbacks !== undefined && rollbacks?.length) {
+//       activitiesArray.push(...rollbacks);
+//     }
+//     activitiesArray.forEach((a) => {
+//       const args = a.provider.arguments;
+//       if (args !== undefined) {
+//         keysCopy.forEach((key) => {
+//           if (
+//             e.configuration![key] &&
+//             (e.configuration![key] as EnvConfiguration).default === undefined
+//           ) {
+//             delete (args as { [key: string]: string })[key];
+//             delete e.configuration![key];
+//           }
+//         });
+//       }
+//     });
+//   }
+// }
 
 onMounted(async () => {
   isLoading.value = true;
