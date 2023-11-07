@@ -50,7 +50,7 @@ type: action
 
 | Name           | Type    | Default | Required | Title  | Description                        |
 | -------------- | ------- | ------- | -------- | ------ | ---------------------------------- |
-| **dataset_slug** | string  | __all__ | Yes       | Dataset | Dataset slug, use `__all__` for an environment level marker |
+| **dataset_slug** | string  |  | Yes       | Dataset | Dataset slug, use `__all__` for an environment level marker |
 | **message**        | string |        | Yes       | Message    |      |
 | **marker_type**        | string | reliably-experiment | No       | Marker Type    |      |
 

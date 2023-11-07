@@ -2,8 +2,8 @@
   "metadata": {
     "name": "add_marker",
     "labels": [
-      "Honeycomb",
-      "Marker"
+      "Marker",
+      "Honeycomb"
     ],
     "annotations": null
   },
@@ -17,7 +17,7 @@
           "key": "dataset_slug",
           "help": "Dataset slug, use __all__ for an environment level marker",
           "placeholder": null,
-          "default": "all",
+          "default": "",
           "type": "string",
           "required": true
         },
@@ -47,14 +47,14 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Honeycomb",
-        "Marker"
+        "Marker",
+        "Honeycomb"
       ],
       "configuration": {
         "dataset_slug": {
           "type": "env",
           "key": "RELIABLY_PARAM_DATASET_SLUG",
-          "default": "all",
+          "default": "",
           "env_var_type": "str"
         },
         "message": {
