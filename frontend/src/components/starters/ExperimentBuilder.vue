@@ -362,7 +362,6 @@ import type {
   RelatedTemplates,
 } from "@/types/templates";
 import type {
-  TemplateActivity,
   ActivityBlock,
   BuilderWorkflow,
   DraggableChangeEvent,
@@ -381,7 +380,6 @@ import { updateConfigurationHolder } from "@/stores/builder";
 
 import {
   defineMode,
-  // getTemplateFromId,
   setExperimentFromId,
   setExperimentFromTemplate,
   getRelatedActivities,
@@ -681,10 +679,6 @@ function addRelatedActivities(ids?: string[], block?: ActivityBlock) {
     });
   }
   if (relatedActivities.value) {
-    // for (const a of relatedActivities.value) {
-    //   const t: Template = relatedActivitiesTemplates.value;
-    //   handleInsertActivity(null);
-    // }
     relatedActivities.value.forEach((a) => {
       let index: number = 0;
       if (a.block === "method") {
@@ -744,9 +738,6 @@ function discardActivitiesFromAssistant(block?: ActivityBlock, ids?: string[]) {
 // when moving items, or when inserting an item before another one.
 function holdConfiguration() {
   if (experiment.value?.configuration) {
-    // configurationHolder.value = JSON.parse(
-    //   JSON.stringify(experiment.value?.configuration)
-    // );
     updateConfigurationHolder(
       JSON.parse(JSON.stringify(experiment.value?.configuration))
     );
@@ -1198,15 +1189,6 @@ async function insertActivity(id: string, to: string) {
   suffixCounter.value++;
 }
 
-// This is a workaround to a bug in Vue.Draggable
-// where template refs don't work
-// See https://github.com/SortableJS/vue.draggable.next/issues/160
-// function addActivityRef(element: any) {
-//   if (everyActivity.value.indexOf(element as HTMLDetailsElement) === -1) {
-//     everyActivity.value.push(element);
-//   }
-// }
-
 function openActivityForm(where: string, index: number) {
   if (where === "hypothesis") {
     let details = (hypothesisWrapper.value as HTMLElement).querySelectorAll(
@@ -1398,52 +1380,6 @@ function updateFullModeConfiguration(
     }
   }
 }
-
-// /*
-//  * postProcessExperiment() delete the method arguments for which the
-//  * configuration environment variable provides no default value.
-//  * It also deletes the environment variable.
-//  * This aims at preventing unwanted behaviours when Chaos Toolkit runs the
-//  * experiment and expects a null value when no default is set, while maintaining
-//  * the Reliably app behaviour of not setting a default value to null when none
-//  * is provided.
-//  * IT SHOULD ONLY BE CALLED WHEN THE TEMPLATE HAS BEEN CALLED FROM A STARTER,
-//  * that is if action.value !== null and id.value === undefined
-//  * (one should never go without the other).
-//  */
-// function postProcessExperiment(e: ExperimentDefinition) {
-//   if (e.configuration !== undefined) {
-//     const keys = Object.keys(e.configuration);
-//     const keysCopy = [...keys];
-//     const ssh = e["steady-state-hypothesis"];
-//     const method = e.method;
-//     const rollbacks = e.rollbacks;
-//     const activitiesArray = [];
-//     if (ssh !== undefined && ssh.probes !== undefined && ssh.probes.length) {
-//       activitiesArray.push(...ssh.probes);
-//     }
-//     if (method !== undefined && method.length) {
-//       activitiesArray.push(...method);
-//     }
-//     if (rollbacks !== undefined && rollbacks?.length) {
-//       activitiesArray.push(...rollbacks);
-//     }
-//     activitiesArray.forEach((a) => {
-//       const args = a.provider.arguments;
-//       if (args !== undefined) {
-//         keysCopy.forEach((key) => {
-//           if (
-//             e.configuration![key] &&
-//             (e.configuration![key] as EnvConfiguration).default === undefined
-//           ) {
-//             delete (args as { [key: string]: string })[key];
-//             delete e.configuration![key];
-//           }
-//         });
-//       }
-//     });
-//   }
-// }
 
 onMounted(async () => {
   isLoading.value = true;
