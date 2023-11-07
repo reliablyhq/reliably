@@ -3,9 +3,11 @@ name: scale_deployment
 target: Kubernetes
 category: Deployment
 type: action
-module: chaosk8s.deployment.probes
-description: Rollout a deployment.
+module: chaosk8s.deployment.actions
+description: Scale a deployment.
 layout: src/layouts/ActivityLayout.astro
+related: |
+    - method:reliably-pauses-pause_execution
 ---
 
 |            |                             |
@@ -55,7 +57,7 @@ type: action
 | ------------ | ------- | --------- | -------- | --------- | -------------------------- |
 | **name**     | string  |           | Yes      | Name      | Name of the deployment     |
 | **ns**       | string  | "default" | Yes      | Namespace |                            |
-| **replicas** | integer |           | Yes      | Name      | Desired number of replicas |
+| **replicas** | integer | 1 | Yes      | Number of Replicas      | Desired number of replicas |
 
 **Signature**
 

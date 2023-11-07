@@ -3,7 +3,7 @@ name: rollout_deployment
 target: Kubernetes
 category: Deployment
 type: action
-module: chaosk8s.deployment.probes
+module: chaosk8s.deployment.actions
 description: Rollout a deployment.
 layout: src/layouts/ActivityLayout.astro
 ---
