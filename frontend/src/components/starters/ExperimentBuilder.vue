@@ -193,7 +193,23 @@
           </div>
         </section>
       </div>
-      <section class="experimentSave">
+      <section v-if="mode && mode.type === 'edit'" class="experimentSave">
+        <button
+          @click.prevent="createExperiment"
+          class="button button--primary"
+          :disabled="isSubmitDisabled"
+        >
+          Save as new
+        </button>
+        <button
+          @click.prevent="editExperiment"
+          class="button button--creative"
+          :disabled="isSubmitDisabled"
+        >
+          Save changes
+        </button>
+      </section>
+      <section v-else class="experimentSave">
         <button
           @click.prevent="createExperiment"
           class="button button--primary"
@@ -359,7 +375,7 @@ import {
   fetchActionTemplate,
   fetchRelatedActionTemplates,
 } from "@/stores/templates";
-import { importExperiment } from "@/stores/experiments";
+import { importExperiment, overwriteExperiment } from "@/stores/experiments";
 import { addNotification } from "@/stores/notifications";
 import { updateConfigurationHolder } from "@/stores/builder";
 
@@ -544,6 +560,16 @@ async function createExperiment() {
     postProcessExperiment(experiment.value);
     addExperimentWorkflow(experiment.value, fullModeTemplate.value);
     importExperiment({ experiment: JSON.stringify(experiment.value) });
+  }
+}
+
+async function editExperiment() {
+  if (experiment.value !== null) {
+    postProcessExperiment(experiment.value);
+    addExperimentWorkflow(experiment.value, fullModeTemplate.value);
+    overwriteExperiment(mode.value!.id, {
+      experiment: JSON.stringify(experiment.value),
+    });
   }
 }
 

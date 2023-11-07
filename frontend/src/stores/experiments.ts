@@ -225,6 +225,40 @@ export const importExperiment = async (experiment: ExperimentImportPayload, run?
   }
 }
 
+export const overwriteExperiment = async (id: string, experiment: ExperimentImportPayload) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/experiments/${id}`;
+  try {
+    const response = await fetch(url,
+      { method: "PUT",
+      headers: {
+        Accept: "application/json, text/plain, */*",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(experiment),
+    });
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (response.status === 404) {
+      throw new Error ("This experiment doesn't exist anymore")
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const newExperiment: Experiment = await response.json();
+      window.location.assign(`/experiments/view/?id=${newExperiment.id}`);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Experiment couldn't be edited",
+      message: (e as Error).message,
+      type: "error",
+    }
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
+  }
+}
+
 // All Experiments (in short form)
 // Experiments List
 export const allExperiments = atom<ExperimentShortForm[]>([]);
