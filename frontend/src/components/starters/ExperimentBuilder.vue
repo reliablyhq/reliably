@@ -43,7 +43,6 @@
               </div>
               <div class="experimentStream">
                 <BuilderStream
-                  v-if="isWorkflowReady"
                   :stream="fullModeTemplate.warmup"
                   name="warmup"
                   :activityRefArray="everyActivity"
@@ -79,7 +78,6 @@
               </div>
               <div class="experimentStream">
                 <BuilderStream
-                  v-if="isWorkflowReady"
                   :stream="fullModeTemplate.method"
                   name="method"
                   :activityRefArray="everyActivity"
@@ -124,7 +122,6 @@
               </div>
               <div class="experimentStream">
                 <BuilderStream
-                  v-if="isWorkflowReady"
                   :stream="fullModeTemplate.hypothesis"
                   name="hypothesis"
                   :activityRefArray="everyActivity"
@@ -174,7 +171,6 @@
               </div>
               <div class="experimentStream">
                 <BuilderStream
-                  v-if="isWorkflowReady"
                   :stream="fullModeTemplate.rollbacks"
                   name="rollbacks"
                   :activityRefArray="everyActivity"
@@ -406,7 +402,6 @@ const relatedActivities = ref<RelatedActivity[]>([]);
 const relatedActivitiesTemplates = useStore(relatedTemplates);
 const areRelatedTemplatesReady = ref<boolean>(false);
 
-const isWorkflowReady = ref<boolean>(false);
 const fullModeTemplate = ref<BuilderWorkflow>({
   hypothesis: [],
   warmup: [],
@@ -660,8 +655,6 @@ function addRelatedActivities(ids?: string[], block?: ActivityBlock) {
     });
   }
   if (relatedActivities.value) {
-    console.log("adding activities for");
-    console.log(relatedActivities.value);
     // for (const a of relatedActivities.value) {
     //   const t: Template = relatedActivitiesTemplates.value;
     //   handleInsertActivity(null);
@@ -691,35 +684,6 @@ function addRelatedActivities(ids?: string[], block?: ActivityBlock) {
     discardActivitiesFromAssistant(block, ids);
   }
 }
-
-// function populateWorkflow(w: BuilderWorkflow) {
-//   console.log("starting populateWorkflow");
-//   const streams: ActivityBlock[] = [
-//     "warmup",
-//     "method",
-//     "hypothesis",
-//     "rollbacks",
-//   ];
-//   streams.forEach((stream) => {
-//     let index: number = 0;
-//     console.log(stream);
-//     // let ids: string[] = [];
-//     w[stream].forEach((template) => {
-//       // ids.push(template.template.id);
-//       handleInsertActivity(
-//         null,
-//         stream,
-//         index,
-//         template.template,
-//         template.suffix
-//       );
-//       index++;
-//       suffixCounter.value++;
-//     });
-//     // console.log(ids);
-//     // addRelatedActivities(ids, stream);
-//   });
-// }
 
 const isRelatedAssistantDisplayed = ref<boolean>(false);
 const relatedActivitiesDestination = ref<ActivityBlock | null>(null);
@@ -1474,8 +1438,6 @@ onMounted(async () => {
       suffixCounter.value = total;
     }
   }
-  console.log(fullModeTemplate.value);
-  isWorkflowReady.value = true;
   isLoading.value = false;
 });
 </script>

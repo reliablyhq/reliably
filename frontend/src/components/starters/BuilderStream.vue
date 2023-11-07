@@ -34,7 +34,6 @@
     </button>
   </div>
   <draggable
-    v-if="isReady"
     class="streamDraggable"
     :list="stream"
     handle=".activitySettings__header"
@@ -225,7 +224,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, onMounted } from "vue";
+import { toRefs, ref } from "vue";
 import { useStore } from "@nanostores/vue";
 import draggable from "vuedraggable";
 
@@ -264,8 +263,6 @@ const props = defineProps<{
 }>();
 
 const { stream, name, activityRefArray } = toRefs(props);
-
-const isReady = ref<boolean>(false);
 
 const emit = defineEmits<{
   (e: "add-activity", to: string, where: string, index: number): void;
@@ -360,12 +357,6 @@ function updateConfiguration(
 function handleBackgroundChange(where: string, index: number) {
   emit("background-change", where, index);
 }
-
-onMounted(() => {
-  console.log("stream is mounted ");
-  console.log(stream.value);
-  isReady.value = true;
-});
 </script>
 
 <style lang="scss" scoped>
