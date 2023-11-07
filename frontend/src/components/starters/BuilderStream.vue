@@ -106,6 +106,16 @@
                   This activity doesn't require any configuration.
                 </strong>
               </li>
+              <ProbeTolerance
+                v-if="name === 'hypothesis'"
+                :suffix="element.suffix"
+                :index="index"
+                :field-status-index="
+                  element.template.manifest.spec.schema.configuration.length
+                "
+                :originalValue="getToleranceObject(element)"
+                @update-tolerance="emitTolerance"
+              />
               <li class="configurationField">
                 <div class="inputWrapper inputWrapper--tick">
                   <div>
@@ -149,12 +159,17 @@ import type {
   DraggableChangeEvent,
 } from "@/types/ui-types";
 
-import type { Configuration, EnvConfiguration } from "@/types/experiments";
+import type {
+  Configuration,
+  EnvConfiguration,
+  Probe,
+} from "@/types/experiments";
 import type { Template, TemplateField } from "@/types/templates";
 
 import ActivityFormStatus from "@/components/starters/ActivityFormStatus.vue";
 import ActivityHeader from "@/components/starters/ActivityHeader.vue";
 import ActivityLink from "@/components/starters/ActivityLink.vue";
+import ProbeTolerance from "@/components/starters/ProbeTolerance.vue";
 
 import CreateExperimentField from "@/components/custom-templates/CreateExperimentField.vue";
 
@@ -193,6 +208,13 @@ const emit = defineEmits<{
     suffix: string | undefined
   ): void;
   (e: "background-change", where: string, index: number): void;
+  (
+    e: "update-tolerance",
+    index: number,
+    type: string,
+    value: Probe["tolerance"] | null,
+    status: { index: number; status: boolean }
+  ): void;
 }>();
 
 function addActivity(to: string, where: string, index: number) {
@@ -243,6 +265,17 @@ function forceInternal(suffixedKey: string): string | null {
   return null;
 }
 
+function getToleranceObject(element: TemplateActivity) {
+  if (element.toleranceType && element.tolerance) {
+    return {
+      type: element.toleranceType,
+      value: element.tolerance,
+    };
+  } else {
+    return null;
+  }
+}
+
 function updateConfiguration(
   key: string,
   type: string,
@@ -263,6 +296,15 @@ function updateConfiguration(
 
 function handleBackgroundChange(where: string, index: number) {
   emit("background-change", where, index);
+}
+
+function emitTolerance(
+  index: number,
+  type: string,
+  value: Probe["tolerance"] | null,
+  status: { index: number; status: boolean }
+) {
+  emit("update-tolerance", index, type, value, status);
 }
 </script>
 

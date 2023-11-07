@@ -132,6 +132,7 @@
                   @drag-start="onDragStart"
                   @update-configuration="updateFullModeConfiguration"
                   @background-change="handleBackgroundChange"
+                  @update-tolerance="updateTolerance"
                 />
                 <BuilderHypothesisSettings
                   :is-open="areHypothesisSettingsDisplayed"
@@ -218,6 +219,18 @@
           Save experiment
         </button>
       </section>
+    </div>
+    <div v-if="false">
+      <div>EXPERIMENT</div>
+      <pre style="background-color: rgb(157, 244, 199)">{{
+        JSON.stringify(experiment, null, 2)
+      }}</pre>
+      <div>END EXPERIMENT</div>
+      <div>TEMPLATE</div>
+      <pre style="background-color: rgb(221, 208, 236)">{{
+        JSON.stringify(fullModeTemplate, null, 2)
+      }}</pre>
+      <div>END TEMPLATE</div>
     </div>
   </article>
   <NoData
@@ -332,6 +345,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
 import { useStore } from "@nanostores/vue";
+import { cloneDeep } from "lodash-es";
 
 import type {
   Configuration,
@@ -1216,6 +1230,7 @@ function openActivityForm(where: string, index: number) {
 
 function updateTolerance(
   index: number,
+  type: string,
   value: Probe["tolerance"] | null,
   status: { index: number; status: boolean }
 ) {
@@ -1223,9 +1238,13 @@ function updateTolerance(
     if (value === null) {
       delete experiment.value!["steady-state-hypothesis"]!.probes![index]
         .tolerance;
+      fullModeTemplate.value.hypothesis[index].toleranceType = "string";
+      fullModeTemplate.value.hypothesis[index].tolerance = "";
     } else {
       experiment.value!["steady-state-hypothesis"]!.probes![index].tolerance =
         value;
+      fullModeTemplate.value.hypothesis[index].toleranceType = type;
+      fullModeTemplate.value.hypothesis[index].tolerance = value;
     }
   }
   fullModeTemplate.value.hypothesis[index].fieldsStatus[status.index] =
@@ -1383,7 +1402,7 @@ onMounted(async () => {
       experiment.value = d;
       holdConfiguration();
       if (w) {
-        fullModeTemplate.value = w;
+        fullModeTemplate.value = cloneDeep(w);
       }
       suffixCounter.value = total;
     }
