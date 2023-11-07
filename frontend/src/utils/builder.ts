@@ -60,7 +60,9 @@ export async function setExperimentFromId(id: string) {
 
   if (exp) {
     d = cloneDeep(exp.definition);
-    const i = d.extensions?.findIndex((ext) => ext.name === "reliablyui");
+    const i = d.extensions?.findIndex((ext) => {
+      return ext.name === "reliablyui";
+    });
     if (i !== undefined && i > -1) {
       w = d.extensions![i].workflow;
     }
@@ -285,7 +287,7 @@ export function addExperimentWorkflow(
     e.extensions = [];
   }
   let i: number = e.extensions.findIndex((ext) => {
-    ext.name === "reliablyui";
+    return ext.name === "reliablyui";
   });
   if (i === -1) {
     e.extensions.push({ name: "reliablyui" });

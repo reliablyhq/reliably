@@ -17,12 +17,11 @@
         </p>
       </div>
       <div class="pageHeader__actions">
-        <button
-          class="button button--destructiveLight"
-          @click.prevent="displayDelete"
-        >
-          Delete experiment
-        </button>
+        <MultiButton
+          title="Manage experiment"
+          :options="manageActions"
+          @emit-action="handleMultiButtonAction"
+        />
         <a :href="`/plans/new/?exp=${exp.id}`" class="button button--creative">
           Run experiment
         </a>
@@ -180,6 +179,7 @@
 import { ref, computed, watch, onMounted } from "vue";
 import { shortenUuid } from "@/utils/strings";
 import type { Experiment } from "@/types/experiments";
+import type { MultiButtonOption } from "@/types/ui-types";
 import { useStore } from "@nanostores/vue";
 
 import { experiment, fetchExperiment } from "@/stores/experiments";
@@ -188,6 +188,7 @@ import { experimentStatus, fetchExperimentStatus } from "@/stores/executions";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
+import MultiButton from "@/components/_ui/MultiButton.vue";
 import TagList from "@/components/_ui/TagList.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
@@ -238,6 +239,52 @@ const setMetaData = () => {
     meta.content = description;
   }
 };
+
+const isEditable = computed<boolean>(() => {
+  if (exp) {
+    const extensions = exp.value?.definition.extensions;
+    if (extensions) {
+      const i: number = extensions.findIndex((ext) => {
+        return ext.name === "reliablyui";
+      });
+      if (i > -1) {
+        return extensions[i].workflow !== undefined;
+      }
+    }
+  }
+  return false;
+});
+
+const manageActions = ref<MultiButtonOption[]>([
+  {
+    label: "Edit",
+    link: "#",
+    icon: "edit",
+    disabled: true,
+    reason: "Only experiments created with the Builder can be edited",
+  },
+  {
+    label: "Delete",
+    action: "delete",
+    icon: "trash",
+    warning: true,
+  },
+]);
+
+function updateManageActions() {
+  if (id.value) {
+    manageActions.value[0].link = `/workflows/build/?edit=${id.value}`;
+  }
+  if (isEditable.value) {
+    manageActions.value[0].disabled = false;
+  }
+}
+
+async function handleMultiButtonAction(action: string) {
+  if (action === "delete") {
+    displayDelete();
+  }
+}
 
 const lastStatus = ref<string>("unknown");
 const lastExecution = ref<string>("");
@@ -362,6 +409,7 @@ onMounted(async () => {
   await getExperiment();
   setMetaData();
   await getStatus();
+  updateManageActions();
   isLoading.value = false;
 });
 </script>

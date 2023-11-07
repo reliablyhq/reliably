@@ -13,7 +13,17 @@
           {{ button.label }}
         </button>
         <a
-          v-if="button.link"
+          v-if="button.link && button.disabled === true"
+          class="multiButton__item multiButton__item--disabled"
+          :class="{ 'multiButton__item--warning': button.warning }"
+          :title="button.reason"
+          @click="closeButton()"
+        >
+          <MultiButtonIcon :icon="button.icon" />
+          {{ button.label }}
+        </a>
+        <a
+          v-else-if="button.link"
           class="multiButton__item"
           :class="{ 'multiButton__item--warning': button.warning }"
           :href="button.link"
@@ -67,6 +77,7 @@ function closeButton() {
 
 .multiButton {
   position: relative;
+  z-index: 99;
 
   summary {
     position: relative;
@@ -177,6 +188,12 @@ function closeButton() {
       &:hover {
         background-color: var(--red-100);
       }
+    }
+
+    &--disabled {
+      cursor: not-allowed;
+
+      color: var(--text-color-dim);
     }
   }
 }

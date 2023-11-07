@@ -14,6 +14,16 @@ export interface NavLink {
   separator?: boolean;
 }
 
+export interface MultiButtonOption {
+  label: string;
+  icon: string;
+  link?: string;
+  disabled?: boolean;
+  reason?: string;
+  action?: string;
+  warning?: boolean;
+}
+
 // Builder
 export interface BuilderWorkflow {
   hypothesis: TemplateActivity[];
