@@ -273,7 +273,7 @@ const manageActions = ref<MultiButtonOption[]>([
 
 function updateManageActions() {
   if (id.value) {
-    manageActions.value[0].link = `/workflows/build/?edit=${id.value}`;
+    manageActions.value[0].link = `/experiments/workflows/build/?edit=${id.value}`;
   }
   if (isEditable.value) {
     manageActions.value[0].disabled = false;
