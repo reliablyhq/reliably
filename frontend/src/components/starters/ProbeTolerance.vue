@@ -227,7 +227,7 @@
             :configuration="field"
             :index="fieldIndex"
             :suffix="suffix"
-            :force-internal="null"
+            :force-internal="getProbeOriginalValue(field.key)"
             @update-configuration="updateToleranceProbeConfiguration"
           />
         </li>
@@ -248,11 +248,14 @@ import { toRefs, ref, computed, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 import { cloneDeep } from "lodash-es";
 
+import { getActivityId } from "@/utils/builder";
+
 import type {
   Configuration,
   EnvConfiguration,
   ExperimentDefinition,
   Probe,
+  PythonProvider,
 } from "@/types/experiments";
 
 import type { Template } from "@/types/templates";
@@ -270,14 +273,16 @@ const props = defineProps<{
   suffix: string;
   index: number;
   fieldStatusIndex: number; // Used to update the status of parent probe
+  originalValue: { type: string; value: Probe["tolerance"] } | null;
 }>();
 
-const { suffix, index, fieldStatusIndex } = toRefs(props);
+const { suffix, index, fieldStatusIndex, originalValue } = toRefs(props);
 
 const emit = defineEmits<{
   (
     e: "updateTolerance",
     index: number,
+    type: string,
     value: Probe["tolerance"] | null,
     status: { index: number; status: boolean }
   ): void;
@@ -298,6 +303,8 @@ const toleranceProbeDefinition = ref<Probe | null>(null);
 const probeTemplate = useStore(template);
 const thisProbeTemplate = ref<Template | null>(null);
 const toleranceProbeFieldsArray = ref<boolean[]>([]);
+
+let probeToleranceArgumentsHolder: any = null;
 
 const isRegExPatternValid = computed<boolean>(() => {
   if (type.value !== "regex") {
@@ -345,6 +352,7 @@ const tolerance = computed<Probe["tolerance"] | null>(() => {
     return {
       type: "regex",
       pattern: toleranceRegExPattern.value,
+      target: toleranceRegExTarget.value,
     };
   } else if (type.value === "probe") {
     return toleranceProbeDefinition.value;
@@ -381,7 +389,13 @@ function handleToleranceChange() {
     index: fieldStatusIndex.value,
     status: status,
   };
-  emit("updateTolerance", index.value, tolerance.value, emittedStatus);
+  emit(
+    "updateTolerance",
+    index.value,
+    type.value,
+    tolerance.value,
+    emittedStatus
+  );
 }
 
 function handleStringToleranceChange() {}
@@ -422,6 +436,7 @@ function closeToleranceProbeSelector() {
   isToleranceProbeSelectorDisplayed.value = false;
 }
 async function addToleranceProbe(id: string, to: string) {
+  console.log(id);
   toleranceProbeId.value = id;
   await fetchActionTemplate(id);
   thisProbeTemplate.value = cloneDeep(probeTemplate.value);
@@ -523,7 +538,74 @@ function updateToleranceProbeConfiguration(
   handleToleranceChange();
 }
 
-onMounted(() => {
+async function setOriginalValue() {
+  console.log("set");
+  console.log(originalValue.value);
+  if (originalValue.value) {
+    type.value = originalValue.value.type;
+
+    if (type.value === "string") {
+      toleranceString.value = originalValue.value.value as string;
+    } else if (type.value === "integer") {
+      toleranceInteger.value = originalValue.value.value as number;
+    } else if (type.value === "boolean") {
+      toleranceBoolean.value = originalValue.value.value as boolean;
+    } else if (type.value === "range") {
+      const range = (
+        originalValue.value.value! as { type: "range"; range: number[] }
+      ).range;
+      toleranceRangeMin.value = range[0];
+      toleranceRangeMax.value = range[1];
+    } else if (type.value === "jsonpath") {
+      const val = originalValue.value.value! as {
+        type: "jsonpath";
+        path: string;
+        expect?: string;
+      };
+      toleranceJsonPath.value = val.path;
+      if (val.expect) {
+        toleranceJsonExpect.value = val.expect;
+      }
+    } else if (type.value === "regex") {
+      const val = originalValue.value.value! as {
+        type: "regex";
+        pattern: string;
+        target: string;
+      };
+      toleranceRegExPattern.value = val.pattern;
+      toleranceRegExTarget.value = val.target;
+    } else if (type.value === "probe") {
+      console.log("ZZZZZ");
+      console.log(originalValue.value);
+      probeToleranceArgumentsHolder = cloneDeep(
+        (originalValue.value.value as Probe).provider.arguments
+      );
+      console.log("now");
+      console.log(probeToleranceArgumentsHolder);
+      const val = originalValue.value.value! as Probe;
+      const id = getActivityId(val.provider as PythonProvider);
+      await addToleranceProbe(id, "");
+      console.log(thisProbeTemplate.value?.manifest.spec.schema.configuration);
+    }
+  }
+}
+
+function getProbeOriginalValue(key: string) {
+  console.log("AAAAARG");
+  console.log(key);
+  console.log(probeToleranceArgumentsHolder);
+  if (probeToleranceArgumentsHolder[key]) {
+    return probeToleranceArgumentsHolder[key];
+  } else {
+    return null;
+  }
+  // console.log((originalValue.value?.value as Probe).provider.arguments);
+}
+
+onMounted(async () => {
+  console.log("mount");
+  console.log((originalValue.value?.value as Probe).provider.arguments);
+  await setOriginalValue();
   // This emits the tolerance status and update the parent probe status.
   handleToleranceChange();
 });

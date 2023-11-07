@@ -113,6 +113,7 @@
                 :field-status-index="
                   element.template.manifest.spec.schema.configuration.length
                 "
+                :originalValue="getToleranceObject(element)"
                 @update-tolerance="emitTolerance"
               />
               <li class="configurationField">
@@ -210,6 +211,7 @@ const emit = defineEmits<{
   (
     e: "update-tolerance",
     index: number,
+    type: string,
     value: Probe["tolerance"] | null,
     status: { index: number; status: boolean }
   ): void;
@@ -263,6 +265,17 @@ function forceInternal(suffixedKey: string): string | null {
   return null;
 }
 
+function getToleranceObject(element: TemplateActivity) {
+  if (element.toleranceType && element.tolerance) {
+    return {
+      type: element.toleranceType,
+      value: element.tolerance,
+    };
+  } else {
+    return null;
+  }
+}
+
 function updateConfiguration(
   key: string,
   type: string,
@@ -287,10 +300,11 @@ function handleBackgroundChange(where: string, index: number) {
 
 function emitTolerance(
   index: number,
+  type: string,
   value: Probe["tolerance"] | null,
   status: { index: number; status: boolean }
 ) {
-  emit("update-tolerance", index, value, status);
+  emit("update-tolerance", index, type, value, status);
 }
 </script>
 

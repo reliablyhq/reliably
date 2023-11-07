@@ -345,6 +345,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
 import { useStore } from "@nanostores/vue";
+import { cloneDeep } from "lodash-es";
 
 import type {
   Configuration,
@@ -1229,6 +1230,7 @@ function openActivityForm(where: string, index: number) {
 
 function updateTolerance(
   index: number,
+  type: string,
   value: Probe["tolerance"] | null,
   status: { index: number; status: boolean }
 ) {
@@ -1236,9 +1238,16 @@ function updateTolerance(
     if (value === null) {
       delete experiment.value!["steady-state-hypothesis"]!.probes![index]
         .tolerance;
+      console.log("A");
+      fullModeTemplate.value.hypothesis[index].toleranceType = "string";
+      fullModeTemplate.value.hypothesis[index].tolerance = "";
     } else {
+      console.log("B");
+      console.log(type);
       experiment.value!["steady-state-hypothesis"]!.probes![index].tolerance =
         value;
+      fullModeTemplate.value.hypothesis[index].toleranceType = type;
+      fullModeTemplate.value.hypothesis[index].tolerance = value;
     }
   }
   fullModeTemplate.value.hypothesis[index].fieldsStatus[status.index] =
@@ -1396,7 +1405,12 @@ onMounted(async () => {
       experiment.value = d;
       holdConfiguration();
       if (w) {
-        fullModeTemplate.value = w;
+        console.log(w);
+        fullModeTemplate.value = cloneDeep(w);
+        console.log(fullModeTemplate.value);
+        // When each activity is mounted, it triggers updateTolerance(),
+        // which reset the tolerance in fullModeTemplate.
+        // We need to properly set it
       }
       suffixCounter.value = total;
     }

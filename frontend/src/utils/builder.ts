@@ -13,6 +13,7 @@ import type {
   ExperimentDefinition,
   Runtime,
   EnvConfiguration,
+  PythonProvider,
 } from "@/types/experiments";
 import type {
   Activity,
@@ -299,6 +300,15 @@ export function addExperimentWorkflow(
     method: w.method,
     rollbacks: w.rollbacks,
   } as BuilderWorkflow;
+}
+
+// Returns a full activity ID from a provider object
+export function getActivityId(provider: PythonProvider): string {
+  const name = provider.func;
+  const module = provider.module.split(".");
+  const target = module[0].startsWith("chaos") ? module[0].slice(5) : module[0];
+  const service = module[1];
+  return `${target}-${service}-${name}`;
 }
 
 // Not exported
