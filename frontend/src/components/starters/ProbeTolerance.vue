@@ -269,7 +269,7 @@ import ChevronDown from "@/components/svg/ChevronDown.vue";
 const props = defineProps<{
   suffix: string;
   index: number;
-  fieldStatusIndex: number; // Used to update th status of parent probe
+  fieldStatusIndex: number; // Used to update the status of parent probe
 }>();
 
 const { suffix, index, fieldStatusIndex } = toRefs(props);

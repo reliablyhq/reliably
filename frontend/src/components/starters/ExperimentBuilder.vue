@@ -132,6 +132,7 @@
                   @drag-start="onDragStart"
                   @update-configuration="updateFullModeConfiguration"
                   @background-change="handleBackgroundChange"
+                  @update-tolerance="updateTolerance"
                 />
                 <BuilderHypothesisSettings
                   :is-open="areHypothesisSettingsDisplayed"
