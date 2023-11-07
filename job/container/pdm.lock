@@ -803,7 +803,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-reliably"
-version = "0.68.0"
+version = "0.68.1"
 requires_python = ">=3.7"
 summary = "Reliably CLI"
 dependencies = [
@@ -818,8 +818,8 @@ dependencies = [
     "slo-generator[cloud_monitoring,datadog,dynatrace,prometheus]>=2.3.4",
 ]
 files = [
-    {file = "chaostoolkit_reliably-0.68.0-py3-none-any.whl", hash = "sha256:2e91e27b84b1b1eb32d345ba44d0dd8fffb342dfe1ed9008810c2f6398423697"},
-    {file = "chaostoolkit_reliably-0.68.0.tar.gz", hash = "sha256:56832cd10254fd5fbb4f6ff18e48773a65bef341a8b78a4d6fa8c22ba5a84996"},
+    {file = "chaostoolkit_reliably-0.68.1-py3-none-any.whl", hash = "sha256:9466c694a26b3704f155b1c23d4ac09f4f5c3eed137df6503680d091de2a03e1"},
+    {file = "chaostoolkit_reliably-0.68.1.tar.gz", hash = "sha256:1e8949726b8dbdc4db2358032b03cc259fd71c725f931e902a1b4d1a232eef25"},
 ]
 
 [[package]]
@@ -1290,7 +1290,7 @@ files = [
 
 [[package]]
 name = "google-api-python-client"
-version = "2.106.0"
+version = "2.107.0"
 requires_python = ">=3.7"
 summary = "Google API Client Library for Python"
 dependencies = [
@@ -1301,8 +1301,8 @@ dependencies = [
     "uritemplate<5,>=3.0.1",
 ]
 files = [
-    {file = "google-api-python-client-2.106.0.tar.gz", hash = "sha256:f6a3862be2f6e5e0536d7bd47b5af3f24ac0b9147c76c830cafb3329d71d5724"},
-    {file = "google_api_python_client-2.106.0-py2.py3-none-any.whl", hash = "sha256:c47c0dae5dd20aa43e4ea184566fe59d0c8fd0b86dd223b29040d8ea4f7ed6ea"},
+    {file = "google-api-python-client-2.107.0.tar.gz", hash = "sha256:ef6d4c1a17fe9ec0894fc6d4f61e751c4b859fb33f2ab5b881ceb0b80ba442ba"},
+    {file = "google_api_python_client-2.107.0-py2.py3-none-any.whl", hash = "sha256:51d7bf676f41a77b00b7b9c72ace0c1db3dd5a4dd392a13ae897cf4f571a3539"},
 ]
 
 [[package]]
