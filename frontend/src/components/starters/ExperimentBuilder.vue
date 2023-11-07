@@ -219,6 +219,18 @@
         </button>
       </section>
     </div>
+    <div>
+      <div>EXPERIMENT</div>
+      <pre style="background-color: rgb(157, 244, 199)">{{
+        JSON.stringify(experiment, null, 2)
+      }}</pre>
+      <div>END EXPERIMENT</div>
+      <div>TEMPLATE</div>
+      <pre style="background-color: rgb(221, 208, 236)">{{
+        JSON.stringify(fullModeTemplate, null, 2)
+      }}</pre>
+      <div>END TEMPLATE</div>
+    </div>
   </article>
   <NoData
     v-else
