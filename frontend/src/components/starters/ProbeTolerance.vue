@@ -436,7 +436,6 @@ function closeToleranceProbeSelector() {
   isToleranceProbeSelectorDisplayed.value = false;
 }
 async function addToleranceProbe(id: string, to: string) {
-  console.log(id);
   toleranceProbeId.value = id;
   await fetchActionTemplate(id);
   thisProbeTemplate.value = cloneDeep(probeTemplate.value);
@@ -539,8 +538,6 @@ function updateToleranceProbeConfiguration(
 }
 
 async function setOriginalValue() {
-  console.log("set");
-  console.log(originalValue.value);
   if (originalValue.value) {
     type.value = originalValue.value.type;
 
@@ -575,36 +572,25 @@ async function setOriginalValue() {
       toleranceRegExPattern.value = val.pattern;
       toleranceRegExTarget.value = val.target;
     } else if (type.value === "probe") {
-      console.log("ZZZZZ");
-      console.log(originalValue.value);
       probeToleranceArgumentsHolder = cloneDeep(
         (originalValue.value.value as Probe).provider.arguments
       );
-      console.log("now");
-      console.log(probeToleranceArgumentsHolder);
       const val = originalValue.value.value! as Probe;
       const id = getActivityId(val.provider as PythonProvider);
       await addToleranceProbe(id, "");
-      console.log(thisProbeTemplate.value?.manifest.spec.schema.configuration);
     }
   }
 }
 
 function getProbeOriginalValue(key: string) {
-  console.log("AAAAARG");
-  console.log(key);
-  console.log(probeToleranceArgumentsHolder);
   if (probeToleranceArgumentsHolder[key]) {
     return probeToleranceArgumentsHolder[key];
   } else {
     return null;
   }
-  // console.log((originalValue.value?.value as Probe).provider.arguments);
 }
 
 onMounted(async () => {
-  console.log("mount");
-  console.log((originalValue.value?.value as Probe).provider.arguments);
   await setOriginalValue();
   // This emits the tolerance status and update the parent probe status.
   handleToleranceChange();

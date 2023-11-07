@@ -1238,12 +1238,9 @@ function updateTolerance(
     if (value === null) {
       delete experiment.value!["steady-state-hypothesis"]!.probes![index]
         .tolerance;
-      console.log("A");
       fullModeTemplate.value.hypothesis[index].toleranceType = "string";
       fullModeTemplate.value.hypothesis[index].tolerance = "";
     } else {
-      console.log("B");
-      console.log(type);
       experiment.value!["steady-state-hypothesis"]!.probes![index].tolerance =
         value;
       fullModeTemplate.value.hypothesis[index].toleranceType = type;
@@ -1405,12 +1402,7 @@ onMounted(async () => {
       experiment.value = d;
       holdConfiguration();
       if (w) {
-        console.log(w);
         fullModeTemplate.value = cloneDeep(w);
-        console.log(fullModeTemplate.value);
-        // When each activity is mounted, it triggers updateTolerance(),
-        // which reset the tolerance in fullModeTemplate.
-        // We need to properly set it
       }
       suffixCounter.value = total;
     }
