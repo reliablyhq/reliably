@@ -5,21 +5,76 @@ import {
   fetchRelatedActionTemplates,
 } from "@/stores/templates";
 
+import { experiment, fetchExperiment } from "@/stores/experiments";
+
 import type { Template, RelatedActivity } from "@/types/templates";
 import type {
+  Experiment,
   ExperimentDefinition,
   Runtime,
   EnvConfiguration,
 } from "@/types/experiments";
-import type { Activity, TemplateActivity } from "@/types/ui-types";
+import type {
+  Activity,
+  TemplateActivity,
+  BuilderWorkflow,
+} from "@/types/ui-types";
 
-export async function getTemplateFromId() {
+export function defineMode(): {
+  type: "build" | "edit";
+  id: string;
+} | null {
   let location = window.location;
   let params = new URLSearchParams(location.search);
   if (params.has("activity")) {
-    const id: string = params.get("activity")!;
-    await fetchActionTemplate(id);
+    return {
+      type: "build",
+      id: params.get("activity")!,
+    };
+  } else if (params.has("edit")) {
+    return {
+      type: "edit",
+      id: params.get("edit")!,
+    };
+  } else {
+    return null;
   }
+}
+
+// export async function getTemplateFromId(id: string) {
+//   let location = window.location;
+//   let params = new URLSearchParams(location.search);
+//   if (params.has("activity")) {
+//     const id: string = params.get("activity")!;
+//     await fetchActionTemplate(id);
+//   }
+// }
+
+export async function setExperimentFromId(id: string) {
+  await fetchExperiment(id);
+  const exp = experiment.get();
+
+  let d: ExperimentDefinition | null = null;
+  let w: BuilderWorkflow | null = null;
+  let total: number = 0;
+
+  if (exp) {
+    d = cloneDeep(exp.definition);
+    const i = d.extensions?.findIndex((ext) => {
+      return ext.name === "reliablyui";
+    });
+    if (i !== undefined && i > -1) {
+      w = d.extensions![i].workflow;
+    }
+  }
+  if (w) {
+    total =
+      w.hypothesis.length +
+      w.warmup.length +
+      w.method.length +
+      w.rollbacks.length;
+  }
+  return { d, w, total };
 }
 
 export function getActivityMeta(activity: TemplateActivity): Activity {
@@ -221,8 +276,32 @@ export function postProcessExperiment(
   return e;
 }
 
-// Not exported
+/* addExperimentWorkflow saves the experiment workflow to the reliablyui
+ * extension so it can be used when editing the experiment
+ */
+export function addExperimentWorkflow(
+  e: ExperimentDefinition,
+  w: BuilderWorkflow
+) {
+  if (e.extensions === undefined) {
+    e.extensions = [];
+  }
+  let i: number = e.extensions.findIndex((ext) => {
+    return ext.name === "reliablyui";
+  });
+  if (i === -1) {
+    e.extensions.push({ name: "reliablyui" });
+    i = e.extensions.length - 1;
+  }
+  e.extensions[i].workflow = {
+    hypothesis: w.hypothesis,
+    warmup: w.warmup,
+    method: w.method,
+    rollbacks: w.rollbacks,
+  } as BuilderWorkflow;
+}
 
+// Not exported
 function getStarterType(
   experiment: ExperimentDefinition
 ): "method" | "hypothesis" | "rollbacks" {

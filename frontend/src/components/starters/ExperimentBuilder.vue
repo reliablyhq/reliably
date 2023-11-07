@@ -2,7 +2,10 @@
   <LoadingPlaceholder size="large" v-if="isLoading" />
   <article
     class="builder"
-    v-else-if="temp !== undefined && temp !== null && temp.id !== undefined"
+    v-else-if="
+      (temp !== undefined && temp !== null && temp.id !== undefined) ||
+      experiment !== null
+    "
   >
     <BuilderHeader :experiment="experiment" @update-title="updateTitle" />
     <p class="builder__intro">
@@ -190,7 +193,23 @@
           </div>
         </section>
       </div>
-      <section class="experimentSave">
+      <section v-if="mode && mode.type === 'edit'" class="experimentSave">
+        <button
+          @click.prevent="createExperiment"
+          class="button button--primary"
+          :disabled="isSubmitDisabled"
+        >
+          Save as new
+        </button>
+        <button
+          @click.prevent="editExperiment"
+          class="button button--creative"
+          :disabled="isSubmitDisabled"
+        >
+          Save changes
+        </button>
+      </section>
+      <section v-else class="experimentSave">
         <button
           @click.prevent="createExperiment"
           class="button button--primary"
@@ -200,8 +219,23 @@
         </button>
       </section>
     </div>
+    <div>
+      <div>EXPERIMENT</div>
+      <pre style="background-color: rgb(157, 244, 199)">{{
+        JSON.stringify(experiment, null, 2)
+      }}</pre>
+      <div>END EXPERIMENT</div>
+      <div>TEMPLATE</div>
+      <pre style="background-color: rgb(221, 208, 236)">{{
+        JSON.stringify(fullModeTemplate, null, 2)
+      }}</pre>
+      <div>END TEMPLATE</div>
+    </div>
   </article>
-  <NoData v-else message="We couldn't find an experiment with this ID." />
+  <NoData
+    v-else
+    message="We couldn't find an activity or experiment with this ID."
+  />
   <ModalWindow
     v-if="isPopulateHypothesisDisplayed"
     :isUnlimited="true"
@@ -328,11 +362,11 @@ import type {
   RelatedTemplates,
 } from "@/types/templates";
 import type {
-  TemplateActivity,
   ActivityBlock,
+  BuilderWorkflow,
   DraggableChangeEvent,
+  Notification,
 } from "@/types/ui-types";
-import type { Notification } from "@/types/ui-types";
 
 import {
   template,
@@ -340,15 +374,17 @@ import {
   fetchActionTemplate,
   fetchRelatedActionTemplates,
 } from "@/stores/templates";
-import { importExperiment } from "@/stores/experiments";
+import { importExperiment, overwriteExperiment } from "@/stores/experiments";
 import { addNotification } from "@/stores/notifications";
 import { updateConfigurationHolder } from "@/stores/builder";
 
 import {
-  getTemplateFromId,
+  defineMode,
+  setExperimentFromId,
   setExperimentFromTemplate,
   getRelatedActivities,
   postProcessExperiment,
+  addExperimentWorkflow,
 } from "@/utils/builder";
 
 import ActivitySelector from "@/components/starters/ActivitySelector.vue";
@@ -372,7 +408,7 @@ import SettingsIcon from "@/components/svg/SettingsIcon.vue";
 import { hasProp } from "@/utils/objects";
 
 const isLoading = ref(true);
-const action = ref<string | null>(null);
+const mode = ref<{ type: "build" | "edit"; id: string } | null>(null);
 const temp = useStore(template);
 const starterType = ref<string>("");
 const experiment = ref<ExperimentDefinition | null>(null);
@@ -380,13 +416,7 @@ const relatedActivities = ref<RelatedActivity[]>([]);
 const relatedActivitiesTemplates = useStore(relatedTemplates);
 const areRelatedTemplatesReady = ref<boolean>(false);
 
-const fullModeTemplate = ref<{
-  hypothesis: TemplateActivity[];
-  warmup: TemplateActivity[];
-  method: TemplateActivity[];
-  rollbacks: TemplateActivity[];
-  configuration: Configuration;
-}>({
+const fullModeTemplate = ref<BuilderWorkflow>({
   hypothesis: [],
   warmup: [],
   method: [],
@@ -526,7 +556,18 @@ const isSubmitDisabled = computed<boolean>(() => {
 async function createExperiment() {
   if (experiment.value !== null) {
     postProcessExperiment(experiment.value);
+    addExperimentWorkflow(experiment.value, fullModeTemplate.value);
     importExperiment({ experiment: JSON.stringify(experiment.value) });
+  }
+}
+
+async function editExperiment() {
+  if (experiment.value !== null) {
+    postProcessExperiment(experiment.value);
+    addExperimentWorkflow(experiment.value, fullModeTemplate.value);
+    overwriteExperiment(mode.value!.id, {
+      experiment: JSON.stringify(experiment.value),
+    });
   }
 }
 
@@ -559,7 +600,7 @@ function initializeForm() {
     const existingKeys = Object.keys(experiment.value!.configuration!);
     existingKeys.forEach((key) => {
       const suffixedKey: string = `key_${suffix}`;
-      fullModeTemplate.value.configuration[suffixedKey] =
+      fullModeTemplate.value.configuration![suffixedKey] =
         experiment.value!.configuration![key];
     });
   }
@@ -638,10 +679,6 @@ function addRelatedActivities(ids?: string[], block?: ActivityBlock) {
     });
   }
   if (relatedActivities.value) {
-    // for (const a of relatedActivities.value) {
-    //   const t: Template = relatedActivitiesTemplates.value;
-    //   handleInsertActivity(null);
-    // }
     relatedActivities.value.forEach((a) => {
       let index: number = 0;
       if (a.block === "method") {
@@ -701,9 +738,6 @@ function discardActivitiesFromAssistant(block?: ActivityBlock, ids?: string[]) {
 // when moving items, or when inserting an item before another one.
 function holdConfiguration() {
   if (experiment.value?.configuration) {
-    // configurationHolder.value = JSON.parse(
-    //   JSON.stringify(experiment.value?.configuration)
-    // );
     updateConfigurationHolder(
       JSON.parse(JSON.stringify(experiment.value?.configuration))
     );
@@ -967,7 +1001,7 @@ async function handleInsertActivity(
   id: string | null,
   to: string,
   index: number,
-  template?: Template
+  template?: Template | null
 ) {
   // This will be useful if we insert an activity before another one
   holdConfiguration();
@@ -1153,15 +1187,6 @@ async function insertActivity(id: string, to: string) {
   });
   openActivityForm(to, index);
   suffixCounter.value++;
-}
-
-// This is a workaround to a bug in Vue.Draggable
-// where template refs don't work
-// See https://github.com/SortableJS/vue.draggable.next/issues/160
-function addActivityRef(element: any) {
-  if (everyActivity.value.indexOf(element as HTMLDetailsElement) === -1) {
-    everyActivity.value.push(element);
-  }
 }
 
 function openActivityForm(where: string, index: number) {
@@ -1356,58 +1381,25 @@ function updateFullModeConfiguration(
   }
 }
 
-// /*
-//  * postProcessExperiment() delete the method arguments for which the
-//  * configuration environment variable provides no default value.
-//  * It also deletes the environment variable.
-//  * This aims at preventing unwanted behaviours when Chaos Toolkit runs the
-//  * experiment and expects a null value when no default is set, while maintaining
-//  * the Reliably app behaviour of not setting a default value to null when none
-//  * is provided.
-//  * IT SHOULD ONLY BE CALLED WHEN THE TEMPLATE HAS BEEN CALLED FROM A STARTER,
-//  * that is if action.value !== null and id.value === undefined
-//  * (one should never go without the other).
-//  */
-// function postProcessExperiment(e: ExperimentDefinition) {
-//   if (e.configuration !== undefined) {
-//     const keys = Object.keys(e.configuration);
-//     const keysCopy = [...keys];
-//     const ssh = e["steady-state-hypothesis"];
-//     const method = e.method;
-//     const rollbacks = e.rollbacks;
-//     const activitiesArray = [];
-//     if (ssh !== undefined && ssh.probes !== undefined && ssh.probes.length) {
-//       activitiesArray.push(...ssh.probes);
-//     }
-//     if (method !== undefined && method.length) {
-//       activitiesArray.push(...method);
-//     }
-//     if (rollbacks !== undefined && rollbacks?.length) {
-//       activitiesArray.push(...rollbacks);
-//     }
-//     activitiesArray.forEach((a) => {
-//       const args = a.provider.arguments;
-//       if (args !== undefined) {
-//         keysCopy.forEach((key) => {
-//           if (
-//             e.configuration![key] &&
-//             (e.configuration![key] as EnvConfiguration).default === undefined
-//           ) {
-//             delete (args as { [key: string]: string })[key];
-//             delete e.configuration![key];
-//           }
-//         });
-//       }
-//     });
-//   }
-// }
-
 onMounted(async () => {
   isLoading.value = true;
-  await getTemplateFromId();
-  setMetaData();
-  await setup();
-  initializeForm();
+  mode.value = defineMode();
+  if (mode.value !== null) {
+    if (mode.value.type === "build") {
+      await fetchActionTemplate(mode.value.id);
+      setMetaData();
+      await setup();
+      initializeForm();
+    } else if (mode.value.type === "edit") {
+      const { d, w, total } = await setExperimentFromId(mode.value.id);
+      experiment.value = d;
+      holdConfiguration();
+      if (w) {
+        fullModeTemplate.value = w;
+      }
+      suffixCounter.value = total;
+    }
+  }
   isLoading.value = false;
 });
 </script>

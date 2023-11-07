@@ -97,7 +97,10 @@
                 />
               </li>
               <li
-                v-if="template.manifest.spec.schema.configuration.length === 0"
+                v-if="
+                  element.template.manifest.spec.schema.configuration.length ===
+                  0
+                "
               >
                 <strong>
                   This activity doesn't require any configuration.
