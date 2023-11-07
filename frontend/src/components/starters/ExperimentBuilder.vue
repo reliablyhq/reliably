@@ -2,7 +2,10 @@
   <LoadingPlaceholder size="large" v-if="isLoading" />
   <article
     class="builder"
-    v-else-if="temp !== undefined && temp !== null && temp.id !== undefined"
+    v-else-if="
+      (temp !== undefined && temp !== null && temp.id !== undefined) ||
+      experiment !== null
+    "
   >
     <BuilderHeader :experiment="experiment" @update-title="updateTitle" />
     <p class="builder__intro">
@@ -40,6 +43,7 @@
               </div>
               <div class="experimentStream">
                 <BuilderStream
+                  v-if="isWorkflowReady"
                   :stream="fullModeTemplate.warmup"
                   name="warmup"
                   :activityRefArray="everyActivity"
@@ -75,6 +79,7 @@
               </div>
               <div class="experimentStream">
                 <BuilderStream
+                  v-if="isWorkflowReady"
                   :stream="fullModeTemplate.method"
                   name="method"
                   :activityRefArray="everyActivity"
@@ -119,6 +124,7 @@
               </div>
               <div class="experimentStream">
                 <BuilderStream
+                  v-if="isWorkflowReady"
                   :stream="fullModeTemplate.hypothesis"
                   name="hypothesis"
                   :activityRefArray="everyActivity"
@@ -168,6 +174,7 @@
               </div>
               <div class="experimentStream">
                 <BuilderStream
+                  v-if="isWorkflowReady"
                   :stream="fullModeTemplate.rollbacks"
                   name="rollbacks"
                   :activityRefArray="everyActivity"
@@ -213,7 +220,10 @@
       <div>END TEMPLATE</div>
     </div>
   </article>
-  <NoData v-else message="We couldn't find an experiment with this ID." />
+  <NoData
+    v-else
+    message="We couldn't find an activity or experiment with this ID."
+  />
   <ModalWindow
     v-if="isPopulateHypothesisDisplayed"
     :isUnlimited="true"
@@ -396,6 +406,7 @@ const relatedActivities = ref<RelatedActivity[]>([]);
 const relatedActivitiesTemplates = useStore(relatedTemplates);
 const areRelatedTemplatesReady = ref<boolean>(false);
 
+const isWorkflowReady = ref<boolean>(false);
 const fullModeTemplate = ref<BuilderWorkflow>({
   hypothesis: [],
   warmup: [],
@@ -649,6 +660,8 @@ function addRelatedActivities(ids?: string[], block?: ActivityBlock) {
     });
   }
   if (relatedActivities.value) {
+    console.log("adding activities for");
+    console.log(relatedActivities.value);
     // for (const a of relatedActivities.value) {
     //   const t: Template = relatedActivitiesTemplates.value;
     //   handleInsertActivity(null);
@@ -678,6 +691,35 @@ function addRelatedActivities(ids?: string[], block?: ActivityBlock) {
     discardActivitiesFromAssistant(block, ids);
   }
 }
+
+// function populateWorkflow(w: BuilderWorkflow) {
+//   console.log("starting populateWorkflow");
+//   const streams: ActivityBlock[] = [
+//     "warmup",
+//     "method",
+//     "hypothesis",
+//     "rollbacks",
+//   ];
+//   streams.forEach((stream) => {
+//     let index: number = 0;
+//     console.log(stream);
+//     // let ids: string[] = [];
+//     w[stream].forEach((template) => {
+//       // ids.push(template.template.id);
+//       handleInsertActivity(
+//         null,
+//         stream,
+//         index,
+//         template.template,
+//         template.suffix
+//       );
+//       index++;
+//       suffixCounter.value++;
+//     });
+//     // console.log(ids);
+//     // addRelatedActivities(ids, stream);
+//   });
+// }
 
 const isRelatedAssistantDisplayed = ref<boolean>(false);
 const relatedActivitiesDestination = ref<ActivityBlock | null>(null);
@@ -978,7 +1020,7 @@ async function handleInsertActivity(
   id: string | null,
   to: string,
   index: number,
-  template?: Template
+  template?: Template | null
 ) {
   // This will be useful if we insert an activity before another one
   holdConfiguration();
@@ -1169,11 +1211,11 @@ async function insertActivity(id: string, to: string) {
 // This is a workaround to a bug in Vue.Draggable
 // where template refs don't work
 // See https://github.com/SortableJS/vue.draggable.next/issues/160
-function addActivityRef(element: any) {
-  if (everyActivity.value.indexOf(element as HTMLDetailsElement) === -1) {
-    everyActivity.value.push(element);
-  }
-}
+// function addActivityRef(element: any) {
+//   if (everyActivity.value.indexOf(element as HTMLDetailsElement) === -1) {
+//     everyActivity.value.push(element);
+//   }
+// }
 
 function openActivityForm(where: string, index: number) {
   if (where === "hypothesis") {
@@ -1425,12 +1467,15 @@ onMounted(async () => {
     } else if (mode.value.type === "edit") {
       const { d, w, total } = await setExperimentFromId(mode.value.id);
       experiment.value = d;
+      holdConfiguration();
       if (w) {
         fullModeTemplate.value = w;
       }
       suffixCounter.value = total;
     }
   }
+  console.log(fullModeTemplate.value);
+  isWorkflowReady.value = true;
   isLoading.value = false;
 });
 </script>

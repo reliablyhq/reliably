@@ -34,6 +34,103 @@
     </button>
   </div>
   <draggable
+    v-if="isReady"
+    class="streamDraggable"
+    :list="stream"
+    handle=".activitySettings__header"
+    group="activities"
+    item-key="name"
+    @change="handleDragEvent($event, name)"
+    @start="onDragStart"
+    @end="onDragEnd"
+  >
+    <template #item="{ element, index }">
+      <div class="activityWrapper">
+        <details :ref="addActivityRef" class="activitySettings" open>
+          <summary class="activitySettings__header">
+            <ActivityFormStatus :array="element.fieldsStatus" />
+            <ActivityHeader :activity="getActivityMeta(element)" />
+            <span class="activitySettings__chevron"><ChevronDown /></span>
+            <button
+              v-if="index === 0"
+              class="activitySettings__add activitySettings__add--before hasTooltip hasTooltip--top-center"
+              label="Add before"
+              aria-label="Add before"
+              @click.prevent="addActivity(name, 'before', index)"
+            >
+              <PlusIcon />
+              <span class="screen-reader-text">Add before</span>
+            </button>
+            <button
+              class="activitySettings__add activitySettings__add--after hasTooltip hasTooltip--top-center"
+              label="Add after"
+              aria-label="Add after"
+              @click.prevent="addActivity(name, 'after', index)"
+            >
+              <PlusIcon />
+              <span class="screen-reader-text">Add after</span>
+            </button>
+            <button
+              class="activitySettings__remove button button--icon hasTooltip hasTooltip--bottom-center"
+              label="Remove activity"
+              aria-label="Remove activity"
+              @click.prevent="removeActivity(name, index)"
+            >
+              <TrashIcon />
+            </button>
+            <ActivityLink :index="index" :total="stream.length" />
+          </summary>
+          <form class="form">
+            <ul class="configurationFields list-reset">
+              <li
+                v-for="(field, fieldIndex) in element.template.manifest.spec
+                  .schema.configuration"
+                class="configurationField"
+                :key="`m-${element.suffix}-${fieldIndex}`"
+              >
+                <CreateExperimentField
+                  :configuration="field"
+                  :index="fieldIndex"
+                  :suffix="element.suffix"
+                  :key="timestamp"
+                  :force-internal="forceInternal(`${(field as TemplateField).key}_${element.suffix}`)"
+                  @update-configuration="updateConfiguration"
+                />
+              </li>
+              <li
+                v-if="
+                  element.template.manifest.spec.schema.configuration.length ===
+                  0
+                "
+              >
+                <strong>
+                  This activity doesn't require any configuration.
+                </strong>
+              </li>
+              <li class="configurationField">
+                <div class="inputWrapper inputWrapper--tick">
+                  <div>
+                    <input
+                      type="checkbox"
+                      value="true"
+                      v-model="stream[index].background"
+                      @change="handleBackgroundChange(name, index)"
+                      :id="`preview-${element.suffix}-background`"
+                    />
+                    <label :for="`preview-${element.suffix}-background`">
+                      Run in the background
+                    </label>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </form>
+        </details>
+      </div>
+    </template>
+  </draggable>
+  <!-- <draggable
+    v-if="isReady"
     class="streamDraggable"
     :list="stream"
     handle=".activitySettings__header"
@@ -124,11 +221,11 @@
         </details>
       </div>
     </template>
-  </draggable>
+  </draggable> -->
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref } from "vue";
+import { toRefs, ref, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 import draggable from "vuedraggable";
 
@@ -167,6 +264,8 @@ const props = defineProps<{
 }>();
 
 const { stream, name, activityRefArray } = toRefs(props);
+
+const isReady = ref<boolean>(false);
 
 const emit = defineEmits<{
   (e: "add-activity", to: string, where: string, index: number): void;
@@ -261,6 +360,12 @@ function updateConfiguration(
 function handleBackgroundChange(where: string, index: number) {
   emit("background-change", where, index);
 }
+
+onMounted(() => {
+  console.log("stream is mounted ");
+  console.log(stream.value);
+  isReady.value = true;
+});
 </script>
 
 <style lang="scss" scoped>
