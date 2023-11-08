@@ -189,20 +189,20 @@ files = [
 
 [[package]]
 name = "awscli"
-version = "1.29.79"
+version = "1.29.80"
 requires_python = ">= 3.7"
 summary = "Universal Command Line Environment for AWS."
 dependencies = [
     "PyYAML<6.1,>=3.10",
-    "botocore==1.31.79",
+    "botocore==1.31.80",
     "colorama<0.4.5,>=0.2.5",
     "docutils<0.17,>=0.10",
     "rsa<4.8,>=3.1.2",
     "s3transfer<0.8.0,>=0.7.0",
 ]
 files = [
-    {file = "awscli-1.29.79-py3-none-any.whl", hash = "sha256:a586d10088dda80b1a090f172f4c2e52846f68f09c5b6cd1477e9fc3c5ced61e"},
-    {file = "awscli-1.29.79.tar.gz", hash = "sha256:94a5999fc0460f2306a9e53b20ef441dce7f11000c1474419d596a08e63dd817"},
+    {file = "awscli-1.29.80-py3-none-any.whl", hash = "sha256:852b80e8da2296cfe2412ed3ed1df72906215e6e57797090c26f709dbffb3aed"},
+    {file = "awscli-1.29.80.tar.gz", hash = "sha256:a50387b7c70ef0621de35ec9f11df9adf407e4db24946f8d4ba0c041514728ab"},
 ]
 
 [[package]]
@@ -424,22 +424,22 @@ files = [
 
 [[package]]
 name = "boto3"
-version = "1.28.79"
+version = "1.28.80"
 requires_python = ">= 3.7"
 summary = "The AWS SDK for Python"
 dependencies = [
-    "botocore<1.32.0,>=1.31.79",
+    "botocore<1.32.0,>=1.31.80",
     "jmespath<2.0.0,>=0.7.1",
     "s3transfer<0.8.0,>=0.7.0",
 ]
 files = [
-    {file = "boto3-1.28.79-py3-none-any.whl", hash = "sha256:02ce7dcad2d3b054cd99e7ca6df7a708e016a31b1c98b46d8df3b3891070c121"},
-    {file = "boto3-1.28.79.tar.gz", hash = "sha256:b8acb57a124434284d6ab69c61d32d70e84e13e2c27c33b4ad3c32f15ad407d3"},
+    {file = "boto3-1.28.80-py3-none-any.whl", hash = "sha256:2f43e032ab804a3c39996d524003d2b906e5d86856a32da3427e36912a22d2b7"},
+    {file = "boto3-1.28.80.tar.gz", hash = "sha256:c48c6e04e43f894881b883a28fd032f16805f6cb2771b85f0c97f3fe34db0a41"},
 ]
 
 [[package]]
 name = "botocore"
-version = "1.31.79"
+version = "1.31.80"
 requires_python = ">= 3.7"
 summary = "Low-level, data-driven core of boto 3."
 dependencies = [
@@ -448,8 +448,8 @@ dependencies = [
     "urllib3<2.1,>=1.25.4; python_version >= \"3.10\"",
 ]
 files = [
-    {file = "botocore-1.31.79-py3-none-any.whl", hash = "sha256:6f1fc49e9e12f9772b4fef577837670bc84d772a7c946b4d08fe2890e34a4305"},
-    {file = "botocore-1.31.79.tar.gz", hash = "sha256:07ecb93833475dde68e5c0e02a7ccf8ca22caf68cdc892651c300529894133e1"},
+    {file = "botocore-1.31.80-py3-none-any.whl", hash = "sha256:1c693c0f8b2553fcbe0df223241191e6f9f60b4245d65c1822c08f659274fef2"},
+    {file = "botocore-1.31.80.tar.gz", hash = "sha256:d43fe303530c12efca9be4ec3a9104e8a669f11d1ba9feb18f0284d751a9672c"},
 ]
 
 [[package]]
@@ -803,7 +803,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-reliably"
-version = "0.68.2"
+version = "0.68.3"
 requires_python = ">=3.7"
 summary = "Reliably CLI"
 dependencies = [
@@ -818,8 +818,8 @@ dependencies = [
     "slo-generator[cloud_monitoring,datadog,dynatrace,prometheus]>=2.3.4",
 ]
 files = [
-    {file = "chaostoolkit_reliably-0.68.2-py3-none-any.whl", hash = "sha256:f583a62d4b94211b9928d659b463f3d731cc6ce8ffb58b5c944c5cbffc86cfe3"},
-    {file = "chaostoolkit_reliably-0.68.2.tar.gz", hash = "sha256:dcfbd43a62baf7ae5416a7f0c312edbcb772872fc4eb6387b7a8e51a46c5302d"},
+    {file = "chaostoolkit_reliably-0.68.3-py3-none-any.whl", hash = "sha256:839554e1cb878d68155feced8f228d6c7935a03893b0309b47ec4271cd4501af"},
+    {file = "chaostoolkit_reliably-0.68.3.tar.gz", hash = "sha256:e49f7059a7f8daf8488993dcf36d87f2bd4e3dbba554e939c893f07488b64296"},
 ]
 
 [[package]]
@@ -1256,7 +1256,7 @@ files = [
 
 [[package]]
 name = "google-api-core"
-version = "2.12.0"
+version = "2.13.0"
 requires_python = ">=3.7"
 summary = "Google API client core library"
 dependencies = [
@@ -1266,26 +1266,26 @@ dependencies = [
     "requests<3.0.0.dev0,>=2.18.0",
 ]
 files = [
-    {file = "google-api-core-2.12.0.tar.gz", hash = "sha256:c22e01b1e3c4dcd90998494879612c38d0a3411d1f7b679eb89e2abe3ce1f553"},
-    {file = "google_api_core-2.12.0-py3-none-any.whl", hash = "sha256:ec6054f7d64ad13b41e43d96f735acbd763b0f3b695dabaa2d579673f6a6e160"},
+    {file = "google-api-core-2.13.0.tar.gz", hash = "sha256:abc1da067c9026c6cd15dfbd4f6ad07735a62eeadc541d1cc296314447fc3aad"},
+    {file = "google_api_core-2.13.0-py3-none-any.whl", hash = "sha256:44ed591f6c3a0c1ac7a91867d2b3841f92839f860f3d3fe26c464dbd50f97094"},
 ]
 
 [[package]]
 name = "google-api-core"
-version = "2.12.0"
+version = "2.13.0"
 extras = ["grpc"]
 requires_python = ">=3.7"
 summary = "Google API client core library"
 dependencies = [
-    "google-api-core==2.12.0",
+    "google-api-core==2.13.0",
     "grpcio-status<2.0.dev0,>=1.33.2",
     "grpcio-status<2.0.dev0,>=1.49.1; python_version >= \"3.11\"",
     "grpcio<2.0dev,>=1.33.2",
     "grpcio<2.0dev,>=1.49.1; python_version >= \"3.11\"",
 ]
 files = [
-    {file = "google-api-core-2.12.0.tar.gz", hash = "sha256:c22e01b1e3c4dcd90998494879612c38d0a3411d1f7b679eb89e2abe3ce1f553"},
-    {file = "google_api_core-2.12.0-py3-none-any.whl", hash = "sha256:ec6054f7d64ad13b41e43d96f735acbd763b0f3b695dabaa2d579673f6a6e160"},
+    {file = "google-api-core-2.13.0.tar.gz", hash = "sha256:abc1da067c9026c6cd15dfbd4f6ad07735a62eeadc541d1cc296314447fc3aad"},
+    {file = "google_api_core-2.13.0-py3-none-any.whl", hash = "sha256:44ed591f6c3a0c1ac7a91867d2b3841f92839f860f3d3fe26c464dbd50f97094"},
 ]
 
 [[package]]
@@ -2389,7 +2389,7 @@ files = [
 
 [[package]]
 name = "opentelemetry-opentracing-shim"
-version = "0.41b0"
+version = "0.42b0"
 requires_python = ">=3.7"
 summary = "OpenTracing Shim for OpenTelemetry"
 dependencies = [
@@ -2398,8 +2398,8 @@ dependencies = [
     "opentracing~=2.0",
 ]
 files = [
-    {file = "opentelemetry_opentracing_shim-0.41b0-py3-none-any.whl", hash = "sha256:921306cee4c1c5256baec5fc0630edffc9414362643a7cee0c45b380915088dd"},
-    {file = "opentelemetry_opentracing_shim-0.41b0.tar.gz", hash = "sha256:1aa9373b115c4a9ee9786f05eed28ede982811e4bda50c7c4ed6f23d8af59735"},
+    {file = "opentelemetry_opentracing_shim-0.42b0-py3-none-any.whl", hash = "sha256:8262ca0b534cd37db9daa1788eec56947ce02cd66f27b54364d0a6b162f717ef"},
+    {file = "opentelemetry_opentracing_shim-0.42b0.tar.gz", hash = "sha256:131d7db195f6f2280608b8166c05f854625f9bb3299b9afb5e4062784bcb091f"},
 ]
 
 [[package]]
@@ -2417,7 +2417,7 @@ files = [
 
 [[package]]
 name = "opentelemetry-propagator-b3"
-version = "1.20.0"
+version = "1.21.0"
 requires_python = ">=3.7"
 summary = "OpenTelemetry B3 Propagator"
 dependencies = [
@@ -2425,8 +2425,8 @@ dependencies = [
     "opentelemetry-api~=1.3",
 ]
 files = [
-    {file = "opentelemetry_propagator_b3-1.20.0-py3-none-any.whl", hash = "sha256:7a339a071f4c70e64cae0a319554f6035b2eb1c56db2c128742f3aa11d571ef5"},
-    {file = "opentelemetry_propagator_b3-1.20.0.tar.gz", hash = "sha256:85f612df125aa8bca9ef9b33da607f188b76166440dfe0d9f6723029b64475fc"},
+    {file = "opentelemetry_propagator_b3-1.21.0-py3-none-any.whl", hash = "sha256:ba2a6637140450632de6e8f02ac26807d27672bd014adcff228049582f13b550"},
+    {file = "opentelemetry_propagator_b3-1.21.0.tar.gz", hash = "sha256:cca8ef3aedb0ba35f2a12b2e250b3d0b6d12ab0d2f4fe3be76795cc58f63f11d"},
 ]
 
 [[package]]
