@@ -174,7 +174,7 @@ function getInviteParameters() {
     let p = new URLSearchParams(location.search);
     if (p.has("invite")) {
       params.value = `invite=${p.get("invite")}`;
-      apiParams.value = `&join=${p.get("invite")}`;
+      apiParams.value = `?join=${p.get("invite")}`;
       if (localStorage.getItem("reliably:context")) {
         const u = localStorage.getItem("reliably:user");
         if (u !== null) {
