@@ -177,15 +177,16 @@
       <h2>Runtime dependencies</h2>
       <ExecutionDependencies :dependencies="dependencies" />
     </section>
+    <section v-if="executionEnv" class="executionSection executionSection--env">
+      <h2>Environment</h2>
+      <ExecutionEnvironment :env="(executionEnv as Environment)" />
+    </section>
     <section
-      v-if="executionEnv || executionConf"
+      v-if="executionConf"
       class="executionSection executionSection--env"
     >
-      <h2>Environment and configuration</h2>
-      <ExecutionEnvironment
-        :env="(executionEnv as Environment)"
-        :conf="executionConf"
-      />
+      <h2>Configuration</h2>
+      <ExecutionEnvironment :conf="executionConf" />
     </section>
     <section
       v-if="displayAssistant && gptContent !== undefined"
