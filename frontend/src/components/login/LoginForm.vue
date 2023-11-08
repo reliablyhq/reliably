@@ -181,9 +181,9 @@ function getInviteParameters() {
           const user = JSON.parse(u);
           const picture = user.profile.picture;
           if (picture.startsWith("https://avatars.githubusercontent.com")) {
-            location.replace(`/login/with/github${apiParams}`);
+            location.replace(`/login/with/github/${apiParams.value}`);
           } else if (picture.startsWith("https://lh3.googleusercontent.com")) {
-            location.replace(`/login/with/google${apiParams}`);
+            location.replace(`/login/with/google/${apiParams.value}`);
           }
         }
       }
