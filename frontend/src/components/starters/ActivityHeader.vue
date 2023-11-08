@@ -9,6 +9,14 @@
           {{ activity.type }}
         </span>
         <span class="activityHeader__type">{{ activity.category }}</span>
+        <span
+          v-if="isBackground"
+          class="activityHeader__type activityHeader__type--background hasTooltip hasTooltip--top-center"
+          aria-label="This activity will run in the background"
+          label="This activity will run in the background"
+        >
+          Background
+        </span>
       </div>
       <h2 class="activityHeader__title">
         <code v-html="breakableName"></code>
@@ -25,8 +33,9 @@ import ActivityLogo from "@/components/starters/ActivityLogo.vue";
 
 const props = defineProps<{
   activity: Activity;
+  isBackground?: boolean;
 }>();
-const { activity } = toRefs(props);
+const { activity, isBackground } = toRefs(props);
 
 const breakableName = computed<string>(() => {
   return activity.value.name.replaceAll("_", "_<wbr>");
@@ -52,6 +61,7 @@ const classType = computed<string>(() => {
   &__meta {
     display: flex;
     gap: 0.6rem;
+    padding-right: 5.4rem;
   }
 
   &__type {
@@ -75,6 +85,13 @@ const classType = computed<string>(() => {
       background-color: var(--green-100);
 
       color: var(--green-500);
+    }
+
+    &--background {
+      margin-left: auto;
+      background-color: var(--blue-100);
+
+      color: var(--blue-500);
     }
   }
 

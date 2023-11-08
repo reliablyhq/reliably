@@ -18,7 +18,7 @@
           <option value="default">Before and after turbulence (default)</option>
           <option value="before-method-only">Before turbulence</option>
           <option value="after-method-only">After turbulence</option>
-          <option value="during-method-only">Once during turbulence</option>
+          <option value="during-method-only">During turbulence</option>
           <option value="continuously">Continuously</option>
         </select>
         <p class="inputWrapper__help">
@@ -28,7 +28,9 @@
       <div
         class="inputWrapper"
         :class="{
-          'inputWrapper--disabled': settings.strategy !== 'continuously',
+          'inputWrapper--disabled':
+            settings.strategy !== 'continuously' &&
+            settings.strategy !== 'during-method-only',
         }"
       >
         <label for="verificationSettingsFrequency">
@@ -49,7 +51,9 @@
       <div
         class="inputWrapper inputWrapper--tick"
         :class="{
-          'inputWrapper--disabled': settings.strategy !== 'continuously',
+          'inputWrapper--disabled':
+            settings.strategy !== 'continuously' &&
+            settings.strategy !== 'during-method-only',
         }"
       >
         <div>
