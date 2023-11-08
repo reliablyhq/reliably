@@ -16,7 +16,7 @@
           "title": "Namespace",
           "key": "ns",
           "help": "",
-          "placeholder": "",
+          "placeholder": null,
           "default": "default",
           "type": "string",
           "required": true
@@ -25,7 +25,7 @@
           "title": "Label selector",
           "key": "label_selector",
           "help": "Selectors to target the appropriate pods",
-          "placeholder": "",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": true
@@ -34,16 +34,16 @@
           "title": "Period",
           "key": "last",
           "help": "Either a number of seconds to read back or a string representing a period such 10 minutes",
-          "placeholder": "",
-          "default": null,
-          "type": "object",
+          "placeholder": null,
+          "default": "30 seconds",
+          "type": "string",
           "required": false
         },
         {
           "title": "Read from Previous Pod",
           "key": "from_previous",
           "help": "Read the logs from the previous incarnation of the pod",
-          "placeholder": "",
+          "placeholder": null,
           "default": false,
           "type": "boolean",
           "required": false
@@ -52,7 +52,7 @@
           "title": "Name of the Container",
           "key": "container_name",
           "help": "When a pod is made of several containers, specify the name of the container to read from",
-          "placeholder": "",
+          "placeholder": null,
           "default": null,
           "type": "string",
           "required": false
@@ -84,7 +84,8 @@
         "last": {
           "type": "env",
           "key": "RELIABLY_PARAM_LAST",
-          "env_var_type": "json"
+          "default": "30 seconds",
+          "env_var_type": "str"
         },
         "from_previous": {
           "type": "env",

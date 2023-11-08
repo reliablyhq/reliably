@@ -48,8 +48,8 @@ type: action
 | ---------------------- | ------- | ------- | -------- | --------------------------------- | --------------------------------------------------------------------------- |
 | **asg_names**          | list    | null    | No       | ASG Names                         | One or many ASG names as a JSON encoded list                                |
 | **tags**               | list    | null    | No       | ASG Tags                          | List of AWS tags for to identify ASG by tags instead of by names            |
-| **instance_count**     | integer | null    | No       | Number of Instances to Deatch     | The amount of instances to detach, or set the percentage below              |
-| **instance_percent**   | integer | null    | No       | Percentage of Instances to Deatch | The percentage of instances to detach, or set the number above              |
+| **instance_count**     | integer | null    | No       | Number of Instances to Detach     | The amount of instances to detach, or set the percentage below              |
+| **instance_percent**   | integer | null    | No       | Percentage of Instances to Detach | The percentage of instances to detach, or set the number above              |
 | **decrement_capacity** | boolean | false   | No       | Decrease Capacity                 | Whether to decrease the capacity of the ASG by the amount that was detached |
 
 One of:

@@ -50,7 +50,7 @@ type: probe
 | ------------------ | ------- | --------- | -------- | ---------------------- | ------------------------------------------------------------------------------------------- |
 | **ns**             | string  | "default" | Yes      | Namespace              |                                                                                             |
 | **label_selector** | string  |           | Yes      | Label selector         | Selectors to target the appropriate pods                                                    |
-| **last**           | object  | null      | No       | Period                 | Either a number of seconds to read back or a string representing a period such `10 minutes` |
+| **last**           | string  | 30 seconds      | No       | Period                 | Either a number of seconds to read back or a string representing a period such `10 minutes` |
 | **from_previous**  | boolean | false     | No       | Read from Previous Pod | Read the logs from the previous incarnation of the pod                                      |
 | **container_name** | string  | null      | No       | Name of the Container  | When a pod is made of several containers, specify the name of the container to read from    |
 
