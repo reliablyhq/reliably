@@ -651,7 +651,7 @@ async def test_replace_experiment(
     response = await client.put(
         f"/api/v1/organization/{str(authed_org.id)}/experiments/{exp_id}",
         headers=headers,
-        json={"definition": ujson.dumps({"title": "hi there"})},
+        json={"experiment": ujson.dumps(ujson.dumps({"title": "hi there"}))},
     )
     assert response.status_code == 200
 
