@@ -48,7 +48,10 @@
         <details :ref="addActivityRef" class="activitySettings" open>
           <summary class="activitySettings__header">
             <ActivityFormStatus :array="element.fieldsStatus" />
-            <ActivityHeader :activity="getActivityMeta(element)" />
+            <ActivityHeader
+              :activity="getActivityMeta(element)"
+              :isBackground="element.background"
+            />
             <span class="activitySettings__chevron"><ChevronDown /></span>
             <button
               v-if="index === 0"
@@ -416,7 +419,7 @@ function emitTolerance(
 
   &__chevron {
     position: absolute;
-    top: var(--space-small);
+    top: 1.2rem;
     right: var(--space-small);
 
     display: block;

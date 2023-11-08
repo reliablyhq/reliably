@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="isOK"
-    class="activityFormStatus activityFormStatus--ok hasTooltip hasTooltip--bottom-center"
+    class="activityFormStatus activityFormStatus--ok hasTooltip hasTooltip--top-center"
     :class="{ 'activityFormStatus--tolerance': isTolerance }"
     aria-label="This activity form is complete"
     label="This activity form is complete"
@@ -10,7 +10,7 @@
   </div>
   <div
     v-else
-    class="activityFormStatus activityFormStatus--ko hasTooltip hasTooltip--bottom-center"
+    class="activityFormStatus activityFormStatus--ko hasTooltip hasTooltip--top-center"
     :class="{ 'activityFormStatus--tolerance': isTolerance }"
     aria-label="This activity form has required fields empty or with errors"
     label="This activity form has required fields empty or with errors"
@@ -39,7 +39,7 @@ const isOK = computed<boolean>(() => {
 <style lang="scss">
 .activityFormStatus {
   position: absolute;
-  top: var(--space-small);
+  top: 1.2rem;
   right: 5rem;
   z-index: 3;
 
