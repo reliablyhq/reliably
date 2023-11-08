@@ -28,11 +28,9 @@
           "
         >
           <ReliablyLogo title="Reliably Environment" />
-          {{
-            shortenUuid(
-              (plan.definition.environment as PlanReliablyEnvironment).id!
-            )
-          }}
+          <a :href="`/environments/view/?id=${plan.definition.environment.id}`">
+            {{ env?.name }}
+          </a>
         </span>
       </template>
       <small
@@ -102,6 +100,7 @@ import PlanMiniStatus from "@/components/plans/PlanMiniStatus.vue";
 
 import { experiment, fetchExperiment } from "@/stores/experiments";
 import { deployment, fetchDeployment } from "@/stores/deployments";
+import { getEnvironment } from "@/stores/plans";
 
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
 
@@ -161,6 +160,17 @@ const getExperiment = async () => {
       : exp.value.definition.title;
 };
 
+const env = ref<{ provider: string; name: string } | null>(null);
+async function getEnvName() {
+  const e = await getEnvironment(
+    (plan.value.definition.environment as PlanReliablyEnvironment).id!,
+    (plan.value.definition.environment as PlanReliablyEnvironment).provider
+  );
+  if (e) {
+    env.value = e;
+  }
+}
+
 const dep = ref<Deployment | null>(null);
 const displayedDeploymentName = ref<string>("");
 const getDeployment = async () => {
@@ -185,6 +195,7 @@ onMounted(async () => {
   await getExperiment();
   getLastNext();
   await getDeployment();
+  await getEnvName();
 });
 </script>
 
