@@ -40,6 +40,7 @@ import { experiment, overwriteExperiment } from "@/stores/experiments";
 import { addNotification } from "@/stores/notifications";
 
 import type { Notification } from "@/types/ui-types";
+import type { EnvConfiguration } from "@/types/experiments";
 
 const props = defineProps<{
   item: { key: string; value: string };
@@ -54,11 +55,13 @@ const isEditing = ref<boolean>(false);
 const isSaving = ref<boolean>(false);
 const currentValue = ref<string>("");
 const newValue = ref<string>("");
+const hasError = ref<boolean>(false);
 
 function openEdit() {
   isEditing.value = true;
 }
 function cancelEdit() {
+  hasError.value = false;
   isEditing.value = false;
   newValue.value = currentValue.value;
 }
@@ -66,14 +69,74 @@ async function saveEdit() {
   isSaving.value = true;
   if (exp.value?.id === experimentId?.value) {
     let newExp = JSON.parse(JSON.stringify(exp.value?.definition));
-    if (newExp.configuration![item.value.key].default) {
-      newExp.configuration![item.value.key].default = newValue.value;
+    const target = newExp.configuration![item.value.key];
+    if (target.default) {
+      if (target.env_var_type === "str") {
+        newExp.configuration![item.value.key].default = newValue.value;
+      } else if (target.env_var_type === "int") {
+        const v = parseInt(newValue.value);
+        if (!Number.isNaN(v)) {
+          newExp.configuration![item.value.key].default = v;
+        } else {
+          hasError.value = true;
+          const n: Notification = {
+            title: "Wrong configuration type",
+            message: "Expected value is an integer.",
+            type: "error",
+          };
+          addNotification(n);
+        }
+      } else if (target.env_var_type === "float") {
+        const v = parseFloat(newValue.value);
+        if (!Number.isNaN(v)) {
+          newExp.configuration![item.value.key].default = v;
+        } else {
+          hasError.value = true;
+          const n: Notification = {
+            title: "Wrong configuration type",
+            message: "Expected value is an float.",
+            type: "error",
+          };
+          addNotification(n);
+        }
+      } else if (target.env_var_type === "bool") {
+        if (newValue.value === "true") {
+          newExp.configuration![item.value.key].default = true;
+        } else if (newValue.value === "false") {
+          newExp.configuration![item.value.key].default = false;
+        } else {
+          hasError.value = true;
+          const n: Notification = {
+            title: "Wrong configuration type",
+            message:
+              "Expected value is a boolean. Please type 'true' or 'false'.",
+            type: "error",
+          };
+          addNotification(n);
+        }
+      } else if (target.env_var_type === "json") {
+        try {
+          const v = JSON.parse(newValue.value);
+          newExp.configuration![item.value.key].default = v;
+        } catch (e) {
+          hasError.value = true;
+          const n: Notification = {
+            title: "Wrong configuration type",
+            message:
+              "Expected value is a JSON object. Please provide a valid JSON object.",
+            type: "error",
+          };
+          addNotification(n);
+        }
+      }
     } else {
       newExp.configuration![item.value.key] = newValue.value;
     }
-    await overwriteExperiment(experimentId!.value!, newExp, true);
-    currentValue.value = newValue.value;
-    isEditing.value = false;
+    if (!hasError.value) {
+      await overwriteExperiment(experimentId!.value!, newExp, true);
+      currentValue.value = newValue.value;
+      isEditing.value = false;
+    }
   } else {
     const n: Notification = {
       title: "Experiment couldn't be saved",
@@ -88,7 +151,14 @@ async function saveEdit() {
 
 onMounted(() => {
   currentValue.value = item.value.value;
-  newValue.value = currentValue.value;
+  if (
+    (exp.value?.definition.configuration![item.value.key] as EnvConfiguration)
+      .env_var_type
+  ) {
+    newValue.value = JSON.stringify(currentValue.value);
+  } else {
+    newValue.value = currentValue.value;
+  }
 });
 </script>
 
