@@ -803,7 +803,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-reliably"
-version = "0.71.0"
+version = "0.71.1"
 requires_python = ">=3.7"
 summary = "Reliably CLI"
 dependencies = [
@@ -818,8 +818,8 @@ dependencies = [
     "slo-generator[cloud_monitoring,datadog,dynatrace,prometheus]>=2.3.4",
 ]
 files = [
-    {file = "chaostoolkit_reliably-0.71.0-py3-none-any.whl", hash = "sha256:c6686f48969c0ab5fa6dafec4385a154801b5363c8f050e8b03ea888f4cec69b"},
-    {file = "chaostoolkit_reliably-0.71.0.tar.gz", hash = "sha256:f5f60ed277cf1a7638b3c83b9779f41d81a8f3d4f8a97387de746d8f76232c44"},
+    {file = "chaostoolkit_reliably-0.71.1-py3-none-any.whl", hash = "sha256:b99801e6d35f3b08961fbc730bab018e852f4c658bcd68cc92f92addb6ad8197"},
+    {file = "chaostoolkit_reliably-0.71.1.tar.gz", hash = "sha256:a5ba7068a5773d3792a913cb1aeb0bdf46efd60fbf5023bcf23d36bfbcd4723d"},
 ]
 
 [[package]]
