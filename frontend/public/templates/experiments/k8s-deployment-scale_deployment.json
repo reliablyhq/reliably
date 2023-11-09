@@ -2,8 +2,8 @@
   "metadata": {
     "name": "scale_deployment",
     "labels": [
-      "Kubernetes",
-      "Deployment"
+      "Deployment",
+      "Kubernetes"
     ],
     "annotations": null
   },
@@ -47,8 +47,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Kubernetes",
-        "Deployment"
+        "Deployment",
+        "Kubernetes"
       ],
       "configuration": {
         "name": {
@@ -70,7 +70,21 @@
           "env_var_type": "int"
         }
       },
-      "extensions": [],
+      "extensions": [
+        {
+          "name": "chatgpt",
+          "messages": [
+            {
+              "role": "user",
+              "content": "What are some approaches to determine the right number of replicas of Kubernetes deployment?"
+            },
+            {
+              "role": "user",
+              "content": "Are there well-known rollout strategies? Illustrate them as Kubernetes YAML snippets."
+            }
+          ]
+        }
+      ],
       "method": [
         {
           "name": "scale-deployment",

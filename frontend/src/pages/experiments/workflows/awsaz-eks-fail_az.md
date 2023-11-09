@@ -13,8 +13,8 @@ related: |
 assistant: |
   Explain the role of an AWS Avaiability-Zone in an EKS cluster.
   What are the risks of a failing AZ?
-  What would be the good indicators to follow to detect such a failure? Give some examples with the `aws` CLI if you can. Or perhaps good Kubernetes approaches.
-  What are good remediations to a failing AZ? Specially around availability and latency. Give some examples using kubectl if you can.
+  What would be the good indicators to follow to detect such a failure? Give some commands with the `aws` CLI if you can. Or perhaps good Kubernetes approaches.
+  What are good remediations to a failing AZ? Specially around availability and latency.
 setup: |
     const default_tags = '{"Name": ""}';
 ---

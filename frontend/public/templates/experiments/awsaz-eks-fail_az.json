@@ -2,8 +2,8 @@
   "metadata": {
     "name": "fail_az",
     "labels": [
-      "AWS AZ",
-      "AZ:EKS"
+      "AZ:EKS",
+      "AWS AZ"
     ],
     "annotations": null
   },
@@ -65,8 +65,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "AWS AZ",
-        "AZ:EKS"
+        "AZ:EKS",
+        "AWS AZ"
       ],
       "configuration": {
         "az": {
@@ -114,11 +114,11 @@
             },
             {
               "role": "user",
-              "content": "What would be the good indicators to follow to detect such a failure? Give some examples with the aws CLI if you can. Or perhaps good Kubernetes approaches."
+              "content": "What would be the good indicators to follow to detect such a failure? Give some commands with the aws CLI if you can. Or perhaps good Kubernetes approaches."
             },
             {
               "role": "user",
-              "content": "What are good remediations to a failing AZ? Specially around availability and latency. Give some examples using kubectl if you can."
+              "content": "What are good remediations to a failing AZ? Specially around availability and latency."
             }
           ]
         }

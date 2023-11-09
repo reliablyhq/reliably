@@ -8,6 +8,9 @@ description: Scale a deployment.
 layout: src/layouts/ActivityLayout.astro
 related: |
     - method:reliably-pauses-pause_execution
+assistant: |
+    What are some approaches to determine the right number of replicas of Kubernetes deployment?
+    Are there well-known rollout strategies? Illustrate them as Kubernetes YAML snippets.
 ---
 
 |            |                             |
