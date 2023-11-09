@@ -172,7 +172,7 @@ onMounted(() => {
     currentValue.value = item.value.value;
     if (
       (exp.value?.definition.configuration![item.value.key] as EnvConfiguration)
-        .env_var_type
+        .env_var_type === "json"
     ) {
       newValue.value = JSON.stringify(currentValue.value);
     } else {
