@@ -126,6 +126,25 @@ onMounted(() => {
         pointer-events: none;
       }
 
+      input {
+        display: block;
+        width: 100%;
+        max-width: 40rem;
+        padding: 0 0.5em;
+
+        background-color: var(--form-input-background);
+        border: 0.1rem solid var(--form-input-border);
+        border-radius: var(--border-radius-m);
+
+        color: var(--text-color);
+        font-family: var(--body-font);
+        font-size: 1.6rem;
+
+        &:focus {
+          outline: 2px solid var(--form-input-focus);
+        }
+      }
+
       button {
         &:nth-child(2) {
           background-color: var(--red-100);
