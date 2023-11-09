@@ -26,7 +26,7 @@
         {{ currentValue }}
       </div>
       <div v-else class="jsonString">
-        {{ currentValue }}
+        {{ item.value }}
       </div>
     </div>
     <div>
