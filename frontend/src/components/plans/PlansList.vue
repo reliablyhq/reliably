@@ -9,6 +9,7 @@
       ></div>
       <div class="tableList__cell">Plan</div>
       <div class="tableList__cell">Environment</div>
+      <div class="tableList__cell">Deployment</div>
       <div class="tableList__cell tableList__cell--right">Total&nbsp;Runs</div>
       <div class="tableList__cell tableList__cell--right">Last</div>
       <div class="tableList__cell tableList__cell--right">Next</div>
