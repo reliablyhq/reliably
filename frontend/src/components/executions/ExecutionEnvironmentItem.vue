@@ -133,7 +133,11 @@ async function saveEdit() {
       newExp.configuration![item.value.key] = newValue.value;
     }
     if (!hasError.value) {
-      await overwriteExperiment(experimentId!.value!, newExp, true);
+      await overwriteExperiment(
+        experimentId!.value!,
+        { experiment: newExp },
+        true
+      );
       currentValue.value = newValue.value;
       isEditing.value = false;
     }
