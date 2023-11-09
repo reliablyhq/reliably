@@ -89,7 +89,7 @@ function buildConfigurationArray() {
         });
       } else if (hasProp(conf!.value![k] as Object, "key")) {
         configurationArray.value.push({
-          key: (conf!.value![k] as EnvConfiguration).key,
+          key: k,
           value: (conf!.value![k] as EnvConfiguration).default,
         });
       } else {
