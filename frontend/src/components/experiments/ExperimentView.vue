@@ -138,7 +138,11 @@
       class="executionSection executionSection--env"
     >
       <h2>Configuration</h2>
-      <ExecutionEnvironment :conf="experimentConf" />
+      <ExecutionEnvironment
+        :conf="experimentConf"
+        :is-editable="true"
+        :experiment="id"
+      />
     </section>
     <section class="experimentExecutionsChart">
       <ExecutionsPerExperimentStack :experimentId="exp.id" />
