@@ -33,13 +33,13 @@
           </a>
         </span>
       </template>
-      <small
-        >Deployment:
-        <a
-          :href="`/deployments/view/?id=${plan.definition.deployment.deployment_id}`"
-          >{{ dep }}</a
-        ></small
+    </div>
+    <div class="tableList__cell">
+      <a
+        :href="`/deployments/view/?id=${plan.definition.deployment.deployment_id}`"
       >
+        {{ dep }}
+      </a>
     </div>
     <div class="tableList__cell planPreview__runs">
       {{ plan.executions_count ? plan.executions_count.toString() : "-" }}
@@ -183,6 +183,8 @@ async function getDepName() {
     );
     if (d) {
       dep.value = d;
+    } else {
+      dep.value = plan.value.definition.deployment.deployment_id;
     }
   }
 }
