@@ -22,6 +22,8 @@ import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
 import { increaseLoaderCounter, decreaseLoaderCounter } from "../stores/loader";
 import { addNotification } from "../stores/notifications";
+import { environment, fetchEnvironment } from "../stores/environments";
+import { deployment, fetchDeployment } from "../stores/deployments";
 
 /* c8 ignore start */
 const baseApiUrl: string = import.meta.env === undefined
@@ -87,6 +89,71 @@ export const fetchPlans = async (page: number, term?: string) => {
     decreaseLoaderCounter();
   }
 };
+
+export const plansEnvironments = map<{
+  [key: string]: {
+    provider: string;
+    name: string;
+  }
+}>({});
+
+export const updatePlansEnvironments = action(
+  plansEnvironments,
+  "updatePlansEnvironments",
+  async (
+    store,
+    data: {
+      [key: string]: {
+        provider: string;
+        name: string;
+      }
+    }
+  ) => {
+    store.set(data);
+    return store.get();
+  }
+);
+
+export async function getEnvironmentName(id: string, provider: string) {
+  let knownEnvs = plansEnvironments.get();
+  if (knownEnvs[id] === undefined) {
+    await fetchEnvironment(id);
+    const newEnv = useStore(environment);
+    if (newEnv.value) {
+      plansEnvironments.setKey(
+        id,
+        {
+          provider: provider,
+          name: newEnv.value!.name
+        }
+      );
+      return {
+        provider: provider,
+        name: newEnv.value!.name
+      }
+    }
+  } else {
+    return knownEnvs[id];
+  }
+}
+
+export const plansDeployments = map<{
+  [key: string]: string;
+}>({});
+
+export async function getDeploymentName(id: string) {
+  let knownDeps = plansDeployments.get();
+  if (knownDeps[id] === undefined) {
+    await fetchDeployment(id);
+    const newDep = useStore(deployment);
+    if (newDep.value) {
+      plansDeployments.setKey(id, newDep.value!.name);
+      return newDep.value!.name
+    }
+  } else {
+    return knownDeps[id];
+  }
+}
 
 // When getting the list of plans using an experiment 
 export const relatedPlansList = atom<Plan[]>([]);

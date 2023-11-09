@@ -28,18 +28,16 @@
           "
         >
           <ReliablyLogo title="Reliably Environment" />
-          {{
-            shortenUuid(
-              (plan.definition.environment as PlanReliablyEnvironment).id!
-            )
-          }}
+          <a :href="`/environments/view/?id=${plan.definition.environment.id}`">
+            {{ env?.name }}
+          </a>
         </span>
       </template>
       <small
         >Deployment:
         <a
           :href="`/deployments/view/?id=${plan.definition.deployment.deployment_id}`"
-          >{{ displayedDeploymentName }}</a
+          >{{ dep }}</a
         ></small
       >
     </div>
@@ -89,7 +87,6 @@ import type {
   PlanReliablyEnvironment,
 } from "@/types/plans";
 import type { Experiment } from "@/types/experiments";
-import type { Deployment } from "@/types/deployments";
 import { shortenUuid } from "@/utils/strings";
 import { getPlanLastRun, getPlanNextRun } from "@/utils/plans";
 
@@ -101,7 +98,7 @@ import ConfirmDeletePlan from "@/components/plans/ConfirmDeletePlan.vue";
 import PlanMiniStatus from "@/components/plans/PlanMiniStatus.vue";
 
 import { experiment, fetchExperiment } from "@/stores/experiments";
-import { deployment, fetchDeployment } from "@/stores/deployments";
+import { getEnvironmentName, getDeploymentName } from "@/stores/plans";
 
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
 
@@ -151,6 +148,7 @@ const experiments = computed<string[]>(() => {
   return plan.value.definition.experiments;
 });
 const exp = ref<Experiment | null>(null);
+
 const displayedExperimentName = ref<string>("");
 const getExperiment = async () => {
   await fetchExperiment(experiments.value[0]);
@@ -161,16 +159,33 @@ const getExperiment = async () => {
       : exp.value.definition.title;
 };
 
-const dep = ref<Deployment | null>(null);
-const displayedDeploymentName = ref<string>("");
-const getDeployment = async () => {
-  await fetchDeployment(plan.value.definition.deployment.deployment_id);
-  dep.value = deployment.get();
-  displayedDeploymentName.value =
-    dep.value === null
-      ? shortenUuid(plan.value.definition.deployment.deployment_id)
-      : dep.value.name;
-};
+const env = ref<{ provider: string; name: string } | null>(null);
+async function getEnvName() {
+  if (
+    plan.value.definition.environment &&
+    plan.value.definition.environment.id
+  ) {
+    const e = await getEnvironmentName(
+      (plan.value.definition.environment as PlanReliablyEnvironment).id!,
+      (plan.value.definition.environment as PlanReliablyEnvironment).provider
+    );
+    if (e) {
+      env.value = e;
+    }
+  }
+}
+
+const dep = ref<string>("");
+async function getDepName() {
+  if (plan.value.definition.deployment.deployment_id) {
+    const d = await getDeploymentName(
+      plan.value.definition.deployment.deployment_id
+    );
+    if (d) {
+      dep.value = d;
+    }
+  }
+}
 
 const isDeleteDisplayed = ref<boolean>(false);
 
@@ -184,7 +199,8 @@ const closeDelete = () => {
 onMounted(async () => {
   await getExperiment();
   getLastNext();
-  await getDeployment();
+  await getEnvName();
+  await getDepName();
 });
 </script>
 
