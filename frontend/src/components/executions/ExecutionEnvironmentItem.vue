@@ -60,6 +60,7 @@ function openEdit() {
   isEditing.value = true;
 }
 function cancelEdit() {
+  hasError.value = false;
   isEditing.value = false;
   newValue.value = currentValue.value;
 }
@@ -69,9 +70,11 @@ async function saveEdit() {
     let newExp = JSON.parse(JSON.stringify(exp.value?.definition));
     const target = newExp.configuration![item.value.key];
     if (target.default) {
+      console.log("A");
       if (target.env_var_type === "str") {
         newExp.configuration![item.value.key].default = newValue.value;
       } else if (target.env_var_type === "int") {
+        console.log("B");
         const v = parseInt(newValue.value);
         if (!Number.isNaN(v)) {
           newExp.configuration![item.value.key].default = v;
