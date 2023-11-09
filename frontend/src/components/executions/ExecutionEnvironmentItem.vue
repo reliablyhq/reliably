@@ -11,7 +11,6 @@
         <CheckIcon />
         <span class="screen-reader-text">Save</span>
       </button>
-      <span class="executionEnvironmentItem__error">{{ error }}</span>
     </div>
     <div v-else class="jsonString" role="button" @click.prevent="openEdit">
       {{ currentValue }}
