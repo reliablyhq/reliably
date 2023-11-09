@@ -136,11 +136,6 @@ const sortedSecrets = computed<Secret[]>(() => {
   }
 });
 
-const isEditing = ref<boolean>(false);
-function toggleEdit() {
-  isEditing.value = !isEditing.value;
-}
-
 onMounted(() => {
   buildConfigurationArray();
 });
