@@ -87,7 +87,6 @@ import type {
   PlanReliablyEnvironment,
 } from "@/types/plans";
 import type { Experiment } from "@/types/experiments";
-import type { Deployment } from "@/types/deployments";
 import { shortenUuid } from "@/utils/strings";
 import { getPlanLastRun, getPlanNextRun } from "@/utils/plans";
 
@@ -99,7 +98,6 @@ import ConfirmDeletePlan from "@/components/plans/ConfirmDeletePlan.vue";
 import PlanMiniStatus from "@/components/plans/PlanMiniStatus.vue";
 
 import { experiment, fetchExperiment } from "@/stores/experiments";
-import { deployment, fetchDeployment } from "@/stores/deployments";
 import { getEnvironmentName, getDeploymentName } from "@/stores/plans";
 
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
