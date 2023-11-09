@@ -188,6 +188,25 @@ onMounted(() => {
     ul {
       display: table;
       width: 100%;
+
+      > li {
+        display: table-row;
+
+        &:hover {
+          background-color: var(--grey-200);
+        }
+
+        > div {
+          display: table-cell;
+          padding-top: 0.6rem;
+          padding-right: var(--space-small);
+          padding-bottom: 0.6rem;
+
+          &:first-child {
+            padding-left: calc(var(--space-small) / 2);
+          }
+        }
+      }
     }
   }
 

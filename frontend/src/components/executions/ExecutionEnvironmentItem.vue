@@ -1,19 +1,33 @@
 <template>
   <li class="executionEnvironmentItem">
     <div class="jsonString jsonString--envvar">{{ item.key }}</div>
-    <div v-if="isEditing" class="jsonString" :class="{ saving: isSaving }">
-      <input type="text" v-model="newValue" />
-      <button @click.prevent="cancelEdit" class="button button--icon">
-        <XIcon />
-        <span class="screen-reader-text">Cancel</span>
-      </button>
-      <button @click.prevent="saveEdit" class="button button--icon">
-        <CheckIcon />
-        <span class="screen-reader-text">Save</span>
-      </button>
-    </div>
-    <div v-else class="jsonString" role="button" @click.prevent="openEdit">
-      {{ currentValue }}
+    <div>
+      <div
+        v-if="isEditing"
+        class="jsonString editor"
+        :class="{ 'editor--saving': isSaving }"
+      >
+        <input type="text" v-model="newValue" />
+        <button @click.prevent="cancelEdit" class="button button--icon">
+          <XIcon />
+          <span class="screen-reader-text">Cancel</span>
+        </button>
+        <button @click.prevent="saveEdit" class="button button--icon">
+          <CheckIcon />
+          <span class="screen-reader-text">Save</span>
+        </button>
+      </div>
+      <div
+        v-else-if="isEditable && experiment && !isEditing"
+        class="jsonString"
+        role="button"
+        @click.prevent="openEdit"
+      >
+        {{ currentValue }}
+      </div>
+      <div v-else class="jsonString">
+        {{ currentValue }}
+      </div>
     </div>
     <div>
       <button
@@ -190,24 +204,33 @@ onMounted(() => {
     }
 
     &:nth-child(2) {
-      display: flex;
-      gap: var(--space-small);
-      width: 50%;
+      padding: 0;
+      width: auto;
 
-      &[role="button"] {
+      > div {
+        padding-top: 0.6rem;
+        padding-right: var(--space-small);
+        padding-bottom: 0.6rem;
+      }
+
+      [role="button"] {
         cursor: pointer;
       }
 
-      &.saving {
-        opacity: 0.5;
+      .editor {
+        display: flex;
+        gap: var(--space-small);
 
-        pointer-events: none;
+        &.saving {
+          opacity: 0.5;
+
+          pointer-events: none;
+        }
       }
 
       input {
         display: block;
-        width: 100%;
-        max-width: 40rem;
+        width: calc(100% - 7.2rem);
         padding: 0 0.5em;
 
         background-color: var(--form-input-background);
@@ -253,7 +276,7 @@ onMounted(() => {
     &:last-child {
       padding-top: 0;
       padding-bottom: 0;
-      width: 10%;
+      width: 3.6rem;
 
       text-align: right;
     }
