@@ -11,6 +11,7 @@
         <CheckIcon />
         <span class="screen-reader-text">Save</span>
       </button>
+      <span class="executionEnvironmentItem__error">{{ error }}</span>
     </div>
     <div v-else class="jsonString" role="button" @click.prevent="openEdit">
       {{ currentValue }}
@@ -54,6 +55,7 @@ const isEditing = ref<boolean>(false);
 const isSaving = ref<boolean>(false);
 const currentValue = ref<string>("");
 const newValue = ref<string>("");
+const hasError = ref<boolean>(false);
 
 function openEdit() {
   isEditing.value = true;
@@ -66,14 +68,74 @@ async function saveEdit() {
   isSaving.value = true;
   if (exp.value?.id === experimentId?.value) {
     let newExp = JSON.parse(JSON.stringify(exp.value?.definition));
-    if (newExp.configuration![item.value.key].default) {
-      newExp.configuration![item.value.key].default = newValue.value;
+    const target = newExp.configuration![item.value.key];
+    if (target.default) {
+      if (target.env_var_type === "str") {
+        newExp.configuration![item.value.key].default = newValue.value;
+      } else if (target.env_var_type === "int") {
+        const v = parseInt(newValue.value);
+        if (!Number.isNaN(v)) {
+          newExp.configuration![item.value.key].default = v;
+        } else {
+          hasError.value = true;
+          const n: Notification = {
+            title: "Wrong configuration type",
+            message: "Expected value is an integer.",
+            type: "error",
+          };
+          addNotification(n);
+        }
+      } else if (target.env_var_type === "float") {
+        const v = parseFloat(newValue.value);
+        if (!Number.isNaN(v)) {
+          newExp.configuration![item.value.key].default = v;
+        } else {
+          hasError.value = true;
+          const n: Notification = {
+            title: "Wrong configuration type",
+            message: "Expected value is an float.",
+            type: "error",
+          };
+          addNotification(n);
+        }
+      } else if (target.env_var_type === "bool") {
+        if (newValue.value === "true") {
+          newExp.configuration![item.value.key].default = true;
+        } else if (newValue.value === "false") {
+          newExp.configuration![item.value.key].default = false;
+        } else {
+          hasError.value = true;
+          const n: Notification = {
+            title: "Wrong configuration type",
+            message:
+              "Expected value is a boolean. Please type 'true' or 'false'.",
+            type: "error",
+          };
+          addNotification(n);
+        }
+      } else if (target.env_var_type === "json") {
+        try {
+          const v = JSON.parse(newValue.value);
+          newExp.configuration![item.value.key].default = v;
+        } catch (e) {
+          hasError.value = true;
+          const n: Notification = {
+            title: "Wrong configuration type",
+            message:
+              "Expected value is a JSON object. Please provide a valid JSON object.",
+            type: "error",
+          };
+          addNotification(n);
+        }
+      }
     } else {
       newExp.configuration![item.value.key] = newValue.value;
     }
-    await overwriteExperiment(experimentId!.value!, newExp, true);
-    currentValue.value = newValue.value;
-    isEditing.value = false;
+    if (!hasError) {
+      await overwriteExperiment(experimentId!.value!, newExp, true);
+      currentValue.value = newValue.value;
+      isEditing.value = false;
+    }
   } else {
     const n: Notification = {
       title: "Experiment couldn't be saved",
