@@ -64,12 +64,14 @@ function cancelEdit() {
 }
 async function saveEdit() {
   isSaving.value = true;
-  console.log("prop ID", experimentId?.value);
-  console.log("current (store) exp ID", exp.value?.id);
   if (exp.value?.id === experimentId?.value) {
     let newExp = JSON.parse(JSON.stringify(exp.value?.definition));
-    newExp.definition.configuration![item.value.key] = newValue.value;
-    await overwriteExperiment(experimentId!.value!, newExp);
+    if (newExp.configuration![item.value.key].default) {
+      newExp.configuration![item.value.key].default = newValue.value;
+    } else {
+      newExp.configuration![item.value.key] = newValue.value;
+    }
+    await overwriteExperiment(experimentId!.value!, newExp, true);
     currentValue.value = newValue.value;
     isEditing.value = false;
   } else {

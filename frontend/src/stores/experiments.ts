@@ -225,7 +225,7 @@ export const importExperiment = async (experiment: ExperimentImportPayload, run?
   }
 }
 
-export const overwriteExperiment = async (id: string, experiment: ExperimentImportPayload) => {
+export const overwriteExperiment = async (id: string, experiment: ExperimentImportPayload, preventReload?: boolean) => {
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/experiments/${id}`;
   try {
@@ -245,7 +245,9 @@ export const overwriteExperiment = async (id: string, experiment: ExperimentImpo
       throw new Error(response.statusText);
     } else {
       const newExperiment: Experiment = await response.json();
-      window.location.assign(`/experiments/view/?id=${newExperiment.id}`);
+      if (!preventReload) {
+        window.location.assign(`/experiments/view/?id=${newExperiment.id}`);
+      }
     }
   } catch (e) {
     const n: Notification = {
