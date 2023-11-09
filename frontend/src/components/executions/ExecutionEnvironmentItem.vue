@@ -40,6 +40,7 @@ import { experiment, overwriteExperiment } from "@/stores/experiments";
 import { addNotification } from "@/stores/notifications";
 
 import type { Notification } from "@/types/ui-types";
+import type { EnvConfiguration } from "@/types/experiments";
 
 const props = defineProps<{
   item: { key: string; value: string };
@@ -70,11 +71,9 @@ async function saveEdit() {
     let newExp = JSON.parse(JSON.stringify(exp.value?.definition));
     const target = newExp.configuration![item.value.key];
     if (target.default) {
-      console.log("A");
       if (target.env_var_type === "str") {
         newExp.configuration![item.value.key].default = newValue.value;
       } else if (target.env_var_type === "int") {
-        console.log("B");
         const v = parseInt(newValue.value);
         if (!Number.isNaN(v)) {
           newExp.configuration![item.value.key].default = v;
@@ -133,7 +132,7 @@ async function saveEdit() {
     } else {
       newExp.configuration![item.value.key] = newValue.value;
     }
-    if (!hasError) {
+    if (!hasError.value) {
       await overwriteExperiment(experimentId!.value!, newExp, true);
       currentValue.value = newValue.value;
       isEditing.value = false;
@@ -152,7 +151,14 @@ async function saveEdit() {
 
 onMounted(() => {
   currentValue.value = item.value.value;
-  newValue.value = currentValue.value;
+  if (
+    (exp.value?.definition.configuration![item.value.key] as EnvConfiguration)
+      .env_var_type
+  ) {
+    newValue.value = JSON.stringify(currentValue.value);
+  } else {
+    newValue.value = currentValue.value;
+  }
 });
 </script>
 
