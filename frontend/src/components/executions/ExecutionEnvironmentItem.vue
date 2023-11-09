@@ -135,7 +135,7 @@ async function saveEdit() {
     if (!hasError.value) {
       await overwriteExperiment(
         experimentId!.value!,
-        { experiment: newExp },
+        { experiment: JSON.stringify(newExp) },
         true
       );
       currentValue.value = newValue.value;
