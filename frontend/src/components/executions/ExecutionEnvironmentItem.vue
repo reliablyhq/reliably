@@ -12,7 +12,15 @@
         <span class="screen-reader-text">Save</span>
       </button>
     </div>
-    <div v-else class="jsonString" role="button" @click.prevent="openEdit">
+    <div
+      v-else-if="isEditable && experiment && !isEditing"
+      class="jsonString"
+      role="button"
+      @click.prevent="openEdit"
+    >
+      {{ currentValue }}
+    </div>
+    <div v-else class="jsonString">
       {{ currentValue }}
     </div>
     <div>
