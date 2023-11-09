@@ -64,6 +64,8 @@ function cancelEdit() {
 }
 async function saveEdit() {
   isSaving.value = true;
+  console.log("prop ID", experimentId?.value);
+  console.log("current (store) exp ID", exp.value?.id);
   if (exp.value?.id === experimentId?.value) {
     let newExp = JSON.parse(JSON.stringify(exp.value?.definition));
     newExp.definition.configuration![item.value.key] = newValue.value;

@@ -38,7 +38,7 @@
             :key="index"
             :item="item"
             :is-editable="isEditable"
-            :experiment="experiment"
+            :experiment-id="experiment"
           />
         </ul>
         <p v-else>-</p>
