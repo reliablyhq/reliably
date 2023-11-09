@@ -34,7 +34,7 @@
         </span>
       </template>
     </div>
-    <div class="tableList__cell">
+    <div class="tableList__cell planPreview__env">
       <a
         :href="`/deployments/view/?id=${plan.definition.deployment.deployment_id}`"
       >
