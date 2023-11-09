@@ -290,14 +290,14 @@ async def get(
 
 @router.put(
     "/{exp_id}",
-    response_model=None,
+    response_model=schemas.Experiment,
     status_code=status.HTTP_200_OK,
     description="Replace an experiment in an organinzation",
     tags=["Experiment"],
     summary="Replace an experiment",
     responses={
         status.HTTP_200_OK: {
-            "model": None,
+            "model": schemas.Experiment,
             "description": "Ok Response",
         },
         status.HTTP_404_NOT_FOUND: {
@@ -310,7 +310,7 @@ async def replace(
     new_exp: schemas.ExperimentImport,
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
-) -> None:
+) -> models.Experiment:
     if not await crud.does_experiment_belong_to_org(
         db, org.id, exp_id  # type: ignore
     ):
@@ -321,6 +321,8 @@ async def replace(
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
     await crud.replace_experiment(db, exp, new_exp)
+
+    return exp
 
 
 @router.delete(
