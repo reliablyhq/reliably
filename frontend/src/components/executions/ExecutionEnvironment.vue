@@ -40,25 +40,6 @@
             :is-editable="isEditable"
             :experiment="experiment"
           />
-          <!-- <li v-for="(k, index) in configurationArray" :key="index">
-            <div class="jsonString jsonString--envvar">{{ k.key }}</div>
-            <div v-if="isEditing" class="jsonString">
-              {{ k.value }}
-            </div>
-            <div v-else class="jsonString">
-              <input type="text" v-model="newValue" />
-            </div>
-            <div>
-              <button
-                v-if="isEditable && experiment"
-                @click.prevent="toggleEdit"
-                class="button button--icon"
-              >
-                <EditIcon />
-                <span class="screen-reader-text"></span>
-              </button>
-            </div>
-          </li> -->
         </ul>
         <p v-else>-</p>
       </dd>
@@ -80,7 +61,6 @@ import type { Configuration, EnvConfiguration } from "@/types/experiments";
 import { hasProp } from "@/utils/objects";
 
 import ExecutionEnvironmentItem from "@/components/executions/ExecutionEnvironmentItem.vue";
-import EditIcon from "@/components/svg/EditIcon.vue";
 
 const props = defineProps<{
   env?: Environment | null;
@@ -208,48 +188,6 @@ onMounted(() => {
     ul {
       display: table;
       width: 100%;
-
-      // > li {
-      //   display: table-row;
-
-      //   &:hover {
-      //     background-color: var(--grey-200);
-
-      //     button {
-      //       opacity: 1;
-      //     }
-      //   }
-
-      //   > div {
-      //     display: table-cell;
-      //     padding-top: 0.6rem;
-      //     padding-right: var(--space-small);
-      //     padding-bottom: 0.6rem;
-
-      //     &:first-child {
-      //       padding-left: calc(var(--space-small) / 2);
-      //     }
-
-      //     &:last-child {
-      //       padding-top: 0;
-      //       padding-bottom: 0;
-      //       width: var(--space-large);
-
-      //       text-align: right;
-      //     }
-      //   }
-
-      //   button {
-      //     height: 2.2rem;
-      //     width: 2.2rem;
-
-      //     opacity: 0;
-
-      //     svg {
-      //       height: 1.2rem;
-      //     }
-      //   }
-      // }
     }
   }
 
