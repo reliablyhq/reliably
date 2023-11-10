@@ -89,19 +89,13 @@
         <div class="experimentSsh">
           <h2>Verification</h2>
           <dl v-if="hasSSh">
-            <div>
-              <dt class="screen-reader-text">Title</dt>
-              <dd class="experimentSsh__title">
-                {{ exp.definition["steady-state-hypothesis"]!.title }}
-              </dd>
-            </div>
+            <p class="screen-reader-text">
+              Title: {{ exp.definition["steady-state-hypothesis"]!.title }}
+            </p>
             <div v-if="hasSshProbes">
-              <dt class="experimentSsh__label">Probes</dt>
-              <dd>
-                <SshProbesList
-                  :probes="exp.definition['steady-state-hypothesis']!.probes!"
-                />
-              </dd>
+              <SshProbesList
+                :probes="exp.definition['steady-state-hypothesis']!.probes!"
+              />
             </div>
           </dl>
           <p v-else>
@@ -499,23 +493,6 @@ onMounted(async () => {
 
       font-size: 1.8rem;
       font-weight: 500;
-    }
-
-    .experimentSsh {
-      h2 {
-        margin-top: 0;
-      }
-
-      &__title {
-        font-size: 1.8rem;
-        font-weight: 500;
-      }
-
-      &__label {
-        color: var(--text-color-dim);
-        font-size: 1.4rem;
-        text-transform: uppercase;
-      }
     }
   }
 

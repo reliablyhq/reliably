@@ -76,7 +76,9 @@ const closeModal = () => {
       border-radius: var(--border-radius-s);
 
       color: var(--probe-tolerance-text);
-      font-size: 1.4rem;
+      font-size: 1.2rem;
+      font-weight: 500;
+      text-transform: uppercase;
     }
   }
 }
