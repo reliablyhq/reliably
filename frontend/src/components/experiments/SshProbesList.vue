@@ -77,8 +77,8 @@ const closeModal = () => {
 
       color: var(--probe-tolerance-text);
       font-size: 1.2rem;
-      font-weight: 500;
-      text-transform: uppercase;
+      // font-weight: 500;
+      // text-transform: uppercase;
     }
   }
 }

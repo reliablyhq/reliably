@@ -119,9 +119,9 @@
         </div>
         <div class="experimentRollbacks">
           <h2>Rollbacks</h2>
-          <ExperimentGenericList
+          <ExperimentMethod
             v-if="hasRollbacks"
-            :content="exp.definition.rollbacks!"
+            :method="exp.definition.rollbacks!"
           />
           <p v-else>This experiment doesn't declare rollbacks</p>
         </div>
