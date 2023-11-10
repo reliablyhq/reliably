@@ -824,7 +824,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-slack"
-version = "0.8.0"
+version = "0.10.0"
 requires_python = ">=3.7"
 summary = "Slack extension for the Chaos Toolkit"
 dependencies = [
@@ -834,8 +834,8 @@ dependencies = [
     "slackclient~=2.9",
 ]
 files = [
-    {file = "chaostoolkit-slack-0.8.0.tar.gz", hash = "sha256:7017ca2393b7445b48304360f7c7e6f69be81ca14575e471e7a5f78a5845ab3c"},
-    {file = "chaostoolkit_slack-0.8.0-py2.py3-none-any.whl", hash = "sha256:cd026ced8587ca351a8ed04fa6d71e1e17c0b054b8098328893667b87cdd974b"},
+    {file = "chaostoolkit-slack-0.10.0.tar.gz", hash = "sha256:70ce2a1ca4d740c1b7d40a4f74630475c45d03aed8469b3d78a50faafafc99aa"},
+    {file = "chaostoolkit_slack-0.10.0-py2.py3-none-any.whl", hash = "sha256:c7209b664f0bb0238a11e592390a1afdfe3fe196ffbff3d3380082ba642b4cc9"},
 ]
 
 [[package]]
