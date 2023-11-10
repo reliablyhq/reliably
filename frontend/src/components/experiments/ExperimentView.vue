@@ -87,7 +87,7 @@
       </div>
       <div class="experimentMeta__section">
         <div class="experimentSsh">
-          <h2>Steady State Hypothesis</h2>
+          <h2>Verification</h2>
           <dl v-if="hasSSh">
             <div>
               <dt class="screen-reader-text">Title</dt>
@@ -117,7 +117,7 @@
           <p v-else>This experiment doesn't declare controls</p>
         </div>
         <div class="experimentMethod">
-          <h2>Method</h2>
+          <h2>Turbulence</h2>
           <ExperimentMethod v-if="hasMethod" :method="exp.definition.method!" />
           <p v-else>
             This experiment's method doesn't declare any actions or probes
