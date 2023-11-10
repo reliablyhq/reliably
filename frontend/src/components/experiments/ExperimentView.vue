@@ -133,6 +133,10 @@
         </div>
       </div>
     </section>
+    <section class="experimentStrategyWrapper">
+      <h2>Runtime configuration</h2>
+      <ExperimentStrategy :strategy="exp.definition.runtime" />
+    </section>
     <section
       v-if="experimentEnv || experimentConf"
       class="executionSection executionSection--env"
@@ -201,6 +205,7 @@ import ConfirmDeleteExperiment from "@/components/experiments/ConfirmDeleteExper
 import ExperimentScore from "@/components/experiments/ExperimentScore.vue";
 import ExperimentFreshness from "@/components/experiments/ExperimentFreshness.vue";
 import ExperimentTrend from "@/components/experiments/ExperimentTrend.vue";
+import ExperimentStrategy from "@/components/experiments/ExperimentStrategy.vue";
 import ExecutionEnvironment from "@/components/executions/ExecutionEnvironment.vue";
 import ContributionsRadar from "@/components/charts/ContributionsRadar.vue";
 import SshProbesList from "@/components/experiments/SshProbesList.vue";
@@ -511,6 +516,21 @@ onMounted(async () => {
         font-size: 1.4rem;
         text-transform: uppercase;
       }
+    }
+  }
+
+  .experimentStrategy {
+    position: relative;
+
+    padding: var(--space-small);
+
+    background-color: var(--section-background);
+    border-radius: var(--border-radius-s);
+
+    &__wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-medium);
     }
   }
 }

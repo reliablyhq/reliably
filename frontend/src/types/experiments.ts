@@ -41,8 +41,7 @@ export interface HypothesisRuntime {
     | "before-method-only"
     | "after-method-only"
     | "during-method-only"
-    | "continuously"
-    | "continously";
+    | "continuously";
   frequency?: number;
   fail_fast?: boolean;
 }
