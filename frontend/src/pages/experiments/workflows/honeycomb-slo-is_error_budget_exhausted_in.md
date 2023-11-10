@@ -55,7 +55,7 @@ type: probe
 | -------------- | ------- | ------- | -------- | ------ | ---------------------------------- |
 | **dataset_slug** | string  |     | Yes       | Dataset | Dataset slug |
 | **slo_id**        | string |        | Yes       | SLO Identifier    |      |
-| **minutes**        | number | 60      | Yes       | Window of Error Budget Left    |   How long we expect to have error budget for still in minutes  |
+| **minutes**        | integer | 60      | Yes       | Window of Error Budget Left    |   How long we expect to have error budget for still in minutes  |
 
 **Signature**
 

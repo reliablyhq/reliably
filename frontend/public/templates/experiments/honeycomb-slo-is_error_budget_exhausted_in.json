@@ -35,8 +35,8 @@
           "key": "minutes",
           "help": "How long we expect to have error budget for still in minutes",
           "placeholder": null,
-          "default": "60",
-          "type": "number",
+          "default": 60,
+          "type": "integer",
           "required": true
         }
       ]
@@ -66,8 +66,8 @@
         "minutes": {
           "type": "env",
           "key": "RELIABLY_PARAM_MINUTES",
-          "default": "60",
-          "env_var_type": "float"
+          "default": 60,
+          "env_var_type": "int"
         }
       },
       "extensions": [],

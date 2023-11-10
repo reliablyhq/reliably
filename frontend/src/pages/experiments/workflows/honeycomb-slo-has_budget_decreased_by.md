@@ -55,7 +55,7 @@ type: probe
 | -------------- | ------- | ------- | -------- | ------ | ---------------------------------- |
 | **dataset_slug** | string  |     | Yes       | Dataset | Dataset slug |
 | **slo_id**        | string |        | Yes       | SLO Identifier    |      |
-| **amount**        | number |  25.0      | Yes       | Drop Treshold    |   Percentage of drop we are expecting to not go over during our window   |
+| **amount**        | float |  25.0      | Yes       | Drop Treshold    |   Percentage of drop we are expecting to not go over during our window   |
 
 **Signature**
 
