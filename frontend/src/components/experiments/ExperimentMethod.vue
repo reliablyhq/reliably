@@ -101,9 +101,9 @@ const closeModal = () => {
       &--background {
         margin-left: 0.6rem;
 
-        background-color: var(--yellow-400);
+        background-color: var(--experiment-method-background-background);
 
-        color: var(--yellow-800);
+        color: var(--experiment-method-background-text);
       }
     }
   }
