@@ -803,7 +803,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-reliably"
-version = "0.72.0"
+version = "0.72.1"
 requires_python = ">=3.7"
 summary = "Reliably CLI"
 dependencies = [
@@ -818,8 +818,8 @@ dependencies = [
     "slo-generator[cloud_monitoring,datadog,dynatrace,prometheus]>=2.3.4",
 ]
 files = [
-    {file = "chaostoolkit_reliably-0.72.0-py3-none-any.whl", hash = "sha256:09b83b27345d359970872950e99c55a86aeaa049c48d1b0a9df73162596084ec"},
-    {file = "chaostoolkit_reliably-0.72.0.tar.gz", hash = "sha256:e3f874875bcae0d861eecdda0908d43ed89b0f86ac12f68cf1dca80fc85b0051"},
+    {file = "chaostoolkit_reliably-0.72.1-py3-none-any.whl", hash = "sha256:a0e3e1f971aeed8cd009afca73dfa2c4cf35634b6d7cf934cc71c4f0bf53dd50"},
+    {file = "chaostoolkit_reliably-0.72.1.tar.gz", hash = "sha256:597933e29c485c95cd5247166767d15ce6fdf643c099606e8ba58a0d54b21da4"},
 ]
 
 [[package]]
@@ -1770,7 +1770,7 @@ files = [
 
 [[package]]
 name = "httpcore"
-version = "1.0.1"
+version = "1.0.2"
 requires_python = ">=3.8"
 summary = "A minimal low-level HTTP client."
 dependencies = [
@@ -1778,8 +1778,8 @@ dependencies = [
     "h11<0.15,>=0.13",
 ]
 files = [
-    {file = "httpcore-1.0.1-py3-none-any.whl", hash = "sha256:c5e97ef177dca2023d0b9aad98e49507ef5423e9f1d94ffe2cfe250aa28e63b0"},
-    {file = "httpcore-1.0.1.tar.gz", hash = "sha256:fce1ddf9b606cfb98132ab58865c3728c52c8e4c3c46e2aabb3674464a186e92"},
+    {file = "httpcore-1.0.2-py3-none-any.whl", hash = "sha256:096cc05bca73b8e459a1fc3dcf585148f63e534eae4339559c9b8a8d6399acc7"},
+    {file = "httpcore-1.0.2.tar.gz", hash = "sha256:9fc092e4799b26174648e54b74ed5f683132a464e95643b226e00c2ed2fa6535"},
 ]
 
 [[package]]
@@ -3157,13 +3157,14 @@ files = [
 
 [[package]]
 name = "retrying"
-version = "1.3.3"
+version = "1.3.4"
 summary = "Retrying"
 dependencies = [
     "six>=1.7.0",
 ]
 files = [
-    {file = "retrying-1.3.3.tar.gz", hash = "sha256:08c039560a6da2fe4f2c426d0766e284d3b736e355f8dd24b37367b0bb41973b"},
+    {file = "retrying-1.3.4-py3-none-any.whl", hash = "sha256:8cc4d43cb8e1125e0ff3344e9de678fefd85db3b750b81b2240dc0183af37b35"},
+    {file = "retrying-1.3.4.tar.gz", hash = "sha256:345da8c5765bd982b1d1915deb9102fd3d1f7ad16bd84a9700b85f64d24e8f3e"},
 ]
 
 [[package]]
@@ -3327,7 +3328,7 @@ files = [
 
 [[package]]
 name = "slo-generator"
-version = "2.5.1"
+version = "2.5.2"
 requires_python = "<4,>=3.7"
 summary = "SLO Generator"
 dependencies = [
@@ -3339,13 +3340,13 @@ dependencies = [
     "setuptools>=65.5.1",
 ]
 files = [
-    {file = "slo-generator-2.5.1.tar.gz", hash = "sha256:9d9b3791a8027c0bf5bd7e3b38424af982e9750547d107651d362168658926de"},
-    {file = "slo_generator-2.5.1-py2.py3-none-any.whl", hash = "sha256:3a00b61993915c28a91a1224a144af1378882c9c5e20b5d0fd177dc8ec9db15d"},
+    {file = "slo-generator-2.5.2.tar.gz", hash = "sha256:6a85cc98a6475baa74b3e7022a54e67ad6c0fa272123be6fe190063ceee7facb"},
+    {file = "slo_generator-2.5.2-py2.py3-none-any.whl", hash = "sha256:1e147e177cf80f4e9cff14bec872e4db13ffcce1cd1f8c3d0dac0417603be1e8"},
 ]
 
 [[package]]
 name = "slo-generator"
-version = "2.5.1"
+version = "2.5.2"
 extras = ["cloud_monitoring", "datadog", "dynatrace", "prometheus"]
 requires_python = "<4,>=3.7"
 summary = "SLO Generator"
@@ -3356,12 +3357,12 @@ dependencies = [
     "prometheus-client",
     "prometheus-http-client",
     "requests",
-    "retrying==1.3.3",
-    "slo-generator==2.5.1",
+    "retrying==1.3.4",
+    "slo-generator==2.5.2",
 ]
 files = [
-    {file = "slo-generator-2.5.1.tar.gz", hash = "sha256:9d9b3791a8027c0bf5bd7e3b38424af982e9750547d107651d362168658926de"},
-    {file = "slo_generator-2.5.1-py2.py3-none-any.whl", hash = "sha256:3a00b61993915c28a91a1224a144af1378882c9c5e20b5d0fd177dc8ec9db15d"},
+    {file = "slo-generator-2.5.2.tar.gz", hash = "sha256:6a85cc98a6475baa74b3e7022a54e67ad6c0fa272123be6fe190063ceee7facb"},
+    {file = "slo_generator-2.5.2-py2.py3-none-any.whl", hash = "sha256:1e147e177cf80f4e9cff14bec872e4db13ffcce1cd1f8c3d0dac0417603be1e8"},
 ]
 
 [[package]]
