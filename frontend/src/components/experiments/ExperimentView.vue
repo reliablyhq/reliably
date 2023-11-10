@@ -87,21 +87,15 @@
       </div>
       <div class="experimentMeta__section">
         <div class="experimentSsh">
-          <h2>Steady State Hypothesis</h2>
+          <h2>Verification</h2>
           <dl v-if="hasSSh">
-            <div>
-              <dt class="screen-reader-text">Title</dt>
-              <dd class="experimentSsh__title">
-                {{ exp.definition["steady-state-hypothesis"]!.title }}
-              </dd>
-            </div>
+            <p class="screen-reader-text">
+              Title: {{ exp.definition["steady-state-hypothesis"]!.title }}
+            </p>
             <div v-if="hasSshProbes">
-              <dt class="experimentSsh__label">Probes</dt>
-              <dd>
-                <SshProbesList
-                  :probes="exp.definition['steady-state-hypothesis']!.probes!"
-                />
-              </dd>
+              <SshProbesList
+                :probes="exp.definition['steady-state-hypothesis']!.probes!"
+              />
             </div>
           </dl>
           <p v-else>
@@ -117,7 +111,7 @@
           <p v-else>This experiment doesn't declare controls</p>
         </div>
         <div class="experimentMethod">
-          <h2>Method</h2>
+          <h2>Turbulence</h2>
           <ExperimentMethod v-if="hasMethod" :method="exp.definition.method!" />
           <p v-else>
             This experiment's method doesn't declare any actions or probes
@@ -125,13 +119,17 @@
         </div>
         <div class="experimentRollbacks">
           <h2>Rollbacks</h2>
-          <ExperimentGenericList
+          <ExperimentMethod
             v-if="hasRollbacks"
-            :content="exp.definition.rollbacks!"
+            :method="exp.definition.rollbacks!"
           />
           <p v-else>This experiment doesn't declare rollbacks</p>
         </div>
       </div>
+    </section>
+    <section class="experimentStrategyWrapper">
+      <h2>Runtime configuration</h2>
+      <ExperimentStrategy :strategy="exp.definition.runtime" />
     </section>
     <section
       v-if="experimentEnv || experimentConf"
@@ -201,6 +199,7 @@ import ConfirmDeleteExperiment from "@/components/experiments/ConfirmDeleteExper
 import ExperimentScore from "@/components/experiments/ExperimentScore.vue";
 import ExperimentFreshness from "@/components/experiments/ExperimentFreshness.vue";
 import ExperimentTrend from "@/components/experiments/ExperimentTrend.vue";
+import ExperimentStrategy from "@/components/experiments/ExperimentStrategy.vue";
 import ExecutionEnvironment from "@/components/executions/ExecutionEnvironment.vue";
 import ContributionsRadar from "@/components/charts/ContributionsRadar.vue";
 import SshProbesList from "@/components/experiments/SshProbesList.vue";
@@ -495,22 +494,20 @@ onMounted(async () => {
       font-size: 1.8rem;
       font-weight: 500;
     }
+  }
 
-    .experimentSsh {
-      h2 {
-        margin-top: 0;
-      }
+  .experimentStrategy {
+    position: relative;
 
-      &__title {
-        font-size: 1.8rem;
-        font-weight: 500;
-      }
+    padding: var(--space-small);
 
-      &__label {
-        color: var(--text-color-dim);
-        font-size: 1.4rem;
-        text-transform: uppercase;
-      }
+    background-color: var(--section-background);
+    border-radius: var(--border-radius-s);
+
+    &__wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-medium);
     }
   }
 }

@@ -106,13 +106,15 @@
   --pill-background: var(--grey-200);
   --pill-background-hover: var(--grey-400);
 
-  --probe-tolerance-background: var(--statusColor-ok);
-  --probe-tolerance-text: white;
+  --probe-tolerance-background: var(--yellow-300);
+  --probe-tolerance-text: var(--yellow-800);
 
-  --experiment-method-action-background: var(--blue-100);
-  --experiment-method-action-text: var(--blue-900);
-  --experiment-method-probe-background: var(--yellow-500);
-  --experiment-method-probe-text: var(--yellow-900);
+  --experiment-method-action-background: var(--pink-100);
+  --experiment-method-action-text: var(--pink-500);
+  --experiment-method-probe-background: var(--green-100);
+  --experiment-method-probe-text: var(--green-500);
+    --experiment-method-background-background: var(--blue-100);
+  --experiment-method-background-text: var(--blue-500);
 
   // Modal
   --modal-background: rgba(255, 255, 255, 0.8);

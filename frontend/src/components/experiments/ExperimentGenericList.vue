@@ -36,6 +36,7 @@ import WorkflowArrow from "@/components/svg/WorkflowArrow.vue";
 
 const props = defineProps<{
   content: Control[] | Extension[] | Action[];
+  type?: string;
 }>();
 const { content } = toRefs(props);
 
