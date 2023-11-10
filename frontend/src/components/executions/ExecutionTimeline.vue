@@ -41,6 +41,7 @@ import type {
   SlackMessageBotProfile,
 } from "@/types/executions";
 import type { ReliablySafeguard } from "@/types/experiments";
+import { isArray } from "lodash-es";
 
 const props = defineProps<{
   execution: Execution;
@@ -462,70 +463,72 @@ const buildTimeline = () => {
     if (!isSSHBeforeComplete.value) {
       addSSHBeforeEndedEvent();
     }
-    ssDuring.forEach((probeArray: any[]) => {
-      probeArray.forEach((probe: any) => {
-        if (isPause(probe)) {
-          if (probe.end === undefined) {
-            ssDuringEvents.push({
-              title: probe.activity.name,
-              subtitle: `Experiment paused ${pauseTriggeredBy(probe)}`,
-              type: "pause",
-              date: probe.start,
-            });
+    ssDuring.forEach(
+      (probesArray: { probes: any[]; steady_state_met: boolean }) => {
+        probesArray.probes.forEach((probe: any) => {
+          if (isPause(probe)) {
+            if (probe.end === undefined) {
+              ssDuringEvents.push({
+                title: probe.activity.name,
+                subtitle: `Experiment paused ${pauseTriggeredBy(probe)}`,
+                type: "pause",
+                date: probe.start,
+              });
+            } else {
+              ssDuringEvents.push({
+                title: probe.activity.name,
+                subtitle: `Experiment paused ${pauseTriggeredBy(
+                  probe
+                )} and resumed after ${Math.floor(probe.duration)} seconds`,
+                type: "pause",
+                date: probe.end,
+                details: probe,
+                details_type: "pause",
+              });
+            }
           } else {
-            ssDuringEvents.push({
-              title: probe.activity.name,
-              subtitle: `Experiment paused ${pauseTriggeredBy(
-                probe
-              )} and resumed after ${Math.floor(probe.duration)} seconds`,
-              type: "pause",
-              date: probe.end,
-              details: probe,
-              details_type: "pause",
-            });
-          }
-        } else {
-          if (probe.end === undefined) {
-            ssDuringEvents.push({
-              title: probe.activity.name,
-              subtitle: "Probe starts",
-              type: "probe",
-              date: probe.start,
-            });
-          } else {
-            if (probe.background !== undefined && probe.background === true) {
+            if (probe.end === undefined) {
               ssDuringEvents.push({
                 title: probe.activity.name,
                 subtitle: "Probe starts",
                 type: "probe",
                 date: probe.start,
               });
-              ssDuringEvents.push({
-                title: probe.activity.name,
-                subtitle: "Probe ends",
-                type: "probe",
-                date: probe.end,
-                tolerance_met: probe.tolerance_met,
-                status: probe.status,
-                details: probe,
-                details_type: "probe",
-              });
             } else {
-              ssDuringEvents.push({
-                title: probe.activity.name,
-                subtitle: "Probe",
-                type: "probe",
-                date: probe.end,
-                tolerance_met: probe.tolerance_met,
-                status: probe.status,
-                details: probe,
-                details_type: "probe",
-              });
+              if (probe.background !== undefined && probe.background === true) {
+                ssDuringEvents.push({
+                  title: probe.activity.name,
+                  subtitle: "Probe starts",
+                  type: "probe",
+                  date: probe.start,
+                });
+                ssDuringEvents.push({
+                  title: probe.activity.name,
+                  subtitle: "Probe ends",
+                  type: "probe",
+                  date: probe.end,
+                  tolerance_met: probe.tolerance_met,
+                  status: probe.status,
+                  details: probe,
+                  details_type: "probe",
+                });
+              } else {
+                ssDuringEvents.push({
+                  title: probe.activity.name,
+                  subtitle: "Probe",
+                  type: "probe",
+                  date: probe.end,
+                  tolerance_met: probe.tolerance_met,
+                  status: probe.status,
+                  details: probe,
+                  details_type: "probe",
+                });
+              }
             }
           }
-        }
-      });
-    });
+        });
+      }
+    );
     ssDuringEvents.sort((a, b) => {
       return sortEventsByDate(a, b);
     });
