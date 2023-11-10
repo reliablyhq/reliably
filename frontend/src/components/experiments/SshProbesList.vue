@@ -10,6 +10,9 @@
         <span class="sshProbe__tolerance" title="Tolerance">
           {{ formatTolerance(probe.tolerance) }}
         </span>
+        <span v-if="probe.background" class="sshProbe__background">
+          Background
+        </span>
       </button>
       <span v-if="index < probes.length - 1" role="decoration">
         <WorkflowArrow />
@@ -68,17 +71,31 @@ const closeModal = () => {
   }
 
   .sshProbe {
-    &__tolerance {
+    &__tolerance,
+    &__background {
       display: inline-block;
       padding: 0.1rem 0.2rem;
 
-      background-color: var(--probe-tolerance-background);
       border-radius: var(--border-radius-s);
 
-      color: var(--probe-tolerance-text);
       font-size: 1.2rem;
-      // font-weight: 500;
-      // text-transform: uppercase;
+    }
+
+    &__tolerance {
+      background-color: var(--probe-tolerance-background);
+
+      color: var(--probe-tolerance-text);
+    }
+
+    &__background {
+      margin-left: 0.6rem;
+
+      background-color: var(--yellow-400);
+
+      color: var(--yellow-800);
+      font-size: 1.2rem;
+      font-weight: 500;
+      text-transform: uppercase;
     }
   }
 }

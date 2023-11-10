@@ -13,6 +13,12 @@
         >
           {{ item.type }}
         </span>
+        <span
+          v-if="item.background"
+          class="experimentMethodItem__type experimentMethodItem__type--background"
+        >
+          Background
+        </span>
       </button>
       <span v-if="index < method.length - 1" role="decoration">
         <WorkflowArrow />
@@ -90,6 +96,14 @@ const closeModal = () => {
         background-color: var(--experiment-method-probe-background);
 
         color: var(--experiment-method-probe-text);
+      }
+
+      &--background {
+        margin-left: 0.6rem;
+
+        background-color: var(--yellow-400);
+
+        color: var(--yellow-800);
       }
     }
   }
