@@ -13,6 +13,7 @@ __all__ = [
     "ExperimentImport",
     "ExperimentsBasic",
     "ExperimentsSummary",
+    "ExperimentEdit",
 ]
 
 
@@ -96,3 +97,7 @@ class ExperimentImport(BaseSchema):
                 break
 
         return v
+
+
+class ExperimentEdit(BaseSchema):
+    experiment: Json[Dict[str, Any]]  # type: ignore

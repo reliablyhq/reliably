@@ -307,7 +307,7 @@ async def get(
 )
 async def replace(
     exp_id: UUID4,
-    new_exp: schemas.ExperimentImport,
+    new_exp: schemas.ExperimentEdit,
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> models.Experiment:

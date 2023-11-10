@@ -190,7 +190,7 @@ async def delete_experiment(db: AsyncSession, exp_id: UUID4) -> None:
 
 
 async def replace_experiment(
-    db: AsyncSession, exp: models.Experiment, new_exp: schemas.ExperimentImport
+    db: AsyncSession, exp: models.Experiment, new_exp: schemas.ExperimentEdit
 ) -> None:
     exp.definition = new_exp.experiment  # type: ignore
     db.add(exp)
