@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "name": "has_budget_decreased_by",
+    "name": "query_results",
     "labels": [
-      "Honeycomb",
-      "SLO"
+      "Query",
+      "Honeycomb"
     ],
     "annotations": null
   },
@@ -22,8 +22,8 @@
           "required": true
         },
         {
-          "title": "SLO Identifier",
-          "key": "slo_id",
+          "title": "Query Result Identifier",
+          "key": "query_result_id",
           "help": "",
           "placeholder": null,
           "default": "",
@@ -31,24 +31,24 @@
           "required": true
         },
         {
-          "title": "Drop Treshold",
-          "key": "amount",
-          "help": "Percentage of drop we are expecting to not go over during our window",
+          "title": "Timeout",
+          "key": "timeout",
+          "help": "Timeout to fetch results when they are not complete yet",
           "placeholder": null,
-          "default": 25.0,
-          "type": "float",
-          "required": true
+          "default": 30,
+          "type": "integer",
+          "required": false
         }
       ]
     },
     "template": {
       "version": "1.0.0",
-      "title": "Has one of the burn rate of a SLO dropped suddenly",
+      "title": "Retrieve the results of a query",
       "contributions": {},
       "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "Honeycomb",
-        "SLO"
+        "Query",
+        "Honeycomb"
       ],
       "configuration": {
         "dataset_slug": {
@@ -57,32 +57,32 @@
           "default": "",
           "env_var_type": "str"
         },
-        "slo_id": {
+        "query_result_id": {
           "type": "env",
-          "key": "RELIABLY_PARAM_SLO_ID",
+          "key": "RELIABLY_PARAM_QUERY_RESULT_ID",
           "default": "",
           "env_var_type": "str"
         },
-        "amount": {
+        "timeout": {
           "type": "env",
-          "key": "RELIABLY_PARAM_AMOUNT",
-          "default": 25.0,
-          "env_var_type": "float"
+          "key": "RELIABLY_PARAM_TIMEOUT",
+          "default": 30,
+          "env_var_type": "int"
         }
       },
       "extensions": [],
       "method": [
         {
-          "name": "has-budget-decreased-by",
+          "name": "query-results",
           "type": "probe",
           "provider": {
             "type": "python",
-            "module": "chaoshoneycomb.slo.probes",
-            "func": "has_budget_decreased_by",
+            "module": "chaoshoneycomb.query.probes",
+            "func": "query_results",
             "arguments": {
               "dataset_slug": "${dataset_slug}",
-              "slo_id": "${slo_id}",
-              "amount": "${amount}"
+              "query_result_id": "${query_result_id}",
+              "timeout": "${timeout}"
             }
           }
         }

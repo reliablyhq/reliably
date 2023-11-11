@@ -189,20 +189,20 @@ files = [
 
 [[package]]
 name = "awscli"
-version = "1.29.83"
+version = "1.29.84"
 requires_python = ">= 3.7"
 summary = "Universal Command Line Environment for AWS."
 dependencies = [
     "PyYAML<6.1,>=3.10",
-    "botocore==1.31.83",
+    "botocore==1.31.84",
     "colorama<0.4.5,>=0.2.5",
     "docutils<0.17,>=0.10",
     "rsa<4.8,>=3.1.2",
     "s3transfer<0.8.0,>=0.7.0",
 ]
 files = [
-    {file = "awscli-1.29.83-py3-none-any.whl", hash = "sha256:bdf4d948b104e4604ab77aca3c5d7c5f3116bfa20c303737ab2759dbf0f4cdb4"},
-    {file = "awscli-1.29.83.tar.gz", hash = "sha256:04b3ab93374b87c43eb1d47d0bb1e569cb3baf907907933bad108d052b17b26d"},
+    {file = "awscli-1.29.84-py3-none-any.whl", hash = "sha256:bc8c86d6bc6c086b5db47b848f7261118571a38aba993cb62cf3a6ddcbb70a09"},
+    {file = "awscli-1.29.84.tar.gz", hash = "sha256:68245c32a6fce891d14b3fa4ce50c75a394db3a5ba7bab938ba704dadb9ae17d"},
 ]
 
 [[package]]
@@ -424,22 +424,22 @@ files = [
 
 [[package]]
 name = "boto3"
-version = "1.28.83"
+version = "1.28.84"
 requires_python = ">= 3.7"
 summary = "The AWS SDK for Python"
 dependencies = [
-    "botocore<1.32.0,>=1.31.83",
+    "botocore<1.32.0,>=1.31.84",
     "jmespath<2.0.0,>=0.7.1",
     "s3transfer<0.8.0,>=0.7.0",
 ]
 files = [
-    {file = "boto3-1.28.83-py3-none-any.whl", hash = "sha256:1d10691911c4b8b9443d3060257ba32b68b6e3cad0eebbb9f69fd1c52a78417f"},
-    {file = "boto3-1.28.83.tar.gz", hash = "sha256:489c4967805b677b7a4030460e4c06c0903d6bc0f6834453611bf87efbd8d8a3"},
+    {file = "boto3-1.28.84-py3-none-any.whl", hash = "sha256:98b01bbea27740720a06f7c7bc0132ae4ce902e640aab090cfb99ad3278449c3"},
+    {file = "boto3-1.28.84.tar.gz", hash = "sha256:adfb915958d7b54d876891ea1599dd83189e35a2442eb41ca52b04ea716180b6"},
 ]
 
 [[package]]
 name = "botocore"
-version = "1.31.83"
+version = "1.31.84"
 requires_python = ">= 3.7"
 summary = "Low-level, data-driven core of boto 3."
 dependencies = [
@@ -448,8 +448,8 @@ dependencies = [
     "urllib3<2.1,>=1.25.4; python_version >= \"3.10\"",
 ]
 files = [
-    {file = "botocore-1.31.83-py3-none-any.whl", hash = "sha256:c742069e8bfd06d212d712228258ff09fb481b6ec02358e539381ce0fcad065a"},
-    {file = "botocore-1.31.83.tar.gz", hash = "sha256:40914b0fb28f13d709e1f8a4481e278350b77a3987be81acd23715ec8d5fedca"},
+    {file = "botocore-1.31.84-py3-none-any.whl", hash = "sha256:d65bc05793d1a8a8c191a739f742876b4b403c5c713dc76beef262d18f7984a2"},
+    {file = "botocore-1.31.84.tar.gz", hash = "sha256:8913bedb96ad0427660dee083aeaa675466eb662bbf1a47781956b5882aadcc5"},
 ]
 
 [[package]]
@@ -708,7 +708,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-honeycomb"
-version = "0.4.0"
+version = "0.5.0"
 requires_python = ">=3.7"
 summary = "Chaos Toolkit extension for Honeycomb"
 dependencies = [
@@ -716,8 +716,8 @@ dependencies = [
     "httpx[http2]>=0.24.1",
 ]
 files = [
-    {file = "chaostoolkit_honeycomb-0.4.0-py3-none-any.whl", hash = "sha256:90ae418ad48c382af9c554d4e78d0b82ca97696f8fdb083b83a6a5b2cedd13d0"},
-    {file = "chaostoolkit_honeycomb-0.4.0.tar.gz", hash = "sha256:2a0746d5d0fa7c7a126b9adfeb200da13f0afce717ad7979abc7b1d09f3f1bad"},
+    {file = "chaostoolkit_honeycomb-0.5.0-py3-none-any.whl", hash = "sha256:4e23fb12fcd1ede2ca534d810b0dc0a2f0cf10c6de32b1e803c86eb56478d0f8"},
+    {file = "chaostoolkit_honeycomb-0.5.0.tar.gz", hash = "sha256:ee545eee8f9f16768b7a82dea5fc2781006c8adb2e3937cfdd176596e5bd0525"},
 ]
 
 [[package]]
@@ -1951,7 +1951,7 @@ files = [
 
 [[package]]
 name = "locust"
-version = "2.18.1"
+version = "2.18.2"
 requires_python = ">=3.8"
 summary = "Developer friendly load testing framework"
 dependencies = [
@@ -1970,8 +1970,8 @@ dependencies = [
     "roundrobin>=0.0.2",
 ]
 files = [
-    {file = "locust-2.18.1-py3-none-any.whl", hash = "sha256:95cb37490487db693b9a85914ca13a962d74de7b9588519909a5a678512dfaef"},
-    {file = "locust-2.18.1.tar.gz", hash = "sha256:503985a240f8f8098636c9493689caca2cc923b83f241393bb2c92bde5801278"},
+    {file = "locust-2.18.2-py3-none-any.whl", hash = "sha256:a1916347bedcfa6598fcc6ba45022fcd31ed1352d84797650673296129223891"},
+    {file = "locust-2.18.2.tar.gz", hash = "sha256:802300a30b4d88555854e3687ff30a0cf5e73b35f264e45ec6f0aa2c8792569f"},
 ]
 
 [[package]]

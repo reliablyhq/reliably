@@ -303,6 +303,10 @@ const HONEYCOMBCATEGORIES = [
     displayName: "Marker",
   },
   {
+    name: "query",
+    displayName: "Query",
+  },
+  {
     name: "trigger",
     displayName: "Trigger",
   },
