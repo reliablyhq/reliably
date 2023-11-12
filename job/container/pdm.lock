@@ -708,7 +708,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-honeycomb"
-version = "0.6.0"
+version = "0.6.1"
 requires_python = ">=3.7"
 summary = "Chaos Toolkit extension for Honeycomb"
 dependencies = [
@@ -716,8 +716,8 @@ dependencies = [
     "httpx[http2]>=0.24.1",
 ]
 files = [
-    {file = "chaostoolkit_honeycomb-0.6.0-py3-none-any.whl", hash = "sha256:734856ba80467cc7d1ad68f98d9903e17120091b213f1631d59a1d0a81fa2f89"},
-    {file = "chaostoolkit_honeycomb-0.6.0.tar.gz", hash = "sha256:16b517533b35c4d2c9606d7658545f56968ec79d6c23535875f3225b977868fb"},
+    {file = "chaostoolkit_honeycomb-0.6.1-py3-none-any.whl", hash = "sha256:30e13b99b97e59acabf764ff91b0f4edfe324e881b1fb2a35e1fc762ba0d607b"},
+    {file = "chaostoolkit_honeycomb-0.6.1.tar.gz", hash = "sha256:e5775257035688599e562938f52c4628c82c504baca8119521294f1c09fed754"},
 ]
 
 [[package]]
