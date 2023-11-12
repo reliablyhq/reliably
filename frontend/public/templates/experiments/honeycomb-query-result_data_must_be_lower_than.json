@@ -49,6 +49,15 @@
           "required": true
         },
         {
+          "title": "Extra Properties",
+          "key": "other_properties",
+          "help": "Extra properties to select the right result data. Must be a JSON encoded object of property names and values",
+          "placeholder": null,
+          "default": null,
+          "type": "object",
+          "required": false
+        },
+        {
           "title": "Timeout",
           "key": "timeout",
           "help": "Timeout to fetch results when they are not complete yet",
@@ -93,6 +102,11 @@
           "default": "",
           "env_var_type": "float"
         },
+        "other_properties": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_OTHER_PROPERTIES",
+          "env_var_type": "json"
+        },
         "timeout": {
           "type": "env",
           "key": "RELIABLY_PARAM_TIMEOUT",
@@ -118,6 +132,7 @@
                 "query_result_id": "${query_result_id}",
                 "property_name": "${property_name}",
                 "max_value": "${max_value}",
+                "other_properties": "${other_properties}",
                 "timeout": "${timeout}"
               }
             }
