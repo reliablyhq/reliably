@@ -6,6 +6,7 @@ type: probe
 module: chaoshoneycomb.query.probes
 description: Check query result to be lower than treshold
 layout: src/layouts/ActivityLayout.astro
+block: hypothesis
 ---
 
 |            |                 |
