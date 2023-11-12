@@ -16,7 +16,7 @@
           "title": "Name",
           "key": "name",
           "help": "A unique name to identify this particular fault",
-          "placeholder": "",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": true
@@ -25,7 +25,7 @@
           "title": "Direction",
           "key": "direction",
           "help": "Which direction to apply the latency:  from, to or both",
-          "placeholder": "",
+          "placeholder": null,
           "default": "to",
           "type": "string",
           "required": false
@@ -34,7 +34,7 @@
           "title": "Latency",
           "key": "latency",
           "help": "Latency to add to the network, e.g. 20ms",
-          "placeholder": "",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": true
@@ -43,7 +43,7 @@
           "title": "Jitter",
           "key": "jitter",
           "help": "How much jitter to set, for instance 1ms",
-          "placeholder": "",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": false
@@ -52,7 +52,7 @@
           "title": "Correlation",
           "key": "correlation",
           "help": "How much correlation between two pass of latency injection. Between 0 and 100",
-          "placeholder": "",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": false
@@ -61,7 +61,7 @@
           "title": "Namespace",
           "key": "ns",
           "help": "Namespace where to apply the fault",
-          "placeholder": "",
+          "placeholder": null,
           "default": "default",
           "type": "string",
           "required": false
@@ -69,8 +69,8 @@
         {
           "title": "Namespaces Selectors",
           "key": "namespaces_selectors",
-          "help": "Comma-separated list of namespaces to scope the fault to",
-          "placeholder": "",
+          "help": "Comma-separated list of namespaces to scope the pod which is submitted to latency",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": false
@@ -78,8 +78,8 @@
         {
           "title": "Label Selectors",
           "key": "label_selectors",
-          "help": "Comma-separated list of key=value pairs to scope the fault to",
-          "placeholder": "",
+          "help": "Comma-separated list of key=value pairs to scope the pod which is submitted to latency",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": false
@@ -87,8 +87,8 @@
         {
           "title": "Annotation Selectors",
           "key": "annotations_selectors",
-          "help": "Comma-separated list of key=value pairs to scope the fault to",
-          "placeholder": "",
+          "help": "Comma-separated list of key=value pairs to scope the  pod which is submitted to latency",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": false
@@ -97,7 +97,7 @@
           "title": "Mode",
           "key": "mode",
           "help": "Mode of fault injection: one, all, fixed, fixed-percent, random-max-percent",
-          "placeholder": "",
+          "placeholder": null,
           "default": "one",
           "type": "string",
           "required": false
@@ -105,8 +105,8 @@
         {
           "title": "Mode Value",
           "key": "mode_value",
-          "help": "Value depending on the mode above",
-          "placeholder": "",
+          "help": "Value depending on the mode above. It must be set when mode is fixed, fixed-percent or random-max-percent",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": false
@@ -115,7 +115,7 @@
           "title": "External Targets",
           "key": "external_targets",
           "help": "IPv4 or domain targetted by the fault when direction is set to \"to",
-          "placeholder": "",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": false
@@ -123,8 +123,8 @@
         {
           "title": "Target Namespaces Selectors",
           "key": "target_namespaces_selectors",
-          "help": "Comma-separated list of namespaces to scope the fault to the right target pod. Only works when direction is set to both or from",
-          "placeholder": "",
+          "help": "Comma-separated list of namespaces to limit the latency on the link with that specific pod. Only required when direction is set to both or from",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": false
@@ -132,8 +132,8 @@
         {
           "title": "Target Label Selectors",
           "key": "target_label_selectors",
-          "help": "Comma-separated list of key=value pairs to scope the network fault to the right target pod. Only works when direction is set to both or from",
-          "placeholder": "",
+          "help": "Comma-separated list of key=value pairs to limit the latency on the link with that specific pod. Only required when direction is set to both or from",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": false
@@ -141,8 +141,8 @@
         {
           "title": "Target Annotation Selectors",
           "key": "target_annotations_selectors",
-          "help": "Comma-separated list of key=value pairs to scope the fault to the right target pod. Only works when direction is set to both or from",
-          "placeholder": "",
+          "help": "Comma-separated list of key=value pairs to limit the latency on the link with that specific pod. Only required when direction is set to both or from",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": false
@@ -151,7 +151,7 @@
           "title": "Target Mode",
           "key": "target_mode",
           "help": "Target Mode of fault injection: one, all, fixed, fixed-percent, random-max-percent",
-          "placeholder": "",
+          "placeholder": null,
           "default": "one",
           "type": "string",
           "required": false
@@ -160,7 +160,7 @@
           "title": "Target Mode Value",
           "key": "target_mode_value",
           "help": "Value depending on the mode above",
-          "placeholder": "",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": false
@@ -280,7 +280,25 @@
           "env_var_type": "str"
         }
       },
-      "extensions": [],
+      "extensions": [
+        {
+          "name": "chatgpt",
+          "messages": [
+            {
+              "role": "user",
+              "content": "How does latency increasing impact an application designed a microservices architecture?"
+            },
+            {
+              "role": "user",
+              "content": "At the code level, is there anything to implement to cope with a sudeen latency increase?"
+            },
+            {
+              "role": "user",
+              "content": "Explain impacts on timeouts, back pressure, etc."
+            }
+          ]
+        }
+      ],
       "method": [
         {
           "name": "add-latency",

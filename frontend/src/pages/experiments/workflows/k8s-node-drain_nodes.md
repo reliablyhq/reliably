@@ -11,6 +11,11 @@ related: |
     - method:reliably-pauses-pause_execution
     - method:k8s-node-get_nodes
     - rollbacks:k8s-node-uncordon_node
+assistant: |
+  What are the reason to drain a Kubernetes node?
+  What are the risks of draining too many nodes at once?
+  Are there Kubernetes events I can query to see the nodes states?
+  Can you share a kubectl command for that?
 ---
 
 |            |                       |

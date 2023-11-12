@@ -9,6 +9,10 @@ layout: src/layouts/ActivityLayout.astro
 related: |
     - method:reliably-pauses-pause_execution
     - rollbacks:k8s-chaosmesh-delete_network_fault
+assistant: |
+  How does latency increasing impact an application designed a microservices architecture?
+  At the code level, is there anything to implement to cope with a sudeen latency increase?
+  Explain impacts on timeouts, back pressure, etc.
 ---
 
 |            |                       |

@@ -125,7 +125,29 @@
           "env_var_type": "str"
         }
       },
-      "extensions": [],
+      "extensions": [
+        {
+          "name": "chatgpt",
+          "messages": [
+            {
+              "role": "user",
+              "content": "What are the reason to drain a Kubernetes node?"
+            },
+            {
+              "role": "user",
+              "content": "What are the risks of draining too many nodes at once?"
+            },
+            {
+              "role": "user",
+              "content": "Are there Kubernetes events I can query to see the nodes states?"
+            },
+            {
+              "role": "user",
+              "content": "Can you share a kubectl command for that?"
+            }
+          ]
+        }
+      ],
       "method": [
         {
           "name": "drain-nodes",
