@@ -6,6 +6,8 @@ type: probe
 module: chaoshoneycomb.slo.probes
 description: Verifies that an SLO has enough error budget left
 layout: src/layouts/ActivityLayout.astro
+block: hypothesis
+tolerance: true
 ---
 
 |            |                 |

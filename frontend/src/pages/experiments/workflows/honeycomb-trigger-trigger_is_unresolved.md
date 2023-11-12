@@ -6,6 +6,8 @@ type: probe
 module: chaoshoneycomb.trigger.probes
 description: Checks that the trigger is in unresolved (“triggered”) state.
 layout: src/layouts/ActivityLayout.astro
+block: hypothesis
+tolerance: true
 ---
 
 |            |                 |
