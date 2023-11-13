@@ -31,7 +31,6 @@ function buildList() {
   if (keys.length) {
     keys.forEach((key) => {
       const value = (args.value as { [key: string]: string })[key];
-      console.log(value);
       if (
         typeof value === "string" &&
         value.startsWith("${") &&
