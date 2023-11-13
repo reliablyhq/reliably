@@ -20,6 +20,10 @@
       @update-tags="updateTags"
       @update-contributions="updateContributions"
     />
+    <BuilderAssistant
+      :experiment="experiment"
+      @update-assistant="updateAssistant"
+    />
     <div class="builder__form">
       <div>
         <section class="experimentWorkflow">
@@ -366,6 +370,7 @@ import type {
 import type {
   ActivityBlock,
   BuilderWorkflow,
+  ChatGptExtension,
   DraggableChangeEvent,
   Notification,
 } from "@/types/ui-types";
@@ -396,6 +401,7 @@ import BuilderHypothesisSettings from "@/components/starters/BuilderHypothesisSe
 import BuilderMeta from "@/components/starters/BuilderMeta.vue";
 import BuilderRollbacksSettings from "@/components/starters/BuilderRollbacksSettings.vue";
 import BuilderStream from "@/components/starters/BuilderStream.vue";
+import BuilderAssistant from "@/components/starters/BuilderAssistant.vue";
 import RelatedActivitiesModal from "@/components/starters/RelatedActivitiesModal.vue";
 import ProbeTolerance from "@/components/starters/ProbeTolerance.vue";
 
@@ -480,6 +486,13 @@ function updateContributions(contributions: Contributions) {
   if (experiment.value !== null) {
     experiment.value.contributions = contributions;
   }
+}
+
+function updateAssistant(questions: ChatGptExtension) {
+  if (experiment.value!.extensions === undefined) {
+    experiment.value!.extensions = [];
+  }
+  experiment.value!.extensions.push(questions);
 }
 
 function handleBackgroundChange(where: string, index: number) {
