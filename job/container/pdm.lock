@@ -722,7 +722,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-kubernetes"
-version = "0.33.0"
+version = "0.34.0"
 requires_python = ">=3.7"
 summary = "Chaos Toolkit Extension for Kubernetes"
 dependencies = [
@@ -733,8 +733,8 @@ dependencies = [
     "pyyaml",
 ]
 files = [
-    {file = "chaostoolkit-kubernetes-0.33.0.tar.gz", hash = "sha256:498312e0454f3c774fa369d478188b951565e3018baf1912fc9a4e74710a35de"},
-    {file = "chaostoolkit_kubernetes-0.33.0-py3-none-any.whl", hash = "sha256:090cf4bb00d53930d47b3a94f0ce8110faeca09892bdadc65c0700edb52062ac"},
+    {file = "chaostoolkit-kubernetes-0.34.0.tar.gz", hash = "sha256:c2e651c7c9a3f6f38430378d40a285ac1822c17ada7e3bb9c6abc0e9a5558cdb"},
+    {file = "chaostoolkit_kubernetes-0.34.0-py3-none-any.whl", hash = "sha256:8d296d841c3d685ab487cb78d12c0415b3d205967e92baac3e5705e95f3c4ff3"},
 ]
 
 [[package]]
@@ -1951,7 +1951,7 @@ files = [
 
 [[package]]
 name = "locust"
-version = "2.18.2"
+version = "2.18.3"
 requires_python = ">=3.8"
 summary = "Developer friendly load testing framework"
 dependencies = [
@@ -1970,8 +1970,8 @@ dependencies = [
     "roundrobin>=0.0.2",
 ]
 files = [
-    {file = "locust-2.18.2-py3-none-any.whl", hash = "sha256:a1916347bedcfa6598fcc6ba45022fcd31ed1352d84797650673296129223891"},
-    {file = "locust-2.18.2.tar.gz", hash = "sha256:802300a30b4d88555854e3687ff30a0cf5e73b35f264e45ec6f0aa2c8792569f"},
+    {file = "locust-2.18.3-py3-none-any.whl", hash = "sha256:af895c029b1b2f8fee12c2877119676fe4b77f955752d2c6d21a17659ebe87ed"},
+    {file = "locust-2.18.3.tar.gz", hash = "sha256:a5ffd8f18c6d4d8a5c284bf5b6da5e1b4712e8e2217a161ab6857ece38767207"},
 ]
 
 [[package]]
