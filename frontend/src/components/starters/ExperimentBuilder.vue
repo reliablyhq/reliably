@@ -224,7 +224,7 @@
         </button>
       </section>
     </div>
-    <div v-if="true">
+    <div v-if="false">
       <div>EXPERIMENT</div>
       <pre style="background-color: rgb(157, 244, 199)">{{
         JSON.stringify(experiment, null, 2)
