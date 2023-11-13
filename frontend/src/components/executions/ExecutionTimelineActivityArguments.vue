@@ -41,7 +41,7 @@ function buildList() {
           const trimmedValue = value.slice(2, -1);
           argsList.value.push({
             key: key,
-            value: conf[trimmedValue] as string,
+            value: (conf[trimmedValue]! as EnvConfiguration).default,
           });
         }
       } else {
