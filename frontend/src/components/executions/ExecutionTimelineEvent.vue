@@ -116,6 +116,16 @@
               <dd v-else>-</dd>
             </div>
           </dl>
+          <dl v-if="hasArguments">
+            <div>
+              <dt>Arguments</dt>
+              <dd>
+                <ExecutionTimelineActivityArguments
+                  :args="event.details.activity.provider.arguments"
+                />
+              </dd>
+            </div>
+          </dl>
           <dl v-if="event.details.exception">
             <div class="timelineEventDetail__exception">
               <dt>Exception</dt>
@@ -222,6 +232,7 @@ import dayjs from "dayjs";
 
 import ExecutionTimelineEventIcon from "@/components/executions/ExecutionTimelineEventIcon.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
+import ExecutionTimelineActivityArguments from "@/components/executions/ExecutionTimelineActivityArguments.vue";
 import PodsLogs from "@/components/executions/ChaosK8sPodsLogs.vue";
 import XrayTrace from "@/components/executions/XrayTrace.vue";
 import LoadTestRequestStatus from "@/components/executions/LoadTestRequestStatus.vue";
@@ -246,6 +257,15 @@ const { event, isOdd, isLeftMode } = toRefs(props);
 
 const isTitleHidden = computed<boolean>(() => {
   return event.value.type === "slack-message";
+});
+
+const hasArguments = computed<boolean>(() => {
+  // console.log(event.value.details.activity.provider.arguments);
+  return (
+    event.value.details.activity.provider.arguments &&
+    typeof event.value.details.activity.provider.arguments === "object" &&
+    Object.keys(event.value.details.activity.provider.arguments).length > 0
+  );
 });
 
 const hasTracing = computed<boolean>(() => {
