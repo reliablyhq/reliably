@@ -196,7 +196,11 @@
     </section>
     <section class="executionSection executionSection--timeline">
       <h2>Timeline</h2>
-      <ExecutionTimeline :execution="exec" :probes="triggeredProbes" />
+      <ExecutionTimeline
+        :execution="exec"
+        :probes="triggeredProbes"
+        :conf="executionConf"
+      />
     </section>
     <ModalWindow
       v-if="isDeleteDisplayed"

@@ -40,12 +40,13 @@ import type {
   SlackChannel,
   SlackMessageBotProfile,
 } from "@/types/executions";
-import type { ReliablySafeguard } from "@/types/experiments";
+import type { ReliablySafeguard, Configuration } from "@/types/experiments";
 import { isArray } from "lodash-es";
 
 const props = defineProps<{
   execution: Execution;
   probes: { type: string; probes: ReliablySafeguard[] } | null;
+  conf?: Configuration | null;
 }>();
 const { execution, probes } = toRefs(props);
 
