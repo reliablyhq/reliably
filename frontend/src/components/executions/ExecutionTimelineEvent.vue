@@ -122,8 +122,8 @@
                 Arguments
                 <span
                   class="hasTooltip hasTooltip--center-left"
-                  label="The arguments passed by your configuration block. Be aware this arguments might be overriden, for example by environment variables on your local machine."
-                  aria-label="The arguments passed by your configuration block. Be aware this arguments might be overriden, for example by environment variables on your local machine."
+                  label="The arguments passed by your configuration block. These arguments might be overriden at runtime, for example by environment variables on your local machine."
+                  aria-label="The arguments passed by your configuration block. These arguments might be overriden at runtime, for example by environment variables on your local machine."
                   ><HelpCircle
                 /></span>
               </dt>
