@@ -163,23 +163,16 @@ function pauseTriggeredBy(event: any): string {
 }
 
 function getSlackMessages() {
-  console.log("A");
   if (execution.value.result.experiment.extensions) {
-    console.log("B");
     const extensions = execution.value.result.experiment.extensions;
-    console.log(extensions);
     const re = extensions.filter((e) => {
       return e.name === "reliably";
     });
-    console.log(re);
-    console.log(re[0]);
     if (re[0].captures && re[0].captures.slack) {
       const slack = re[0].captures.slack;
       if (slack.users) {
         slackUsers = slack.users as SlackUsers;
       }
-
-      console.log("C");
 
       if (slack.channels) {
         slack.channels.forEach((channel: SlackChannel, chIndex: number) => {
@@ -242,9 +235,6 @@ function getSlackMessages() {
               });
             });
           }
-
-          // console.log(slackMessages.length);
-          console.log("Hello");
         });
       }
     }
