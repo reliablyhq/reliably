@@ -118,7 +118,15 @@
           </dl>
           <dl v-if="hasArguments">
             <div>
-              <dt>Arguments</dt>
+              <dt>
+                Arguments
+                <span
+                  class="hasTooltip hasTooltip--center-left"
+                  label="The arguments passed by your configuration block. Be aware this arguments might be overriden, for example by environment variables on your local machine."
+                  aria-label="The arguments passed by your configuration block. Be aware this arguments might be overriden, for example by environment variables on your local machine."
+                  ><HelpCircle
+                /></span>
+              </dt>
               <dd>
                 <ExecutionTimelineActivityArguments
                   :args="event.details.activity.provider.arguments"
@@ -245,6 +253,7 @@ import MinimizeIcon from "@/components/svg/MinimizeIcon.vue";
 import LogsIcon from "@/components/svg/FileText.vue";
 import TracingIcon from "@/components/svg/TracingIcon.vue";
 import TrendingUp from "@/components/svg/TrendingUp.vue";
+import HelpCircle from "@/components/svg/HelpCircle.vue";
 
 import type { ExecutionTimelineEvent } from "@/types/executions";
 
@@ -589,12 +598,24 @@ onBeforeUnmount(() => {
         }
 
         dt {
+          position: relative;
+
           color: var(--text-color-dim);
           font-size: 1.4rem;
           text-transform: uppercase;
 
           @media (print) {
             font-size: 10px;
+          }
+
+          span {
+            position: absolute;
+            top: 0;
+            right: 0;
+
+            svg {
+              height: 1.6rem;
+            }
           }
         }
       }
