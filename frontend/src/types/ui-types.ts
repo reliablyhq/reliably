@@ -124,7 +124,7 @@ export interface ChatGptExtension {
   results: ChatGptResult[];
 }
 
-interface ChatGptMessage {
+export interface ChatGptMessage {
   role: string;
   content: string;
 }
