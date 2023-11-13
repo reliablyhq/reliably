@@ -34,6 +34,7 @@
               v-model="newQuestion"
               ref="field"
               name="newAssistantQuestion"
+              @keyup.enter="addQuestion"
             ></textarea>
             <p class="inputWrapper__help">
               Reliably Assistant questions require the OpenAI integration is
