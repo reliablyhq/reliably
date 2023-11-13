@@ -73,13 +73,13 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, onUpdated } from "vue";
+import { toRefs, ref, onUpdated, onMounted } from "vue";
 import draggable from "vuedraggable";
 
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
 
-import type { ExperimentDefinition } from "@/types/experiments";
-import type { ChatGptExtension } from "@/types/ui-types";
+import type { ExperimentDefinition, Extension } from "@/types/experiments";
+import type { ChatGptExtension, ChatGptMessage } from "@/types/ui-types";
 
 const props = defineProps<{
   experiment: ExperimentDefinition | null;
@@ -133,6 +133,21 @@ onUpdated(() => {
   if (isFormDisplayed.value) {
     if (field.value) {
       (field.value! as HTMLTextAreaElement).focus();
+    }
+  }
+});
+
+onMounted(() => {
+  if (experiment.value) {
+    if (experiment.value.extensions) {
+      const chatgpt: Extension | undefined = experiment.value.extensions.find(
+        (e: Extension) => {
+          return e.name === "chatgpt";
+        }
+      );
+      if (chatgpt) {
+        questions.value = chatgpt as ChatGptExtension;
+      }
     }
   }
 });
