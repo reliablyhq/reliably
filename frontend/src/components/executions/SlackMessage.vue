@@ -113,7 +113,7 @@
             :class="{ 'field--short': field.short }"
             :key="index2"
           >
-            <div class="field__title">{{ field.title }}</div>
+            <div class="field__title">{{ parseForBee(field.title) }}</div>
             <div v-if="isStringCode(field.value)" class="field__value">
               <span class="jsonString">{{ field.value.slice(1, -1) }}</span>
             </div>
@@ -227,6 +227,14 @@ const threadColor = computed<[string, string]>(() => {
     return colors[7 - index];
   }
 });
+
+function parseForBee(s: string): string {
+  if (s.startsWith(":bee:")) {
+    return `🐝 ${s.slice(5)}`;
+  } else {
+    return s;
+  }
+}
 
 function isStringCode(s: string): boolean {
   if (s.startsWith("`") && s.endsWith("`")) {

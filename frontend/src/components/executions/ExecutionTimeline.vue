@@ -166,7 +166,7 @@ function getSlackMessages() {
   if (execution.value.result.experiment.extensions) {
     const extensions = execution.value.result.experiment.extensions;
     const re = extensions.filter((e) => {
-      return (e.name = "reliably");
+      return e.name === "reliably";
     });
     if (re[0].captures && re[0].captures.slack) {
       const slack = re[0].captures.slack;

@@ -31,7 +31,11 @@ function buildList() {
   if (keys.length) {
     keys.forEach((key) => {
       const value = (args.value as { [key: string]: string })[key];
-      if (value.startsWith("${") && value.endsWith("}")) {
+      if (
+        typeof value === "string" &&
+        value.startsWith("${") &&
+        value.endsWith("}")
+      ) {
         if (conf === undefined) {
           argsList.value.push({
             key: key,
