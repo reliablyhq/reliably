@@ -102,7 +102,6 @@ const isFormDisplayed = ref<boolean>(false);
 
 function askQuestion() {
   isFormDisplayed.value = true;
-  (field.value! as HTMLTextAreaElement).focus();
 }
 
 function addQuestion() {
@@ -131,7 +130,9 @@ function updateAssistant() {
 
 onUpdated(() => {
   if (isFormDisplayed.value) {
-    (field.value! as HTMLTextAreaElement).focus();
+    if (field.value) {
+      (field.value! as HTMLTextAreaElement).focus();
+    }
   }
 });
 </script>
