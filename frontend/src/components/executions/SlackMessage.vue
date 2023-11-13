@@ -114,7 +114,25 @@
             :key="index2"
           >
             <div class="field__title">{{ field.title }}</div>
-            <div class="field__value">{{ field.value }}</div>
+            <div v-if="isStringCode(field.value)" class="field__value">
+              <span class="jsonString">{{ field.value.slice(1, -1) }}</span>
+            </div>
+            <div
+              v-else-if="isStringLinksArray(field.value)"
+              class="field__value field__value--links"
+            >
+              <a
+                v-for="(link, index) in handleStringArray(field.value)"
+                :href="link.target"
+                target="_blank"
+                rel="noopener noreferer"
+              >
+                {{ link.label }}
+              </a>
+            </div>
+            <div v-else class="field__value">
+              {{ field.value }}
+            </div>
           </div>
         </div>
         <div v-else-if="a.blocks" class="attachments__blocks">
@@ -209,6 +227,38 @@ const threadColor = computed<[string, string]>(() => {
     return colors[7 - index];
   }
 });
+
+function isStringCode(s: string): boolean {
+  if (s.startsWith("`") && s.endsWith("`")) {
+    return true;
+  } else {
+    return false;
+  }
+}
+
+function isStringLinksArray(s: string): boolean {
+  const items: string[] = s.split(" | ");
+  let result: boolean = true;
+  items.every((item) => {
+    if (item.startsWith("<http") && item.endsWith(">")) {
+      return true;
+    } else {
+      result = false;
+      return false;
+    }
+  });
+  return result;
+}
+
+function handleStringArray(s: string): { target: string; label: string }[] {
+  const links: { target: string; label: string }[] = [];
+  const splitArray: string[] = s.split(" | ");
+  splitArray.forEach((s) => {
+    const elements = s.slice(1, -1).split("|");
+    links.push({ target: elements[0], label: elements[1] });
+  });
+  return links;
+}
 </script>
 
 <style lang="scss" scoped>
@@ -267,6 +317,29 @@ const threadColor = computed<[string, string]>(() => {
         height: auto;
         max-width: 100%;
         margin-bottom: var(--space-small);
+      }
+    }
+  }
+
+  .attachments {
+    &__fields {
+      .field + .field {
+        margin-top: var(--space-small);
+      }
+      .field {
+        &__title {
+          color: var(--text-color-dim);
+          font-size: 1.2rem;
+          text-transform: uppercase;
+        }
+
+        &__value {
+          &--links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-medium);
+          }
+        }
       }
     }
   }
