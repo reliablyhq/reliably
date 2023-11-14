@@ -1,4 +1,4 @@
-import { cloneDeep } from "lodash-es";
+import { cloneDeep, findIndex } from "lodash-es";
 
 import {
   fetchActionTemplate,
@@ -14,11 +14,13 @@ import type {
   Runtime,
   EnvConfiguration,
   PythonProvider,
+  Extension,
 } from "@/types/experiments";
 import type {
   Activity,
   TemplateActivity,
   BuilderWorkflow,
+  ChatGptExtension,
 } from "@/types/ui-types";
 
 export function defineMode(): {
@@ -309,6 +311,57 @@ export function getActivityId(provider: PythonProvider): string {
   const target = module[0].startsWith("chaos") ? module[0].slice(5) : module[0];
   const service = module[1];
   return `${target}-${service}-${name}`;
+}
+
+export function addAssistantQuestions(
+  template: Template,
+  experiment: ExperimentDefinition
+) {
+  const extensions = template.manifest.spec.template.extensions;
+  if (extensions) {
+    const chatgpt = extensions.find((e: Extension) => {
+      return e.name === "chatgpt";
+    });
+    if (chatgpt) {
+      const messages = (chatgpt as ChatGptExtension).messages;
+      const existingExtensions = experiment.extensions;
+      if (existingExtensions) {
+        // Existing experiment already has an extensions block
+        const existingGpt = existingExtensions.findIndex((e) => {
+          return (e.name = "chatgpt");
+        });
+        if (existingGpt > -1) {
+          // Existing experiment already has a ChatGPT block
+          if (
+            (experiment.extensions![existingGpt] as ChatGptExtension).messages
+              .length
+          ) {
+            // Existing experiment already has questions
+            messages.forEach((message) => {
+              const index = (
+                experiment.extensions![existingGpt] as ChatGptExtension
+              ).messages.findIndex((m) => {
+                return m.content === message.content;
+              });
+              if (index === -1) {
+                (
+                  experiment.extensions![existingGpt] as ChatGptExtension
+                ).messages.push(message);
+              }
+            });
+          } else {
+            (
+              experiment.extensions![existingGpt] as ChatGptExtension
+            ).messages.push(...messages);
+          }
+        } else {
+          experiment.extensions?.push(chatgpt);
+        }
+      } else {
+        experiment.extensions = [chatgpt];
+      }
+    }
+  }
 }
 
 // Not exported

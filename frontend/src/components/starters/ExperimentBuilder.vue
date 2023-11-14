@@ -224,7 +224,7 @@
         </button>
       </section>
     </div>
-    <div v-if="false">
+    <div v-if="true">
       <div>EXPERIMENT</div>
       <pre style="background-color: rgb(157, 244, 199)">{{
         JSON.stringify(experiment, null, 2)
@@ -392,6 +392,7 @@ import {
   getRelatedActivities,
   postProcessExperiment,
   addExperimentWorkflow,
+  addAssistantQuestions,
 } from "@/utils/builder";
 
 import ActivitySelector from "@/components/starters/ActivitySelector.vue";
@@ -1150,6 +1151,7 @@ async function handleInsertActivity(
       }
       experiment.value?.rollbacks!.splice(index, 0, activity as Action);
     }
+    addAssistantQuestions(templateToInsert, experiment.value!);
     // Force refresh to re-inject existing values
     // that might have been overwritten
     timestamp.value = new Date().valueOf();
