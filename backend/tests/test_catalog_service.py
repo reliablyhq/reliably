@@ -1,4 +1,5 @@
 import uuid
+from copy import deepcopy
 
 import pytest
 from faker import Faker
@@ -81,6 +82,18 @@ ITEM = {
 }
 
 
+STARTER_ITEM = {
+    "metadata": {
+        "name": "Check SLO",
+        "labels": ["gcp", "gke"],
+    },
+    "spec": {
+        "provider": "starter",
+        "content": "hello there"
+    }
+}
+
+
 @pytest.mark.anyio
 async def test_create_catalog_item(
     client: AsyncClient, authed: None, fake: Faker
@@ -96,6 +109,59 @@ async def test_create_catalog_item(
     assert response.status_code == 201, response.json()
     catalog = response.json()
     assert "id" in catalog
+
+
+@pytest.mark.anyio
+async def test_create_catalog_starter_item(
+    client: AsyncClient, authed: None, fake: Faker
+) -> None:
+    authed_org, _, authed_token = authed
+    headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/catalogs",
+        headers=headers,
+        json=ITEM,
+    )
+    assert response.status_code == 201, response.json()
+    catalog = response.json()
+    item_id = catalog["id"]
+
+    s = deepcopy(STARTER_ITEM)
+    s["spec"]["definition_item_id"] = item_id
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/catalogs",
+        headers=headers,
+        json=s,
+    )
+    assert response.status_code == 201, response.json()
+    catalog = response.json()
+    assert "id" in catalog
+    starter_item_id = catalog["id"]
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/catalogs",
+        headers=headers,
+        params={"provider": "starter"}
+    )
+    assert response.status_code == 200
+    catalogs = response.json()
+
+    assert catalogs["count"] == 1
+    assert len(catalogs["items"]) == 1
+    assert catalogs["items"][0]["id"] == starter_item_id
+
+    linked_item_id = catalogs["items"][0]["manifest"]["spec"]["definition_item_id"]
+
+    response = await client.get(
+        f"/api/v1/organization/{str(authed_org.id)}/catalogs/{linked_item_id}",
+        headers=headers,
+        params={"item_type": "starter"}
+    )
+    assert response.status_code == 200
+    item = response.json()
+    assert item["id"] == item_id
 
 
 @pytest.mark.anyio

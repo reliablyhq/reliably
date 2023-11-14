@@ -35,11 +35,15 @@ async def create_catalog(
     return db_catalog
 
 
-async def count_catalogs(db: AsyncSession, org_id: UUID4) -> int:
+async def count_catalogs(db: AsyncSession, org_id: UUID4, provider: str) -> int:
     return (
         await db.execute(
-            select(func.count(models.Catalog.id)).where(
-                models.Catalog.org_id == str(org_id)
+            select(func.count(models.Catalog.id))
+            .where(models.Catalog.org_id == str(org_id))
+            .where(
+                models.Catalog.manifest.contains(
+                    {"spec": {"provider": provider}}
+                )
             )
         )
     ).scalar_one()
@@ -52,11 +56,18 @@ async def get_catalog(
 
 
 async def get_catalogs(
-    db: AsyncSession, org_id: UUID4, page: int = 0, limit: int = 10
+    db: AsyncSession,
+    org_id: UUID4,
+    provider: str,
+    page: int = 0,
+    limit: int = 10,
 ) -> List[models.Catalog]:
     results = await db.execute(
         select(models.Catalog)
         .where(models.Catalog.org_id == str(org_id))
+        .where(
+            models.Catalog.manifest.contains({"spec": {"provider": provider}})
+        )
         .offset(page)
         .limit(limit)
     )
@@ -92,6 +103,11 @@ async def get_catalog_items_by_labels(
         .where(
             models.Catalog.manifest.contains({"metadata": {"labels": labels}})
         )
+        .where(
+            models.Catalog.manifest.contains(
+                {"spec": {"provider": "chaostoolkit"}}
+            )
+        )
     )
     return results.scalars().all()
 
@@ -106,6 +122,11 @@ async def get_catalog_items_labels(
             )
         )
         .where(models.Catalog.org_id == str(org_id))
+        .where(
+            models.Catalog.manifest.contains(
+                {"spec": {"provider": "chaostoolkit"}}
+            )
+        )
         .distinct()
     )
     return results.scalars().all()

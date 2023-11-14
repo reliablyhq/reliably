@@ -11,10 +11,10 @@ CREATE = schemas.CatalogItemCreate(
         name="Terminate a pod at random",
         labels=["gcp", "gke"],
     ),
-    spec=schemas.CatalogItemSpec(
+    spec=schemas.CatalogChaostoolkitItemSpec(
         provider="chaostoolkit",
         type="action",
-        schema=schemas.CatalogItemSpecSchema(
+        schema=schemas.CatalogChaostoolkitItemSpecSchema(
             arguments=[
                     {
                         "name": "ns",
@@ -87,7 +87,7 @@ CREATE = schemas.CatalogItemCreate(
 async def test_get_catalogs_returns_nothing_when_no_catalogs_exist(stack_ready):
     org_id = uuid.uuid4()
     async with SessionLocal() as db:
-        assert await crud.get_catalogs(db, org_id) == []
+        assert await crud.get_catalogs(db, org_id, "chaostoolkit") == []
 
 
 @pytest.mark.anyio
@@ -99,7 +99,7 @@ async def test_get_catalogs_return_all_catalogs(stack_ready, fake: Faker):
         assert catalog.id is not None
 
     async with SessionLocal() as db:
-        catalogs = await crud.get_catalogs(db, org_id)
+        catalogs = await crud.get_catalogs(db, org_id, "chaostoolkit")
 
     assert len(catalogs) == 1
     assert catalogs[0].id == catalog.id
@@ -115,7 +115,7 @@ async def test_count_catalogs(stack_ready, fake: Faker):
         assert catalog.id is not None
 
     async with SessionLocal() as db:
-        count = await crud.count_catalogs(db, org_id)
+        count = await crud.count_catalogs(db, org_id, "chaostoolkit")
 
     assert count == 1
 
@@ -154,7 +154,7 @@ async def test_delete_catalog(stack_ready, fake: Faker):
         assert catalog is not None
 
     async with SessionLocal() as db:
-        catalogs = await crud.get_catalogs(db, org_id)
+        catalogs = await crud.get_catalogs(db, org_id, "chaostoolkit")
         assert len(catalogs) == 1
 
     async with SessionLocal() as db:
@@ -165,7 +165,7 @@ async def test_delete_catalog(stack_ready, fake: Faker):
         assert catalog is None
 
     async with SessionLocal() as db:
-        catalogs = await crud.get_catalogs(db, org_id)
+        catalogs = await crud.get_catalogs(db, org_id, "chaostoolkit")
         assert len(catalogs) == 0
 
 

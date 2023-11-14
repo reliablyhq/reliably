@@ -33,10 +33,11 @@ router = APIRouter(prefix="/catalogs")
 async def index(
     page: int | None = Query(1, ge=1, le=sys.maxsize),
     limit: int | None = Query(10, gt=0, le=10),
+    provider: str = "chaostoolkit",
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, int | List[models.Catalog]]:
-    count = await crud.count_catalogs(db, org.id)  # type: ignore
+    count = await crud.count_catalogs(db, org.id, provider)  # type: ignore
 
     if not count:
         return {"count": 0, "items": []}
@@ -48,7 +49,7 @@ async def index(
         return {"count": count, "items": []}
 
     items = await crud.get_catalogs(
-        db, org.id, page=limit * page, limit=limit  # type: ignore
+        db, org.id, provider, page=limit * page, limit=limit  # type: ignore
     )
 
     return {"count": count, "items": items}
