@@ -1,6 +1,14 @@
 <template>
   <section class="builderAssistant">
-    <h3>Reliably Assistant</h3>
+    <h3>
+      Reliably Assistant
+      <span
+        class="hasTooltip hasTooltip--center-right"
+        aria-label="Reliably Assistant questions require the OpenAI integration to be added to the plan that will run your experiment."
+      >
+        <HelpCircle />
+      </span>
+    </h3>
     <div class="builderAssistant__wrapper">
       <draggable
         class="builderAssistant__list list-reset"
@@ -37,7 +45,7 @@
               @keyup.enter="addQuestion"
             ></textarea>
             <p class="inputWrapper__help">
-              Reliably Assistant questions require the OpenAI integration is
+              Reliably Assistant questions require the OpenAI integration to be
               added to the plan that will run your experiment.
               <a
                 href="https://reliably.com/docs/features/assistant/"
@@ -77,6 +85,7 @@ import { toRefs, ref, onUpdated, onMounted } from "vue";
 import draggable from "vuedraggable";
 
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
+import HelpCircle from "@/components/svg/HelpCircle.vue";
 
 import type { ExperimentDefinition, Extension } from "@/types/experiments";
 import type { ChatGptExtension, ChatGptMessage } from "@/types/ui-types";
@@ -156,6 +165,16 @@ onMounted(() => {
 <style lang="scss">
 .builderAssistant {
   margin-bottom: var(--space-medium);
+
+  h3 {
+    display: flex;
+    gap: 0.6rem;
+
+    span,
+    svg {
+      height: 1.8rem;
+    }
+  }
 
   &__wrapper {
     padding: var(--space-small);
