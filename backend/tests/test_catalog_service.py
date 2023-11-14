@@ -81,14 +81,90 @@ ITEM = {
     },
 }
 
+STARTER_ITEM_DEF = {
+    "metadata": {
+        "name": "Terminate a pod at random",
+        "labels": ["gcp", "gke"],
+    },
+    "spec": {
+        "provider": "reliably/starter-definition",
+        "schema": {
+            "arguments": [
+                    {
+                        "name": "ns",
+                        "title": "Pod namespace",
+                        "default": "default",
+                        "type": "string",
+                        "required": False,
+                        "help": "",
+                        "placeholder": "",
+                    },
+                    {
+                        "name": "label_selector",
+                        "title": "Pod label selector",
+                        "type": "string",
+                        "required": False,
+                        "help": "",
+                        "placeholder": "",
+                    },
+                    {
+                        "name": "name",
+                        "title": "Name of the pod",
+                        "type": "string",
+                        "required": False,
+                        "help": "",
+                        "placeholder": "",
+                    },
+                    {
+                        "name": "all",
+                        "title": "Terminate all matching pods",
+                        "type": "boolean",
+                        "default": False,
+                        "required": False,
+                        "help": "",
+                        "placeholder": "",
+                    },
+                    {
+                        "name": "rand",
+                        "title": "Pick n pods at random",
+                        "type": "boolean",
+                        "default": True,
+                        "required": False,
+                        "help": "",
+                        "placeholder": "",
+                    },
+                    {
+                        "name": "grace_period",
+                        "title": "Termination grace period (-1 means infinite)",
+                        "type": "number",
+                        "default": -1,
+                        "required": False,
+                        "help": "",
+                        "placeholder": "",
+                    },
+                ]
+        },
+        "template": {
+            "type": "action",
+            "name": "terminate-pod",
+            "provider": {
+                "type": "python",
+                "module": "chaosk8s.pod.actions",
+                "func": "terminate_pods",
+            },
+        },
+    },
+}
 
-STARTER_ITEM = {
+
+STARTER_ITEM_CARD = {
     "metadata": {
         "name": "Check SLO",
         "labels": ["gcp", "gke"],
     },
     "spec": {
-        "provider": "starter",
+        "provider": "reliably/starter-card",
+        "definition_id": "",
         "content": "hello there"
     }
 }
@@ -121,14 +197,14 @@ async def test_create_catalog_starter_item(
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/catalogs",
         headers=headers,
-        json=ITEM,
+        json=STARTER_ITEM_DEF,
     )
     assert response.status_code == 201, response.json()
     catalog = response.json()
     item_id = catalog["id"]
 
-    s = deepcopy(STARTER_ITEM)
-    s["spec"]["definition_item_id"] = item_id
+    s = deepcopy(STARTER_ITEM_CARD)
+    s["spec"]["definition_id"] = item_id
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/catalogs",
@@ -143,7 +219,7 @@ async def test_create_catalog_starter_item(
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/catalogs",
         headers=headers,
-        params={"provider": "starter"}
+        params={"provider": "reliably/starter-card"}
     )
     assert response.status_code == 200
     catalogs = response.json()
@@ -152,12 +228,12 @@ async def test_create_catalog_starter_item(
     assert len(catalogs["items"]) == 1
     assert catalogs["items"][0]["id"] == starter_item_id
 
-    linked_item_id = catalogs["items"][0]["manifest"]["spec"]["definition_item_id"]
+    linked_item_id = catalogs["items"][0]["manifest"]["spec"]["definition_id"]
 
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/catalogs/{linked_item_id}",
         headers=headers,
-        params={"item_type": "starter"}
+        params={"item_type": "reliably/starter-card"}
     )
     assert response.status_code == 200
     item = response.json()

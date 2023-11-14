@@ -8,7 +8,8 @@ from reliably_app.schemas import BaseSchema
 __all__ = [
     "CatalogItemMetadata",
     "CatalogChaostoolkitItemSpec",
-    "CatalogStarterItemSpec",
+    "CatalogStarterCardItemSpec",
+    "CatalogStarterDefinitionItemSpec",
     "CatalogItemManifest",
     "Catalog",
     "CatalogItemCreate",
@@ -48,10 +49,19 @@ class CatalogItemSpecRelatedTarget(BaseSchema):
     block: str
 
 
-class CatalogStarterItemSpec(BaseSchema):
-    provider: Literal["starter"] = "starter"
-    definition_item_id: UUID4
+class CatalogStarterCardItemSpec(BaseSchema):
+    provider: Literal["reliably/starter-card"] = "reliably/starter-card"
+    definition_id: UUID4
     content: str
+
+
+class CatalogStarterDefinitionItemSpec(BaseSchema):
+    provider: Literal[
+        "reliably/starter-definition"
+    ] = "reliably/starter-definition"
+    item_schema: CatalogChaostoolkitItemSpecSchema = Field(alias="schema")
+    template: Dict[str, Any]
+    related: List[CatalogItemSpecRelatedTarget] | None = None
 
 
 class CatalogChaostoolkitItemSpec(BaseSchema):
@@ -64,7 +74,7 @@ class CatalogChaostoolkitItemSpec(BaseSchema):
 
 class CatalogItemManifest(BaseSchema):
     metadata: CatalogItemMetadata
-    spec: CatalogChaostoolkitItemSpec | CatalogStarterItemSpec = Field(
+    spec: CatalogChaostoolkitItemSpec | CatalogStarterCardItemSpec | CatalogStarterDefinitionItemSpec = Field(
         ..., discriminator="provider"
     )
 
