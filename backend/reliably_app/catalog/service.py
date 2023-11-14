@@ -80,6 +80,39 @@ async def get_by(
 
 
 @router.get(
+    "/by/name",
+    response_model=schemas.CatalogItem,
+    status_code=status.HTTP_200_OK,
+    description="Retrieve a single catalog item by its name",
+    tags=["Catalog"],
+    summary="Retrieve a single catalog item by its name",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.CatalogItem,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Catalog was not found",
+        },
+    },
+)
+async def get_by_name(
+    name: str,
+    provider: str,
+    db: AsyncSession = Depends(get_db),
+    org: organization.models.Organization = Depends(valid_org),
+) -> models.Catalog:
+    item = await crud.get_catalog_items_by_name(
+        db, org.id, provider, name  # type: ignore
+    )
+
+    if not item:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    return item
+
+
+@router.get(
     "/labels",
     response_model=List[str],
     status_code=status.HTTP_200_OK,
@@ -122,6 +155,35 @@ async def create(
 ) -> models.Catalog:
     return await crud.create_catalog(
         db, org.id, catalog, user.id  # type: ignore
+    )
+
+
+@router.put(
+    "/{catalog_id}",
+    response_model=None,
+    status_code=status.HTTP_200_OK,
+    description="Replace a catalog item",
+    tags=["Catalog"],
+    summary="Replace a catalog item",
+    responses={
+        status.HTTP_200_OK: {
+            "model": None,
+            "description": "OK",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Catalog was not found",
+        },
+    },
+)
+async def replace(
+    new_item: schemas.CatalogItemCreate,
+    item: models.Catalog = Depends(validators.valid_catalog),
+    user: account.models.User = Depends(with_user_in_org),
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    await crud.replace_catalog(
+        db, org.id, item, new_item, user.id  # type: ignore
     )
 
 

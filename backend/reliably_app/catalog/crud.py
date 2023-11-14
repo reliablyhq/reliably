@@ -35,6 +35,19 @@ async def create_catalog(
     return db_catalog
 
 
+async def replace_catalog(
+    db: AsyncSession,
+    org_id: UUID4,
+    item: models.Catalog,
+    manifest: schemas.CatalogItemCreate,
+    user_id: UUID4 | None = None,
+) -> None:
+    item.user_id = str(user_id) if user_id else str(item.user_id)  # type: ignore
+    item.manifest = orjson.loads(manifest.model_dump_json(by_alias=True))
+
+    await db.commit()
+
+
 async def count_catalogs(db: AsyncSession, org_id: UUID4, provider: str) -> int:
     return (
         await db.execute(
@@ -110,6 +123,21 @@ async def get_catalog_items_by_labels(
         )
     )
     return results.scalars().all()
+
+
+async def get_catalog_items_by_name(
+    db: AsyncSession, org_id: UUID4, provider: str, name: str
+) -> models.Catalog | None:
+    results = await db.execute(
+        select(models.Catalog)
+        .where(models.Catalog.org_id == str(org_id))
+        .where(models.Catalog.manifest.contains({"metadata": {"name": name}}))
+        .where(
+            models.Catalog.manifest.contains({"spec": {"provider": provider}})
+        )
+        .limit(1)
+    )
+    return results.scalars().first()
 
 
 async def get_catalog_items_labels(
