@@ -64,7 +64,9 @@ class CatalogChaostoolkitItemSpec(BaseSchema):
 
 class CatalogItemManifest(BaseSchema):
     metadata: CatalogItemMetadata
-    spec: CatalogChaostoolkitItemSpec | CatalogStarterItemSpec
+    spec: CatalogChaostoolkitItemSpec | CatalogStarterItemSpec = Field(
+        ..., discriminator="provider"
+    )
 
 
 class CatalogItemCreate(CatalogItemManifest):
