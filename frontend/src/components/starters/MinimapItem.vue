@@ -1,18 +1,24 @@
 <template>
-  <li class="minimapActivity">
-    <ActivityFormStatus :array="activity.fieldsStatus" :in-minimap="true" />
-    <span v-if="isNameTooLong" class="minimapActivity__name" :title="meta.name">
-      {{ displayedName }}
-    </span>
-    <span v-else class="minimapActivity__name">{{ displayedName }}</span>
-    <span
-      class="minimapActivity__type"
-      :class="activityTypeClass"
-      :title="capitalizedType"
-    >
-      <span role="decoration">{{ meta.type.charAt(0) }}</span>
-      <span class="screen-reader-text">{{ meta.type }}</span>
-    </span>
+  <li class="minimapActivity" ref="item">
+    <button @click.prevent="handleClick">
+      <ActivityFormStatus :array="activity.fieldsStatus" :in-minimap="true" />
+      <span
+        v-if="isNameTooLong"
+        class="minimapActivity__name"
+        :title="meta.name"
+      >
+        {{ displayedName }}
+      </span>
+      <span v-else class="minimapActivity__name">{{ displayedName }}</span>
+      <span
+        class="minimapActivity__type"
+        :class="activityTypeClass"
+        :title="capitalizedType"
+      >
+        <span role="decoration">{{ meta.type.charAt(0) }}</span>
+        <span class="screen-reader-text">{{ meta.type }}</span>
+      </span>
+    </button>
   </li>
 </template>
 
@@ -29,6 +35,8 @@ const props = defineProps<{
   activity: TemplateActivity;
 }>();
 const { activity } = toRefs(props);
+
+const item = ref<HTMLElement | null>(null);
 
 const meta = ref<Activity>({
   id: "",
@@ -62,6 +70,24 @@ const activityTypeClass = computed<string>(() => {
   return `minimapActivity__type--${meta.value.type}`;
 });
 
+function handleClick() {
+  const index = Array.prototype.indexOf.call(
+    item.value?.parentElement?.children,
+    item.value
+  );
+  const ancestor = item.value?.closest(".scrollSync");
+  const sibling = ancestor?.nextElementSibling;
+  const stream = sibling?.firstElementChild;
+  const list = sibling?.querySelector(".streamDraggable")?.children;
+  const target = list?.[index];
+  const leftPos = (target as HTMLElement).offsetLeft;
+  stream!.scrollTo({
+    top: 0,
+    left: leftPos,
+    behavior: "smooth",
+  });
+}
+
 onMounted(() => {
   meta.value = getActivityMeta(activity.value);
 });
@@ -71,14 +97,19 @@ onMounted(() => {
 .minimapActivity {
   position: relative;
 
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.6rem;
+  button {
+    all: unset;
 
-  background-color: white;
-  border-radius: var(--border-radius-s);
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem;
+
+    background-color: white;
+    border-radius: var(--border-radius-s);
+    cursor: pointer;
+  }
 
   &__name {
     color: var(--inline-code-color);
