@@ -399,6 +399,62 @@ export function handleMinimapScroll(emitter: string, event: Event) {
   }
 }
 
+export function performScroll(
+  emitter: string,
+  group: string,
+  scrollLeft: number,
+  scrollWidth: number,
+  clientWidth: number,
+  offsetWidth: number,
+  elements: { [key: string]: HTMLElement | null }
+) {
+  // console.log("handleScrollSync");
+  // console.log({
+  //   emitter: emitter,
+  //   group: group,
+  //   scrollLeft: scrollLeft,
+  //   scrollWidth: scrollWidth,
+  //   clientwidth: clientWidth,
+  //   offsetWidth: offsetWidth,
+  // });
+  // console.log(scrollTarget.value);
+  // const targetType: string = emitter === "minimap" ? "Stream" : "Minimap";
+  // const target: string = `${group}${targetType
+  //   .charAt(0)
+  //   .toUpperCase()}${targetType.slice(1)}`;
+  // console.log(target);
+  let target: HTMLElement | null = null;
+
+  if (emitter === "minimap") {
+    if (group === "warmup") {
+      target = elements.ws;
+    } else if (group === "method") {
+      target = elements.ms;
+    } else if (group === "hypothesis") {
+      target = elements.hs;
+    } else if (group === "rollbacks") {
+      target = elements.rs;
+    }
+  } else if (emitter === "stream") {
+    if (group === "warmup") {
+      target = elements.wm;
+    } else if (group === "method") {
+      target = elements.mm;
+    } else if (group === "hypothesis") {
+      target = elements.hm;
+    } else if (group === "rollbacks") {
+      target = elements.rm;
+    }
+  }
+
+  if (target) {
+    target.scrollLeft =
+      ((target!.scrollWidth - clientWidth) * scrollLeft) /
+      (scrollWidth - clientWidth);
+    // https://github.com/metawin-m/vue-scroll-sync/blob/master/src/ScrollSync.vue
+  }
+}
+
 // Not exported
 function getStarterType(
   experiment: ExperimentDefinition

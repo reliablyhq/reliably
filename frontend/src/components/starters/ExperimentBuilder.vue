@@ -418,6 +418,7 @@ import {
   addExperimentWorkflow,
   addAssistantQuestions,
   handleMinimapScroll,
+  performScroll,
 } from "@/utils/builder";
 
 import ActivitySelector from "@/components/starters/ActivitySelector.vue";
@@ -1446,51 +1447,28 @@ function handleScrollSync(
   clientWidth: number,
   offsetWidth: number
 ) {
-  console.log("handleScrollSync");
-  console.log({
-    emitter: emitter,
-    group: group,
-    scrollLeft: scrollLeft,
-    scrollWidth: scrollWidth,
-    clientwidth: clientWidth,
-    offsetWidth: offsetWidth,
-  });
-  // console.log(scrollTarget.value);
-  // const targetType: string = emitter === "minimap" ? "Stream" : "Minimap";
-  // const target: string = `${group}${targetType
-  //   .charAt(0)
-  //   .toUpperCase()}${targetType.slice(1)}`;
-  // console.log(target);
-  let target: HTMLElement | null = null;
+  const elements: {
+    [key: string]: HTMLElement | null;
+  } = {
+    wm: warmupMinimap.value,
+    ws: warmupStream.value,
+    mm: methodMinimap.value,
+    ms: methodStream.value,
+    hm: hypothesisMinimap.value,
+    hs: hypothesisStream.value,
+    rm: rollbacksMinimap.value,
+    rs: rollbacksStream.value,
+  };
 
-  if (emitter === "minimap") {
-    if (group === "warmup") {
-      target = warmupStream.value as HTMLElement;
-    } else if (group === "method") {
-      target = methodStream.value as HTMLElement;
-    } else if (group === "hypothesis") {
-      target = hypothesisStream.value as HTMLElement;
-    } else if (group === "rollbacks") {
-      target = rollbacksStream.value as HTMLElement;
-    }
-  } else if (emitter === "stream") {
-    if (group === "warmup") {
-      target = warmupMinimap.value as HTMLElement;
-    } else if (group === "method") {
-      target = methodMinimap.value as HTMLElement;
-    } else if (group === "hypothesis") {
-      target = hypothesisMinimap.value as HTMLElement;
-    } else if (group === "rollbacks") {
-      target = rollbacksMinimap.value as HTMLElement;
-    }
-  }
-
-  if (target) {
-    target.scrollLeft =
-      ((target!.scrollWidth - clientWidth) * scrollLeft) /
-      (scrollWidth - clientWidth);
-    // https://github.com/metawin-m/vue-scroll-sync/blob/master/src/ScrollSync.vue
-  }
+  performScroll(
+    emitter,
+    group,
+    scrollLeft,
+    scrollWidth,
+    clientWidth,
+    offsetWidth,
+    elements
+  );
 }
 
 onMounted(async () => {
