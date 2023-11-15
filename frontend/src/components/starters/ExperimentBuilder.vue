@@ -45,7 +45,13 @@
                   @click.prevent="handleRelatedAssistant('warmup')"
                 />
               </div>
-              <div class="experimentStream">
+              <BuilderMinimap
+                :stream="fullModeTemplate.warmup"
+                group="warmup"
+                @scroll-sync="handleScrollSync"
+                ref="warmupMinimap"
+              />
+              <div class="experimentStream" ref="warmupStream">
                 <BuilderStream
                   :stream="fullModeTemplate.warmup"
                   name="warmup"
@@ -80,7 +86,13 @@
                   @click.prevent="handleRelatedAssistant('method')"
                 />
               </div>
-              <div class="experimentStream">
+              <BuilderMinimap
+                :stream="fullModeTemplate.method"
+                group="method"
+                @scroll-sync="handleScrollSync"
+                ref="methodMinimap"
+              />
+              <div class="experimentStream" ref="methodStream">
                 <BuilderStream
                   :stream="fullModeTemplate.method"
                   name="method"
@@ -124,7 +136,13 @@
                   </span>
                 </button>
               </div>
-              <div class="experimentStream">
+              <BuilderMinimap
+                :stream="fullModeTemplate.hypothesis"
+                group="hypothesis"
+                @scroll-sync="handleScrollSync"
+                ref="hypothesisMinimap"
+              />
+              <div class="experimentStream" ref="hypothesisStream">
                 <BuilderStream
                   :stream="fullModeTemplate.hypothesis"
                   name="hypothesis"
@@ -174,7 +192,13 @@
                   </span>
                 </button>
               </div>
-              <div class="experimentStream">
+              <BuilderMinimap
+                :stream="fullModeTemplate.rollbacks"
+                group="rollbacks"
+                @scroll-sync="handleScrollSync"
+                ref="rollbacksMinimap"
+              />
+              <div class="experimentStream" ref="rollbacksStream">
                 <BuilderStream
                   :stream="fullModeTemplate.rollbacks"
                   name="rollbacks"
@@ -393,6 +417,7 @@ import {
   postProcessExperiment,
   addExperimentWorkflow,
   addAssistantQuestions,
+  handleMinimapScroll,
 } from "@/utils/builder";
 
 import ActivitySelector from "@/components/starters/ActivitySelector.vue";
@@ -402,6 +427,7 @@ import BuilderHypothesisSettings from "@/components/starters/BuilderHypothesisSe
 import BuilderMeta from "@/components/starters/BuilderMeta.vue";
 import BuilderRollbacksSettings from "@/components/starters/BuilderRollbacksSettings.vue";
 import BuilderStream from "@/components/starters/BuilderStream.vue";
+import BuilderMinimap from "@/components/starters/BuilderMinimap.vue";
 import BuilderAssistant from "@/components/starters/BuilderAssistant.vue";
 import RelatedActivitiesModal from "@/components/starters/RelatedActivitiesModal.vue";
 import ProbeTolerance from "@/components/starters/ProbeTolerance.vue";
@@ -1400,6 +1426,70 @@ function updateFullModeConfiguration(
         }
       }
     }
+  }
+}
+
+const warmupMinimap = ref<HTMLElement | null>(null);
+const warmupStream = ref<HTMLElement | null>(null);
+const methodMinimap = ref<HTMLElement | null>(null);
+const methodStream = ref<HTMLElement | null>(null);
+const hypothesisMinimap = ref<HTMLElement | null>(null);
+const hypothesisStream = ref<HTMLElement | null>(null);
+const rollbacksMinimap = ref<HTMLElement | null>(null);
+const rollbacksStream = ref<HTMLElement | null>(null);
+
+function handleScrollSync(
+  emitter: string,
+  group: string,
+  scrollLeft: number,
+  scrollWidth: number,
+  clientWidth: number,
+  offsetWidth: number
+) {
+  console.log("handleScrollSync");
+  console.log({
+    emitter: emitter,
+    group: group,
+    scrollLeft: scrollLeft,
+    scrollWidth: scrollWidth,
+    clientwidth: clientWidth,
+    offsetWidth: offsetWidth,
+  });
+  // console.log(scrollTarget.value);
+  // const targetType: string = emitter === "minimap" ? "Stream" : "Minimap";
+  // const target: string = `${group}${targetType
+  //   .charAt(0)
+  //   .toUpperCase()}${targetType.slice(1)}`;
+  // console.log(target);
+  let target: HTMLElement | null = null;
+
+  if (emitter === "minimap") {
+    if (group === "warmup") {
+      target = warmupStream.value as HTMLElement;
+    } else if (group === "method") {
+      target = methodStream.value as HTMLElement;
+    } else if (group === "hypothesis") {
+      target = hypothesisStream.value as HTMLElement;
+    } else if (group === "rollbacks") {
+      target = rollbacksStream.value as HTMLElement;
+    }
+  } else if (emitter === "stream") {
+    if (group === "warmup") {
+      target = warmupMinimap.value as HTMLElement;
+    } else if (group === "method") {
+      target = methodMinimap.value as HTMLElement;
+    } else if (group === "hypothesis") {
+      target = hypothesisMinimap.value as HTMLElement;
+    } else if (group === "rollbacks") {
+      target = rollbacksMinimap.value as HTMLElement;
+    }
+  }
+
+  if (target) {
+    target.scrollLeft =
+      ((target!.scrollWidth - clientWidth) * scrollLeft) /
+      (scrollWidth - clientWidth);
+    // https://github.com/metawin-m/vue-scroll-sync/blob/master/src/ScrollSync.vue
   }
 }
 

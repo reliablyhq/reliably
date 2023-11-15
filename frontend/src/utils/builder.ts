@@ -364,6 +364,41 @@ export function addAssistantQuestions(
   }
 }
 
+export function handleMinimapScroll(emitter: string, event: Event) {
+  if (event.target) {
+    const origin = event.target as HTMLElement;
+
+    // Prevent event echo and each element preventing the other from scrolling
+    if (
+      emitter === "minimap" &&
+      origin.classList.contains("experimentStream")
+    ) {
+      return;
+    }
+    if (emitter === "stream" && origin.classList.contains("minimap")) {
+      return;
+    }
+
+    const { scrollLeft, scrollWidth, clientWidth, offsetWidth } = origin;
+
+    let target: Element | null = null;
+    if (emitter === "minimap") {
+      target = origin.nextElementSibling;
+    }
+    if (emitter === "stream") {
+      target = origin.previousElementSibling;
+    }
+
+    // console.log("origin", origin);
+    // console.log("target", target);
+
+    target!.scrollLeft =
+      ((target!.scrollWidth - clientWidth) * scrollLeft) /
+      (scrollWidth - clientWidth);
+    // https://github.com/metawin-m/vue-scroll-sync/blob/master/src/ScrollSync.vue
+  }
+}
+
 // Not exported
 function getStarterType(
   experiment: ExperimentDefinition

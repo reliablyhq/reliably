@@ -2,7 +2,10 @@
   <div
     v-if="isOK"
     class="activityFormStatus activityFormStatus--ok hasTooltip hasTooltip--top-center"
-    :class="{ 'activityFormStatus--tolerance': isTolerance }"
+    :class="{
+      'activityFormStatus--tolerance': isTolerance,
+      'activityFormStatus--mini': inMinimap,
+    }"
     aria-label="This activity form is complete"
     label="This activity form is complete"
   >
@@ -11,7 +14,10 @@
   <div
     v-else
     class="activityFormStatus activityFormStatus--ko hasTooltip hasTooltip--top-center"
-    :class="{ 'activityFormStatus--tolerance': isTolerance }"
+    :class="{
+      'activityFormStatus--tolerance': isTolerance,
+      'activityFormStatus--mini': inMinimap,
+    }"
     aria-label="This activity form has required fields empty or with errors"
     label="This activity form has required fields empty or with errors"
   >
@@ -28,8 +34,9 @@ import XIcon from "@/components/svg/XIcon.vue";
 const props = defineProps<{
   array: boolean[];
   isTolerance?: boolean; // Is this the status of a probe tolerance?
+  inMinimap?: boolean; // Is the status displayed in the minimap?
 }>();
-const { array } = toRefs(props);
+const { array, isTolerance, inMinimap } = toRefs(props);
 
 const isOK = computed<boolean>(() => {
   return array.value.every(Boolean);
@@ -70,6 +77,21 @@ const isOK = computed<boolean>(() => {
     height: 1.4rem;
 
     stroke-width: 3;
+  }
+
+  &--mini {
+    position: relative;
+    top: 0;
+    right: 0;
+
+    height: 1rem;
+    width: 1rem;
+
+    transform: none;
+
+    svg {
+      display: none;
+    }
   }
 }
 </style>

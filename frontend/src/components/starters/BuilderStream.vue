@@ -1,14 +1,4 @@
 <template>
-  <div v-show="isMinimapDisplayed" class="minimap" ref="minimap">
-    <ol class="minimap__list list-reset">
-      <li v-for="(activity, index) in stream" class="minimap__item">
-        <BuilderMinimapItem
-          :activity="getActivityMeta(activity)"
-          :key="index"
-        />
-      </li>
-    </ol>
-  </div>
   <div v-if="stream.length === 0" class="activityWrapper">
     <button
       v-if="name === 'warmup'"
@@ -154,7 +144,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, computed, watch, onMounted } from "vue";
+import { toRefs, ref } from "vue";
 import { useStore } from "@nanostores/vue";
 import draggable from "vuedraggable";
 
@@ -183,7 +173,6 @@ import ActivityFormStatus from "@/components/starters/ActivityFormStatus.vue";
 import ActivityHeader from "@/components/starters/ActivityHeader.vue";
 import ActivityLink from "@/components/starters/ActivityLink.vue";
 import ProbeTolerance from "@/components/starters/ProbeTolerance.vue";
-import BuilderMinimapItem from "@/components/starters/BuilderMinimapItem.vue";
 
 import CreateExperimentField from "@/components/custom-templates/CreateExperimentField.vue";
 
@@ -320,39 +309,6 @@ function emitTolerance(
 ) {
   emit("update-tolerance", index, type, value, status);
 }
-
-const items = computed<number>(() => {
-  return stream.value.length;
-});
-const minimap = ref<HTMLElement | null>(null);
-const isMinimapDisplayed = ref<boolean>(false);
-function updateMinimapStatus() {
-  if (minimap.value) {
-    const parent: HTMLElement | null = (minimap.value as HTMLElement)
-      .parentElement;
-
-    if (parent) {
-      const width: number = parent.scrollWidth;
-      const visibleWidth: number = width - 60; // --space-large
-      const requiredWidth: number = stream.value.length * 460;
-
-      if (requiredWidth > visibleWidth) {
-        isMinimapDisplayed.value = true;
-      } else {
-        isMinimapDisplayed.value = false;
-      }
-    }
-  }
-  return false;
-}
-
-watch(items, () => {
-  updateMinimapStatus();
-});
-
-onMounted(() => {
-  updateMinimapStatus();
-});
 </script>
 
 <style lang="scss" scoped>
@@ -544,33 +500,6 @@ onMounted(() => {
 
   :deep(> li + li) {
     margin-top: var(--space-medium);
-  }
-}
-
-.minimap {
-  position: absolute;
-  top: 0;
-  left: var(--space-large);
-
-  display: block;
-  height: var(--space-large);
-  width: calc(100% - 2 * var(--space-large));
-  padding: var(--space-small);
-
-  background-color: var(--grey-200);
-  border-bottom-right-radius: var(--border-radius-m);
-  border-bottom-left-radius: var(--border-radius-m);
-  opacity: 0.5;
-
-  transition: opacity 0.3s ease-in-out;
-
-  &:hover {
-    opacity: 1;
-  }
-
-  &__list {
-    display: flex;
-    gap: var(--space-medium);
   }
 }
 </style>
