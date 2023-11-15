@@ -93,19 +93,12 @@ watch(items, () => {
 
 onMounted(() => {
   updateMinimapStatus();
-  // minimap.value!.onscroll = (event) => handleMinimapScroll();
-  // minimap.value!.addEventListener("scroll", handleMinimapScroll);
 });
 </script>
 
 <style lang="scss" scoped>
 .minimap {
-  // position: fixed;
-  // top: 0;
-  // left: 0;
-
   display: block;
-  // height: var(--space-large);
   width: 100%;
   overflow: auto;
   padding: var(--space-small);
@@ -125,23 +118,5 @@ onMounted(() => {
     display: flex;
     gap: var(--space-medium);
   }
-
-  // .minimap__item + .minimap__item {
-  //   position: relative;
-
-  //   &::before {
-  //     content: "";
-
-  //     position: absolute;
-  //     top: 50%;
-  //     left: calc(-1 * var(--space-medium));
-
-  //     display: block;
-  //     height: 0.1rem;
-  //     width: var(--space-medium);
-
-  //     background-color: var(--grey-500);
-  //   }
-  // }
 }
 </style>

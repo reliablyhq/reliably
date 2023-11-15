@@ -111,4 +111,22 @@ onMounted(() => {
     }
   }
 }
+
+.minimapActivity + .minimapActivity {
+  position: relative;
+
+  &::before {
+    content: "";
+
+    position: absolute;
+    top: 50%;
+    left: calc(-1 * var(--space-medium));
+
+    display: block;
+    height: 0.1rem;
+    width: var(--space-medium);
+
+    background-color: var(--grey-600);
+  }
+}
 </style>
