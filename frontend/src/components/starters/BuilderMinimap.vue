@@ -1,10 +1,11 @@
 <template>
-  <div
+  <!-- <div
     v-show="isMinimapDisplayed"
     class="minimap"
     ref="minimap"
-    @scroll="handleScroll($event)"
-  >
+    @scroll="handleMinimapScroll($event)"
+  > -->
+  <div v-show="isMinimapDisplayed" class="minimap" ref="minimap">
     <ol class="minimap__list list-reset">
       <MinimapItem
         v-for="activity in stream"
@@ -20,16 +21,15 @@ import { toRefs, computed, ref, watch, onMounted } from "vue";
 
 import MinimapItem from "@/components/starters/MinimapItem.vue";
 
-import { handleMinimapScroll } from "@/utils/builder";
+// import { handleMinimapScroll } from "@/utils/builder";
 
 import type { TemplateActivity } from "@/types/ui-types";
 
 const props = defineProps<{
   stream: TemplateActivity[];
-  group: string;
 }>();
 
-const { stream, group } = toRefs(props);
+const { stream } = toRefs(props);
 
 const emit = defineEmits<{
   (
@@ -43,10 +43,12 @@ const emit = defineEmits<{
   ): void;
 }>();
 
+const minimap = ref<HTMLElement | null>(null);
+defineExpose({ minimap });
+
 const items = computed<number>(() => {
   return stream.value.length;
 });
-const minimap = ref<HTMLElement | null>(null);
 const isMinimapDisplayed = ref<boolean>(false);
 function updateMinimapStatus() {
   if (minimap.value) {
@@ -68,21 +70,22 @@ function updateMinimapStatus() {
   return false;
 }
 
-function handleScroll(event: Event) {
-  console.log("minimap is scrolling");
-  const { scrollLeft, scrollWidth, clientWidth, offsetWidth } =
-    event.target as HTMLElement;
+// function handleMinimapScroll() {
+//   const { scrollLeft, scrollWidth, clientWidth, offsetWidth } =
+//     minimap.value as HTMLElement;
 
-  emit(
-    "scroll-sync",
-    "minimap",
-    group.value,
-    scrollLeft,
-    scrollWidth,
-    clientWidth,
-    offsetWidth
-  );
-}
+//   console.log("handleMinimapScroll");
+
+//   emit(
+//     "scroll-sync",
+//     "minimap",
+//     group.value,
+//     scrollLeft,
+//     scrollWidth,
+//     clientWidth,
+//     offsetWidth
+//   );
+// }
 
 watch(items, () => {
   updateMinimapStatus();
@@ -90,6 +93,8 @@ watch(items, () => {
 
 onMounted(() => {
   updateMinimapStatus();
+  // minimap.value!.onscroll = (event) => handleMinimapScroll();
+  // minimap.value!.addEventListener("scroll", handleMinimapScroll);
 });
 </script>
 

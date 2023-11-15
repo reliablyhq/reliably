@@ -45,26 +45,33 @@
                   @click.prevent="handleRelatedAssistant('warmup')"
                 />
               </div>
-              <BuilderMinimap
-                :stream="fullModeTemplate.warmup"
-                group="warmup"
+              <ScrollSync
                 @scroll-sync="handleScrollSync"
-                ref="warmupMinimap"
-              />
-              <div class="experimentStream" ref="warmupStream">
-                <BuilderStream
-                  :stream="fullModeTemplate.warmup"
-                  name="warmup"
-                  :activityRefArray="everyActivity"
-                  :template="(temp as Template)"
-                  @add-activity="addActivity"
-                  @remove-activity="removeActivity"
-                  @handle-drag="handleDragEvent"
-                  @drag-start="onDragStart"
-                  @update-configuration="updateFullModeConfiguration"
-                  @background-change="handleBackgroundChange"
-                />
-              </div>
+                group="warmup"
+                :ref="addScrollElementRef"
+              >
+                <BuilderMinimap :stream="fullModeTemplate.warmup" />
+              </ScrollSync>
+              <ScrollSync
+                @scroll-sync="handleScrollSync"
+                group="warmup"
+                :ref="addScrollElementRef"
+              >
+                <div class="experimentStream" ref="warmupStream">
+                  <BuilderStream
+                    :stream="fullModeTemplate.warmup"
+                    name="warmup"
+                    :activityRefArray="everyActivity"
+                    :template="(temp as Template)"
+                    @add-activity="addActivity"
+                    @remove-activity="removeActivity"
+                    @handle-drag="handleDragEvent"
+                    @drag-start="onDragStart"
+                    @update-configuration="updateFullModeConfiguration"
+                    @background-change="handleBackgroundChange"
+                  />
+                </div>
+              </ScrollSync>
             </div>
             <ActivityStreamLink :first="true" />
           </div>
@@ -86,26 +93,36 @@
                   @click.prevent="handleRelatedAssistant('method')"
                 />
               </div>
-              <BuilderMinimap
-                :stream="fullModeTemplate.method"
-                group="method"
+              <ScrollSync
                 @scroll-sync="handleScrollSync"
-                ref="methodMinimap"
-              />
-              <div class="experimentStream" ref="methodStream">
-                <BuilderStream
+                group="method"
+                :ref="addScrollElementRef"
+              >
+                <BuilderMinimap
                   :stream="fullModeTemplate.method"
-                  name="method"
-                  :activityRefArray="everyActivity"
-                  :template="(temp as Template)"
-                  @add-activity="addActivity"
-                  @remove-activity="removeActivity"
-                  @handle-drag="handleDragEvent"
-                  @drag-start="onDragStart"
-                  @update-configuration="updateFullModeConfiguration"
-                  @background-change="handleBackgroundChange"
+                  ref="methodMinimap"
                 />
-              </div>
+              </ScrollSync>
+              <ScrollSync
+                @scroll-sync="handleScrollSync"
+                group="method"
+                :ref="addScrollElementRef"
+              >
+                <div class="experimentStream" ref="methodStream">
+                  <BuilderStream
+                    :stream="fullModeTemplate.method"
+                    name="method"
+                    :activityRefArray="everyActivity"
+                    :template="(temp as Template)"
+                    @add-activity="addActivity"
+                    @remove-activity="removeActivity"
+                    @handle-drag="handleDragEvent"
+                    @drag-start="onDragStart"
+                    @update-configuration="updateFullModeConfiguration"
+                    @background-change="handleBackgroundChange"
+                  />
+                </div>
+              </ScrollSync>
             </div>
             <ActivityStreamLink />
           </div>
@@ -136,32 +153,42 @@
                   </span>
                 </button>
               </div>
-              <BuilderMinimap
-                :stream="fullModeTemplate.hypothesis"
-                group="hypothesis"
+              <ScrollSync
                 @scroll-sync="handleScrollSync"
-                ref="hypothesisMinimap"
-              />
-              <div class="experimentStream" ref="hypothesisStream">
-                <BuilderStream
+                group="hypothesis"
+                :ref="addScrollElementRef"
+              >
+                <BuilderMinimap
                   :stream="fullModeTemplate.hypothesis"
-                  name="hypothesis"
-                  :activityRefArray="everyActivity"
-                  :template="(temp as Template)"
-                  @add-activity="addActivity"
-                  @remove-activity="removeActivity"
-                  @handle-drag="handleDragEvent"
-                  @drag-start="onDragStart"
-                  @update-configuration="updateFullModeConfiguration"
-                  @background-change="handleBackgroundChange"
-                  @update-tolerance="updateTolerance"
+                  ref="hypothesisMinimap"
                 />
-                <BuilderHypothesisSettings
-                  :is-open="areHypothesisSettingsDisplayed"
-                  v-model="(experiment!.runtime!.hypothesis as HypothesisRuntime)"
-                  @close="closeHypothesisSettings"
-                />
-              </div>
+              </ScrollSync>
+              <ScrollSync
+                @scroll-sync="handleScrollSync"
+                group="hypothesis"
+                :ref="addScrollElementRef"
+              >
+                <div class="experimentStream" ref="hypothesisStream">
+                  <BuilderStream
+                    :stream="fullModeTemplate.hypothesis"
+                    name="hypothesis"
+                    :activityRefArray="everyActivity"
+                    :template="(temp as Template)"
+                    @add-activity="addActivity"
+                    @remove-activity="removeActivity"
+                    @handle-drag="handleDragEvent"
+                    @drag-start="onDragStart"
+                    @update-configuration="updateFullModeConfiguration"
+                    @background-change="handleBackgroundChange"
+                    @update-tolerance="updateTolerance"
+                  />
+                  <BuilderHypothesisSettings
+                    :is-open="areHypothesisSettingsDisplayed"
+                    v-model="(experiment!.runtime!.hypothesis as HypothesisRuntime)"
+                    @close="closeHypothesisSettings"
+                  />
+                </div>
+              </ScrollSync>
             </div>
             <ActivityStreamLink />
           </div>
@@ -192,31 +219,41 @@
                   </span>
                 </button>
               </div>
-              <BuilderMinimap
-                :stream="fullModeTemplate.rollbacks"
-                group="rollbacks"
+              <ScrollSync
                 @scroll-sync="handleScrollSync"
-                ref="rollbacksMinimap"
-              />
-              <div class="experimentStream" ref="rollbacksStream">
-                <BuilderStream
+                group="rollbacks"
+                :ref="addScrollElementRef"
+              >
+                <BuilderMinimap
                   :stream="fullModeTemplate.rollbacks"
-                  name="rollbacks"
-                  :activityRefArray="everyActivity"
-                  :template="(temp as Template)"
-                  @add-activity="addActivity"
-                  @remove-activity="removeActivity"
-                  @handle-drag="handleDragEvent"
-                  @drag-start="onDragStart"
-                  @update-configuration="updateFullModeConfiguration"
-                  @background-change="handleBackgroundChange"
+                  ref="rollbacksMinimap"
                 />
-                <BuilderRollbacksSettings
-                  :is-open="areRollbacksSettingsDisplayed"
-                  v-model="(experiment!.runtime!.rollbacks as RollbacksRuntime)"
-                  @close="closeRollbacksSettings"
-                />
-              </div>
+              </ScrollSync>
+              <ScrollSync
+                @scroll-sync="handleScrollSync"
+                group="rollbacks"
+                :ref="addScrollElementRef"
+              >
+                <div class="experimentStream" ref="rollbacksStream">
+                  <BuilderStream
+                    :stream="fullModeTemplate.rollbacks"
+                    name="rollbacks"
+                    :activityRefArray="everyActivity"
+                    :template="(temp as Template)"
+                    @add-activity="addActivity"
+                    @remove-activity="removeActivity"
+                    @handle-drag="handleDragEvent"
+                    @drag-start="onDragStart"
+                    @update-configuration="updateFullModeConfiguration"
+                    @background-change="handleBackgroundChange"
+                  />
+                  <BuilderRollbacksSettings
+                    :is-open="areRollbacksSettingsDisplayed"
+                    v-model="(experiment!.runtime!.rollbacks as RollbacksRuntime)"
+                    @close="closeRollbacksSettings"
+                  />
+                </div>
+              </ScrollSync>
             </div>
             <ActivityStreamLink :last="true" />
           </div>
@@ -373,7 +410,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
 import { useStore } from "@nanostores/vue";
-import { cloneDeep } from "lodash-es";
+import { cloneDeep, method } from "lodash-es";
 
 import type {
   Configuration,
@@ -417,8 +454,8 @@ import {
   postProcessExperiment,
   addExperimentWorkflow,
   addAssistantQuestions,
-  handleMinimapScroll,
-  performScroll,
+  // handleMinimapScroll,
+  // performScroll,
 } from "@/utils/builder";
 
 import ActivitySelector from "@/components/starters/ActivitySelector.vue";
@@ -437,6 +474,7 @@ import AssistantButton from "@/components/_ui/AssistantButton.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import NoData from "@/components/_ui/NoData.vue";
+import ScrollSync from "@/components/_ui/ScrollSync.vue";
 
 import HelpCircle from "@/components/svg/HelpCircle.vue";
 import SettingsIcon from "@/components/svg/SettingsIcon.vue";
@@ -1430,14 +1468,21 @@ function updateFullModeConfiguration(
   }
 }
 
-const warmupMinimap = ref<HTMLElement | null>(null);
-const warmupStream = ref<HTMLElement | null>(null);
-const methodMinimap = ref<HTMLElement | null>(null);
-const methodStream = ref<HTMLElement | null>(null);
-const hypothesisMinimap = ref<HTMLElement | null>(null);
-const hypothesisStream = ref<HTMLElement | null>(null);
-const rollbacksMinimap = ref<HTMLElement | null>(null);
-const rollbacksStream = ref<HTMLElement | null>(null);
+// const warmupMinimap = ref<InstanceType<typeof BuilderMinimap> | null>(null);
+// const warmupStream = ref<HTMLElement | null>(null);
+// const methodMinimap = ref<InstanceType<typeof BuilderMinimap> | null>(null);
+// const methodStream = ref<HTMLElement | null>(null);
+// const hypothesisMinimap = ref<InstanceType<typeof BuilderMinimap> | null>(null);
+// const hypothesisStream = ref<HTMLElement | null>(null);
+// const rollbacksMinimap = ref<InstanceType<typeof BuilderMinimap> | null>(null);
+// const rollbacksStream = ref<HTMLElement | null>(null);
+
+const scrollElements = ref<{ [key: string]: HTMLElement[] }>({});
+
+function addScrollElementRef(element: any) {
+  console.log("addScrollElementRef");
+  console.log(element);
+}
 
 function handleScrollSync(
   emitter: string,
@@ -1447,29 +1492,65 @@ function handleScrollSync(
   clientWidth: number,
   offsetWidth: number
 ) {
-  const elements: {
-    [key: string]: HTMLElement | null;
-  } = {
-    wm: warmupMinimap.value,
-    ws: warmupStream.value,
-    mm: methodMinimap.value,
-    ms: methodStream.value,
-    hm: hypothesisMinimap.value,
-    hs: hypothesisStream.value,
-    rm: rollbacksMinimap.value,
-    rs: rollbacksStream.value,
-  };
+  console.log(`emitter: ${emitter} | group: ${group}`);
+  // const elements: {
+  //   [key: string]: HTMLElement | null;
+  // } = {
+  //   wm: warmupMinimap.value!.minimap,
+  //   ws: warmupStream.value,
+  //   mm: methodMinimap.value!.minimap,
+  //   ms: methodStream.value,
+  //   hm: hypothesisMinimap.value!.minimap,
+  //   hs: hypothesisStream.value,
+  //   rm: rollbacksMinimap.value!.minimap,
+  //   rs: rollbacksStream.value,
+  // };
 
-  performScroll(
-    emitter,
-    group,
-    scrollLeft,
-    scrollWidth,
-    clientWidth,
-    offsetWidth,
-    elements
-  );
+  // console.log("methodMinimap");
+  // console.log(methodMinimap.value!.minimap);
+
+  // performScroll(
+  //   emitter,
+  //   group,
+  //   scrollLeft,
+  //   scrollWidth,
+  //   clientWidth,
+  //   offsetWidth,
+  //   elements
+  // );
 }
+
+// function handleStreamScroll(group: string, event: Event) {
+//   console.log("handle stream scroll");
+//   const { scrollLeft, scrollWidth, clientWidth, offsetWidth } =
+//     event.target as HTMLElement;
+
+//   console.log("method minimap", methodMinimap.value);
+//   console.log("method stream", methodStream.value);
+
+//   const elements: {
+//     [key: string]: HTMLElement | null;
+//   } = {
+//     wm: warmupMinimap.value!.minimap,
+//     ws: warmupStream.value,
+//     mm: methodMinimap.value!.minimap,
+//     ms: methodStream.value,
+//     hm: hypothesisMinimap.value!.minimap,
+//     hs: hypothesisStream.value,
+//     rm: rollbacksMinimap.value!.minimap,
+//     rs: rollbacksStream.value,
+//   };
+
+//   performScroll(
+//     "stream",
+//     group,
+//     scrollLeft,
+//     scrollWidth,
+//     clientWidth,
+//     offsetWidth,
+//     elements
+//   );
+// }
 
 onMounted(async () => {
   isLoading.value = true;

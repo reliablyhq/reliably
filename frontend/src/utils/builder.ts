@@ -364,96 +364,118 @@ export function addAssistantQuestions(
   }
 }
 
-export function handleMinimapScroll(emitter: string, event: Event) {
-  if (event.target) {
-    const origin = event.target as HTMLElement;
+// export function handleMinimapScroll(emitter: string, event: Event) {
+//   if (event.target) {
+//     const origin = event.target as HTMLElement;
 
-    // Prevent event echo and each element preventing the other from scrolling
-    if (
-      emitter === "minimap" &&
-      origin.classList.contains("experimentStream")
-    ) {
-      return;
-    }
-    if (emitter === "stream" && origin.classList.contains("minimap")) {
-      return;
-    }
+//     // Prevent event echo and each element preventing the other from scrolling
+//     if (
+//       emitter === "minimap" &&
+//       origin.classList.contains("experimentStream")
+//     ) {
+//       return;
+//     }
+//     if (emitter === "stream" && origin.classList.contains("minimap")) {
+//       return;
+//     }
 
-    const { scrollLeft, scrollWidth, clientWidth, offsetWidth } = origin;
+//     const { scrollLeft, scrollWidth, clientWidth, offsetWidth } = origin;
 
-    let target: Element | null = null;
-    if (emitter === "minimap") {
-      target = origin.nextElementSibling;
-    }
-    if (emitter === "stream") {
-      target = origin.previousElementSibling;
-    }
+//     let target: Element | null = null;
+//     if (emitter === "minimap") {
+//       target = origin.nextElementSibling;
+//     }
+//     if (emitter === "stream") {
+//       target = origin.previousElementSibling;
+//     }
 
-    // console.log("origin", origin);
-    // console.log("target", target);
+//     // console.log("origin", origin);
+//     // console.log("target", target);
 
-    target!.scrollLeft =
-      ((target!.scrollWidth - clientWidth) * scrollLeft) /
-      (scrollWidth - clientWidth);
-    // https://github.com/metawin-m/vue-scroll-sync/blob/master/src/ScrollSync.vue
-  }
-}
+//     target!.scrollLeft =
+//       ((target!.scrollWidth - clientWidth) * scrollLeft) /
+//       (scrollWidth - clientWidth);
+//     // https://github.com/metawin-m/vue-scroll-sync/blob/master/src/ScrollSync.vue
+//   }
+// }
 
-export function performScroll(
-  emitter: string,
-  group: string,
-  scrollLeft: number,
-  scrollWidth: number,
-  clientWidth: number,
-  offsetWidth: number,
-  elements: { [key: string]: HTMLElement | null }
-) {
-  // console.log("handleScrollSync");
-  // console.log({
-  //   emitter: emitter,
-  //   group: group,
-  //   scrollLeft: scrollLeft,
-  //   scrollWidth: scrollWidth,
-  //   clientwidth: clientWidth,
-  //   offsetWidth: offsetWidth,
-  // });
-  // console.log(scrollTarget.value);
-  // const targetType: string = emitter === "minimap" ? "Stream" : "Minimap";
-  // const target: string = `${group}${targetType
-  //   .charAt(0)
-  //   .toUpperCase()}${targetType.slice(1)}`;
-  // console.log(target);
-  let target: HTMLElement | null = null;
+// export function performScroll(
+//   emitter: string,
+//   group: string,
+//   scrollLeft: number,
+//   scrollWidth: number,
+//   clientWidth: number,
+//   offsetWidth: number,
+//   elements: { [key: string]: HTMLElement | null }
+// ) {
+//   // console.log("handleScrollSync");
+//   // console.log({
+//   //   emitter: emitter,
+//   //   group: group,
+//   //   scrollLeft: scrollLeft,
+//   //   scrollWidth: scrollWidth,
+//   //   clientwidth: clientWidth,
+//   //   offsetWidth: offsetWidth,
+//   // });
+//   // console.log(scrollTarget.value);
+//   // const targetType: string = emitter === "minimap" ? "Stream" : "Minimap";
+//   // const target: string = `${group}${targetType
+//   //   .charAt(0)
+//   //   .toUpperCase()}${targetType.slice(1)}`;
+//   // console.log(target);
 
-  if (emitter === "minimap") {
-    if (group === "warmup") {
-      target = elements.ws;
-    } else if (group === "method") {
-      target = elements.ms;
-    } else if (group === "hypothesis") {
-      target = elements.hs;
-    } else if (group === "rollbacks") {
-      target = elements.rs;
-    }
-  } else if (emitter === "stream") {
-    if (group === "warmup") {
-      target = elements.wm;
-    } else if (group === "method") {
-      target = elements.mm;
-    } else if (group === "hypothesis") {
-      target = elements.hm;
-    } else if (group === "rollbacks") {
-      target = elements.rm;
-    }
-  }
+//   console.log("performScroll");
+//   console.log(elements);
 
-  if (target) {
-    target.scrollLeft =
-      ((target!.scrollWidth - clientWidth) * scrollLeft) /
-      (scrollWidth - clientWidth);
-    // https://github.com/metawin-m/vue-scroll-sync/blob/master/src/ScrollSync.vue
-  }
-}
+//   let target: HTMLElement | null = null;
+//   let origin: HTMLElement | null = null;
+
+//   if (emitter === "minimap") {
+//     if (group === "warmup") {
+//       target = elements.ws;
+//       origin = elements.wm;
+//     } else if (group === "method") {
+//       target = elements.ms;
+//       origin = elements.mm;
+//     } else if (group === "hypothesis") {
+//       target = elements.hs;
+//       origin = elements.hm;
+//     } else if (group === "rollbacks") {
+//       target = elements.rs;
+//       origin = elements.rm;
+//     }
+//   } else if (emitter === "stream") {
+//     console.log("emitter is a stream");
+//     if (group === "warmup") {
+//       target = elements.wm;
+//       origin = elements.ws;
+//     } else if (group === "method") {
+//       console.log("group is method");
+//       target = elements.mm;
+//       origin = elements.ms;
+//       console.log(target);
+//     } else if (group === "hypothesis") {
+//       target = elements.hm;
+//       origin = elements.hs;
+//     } else if (group === "rollbacks") {
+//       target = elements.rm;
+//       origin = elements.rs;
+//     }
+//   }
+
+//   // if (origin) {
+//   //   origin.onscroll = null;
+//   // }
+
+//   if (target) {
+//     target.removeEventListener("scroll", handleMinimapScroll);
+//     target.scrollLeft =
+//       ((target!.scrollWidth - clientWidth) * scrollLeft) /
+//       (scrollWidth - clientWidth);
+//     // https://github.com/metawin-m/vue-scroll-sync/blob/master/src/ScrollSync.vue
+//     // target.onscroll = null;
+//   }
+// }
 
 // Not exported
 function getStarterType(
