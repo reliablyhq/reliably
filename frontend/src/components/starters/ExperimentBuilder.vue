@@ -1477,11 +1477,12 @@ function updateFullModeConfiguration(
 // const rollbacksMinimap = ref<InstanceType<typeof BuilderMinimap> | null>(null);
 // const rollbacksStream = ref<HTMLElement | null>(null);
 
-const scrollElements = ref<{ [key: string]: HTMLElement[] }>({});
+const scrollElements = ref<InstanceType<typeof ScrollSync>[]>([]);
 
 function addScrollElementRef(element: any) {
-  console.log("addScrollElementRef");
-  console.log(element);
+  if (scrollElements.value.indexOf(element) === -1) {
+    scrollElements.value.push(element);
+  }
 }
 
 function handleScrollSync(
@@ -1492,7 +1493,18 @@ function handleScrollSync(
   clientWidth: number,
   offsetWidth: number
 ) {
+  console.log("handleScrollSync");
   console.log(`emitter: ${emitter} | group: ${group}`);
+  scrollElements.value.forEach((element) => {
+    element.reactToScroll(
+      emitter,
+      group,
+      scrollLeft,
+      scrollWidth,
+      clientWidth,
+      offsetWidth
+    );
+  });
   // const elements: {
   //   [key: string]: HTMLElement | null;
   // } = {
