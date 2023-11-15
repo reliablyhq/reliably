@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, Dict, List, Literal
 
-from pydantic import UUID4, ConfigDict, Field
+from pydantic import UUID4, ConfigDict, Field, HttpUrl
 
 from reliably_app.schemas import BaseSchema
 
@@ -52,6 +52,7 @@ class CatalogItemSpecRelatedTarget(BaseSchema):
 class CatalogStarterCardItemSpec(BaseSchema):
     provider: Literal["reliably/starter-card"] = "reliably/starter-card"
     definition_id: UUID4
+    logo: HttpUrl | None = None
     content: str
 
 
