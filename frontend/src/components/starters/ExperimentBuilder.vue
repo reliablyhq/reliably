@@ -1468,15 +1468,6 @@ function updateFullModeConfiguration(
   }
 }
 
-// const warmupMinimap = ref<InstanceType<typeof BuilderMinimap> | null>(null);
-// const warmupStream = ref<HTMLElement | null>(null);
-// const methodMinimap = ref<InstanceType<typeof BuilderMinimap> | null>(null);
-// const methodStream = ref<HTMLElement | null>(null);
-// const hypothesisMinimap = ref<InstanceType<typeof BuilderMinimap> | null>(null);
-// const hypothesisStream = ref<HTMLElement | null>(null);
-// const rollbacksMinimap = ref<InstanceType<typeof BuilderMinimap> | null>(null);
-// const rollbacksStream = ref<HTMLElement | null>(null);
-
 const scrollElements = ref<InstanceType<typeof ScrollSync>[]>([]);
 
 function addScrollElementRef(element: any) {
@@ -1493,8 +1484,6 @@ function handleScrollSync(
   clientWidth: number,
   offsetWidth: number
 ) {
-  console.log("handleScrollSync");
-  console.log(`emitter: ${emitter} | group: ${group}`);
   scrollElements.value.forEach((element) => {
     element.reactToScroll(
       emitter,
@@ -1505,64 +1494,7 @@ function handleScrollSync(
       offsetWidth
     );
   });
-  // const elements: {
-  //   [key: string]: HTMLElement | null;
-  // } = {
-  //   wm: warmupMinimap.value!.minimap,
-  //   ws: warmupStream.value,
-  //   mm: methodMinimap.value!.minimap,
-  //   ms: methodStream.value,
-  //   hm: hypothesisMinimap.value!.minimap,
-  //   hs: hypothesisStream.value,
-  //   rm: rollbacksMinimap.value!.minimap,
-  //   rs: rollbacksStream.value,
-  // };
-
-  // console.log("methodMinimap");
-  // console.log(methodMinimap.value!.minimap);
-
-  // performScroll(
-  //   emitter,
-  //   group,
-  //   scrollLeft,
-  //   scrollWidth,
-  //   clientWidth,
-  //   offsetWidth,
-  //   elements
-  // );
 }
-
-// function handleStreamScroll(group: string, event: Event) {
-//   console.log("handle stream scroll");
-//   const { scrollLeft, scrollWidth, clientWidth, offsetWidth } =
-//     event.target as HTMLElement;
-
-//   console.log("method minimap", methodMinimap.value);
-//   console.log("method stream", methodStream.value);
-
-//   const elements: {
-//     [key: string]: HTMLElement | null;
-//   } = {
-//     wm: warmupMinimap.value!.minimap,
-//     ws: warmupStream.value,
-//     mm: methodMinimap.value!.minimap,
-//     ms: methodStream.value,
-//     hm: hypothesisMinimap.value!.minimap,
-//     hs: hypothesisStream.value,
-//     rm: rollbacksMinimap.value!.minimap,
-//     rs: rollbacksStream.value,
-//   };
-
-//   performScroll(
-//     "stream",
-//     group,
-//     scrollLeft,
-//     scrollWidth,
-//     clientWidth,
-//     offsetWidth,
-//     elements
-//   );
-// }
 
 onMounted(async () => {
   isLoading.value = true;

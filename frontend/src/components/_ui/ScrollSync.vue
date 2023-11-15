@@ -41,20 +41,11 @@ function reactToScroll(
   offsetWidth: number
 ) {
   if (emitter !== id.value && scrollGroup === group.value) {
-    console.log(
-      `reactToScroll for ${id.value} with emitter ${emitter} and group ${scrollGroup}`
-    );
-    console.log("the container before removeEventListener");
-    console.log(scrollContainer.value!.onscroll);
-    // scrollContainer.value!.removeEventListener("scroll", yolo);
     scrollContainer.value!.onscroll = null;
-    console.log("the container after removeEventListener");
-    console.log(scrollContainer.value!.onscroll);
     scrollContainer.value!.scrollLeft =
       ((scrollContainer.value!.scrollWidth - clientWidth) * scrollLeft) /
       (scrollWidth - clientWidth);
     // https://github.com/metawin-m/vue-scroll-sync/blob/master/src/ScrollSync.vue
-    // scrollContainer.value!.addEventListener("scroll", yolo);
     window.requestAnimationFrame(() => {
       // requestAnimationFrame makes sure we're done scrolling
       // before re-attaching event listeners.
@@ -83,27 +74,13 @@ function handleScroll(event: Event) {
   }
 }
 
-function yolo() {
-  console.log("I'm yolo");
-}
-
 onMounted(() => {
   id.value = uuid();
   if (scrollWrapper.value) {
     scrollContainer.value = (scrollWrapper.value! as HTMLElement)
       .firstElementChild as HTMLElement;
 
-    // scrollContainer.value.addEventListener("scroll", yolo);
-    // scrollContainer.value.addEventListener("scroll", handleScroll);
     scrollContainer.value.onscroll = handleScroll;
-    console.log("the container after event listener is added");
-    console.log(scrollContainer.value.onscroll);
-    console.log(scrollContainer.value);
   }
-
-  // (scrollWrapper.value! as HTMLElement).firstElementChild().addEventListener(
-  // "scroll",
-  // handleScroll
-  // );
 });
 </script>
