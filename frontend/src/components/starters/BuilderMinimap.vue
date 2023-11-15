@@ -105,7 +105,7 @@ onMounted(() => {
   // left: 0;
 
   display: block;
-  height: var(--space-large);
+  // height: var(--space-large);
   width: 100%;
   overflow: auto;
   padding: var(--space-small);
