@@ -4,26 +4,7 @@
     :class="{ 'minimapActivity--vertical': isVertical }"
     ref="item"
   >
-    <span v-if="isVertical">
-      <ActivityFormStatus :array="activity.fieldsStatus" :in-minimap="true" />
-      <span
-        v-if="isNameTooLong"
-        class="minimapActivity__name"
-        :title="meta.name"
-      >
-        {{ displayedName }}
-      </span>
-      <span v-else class="minimapActivity__name">{{ displayedName }}</span>
-      <span
-        class="minimapActivity__type"
-        :class="activityTypeClass"
-        :title="capitalizedType"
-      >
-        <span role="decoration">{{ meta.type.charAt(0) }}</span>
-        <span class="screen-reader-text">{{ meta.type }}</span>
-      </span>
-    </span>
-    <button v-else @click.prevent="handleClick">
+    <button @click.prevent="handleClick">
       <ActivityFormStatus :array="activity.fieldsStatus" :in-minimap="true" />
       <span
         v-if="isNameTooLong"
@@ -99,17 +80,51 @@ function handleClick() {
     item.value?.parentElement?.children,
     item.value
   );
-  const ancestor = item.value?.closest(".scrollSync");
-  const sibling = ancestor?.nextElementSibling;
-  const stream = sibling?.firstElementChild;
-  const list = sibling?.querySelector(".streamDraggable")?.children;
-  const target = list?.[index];
-  const leftPos = (target as HTMLElement).offsetLeft;
-  stream!.scrollTo({
-    top: 0,
-    left: leftPos,
-    behavior: "smooth",
-  });
+  if (isVertical && isVertical.value) {
+    const parentEl = item.value?.closest(".workflowOverview__stream");
+    const parentIndex = Array.prototype.indexOf.call(
+      parentEl?.parentElement?.children,
+      parentEl
+    );
+    const overview = item.value?.closest(".workflowOverview");
+    const streams = overview?.nextElementSibling?.querySelector(
+      ".experimentWorkflow"
+    )?.children;
+    const stream = streams?.[parentIndex];
+    const wrapper = stream?.querySelector(".experimentStream");
+    const list = stream?.querySelector(".streamDraggable")?.children;
+    const target = list?.[index];
+    const topPos =
+      (stream as HTMLElement).getBoundingClientRect().top -
+      document.body.getBoundingClientRect().top;
+    const leftPos = (target as HTMLElement).offsetLeft;
+    window.requestAnimationFrame(() => {
+      window.scrollTo({
+        top: topPos,
+        left: 0,
+        behavior: "smooth",
+      });
+    });
+    window.requestAnimationFrame(() => {
+      wrapper!.scrollTo({
+        top: 0,
+        left: leftPos,
+        behavior: "smooth",
+      });
+    });
+  } else {
+    const ancestor = item.value?.closest(".scrollSync");
+    const sibling = ancestor?.nextElementSibling;
+    const stream = sibling?.firstElementChild;
+    const list = sibling?.querySelector(".streamDraggable")?.children;
+    const target = list?.[index];
+    const leftPos = (target as HTMLElement).offsetLeft;
+    stream!.scrollTo({
+      top: 0,
+      left: leftPos,
+      behavior: "smooth",
+    });
+  }
 }
 
 onMounted(() => {
@@ -121,8 +136,7 @@ onMounted(() => {
 .minimapActivity {
   position: relative;
 
-  > button,
-  > span {
+  > button {
     all: unset;
 
     display: inline-flex;
@@ -133,9 +147,6 @@ onMounted(() => {
 
     background-color: white;
     border-radius: var(--border-radius-s);
-  }
-
-  > button {
     cursor: pointer;
   }
 
