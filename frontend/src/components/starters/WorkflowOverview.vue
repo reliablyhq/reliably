@@ -21,7 +21,7 @@
             <MinimapItem
               v-for="activity in warmupActivities"
               :activity="activity"
-              :vertical="true"
+              :is-vertical="true"
               :key="activity.suffix"
             />
           </ul>
@@ -32,7 +32,7 @@
             <MinimapItem
               v-for="activity in turbulenceActivities"
               :activity="activity"
-              :vertical="true"
+              :is-vertical="true"
               :key="activity.suffix"
             />
           </ul>
@@ -43,7 +43,7 @@
             <MinimapItem
               v-for="activity in verificationActivities"
               :activity="activity"
-              :vertical="true"
+              :is-vertical="true"
               :key="activity.suffix"
             />
           </ul>
@@ -54,7 +54,7 @@
             <MinimapItem
               v-for="activity in rollbacksActivities"
               :activity="activity"
-              :vertical="true"
+              :is-vertical="true"
               :key="activity.suffix"
             />
           </ul>

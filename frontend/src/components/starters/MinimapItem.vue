@@ -1,10 +1,29 @@
 <template>
   <li
     class="minimapActivity"
-    :class="{ 'minimapActivity--vertical': vertical }"
+    :class="{ 'minimapActivity--vertical': isVertical }"
     ref="item"
   >
-    <button @click.prevent="handleClick">
+    <span v-if="isVertical">
+      <ActivityFormStatus :array="activity.fieldsStatus" :in-minimap="true" />
+      <span
+        v-if="isNameTooLong"
+        class="minimapActivity__name"
+        :title="meta.name"
+      >
+        {{ displayedName }}
+      </span>
+      <span v-else class="minimapActivity__name">{{ displayedName }}</span>
+      <span
+        class="minimapActivity__type"
+        :class="activityTypeClass"
+        :title="capitalizedType"
+      >
+        <span role="decoration">{{ meta.type.charAt(0) }}</span>
+        <span class="screen-reader-text">{{ meta.type }}</span>
+      </span>
+    </span>
+    <button v-else @click.prevent="handleClick">
       <ActivityFormStatus :array="activity.fieldsStatus" :in-minimap="true" />
       <span
         v-if="isNameTooLong"
@@ -37,9 +56,9 @@ import type { TemplateActivity, Activity } from "@/types/ui-types";
 
 const props = defineProps<{
   activity: TemplateActivity;
-  vertical?: boolean;
+  isVertical?: boolean;
 }>();
-const { activity } = toRefs(props);
+const { activity, isVertical } = toRefs(props);
 
 const item = ref<HTMLElement | null>(null);
 
@@ -102,10 +121,11 @@ onMounted(() => {
 .minimapActivity {
   position: relative;
 
-  button {
+  > button,
+  > span {
     all: unset;
 
-    display: flex;
+    display: inline-flex;
     flex-direction: row-reverse;
     align-items: center;
     gap: 0.6rem;
@@ -113,6 +133,9 @@ onMounted(() => {
 
     background-color: white;
     border-radius: var(--border-radius-s);
+  }
+
+  > button {
     cursor: pointer;
   }
 
