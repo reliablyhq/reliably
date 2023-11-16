@@ -25,6 +25,7 @@
       @update-assistant="updateAssistant"
     />
     <div class="builder__form">
+      <WorkflowOverview :workflow="fullModeTemplate" />
       <div>
         <section class="experimentWorkflow">
           <div ref="warmupWrapper">
@@ -468,6 +469,7 @@ import BuilderStream from "@/components/starters/BuilderStream.vue";
 import BuilderMinimap from "@/components/starters/BuilderMinimap.vue";
 import BuilderAssistant from "@/components/starters/BuilderAssistant.vue";
 import RelatedActivitiesModal from "@/components/starters/RelatedActivitiesModal.vue";
+import WorkflowOverview from "@/components/starters/WorkflowOverview.vue";
 import ProbeTolerance from "@/components/starters/ProbeTolerance.vue";
 
 import AssistantButton from "@/components/_ui/AssistantButton.vue";
@@ -1536,6 +1538,10 @@ onMounted(async () => {
 
   > section + section {
     margin-top: var(--space-large);
+  }
+
+  &__form {
+    position: relative;
   }
 
   &__view {

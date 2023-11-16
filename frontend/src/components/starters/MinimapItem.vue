@@ -1,5 +1,9 @@
 <template>
-  <li class="minimapActivity" ref="item">
+  <li
+    class="minimapActivity"
+    :class="{ 'minimapActivity--vertical': vertical }"
+    ref="item"
+  >
     <button @click.prevent="handleClick">
       <ActivityFormStatus :array="activity.fieldsStatus" :in-minimap="true" />
       <span
@@ -33,6 +37,7 @@ import type { TemplateActivity, Activity } from "@/types/ui-types";
 
 const props = defineProps<{
   activity: TemplateActivity;
+  vertical?: boolean;
 }>();
 const { activity } = toRefs(props);
 
@@ -158,6 +163,18 @@ onMounted(() => {
     width: var(--space-medium);
 
     background-color: var(--grey-600);
+  }
+}
+
+.minimapActivity--vertical + .minimapActivity--vertical {
+  &::before {
+    top: 0;
+    left: 1.4rem;
+
+    height: var(--space-small);
+    width: 0.1rem;
+
+    transform: translateY(-100%);
   }
 }
 </style>
