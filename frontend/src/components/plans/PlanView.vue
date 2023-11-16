@@ -89,6 +89,12 @@
             >
               <ReliablyLogo title="Reliably Environment" />
               <a
+                v-if="env"
+                :href="`/environments/view/?id=${p.definition.environment!.id}`"
+                >{{ env.name }}</a
+              >
+              <a
+                v-else
                 :href="`/environments/view/?id=${p.definition.environment!.id}`"
                 >{{ shortenUuid(p.definition.environment!.id) }}</a
               >
@@ -205,8 +211,13 @@ import { shortenUuid } from "@/utils/strings";
 import { getPlanLastRun, getPlanNextRun } from "@/utils/plans";
 
 import type { Deployment } from "@/types/deployments";
-import type { Plan, PlanGitHubEnvironment } from "@/types/plans";
+import type {
+  Plan,
+  PlanGitHubEnvironment,
+  PlanReliablyEnvironment,
+} from "@/types/plans";
 import type { Integration } from "@/types/integrations";
+import type { Execution } from "@/types/executions";
 import type { Notification, MultiButtonOption } from "@/types/ui-types";
 import type { PagerData } from "@/types/pager";
 
@@ -218,6 +229,7 @@ import {
   pausePlan,
   resumePlan,
   rerunPlan,
+  getEnvironmentName,
 } from "@/stores/plans";
 import { experiment, fetchExperiment } from "@/stores/experiments";
 import { integration, fetchIntegration } from "@/stores/integrations";
@@ -237,7 +249,6 @@ import ExecutionPreview from "@/components/executions/ExecutionPreview.vue";
 import GithubLogo from "@/components/svg/GithubLogo.vue";
 import ReliablyLogo from "@/components/svg/ReliablyRLogo.vue";
 import HelpCircle from "@/components/svg/HelpCircle.vue";
-import type { Execution } from "@/types/executions";
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
@@ -380,6 +391,19 @@ const getDeployment = async () => {
     deploymentName.value = p.value?.definition.deployment.deployment_id!;
   }
 };
+
+const env = ref<{ provider: string; name: string } | null>(null);
+async function getEnvName() {
+  if (p.value!.definition.environment && p.value!.definition.environment.id) {
+    const e = await getEnvironmentName(
+      (p.value!.definition.environment as PlanReliablyEnvironment).id!,
+      (p.value!.definition.environment as PlanReliablyEnvironment).provider
+    );
+    if (e) {
+      env.value = e;
+    }
+  }
+}
 
 const cliCommand = computed<string>(() => {
   if (p.value!.definition.environment && p.value!.definition.environment.id) {
@@ -602,6 +626,7 @@ onMounted(async () => {
   setTitleTag();
   getLastNext();
   await getDeployment();
+  await getEnvName();
   await buildIntegrationsList();
   await buildExperimentsList();
   if (p.value?.executions_count) {
