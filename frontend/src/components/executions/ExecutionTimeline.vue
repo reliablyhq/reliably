@@ -76,7 +76,7 @@ const isSSHBeforeComplete = ref<boolean>(false);
 function addSSHBeforeEndedEvent() {
   let end = ssBeforeEvents[ssBeforeEvents.length - 1].date;
   ssBeforeEvents.push({
-    title: "Steady States (Before Method) Probes Ended",
+    title: "Verification (Before Turbulence) Probes Ended",
     subtitle: "Info",
     date: end,
     type: "info",
@@ -91,7 +91,7 @@ const isSSHDuringComplete = ref<boolean>(false);
 function addSSHDuringEndedEvent() {
   let end = ssDuringEvents[ssDuringEvents.length - 1].date;
   ssDuringEvents.push({
-    title: "Steady States (During Method) Probes Ended",
+    title: "Verification (During Turbulence) Probes Ended",
     subtitle: "Info",
     date: end,
     type: "info",
@@ -108,7 +108,7 @@ function addMethodEndedEvent() {
   if (execEvents.length) {
     let methodEnd = execEvents[execEvents.length - 1].date;
     execEvents.push({
-      title: "Method Ended",
+      title: "Turbulence Ended",
       subtitle: "Info",
       date: methodEnd,
       type: "info",
@@ -122,7 +122,7 @@ const isSSHAfterComplete = ref<boolean>(false);
 function addSSHAfterEndedEvent() {
   let end = ssAfterEvents[ssAfterEvents.length - 1].date;
   ssAfterEvents.push({
-    title: "Steady States (After Method) Probes Ended",
+    title: "Verification (After Turbulence) Probes Ended",
     subtitle: "Info",
     date: end,
     type: "info",
@@ -384,7 +384,7 @@ const buildTimeline = () => {
       });
       let start = ssBeforeEvents[0].date;
       ssBeforeEvents.unshift({
-        title: "Starting Steady States (Before Method) Probes",
+        title: "Starting Verification (Before Turbulence) Probes",
         subtitle: "Info",
         date: start,
         type: "info",
@@ -535,7 +535,7 @@ const buildTimeline = () => {
     });
     let start = ssDuringEvents[0].date;
     ssDuringEvents.unshift({
-      title: "Starting Steady States (During Method) Probes",
+      title: "Starting Verification (During Turbulence) Probes",
       subtitle: "Info",
       date: start,
       type: "info",
@@ -550,7 +550,7 @@ const buildTimeline = () => {
     });
     let start = tmpExecEvents[0].date;
     execEvents.push({
-      title: "Starting Method",
+      title: "Starting Turbulence",
       subtitle: "Info",
       date: start,
       type: "info",
@@ -637,7 +637,7 @@ const buildTimeline = () => {
       });
       let start = ssAfterEvents[0].date;
       ssAfterEvents.unshift({
-        title: "Starting Steady States (After Method) Probes",
+        title: "Starting Verification (After Turbulence) Probes",
         subtitle: "Info",
         date: start,
         type: "info",
