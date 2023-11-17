@@ -31,7 +31,7 @@
           @click.prevent="saveEdit"
           class="activityHeader__save button button--icon"
         >
-          <span class="screen-reader-text">Save</span><EditIcon />
+          <span class="screen-reader-text">Save</span><CheckIcon />
         </button>
       </h2>
       <h2 v-else class="activityHeader__title">
@@ -62,11 +62,16 @@ const props = defineProps<{
   activity: Activity;
   isBackground?: boolean;
   isEditable?: boolean;
+  editInfo?: { block: string; index: number };
 }>();
-const { activity, isBackground, isEditable } = toRefs(props);
+const { activity, isBackground, isEditable, editInfo } = toRefs(props);
+
+const emit = defineEmits<{
+  (e: "update-title", title: string, block: string, index: number): void;
+}>();
 
 const breakableName = computed<string>(() => {
-  return activity.value.name.replaceAll("_", "_<wbr>");
+  return newTitle.value.replaceAll("_", "_<wbr>").replaceAll("-", "-<wbr>");
 });
 
 const classType = computed<string>(() => {
@@ -87,6 +92,12 @@ function cancelEdit() {
 
 function saveEdit() {
   console.log("save activity title");
+  emit(
+    "update-title",
+    newTitle.value,
+    editInfo!.value!.block,
+    editInfo!.value!.index
+  );
   isEditing.value = false;
 }
 

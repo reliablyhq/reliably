@@ -66,6 +66,7 @@
                     :template="(temp as Template)"
                     @add-activity="addActivity"
                     @remove-activity="removeActivity"
+                    @update-activity-title="updateActivityTitle"
                     @handle-drag="handleDragEvent"
                     @drag-start="onDragStart"
                     @update-configuration="updateFullModeConfiguration"
@@ -117,6 +118,7 @@
                     :template="(temp as Template)"
                     @add-activity="addActivity"
                     @remove-activity="removeActivity"
+                    @update-activity-title="updateActivityTitle"
                     @handle-drag="handleDragEvent"
                     @drag-start="onDragStart"
                     @update-configuration="updateFullModeConfiguration"
@@ -177,6 +179,7 @@
                     :template="(temp as Template)"
                     @add-activity="addActivity"
                     @remove-activity="removeActivity"
+                    @update-activity-title="updateActivityTitle"
                     @handle-drag="handleDragEvent"
                     @drag-start="onDragStart"
                     @update-configuration="updateFullModeConfiguration"
@@ -243,6 +246,7 @@
                     :template="(temp as Template)"
                     @add-activity="addActivity"
                     @remove-activity="removeActivity"
+                    @update-activity-title="updateActivityTitle"
                     @handle-drag="handleDragEvent"
                     @drag-start="onDragStart"
                     @update-configuration="updateFullModeConfiguration"
@@ -286,7 +290,7 @@
         </button>
       </section>
     </div>
-    <div v-if="false">
+    <div v-if="true">
       <div>EXPERIMENT</div>
       <pre style="background-color: rgb(157, 244, 199)">{{
         JSON.stringify(experiment, null, 2)
@@ -1070,6 +1074,20 @@ function removeActivity(from: string, index: number) {
   if (activity !== null) {
     const args = activity?.provider.arguments as { [key: string]: string };
     removeUnusedArguments(args);
+  }
+}
+
+function updateActivityTitle(title: string, block: string, index: number) {
+  console.log("received by builder", title, block, index);
+  if (block === "warmup") {
+    experiment.value!.method![index].name = title;
+  } else if (block === "method") {
+    const indexInExperiment = index + fullModeTemplate.value.warmup.length;
+    experiment.value!.method![indexInExperiment].name = title;
+  } else if (block === "hypothesis") {
+    experiment.value!["steady-state-hypothesis"]!.probes![index].name = title;
+  } else if (block === "rollbacks") {
+    experiment.value!.rollbacks![index].name = title;
   }
 }
 
