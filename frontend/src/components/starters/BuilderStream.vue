@@ -238,7 +238,6 @@ function removeActivity(from: string, index: number) {
 }
 
 function updateActivityTitle(title: string, block: string, index: number) {
-  console.log("received by stream", title, block, index);
   emit("update-activity-title", title, block, index);
 }
 

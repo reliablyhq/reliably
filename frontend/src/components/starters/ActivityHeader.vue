@@ -91,7 +91,6 @@ function cancelEdit() {
 }
 
 function saveEdit() {
-  console.log("save activity title");
   emit(
     "update-title",
     newTitle.value,

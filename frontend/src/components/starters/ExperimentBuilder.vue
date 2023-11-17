@@ -290,14 +290,14 @@
         </button>
       </section>
     </div>
-    <div v-if="true">
+    <div v-if="false">
       <div>EXPERIMENT</div>
-      <pre style="background-color: rgb(157, 244, 199)">{{
+      <pre style="background-color: rgb(157, 244, 199); overflow: auto">{{
         JSON.stringify(experiment, null, 2)
       }}</pre>
       <div>END EXPERIMENT</div>
       <div>TEMPLATE</div>
-      <pre style="background-color: rgb(221, 208, 236)">{{
+      <pre style="background-color: rgb(221, 208, 236); overflow: auto">{{
         JSON.stringify(fullModeTemplate, null, 2)
       }}</pre>
       <div>END TEMPLATE</div>
@@ -1078,7 +1078,6 @@ function removeActivity(from: string, index: number) {
 }
 
 function updateActivityTitle(title: string, block: string, index: number) {
-  console.log("received by builder", title, block, index);
   if (block === "warmup") {
     experiment.value!.method![index].name = title;
   } else if (block === "method") {
