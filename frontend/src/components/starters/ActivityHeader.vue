@@ -18,8 +18,31 @@
           Background
         </span>
       </div>
-      <h2 class="activityHeader__title">
-        <code v-html="breakableName"></code>
+      <h2
+        v-if="isEditing"
+        class="activityHeader__title activityHeader__title--edit"
+      >
+        <input type="text" v-model="newTitle" /><button
+          @click.prevent="cancelEdit"
+          class="activityHeader__cancel button button--icon"
+        >
+          <span class="screen-reader-text">Cancel</span> <XIcon /></button
+        ><button
+          @click.prevent="saveEdit"
+          class="activityHeader__save button button--icon"
+        >
+          <span class="screen-reader-text">Save</span><EditIcon />
+        </button>
+      </h2>
+      <h2 v-else class="activityHeader__title">
+        <code v-html="breakableName"></code>&nbsp;<button
+          v-if="isEditable"
+          @click.prevent="openEdit"
+          class="activityHeader__edit button button--icon"
+        >
+          <span class="screen-reader-text">Edit activity title</span>
+          <EditIcon />
+        </button>
       </h2>
       <div class="activityHeader__description">{{ activity.description }}</div>
     </div>
@@ -27,15 +50,20 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, computed } from "vue";
+import { toRefs, computed, ref, onMounted } from "vue";
 import type { Activity } from "@/types/ui-types";
 import ActivityLogo from "@/components/starters/ActivityLogo.vue";
+
+import EditIcon from "@/components/svg/EditIcon.vue";
+import XIcon from "@/components/svg/XIcon.vue";
+import CheckIcon from "@/components/svg/CheckIcon.vue";
 
 const props = defineProps<{
   activity: Activity;
   isBackground?: boolean;
+  isEditable?: boolean;
 }>();
-const { activity, isBackground } = toRefs(props);
+const { activity, isBackground, isEditable } = toRefs(props);
 
 const breakableName = computed<string>(() => {
   return activity.value.name.replaceAll("_", "_<wbr>");
@@ -43,6 +71,27 @@ const breakableName = computed<string>(() => {
 
 const classType = computed<string>(() => {
   return `activityHeader__type activityHeader__type--${activity.value.type}`;
+});
+
+const isEditing = ref<boolean>(false);
+const newTitle = ref<string>("");
+
+function openEdit() {
+  isEditing.value = true;
+}
+
+function cancelEdit() {
+  newTitle.value = activity.value.name;
+  isEditing.value = false;
+}
+
+function saveEdit() {
+  console.log("save activity title");
+  isEditing.value = false;
+}
+
+onMounted(() => {
+  newTitle.value = activity.value.name;
 });
 </script>
 
@@ -111,6 +160,78 @@ const classType = computed<string>(() => {
 
       background-color: transparent;
       border: none;
+    }
+
+    .activityHeader__edit,
+    .activityHeader__cancel,
+    .activityHeader__save {
+      height: 2.2rem;
+      width: 2.2rem;
+
+      svg {
+        height: 1.4rem;
+      }
+    }
+
+    .activityHeader__edit {
+      pointer-events: none;
+
+      opacity: 0;
+    }
+
+    input {
+      display: block;
+      width: calc(100% - 5rem);
+      padding: 0.2rem 0.5em;
+
+      background-color: var(--form-input-background);
+      border: 0.1rem solid var(--form-input-border);
+      border-radius: var(--border-radius-m);
+
+      color: var(--text-color);
+      font-family: var(--body-font);
+      font-size: 1.6rem;
+
+      &:focus {
+        outline: 2px solid var(--form-input-focus);
+      }
+    }
+
+    .activityHeader__cancel {
+      background-color: var(--red-100);
+
+      color: var(--red-600);
+
+      &:hover {
+        background-color: var(--red-200);
+
+        color: var(--red-800);
+      }
+    }
+    .activityHeader__save {
+      background-color: var(--green-200);
+
+      color: var(--green-600);
+
+      &:hover {
+        background-color: var(--green-300);
+
+        color: var(--green-800);
+      }
+    }
+
+    &:hover {
+      .activityHeader__edit {
+        pointer-events: all;
+
+        opacity: 1;
+      }
+    }
+
+    &--edit {
+      display: flex;
+      gap: 0.6rem;
+      padding-top: 0.5rem;
     }
   }
 

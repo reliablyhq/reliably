@@ -51,6 +51,7 @@
             <ActivityHeader
               :activity="getActivityMeta(element)"
               :isBackground="element.background"
+              :is-editable="true"
             />
             <span class="activitySettings__chevron"><ChevronDown /></span>
             <button
