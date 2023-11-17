@@ -51,7 +51,12 @@
 
 <script setup lang="ts">
 import { toRefs, computed, ref, onMounted } from "vue";
+import { useStore } from "@nanostores/vue";
+
+import { experiment } from "@/stores/experiments";
+
 import type { Activity } from "@/types/ui-types";
+
 import ActivityLogo from "@/components/starters/ActivityLogo.vue";
 
 import EditIcon from "@/components/svg/EditIcon.vue";
@@ -100,8 +105,46 @@ function saveEdit() {
   isEditing.value = false;
 }
 
+function getActualTitle() {
+  if (isEditable?.value) {
+    const exp = useStore(experiment);
+    if (exp.value) {
+      let savedTitle: string = "";
+      if (editInfo!.value!.block === "warmup") {
+        savedTitle = exp.value.definition.method![editInfo!.value!.index].name;
+      } else if (editInfo!.value!.block === "method") {
+        const expExtensions = exp.value.definition.extensions;
+        const index = expExtensions?.findIndex((ext) => {
+          return ext.name === "reliablyui";
+        });
+        if (index) {
+          const reliablyUiExt = expExtensions![index];
+          const numberOfWarmupActivities = reliablyUiExt.workflow.warmup.length;
+          savedTitle =
+            exp.value.definition.method![
+              editInfo!.value!.index + numberOfWarmupActivities
+            ].name;
+        }
+      } else if (editInfo!.value!.block === "hypothesis") {
+        savedTitle =
+          exp.value.definition["steady-state-hypothesis"]!.probes![
+            editInfo!.value!.index
+          ].name;
+      } else if (editInfo!.value!.block === "rollbacks") {
+        savedTitle =
+          exp.value.definition.rollbacks![editInfo!.value!.index].name;
+      }
+
+      if (savedTitle !== "") {
+        newTitle.value = savedTitle;
+      }
+    }
+  }
+}
+
 onMounted(() => {
   newTitle.value = activity.value.name;
+  getActualTitle();
 });
 </script>
 
