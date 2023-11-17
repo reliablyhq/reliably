@@ -51,6 +51,9 @@
             <ActivityHeader
               :activity="getActivityMeta(element)"
               :isBackground="element.background"
+              :is-editable="true"
+              :edit-info="{ block: name, index: index }"
+              @update-title="updateActivityTitle"
             />
             <span class="activitySettings__chevron"><ChevronDown /></span>
             <button
@@ -192,6 +195,12 @@ const { stream, name, activityRefArray } = toRefs(props);
 const emit = defineEmits<{
   (e: "add-activity", to: string, where: string, index: number): void;
   (e: "remove-activity", from: string, index: number): void;
+  (
+    e: "update-activity-title",
+    title: string,
+    block: string,
+    index: number
+  ): void;
   (e: "handle-drag", event: DraggableChangeEvent, block: ActivityBlock): void;
   (e: "drag-start"): void;
   (
@@ -226,6 +235,10 @@ function addActivity(to: string, where: string, index: number) {
 
 function removeActivity(from: string, index: number) {
   emit("remove-activity", from, index);
+}
+
+function updateActivityTitle(title: string, block: string, index: number) {
+  emit("update-activity-title", title, block, index);
 }
 
 function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
