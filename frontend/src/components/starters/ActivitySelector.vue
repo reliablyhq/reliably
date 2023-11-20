@@ -137,6 +137,10 @@ const AWSCATEGORIES = [
     displayName: "IAM",
   },
   {
+    name: "incidents",
+    displayName: "Incidents",
+  },
+  {
     name: "awslambda",
     displayName: "Lambda",
   },
