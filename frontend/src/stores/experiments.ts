@@ -14,6 +14,7 @@ import type {
 import type { Notification } from "@/types/ui-types";
 
 import { handleError403 } from "../utils/user";
+import { getReliablyUiExtension } from "../utils/experiments";
 
 import { useStore } from "@nanostores/vue";
 import { organizationToken } from "../stores/user";
@@ -298,3 +299,37 @@ export const fetchAllExperiments = async () => {
     decreaseLoaderCounter();
   }
 };
+
+// Activity
+
+/*
+ * Retrieve an activity actual title to display it in the builder
+*/
+export function getActivityActualTitle(block: string, index: number): string | null {
+  const exp = experiment.get();
+  if (exp) {
+    
+    let actualTitle: string = "";
+    if (block === "warmup") {
+      actualTitle = exp.definition.method![index].name;
+    } else if (block === "turbulence") {
+      let numberOfWarmupActivities: number = 0;
+      const reliablyui = getReliablyUiExtension(exp.definition);
+      if (reliablyui) {
+        numberOfWarmupActivities = reliablyui.workflow.warmup.length;
+      }
+      actualTitle =
+        exp.definition.method![index + numberOfWarmupActivities].name;
+    } else if (block === "verification") {
+      actualTitle =
+        exp.definition["steady-state-hypothesis"]!.probes![index].name;
+    } else if (block === "rollbacks") {
+      actualTitle = exp.definition.rollbacks![index].name;
+    }
+
+    if (actualTitle !== "") {
+      return actualTitle;
+    }
+  }
+  return null;
+}

@@ -19,9 +19,10 @@
           <p class="workflowOverview__title">Warm-up</p>
           <ul class="workflowOverview__list list-reset">
             <MinimapItem
-              v-for="activity in warmupActivities"
+              v-for="(activity, index) in warmupActivities"
               :activity="activity"
               :is-vertical="true"
+              :block-info="{ block: 'warmup', index: index }"
               :key="activity.suffix"
             />
           </ul>
@@ -30,9 +31,10 @@
           <p class="workflowOverview__title">Turbulence</p>
           <ul class="workflowOverview__list list-reset">
             <MinimapItem
-              v-for="activity in turbulenceActivities"
+              v-for="(activity, index) in turbulenceActivities"
               :activity="activity"
               :is-vertical="true"
+              :block-info="{ block: 'turbulence', index: index }"
               :key="activity.suffix"
             />
           </ul>
@@ -41,9 +43,10 @@
           <p class="workflowOverview__title">Verification</p>
           <ul class="workflowOverview__list list-reset">
             <MinimapItem
-              v-for="activity in verificationActivities"
+              v-for="(activity, index) in verificationActivities"
               :activity="activity"
               :is-vertical="true"
+              :block-info="{ block: 'verification', index: index }"
               :key="activity.suffix"
             />
           </ul>
@@ -52,9 +55,10 @@
           <p class="workflowOverview__title">Rollbacks</p>
           <ul class="workflowOverview__list list-reset">
             <MinimapItem
-              v-for="activity in rollbacksActivities"
+              v-for="(activity, index) in rollbacksActivities"
               :activity="activity"
               :is-vertical="true"
+              :block-info="{ block: 'rollbacks', index: index }"
               :key="activity.suffix"
             />
           </ul>

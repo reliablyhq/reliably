@@ -1,15 +1,10 @@
 <template>
-  <!-- <div
-    v-show="isMinimapDisplayed"
-    class="minimap"
-    ref="minimap"
-    @scroll="handleMinimapScroll($event)"
-  > -->
   <div v-show="isMinimapDisplayed" class="minimap" ref="minimap">
     <ol class="minimap__list list-reset">
       <MinimapItem
-        v-for="activity in stream"
+        v-for="(activity, index) in stream"
         :activity="activity"
+        :block-info="{ block: block, index: index }"
         :key="activity.suffix"
       />
     </ol>
@@ -27,9 +22,10 @@ import type { TemplateActivity } from "@/types/ui-types";
 
 const props = defineProps<{
   stream: TemplateActivity[];
+  block: string;
 }>();
 
-const { stream } = toRefs(props);
+const { stream, block } = toRefs(props);
 
 const emit = defineEmits<{
   (
