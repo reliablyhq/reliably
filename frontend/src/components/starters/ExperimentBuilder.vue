@@ -51,7 +51,10 @@
                 group="warmup"
                 :ref="addScrollElementRef"
               >
-                <BuilderMinimap :stream="fullModeTemplate.warmup" />
+                <BuilderMinimap
+                  :stream="fullModeTemplate.warmup"
+                  block="warmup"
+                />
               </ScrollSync>
               <ScrollSync
                 @scroll-sync="handleScrollSync"
@@ -103,6 +106,7 @@
                 <BuilderMinimap
                   :stream="fullModeTemplate.method"
                   ref="methodMinimap"
+                  block="turbulence"
                 />
               </ScrollSync>
               <ScrollSync
@@ -164,6 +168,7 @@
                 <BuilderMinimap
                   :stream="fullModeTemplate.hypothesis"
                   ref="hypothesisMinimap"
+                  block="verification"
                 />
               </ScrollSync>
               <ScrollSync
@@ -231,6 +236,7 @@
                 <BuilderMinimap
                   :stream="fullModeTemplate.rollbacks"
                   ref="rollbacksMinimap"
+                  block="rollbacks"
                 />
               </ScrollSync>
               <ScrollSync

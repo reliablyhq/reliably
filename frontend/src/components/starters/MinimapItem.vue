@@ -30,6 +30,7 @@
 import { toRefs, ref, computed, onMounted } from "vue";
 
 import { getActivityMeta } from "@/utils/builder";
+import { getActivityActualTitle } from "@/stores/experiments";
 
 import ActivityFormStatus from "@/components/starters/ActivityFormStatus.vue";
 
@@ -38,8 +39,9 @@ import type { TemplateActivity, Activity } from "@/types/ui-types";
 const props = defineProps<{
   activity: TemplateActivity;
   isVertical?: boolean;
+  blockInfo: { block: string; index: number };
 }>();
-const { activity, isVertical } = toRefs(props);
+const { activity, isVertical, blockInfo } = toRefs(props);
 
 const item = ref<HTMLElement | null>(null);
 
@@ -53,15 +55,29 @@ const meta = ref<Activity>({
   module: "",
 });
 
+const actualTitle = ref<string>("");
+
+function getActualTitle() {
+  const t = getActivityActualTitle(
+    blockInfo.value.block,
+    blockInfo.value.index
+  );
+  if (t) {
+    actualTitle.value = t;
+  } else {
+    actualTitle.value = meta.value.name;
+  }
+}
+
 const isNameTooLong = computed<boolean>(() => {
-  return meta.value.name.length > 25;
+  return actualTitle.value.length > 25;
 });
 
 const displayedName = computed<string>(() => {
   if (isNameTooLong.value) {
-    return `${meta.value.name.substring(0, 24)}...`;
+    return `${actualTitle.value.substring(0, 24)}...`;
   } else {
-    return meta.value.name;
+    return actualTitle.value;
   }
 });
 
@@ -129,6 +145,7 @@ function handleClick() {
 
 onMounted(() => {
   meta.value = getActivityMeta(activity.value);
+  getActualTitle();
 });
 </script>
 
