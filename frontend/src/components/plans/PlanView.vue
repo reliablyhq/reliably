@@ -75,8 +75,8 @@
               :aria-label="cronstrue.toString(p.definition.schedule.pattern!)"
               :label="cronstrue.toString(p.definition.schedule.pattern!)"
             >
-              <HelpCircle /> </span
-            >({{ p.definition.schedule.timezone }})
+              <HelpCircle />
+            </span>
           </dd>
           <dd v-else>{{ p.definition.schedule.type }}</dd>
         </div>
