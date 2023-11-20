@@ -8,6 +8,7 @@
 import { toRefs, computed } from "vue";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
+import timezone from "dayjs/plugin/timezone";
 
 const props = defineProps<{
   timestamp: string | Date | number | undefined;
@@ -39,10 +40,14 @@ const timeAgo = computed<string>(() => {
 });
 
 const humanReadable = computed<string>(() => {
+  dayjs.extend(timezone);
+  const zone = dayjs.tz.guess();
   if (epoch && typeof timestamp.value === "number") {
-    return dayjs.unix(timestamp.value).format("D MMMM YYYY, H:mm:ss");
+    return `${dayjs
+      .unix(timestamp.value)
+      .format("D MMMM YYYY, H:mm:ss")} - ${zone}`;
   } else {
-    return dayjs(timestamp.value).format("D MMMM YYYY, H:mm:ss");
+    return `${dayjs(timestamp.value).format("D MMMM YYYY, H:mm:ss")} - ${zone}`;
   }
 });
 </script>
