@@ -1,10 +1,10 @@
 <template>
   <div class="activityHeader">
-    <div class="activityHeader__target">
+    <div class="activityHeader__target handle">
       <ActivityLogo :target="activity.target" />
     </div>
     <div class="activityHeader__content">
-      <div class="activityHeader__meta">
+      <div class="activityHeader__meta handle">
         <span :class="classType">
           {{ activity.type }}
         </span>
@@ -34,7 +34,7 @@
           <span class="screen-reader-text">Save</span><CheckIcon />
         </button>
       </h2>
-      <h2 v-else class="activityHeader__title">
+      <h2 v-else class="activityHeader__title handle">
         <code v-html="breakableName"></code>&nbsp;<button
           v-if="isEditable"
           @click.prevent="openEdit"
@@ -44,7 +44,9 @@
           <EditIcon />
         </button>
       </h2>
-      <div class="activityHeader__description">{{ activity.description }}</div>
+      <div class="activityHeader__description handle">
+        {{ activity.description }}
+      </div>
     </div>
   </div>
 </template>
@@ -153,17 +155,22 @@ onMounted(() => {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
 
+  .handle {
+    cursor: grab;
+  }
+
   &__target {
     display: flex;
     flex-direction: column;
     gap: var(--space-small);
-    padding-right: var(--space-small);
+    padding: var(--space-small);
   }
 
   &__meta {
     display: flex;
     gap: 0.6rem;
-    padding-right: 5.4rem;
+    padding-top: var(--space-small);
+    padding-right: 8.4rem;
   }
 
   &__type {
@@ -197,12 +204,10 @@ onMounted(() => {
     }
   }
 
-  &__content {
-    max-width: 30rem;
-  }
-
   &__title {
     margin-top: 0;
+    margin-bottom: 0;
+    padding-right: var(--space-small);
 
     color: var(--text-color-bright);
     font-size: 2rem;
@@ -289,6 +294,8 @@ onMounted(() => {
   }
 
   &__description {
+    padding: var(--space-small) var(--space-small) var(--space-small) 0;
+
     color: var(--text-color-dim);
     font-size: 1.4rem;
   }
