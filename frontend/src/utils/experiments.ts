@@ -818,11 +818,11 @@ export function getReliablyUiExtension(
 ): Extension | null {
   const exts = e.extensions;
   if (exts !== undefined) {
-    const index = extensions.findIndex((ext) => {
+    const index = exts.findIndex((ext) => {
       return ext.name === "reliablyui";
     });
-    if (i > -1) {
-      return extensions[i];
+    if (index > -1) {
+      return exts[index];
     }
     return null;
   }
