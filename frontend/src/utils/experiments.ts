@@ -812,3 +812,19 @@ function checkRollbacks(object: Object): boolean {
   }
   return true;
 }
+
+export function getReliablyUiExtension(
+  e: ExperimentDefinition
+): Extension | null {
+  const exts = e.extensions;
+  if (exts !== undefined) {
+    const index = extensions.findIndex((ext) => {
+      return ext.name === "reliablyui";
+    });
+    if (i > -1) {
+      return extensions[i];
+    }
+    return null;
+  }
+  return null;
+}

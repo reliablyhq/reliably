@@ -30,6 +30,8 @@ import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { uuid } from "vue-uuid";
 
+import { getReliablyUiExtension } from "@/utils/experiments";
+
 import TimelineEvent from "@/components/executions/ExecutionTimelineEvent.vue";
 import type {
   Execution,
@@ -40,7 +42,12 @@ import type {
   SlackChannel,
   SlackMessageBotProfile,
 } from "@/types/executions";
-import type { ReliablySafeguard, Configuration } from "@/types/experiments";
+import type {
+  ReliablySafeguard,
+  Configuration,
+  ExperimentDefinition,
+  Extension,
+} from "@/types/experiments";
 import { isArray } from "lodash-es";
 
 const props = defineProps<{
@@ -62,6 +69,18 @@ const sortEventsByDate = (
   let dateB = new Date(b.date);
   return dateA.valueOf() - dateB.valueOf();
 };
+
+// We need to know if the experiment was created using the builder and
+// declared some of its method as warmup
+const hasWarmup = ref<boolean>(false);
+const reliablyUi = ref<Extension | null>(null);
+function checkReliablyUi() {
+  reliablyUi.value = getReliablyUiExtension(execution.value.result.experiment);
+  if (reliablyUi.value !== null) {
+    hasWarmup.value = true;
+    // Number of warmup activities is reliablyUi.workflow.warmup.length
+  }
+}
 
 let slackMessages: ExecutionTimelineEvent[] = [];
 let slackUsers: SlackUsers | null = null;
@@ -398,6 +417,7 @@ const buildTimeline = () => {
     if (!isSSHBeforeComplete.value) {
       addSSHBeforeEndedEvent();
     }
+
     run.forEach((r: any) => {
       if (isPause(r)) {
         if (r.end === undefined) {
@@ -535,7 +555,7 @@ const buildTimeline = () => {
     });
     let start = ssDuringEvents[0].date;
     ssDuringEvents.unshift({
-      title: "Starting Verification (During Turbulence) Probes",
+      title: "Starting Warm-up and Turbulence Verification Probes",
       subtitle: "Info",
       date: start,
       type: "info",
@@ -549,8 +569,9 @@ const buildTimeline = () => {
       return sortEventsByDate(a, b);
     });
     let start = tmpExecEvents[0].date;
+    const title = hasWarmup.value ? "Starting Warm-up" : "Starting Turbulence";
     execEvents.push({
-      title: "Starting Turbulence",
+      title: title,
       subtitle: "Info",
       date: start,
       type: "info",
@@ -842,6 +863,7 @@ function resetTimeline() {
 }
 
 watch(execution, async () => {
+  checkReliablyUi();
   await resetTimeline();
   await buildTimeline();
 });
