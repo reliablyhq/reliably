@@ -59,19 +59,31 @@
           <dd v-if="p.definition.schedule.type === 'cron'">
             {{ p.definition.schedule.pattern }}
             <span
+              v-if="
+                p.definition.schedule.timezone &&
+                p.definition.schedule.timezone !== ''
+              "
+              class="hasTooltip hasTooltip--bottom-center"
+              :aria-label="`${cronstrue.toString(p.definition.schedule.pattern!)}. Created in timezone ${p.definition.schedule.timezone}`"
+              :label="`${cronstrue.toString(p.definition.schedule.pattern!)}. Created in timezone ${p.definition.schedule.timezone}`"
+            >
+              <HelpCircle />
+            </span>
+            <span
+              v-else
               class="hasTooltip hasTooltip--bottom-center"
               :aria-label="cronstrue.toString(p.definition.schedule.pattern!)"
               :label="cronstrue.toString(p.definition.schedule.pattern!)"
             >
-              <HelpCircle />
-            </span>
+              <HelpCircle /> </span
+            >({{ p.definition.schedule.timezone }})
           </dd>
           <dd v-else>{{ p.definition.schedule.type }}</dd>
         </div>
         <div class="planDetails__item planDetails__item">
           <dt>Next run</dt>
           <dd v-if="p.definition.schedule.type === 'cron'">
-            {{ nextRun }} ({{ p.definition.schedule.timezone }})
+            {{ nextRun }}
           </dd>
           <dd v-else>{{ nextRun }}</dd>
         </div>
