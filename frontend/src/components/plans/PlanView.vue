@@ -84,7 +84,7 @@
           <dt>Next run</dt>
           <dd
             v-if="p.definition.schedule.type === 'cron' && browserZone !== ''"
-            :title="`Displayed in timezone: ${browserZone}`"
+            :title="`Displayed for timezone: ${browserZone}`"
           >
             {{ nextRun }}
           </dd>
