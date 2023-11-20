@@ -36,7 +36,7 @@
   <draggable
     class="streamDraggable"
     :list="stream"
-    handle=".activitySettings__header"
+    handle=".handle"
     group="activities"
     item-key="name"
     @change="handleDragEvent($event, name)"
@@ -424,9 +424,6 @@ function emitTolerance(
   }
 
   &__header {
-    padding: var(--space-small);
-
-    cursor: grab;
     list-style: none;
   }
 
@@ -503,7 +500,6 @@ function emitTolerance(
     }
   }
 }
-// }
 
 .configurationFields {
   padding: var(--space-small);
