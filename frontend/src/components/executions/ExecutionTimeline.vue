@@ -30,6 +30,8 @@ import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { uuid } from "vue-uuid";
 
+import { getReliablyUiExtension } from "@/utils/experiments";
+
 import TimelineEvent from "@/components/executions/ExecutionTimelineEvent.vue";
 import type {
   Execution,
@@ -40,7 +42,12 @@ import type {
   SlackChannel,
   SlackMessageBotProfile,
 } from "@/types/executions";
-import type { ReliablySafeguard, Configuration } from "@/types/experiments";
+import type {
+  ReliablySafeguard,
+  Configuration,
+  ExperimentDefinition,
+  Extension,
+} from "@/types/experiments";
 import { isArray } from "lodash-es";
 
 const props = defineProps<{
@@ -63,6 +70,18 @@ const sortEventsByDate = (
   return dateA.valueOf() - dateB.valueOf();
 };
 
+// We need to know if the experiment was created using the builder and
+// declared some of its method as warmup
+const hasWarmup = ref<boolean>(false);
+const reliablyUi = ref<Extension | null>(null);
+function checkReliablyUi() {
+  reliablyUi.value = getReliablyUiExtension(execution.value.result.experiment);
+  if (reliablyUi.value !== null) {
+    hasWarmup.value = true;
+    // Number of warmup activities is reliablyUi.workflow.warmup.length
+  }
+}
+
 let slackMessages: ExecutionTimelineEvent[] = [];
 let slackUsers: SlackUsers | null = null;
 let slackBots: {
@@ -76,7 +95,7 @@ const isSSHBeforeComplete = ref<boolean>(false);
 function addSSHBeforeEndedEvent() {
   let end = ssBeforeEvents[ssBeforeEvents.length - 1].date;
   ssBeforeEvents.push({
-    title: "Steady States (Before Method) Probes Ended",
+    title: "Verification (Before Turbulence) Probes Ended",
     subtitle: "Info",
     date: end,
     type: "info",
@@ -91,7 +110,7 @@ const isSSHDuringComplete = ref<boolean>(false);
 function addSSHDuringEndedEvent() {
   let end = ssDuringEvents[ssDuringEvents.length - 1].date;
   ssDuringEvents.push({
-    title: "Steady States (During Method) Probes Ended",
+    title: "Verification (During Turbulence) Probes Ended",
     subtitle: "Info",
     date: end,
     type: "info",
@@ -108,7 +127,7 @@ function addMethodEndedEvent() {
   if (execEvents.length) {
     let methodEnd = execEvents[execEvents.length - 1].date;
     execEvents.push({
-      title: "Method Ended",
+      title: "Turbulence Ended",
       subtitle: "Info",
       date: methodEnd,
       type: "info",
@@ -122,7 +141,7 @@ const isSSHAfterComplete = ref<boolean>(false);
 function addSSHAfterEndedEvent() {
   let end = ssAfterEvents[ssAfterEvents.length - 1].date;
   ssAfterEvents.push({
-    title: "Steady States (After Method) Probes Ended",
+    title: "Verification (After Turbulence) Probes Ended",
     subtitle: "Info",
     date: end,
     type: "info",
@@ -384,7 +403,7 @@ const buildTimeline = () => {
       });
       let start = ssBeforeEvents[0].date;
       ssBeforeEvents.unshift({
-        title: "Starting Steady States (Before Method) Probes",
+        title: "Starting Verification (Before Turbulence) Probes",
         subtitle: "Info",
         date: start,
         type: "info",
@@ -398,6 +417,7 @@ const buildTimeline = () => {
     if (!isSSHBeforeComplete.value) {
       addSSHBeforeEndedEvent();
     }
+
     run.forEach((r: any) => {
       if (isPause(r)) {
         if (r.end === undefined) {
@@ -535,7 +555,7 @@ const buildTimeline = () => {
     });
     let start = ssDuringEvents[0].date;
     ssDuringEvents.unshift({
-      title: "Starting Steady States (During Method) Probes",
+      title: "Starting Warm-up and Turbulence Verification Probes",
       subtitle: "Info",
       date: start,
       type: "info",
@@ -549,8 +569,9 @@ const buildTimeline = () => {
       return sortEventsByDate(a, b);
     });
     let start = tmpExecEvents[0].date;
+    const title = hasWarmup.value ? "Starting Warm-up" : "Starting Turbulence";
     execEvents.push({
-      title: "Starting Method",
+      title: title,
       subtitle: "Info",
       date: start,
       type: "info",
@@ -637,7 +658,7 @@ const buildTimeline = () => {
       });
       let start = ssAfterEvents[0].date;
       ssAfterEvents.unshift({
-        title: "Starting Steady States (After Method) Probes",
+        title: "Starting Verification (After Turbulence) Probes",
         subtitle: "Info",
         date: start,
         type: "info",
@@ -842,6 +863,7 @@ function resetTimeline() {
 }
 
 watch(execution, async () => {
+  checkReliablyUi();
   await resetTimeline();
   await buildTimeline();
 });

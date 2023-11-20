@@ -46,11 +46,21 @@
     </div>
     <div class="tableList__cell planPreview__last">
       <span>{{ lastRun[0] }}</span>
-      <span v-if="lastRun[1] !== ''">{{ lastRun[1] }}</span>
+      <span
+        v-if="lastRun[1] !== '' && browserZone !== ''"
+        :title="`Displayed for timezone ${browserZone}`"
+        >{{ lastRun[1] }}</span
+      >
+      <span v-else-if="lastRun[1] !== ''">{{ lastRun[1] }}</span>
     </div>
     <div class="tableList__cell planPreview__next">
       <span>{{ nextRun[0] }}</span>
-      <span v-if="nextRun[1] !== ''">{{ nextRun[1] }}</span>
+      <span
+        v-if="nextRun[1] !== '' && browserZone !== ''"
+        :title="`Displayed for timezone ${browserZone}`"
+        >{{ nextRun[1] }}</span
+      >
+      <span v-else-if="nextRun[1] !== ''">{{ nextRun[1] }}</span>
     </div>
     <div class="tableList__cell planPreview__schedule">
       {{ plan.definition.schedule.type }}
@@ -80,6 +90,8 @@
 
 <script setup lang="ts">
 import { toRefs, ref, computed, onMounted } from "vue";
+import dayjs from "dayjs";
+import timezone from "dayjs/plugin/timezone";
 
 import type {
   Plan,
@@ -121,6 +133,7 @@ const computedStatus = computed<{ status: string; error: null | string }>(
 
 const lastRun = ref<[string, string]>(["-", ""]);
 const nextRun = ref<[string, string]>(["-", ""]);
+const browserZone = ref<string>("");
 function getLastNext() {
   const l = getPlanLastRun(plan.value!);
   if (l !== null) {
@@ -142,6 +155,9 @@ function getLastNext() {
       nextRun.value[1] = arr[1];
     }
   }
+
+  dayjs.extend(timezone);
+  browserZone.value = dayjs.tz.guess();
 }
 
 const experiments = computed<string[]>(() => {

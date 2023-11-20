@@ -141,7 +141,13 @@
         </div>
         <div>
           <dt>Start</dt>
-          <dd>
+          <dd
+            v-if="browserZone !== ''"
+            :title="`Displayed for timezone ${browserZone}`"
+          >
+            {{ humanReadableTime(`${exec.result.start}+00:00`, "short") }}
+          </dd>
+          <dd v-else>
             {{ humanReadableTime(`${exec.result.start}+00:00`, "short") }}
           </dd>
         </div>
@@ -151,7 +157,13 @@
         </div>
         <div>
           <dt>Duration</dt>
-          <dd>{{ executionDuration }}</dd>
+          <dd
+            v-if="browserZone !== ''"
+            :title="`Displayed for timezone ${browserZone}`"
+          >
+            {{ executionDuration }}
+          </dd>
+          <dd v-else>{{ executionDuration }}</dd>
         </div>
       </dl>
     </section>
@@ -238,6 +250,8 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
+import dayjs from "dayjs";
+import timezone from "dayjs/plugin/timezone";
 
 import type { Execution, ExecutionDependency } from "@/types/executions";
 import type { ReliablySafeguard } from "@/types/experiments";
@@ -336,6 +350,12 @@ function getStatus(): void {
   } else {
     status.value = exec.value!.result.status;
   }
+}
+
+const browserZone = ref<string>("");
+function getBrowserZone() {
+  dayjs.extend(timezone);
+  browserZone.value = dayjs.tz.guess();
 }
 
 const triggeredProbes = ref<{
@@ -582,6 +602,7 @@ onMounted(async () => {
   getDependencies();
   getGpt();
   checkTriggeredProbes();
+  getBrowserZone();
   await getPlanEnv();
   isLoading.value = false;
 
