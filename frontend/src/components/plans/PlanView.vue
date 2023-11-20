@@ -82,10 +82,16 @@
         </div>
         <div class="planDetails__item planDetails__item">
           <dt>Next run</dt>
-          <dd v-if="p.definition.schedule.type === 'cron'">
+          <dd
+            v-if="p.definition.schedule.type === 'cron' && browserZone !== ''"
+            :title="`Displayed in timezone: ${browserZone}`"
+          >
             {{ nextRun }}
           </dd>
-          <dd v-else>{{ nextRun }}</dd>
+          <dd v-else-if="p.definition.schedule.type === 'cron'">
+            {{ nextRun }}
+          </dd>
+          <dd v-else>-</dd>
         </div>
         <div class="planDetails__item">
           <dt>Via agent</dt>
@@ -214,6 +220,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import dayjs from "dayjs";
+import timezone from "dayjs/plugin/timezone";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { useClipboard } from "@vueuse/core";
 import cronstrue from "cronstrue";
@@ -380,6 +387,7 @@ const isSchedulePaused = computed<boolean>(() => {
 const lastRun = ref<string>("-");
 const lastRunTimestamp = ref<string | null>(null);
 const nextRun = ref<string>("-");
+const browserZone = ref<string>("");
 function getLastNext() {
   const l = getPlanLastRun(p.value!);
   if (l !== null) {
@@ -391,6 +399,9 @@ function getLastNext() {
   if (n !== null) {
     nextRun.value = n;
   }
+
+  dayjs.extend(timezone);
+  browserZone.value = dayjs.tz.guess();
 }
 
 const deploymentName = ref<string | null>(null);

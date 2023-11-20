@@ -41,13 +41,15 @@ const timeAgo = computed<string>(() => {
 
 const humanReadable = computed<string>(() => {
   dayjs.extend(timezone);
-  const zone = dayjs.tz.guess();
+  const browserZone = dayjs.tz.guess();
   if (epoch && typeof timestamp.value === "number") {
     return `${dayjs
       .unix(timestamp.value)
-      .format("D MMMM YYYY, H:mm:ss")} - ${zone}`;
+      .format("D MMMM YYYY, H:mm:ss")} - ${browserZone}`;
   } else {
-    return `${dayjs(timestamp.value).format("D MMMM YYYY, H:mm:ss")} - ${zone}`;
+    return `${dayjs(timestamp.value).format(
+      "D MMMM YYYY, H:mm:ss"
+    )} - ${browserZone}`;
   }
 });
 </script>
