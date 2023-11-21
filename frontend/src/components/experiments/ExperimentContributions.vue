@@ -15,11 +15,11 @@
         Contributions describe the valuable system properties an experiment
         targets as well as how much they contributes to it.
         <a
-          href="https://chaostoolkit.org/reference/api/experiment/#contributions"
+          href="https://reliably.com/docs/guides/contributions/"
           target="_blank"
           rel="noopener norefere"
         >
-          Read more in the Chaos Toolkit documentation.
+          Read the documentation page.
         </a>
       </p>
       <p v-if="importMode" class="inputWrapper__help">
