@@ -2,6 +2,7 @@
   <li
     class="timelineEvent"
     :class="{ 'timelineEvent--odd': isOdd, 'timelineEvent--left': isLeftMode }"
+    :data-id="event.date"
   >
     <ExecutionTimelineEventIcon
       :event="event"
@@ -92,6 +93,14 @@
         class="timelineEvent__experimentStatus"
       >
         <ExperimentStatus :status="event.execution_status" />
+      </div>
+      <div v-if="event.result_link">
+        <button
+          class="button button--inline"
+          @click.prevent="scrollToEvent(event.result_link)"
+        >
+          View results
+        </button>
       </div>
       <details v-if="event.details" ref="details" class="timelineEventDetail">
         <summary>
@@ -241,6 +250,7 @@
 <script setup lang="ts">
 import { toRefs, computed, ref, onMounted, onBeforeUnmount } from "vue";
 import dayjs from "dayjs";
+import { dateAsId } from "@/utils/strings";
 
 import ExecutionTimelineEventIcon from "@/components/executions/ExecutionTimelineEventIcon.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
@@ -267,6 +277,10 @@ const props = defineProps<{
   isLeftMode: boolean;
 }>();
 const { event, isOdd, isLeftMode } = toRefs(props);
+
+const emit = defineEmits<{
+  (e: "scroll-to", id: string): void;
+}>();
 
 const isTitleHidden = computed<boolean>(() => {
   return event.value.type === "slack-message";
@@ -335,6 +349,11 @@ const preciseTime = computed<string>(() => {
   }
 });
 
+function scrollToEvent(id: string) {
+  console.log("sending scroll");
+  emit("scroll-to", id);
+}
+
 const details = ref<HTMLInputElement | null>(null);
 const wereDetailsClosed = ref<boolean>(true);
 function handleBeforePrint() {
@@ -397,6 +416,16 @@ onBeforeUnmount(() => {
 
     background-color: white;
     border-radius: var(--border-radius-m);
+
+    outline: 0.2rem solid transparent;
+
+    transition: outline-color 1s ease-in-out;
+
+    &--highlight {
+      outline-color: var(--pink-500);
+
+      transition: outline-color 0.3s ease-in-out;
+    }
 
     @media (min-width: 44rem) {
       width: calc(50% - 4.8rem);
