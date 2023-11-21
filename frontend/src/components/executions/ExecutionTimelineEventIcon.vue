@@ -80,7 +80,19 @@ const classObject = computed(() => ({
     color: var(--green-500);
   }
 
-  &--info,
+  &--info {
+    height: 1.6rem;
+    width: 1.6rem;
+    margin-top: 1.8rem;
+    margin-right: 4rem;
+
+    background-color: var(--grey-200);
+
+    svg {
+      display: none;
+    }
+  }
+
   &--pause {
     background-color: var(--blue-100);
 
@@ -106,6 +118,10 @@ const classObject = computed(() => ({
   &--odd {
     @media (min-width: 44rem) {
       margin-left: 2.4rem;
+
+      &.eventIcon--info {
+        margin-left: 4rem;
+      }
     }
   }
 

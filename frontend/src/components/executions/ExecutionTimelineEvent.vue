@@ -1,7 +1,11 @@
 <template>
   <li
     class="timelineEvent"
-    :class="{ 'timelineEvent--odd': isOdd, 'timelineEvent--left': isLeftMode }"
+    :class="{
+      'timelineEvent--odd': isOdd,
+      'timelineEvent--left': isLeftMode,
+      'timelineEvent--discreet': isDiscreet,
+    }"
     :data-id="event.date"
   >
     <ExecutionTimelineEventIcon
@@ -287,6 +291,10 @@ const emit = defineEmits<{
 
 const isTitleHidden = computed<boolean>(() => {
   return event.value.type === "slack-message";
+});
+
+const isDiscreet = computed<boolean>(() => {
+  return event.value.type === "info";
 });
 
 const hasArguments = computed<boolean>(() => {
@@ -762,6 +770,37 @@ onBeforeUnmount(() => {
 
       text-align: left;
       transform: translate(0, -5.4rem);
+    }
+  }
+
+  &--discreet {
+    &.timelineEvent--odd {
+      text-align: right;
+    }
+    .timelineEvent__content {
+      padding-right: 0;
+      padding-left: 0;
+
+      background-color: transparent;
+
+      &::after {
+        display: none;
+      }
+    }
+
+    .timelineEvent__title {
+      color: var(--text-color-dim);
+      font-size: 1.4rem;
+      font-weight: 400;
+      text-transform: uppercase;
+    }
+
+    .timelineEvent__subtitle {
+      display: none;
+    }
+
+    .timelineEvent__time {
+      top: 2.6rem;
     }
   }
 }
