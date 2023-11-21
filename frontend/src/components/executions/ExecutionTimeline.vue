@@ -882,6 +882,9 @@ function handleEventScroll(id: string) {
       setTimeout(() => {
         content!.classList.remove("timelineEvent__content--highlight");
       }, 5000);
+      const details = content.querySelector("details");
+      details!.open = true;
+
       window.scrollTo({
         top:
           item.getBoundingClientRect().top -
