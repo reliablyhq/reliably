@@ -161,13 +161,29 @@ watch(contributionsObject, async () => {
   emit("update:modelValue", contributionsObject.value);
 });
 
-onMounted(() => {
-  console.log("ExperimentContributions.vue");
-  console.log(modelValue.value);
+function initContributions() {
   availabilityValue.value = modelValue.value.availability;
   latencyValue.value = modelValue.value.latency;
   securityValue.value = modelValue.value.security;
   errorsValue.value = modelValue.value.errors;
+
+  const keys = Object.keys(modelValue.value);
+  keys.forEach((key) => {
+    if (!["availability", "latency", "security", "errors"].includes(key)) {
+      console.log(key);
+      const value = modelValue.value[key];
+      if (["none", "low", "medium", "high"].includes(value)) {
+        customContributions.value.unshift(key);
+        customContributionsValues.value.unshift(value);
+      }
+    }
+  });
+}
+
+onMounted(() => {
+  console.log("ExperimentContributions.vue");
+  console.log(modelValue.value);
+  initContributions();
 });
 </script>
 
