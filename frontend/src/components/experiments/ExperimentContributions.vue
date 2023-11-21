@@ -162,6 +162,8 @@ watch(contributionsObject, async () => {
 });
 
 onMounted(() => {
+  console.log("ExperimentContributions.vue");
+  console.log(modelValue.value);
   availabilityValue.value = modelValue.value.availability;
   latencyValue.value = modelValue.value.latency;
   securityValue.value = modelValue.value.security;

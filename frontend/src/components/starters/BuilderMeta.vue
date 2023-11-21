@@ -44,7 +44,11 @@
     <div class="builderMeta__contributions">
       <h2>Contributions</h2>
       <form class="form">
-        <ExperimentContributions v-model="contributions" :hideLabel="true" />
+        <ExperimentContributions
+          v-model="contributions"
+          :hideLabel="true"
+          :key="contributionsKey"
+        />
       </form>
     </div>
   </div>
@@ -108,6 +112,8 @@ watch(tags, () => {
 // End tags
 
 // Contributions
+const contributionsKey = ref<number>(0);
+
 const contributions = ref<Contributions>({
   availability: "none",
   latency: "none",
@@ -117,11 +123,14 @@ const contributions = ref<Contributions>({
 
 function getExperimentContributions() {
   const c: Contributions | undefined = experiment.value?.contributions;
+  console.log("meta:contributions");
+  console.log(c);
   if (c !== undefined && Object.keys(c).length) {
+    console.log("here");
     contributions.value = c;
-  } else {
-    emit("update-contributions", contributions.value);
+    console.log(contributions.value);
   }
+  emit("update-contributions", contributions.value);
 }
 watch(contributions, () => {
   emit("update-contributions", contributions.value);
@@ -129,10 +138,12 @@ watch(contributions, () => {
 //End contributions
 
 onMounted(() => {
+  console.log("BuilderMeta.vue");
   isMounted.value = false;
   getExperimentDescription();
   getExperimentTags();
   getExperimentContributions();
+  contributionsKey.value++;
   isMounted.value = true;
 });
 </script>
