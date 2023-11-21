@@ -123,13 +123,10 @@ const contributions = ref<Contributions>({
 
 function getExperimentContributions() {
   const c: Contributions | undefined = experiment.value?.contributions;
-  console.log("meta:contributions");
-  console.log(c);
   if (c !== undefined && Object.keys(c).length) {
-    console.log("here");
     contributions.value = c;
-    console.log(contributions.value);
   }
+  contributionsKey.value++;
   emit("update-contributions", contributions.value);
 }
 watch(contributions, () => {
@@ -138,12 +135,10 @@ watch(contributions, () => {
 //End contributions
 
 onMounted(() => {
-  console.log("BuilderMeta.vue");
   isMounted.value = false;
   getExperimentDescription();
   getExperimentTags();
   getExperimentContributions();
-  contributionsKey.value++;
   isMounted.value = true;
 });
 </script>

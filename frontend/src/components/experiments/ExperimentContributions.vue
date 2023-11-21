@@ -170,7 +170,6 @@ function initContributions() {
   const keys = Object.keys(modelValue.value);
   keys.forEach((key) => {
     if (!["availability", "latency", "security", "errors"].includes(key)) {
-      console.log(key);
       const value = modelValue.value[key];
       if (["none", "low", "medium", "high"].includes(value)) {
         customContributions.value.unshift(key);
@@ -181,8 +180,6 @@ function initContributions() {
 }
 
 onMounted(() => {
-  console.log("ExperimentContributions.vue");
-  console.log(modelValue.value);
   initContributions();
 });
 </script>
