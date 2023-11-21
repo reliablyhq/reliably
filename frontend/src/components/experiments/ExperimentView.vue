@@ -227,7 +227,7 @@ const getExperiment = async () => {
 
 const setMetaData = () => {
   let title = "Experiment · Reliably";
-  let description = "View your Chaos Toolkit experiment details";
+  let description = "View your Reliably experiment details";
   if (exp.value !== undefined && exp.value !== null) {
     title = `${exp.value.definition.title} · Reliably`;
     if (exp.value.definition.description !== undefined) {
