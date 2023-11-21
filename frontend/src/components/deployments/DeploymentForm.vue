@@ -127,13 +127,14 @@
           />
         </div>
         <div class="inputWrapper">
-          <label for="k8sImage">Image</label>
+          <label for="k8sImage" <span class="required">Image</label>
           <input
             type="string"
             name="k8sImage"
             id="k8sImage"
             v-model="definitionK8sImage"
-            placeholder="localhost:32000/reliably/job"
+            placeholder="ghcr.io/reliablyhq/cli/full:latest"
+            required
           />
         </div>
         <div
@@ -283,7 +284,7 @@ const definitionUsername = ref<string>("");
 const definitionToken = ref<string>("");
 const definitionImageName = ref<string>("");
 const definitionK8sNamespace = ref<string>("default");
-const definitionK8sImage = ref<string>("");
+const definitionK8sImage = ref<string>("ghcr.io/reliablyhq/cli/full:latest");
 const definitionK8sUseDefaultManifest = ref<boolean>(true);
 const definitionK8sManifest = ref<string>("");
 const definitionK8sUseInClusterCredentials = ref<boolean>(false);
@@ -310,6 +311,7 @@ const isSubmitDisabled = computed<boolean>(() => {
     return (
       deploymentName.value === "" ||
       definitionK8sNamespace.value === "" ||
+      definitionK8sImage.value === "" ||
       (kubernetes.value === false &&
         definitionK8sUseDefaultManifest.value === false &&
         definitionK8sCredentials.value === "") ||
