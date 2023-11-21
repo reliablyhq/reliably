@@ -443,7 +443,6 @@ const buildTimeline = () => {
         }
       } else {
         let type: string = r.activity.type;
-        console.log(r.activity.name);
         if (r.end === undefined) {
           runEvents.push({
             title: r.activity.name,
@@ -453,12 +452,10 @@ const buildTimeline = () => {
             date: r.start,
           });
         } else {
-          console.log("Case A:", r.activity.name);
           if (
             r.activity.background !== undefined &&
             r.activity.background === true
           ) {
-            console.log("background activity", r.activity.name);
             runEvents.push({
               title: r.activity.name,
               subtitle: `${type} starts`,

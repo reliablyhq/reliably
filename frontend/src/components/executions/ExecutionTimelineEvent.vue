@@ -350,7 +350,6 @@ const preciseTime = computed<string>(() => {
 });
 
 function scrollToEvent(id: string) {
-  console.log("sending scroll");
   emit("scroll-to", id);
 }
 
