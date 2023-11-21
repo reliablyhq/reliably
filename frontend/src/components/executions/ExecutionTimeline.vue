@@ -20,6 +20,7 @@
         :isLeftMode="isLeftMode"
         :index="index"
         @scroll-to="handleEventScroll"
+        @resume-execution="handleResume"
       />
     </ol>
   </div>
@@ -58,6 +59,10 @@ const props = defineProps<{
   conf?: Configuration | null;
 }>();
 const { execution, probes } = toRefs(props);
+
+const emit = defineEmits<{
+  (e: "resume-execution"): void;
+}>();
 
 const timeline = ref<ExecutionTimelineEvent[]>([]);
 
@@ -428,6 +433,7 @@ const buildTimeline = () => {
             subtitle: `Experiment paused ${pauseTriggeredBy(r)}`,
             type: "pause",
             date: r.start,
+            display_resume: true,
           });
         } else {
           runEvents.push({
@@ -895,6 +901,10 @@ function handleEventScroll(id: string) {
       });
     }
   }
+}
+
+function handleResume() {
+  emit("resume-execution");
 }
 
 watch(execution, async () => {

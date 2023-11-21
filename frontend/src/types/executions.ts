@@ -36,15 +36,12 @@ export interface ExecutionsPage {
 }
 
 export interface ExecutionTimelineEvent {
-  id?: string;
-  title: string;
-  subtitle?: string;
-  type: string;
-  date: string;
+  background?: boolean;
   content?: string | string[];
-  tolerance_met?: boolean;
-  status?: string;
-  steady_state_met?: boolean;
+  date: string;
+  details?: any;
+  details_type?: string;
+  display_resume?: boolean;
   execution_status?:
     | "running"
     | "deviated"
@@ -52,15 +49,19 @@ export interface ExecutionTimelineEvent {
     | "interrupted"
     | "aborted"
     | "";
-  details?: any;
-  details_type?: string;
+  id?: string;
   result_link?: string;
-  background?: boolean;
-  slack_message_raw?: SlackMessage;
   slack_message_channel?: string;
   slack_message_channel_index?: number;
-  slack_message_user?: SlackUser | undefined;
+  slack_message_raw?: SlackMessage;
   slack_message_thread?: number;
+  slack_message_user?: SlackUser | undefined;
+  status?: string;
+  steady_state_met?: boolean;
+  subtitle?: string;
+  title: string;
+  tolerance_met?: boolean;
+  type: string;
 }
 
 export interface ExecutionDependency {

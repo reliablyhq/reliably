@@ -101,6 +101,11 @@
       >
         <ExperimentStatus :status="event.execution_status" />
       </div>
+      <div v-if="event.display_resume">
+        <button @click.prevent="emitResume" class="button button--creative">
+          Resume
+        </button>
+      </div>
       <div v-if="event.result_link">
         <button
           class="button button--inline"
@@ -287,6 +292,7 @@ const { event, isOdd, isLeftMode } = toRefs(props);
 
 const emit = defineEmits<{
   (e: "scroll-to", id: string): void;
+  (e: "resume-execution"): void;
 }>();
 
 const isTitleHidden = computed<boolean>(() => {
@@ -362,6 +368,10 @@ const preciseTime = computed<string>(() => {
 
 function scrollToEvent(id: string) {
   emit("scroll-to", id);
+}
+
+function emitResume() {
+  emit("resume-execution");
 }
 
 const details = ref<HTMLInputElement | null>(null);

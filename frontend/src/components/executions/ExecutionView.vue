@@ -212,6 +212,7 @@
         :execution="exec"
         :probes="triggeredProbes"
         :conf="executionConf"
+        @resume-execution="resumeExec"
       />
     </section>
     <ModalWindow
