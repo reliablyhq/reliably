@@ -441,6 +441,7 @@ const buildTimeline = () => {
         }
       } else {
         let type: string = r.activity.type;
+        console.log(r.activity.name);
         if (r.end === undefined) {
           runEvents.push({
             title: r.activity.name,
