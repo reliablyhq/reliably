@@ -147,35 +147,39 @@
           <dl v-if="hasTracing">
             <div>
               <dt>Trace</dt>
-              <dd>
+              <dd v-if="event.details.output">
                 <XrayTrace :source="event.details.output" />
               </dd>
+              <dd v-else>Activity output is not available yet.</dd>
             </div>
           </dl>
           <dl v-if="hasLoadTest">
             <div>
               <dt>Request Status</dt>
-              <dd>
+              <dd v-if="event.details.output && event.details.output.length">
                 <LoadTestRequestStatus :source="event.details.output[0]" />
               </dd>
+              <dd v-else>Activity output is not available yet.</dd>
             </div>
           </dl>
           <dl v-if="hasLoadTest">
             <div>
               <dt>Requests Timeline</dt>
-              <dd>
+              <dd v-if="event.details.output && event.details.output.length">
                 <LoadTestRequestsTimeline :source="event.details.output[0]" />
               </dd>
+              <dd v-else>Activity output is not available yet.</dd>
             </div>
           </dl>
           <dl v-if="hasLoadTest">
             <div>
               <dt>Response Time Distribution</dt>
-              <dd>
+              <dd v-if="event.details.output && event.details.output.length">
                 <LoadTestResponseTimeDistribution
                   :source="event.details.output[0]"
                 />
               </dd>
+              <dd v-else>Activity output is not available yet.</dd>
             </div>
           </dl>
           <dl>
