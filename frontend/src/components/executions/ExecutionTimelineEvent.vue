@@ -101,7 +101,7 @@
       >
         <ExperimentStatus :status="event.execution_status" />
       </div>
-      <div v-if="event.display_resume">
+      <div v-if="event.display_resume" class="timelineEvent__resume">
         <button @click.prevent="emitResume" class="button button--creative">
           Resume
         </button>
@@ -587,6 +587,7 @@ onBeforeUnmount(() => {
     }
   }
 
+  &__resume,
   &__experimentStatus {
     margin-top: var(--space-small);
   }
