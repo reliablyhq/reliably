@@ -11,7 +11,7 @@
       />
       <label for="executionTimelineSwitch">Toggle display</label>
     </div>
-    <ol class="executionTimeline__events list-reset">
+    <ol class="executionTimeline__events list-reset" ref="events">
       <TimelineEvent
         v-for="(event, index) in timeline"
         :key="index"
@@ -19,6 +19,7 @@
         :isOdd="(index + 1) % 2 === 1"
         :isLeftMode="isLeftMode"
         :index="index"
+        @scroll-to="handleEventScroll"
       />
     </ol>
   </div>
@@ -31,6 +32,7 @@ import utc from "dayjs/plugin/utc";
 import { uuid } from "vue-uuid";
 
 import { getReliablyUiExtension } from "@/utils/experiments";
+import { dateAsId } from "@/utils/strings";
 
 import TimelineEvent from "@/components/executions/ExecutionTimelineEvent.vue";
 import type {
@@ -441,7 +443,6 @@ const buildTimeline = () => {
         }
       } else {
         let type: string = r.activity.type;
-        console.log(r.activity.name);
         if (r.end === undefined) {
           runEvents.push({
             title: r.activity.name,
@@ -451,12 +452,17 @@ const buildTimeline = () => {
             date: r.start,
           });
         } else {
-          if (r.background !== undefined && r.background === true) {
+          if (
+            r.activity.background !== undefined &&
+            r.activity.background === true
+          ) {
             runEvents.push({
               title: r.activity.name,
               subtitle: `${type} starts`,
               type: type,
               date: r.start,
+              result_link: r.end,
+              background: true,
             });
             runEvents.push({
               title: r.activity.name,
@@ -465,6 +471,7 @@ const buildTimeline = () => {
               date: r.end,
               details: r,
               details_type: "run",
+              background: true,
             });
           } else {
             runEvents.push({
@@ -861,6 +868,33 @@ function resetTimeline() {
   beforeRollbacksSafeguards = [];
   rollbacksEvents = [];
   isRollbacksComplete.value = false;
+}
+
+const events = ref<HTMLElement | null>(null);
+function handleEventScroll(id: string) {
+  if (events.value) {
+    const item = (events.value as HTMLElement).querySelector(
+      `[data-id="${id}"]`
+    );
+    if (item) {
+      const content = item.querySelector(".timelineEvent__content")!;
+      content!.classList.add("timelineEvent__content--highlight");
+      setTimeout(() => {
+        content!.classList.remove("timelineEvent__content--highlight");
+      }, 5000);
+      const details = content.querySelector("details");
+      details!.open = true;
+
+      window.scrollTo({
+        top:
+          item.getBoundingClientRect().top -
+          document.body.getBoundingClientRect().top -
+          16,
+        left: 0,
+        behavior: "smooth",
+      });
+    }
+  }
 }
 
 watch(execution, async () => {

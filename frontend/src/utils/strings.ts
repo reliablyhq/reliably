@@ -226,3 +226,7 @@ export function generateKey(len: number) {
   crypto.getRandomValues(arr);
   return Array.from(arr, dec2hex).join("");
 }
+
+export function dateAsId(date: string) {
+  return date.replaceAll(".", "-");
+}
