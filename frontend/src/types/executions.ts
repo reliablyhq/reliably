@@ -55,6 +55,7 @@ export interface ExecutionTimelineEvent {
   details?: any;
   details_type?: string;
   result_link?: string;
+  background?: boolean;
   slack_message_raw?: SlackMessage;
   slack_message_channel?: string;
   slack_message_channel_index?: number;

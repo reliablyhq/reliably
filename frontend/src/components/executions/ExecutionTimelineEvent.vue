@@ -24,6 +24,9 @@
         {{ event.title }}
       </h3>
       <div v-if="event.subtitle" class="timelineEvent__subtitle">
+        <span v-if="event.background" class="timelineEvent__background">
+          Background
+        </span>
         {{ event.subtitle }}
       </div>
       <div class="timelineEvent__icons">
@@ -501,6 +504,19 @@ onBeforeUnmount(() => {
 
     color: var(--text-color-dim);
     font-size: 1.2rem;
+    text-transform: uppercase;
+  }
+
+  &__background {
+    margin-right: 0.6rem;
+    padding: 0.1rem 0.3rem;
+
+    background-color: var(--blue-100);
+    border-radius: var(--border-radius-s);
+
+    color: var(--blue-500);
+    font-size: 1.2rem;
+    font-weight: 700;
     text-transform: uppercase;
   }
 

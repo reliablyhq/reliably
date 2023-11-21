@@ -462,6 +462,7 @@ const buildTimeline = () => {
               type: type,
               date: r.start,
               result_link: r.end,
+              background: true,
             });
             runEvents.push({
               title: r.activity.name,
@@ -470,6 +471,7 @@ const buildTimeline = () => {
               date: r.end,
               details: r,
               details_type: "run",
+              background: true,
             });
           } else {
             runEvents.push({
