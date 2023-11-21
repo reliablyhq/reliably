@@ -128,6 +128,10 @@ const classObject = computed(() => ({
   &--left {
     @media (min-width: 44rem) {
       margin-left: 0;
+
+      &.eventIcon--info {
+        margin-left: 0;
+      }
     }
   }
 }

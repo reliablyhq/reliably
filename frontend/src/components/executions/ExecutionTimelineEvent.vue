@@ -803,5 +803,11 @@ onBeforeUnmount(() => {
       top: 2.6rem;
     }
   }
+
+  &--discreet.timelineEvent--left {
+    &.timelineEvent--odd {
+      text-align: left;
+    }
+  }
 }
 </style>
