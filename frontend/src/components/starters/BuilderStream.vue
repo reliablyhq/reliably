@@ -38,7 +38,7 @@
     :list="stream"
     handle=".handle"
     group="activities"
-    item-key="name"
+    item-key="suffix"
     @change="handleDragEvent($event, name)"
     @start="onDragStart"
     @end="onDragEnd"
