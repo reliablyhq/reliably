@@ -52,6 +52,7 @@ shedulable_router = APIRouter(
 async def index(
     page: int | None = Query(1, ge=1, le=sys.maxsize),
     limit: int | None = Query(10, gt=0, le=10),
+    sort: Literal["creation", "title", "next", "last"] | None = None,
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, int | List[models.Plan]]:
@@ -67,7 +68,11 @@ async def index(
         return {"count": count, "items": []}
 
     plans = await crud.get_plans(
-        db, org.id, page=limit * page, limit=limit  # type: ignore
+        db,
+        org.id,  # type: ignore
+        page=limit * page,
+        limit=limit,
+        sort=sort,
     )
 
     return {"count": count, "items": plans}

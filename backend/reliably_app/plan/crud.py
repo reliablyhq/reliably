@@ -1,5 +1,5 @@
 import secrets
-from typing import List, cast
+from typing import List, Literal, cast
 
 import orjson
 from pydantic import UUID4
@@ -110,16 +110,30 @@ async def get_plan_by_ref(
 
 
 async def get_plans(
-    db: AsyncSession, org_id: UUID4, page: int = 0, limit: int = 10
+    db: AsyncSession,
+    org_id: UUID4,
+    page: int = 0,
+    limit: int = 10,
+    sort: Literal["creation", "title", "next", "last"] | None = None,
 ) -> List[models.Plan]:
-    results = await db.execute(
+    q = (
         select(models.Plan)
         .where(models.Plan.org_id == str(org_id))
         .where(models.Plan.status != schemas.PlanStatus.deleted.value)
-        .order_by(desc(models.Plan.created_date))
-        .offset(page)
-        .limit(limit)
     )
+
+    if sort == "creation":
+        q = q.order_by(desc(models.Plan.created_date))
+    elif sort == "title":
+        q = q.order_by(asc(models.Plan.definition["title"].astext))
+    elif sort == "last":
+        q = q.order_by(desc(models.Plan.last_executions_info["terminated"]))
+    else:
+        q = q.order_by(desc(models.Plan.created_date))
+
+    q = q.offset(page).limit(limit)
+
+    results = await db.execute(q)
     return results.scalars().all()
 
 
