@@ -1271,6 +1271,42 @@ async function handleInsertActivity(
         }
       });
     }
+
+    // We also want to scroll the stream to put the activity into view
+    let wrapper: HTMLElement | null = null;
+    if (to === "method") {
+      wrapper = methodWrapper.value;
+    } else if (to === "warmup") {
+      wrapper = warmupWrapper.value;
+    } else if (to === "hypothesis") {
+      wrapper = hypothesisWrapper.value;
+    } else if (to === "rollbacks") {
+      wrapper = rollbacksWrapper.value;
+    }
+    if (wrapper) {
+      const stream = wrapper.querySelector(".experimentStream");
+      const list = wrapper.querySelector(".streamDraggable")?.children;
+      const target = list?.[index];
+      let leftPos: number = 0;
+      if (target) {
+        // This is triggered before actual insertion into DOM. So if adding
+        // adding as last item, index target will be undefined
+        leftPos = (target as HTMLElement).offsetLeft;
+      } else {
+        // In this case we'll use the current last item as our target
+        // and add the width of an activity
+        const activityWidth: number = 460; // 460px / 46rem
+        leftPos =
+          (list![list!.length - 1] as HTMLElement).offsetLeft + activityWidth;
+      }
+      setTimeout(() => {
+        stream!.scrollTo({
+          top: 0,
+          left: leftPos,
+          behavior: "smooth",
+        });
+      }, 100); // Let some time for DOM to update. Also, it looks better.
+    }
   }
 }
 
