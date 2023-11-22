@@ -296,7 +296,7 @@
         </button>
       </section>
     </div>
-    <div v-if="false">
+    <div v-if="true">
       <div>EXPERIMENT</div>
       <pre style="background-color: rgb(157, 244, 199); overflow: auto">{{
         JSON.stringify(experiment, null, 2)
@@ -915,6 +915,11 @@ function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
       delete fullModeTemplate.value[moveActivityTo.value!.block][
         moveActivityTo.value!.index
       ].tolerance;
+      // We also need to update its fieldStatus by removing the last item
+      // which concerns the tolerance
+      fullModeTemplate.value[moveActivityTo.value!.block][
+        moveActivityTo.value!.index
+      ].fieldsStatus.pop();
 
       experiment.value!["steady-state-hypothesis"]!.probes!.splice(
         removed.oldIndex,
