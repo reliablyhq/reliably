@@ -915,6 +915,11 @@ function handleDragEvent(event: DraggableChangeEvent, block: ActivityBlock) {
       delete fullModeTemplate.value[moveActivityTo.value!.block][
         moveActivityTo.value!.index
       ].tolerance;
+      // We also need to update its fieldStatus by removing the last item
+      // which concerns the tolerance
+      fullModeTemplate.value[moveActivityTo.value!.block][
+        moveActivityTo.value!.index
+      ].fieldsStatus.pop();
 
       experiment.value!["steady-state-hypothesis"]!.probes!.splice(
         removed.oldIndex,
