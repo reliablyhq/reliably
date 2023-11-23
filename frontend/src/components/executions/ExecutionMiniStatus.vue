@@ -7,10 +7,10 @@
 <script setup lang="ts">
 import { toRefs, computed } from "vue";
 
-import type { ExperimentUiStatus } from "@/types/ui-types";
+import type { ExecutionUiStatus } from "@/types/ui-types";
 
 const props = defineProps<{
-  status: ExperimentUiStatus;
+  status: ExecutionUiStatus;
 }>();
 const { status } = toRefs(props);
 

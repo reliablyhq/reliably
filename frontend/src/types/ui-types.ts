@@ -56,7 +56,7 @@ export type ActivityBlock = "warmup" | "method" | "hypothesis" | "rollbacks";
 // End Builder types
 
 // Experiment/Execution
-export interface ExperimentUiStatus {
+export interface ExecutionUiStatus {
   label: string;
   type: "ko" | "warning" | "ok" | "unknown" | null;
 }

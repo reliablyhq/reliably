@@ -54,7 +54,9 @@
 <script setup lang="ts">
 import { toRefs, ref, computed } from "vue";
 import type { Execution, ExecutionRollback } from "@/types/executions";
-import type { ExperimentUiStatus } from "@/types/ui-types";
+import type { ExecutionUiStatus } from "@/types/ui-types";
+
+import { getExecutionStatusObject } from "@/utils/executions";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
@@ -69,47 +71,8 @@ const props = defineProps<{
 }>();
 const { execution, page, refresher } = toRefs(props);
 
-const statusObject = computed<ExperimentUiStatus>(() => {
-  const state = execution.value.user_state;
-  if (state === null) {
-    return { label: "Not run yet", type: "unknown" };
-  } else if (state.current === "finished") {
-    if (state.status === "completed") {
-      if (state.deviated) {
-        return { label: "Deviated", type: "ko" };
-      } else if (
-        execution.value.result["steady_states"].before["steady_state_met"] ===
-        false
-      ) {
-        return { label: "Initial system condition not met", type: "ko" };
-      } else if (execution.value.result.rollbacks.length) {
-        const didRollbacksSucceed: boolean = (
-          execution.value.result.rollbacks as ExecutionRollback[]
-        ).every((r) => {
-          return r.status === "succeeded";
-        });
-        if (didRollbacksSucceed) {
-          return { label: "Completed", type: "ok" };
-        } else {
-          return { label: "Rollbacks failed", type: "ko" };
-        }
-      } else {
-        return { label: "Completed", type: "ok" };
-      }
-    } else {
-      if (state.status) {
-        if (state.status === "failed") {
-          return { label: "Failed", type: "ko" };
-        } else {
-          return { label: state.status, type: "warning" };
-        }
-      } else {
-        return { label: "Unknown", type: "unknown" };
-      }
-    }
-  } else {
-    return { label: state.current, type: null };
-  }
+const statusObject = computed<ExecutionUiStatus>(() => {
+  return getExecutionStatusObject(execution.value);
 });
 
 const isDeleteDisplayed = ref<boolean>(false);
