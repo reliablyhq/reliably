@@ -8,29 +8,11 @@
 import { toRefs, computed } from "vue";
 
 import type { ExperimentUiStatus } from "@/types/ui-types";
-import { stubArray } from "lodash-es";
 
 const props = defineProps<{
   status: ExperimentUiStatus;
 }>();
 const { status } = toRefs(props);
-
-// const statuses = [
-//   "deviated",
-//   "completed",
-//   "interrupted",
-//   "aborted",
-//   "pause",
-//   "running",
-//   "failed",
-// ];
-// const isStatusKnown = computed<boolean>(() => {
-//   if (status.value === null) {
-//     return false;
-//   } else {
-//     return statuses.includes(status.value);
-//   }
-// });
 
 const statusClass = computed<string | null>(() => {
   if (status.value.type === null) {
@@ -51,24 +33,6 @@ const displayedLabel = computed<string>(() => {
     status.value.label.charAt(0).toUpperCase() + status.value.label.slice(1)
   );
 });
-
-// const statusClass = computed<string>(() => {
-//   if (status.value === null) {
-//     return "";
-//   } else if (status.value === "pause") {
-//     return "experimentStatus--paused";
-//   } else if (status.value === "running") {
-//     return "experimentStatus--running";
-//   } else if (status.value === "deviated" || status.value === "failed") {
-//     return "experimentStatus--deviated";
-//   } else if (status.value === "completed") {
-//     return "experimentStatus--completed";
-//   } else if (["aborted", "interrupted"].includes(status.value)) {
-//     return "experimentStatus--interrupted";
-//   } else {
-//     return "experimentStatus--never";
-//   }
-// });
 </script>
 
 <style lang="scss" scoped>

@@ -52,17 +52,15 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, computed, watch } from "vue";
+import { toRefs, ref, computed } from "vue";
 import type { Execution, ExecutionRollback } from "@/types/executions";
 import type { ExperimentUiStatus } from "@/types/ui-types";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeleteExecution from "@/components/executions/ConfirmDeleteExecution.vue";
-// import ExperimentMiniStatus from "@/components/experiments/ExperimentMiniStatus.vue";
 import ExperimentMiniStatus from "@/components/experiments/ExperimentMiniStatusV2.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
-import { startsWith } from "lodash-es";
 
 const props = defineProps<{
   execution: Execution;
@@ -70,18 +68,6 @@ const props = defineProps<{
   refresher?: number;
 }>();
 const { execution, page, refresher } = toRefs(props);
-
-// const status = computed<string>(() => {
-//   if (execution.value!.user_state) {
-//     if (execution.value!.user_state.current !== "finished") {
-//       return execution.value!.user_state.current;
-//     } else if (execution.value.result.deviated) {
-//       return "deviated";
-//     }
-//   } else {
-//     return execution.value.result.status;
-//   }
-// });
 
 const statusObject = computed<ExperimentUiStatus>(() => {
   const state = execution.value.user_state;
