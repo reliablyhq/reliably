@@ -3,10 +3,7 @@
     <div
       class="tableList__cell tableList__cell--center tableList__cell--status"
     >
-      <ExperimentMiniStatus
-        :status="status"
-        :timestamp="execution.created_date.toString()"
-      />
+      <ExperimentMiniStatus :status="statusObject" />
     </div>
     <div class="executionPreview__meta tableList__cell">
       <div class="executionPreview__info">
@@ -56,13 +53,16 @@
 
 <script setup lang="ts">
 import { toRefs, ref, computed, watch } from "vue";
-import type { Execution } from "@/types/executions";
+import type { Execution, ExecutionRollback } from "@/types/executions";
+import type { ExperimentUiStatus } from "@/types/ui-types";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeleteExecution from "@/components/executions/ConfirmDeleteExecution.vue";
-import ExperimentMiniStatus from "@/components/experiments/ExperimentMiniStatus.vue";
+// import ExperimentMiniStatus from "@/components/experiments/ExperimentMiniStatus.vue";
+import ExperimentMiniStatus from "@/components/experiments/ExperimentMiniStatusV2.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
+import { startsWith } from "lodash-es";
 
 const props = defineProps<{
   execution: Execution;
@@ -71,16 +71,58 @@ const props = defineProps<{
 }>();
 const { execution, page, refresher } = toRefs(props);
 
-const status = computed<string>(() => {
-  if (
-    execution.value!.user_state !== undefined &&
-    execution.value!.user_state.current !== "finished"
-  ) {
-    return execution.value!.user_state.current;
-  } else if (execution.value.result.deviated) {
-    return "deviated";
+// const status = computed<string>(() => {
+//   if (execution.value!.user_state) {
+//     if (execution.value!.user_state.current !== "finished") {
+//       return execution.value!.user_state.current;
+//     } else if (execution.value.result.deviated) {
+//       return "deviated";
+//     }
+//   } else {
+//     return execution.value.result.status;
+//   }
+// });
+
+const statusObject = computed<ExperimentUiStatus>(() => {
+  const state = execution.value.user_state;
+  if (state === null) {
+    return { label: "Not run yet", type: "unknown" };
+  } else if (state.current === "finished") {
+    if (state.status === "completed") {
+      if (state.deviated) {
+        return { label: "Deviated", type: "ko" };
+      } else if (
+        execution.value.result["steady_states"].before["steady_state_met"] ===
+        false
+      ) {
+        return { label: "Initial system condition not met", type: "ko" };
+      } else if (execution.value.result.rollbacks.length) {
+        const didRollbacksSucceed: boolean = (
+          execution.value.result.rollbacks as ExecutionRollback[]
+        ).every((r) => {
+          return r.status === "succeeded";
+        });
+        if (didRollbacksSucceed) {
+          return { label: "Completed", type: "ok" };
+        } else {
+          return { label: "Rollbacks failed", type: "ko" };
+        }
+      } else {
+        return { label: "Completed", type: "ok" };
+      }
+    } else {
+      if (state.status) {
+        if (state.status === "failed") {
+          return { label: "Failed", type: "ko" };
+        } else {
+          return { label: state.status, type: "warning" };
+        }
+      } else {
+        return { label: "Unknown", type: "unknown" };
+      }
+    }
   } else {
-    return execution.value.result.status;
+    return { label: state.current, type: null };
   }
 });
 

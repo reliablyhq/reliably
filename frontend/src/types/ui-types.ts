@@ -55,6 +55,12 @@ export interface TemplateActivity {
 export type ActivityBlock = "warmup" | "method" | "hypothesis" | "rollbacks";
 // End Builder types
 
+// Experiment/Execution
+export interface ExperimentUiStatus {
+  label: string;
+  type: "ko" | "warning" | "ok" | "unknown" | null;
+}
+
 // Draggable
 export interface DraggableChangeEvent {
   moved?: DraggableMoved;

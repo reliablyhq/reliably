@@ -1,4 +1,4 @@
-import type { ExperimentDefinition } from "./experiments";
+import type { ExperimentDefinition, Action } from "./experiments";
 
 export interface Execution {
   id: string;
@@ -12,7 +12,7 @@ export interface Execution {
     finished_on?: number;
     status?: string;
     deviated?: boolean;
-  };
+  } | null;
   result: ExecutionResult;
 }
 
@@ -21,6 +21,16 @@ export interface ExecutionResult {
   status: string;
   experiment: ExperimentDefinition;
   [key: string]: any;
+}
+
+export interface ExecutionRollback {
+  activity: Action;
+  status: "succeeded" | "failed";
+  start: string;
+  end: string;
+  duration: number;
+  output: string | null;
+  exception?: string | [];
 }
 
 export interface ExecutionsApiJsonResponse {
