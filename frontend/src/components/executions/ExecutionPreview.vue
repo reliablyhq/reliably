@@ -3,7 +3,7 @@
     <div
       class="tableList__cell tableList__cell--center tableList__cell--status"
     >
-      <ExperimentMiniStatus :status="statusObject" />
+      <ExecutionMiniStatus :status="statusObject" />
     </div>
     <div class="executionPreview__meta tableList__cell">
       <div class="executionPreview__info">
@@ -59,7 +59,7 @@ import type { ExperimentUiStatus } from "@/types/ui-types";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeleteExecution from "@/components/executions/ConfirmDeleteExecution.vue";
-import ExperimentMiniStatus from "@/components/experiments/ExperimentMiniStatusV2.vue";
+import ExecutionMiniStatus from "@/components/executions/ExecutionMiniStatus.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
 
 const props = defineProps<{
