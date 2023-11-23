@@ -48,7 +48,6 @@ import type { ExecutionUiStatus } from "@/types/ui-types";
 import { getExecutionStatusObject } from "@/utils/executions";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
-import ExperimentMiniStatus from "@/components/experiments/ExperimentMiniStatus.vue";
 import ExecutionMiniStatus from "@/components/executions/ExecutionMiniStatus.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeleteExecution from "@/components/executions/ConfirmDeleteExecution.vue";
