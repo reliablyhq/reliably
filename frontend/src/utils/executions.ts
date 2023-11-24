@@ -40,6 +40,10 @@ export function getExecutionStatusObject(
         return { label: "Unknown", type: "unknown" };
       }
     }
+  } else if (state.current === "pause") {
+    return { label: "pausing...", type: "warning" };
+  } else if (state.current === "terminate") {
+    return { label: "stopping...", type: "warning" };
   } else {
     return { label: state.current, type: null };
   }
