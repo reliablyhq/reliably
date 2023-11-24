@@ -4,7 +4,7 @@
     <header class="pageHeader">
       <div>
         <h1 class="pageHeader__title">
-          <ExperimentStatus
+          <ExecutionStatus
             :status="status"
             :timestamp="exec.created_date.toString()"
           />
@@ -13,10 +13,10 @@
       </div>
       <div
         v-if="
-          status === 'running' ||
-          status === 'pause' ||
-          status === 'pausing...' ||
-          status === 'paused'
+          status.label === 'running' ||
+          status.label === 'pause' ||
+          status.label === 'pausing...' ||
+          status.label === 'paused'
         "
         class="pageHeader__actions"
       >
@@ -27,7 +27,7 @@
           Stop execution
         </button>
         <a
-          v-if="status === 'running'"
+          v-if="status.label === 'running'"
           class="button button--creative"
           @click.prevent="pauseExec"
         >
@@ -35,7 +35,9 @@
         >
         <a
           v-if="
-            status === 'pause' || status === 'pausing...' || status === 'paused'
+            status.label === 'pause' ||
+            status.label === 'pausing...' ||
+            status.label === 'paused'
           "
           class="button button--creative"
           @click.prevent="resumeExec"
@@ -256,7 +258,7 @@ import timezone from "dayjs/plugin/timezone";
 
 import type { Execution, ExecutionDependency } from "@/types/executions";
 import type { ReliablySafeguard } from "@/types/experiments";
-import type { ChatGptExtension } from "@/types/ui-types";
+import type { ChatGptExtension, ExecutionUiStatus } from "@/types/ui-types";
 
 import { useStore } from "@nanostores/vue";
 import {
@@ -265,10 +267,10 @@ import {
   resumeExecution,
   fetchExecution,
 } from "@/stores/executions";
-
 import { plan, fetchPlan } from "@/stores/plans";
-
 import { environment, fetchEnvironment } from "@/stores/environments";
+
+import { getExecutionStatusObject } from "@/utils/executions";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import ChatGptChat from "@/components/_ui/ChatGptChat.vue";
@@ -277,6 +279,7 @@ import NoData from "@/components/_ui/NoData.vue";
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import MultiButton from "@/components/_ui/MultiButton.vue";
 import ExperimentStatus from "@/components/experiments/ExperimentStatus.vue";
+import ExecutionStatus from "@/components/executions/ExecutionStatus.vue";
 import ConfirmDeleteExecution from "@/components/executions/ConfirmDeleteExecution.vue";
 import ConfirmStopExecution from "@/components/executions/ConfirmStopExecution.vue";
 import ExecutionDependencies from "@/components/executions/ExecutionDependencies.vue";
@@ -330,27 +333,13 @@ const setTitleTag = () => {
   document.title = title;
 };
 
-const status = ref<string>("");
-function setStatus(s: string): void {
+const status = ref<ExecutionUiStatus>({ label: "Unknown", type: "unknown" });
+function setStatus(s: ExecutionUiStatus): void {
   status.value = s;
 }
 function getStatus(): void {
-  if (
-    exec.value!.user_state !== undefined &&
-    exec.value!.user_state.current !== "finished"
-  ) {
-    if (exec.value!.user_state.current === "pause") {
-      setStatus("pausing...");
-    } else if (exec.value!.user_state.current === "terminate") {
-      setStatus("stopping...");
-    } else {
-      setStatus(exec.value!.user_state.current);
-    }
-  } else if (exec.value!.result.deviated) {
-    status.value = "deviated";
-  } else {
-    status.value = exec.value!.result.status;
-  }
+  const s = getExecutionStatusObject(exec.value!);
+  setStatus(s);
 }
 
 const browserZone = ref<string>("");
@@ -563,23 +552,23 @@ function closeStop(): void {
 function closeAndStop(isStopping: boolean): void {
   isStopDisplayed.value = false;
   if (isStopping) {
-    setStatus("stopping...");
+    setStatus({ label: "stopping...", type: "warning" });
   }
 }
 
 function pauseExec(): void {
-  setStatus("pausing...");
+  setStatus({ label: "pausing...", type: "warning" });
   pauseExecution(exec.value!.id, exec.value!.experiment_id!);
 }
 
 function resumeExec(): void {
-  setStatus("running");
+  setStatus({ label: "running", type: "ok" });
   resumeExecution(exec.value!.id, exec.value!.experiment_id!);
 }
 
 var refreshInterval: ReturnType<typeof setInterval>;
 async function refreshExecution(): Promise<void> {
-  if (exec.value!.user_state.current === "finished") {
+  if (exec.value!.user_state && exec.value!.user_state.current === "finished") {
     clearInterval(refreshInterval);
   } else {
     await getExecution();

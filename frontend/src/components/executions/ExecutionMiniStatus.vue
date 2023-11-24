@@ -1,64 +1,37 @@
 <template>
-  <span
-    v-if="isStatusKnown"
-    class="experimentStatus"
-    :class="statusClass"
-    :title="status || ''"
-  >
-    <span class="screen-reader-text">{{ status }}</span>
-  </span>
-  <span
-    v-else
-    class="experimentStatus"
-    :class="statusClass"
-    title="This experiment hasn't run yet"
-  >
-    <span class="screen-reader-text">This experiment hasn't run yet</span>
+  <span class="experimentStatus" :class="statusClass" :title="displayedLabel">
+    <span class="screen-reader-text">{{ displayedLabel }}</span>
   </span>
 </template>
 
 <script setup lang="ts">
 import { toRefs, computed } from "vue";
 
-const props = defineProps<{
-  status: string | null;
-  timestamp: string | null;
-}>();
-const { status, timestamp } = toRefs(props);
+import type { ExecutionUiStatus } from "@/types/ui-types";
 
-const statuses = [
-  "deviated",
-  "completed",
-  "interrupted",
-  "aborted",
-  "pause",
-  "running",
-  "failed",
-];
-const isStatusKnown = computed<boolean>(() => {
-  if (status.value === null) {
-    return false;
+const props = defineProps<{
+  status: ExecutionUiStatus;
+}>();
+const { status } = toRefs(props);
+
+const statusClass = computed<string | null>(() => {
+  if (status.value.type === null) {
+    if (status.value.label === "running") {
+      return "experimentStatus--running";
+    } else if (status.value.label === "paused") {
+      return "experimentStatus--paused";
+    } else {
+      return "experimentStatus--blank";
+    }
   } else {
-    return statuses.includes(status.value);
+    return `experimentStatus--${status.value.type}`;
   }
 });
 
-const statusClass = computed<string>(() => {
-  if (status.value === null) {
-    return "";
-  } else if (status.value === "pause") {
-    return "experimentStatus--paused";
-  } else if (status.value === "running") {
-    return "experimentStatus--running";
-  } else if (status.value === "deviated" || status.value === "failed") {
-    return "experimentStatus--deviated";
-  } else if (status.value === "completed") {
-    return "experimentStatus--completed";
-  } else if (["aborted", "interrupted"].includes(status.value)) {
-    return "experimentStatus--interrupted";
-  } else {
-    return "experimentStatus--never";
-  }
+const displayedLabel = computed<string>(() => {
+  return (
+    status.value.label.charAt(0).toUpperCase() + status.value.label.slice(1)
+  );
 });
 </script>
 
@@ -194,20 +167,24 @@ const statusClass = computed<string>(() => {
     }
   }
 
-  &--deviated {
+  &--ko {
     background-color: var(--statusColor-ko);
   }
 
-  &--interrupted {
+  &--warning {
     background-color: var(--statusColor-warning);
   }
 
-  &--completed {
+  &--ok {
     background-color: var(--statusColor-ok);
   }
 
-  &--never {
+  &--unknown {
     background-color: var(--statusColor-never);
+  }
+
+  &--blank {
+    background-color: transparent;
   }
 }
 </style>

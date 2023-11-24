@@ -3,10 +3,7 @@
     <div
       class="tableList__cell tableList__cell--center tableList__cell--status"
     >
-      <ExperimentMiniStatus
-        :status="status"
-        :timestamp="execution.created_date.toString()"
-      />
+      <ExecutionMiniStatus :status="statusObject" />
     </div>
     <div class="executionPreview__meta tableList__cell">
       <div class="executionPreview__info">
@@ -55,13 +52,16 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, computed, watch } from "vue";
-import type { Execution } from "@/types/executions";
+import { toRefs, ref, computed } from "vue";
+import type { Execution, ExecutionRollback } from "@/types/executions";
+import type { ExecutionUiStatus } from "@/types/ui-types";
+
+import { getExecutionStatusObject } from "@/utils/executions";
 
 import TimeAgo from "@/components/_ui/TimeAgo.vue";
 import ModalWindow from "@/components/_ui/ModalWindow.vue";
 import ConfirmDeleteExecution from "@/components/executions/ConfirmDeleteExecution.vue";
-import ExperimentMiniStatus from "@/components/experiments/ExperimentMiniStatus.vue";
+import ExecutionMiniStatus from "@/components/executions/ExecutionMiniStatus.vue";
 import DeleteButton from "@/components/_ui/DeleteButton.vue";
 
 const props = defineProps<{
@@ -71,17 +71,8 @@ const props = defineProps<{
 }>();
 const { execution, page, refresher } = toRefs(props);
 
-const status = computed<string>(() => {
-  if (
-    execution.value!.user_state !== undefined &&
-    execution.value!.user_state.current !== "finished"
-  ) {
-    return execution.value!.user_state.current;
-  } else if (execution.value.result.deviated) {
-    return "deviated";
-  } else {
-    return execution.value.result.status;
-  }
+const statusObject = computed<ExecutionUiStatus>(() => {
+  return getExecutionStatusObject(execution.value);
 });
 
 const isDeleteDisplayed = ref<boolean>(false);
