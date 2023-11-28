@@ -104,6 +104,13 @@ class Settings(CommonSettings):  # type: ignore
     FEATURE_CLOUD_DEPLOYMENT: bool = True
     FEATURE_K8S_JOB_DEPLOYMENT: bool = False
 
+    # assistant
+    ASSISTANT_SCENARIO_ENABLED: bool = False
+    OPENAI_API_KEY: str | None = None
+    ASSISTANT_SCENARIO_MODEL: str = "gpt-4-1106-preview"
+    ASSISTANT_MAX_TOKENS: int = 4096
+    ASSISTANT_LIBRARY_FILE: Path | None = None
+
 
 _current: Settings | None = None
 

@@ -16,6 +16,7 @@ async def must_be_within_billing_limits(
         "organization.members.add",
         "organization.invite.new",
         "organization.invite.get",
+        "assistant.scenario.new",
     ],
     org: organization.models.Organization,
 ) -> None:
@@ -120,6 +121,20 @@ async def must_be_within_billing_limits(
                             "error": {
                                 "limits_reached": True,
                                 "resource": "invitation",
+                                "hint": "Upgrade your plan",
+                            },
+                        },
+                    )
+            case "assistant.scenario.new":
+                if billing_plan.definition.name == "free":
+                    raise HTTPException(
+                        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                        detail={
+                            "code": 429,
+                            "message": "Assistant cannot generate a scenario in free plan.",
+                            "error": {
+                                "limits_reached": True,
+                                "resource": "assistant",
                                 "hint": "Upgrade your plan",
                             },
                         },

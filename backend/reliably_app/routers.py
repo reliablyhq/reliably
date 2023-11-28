@@ -26,6 +26,7 @@ logger = logging.getLogger("reliably_app")
 def load_routers(app: FastAPI, settings: Settings) -> None:
     from reliably_app.account.service import router as user_router
     from reliably_app.agent.service import router as agent_router
+    from reliably_app.assistant.service import router as assistant_router
     from reliably_app.billing.service import router as stripe_router
     from reliably_app.billing.webhook import router as billing_webhook_router
     from reliably_app.catalog.service import router as catalog_router
@@ -84,6 +85,7 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     needs_org_router.include_router(series_router)
     needs_org_router.include_router(env_router)
     needs_org_router.include_router(integration_router)
+    needs_org_router.include_router(assistant_router)
 
     web_router = APIRouter(prefix="/api")
 
@@ -111,6 +113,9 @@ def load_routers(app: FastAPI, settings: Settings) -> None:
     needs_org_webrouter.include_router(env_router, include_in_schema=False)
     needs_org_webrouter.include_router(
         integration_router, include_in_schema=False
+    )
+    needs_org_webrouter.include_router(
+        assistant_router, include_in_schema=False
     )
 
     webhook_router.include_router(billing_webhook_router)
