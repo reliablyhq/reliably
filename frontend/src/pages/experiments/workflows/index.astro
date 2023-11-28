@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import ActivityCard from "@/components/starters/ActivityCard.astro";
+import AiBuilder from "@/components/starters/AiBuilder.vue";
 
 const activities = await Astro.glob("./*.md");
 
@@ -92,6 +93,9 @@ activities.sort((a, b) => {
         </div>
       </form>
       <ul class="list-reset" id="activitiesList">
+        <li>
+          <AiBuilder client:load />
+        </li>
         {
           activities.map((activity) => (
             <li>
