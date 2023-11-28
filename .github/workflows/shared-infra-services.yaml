@@ -166,9 +166,9 @@ jobs:
         -var chaosiq_domain="${{ inputs.CHAOSIQ_DOMAIN }}" \
         -var proxy_image_name=europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/pypi:${{ github.sha}} \
         -var openai_api_key="${{ secrets.OPENAI_API_KEY }}" \
-        -var assistant_scenario_enabled="${{ secrets.ASSISTANT_SCENARIO_ENABLED }}" \
-        -var assistant_max_tokens="${{ secrets.ASSISTANT_MAX_TOKENS }}" \
-        -var assistant_lib_file="${{ secrets.ASSISTANT_LIBRARY_FILE }}"
+        -var assistant_scenario_enabled="${{ inputs.ASSISTANT_SCENARIO_ENABLED }}" \
+        -var assistant_max_tokens="${{ inputs.ASSISTANT_MAX_TOKENS }}" \
+        -var assistant_lib_file="${{ inputs.ASSISTANT_LIBRARY_FILE }}"
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
       run: terraform apply ".tfplan"
