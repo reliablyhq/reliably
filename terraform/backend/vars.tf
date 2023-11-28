@@ -49,6 +49,12 @@ variable "feature_enable_email_login" {
   default = "0"
 }
 
+# assistant
+variable "openai_api_key" {}
+variable "assistant_scenario_enabled" {}
+variable "assistant_max_tokens" {}
+variable "assistant_lib_file" {}
+
 
 # taken from https://github.com/GoogleCloudPlatform/terraform-google-cloud-run/blob/main/modules/secure-cloud-run-core/variables.tf
 variable "default_rules" {

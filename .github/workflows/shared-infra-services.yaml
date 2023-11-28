@@ -33,6 +33,15 @@ on:
       CHAOSIQ_DOMAIN:
         required: true
         type: string
+      ASSISTANT_SCENARIO_ENABLED:
+        required: true
+        type: string
+      ASSISTANT_MAX_TOKENS:
+        required: true
+        type: string
+      ASSISTANT_LIBRARY_FILE:
+        required: true
+        type: string
     secrets:
       BILLING_ACCOUNT:
         required: true
@@ -79,6 +88,8 @@ on:
       REGISTRY_INTERNAL_BASE_URL:
         required: true
       REGISTRY_PUBLIC_BASE_URL:
+        required: true
+      OPENAI_API_KEY:
         required: true
 
 
@@ -153,7 +164,11 @@ jobs:
         -var feature_enable_container_deployment="${{ inputs.FEATURE_CONTAINER_DEPLOYMENT }}" \
         -var ctk_releases_checker_domain="${{ inputs.CTK_RELEASES_CHECKER_DOMAIN }}" \
         -var chaosiq_domain="${{ inputs.CHAOSIQ_DOMAIN }}" \
-        -var proxy_image_name=europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/pypi:${{ github.sha}}
+        -var proxy_image_name=europe-docker.pkg.dev/${{ secrets.RELIABLY_PROJECT_ID }}/eu-reliably/pypi:${{ github.sha}} \
+        -var openai_api_key="${{ secrets.OPENAI_API_KEY }}" \
+        -var assistant_scenario_enabled="${{ secrets.ASSISTANT_SCENARIO_ENABLED }}" \
+        -var assistant_max_tokens="${{ secrets.ASSISTANT_MAX_TOKENS }}" \
+        -var assistant_lib_file="${{ secrets.ASSISTANT_LIBRARY_FILE }}"
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
       run: terraform apply ".tfplan"

@@ -248,6 +248,23 @@ resource "google_secret_manager_secret_version" "activecampaign_new_users_list_v
   secret_data = var.active_campaign_new_user_list
 }
 
+resource "google_secret_manager_secret" "openai_api_key" {
+  secret_id = "openai_api_key"
+  replication {
+    user_managed {
+      replicas {
+        location = var.google_region
+      }
+    }
+  }
+}
+
+resource "google_secret_manager_secret_version" "openai_api_key_version" {
+  secret = google_secret_manager_secret.openai_api_key.id
+
+  secret_data = var.openai_api_key
+}
+
 resource "random_password" "plan_job_sa_suffix" {
   length  = 8
   special = false
@@ -700,6 +717,27 @@ resource "google_cloud_run_service" "backend_service" {
         env {
           name  = "CRYPTO_GCLOUD_KMS_KEY_NAME"
           value = "projects/${var.google_project}/locations/global/keyRings/verification/cryptoKeys/environment"
+        }
+        env {
+          name = "OPENAI_API_KEY"
+          value_from {
+            secret_key_ref {
+              name = "openai_api_key"
+              key  = "latest"
+            }
+          }
+        }
+        env {
+          name  = "ASSISTANT_SCENARIO_ENABLED"
+          value = var.assistant_scenario_enabled
+        }
+        env {
+          name  = "ASSISTANT_MAX_TOKENS"
+          value = var.assistant_max_tokens
+        }
+        env {
+          name  = "ASSISTANT_LIBRARY_FILE"
+          value = var.assistant_lib_file
         }
       }
     }
