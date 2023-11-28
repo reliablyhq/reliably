@@ -48,6 +48,7 @@ RUN apt-get update && \
 COPY --from=build-venv --chown=svc:svc /home/svc/.venv /home/svc/.venv
 WORKDIR /home/svc
 COPY --chown=svc:svc ./entrypoint.sh entrypoint.sh
+COPY --chown=svc:svc ./data/catalog.json catalog.json
 USER 1001
 
 ENV PATH="/home/svc/bin:/home/svc/.venv/bin:${PATH}"
