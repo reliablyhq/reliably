@@ -1,12 +1,16 @@
-from typing import cast
+from typing import List, cast
 
 from pydantic import UUID4
+from sqlalchemy import delete, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from reliably_app.assistant import models, schemas
 
 __all__ = [
+    "count_scenarios",
+    "delete_scenario",
     "get_scenario",
+    "get_scenarios",
     "store_scenario",
     "store_scenario_experiment",
 ]
@@ -47,3 +51,48 @@ async def get_scenario(
         models.AssistantScenario,
         await db.get(models.AssistantScenario, str(scenario_id)),
     )
+
+
+async def count_scenarios(db: AsyncSession, org_id: UUID4) -> int:
+    return (
+        await db.execute(
+            select(func.count(models.AssistantScenario.id)).where(
+                models.AssistantScenario.org_id == str(org_id)
+            )
+        )
+    ).scalar_one()
+
+
+async def get_scenarios(
+    db: AsyncSession, org_id: UUID4, page: int = 0, limit: int = 10
+) -> List[models.AssistantScenario]:
+    results = await db.execute(
+        select(models.AssistantScenario)
+        .where(models.AssistantScenario.org_id == str(org_id))
+        .order_by(desc(models.AssistantScenario.created_date))
+        .offset(page)
+        .limit(limit)
+    )
+    return results.scalars().all()
+
+
+async def does_scenario_belong_to_org(
+    db: AsyncSession,
+    org_id: UUID4,
+    scenario_id: UUID4,
+) -> bool:
+    result = await db.execute(
+        select(models.AssistantScenario)
+        .where(models.AssistantScenario.id == str(scenario_id))
+        .where(models.AssistantScenario.org_id == str(org_id))
+    )
+    return result.scalar() is not None
+
+
+async def delete_scenario(db: AsyncSession, scenario_id: UUID4) -> None:
+    await db.execute(
+        delete(models.AssistantScenario).where(
+            models.AssistantScenario.id == str(scenario_id)
+        )
+    )
+    await db.commit()

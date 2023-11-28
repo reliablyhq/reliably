@@ -1,19 +1,27 @@
 from datetime import datetime
 from typing import List, Literal
 
-from pydantic import UUID4, BaseModel
+from pydantic import UUID4
 
-__all__ = ["Scenario", "ScenarioItem", "ScenarioQuery", "ScenarioSuggestion"]
+from reliably_app.schemas import BaseSchema
+
+__all__ = [
+    "Scenario",
+    "Scenarios",
+    "ScenarioItem",
+    "ScenarioQuery",
+    "ScenarioSuggestion",
+]
 
 
-class ScenarioItemParameter(BaseModel):
+class ScenarioItemParameter(BaseSchema):
     key: str
     title: str
     type: str
     required: bool
 
 
-class ScenarioItem(BaseModel):
+class ScenarioItem(BaseSchema):
     name: str
     type: Literal["action", "probe"]
     tags: List[str]
@@ -21,20 +29,20 @@ class ScenarioItem(BaseModel):
     parameters: List[ScenarioItemParameter]
 
 
-class ScenarioSuggestion(BaseModel):
+class ScenarioSuggestion(BaseSchema):
     items: List[ScenarioItem]
 
 
-class ScenarioQuery(BaseModel):
+class ScenarioQuery(BaseSchema):
     question: str
     tags: List[str]
 
 
-class ScenarioMeta(BaseModel):
+class ScenarioMeta(BaseSchema):
     pass
 
 
-class Scenario(BaseModel):
+class Scenario(BaseSchema):
     id: UUID4
     org_id: UUID4
     user_id: UUID4
@@ -43,3 +51,8 @@ class Scenario(BaseModel):
     query: ScenarioQuery
     suggestion: ScenarioSuggestion
     meta: ScenarioMeta
+
+
+class Scenarios(BaseSchema):
+    count: int
+    items: List[Scenario]

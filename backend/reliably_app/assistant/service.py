@@ -1,13 +1,17 @@
 import logging
+import sys
+from typing import Dict, List
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from reliably_app import account, organization
-from reliably_app.assistant import crud, models, schemas, tasks
+from reliably_app.assistant import crud, models, schemas, tasks, validators
 from reliably_app.dependencies.auth import with_user_in_org
 from reliably_app.dependencies.billing import must_be_within_billing_limits
 from reliably_app.dependencies.database import get_db
+from reliably_app.dependencies.org import valid_org
 
 __all__ = ["router"]
 
@@ -16,7 +20,7 @@ router = APIRouter(prefix="/assistant")
 
 
 @router.post(
-    "/scenario/new",
+    "/scenario",
     response_model=schemas.Scenario,
     status_code=status.HTTP_200_OK,
     description="Generate a new scenario",
@@ -50,3 +54,93 @@ async def scenario_new(
     return await crud.store_scenario(
         db, org.id, user.id, query, scenario  # type: ignore
     )
+
+
+@router.get(
+    "/scenario/{scenario_id}",
+    name="get_scenario",
+    response_model=schemas.Scenario,
+    status_code=status.HTTP_200_OK,
+    description="Retrieve a scenario from an organization",
+    tags=["Assistant"],
+    summary="Retrieve a scenario from an organization",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.Scenario,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Scenario was not found",
+        },
+    },
+)
+async def get(
+    scenario: models.AssistantScenario = Depends(validators.valid_scenario),
+) -> models.AssistantScenario:
+    return scenario
+
+
+@router.get(
+    "/scenario",
+    response_model=schemas.Scenarios,
+    status_code=status.HTTP_200_OK,
+    description="Retrieve all organization's assistant scenarios",
+    tags=["Assistant"],
+    summary="Retrieve all organization's assistant scenarios",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.Scenarios,
+            "description": "Ok Response",
+        }
+    },
+)
+async def index(
+    page: int | None = Query(1, ge=1, le=sys.maxsize),
+    limit: int | None = Query(10, gt=0, le=10),
+    db: AsyncSession = Depends(get_db),
+    org: organization.models.Organization = Depends(valid_org),
+) -> Dict[str, int | List[models.AssistantScenario]]:
+    count = await crud.count_scenarios(db, org.id)  # type: ignore
+
+    if not count:
+        return {"count": 0, "items": []}
+
+    page = max((page - 1) if page is not None else 0, 0)
+    limit = max(limit if limit is not None else 10, 0)
+
+    if (limit * page) > count:
+        return {"count": count, "items": []}
+
+    scenarios = await crud.get_scenarios(
+        db, org.id, page=limit * page, limit=limit  # type: ignore
+    )
+    return {"count": count, "items": scenarios}
+
+
+@router.delete(
+    "/scenario/{scenario_id}",
+    response_model=None,
+    status_code=status.HTTP_200_OK,
+    description="Delete the given scenario",
+    tags=["Assistant"],
+    summary="Delete the given scenario",
+    responses={
+        status.HTTP_200_OK: {
+            "model": None,
+            "description": "Ok Response",
+        },
+    },
+)
+async def delete(
+    scenario_id: UUID4,
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    if not await crud.does_scenario_belong_to_org(
+        db,
+        org.id,  # type: ignore
+        scenario_id,
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    await crud.delete_scenario(db, scenario_id)
