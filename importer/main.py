@@ -324,6 +324,58 @@ DESCRIPTIONS = {
 }
 
 
+
+@cli.command()
+def export(
+    source_dir: Path = typer.Option(
+        Path("."),
+        help="The directory where to read all information"
+    ),
+    target_file: Path = typer.Option(
+        Path("./catalog.json"),
+        help="The catalog file where to write all templates"
+    ),
+) -> None:
+    lib = []
+
+    for doc in source_dir.glob("*.md"):
+        print(f"Parsing {doc}")
+        c = doc.read_text()
+
+        md = mistune.create_markdown(
+            renderer=ReliablyCatalogRenderer(),
+            plugins=[catalog]
+        )
+        md.parse(c)
+
+        meta = md.renderer.metadata
+        args = md.renderer.arguments
+
+        labels = list(set([meta["target"].lower(), meta["category"].lower()]))
+
+        t = {
+            "name": meta["name"],
+            "type": meta["type"],
+            "tags": labels,
+            "purpose": meta["description"],
+            "parameters": []
+        }
+        lib.append(t)
+
+        for arg in args:
+            ctk_type = arg["type"]
+            title = arg["title"] if arg["title"] is not None else arg["name"].replace("_", " ").title()
+            t["parameters"].append({
+                "title": title,
+                "type": ctk_type,
+                "key": arg["name"],
+                "required": False if arg["required"].lower() in ("false", "no") else True
+            })
+
+    target_file.write_bytes(orjson.dumps(lib))
+    print(f"Wrote {target_file}")
+
+
 @cli.command()
 def run(
     source_dir: Path = typer.Option(
