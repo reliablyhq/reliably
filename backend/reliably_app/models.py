@@ -4,6 +4,7 @@ __all__ = ["import_models"]  # pragma: no cover
 def import_models() -> None:  # pragma: no cover
     from reliably_app.account.models import User  # noqa
     from reliably_app.agent.models import Agent  # noqa
+    from reliably_app.assistant.models import AssistantScenario  # noqa
     from reliably_app.billing.models import (  # noqa
         BillingCheckoutSession,
         BillingInvoice,

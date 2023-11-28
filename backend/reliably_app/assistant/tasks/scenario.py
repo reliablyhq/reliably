@@ -1,6 +1,8 @@
+import logging
 import textwrap
-from typing import List
+from typing import Any, Dict, List
 
+import orjson
 from magentic import (
     AssistantMessage,
     OpenaiChatModel,
@@ -10,20 +12,24 @@ from magentic import (
 )
 from magentic.chatprompt import escape_braces
 
-from reliably_app.assistant.schemas import Scenario, ScenarioItem
+from reliably_app.assistant.schemas import ScenarioItem, ScenarioSuggestion
 from reliably_app.config import get_settings
 
 __all__ = ["generate_scenario"]
 
+logger = logging.getLogger("reliably_app")
 
-async def generate_scenario(query: str, tags: List[str]) -> Scenario | None:
+
+async def generate_scenario(
+    query: str, tags: List[str]
+) -> ScenarioSuggestion | None:
     settings = get_settings()
 
     if not settings.ASSISTANT_SCENARIO_ENABLED:
         return None
 
     @chatprompt(
-        get_initial_system_message(),
+        get_initial_system_message(tags),
         *get_assistant_examples(),
         UserMessage("{query}"),
     )
@@ -36,30 +42,41 @@ async def generate_scenario(query: str, tags: List[str]) -> Scenario | None:
         temperature=0.2,
     ):
         items = await get_reliably_scenario(query)
-        return Scenario(scenario=items)
+        return ScenarioSuggestion(items=items)
 
 
 ###############################################################################
 # Private functions
 ###############################################################################
-def load_library() -> str | None:
+def filter_by_tags(catalog: bytes, tags: List[str]) -> str:
+    lib: List[Dict[str, Any]] = orjson.loads(catalog)
+
+    query_tags = set(tags)
+
+    candidates = []
+    for item in lib:
+        item_tags = set(item["tags"])
+        if query_tags.intersection(item_tags):
+            candidates.append(item)
+
+    return orjson.dumps(candidates).decode("utf-8")
+
+
+def load_library() -> bytes:
     settings = get_settings()
 
-    if not settings.ASSISTANT_SCENARIO_ENABLED:
-        return None
-
     if settings.ASSISTANT_LIBRARY_FILE is None:
-        return None
+        raise RuntimeError("Assistant library file was not set")
 
     p = settings.ASSISTANT_LIBRARY_FILE
     if not p.exists():
-        return None
+        raise RuntimeError("Assistant library file does not exist")
 
-    return p.read_text()
+    return p.read_bytes()
 
 
-def get_initial_system_message() -> SystemMessage:
-    catalog = load_library()
+def get_initial_system_message(tags: List[str]) -> SystemMessage:
+    catalog = filter_by_tags(load_library(), tags)
 
     return SystemMessage(
         escape_braces(
