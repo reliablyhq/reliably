@@ -1,7 +1,7 @@
 from typing import List, cast
 
 from pydantic import UUID4
-from sqlalchemy import delete, desc, func, select
+from sqlalchemy import delete, desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from reliably_app.assistant import models, schemas
@@ -21,18 +21,47 @@ async def store_scenario(
     org_id: UUID4,
     user_id: UUID4,
     query: schemas.ScenarioQuery,
-    suggestion: schemas.ScenarioSuggestion,
 ) -> models.AssistantScenario:
     scenario = models.AssistantScenario(
         org_id=org_id,
         user_id=user_id,
         query=query.model_dump(),
-        suggestion=suggestion.model_dump(),
+        suggestion=[],
+        completed=False,
     )
     db.add(scenario)
     await db.commit()
 
     return scenario
+
+
+async def update_scenario_suggestion(
+    db: AsyncSession,
+    scenario_id: UUID4,
+    item: schemas.ScenarioItem,
+) -> None:
+    q = (
+        update(models.AssistantScenario)
+        .where(models.AssistantScenario.id == str(scenario_id))
+        .values(suggestion=models.AssistantScenario.suggestion + [item])
+    )
+
+    await db.execute(q)
+    await db.commit()
+
+
+async def mark_as_completed(
+    db: AsyncSession,
+    scenario_id: UUID4,
+) -> None:
+    q = (
+        update(models.AssistantScenario)
+        .where(models.AssistantScenario.id == str(scenario_id))
+        .values(completed=True)
+    )
+
+    await db.execute(q)
+    await db.commit()
 
 
 async def store_scenario_experiment(

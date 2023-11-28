@@ -1,4 +1,4 @@
-from sqlalchemy import Column, DateTime, Index, func, text
+from sqlalchemy import Boolean, Column, DateTime, Index, func, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from reliably_app.database import Base
@@ -28,6 +28,7 @@ class AssistantScenario(Base):
     org_id = Column(UUID, nullable=False, index=True)
     user_id = Column(UUID, nullable=False, index=True)
     experiment_id = Column(UUID, nullable=True, index=True)
+    completed = Column(Boolean, nullable=False, default=False)
     query = Column(JSONB, nullable=False)
     suggestion = Column(JSONB, nullable=True)
     meta = Column(JSONB, nullable=True)

@@ -1,6 +1,6 @@
 import logging
 import textwrap
-from typing import Any, Dict, List
+from typing import Any, AsyncIterable, Dict, List
 
 import orjson
 from magentic import (
@@ -11,43 +11,57 @@ from magentic import (
     chatprompt,
 )
 from magentic.chatprompt import escape_braces
+from pydantic import UUID4
 
-from reliably_app.assistant.schemas import ScenarioItem, ScenarioSuggestion
+from reliably_app import background
+from reliably_app.assistant import crud
+from reliably_app.assistant.schemas import ScenarioItem
 from reliably_app.config import get_settings
+from reliably_app.database import SessionLocal
 
 __all__ = ["generate_scenario"]
 
 logger = logging.getLogger("reliably_app")
 
 
-async def generate_scenario(
-    query: str, tags: List[str]
-) -> ScenarioSuggestion | None:
-    settings = get_settings()
-
-    if not settings.ASSISTANT_SCENARIO_ENABLED:
-        return None
-
-    @chatprompt(
-        get_initial_system_message(tags),
-        *get_assistant_examples(),
-        UserMessage("{query}"),
+def generate_scenario(scenario_id: UUID4, query: str, tags: List[str]) -> None:
+    name = f"assistant-scenario-{str(scenario_id)}"
+    background.add_background_async_task(
+        generate(scenario_id, query, tags), name=name
     )
-    async def get_reliably_scenario(query: str) -> List[ScenarioItem]:  # type: ignore[empty-body]  # noqa
-        ...
-
-    with OpenaiChatModel(
-        model=settings.ASSISTANT_SCENARIO_MODEL,
-        max_tokens=settings.ASSISTANT_MAX_TOKENS,
-        temperature=0.2,
-    ):
-        items = await get_reliably_scenario(query)
-        return ScenarioSuggestion(items=items)
 
 
 ###############################################################################
 # Private functions
 ###############################################################################
+async def generate(scenario_id: UUID4, query: str, tags: List[str]) -> None:
+    try:
+        settings = get_settings()
+
+        if not settings.ASSISTANT_SCENARIO_ENABLED:
+            return None
+
+        @chatprompt(
+            get_initial_system_message(tags),
+            *get_assistant_examples(),
+            UserMessage("{query}"),
+        )
+        async def get_reliably_scenario(query: str) -> AsyncIterable[ScenarioItem]:  # type: ignore[empty-body]  # noqa
+            ...
+
+        with OpenaiChatModel(
+            model=settings.ASSISTANT_SCENARIO_MODEL,
+            max_tokens=settings.ASSISTANT_MAX_TOKENS,
+            temperature=0.2,
+        ):
+            async for item in await get_reliably_scenario(query):
+                async with SessionLocal() as db:
+                    await crud.update_scenario_suggestion(db, scenario_id, item)
+    finally:
+        async with SessionLocal() as db:
+            await crud.mark_as_completed(db, scenario_id)
+
+
 def filter_by_tags(catalog: bytes, tags: List[str]) -> str:
     lib: List[Dict[str, Any]] = orjson.loads(catalog)
 

@@ -47,13 +47,15 @@ async def scenario_new(
 ) -> models.AssistantScenario | None:
     await must_be_within_billing_limits("assistant.scenario.new", org)
 
-    scenario = await tasks.scenario.generate_scenario(
-        query.question, query.tags
+    scenario = await crud.store_scenario(
+        db, org.id, user.id, query  # type: ignore
     )
 
-    return await crud.store_scenario(
-        db, org.id, user.id, query, scenario  # type: ignore
+    tasks.scenario.generate_scenario(
+        scenario.id, query.question, query.tags  # type: ignore
     )
+
+    return scenario
 
 
 @router.get(

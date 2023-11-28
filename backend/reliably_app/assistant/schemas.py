@@ -48,6 +48,7 @@ class Scenario(BaseSchema):
     user_id: UUID4
     experiment_id: UUID4 | None = None
     created_date: datetime
+    completed: bool = False
     query: ScenarioQuery
     suggestion: ScenarioSuggestion
     meta: ScenarioMeta
