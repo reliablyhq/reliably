@@ -38,17 +38,6 @@ resource "google_project" "project" {
   skip_delete     = true
 }
 
-resource "google_project" "cloud_project" {
-  depends_on = [
-    google_folder.cloud-folder,
-  ]
-  name            = var.google_cloud_project
-  project_id      = var.google_cloud_project
-  billing_account = var.google_billing_acount
-  folder_id       = google_folder.cloud-folder.id
-  skip_delete     = true
-}
-
 resource "google_project_service" "service" {
   for_each = toset([
     "compute.googleapis.com",
@@ -75,22 +64,4 @@ resource "google_project_service" "service" {
   service = each.key
 
   project = google_project.project.project_id
-}
-
-resource "google_project_service" "cloud_service" {
-  for_each = toset([
-    "compute.googleapis.com",
-    "iam.googleapis.com",
-    "container.googleapis.com",
-    "servicenetworking.googleapis.com",
-    "vpcaccess.googleapis.com",
-    "run.googleapis.com",
-    "monitoring.googleapis.com",
-    "secretmanager.googleapis.com",
-    "cloudkms.googleapis.com",
-  ])
-
-  service = each.key
-
-  project = google_project.cloud_project.project_id
 }

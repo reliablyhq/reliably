@@ -24,8 +24,6 @@ on:
         required: true
       RELIABLY_PROJECT_ID:
         required: true
-      CLOUD_JOB_PROJECT_ID:
-        required: true
 
 jobs:
   deploy_main_infra:
@@ -74,7 +72,6 @@ jobs:
         -var domain=${{ inputs.DOMAIN }}
         -var db_tier=${{ inputs.DB_TIER }}
         -var db_allow_ip=${{ steps.ip.outputs.ipv4 }}
-        -var google_cloud_project=${{ secrets.CLOUD_JOB_PROJECT_ID }}
 
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
