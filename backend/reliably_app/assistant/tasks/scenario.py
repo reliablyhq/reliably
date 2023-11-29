@@ -18,6 +18,7 @@ from reliably_app.assistant import crud
 from reliably_app.assistant.schemas import ScenarioItem
 from reliably_app.config import get_settings
 from reliably_app.database import SessionLocal
+from reliably_app.observability import span
 
 __all__ = ["generate_scenario"]
 
@@ -35,31 +36,44 @@ def generate_scenario(scenario_id: UUID4, query: str, tags: List[str]) -> None:
 # Private functions
 ###############################################################################
 async def generate(scenario_id: UUID4, query: str, tags: List[str]) -> None:
-    try:
-        settings = get_settings()
+    attrs = {"scenario_id": str(scenario_id)}
+    with span("generate-assistant-scenario", attributes=attrs) as spanit:
+        try:
+            settings = get_settings()
 
-        if not settings.ASSISTANT_SCENARIO_ENABLED:
-            return None
+            if not settings.ASSISTANT_SCENARIO_ENABLED:
+                spanit.set_attribute("enabled", "false")
+                return None
 
-        @chatprompt(
-            get_initial_system_message(tags),
-            *get_assistant_examples(),
-            UserMessage("{query}"),
-        )
-        async def get_reliably_scenario(query: str) -> AsyncIterable[ScenarioItem]:  # type: ignore[empty-body]  # noqa
-            ...
+            @chatprompt(
+                get_initial_system_message(tags),
+                *get_assistant_examples(),
+                UserMessage("{query}"),
+            )
+            async def get_reliably_scenario(query: str) -> AsyncIterable[ScenarioItem]:  # type: ignore[empty-body]  # noqa
+                ...
 
-        with OpenaiChatModel(
-            model=settings.ASSISTANT_SCENARIO_MODEL,
-            max_tokens=settings.ASSISTANT_MAX_TOKENS,
-            temperature=0.2,
-        ):
-            async for item in await get_reliably_scenario(query):
-                async with SessionLocal() as db:
-                    await crud.update_scenario_suggestion(db, scenario_id, item)
-    finally:
-        async with SessionLocal() as db:
-            await crud.mark_as_completed(db, scenario_id)
+            with OpenaiChatModel(
+                model=settings.ASSISTANT_SCENARIO_MODEL,
+                max_tokens=settings.ASSISTANT_MAX_TOKENS,
+                temperature=0.2,
+            ):
+                async for item in await get_reliably_scenario(query):
+                    async with SessionLocal() as db:
+                        await crud.update_scenario_suggestion(
+                            db, scenario_id, item
+                        )
+        except Exception as x:
+            spanit.record_exception(x)
+            logger.error(
+                f"Failed to generate assistant response for scenario {scenario_id}",
+                exc_info=True,
+            )
+            async with SessionLocal() as db:
+                await crud.store_error(db, scenario_id, str(x))
+        finally:
+            async with SessionLocal() as db:
+                await crud.mark_as_completed(db, scenario_id)
 
 
 def filter_by_tags(catalog: bytes, tags: List[str]) -> str:
@@ -117,7 +131,8 @@ def get_initial_system_message(tags: List[str]) -> SystemMessage:
                 * ideally break the scenario down to ramp up the degradation
                 * use the purpose property to explain the rationale for each operation in the context of the scenario
                 * keep only required parameters of each operation
-                """
+                * make sure to identify the appropriate rollbacks when you can, for instance for a start_experiment you could use stop_experiments_by_tags
+                """  # noqa E501
             )
         )
     )

@@ -28,6 +28,7 @@ async def store_scenario(
         query=query.model_dump(),
         suggestion={"items": []},
         completed=False,
+        meta={"error": None},
     )
     db.add(scenario)
     await db.commit()
@@ -61,6 +62,51 @@ async def mark_as_completed(
         update(models.AssistantScenario)
         .where(models.AssistantScenario.id == str(scenario_id))
         .values(completed=True)
+    )
+
+    await db.execute(q)
+    await db.commit()
+
+
+async def store_error(
+    db: AsyncSession, scenario_id: UUID4, message: str
+) -> None:
+    q = (
+        update(models.AssistantScenario)
+        .where(models.AssistantScenario.id == str(scenario_id))
+        .values(
+            meta=models.AssistantScenario.meta + {"error": {"message": message}}
+        )
+    )
+
+    await db.execute(q)
+    await db.commit()
+
+
+async def set_experiment_id(
+    db: AsyncSession,
+    scenario_id: UUID4,
+    experiment_id: UUID4,
+) -> None:
+    q = (
+        update(models.AssistantScenario)
+        .where(models.AssistantScenario.id == str(scenario_id))
+        .values(experiment_id=str(experiment_id))
+    )
+
+    await db.execute(q)
+    await db.commit()
+
+
+async def set_plan_id(
+    db: AsyncSession,
+    scenario_id: UUID4,
+    plan_id: UUID4,
+) -> None:
+    q = (
+        update(models.AssistantScenario)
+        .where(models.AssistantScenario.id == str(scenario_id))
+        .values(plan_id=str(plan_id))
     )
 
     await db.execute(q)

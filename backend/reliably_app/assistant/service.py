@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from reliably_app import account, organization
+from reliably_app import account, experiment, organization, plan
 from reliably_app.assistant import crud, models, schemas, tasks, validators
 from reliably_app.dependencies.auth import with_user_in_org
 from reliably_app.dependencies.billing import must_be_within_billing_limits
@@ -146,3 +146,79 @@ async def delete(
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
     await crud.delete_scenario(db, scenario_id)
+
+
+@router.put(
+    "/scenario/{scenario_id}/experiment/{experiment_id}",
+    response_model=None,
+    status_code=status.HTTP_200_OK,
+    description="Set experiment id of the scenario",
+    tags=["Assistant"],
+    summary="Set experiment id of the scenario",
+    responses={
+        status.HTTP_200_OK: {
+            "model": None,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Scenario was not found",
+        },
+    },
+)
+async def set_experiment_id(
+    scenario_id: UUID4,
+    experiment_id: UUID4,
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    if not await crud.does_scenario_belong_to_org(
+        db,
+        org.id,  # type: ignore
+        scenario_id,
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    if not await experiment.crud.does_experiment_belong_to_org(
+        db, org.id, experiment_id  # type: ignore
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    await crud.set_experiment_id(db, scenario_id, experiment_id)
+
+
+@router.put(
+    "/scenario/{scenario_id}/plan/{plan_id}",
+    response_model=None,
+    status_code=status.HTTP_200_OK,
+    description="Set plan id of the scenario",
+    tags=["Assistant"],
+    summary="Set plan id of the scenario",
+    responses={
+        status.HTTP_200_OK: {
+            "model": None,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Scenario was not found",
+        },
+    },
+)
+async def set_plan_id(
+    scenario_id: UUID4,
+    plan_id: UUID4,
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    if not await crud.does_scenario_belong_to_org(
+        db,
+        org.id,  # type: ignore
+        scenario_id,
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    if not await plan.crud.does_plan_belong_to_org(
+        db, org.id, plan_id  # type: ignore
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    await crud.set_plan_id(db, scenario_id, plan_id)
