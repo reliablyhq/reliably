@@ -34,22 +34,104 @@
           <div class="AiIcon AiIcon--small"></div>
         </div>
         <div class="AiDialogItem__content">
-          <p class="AiDialogItem__message">How can I help you?</p>
-          <form class="AiDialogItem__form">
+          <form class="AiDialogItem__form" @keyup.enter.prevent="askQuestion">
             <div class="AiDialogItem__inputWrapper">
-              <textarea
-                class="AiDialogItem__input"
-                v-model="prompt"
-                :style="`height: ${textareaHeight}px`"
-                ref="input"
-                data-enable-grammarly="false"
-              />
+              <p class="AiDialogItem__message">How can I help you?</p>
+              <label class="screen-reader-text" for="aiDialogQuestion">
+                Ask your question
+              </label>
+              <div class="promptWrapper">
+                <textarea
+                  class="AiDialogItem__input"
+                  name="aiDialogQuestion"
+                  v-model="prompt"
+                  :style="`height: ${textareaHeight}px`"
+                  ref="input"
+                  data-enable-grammarly="false"
+                  @keydown.enter.prevent
+                />
+                <button
+                  class="promptButton"
+                  @click.prevent="askQuestion"
+                  ref="questionButton"
+                >
+                  ↵
+                  <span class="screen-reader-text">Submit question</span>
+                </button>
+              </div>
               <p class="AiDialogItem__help">
                 Describe an experiment idea. The more specific you are about
                 your system, the more useful the results will be.<br />
-                Eg. I would like to...
+                Eg. I need to verify the impact of latency on an application
+                served in Google Cloud Platform Cloud Run behind a GCP Load
+                Balancer
               </p>
             </div>
+          </form>
+        </div>
+      </div>
+      <div class="AiDialogItem" v-if="isTagsSelectionDisplayed">
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <form class="AiDialogItem__form" @keyup.enter.prevent="askQuestion">
+            <div class="AiDialogItem__inputWrapper">
+              <p class="AiDialogItem__message">
+                Tags help me build an experiment with activities that are more
+                suitable to your system. Select one or more tags and press
+                <span class="key">Enter&nbsp;↵</span> to continue.
+              </p>
+              <div class="AiDialogItem__tags">
+                <div v-for="(label, index) in tagsList" :key="label">
+                  <input
+                    type="checkbox"
+                    :id="`aiTag-${index}`"
+                    :value="label"
+                    v-model="tags"
+                  />
+                  <label :for="`aiTag-${index}`">{{ label }}</label>
+                </div>
+              </div>
+              <p class="AiDialogItem__help">
+                Keep in mind that selecting to many tags might limit the pool of
+                activities the assistant can choose from. Be specific, but not
+                too specific.
+              </p>
+            </div>
+            <button
+              class="promptButton promptButton--hidden"
+              @click.prevent="askQuestion"
+              ref="tagsButton"
+            >
+              ↵
+              <span class="screen-reader-text">Submit tags</span>
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="AiDialogItem" v-if="isTagsWarningDisplayed">
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <form class="AiDialogItem__form">
+            <p class="AiDialogItem__message">
+              Are you sure you want to continue without tags? This might result
+              in an experiment that is not as suited to your system. Select one
+              or more tags above and press
+              <span class="key">Enter&nbsp;↵</span>.<br />
+              Alternatively, you can press
+              <span class="key">Enter&nbsp;↵</span> to continue without tags.
+            </p>
+            <button
+              class="promptButton promptButton--hidden"
+              @click.prevent="askQuestion"
+              ref="warningButton"
+            >
+              ↵
+              <span class="screen-reader-text">Submit without tags</span>
+            </button>
           </form>
         </div>
       </div>
@@ -63,6 +145,11 @@
           </p>
         </div>
       </div>
+      <div class="AiDialogItem" v-if="isQuestionAsked && !isAnswerComplete">
+        <div class="AiDialogItem__loader">
+          <LoaderPuff />
+        </div>
+      </div>
     </div>
     <button class="button button--icon AiDialog__close">
       <span class="screen-reader-text">Close Assistant</span>
@@ -72,14 +159,23 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from "vue";
+import { ref, computed, nextTick, watch } from "vue";
 
+import LoaderPuff from "@/components/svg/LoaderPuff.vue";
 import XIcon from "@/components/svg/XIcon.vue";
 
 const aiDialog = ref<HTMLDialogElement | null>(null);
 const aiDialogContent = ref<HTMLElement | null>(null);
+const questionButton = ref<HTMLElement | null>(null);
+const tagsButton = ref<HTMLElement | null>(null);
+const warningButton = ref<HTMLElement | null>(null);
 
 const prompt = ref<string>("");
+
+const tagsList: string[] = ["AWS", "Azure", "Google Cloud", "Kubernetes"];
+const tags = ref<string[]>([]);
+const isTagsSelectionDisplayed = ref<boolean>(false);
+const isTagsWarningDisplayed = ref<boolean>(false);
 
 function openAssistant() {
   if (aiDialog.value !== null) {
@@ -92,7 +188,7 @@ function openAssistant() {
     }, 100);
 
     setTimeout(() => {
-      aiDialog.value!.classList.remove("aiDialog__content--hidden");
+      aiDialog.value!.classList.remove("AiDialog__content--hidden");
     }, 400);
 
     startAssistant();
@@ -115,13 +211,35 @@ function startAssistant() {
 const isQuestionAsked = ref<boolean>(false);
 const isAnswerComplete = ref<boolean>(false);
 function askQuestion() {
-  aiDialogContent.value?.classList.remove("Aidialog__content--initial");
+  if (prompt.value !== "") {
+    input.value?.setAttribute("disabled", "");
+    aiDialogContent.value?.classList.remove("AiDialog__content--initial");
+    if (!isTagsSelectionDisplayed.value) {
+      isTagsSelectionDisplayed.value = true;
+      nextTick(() => {
+        tagsButton.value?.focus();
+      });
+      // }
+    } else if (tags.value.length) {
+      isQuestionAsked.value = true;
+    } else if (!isTagsWarningDisplayed.value) {
+      isTagsWarningDisplayed.value = true;
+      nextTick(() => {
+        warningButton.value?.focus();
+      });
+    } else {
+      isQuestionAsked.value = true;
+    }
+    nextTick(() => {
+      scrollToBottom();
+    });
+  }
 }
 
+// Utils
 const input = ref<HTMLElement | null>(null);
 const textareaHeight = ref<number>(0);
 function updateTextareaHeight() {
-  // console.log();
   if (input.value) {
     input.value.style.height = "5px";
     input.value.style.height = input.value.scrollHeight + "px";
@@ -130,10 +248,17 @@ function updateTextareaHeight() {
 
 watch(prompt, () => {
   updateTextareaHeight();
-  // if (input.value) {
-
-  // }
 });
+
+function scrollToBottom() {
+  if (aiDialogContent.value!.scrollHeight > window.innerHeight) {
+    aiDialog.value!.scrollTo({
+      top: aiDialogContent.value!.getBoundingClientRect().bottom,
+      left: 0,
+      behavior: "smooth",
+    });
+  }
+}
 </script>
 
 <style lang="scss">
@@ -280,7 +405,53 @@ watch(prompt, () => {
       }
 
       &__form {
-        margin-top: var(--space-small);
+        position: relative;
+
+        .promptWrapper {
+          position: relative;
+        }
+
+        .promptButton {
+          all: unset;
+
+          position: absolute;
+          right: 0.6rem;
+          bottom: 1.1rem;
+
+          display: block;
+          height: 2.4rem;
+          width: 2.4rem;
+          padding: 0.6rem 0.6rem 0.3rem;
+
+          border: 0.1rem solid var(--grey-400);
+          border-radius: var(--border-radius-s);
+          background-color: var(--grey-200);
+          cursor: pointer;
+
+          color: var(--text-color);
+          font-size: 1.6rem;
+          text-align: center;
+
+          &:hover {
+            background-color: var(--green-400);
+            border-color: var(--green-500);
+
+            color: var(--green-900);
+          }
+
+          &--hidden {
+            position: absolute;
+
+            height: 0;
+            width: 0;
+
+            opacity: 0;
+          }
+
+          &:focus {
+            outline: 0.2rem solid red;
+          }
+        }
       }
 
       &__input {
@@ -290,7 +461,7 @@ watch(prompt, () => {
         width: 100%;
 
         background-color: var(--grey-100);
-        border: none;
+        border: 0.1rem solid var(--grey-400);
         border-radius: var(--border-radius-s);
         resize: none;
 
@@ -299,9 +470,50 @@ watch(prompt, () => {
         line-height: 1.5;
       }
 
+      &__tags {
+        display: flex;
+        gap: var(--space-small);
+
+        label {
+          padding: 0.3rem 0.6rem;
+
+          background-color: var(--grey-100);
+          border: 0.1rem solid var(--grey-400);
+          border-radius: var(--border-radius-s);
+
+          font-size: 2rem;
+        }
+
+        input {
+          position: absolute;
+
+          height: 0;
+          width: 0;
+
+          opacity: 0;
+
+          &:checked + label {
+            background-color: var(--pink-100);
+            border-color: var(--pink-400);
+
+            color: var(--pink-800);
+          }
+        }
+      }
+
       &__help {
         color: var(--text-color-dim);
         font-size: 1.6rem;
+      }
+
+      &__loader {
+        display: grid;
+        place-items: center;
+        width: 100%;
+
+        svg {
+          stroke: var(--grey-700);
+        }
       }
     }
   }
@@ -311,6 +523,17 @@ watch(prompt, () => {
     top: var(--space-small);
     right: var(--space-small);
   }
+}
+
+.key {
+  padding: 0.1em 0.2em;
+
+  background-color: var(--blue-100);
+  border: 0.1rem solid var(--blue-400);
+  border-radius: var(--border-radius-s);
+
+  color: var(--blue-600);
+  font-size: 0.8em;
 }
 
 @keyframes animateIcon {

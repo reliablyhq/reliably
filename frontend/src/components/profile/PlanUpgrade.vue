@@ -153,7 +153,7 @@
                 <div class="planUpgradePlan__action">
                   <a
                     href="https://reliably.com/contact/"
-                    taget="_blank"
+                    target="_blank"
                     rel="noopener noreferer"
                     class="button button--secondary"
                   >
