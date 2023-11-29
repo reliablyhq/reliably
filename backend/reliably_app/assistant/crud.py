@@ -43,7 +43,9 @@ async def update_scenario_suggestion(
     q = (
         update(models.AssistantScenario)
         .where(models.AssistantScenario.id == str(scenario_id))
-        .values(suggestion=models.AssistantScenario.suggestion + [item])
+        .values(
+            suggestion=models.AssistantScenario.suggestion + [item.model_dump()]
+        )
     )
 
     await db.execute(q)
