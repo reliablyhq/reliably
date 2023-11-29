@@ -51,7 +51,7 @@ class Scenario(BaseSchema):
     completed: bool = False
     query: ScenarioQuery
     suggestion: ScenarioSuggestion
-    meta: ScenarioMeta
+    meta: ScenarioMeta | None = None
 
 
 class Scenarios(BaseSchema):
