@@ -47,6 +47,7 @@ class Scenario(BaseSchema):
     org_id: UUID4
     user_id: UUID4
     experiment_id: UUID4 | None = None
+    plan_id: UUID4 | None = None
     created_date: datetime
     completed: bool = False
     query: ScenarioQuery
