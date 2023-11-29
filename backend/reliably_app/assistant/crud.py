@@ -26,7 +26,7 @@ async def store_scenario(
         org_id=org_id,
         user_id=user_id,
         query=query.model_dump(),
-        suggestion=[],
+        suggestion={"items": []},
         completed=False,
     )
     db.add(scenario)
