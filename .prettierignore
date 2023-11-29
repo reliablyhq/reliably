@@ -7,5 +7,6 @@
 **/frontend/src/stores/integrations.ts
 **/frontend/src/stores/organization.ts
 **/frontend/src/stores/plans.ts
+**/frontend/src/stores/scenarios.ts
 **/frontend/src/stores/subscriptions.ts
 **/frontend/src/stores/user.ts
