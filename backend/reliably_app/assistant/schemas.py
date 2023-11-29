@@ -39,7 +39,7 @@ class ScenarioQuery(BaseSchema):
 
 
 class ScenarioMeta(BaseSchema):
-    pass
+    error: str | None = None
 
 
 class Scenario(BaseSchema):
