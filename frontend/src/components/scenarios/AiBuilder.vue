@@ -145,6 +145,13 @@
           </p>
         </div>
       </div>
+      <div class="AiDialogItem" v-if="s">
+        <ol class="list-reset AiDialog__suggestion">
+          <li v-for="item in s.suggestion.items" :key="item.name">
+            {{ item.name }}
+          </li>
+        </ol>
+      </div>
       <div class="AiDialogItem" v-if="isQuestionAsked && !isAnswerComplete">
         <div class="AiDialogItem__loader">
           <LoaderPuff />
@@ -160,15 +167,23 @@
 
 <script setup lang="ts">
 import { ref, computed, nextTick, watch } from "vue";
+import { useStore } from "@nanostores/vue";
+
+import { scenario, createScenario, fetchScenario } from "@/stores/scenarios";
 
 import LoaderPuff from "@/components/svg/LoaderPuff.vue";
 import XIcon from "@/components/svg/XIcon.vue";
+import type { ScenarioQuery } from "@/types/scenarios";
+
+const localMode = ref<boolean>(true);
 
 const aiDialog = ref<HTMLDialogElement | null>(null);
 const aiDialogContent = ref<HTMLElement | null>(null);
 const questionButton = ref<HTMLElement | null>(null);
 const tagsButton = ref<HTMLElement | null>(null);
 const warningButton = ref<HTMLElement | null>(null);
+
+const s = useStore(scenario);
 
 const prompt = ref<string>("");
 
@@ -209,7 +224,13 @@ function startAssistant() {
 }
 
 const isQuestionAsked = ref<boolean>(false);
-const isAnswerComplete = ref<boolean>(false);
+const isAnswerComplete = computed<boolean>(() => {
+  if (s.value === null) {
+    return false;
+  } else {
+    return s.value.completed;
+  }
+});
 function askQuestion() {
   if (prompt.value !== "") {
     input.value?.setAttribute("disabled", "");
@@ -229,10 +250,39 @@ function askQuestion() {
       });
     } else {
       isQuestionAsked.value = true;
+      sendQuery();
     }
     nextTick(() => {
       scrollToBottom();
     });
+  }
+}
+
+async function sendQuery() {
+  const query: ScenarioQuery = {
+    question: prompt.value,
+    tags: tags.value,
+  };
+  if (localMode.value) {
+    await fetchScenario("1", true);
+  } else {
+    await createScenario(query);
+  }
+  if (s.value !== null) {
+    refreshInterval = setInterval(refreshScenario, 3000);
+  }
+}
+
+var refreshInterval: ReturnType<typeof setInterval>;
+async function refreshScenario(): Promise<void> {
+  if (s.value === null || (s.value !== null && s.value.completed)) {
+    clearInterval(refreshInterval);
+  } else {
+    if (localMode) {
+      const newId: string = (parseInt(s.value.id) + 1).toString();
+      await fetchScenario(newId, true);
+    }
+    await fetchScenario(s.value.id, true);
   }
 }
 
