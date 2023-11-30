@@ -146,9 +146,13 @@
         </div>
       </div>
       <div class="AiDialogItem" v-if="s">
-        <ol class="list-reset AiDialog__suggestion">
-          <li v-for="item in s.suggestion.items" :key="item.name">
-            {{ item.name }}
+        <ol class="list-reset AiDialog__suggestions">
+          <li v-for="(item, index) in s.suggestion.items" :key="item.name">
+            <SuggestionItem
+              :item="(item as ScenarioItem)"
+              :index="index"
+              :total="s.suggestion.items.length"
+            />
           </li>
         </ol>
       </div>
@@ -171,9 +175,11 @@ import { useStore } from "@nanostores/vue";
 
 import { scenario, createScenario, fetchScenario } from "@/stores/scenarios";
 
+import SuggestionItem from "@/components/scenarios/SuggestionItem.vue";
+
 import LoaderPuff from "@/components/svg/LoaderPuff.vue";
 import XIcon from "@/components/svg/XIcon.vue";
-import type { ScenarioQuery } from "@/types/scenarios";
+import type { ScenarioItem, ScenarioQuery } from "@/types/scenarios";
 
 const localMode = ref<boolean>(true);
 
@@ -243,6 +249,7 @@ function askQuestion() {
       // }
     } else if (tags.value.length) {
       isQuestionAsked.value = true;
+      sendQuery();
     } else if (!isTagsWarningDisplayed.value) {
       isTagsWarningDisplayed.value = true;
       nextTick(() => {
@@ -271,6 +278,9 @@ async function sendQuery() {
   if (s.value !== null) {
     refreshInterval = setInterval(refreshScenario, 3000);
   }
+  nextTick(() => {
+    scrollToBottom();
+  });
 }
 
 var refreshInterval: ReturnType<typeof setInterval>;
@@ -284,6 +294,9 @@ async function refreshScenario(): Promise<void> {
     }
     await fetchScenario(s.value.id, true);
   }
+  nextTick(() => {
+    scrollToBottom();
+  });
 }
 
 // Utils
@@ -564,6 +577,35 @@ function scrollToBottom() {
         svg {
           stroke: var(--grey-700);
         }
+      }
+    }
+  }
+
+  &__suggestions {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-large);
+    margin-right: auto !important;
+    margin-left: auto !important;
+
+    > li + li {
+      position: relative;
+
+      &::before {
+        content: "";
+
+        position: absolute;
+        top: 0;
+        left: 50%;
+
+        display: block;
+        height: var(--space-large);
+        width: 0.2rem;
+
+        background-color: var(--grey-400);
+
+        transform: translate(-50%, -100%);
       }
     }
   }
