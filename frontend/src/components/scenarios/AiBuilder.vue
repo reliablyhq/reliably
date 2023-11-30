@@ -45,7 +45,7 @@
                   class="AiDialogItem__input"
                   name="aiDialogQuestion"
                   v-model="prompt"
-                  :style="`height: ${textareaHeight}px`"
+                  :style="`height: ${promptHeight}px`"
                   ref="input"
                   data-enable-grammarly="false"
                   @keydown.enter.prevent
@@ -206,6 +206,53 @@
           <LoaderPuff />
         </div>
       </div>
+      <div class="AiDialogItem" v-if="isExperimentReady">
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <form
+            class="AiDialogItem__form"
+            @keyup.enter.prevent="saveExperiment"
+          >
+            <div class="AiDialogItem__inputWrapper">
+              <p class="AiDialogItem__message">
+                Your experiment is ready! What do you want to name it?
+              </p>
+              <label class="screen-reader-text" for="aiDialogQuestion">
+                Experiment title
+              </label>
+              <div class="promptWrapper">
+                <textarea
+                  class="AiDialogItem__input"
+                  name="aiDialogQuestion"
+                  v-model="experimentTitle"
+                  :style="`height: ${titleHeight}px`"
+                  ref="title"
+                  data-enable-grammarly="false"
+                  @keydown.enter.prevent
+                />
+                <button
+                  class="promptButton"
+                  @click.prevent="saveExperiment"
+                  ref="titleButton"
+                >
+                  ↵
+                  <span class="screen-reader-text"
+                    >Submit experiment title</span
+                  >
+                </button>
+              </div>
+              <p class="AiDialogItem__help">
+                Use a title that will help you understand what the experiment
+                does, and what was the reason for creating it.<br />
+                Example: Add latency to a network link of a pod to simulate a
+                high traffic on the auth service
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
     <button class="button button--icon AiDialog__close">
       <span class="screen-reader-text">Close Assistant</span>
@@ -220,6 +267,7 @@ import { useStore } from "@nanostores/vue";
 
 import { scenario, createScenario, fetchScenario } from "@/stores/scenarios";
 import { template, fetchActionTemplate } from "@/stores/templates";
+import { importExperiment } from "@/stores/experiments";
 
 import SuggestionItem from "@/components/scenarios/SuggestionItem.vue";
 import ScenarioParamater from "@/components/scenarios/ScenarioParameter.vue";
@@ -349,7 +397,7 @@ async function refreshScenario(): Promise<void> {
   if (s.value === null || (s.value !== null && s.value.completed)) {
     clearInterval(refreshInterval);
   } else {
-    if (localMode) {
+    if (localMode.value) {
       const newId: string = (parseInt(s.value.id) + 1).toString();
       await fetchScenario(newId, true);
     }
@@ -386,6 +434,8 @@ function populateParametersArray() {
 
 const isExperimentBuilding = ref<boolean>(false);
 const isExperimentReady = ref<boolean>(false);
+const isExperimentSaving = ref<boolean>(false);
+const isExperimentSaved = ref<boolean>(false);
 
 function addNextParameter() {
   const next = parametersArray.value.shift();
@@ -447,14 +497,12 @@ async function buildExperiment() {
 
   console.log("experiment");
   console.log(e.value);
+  isExperimentReady.value = true;
 }
 
 async function buildMethod() {
-  console.log(s.value);
   for (const item of s.value!.suggestion.items) {
-    console.log("about to fetch template for", item.ref);
     await fetchActionTemplate(item.ref);
-    console.log("template fetched");
     if (t.value) {
       const suffix: string = `M${counter.value.toString().padStart(3, "0")}`;
       let workflowTemplate: TemplateActivity = {
@@ -463,8 +511,6 @@ async function buildMethod() {
         background: false,
         fieldsStatus: [],
       };
-      console.log("template found");
-      console.log(t.value);
       let activity = JSON.parse(
         JSON.stringify(t.value.manifest.spec.template.method![0])
       ) as Action | Probe;
@@ -509,18 +555,46 @@ async function buildMethod() {
   }
 }
 
+async function saveExperiment() {
+  let experimentId: string | undefined = undefined;
+  if (localMode.value) {
+    console.log("Saved");
+    experimentId = "9";
+  } else {
+    experimentId = await importExperiment(
+      { experiment: JSON.stringify(e.value) },
+      false,
+      true
+    );
+  }
+  if (experimentId) {
+    // isEx
+  }
+}
+
 // Utils
 const input = ref<HTMLElement | null>(null);
-const textareaHeight = ref<number>(0);
-function updateTextareaHeight() {
+const promptHeight = ref<number>(0);
+function updatePromptHeight() {
   if (input.value) {
     input.value.style.height = "5px";
     input.value.style.height = input.value.scrollHeight + "px";
   }
 }
-
 watch(prompt, () => {
-  updateTextareaHeight();
+  updatePromptHeight();
+});
+
+const title = ref<HTMLElement | null>(null);
+const titleHeight = ref<number>(0);
+function updateTitleHeight() {
+  if (title.value) {
+    title.value.style.height = "5px";
+    title.value.style.height = title.value.scrollHeight + "px";
+  }
+}
+watch(experimentTitle, () => {
+  updateTitleHeight();
 });
 
 function scrollToBottom() {

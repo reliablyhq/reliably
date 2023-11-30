@@ -188,7 +188,7 @@ export const deleteExperiment = async (id: string) => {
   }
 };
 
-export const importExperiment = async (experiment: ExperimentImportPayload, run?: boolean) => {
+export const importExperiment = async (experiment: ExperimentImportPayload, run?: boolean, assistant?: boolean): Promise<string | undefined> => {
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/experiments/import`;
   try {
@@ -210,7 +210,10 @@ export const importExperiment = async (experiment: ExperimentImportPayload, run?
       const newExperiment: Experiment = await response.json();
       if (run === true) {
         window.location.assign(`/plans/new/?exp=${newExperiment.id}`);
-      } else {
+      } else if (assistant === true) {
+        return newExperiment.id;
+      }
+      else {
         window.location.assign(`/experiments/view/?id=${newExperiment.id}`);
       }
     }
