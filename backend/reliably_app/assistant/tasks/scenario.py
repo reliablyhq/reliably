@@ -147,6 +147,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     ref="inject_load_traffic",
                     tags=["performance"],
                     type="action",
+                    background=True,
                     purpose="Load traffic into our application using a typical Monday morning shape",
                     parameters=[
                         {
@@ -168,6 +169,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     ref="pause_experiment",
                     tags=["workflow"],
                     type="action",
+                    background=False,
                     purpose="Give our system a chance to warm up",
                     parameters=[
                         {
@@ -183,6 +185,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     ref="inject_traffic_delay",
                     tags=["google cloud", "load balancer"],
                     type="action",
+                    background=False,
                     purpose="Add/set delay for a percentage of requests going through a url map on a given path",
                     parameters=[
                         {
@@ -226,6 +229,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     ref="inject_load_traffic",
                     tags=["performance"],
                     type="action",
+                    background=True,
                     purpose="Load traffic into our application using a typical Monday morning shape",
                     parameters=[
                         {
@@ -247,6 +251,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     ref="pause_experiment",
                     tags=["workflow"],
                     type="action",
+                    background=False,
                     purpose="Give our system a chance to warm up",
                     parameters=[
                         {
@@ -262,6 +267,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     ref="drain_node",
                     tags=["kubernetes"],
                     type="action",
+                    background=False,
                     purpose="Move our workload from 5% of our cluster somewhere else",
                     parameters=[
                         {
@@ -277,6 +283,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     ref="pause_experiment",
                     tags=["workflow"],
                     type="action",
+                    background=False,
                     purpose="Let's wait for the system to settle",
                     parameters=[
                         {
@@ -292,6 +299,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     ref="drain_node",
                     tags=["kubernetes"],
                     type="action",
+                    background=False,
                     purpose="Move our workload from another 10% of our cluster somewhere else",
                     parameters=[
                         {
@@ -307,6 +315,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     ref="pause_experiment",
                     tags=["workflow"],
                     type="action",
+                    background=False,
                     purpose="Let's wait for the system to settle",
                     parameters=[
                         {
