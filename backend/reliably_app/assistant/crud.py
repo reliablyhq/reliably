@@ -2,7 +2,15 @@ import logging
 from typing import List, cast
 
 from pydantic import UUID4
-from sqlalchemy import cast as sa_cast, delete, desc, func, select, update
+from sqlalchemy import (
+    cast as sa_cast,
+    delete,
+    desc,
+    func,
+    literal_column,
+    select,
+    update,
+)
 from sqlalchemy.dialects.postgresql import JSONB, dialect
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -48,8 +56,12 @@ async def update_scenario_suggestion(
         update(models.AssistantScenario)
         .where(models.AssistantScenario.id == str(scenario_id))
         .values(
-            suggestion=models.AssistantScenario.suggestion["items"]
-            + sa_cast(item.model_dump(), JSONB)  # type: ignore
+            func.jsonb_set(
+                sa_cast(models.AssistantScenario.suggestion, JSONB),
+                literal_column("'{items}'"),
+                suggestion=models.AssistantScenario.suggestion["items"]
+                + sa_cast(item.model_dump(), JSONB),  # type: ignore
+            )
         )
     )
 
