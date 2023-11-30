@@ -1,7 +1,8 @@
 from typing import List, cast
 
 from pydantic import UUID4
-from sqlalchemy import delete, desc, func, select, update
+from sqlalchemy import cast as sa_cast, delete, desc, func, select, update
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from reliably_app.assistant import models, schemas
@@ -46,7 +47,7 @@ async def update_scenario_suggestion(
         .where(models.AssistantScenario.id == str(scenario_id))
         .values(
             suggestion=models.AssistantScenario.suggestion["items"]
-            + item.model_dump()
+            + sa_cast(item.model_dump(), JSONB)  # type: ignore
         )
     )
 
