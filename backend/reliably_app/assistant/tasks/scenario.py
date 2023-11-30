@@ -131,7 +131,6 @@ def get_initial_system_message(tags: List[str]) -> SystemMessage:
                 * ideally break the scenario down to ramp up the degradation
                 * use the purpose property to explain the rationale for each operation in the context of the scenario
                 * keep only required parameters of each operation
-                * make sure to identify the appropriate rollbacks when you can, for instance for a start_experiment you could use stop_experiments_by_tags
                 """  # noqa E501
             )
         )
