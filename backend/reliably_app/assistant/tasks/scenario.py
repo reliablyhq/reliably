@@ -143,6 +143,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
             [
                 ScenarioItem(
                     name="inject_load_traffic",
+                    ref="inject_load_traffic",
                     tags=["performance"],
                     type="action",
                     purpose="Load traffic into our application using a typical Monday morning shape",
@@ -163,6 +164,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                 ),
                 ScenarioItem(
                     name="pause_experiment",
+                    ref="pause_experiment",
                     tags=["workflow"],
                     type="action",
                     purpose="Give our system a chance to warm up",
@@ -177,6 +179,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                 ),
                 ScenarioItem(
                     name="inject_traffic_delay",
+                    ref="inject_traffic_delay",
                     tags=["google cloud", "load balancer"],
                     type="action",
                     purpose="Add/set delay for a percentage of requests going through a url map on a given path",
@@ -219,6 +222,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
             [
                 ScenarioItem(
                     name="inject_load_traffic",
+                    ref="inject_load_traffic",
                     tags=["performance"],
                     type="action",
                     purpose="Load traffic into our application using a typical Monday morning shape",
@@ -239,6 +243,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                 ),
                 ScenarioItem(
                     name="pause_experiment",
+                    ref="pause_experiment",
                     tags=["workflow"],
                     type="action",
                     purpose="Give our system a chance to warm up",
@@ -253,6 +258,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                 ),
                 ScenarioItem(
                     name="drain_node",
+                    ref="drain_node",
                     tags=["kubernetes"],
                     type="action",
                     purpose="Move our workload from 5% of our cluster somewhere else",
@@ -267,6 +273,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                 ),
                 ScenarioItem(
                     name="pause_experiment",
+                    ref="pause_experiment",
                     tags=["workflow"],
                     type="action",
                     purpose="Let's wait for the system to settle",
@@ -281,6 +288,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                 ),
                 ScenarioItem(
                     name="drain_node",
+                    ref="drain_node",
                     tags=["kubernetes"],
                     type="action",
                     purpose="Move our workload from another 10% of our cluster somewhere else",
@@ -295,6 +303,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                 ),
                 ScenarioItem(
                     name="pause_experiment",
+                    ref="pause_experiment",
                     tags=["workflow"],
                     type="action",
                     purpose="Let's wait for the system to settle",
