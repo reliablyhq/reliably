@@ -62,8 +62,8 @@ async def update_scenario_suggestion(
                 sa_cast(
                     models.AssistantScenario.suggestion["items"]
                     + sa_cast(item.model_dump(), JSONB),  # type: ignore
-                    JSONB
-                )
+                    JSONB,
+                ),
             )
         )
     )
