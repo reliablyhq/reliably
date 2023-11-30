@@ -131,6 +131,7 @@ def get_initial_system_message(tags: List[str]) -> SystemMessage:
                 * ideally break the scenario down to ramp up the degradation
                 * use the purpose property to explain the rationale for each operation in the context of the scenario
                 * keep only required parameters of each operation
+                * update the name property so it reflects the purpose of the operation
                 """  # noqa E501
             )
         )
