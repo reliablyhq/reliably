@@ -144,7 +144,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
             [
                 ScenarioItem(
                     name="inject_load_traffic",
-                    ref="inject_load_traffic",
+                    ref="reliably-load-inject_gradual_traffic_into_endpoint",
                     tags=["performance"],
                     type="action",
                     background=True,
@@ -166,7 +166,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                 ),
                 ScenarioItem(
                     name="pause_experiment",
-                    ref="pause_experiment",
+                    ref="reliably-pauses-pause_execution",
                     tags=["workflow"],
                     type="action",
                     background=False,
@@ -182,7 +182,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                 ),
                 ScenarioItem(
                     name="inject_traffic_delay",
-                    ref="inject_traffic_delay",
+                    ref="gcp-lb-inject_traffic_delay",
                     tags=["google cloud", "load balancer"],
                     type="action",
                     background=False,
@@ -226,7 +226,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
             [
                 ScenarioItem(
                     name="inject_load_traffic",
-                    ref="inject_load_traffic",
+                    ref="reliably-load-inject_gradual_traffic_into_endpoint",
                     tags=["performance"],
                     type="action",
                     background=True,
@@ -248,7 +248,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                 ),
                 ScenarioItem(
                     name="pause_experiment",
-                    ref="pause_experiment",
+                    ref="reliably-pauses-pause_execution",
                     tags=["workflow"],
                     type="action",
                     background=False,
@@ -264,7 +264,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                 ),
                 ScenarioItem(
                     name="drain_node",
-                    ref="drain_node",
+                    ref="k8s-node-drain_nodes",
                     tags=["kubernetes"],
                     type="action",
                     background=False,
@@ -280,7 +280,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                 ),
                 ScenarioItem(
                     name="pause_experiment",
-                    ref="pause_experiment",
+                    ref="reliably-pauses-pause_execution",
                     tags=["workflow"],
                     type="action",
                     background=False,
@@ -296,7 +296,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                 ),
                 ScenarioItem(
                     name="drain_node",
-                    ref="drain_node",
+                    ref="k8s-node-drain_nodes",
                     tags=["kubernetes"],
                     type="action",
                     background=False,
@@ -312,7 +312,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                 ),
                 ScenarioItem(
                     name="pause_experiment",
-                    ref="pause_experiment",
+                    ref="reliably-pauses-pause_execution",
                     tags=["workflow"],
                     type="action",
                     background=False,
