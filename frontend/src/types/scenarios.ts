@@ -34,3 +34,9 @@ export interface ScenarioItemParameter {
   type: string;
   required: boolean;
 }
+
+export interface UiScenarioParameter {
+  item_name: string;
+  item_type: string;
+  parameter: ScenarioItemParameter;
+}

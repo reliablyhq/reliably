@@ -161,6 +161,33 @@
           <LoaderPuff />
         </div>
       </div>
+      <div class="AiDialogItem" v-if="isAnswerComplete">
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <p class="AiDialogItem__message">
+            Your experiment is almost ready. Let's fill in some required
+            parameters.
+          </p>
+        </div>
+      </div>
+      <div
+        class="AiDialogItem"
+        v-for="(parameter, index) in displayedParameters"
+        :key="parameter.item_name + index"
+      >
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <ScenarioParamater
+            :parameter="parameter"
+            :index="index"
+            @update-parameter="handleParameter"
+          />
+        </div>
+      </div>
     </div>
     <button class="button button--icon AiDialog__close">
       <span class="screen-reader-text">Close Assistant</span>
@@ -176,10 +203,17 @@ import { useStore } from "@nanostores/vue";
 import { scenario, createScenario, fetchScenario } from "@/stores/scenarios";
 
 import SuggestionItem from "@/components/scenarios/SuggestionItem.vue";
+import ScenarioParamater from "@/components/scenarios/ScenarioParameter.vue";
 
 import LoaderPuff from "@/components/svg/LoaderPuff.vue";
 import XIcon from "@/components/svg/XIcon.vue";
-import type { ScenarioItem, ScenarioQuery } from "@/types/scenarios";
+import type {
+  ScenarioItem,
+  ScenarioItemParameter,
+  ScenarioQuery,
+  UiScenarioParameter,
+} from "@/types/scenarios";
+import { create } from "lodash-es";
 
 const localMode = ref<boolean>(true);
 
@@ -299,6 +333,43 @@ async function refreshScenario(): Promise<void> {
   });
 }
 
+const parametersArray = ref<UiScenarioParameter[]>([]);
+const displayedParameters = ref<UiScenarioParameter[]>([]);
+
+function populateParametersArray() {
+  s.value!.suggestion.items.forEach((item) => {
+    item.parameters.forEach((parameter) => {
+      parametersArray.value.push({
+        item_name: item.name,
+        item_type: item.type,
+        parameter: parameter,
+      });
+    });
+  });
+}
+
+function addNextParameter() {
+  const next = parametersArray.value.shift();
+  if (next) {
+    displayedParameters.value.push(next);
+  }
+  nextTick(() => {
+    scrollToBottom();
+  });
+}
+
+watch(isAnswerComplete, () => {
+  if (isAnswerComplete.value) {
+    populateParametersArray();
+    addNextParameter();
+  }
+});
+
+function handleParameter(value: string, index: number) {
+  console.log(`Parameter value for index ${index} is ${value}`);
+  addNextParameter();
+}
+
 // Utils
 const input = ref<HTMLElement | null>(null);
 const textareaHeight = ref<number>(0);
@@ -315,8 +386,12 @@ watch(prompt, () => {
 
 function scrollToBottom() {
   if (aiDialogContent.value!.scrollHeight > window.innerHeight) {
+    const top = Math.max(
+      aiDialogContent.value!.getBoundingClientRect().bottom,
+      aiDialogContent.value!.scrollHeight
+    );
     aiDialog.value!.scrollTo({
-      top: aiDialogContent.value!.getBoundingClientRect().bottom,
+      top: top,
       left: 0,
       behavior: "smooth",
     });
@@ -461,6 +536,10 @@ function scrollToBottom() {
         opacity: 0;
 
         transform: translateY(10rem);
+      }
+
+      &__content {
+        width: 100%;
       }
 
       &__icon {
