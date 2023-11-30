@@ -4,6 +4,7 @@ target: reliability
 category: load
 type: action
 module: chaosreliably.activities.load.actions
+background: true
 description: Load traffic into the given endpoint.
 layout: src/layouts/ActivityLayout.astro
 ---

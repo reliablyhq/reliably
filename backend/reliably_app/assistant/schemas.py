@@ -23,6 +23,7 @@ class ScenarioItemParameter(BaseSchema):
 
 class ScenarioItem(BaseSchema):
     name: str
+    ref: str
     type: Literal["action", "probe"]
     tags: List[str]
     purpose: str

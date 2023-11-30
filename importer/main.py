@@ -166,6 +166,7 @@ class ReliablyCatalogRenderer(mistune.BaseRenderer):
         self.metadata = {}
         self.block: Literal["method", "rollbacks", "hypothesis"] = "method"
         self.tolerance: Any = None
+        self.background = False
 
         self.setup = {}
 
@@ -234,6 +235,8 @@ class ReliablyCatalogRenderer(mistune.BaseRenderer):
                     self.block = v.strip()
                 elif k == "setup":
                     pass
+                elif k == "background":
+                    self.background = True if v.strip() else False
                 elif k == "tolerance":
                     tolerance = v.strip()
                     self.tolerance = json.loads(tolerance)
@@ -355,9 +358,11 @@ def export(
 
         t = {
             "name": meta["name"],
+            "ref": doc.stem,
             "type": meta["type"],
             "tags": labels,
             "purpose": meta["description"],
+            "background": md.renderer.background,
             "parameters": []
         }
         lib.append(t)
@@ -470,6 +475,7 @@ def run(
             t["spec"]["template"]["method"].append({
                 "name": meta["name"].replace("_", "-"),
                 "type": meta["type"],
+                "background": md.renderer.background,
                 "provider": get_provider(meta, args)
             })
         elif block == "hypothesis":
@@ -479,6 +485,7 @@ def run(
             t["spec"]["template"]["steady-state-hypothesis"]["probes"].append({
                 "name": meta["name"].replace("_", "-"),
                 "type": meta["type"],
+                "background": md.renderer.background,
                 "tolerance": md.renderer.tolerance,
                 "provider": get_provider(meta, args)
             })

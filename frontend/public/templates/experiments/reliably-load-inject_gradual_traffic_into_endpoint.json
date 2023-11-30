@@ -16,7 +16,7 @@
           "title": "Endpoint",
           "key": "endpoint",
           "help": "URL to target the traffic to",
-          "placeholder": "",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": true
@@ -25,7 +25,7 @@
           "title": "Step Duration",
           "key": "step_duration",
           "help": "Duration of each step of the load test",
-          "placeholder": "",
+          "placeholder": null,
           "default": 5,
           "type": "integer",
           "required": false
@@ -34,7 +34,7 @@
           "title": "Additional Virtual User Per Step",
           "key": "step_additional_vu",
           "help": "How many new virtual users to add at each step",
-          "placeholder": "",
+          "placeholder": null,
           "default": 1,
           "type": "integer",
           "required": false
@@ -43,7 +43,7 @@
           "title": "Virtual User Per Second",
           "key": "vu_per_second_rate",
           "help": "Rate of virtual user per second",
-          "placeholder": "",
+          "placeholder": null,
           "default": 1,
           "type": "integer",
           "required": false
@@ -52,7 +52,7 @@
           "title": "Load Test Duration",
           "key": "test_duration",
           "help": "Total duration of the load test",
-          "placeholder": "",
+          "placeholder": null,
           "default": 30,
           "type": "integer",
           "required": false
@@ -61,7 +61,7 @@
           "title": "Local Path of Load Test Results",
           "key": "results_json_filepath",
           "help": "Path to a local file where results will be written to",
-          "placeholder": "",
+          "placeholder": null,
           "default": "/tmp/results.json",
           "type": "string",
           "required": false
@@ -70,7 +70,7 @@
           "title": "Enable Open Telemetry Traces",
           "key": "enable_opentracing",
           "help": "Enable Open Telemetry traces for load tests requests. Requires that the Open Telemetry environment variables are properly populated during the execution",
-          "placeholder": "",
+          "placeholder": null,
           "default": false,
           "type": "boolean",
           "required": false
@@ -135,6 +135,7 @@
         {
           "name": "inject-gradual-traffic-into-endpoint",
           "type": "action",
+          "background": true,
           "provider": {
             "type": "python",
             "module": "chaosreliably.activities.load.actions",
