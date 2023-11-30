@@ -188,6 +188,24 @@
           />
         </div>
       </div>
+      <div class="AiDialogItem" v-if="isExperimentBuilding">
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <p class="AiDialogItem__message">
+            Almost there! Please wait while I create your experiment.
+          </p>
+        </div>
+      </div>
+      <div
+        class="AiDialogItem"
+        v-if="isExperimentBuilding && !isExperimentReady"
+      >
+        <div class="AiDialogItem__loader">
+          <LoaderPuff />
+        </div>
+      </div>
     </div>
     <button class="button button--icon AiDialog__close">
       <span class="screen-reader-text">Close Assistant</span>
@@ -201,6 +219,7 @@ import { ref, computed, nextTick, watch } from "vue";
 import { useStore } from "@nanostores/vue";
 
 import { scenario, createScenario, fetchScenario } from "@/stores/scenarios";
+import { template, fetchActionTemplate } from "@/stores/templates";
 
 import SuggestionItem from "@/components/scenarios/SuggestionItem.vue";
 import ScenarioParamater from "@/components/scenarios/ScenarioParameter.vue";
@@ -213,7 +232,13 @@ import type {
   ScenarioQuery,
   UiScenarioParameter,
 } from "@/types/scenarios";
-import { create } from "lodash-es";
+import type {
+  ExperimentDefinition,
+  Action,
+  Probe,
+  PythonProvider,
+} from "@/types/experiments";
+import type { Template } from "@/types/templates";
 
 const localMode = ref<boolean>(true);
 
@@ -333,6 +358,13 @@ async function refreshScenario(): Promise<void> {
   });
 }
 
+watch(isAnswerComplete, () => {
+  if (isAnswerComplete.value) {
+    populateParametersArray();
+    addNextParameter();
+  }
+});
+
 const parametersArray = ref<UiScenarioParameter[]>([]);
 const displayedParameters = ref<UiScenarioParameter[]>([]);
 
@@ -341,33 +373,118 @@ function populateParametersArray() {
     item.parameters.forEach((parameter) => {
       parametersArray.value.push({
         item_name: item.name,
+        item_ref: item.ref,
         item_type: item.type,
         parameter: parameter,
+        user_value: null,
       });
     });
   });
 }
 
+const isExperimentBuilding = ref<boolean>(false);
+const isExperimentReady = ref<boolean>(false);
+
 function addNextParameter() {
   const next = parametersArray.value.shift();
   if (next) {
     displayedParameters.value.push(next);
+  } else {
+    isExperimentBuilding.value = true;
+    buildExperiment();
   }
   nextTick(() => {
     scrollToBottom();
   });
 }
 
-watch(isAnswerComplete, () => {
-  if (isAnswerComplete.value) {
-    populateParametersArray();
-    addNextParameter();
-  }
-});
-
 function handleParameter(value: string, index: number) {
-  console.log(`Parameter value for index ${index} is ${value}`);
+  displayedParameters.value[index].user_value = value;
   addNextParameter();
+}
+
+const e = ref<ExperimentDefinition>({
+  version: "1.0.0",
+  title: "",
+  description: "",
+  contributions: {
+    availability: "none",
+    latency: "none",
+    security: "none",
+    errors: "none",
+  },
+  tags: [],
+  configuration: {},
+  extensions: [],
+  method: [],
+  "steady-state-hypothesis": {
+    title: "Verification",
+    probes: [],
+  },
+  rollbacks: [],
+});
+const t = useStore(template);
+const experimentTitle = ref<string>("");
+const counter = ref<number>(1);
+
+async function buildExperiment() {
+  e.value.description = prompt.value;
+
+  await buildMethod();
+
+  console.log("experiment");
+  console.log(e.value);
+}
+
+async function buildMethod() {
+  console.log(s.value);
+  for (const item of s.value!.suggestion.items) {
+    console.log("about to fetch template for", item.ref);
+    await fetchActionTemplate(item.ref);
+    console.log("template fetched");
+    if (t.value) {
+      console.log("template found");
+      console.log(t.value);
+      let activity = JSON.parse(
+        JSON.stringify(t.value.manifest.spec.template.method![0])
+      ) as Action | Probe;
+      const args = Object.keys(activity.provider.arguments!);
+      if (args.length) {
+        args.forEach((arg) => {
+          const param = displayedParameters.value.find((p) => {
+            return p.item_name === item.name && p.parameter.key === arg;
+          });
+          if (param) {
+            const suffixNumber: string = `${counter.value
+              .toString()
+              .padStart(3, "0")}`;
+            const suffixedParam = `${arg}_M${suffixNumber}`;
+
+            e.value.configuration![suffixedParam] = {
+              type: "env",
+              key: `RELIABLY_${suffixedParam.toUpperCase()}`,
+              default: param.user_value,
+              env_var_type: param.parameter.type,
+            };
+
+            (
+              (activity.provider as PythonProvider).arguments as {
+                [key: string]: string;
+              }
+            )[arg] = "${" + suffixedParam + "}";
+          } else {
+            delete (
+              (activity.provider as PythonProvider).arguments as {
+                [key: string]: string;
+              }
+            )[arg];
+          }
+        });
+      }
+      e.value.method!.push(activity);
+    }
+    counter.value++;
+  }
 }
 
 // Utils

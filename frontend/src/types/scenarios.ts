@@ -22,6 +22,7 @@ export interface ScenarioQuery {
 
 export interface ScenarioItem {
   name: string;
+  ref: string;
   type: "action" | "probe";
   tags: string[];
   purpose: string;
@@ -37,6 +38,8 @@ export interface ScenarioItemParameter {
 
 export interface UiScenarioParameter {
   item_name: string;
+  item_ref: string;
   item_type: string;
   parameter: ScenarioItemParameter;
+  user_value: string | null;
 }

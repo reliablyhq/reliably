@@ -64,6 +64,7 @@ const value = ref<string>("");
 
 function submitParameter() {
   emit("update-parameter", value.value, index.value);
+  input.value!.setAttribute("disabled", "");
 }
 
 // Utils
