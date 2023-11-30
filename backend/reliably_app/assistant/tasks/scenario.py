@@ -143,7 +143,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
         AssistantMessage(
             [
                 ScenarioItem(
-                    name="inject_load_traffic",
+                    name="Run typical user traffic",
                     ref="reliably-load-inject_gradual_traffic_into_endpoint",
                     tags=["performance"],
                     type="action",
@@ -165,7 +165,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     ],
                 ),
                 ScenarioItem(
-                    name="pause_experiment",
+                    name="Let system warm-up",
                     ref="reliably-pauses-pause_execution",
                     tags=["workflow"],
                     type="action",
@@ -181,7 +181,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     ],
                 ),
                 ScenarioItem(
-                    name="inject_traffic_delay",
+                    name="Add delay from service response",
                     ref="gcp-lb-inject_traffic_delay",
                     tags=["google cloud", "load balancer"],
                     type="action",
@@ -225,7 +225,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
         AssistantMessage(
             [
                 ScenarioItem(
-                    name="inject_load_traffic",
+                    name="Run typical user traffic",
                     ref="reliably-load-inject_gradual_traffic_into_endpoint",
                     tags=["performance"],
                     type="action",
@@ -247,7 +247,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     ],
                 ),
                 ScenarioItem(
-                    name="pause_experiment",
+                    name="Let system warm-up",
                     ref="reliably-pauses-pause_execution",
                     tags=["workflow"],
                     type="action",
@@ -263,7 +263,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     ],
                 ),
                 ScenarioItem(
-                    name="drain_node",
+                    name="Move workload from some nodes to others",
                     ref="k8s-node-drain_nodes",
                     tags=["kubernetes"],
                     type="action",
