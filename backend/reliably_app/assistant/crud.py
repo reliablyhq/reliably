@@ -56,11 +56,14 @@ async def update_scenario_suggestion(
         update(models.AssistantScenario)
         .where(models.AssistantScenario.id == str(scenario_id))
         .values(
-            func.jsonb_set(
+            suggestion=func.jsonb_set(
                 sa_cast(models.AssistantScenario.suggestion, JSONB),
                 literal_column("'{items}'"),
-                suggestion=models.AssistantScenario.suggestion["items"]
-                + sa_cast(item.model_dump(), JSONB),  # type: ignore
+                sa_cast(
+                    models.AssistantScenario.suggestion["items"]
+                    + sa_cast(item.model_dump(), JSONB),  # type: ignore
+                    JSONB
+                )
             )
         )
     )
