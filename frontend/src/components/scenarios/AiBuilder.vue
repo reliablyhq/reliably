@@ -237,8 +237,10 @@ import type {
   Action,
   Probe,
   PythonProvider,
+  Extension,
 } from "@/types/experiments";
 import type { Template } from "@/types/templates";
+import type { BuilderWorkflow, TemplateActivity } from "@/types/ui-types";
 
 const localMode = ref<boolean>(true);
 
@@ -415,7 +417,17 @@ const e = ref<ExperimentDefinition>({
   },
   tags: [],
   configuration: {},
-  extensions: [],
+  extensions: [
+    {
+      name: "reliablyui",
+      workflow: {
+        hypothesis: [],
+        warmup: [],
+        method: [],
+        rollbacks: [],
+      },
+    },
+  ],
   method: [],
   "steady-state-hypothesis": {
     title: "Verification",
@@ -425,6 +437,7 @@ const e = ref<ExperimentDefinition>({
 });
 const t = useStore(template);
 const experimentTitle = ref<string>("");
+
 const counter = ref<number>(1);
 
 async function buildExperiment() {
@@ -443,6 +456,13 @@ async function buildMethod() {
     await fetchActionTemplate(item.ref);
     console.log("template fetched");
     if (t.value) {
+      const suffix: string = `M${counter.value.toString().padStart(3, "0")}`;
+      let workflowTemplate: TemplateActivity = {
+        template: t.value as Template,
+        suffix: suffix,
+        background: false,
+        fieldsStatus: [],
+      };
       console.log("template found");
       console.log(t.value);
       let activity = JSON.parse(
@@ -455,10 +475,7 @@ async function buildMethod() {
             return p.item_name === item.name && p.parameter.key === arg;
           });
           if (param) {
-            const suffixNumber: string = `${counter.value
-              .toString()
-              .padStart(3, "0")}`;
-            const suffixedParam = `${arg}_M${suffixNumber}`;
+            const suffixedParam = `${arg}_${suffix}`;
 
             e.value.configuration![suffixedParam] = {
               type: "env",
@@ -472,16 +489,21 @@ async function buildMethod() {
                 [key: string]: string;
               }
             )[arg] = "${" + suffixedParam + "}";
+
+            workflowTemplate.fieldsStatus.push(true);
           } else {
             delete (
               (activity.provider as PythonProvider).arguments as {
                 [key: string]: string;
               }
             )[arg];
+
+            workflowTemplate.fieldsStatus.push(false);
           }
         });
       }
       e.value.method!.push(activity);
+      e.value.extensions![0].workflow.method.push(workflowTemplate);
     }
     counter.value++;
   }
