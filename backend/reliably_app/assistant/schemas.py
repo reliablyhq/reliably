@@ -27,6 +27,7 @@ class ScenarioItem(BaseSchema):
     type: Literal["action", "probe"]
     tags: List[str]
     purpose: str
+    background: bool = False
     parameters: List[ScenarioItemParameter]
 
 
