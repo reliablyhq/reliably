@@ -53,15 +53,14 @@ async def update_scenario_suggestion(
         )
     )
 
+    await db.execute(q)
+    await db.commit()
+
     logger.debug(
         q.compile(
             dialect=dialect(),  # type: ignore
-            compile_kwargs={"literal_binds": True},  # type: ignore
         )
     )
-
-    await db.execute(q)
-    await db.commit()
 
 
 async def mark_as_completed(
