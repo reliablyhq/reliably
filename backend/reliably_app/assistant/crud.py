@@ -1,8 +1,9 @@
+import logging
 from typing import List, cast
 
 from pydantic import UUID4
 from sqlalchemy import cast as sa_cast, delete, desc, func, select, update
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, dialect
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from reliably_app.assistant import models, schemas
@@ -15,6 +16,7 @@ __all__ = [
     "store_scenario",
     "store_scenario_experiment",
 ]
+logger = logging.getLogger("reliably_app")
 
 
 async def store_scenario(
@@ -48,6 +50,13 @@ async def update_scenario_suggestion(
         .values(
             suggestion=models.AssistantScenario.suggestion["items"]
             + sa_cast(item.model_dump(), JSONB)  # type: ignore
+        )
+    )
+
+    logger.debug(
+        q.compile(
+            dialect=dialect(),  # type: ignore
+            compile_kwargs={"literal_binds": True},  # type: ignore
         )
     )
 
