@@ -2,8 +2,8 @@
   "metadata": {
     "name": "start_experiment",
     "labels": [
-      "Fault Injection Simulator",
-      "AWS"
+      "AWS",
+      "Fault Injection Simulator"
     ],
     "annotations": null
   },
@@ -16,7 +16,7 @@
           "title": "Experiment Template ID",
           "key": "experiment_template_id",
           "help": "FIS experiment template identifier",
-          "placeholder": "",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": true
@@ -25,7 +25,7 @@
           "title": "Client Token",
           "key": "client_token",
           "help": "",
-          "placeholder": "",
+          "placeholder": null,
           "default": null,
           "type": "string",
           "required": false
@@ -34,7 +34,7 @@
           "title": "Tags",
           "key": "tags",
           "help": "",
-          "placeholder": "",
+          "placeholder": null,
           "default": null,
           "type": "object",
           "required": false
@@ -47,8 +47,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Fault Injection Simulator",
-        "AWS"
+        "AWS",
+        "Fault Injection Simulator"
       ],
       "configuration": {
         "experiment_template_id": {
@@ -73,6 +73,7 @@
         {
           "name": "start-experiment",
           "type": "action",
+          "background": false,
           "provider": {
             "type": "python",
             "module": "chaosaws.fis.actions",
@@ -93,7 +94,7 @@
       },
       {
         "block": "rollbacks",
-        "name": "aws-fis-stop_experiment"
+        "name": "aws-fis-stop_experiments_by_tags"
       }
     ]
   }

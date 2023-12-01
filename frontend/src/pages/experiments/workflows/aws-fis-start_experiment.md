@@ -8,7 +8,7 @@ description: Starts running an experiment from the specified experiment template
 layout: src/layouts/ActivityLayout.astro
 related: |
     - method:aws-fis-get_experiment
-    - rollbacks:aws-fis-stop_experiment
+    - rollbacks:aws-fis-stop_experiments_by_tags
 ---
 
 |            |                      |
