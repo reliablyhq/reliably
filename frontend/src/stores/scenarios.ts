@@ -32,7 +32,7 @@ export const scenario = atom<Scenario | null>(null);
 export const updateScenario = action(
   scenario,
   "updateScenario",
-  async (store, data: Scenario) => {
+  async (store, data: Scenario | null) => {
     store.set(data);
     return store.get();
   }
@@ -110,4 +110,8 @@ export const setScenarioExperiment = async (id: string, experimentId: string) =>
   } catch(e) {
     // Handle error
   }
+}
+
+export const resetStoredScenario = () => {
+  updateScenario(null);
 }

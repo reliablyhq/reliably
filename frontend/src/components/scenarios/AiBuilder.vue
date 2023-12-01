@@ -14,6 +14,7 @@
   <dialog
     class="AiDialog reliablyDialog reliablyDialog--transparent"
     ref="aiDialog"
+    @close="handleAssistantClose"
   >
     <div
       class="AiDialog__content AiDialog__content--initial"
@@ -286,7 +287,10 @@
         </div>
       </div>
     </div>
-    <button class="button button--icon AiDialog__close">
+    <button
+      class="button button--icon AiDialog__close"
+      @click.prevent="closeAssistant"
+    >
       <span class="screen-reader-text">Close Assistant</span>
       <XIcon />
     </button>
@@ -302,6 +306,7 @@ import {
   createScenario,
   fetchScenario,
   setScenarioExperiment,
+  resetStoredScenario,
 } from "@/stores/scenarios";
 import { template, fetchActionTemplate } from "@/stores/templates";
 import { importExperiment } from "@/stores/experiments";
@@ -363,6 +368,14 @@ function openAssistant() {
     }, 400);
 
     startAssistant();
+  }
+}
+
+function closeAssistant() {
+  if (aiDialog.value !== null) {
+    aiDialog.value.close();
+
+    handleAssistantClose();
   }
 }
 
@@ -660,6 +673,65 @@ function scrollToBottom() {
       behavior: "smooth",
     });
   }
+}
+
+function handleAssistantClose() {
+  console.log("assistant was closed");
+  document.body.classList.remove("no-scroll");
+
+  // Reset values
+  prompt.value = "";
+  tags.value = [];
+
+  parametersArray.value = [];
+  displayedParameters.value = [];
+
+  e.value = {
+    version: "1.0.0",
+    title: "",
+    description: "",
+    contributions: {
+      availability: "none",
+      latency: "none",
+      security: "none",
+      errors: "none",
+    },
+    tags: [],
+    configuration: {},
+    extensions: [
+      {
+        name: "reliablyui",
+        workflow: {
+          hypothesis: [],
+          warmup: [],
+          method: [],
+          rollbacks: [],
+        },
+      },
+    ],
+    method: [],
+    "steady-state-hypothesis": {
+      title: "Verification",
+      probes: [],
+    },
+    rollbacks: [],
+  };
+
+  // Reset states
+  isTagsSelectionDisplayed.value = false;
+  isTagsWarningDisplayed.value = false;
+  isQuestionAsked.value = false;
+
+  isExperimentBuilding.value = false;
+  isExperimentReady.value = false;
+  isExperimentSaving.value = false;
+  isExperimentSaved.value = false;
+
+  experimentTitle.value = "";
+  counter.value = 1;
+
+  // Reset store
+  resetStoredScenario();
 }
 </script>
 
