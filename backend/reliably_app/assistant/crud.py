@@ -11,7 +11,7 @@ from sqlalchemy import (
     select,
     update,
 )
-from sqlalchemy.dialects.postgresql import JSONB, dialect
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from reliably_app.assistant import models, schemas
@@ -70,12 +70,6 @@ async def update_scenario_suggestion(
 
     await db.execute(q)
     await db.commit()
-
-    logger.debug(
-        q.compile(
-            dialect=dialect(),  # type: ignore
-        )
-    )
 
 
 async def mark_as_completed(
