@@ -1,0 +1,199 @@
+<template>
+  <form class="scenarioParameter" @keyup.enter.prevent="submitParameter">
+    <div class="scenarioParameter__inputWrapper">
+      <label
+        class="scenarioParameterLabel"
+        :for="`scenarioParameterInput-${index}`"
+      >
+        <span class="scenarioParameterLabel__title">{{
+          parameter.parameter.title
+        }}</span>
+        for
+        <span
+          :class="`scenarioParameterLabel__type scenarioParameterLabel__type--${parameter.item_type}`"
+          >{{ parameter.item_type }}</span
+        >&nbsp;
+        <span
+          class="scenarioParameterLabel__item"
+          v-html="breakableName"
+        ></span>
+      </label>
+      <div class="promptWrapper">
+        <textarea
+          class="scenarioParameter__input"
+          :name="`scenarioParameterInput-${index}`"
+          v-model="value"
+          :style="`height: ${textareaHeight}px`"
+          ref="input"
+          data-enable-grammarly="false"
+          @keydown.enter.prevent
+        />
+        <button
+          class="promptButton"
+          @click.prevent="submitParameter"
+          ref="questionButton"
+        >
+          ↵
+          <span class="screen-reader-text">Submit question</span>
+        </button>
+      </div>
+      <p class="AiDialogItem__help">
+        Expected parameter type: {{ parameter.parameter.type }}
+      </p>
+    </div>
+  </form>
+</template>
+
+<script setup lang="ts">
+import { toRefs, ref, watch, computed, onMounted } from "vue";
+
+import type { UiScenarioParameter } from "@/types/scenarios";
+
+const props = defineProps<{
+  parameter: UiScenarioParameter;
+  index: number;
+}>();
+
+const { parameter, index } = toRefs(props);
+
+const emit = defineEmits<{
+  (e: "update-parameter", value: string, index: number): void;
+}>();
+
+const value = ref<string>("");
+
+function submitParameter() {
+  emit("update-parameter", value.value, index.value);
+  input.value!.setAttribute("disabled", "");
+}
+
+// Utils
+const input = ref<HTMLElement | null>(null);
+const textareaHeight = ref<number>(0);
+function updateTextareaHeight() {
+  if (input.value) {
+    input.value.style.height = "5px";
+    input.value.style.height = input.value.scrollHeight + "px";
+  }
+}
+
+watch(value, () => {
+  updateTextareaHeight();
+});
+
+const breakableName = computed<string>(() => {
+  return parameter.value.item_name
+    .replaceAll("_", "_<wbr>")
+    .replaceAll("-", "-<wbr>");
+});
+
+onMounted(() => {
+  input.value?.focus();
+});
+</script>
+
+<style lang="scss" scoped>
+.scenarioParameter {
+  position: relative;
+
+  .scenarioParameterLabel {
+    color: var(--text-color-dim);
+
+    &__title {
+      color: var(--text-color);
+    }
+
+    &__type {
+      padding: 0.1rem 0.3rem;
+
+      background-color: var(--grey-200);
+      border-radius: var(--border-radius-s);
+
+      font-size: 1.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+
+      &--action {
+        background-color: var(--pink-100);
+
+        color: var(--pink-500);
+      }
+
+      &--probe {
+        background-color: var(--green-100);
+
+        color: var(--green-500);
+      }
+    }
+
+    &__item {
+      color: var(--inline-code-color);
+      font-family: monospace;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+  }
+
+  .promptWrapper {
+    position: relative;
+  }
+
+  .promptButton {
+    all: unset;
+
+    position: absolute;
+    right: 0.6rem;
+    bottom: 1.1rem;
+
+    display: block;
+    height: 2.4rem;
+    width: 2.4rem;
+    padding: 0.6rem 0.6rem 0.3rem;
+
+    border: 0.1rem solid var(--grey-400);
+    border-radius: var(--border-radius-s);
+    background-color: var(--grey-200);
+    cursor: pointer;
+
+    color: var(--text-color);
+    font-size: 1.6rem;
+    text-align: center;
+
+    &:hover {
+      background-color: var(--green-400);
+      border-color: var(--green-500);
+
+      color: var(--green-900);
+    }
+
+    &--hidden {
+      position: absolute;
+
+      height: 0;
+      width: 0;
+
+      opacity: 0;
+    }
+
+    &:focus {
+      outline: 0.2rem solid red;
+    }
+  }
+
+  &__input {
+    overflow: hidden;
+    padding: 0.6rem 1rem;
+    min-height: 4.8rem;
+    width: 100%;
+
+    background-color: var(--grey-100);
+    border: 0.1rem solid var(--grey-400);
+    border-radius: var(--border-radius-s);
+    resize: none;
+
+    font-family: var(--body-font);
+    font-size: 2.4rem;
+    line-height: 1.5;
+  }
+}
+</style>

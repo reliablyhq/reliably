@@ -1,0 +1,1077 @@
+<template>
+  <button @click.prevent="openAssistant" class="AiBuilder">
+    <div class="AiBuilder__content">
+      <div class="AiIcon"></div>
+      <div class="AiBuilder__description">
+        <h2>Builder Assistant</h2>
+        <p>
+          Tell the Reliably Assistant what you want to investigate, and let it
+          build an experiment for you.
+        </p>
+      </div>
+    </div>
+  </button>
+  <dialog
+    class="AiDialog reliablyDialog reliablyDialog--transparent"
+    ref="aiDialog"
+    @close="handleAssistantClose"
+  >
+    <div
+      class="AiDialog__content AiDialog__content--initial"
+      ref="aiDialogContent"
+    >
+      <div class="AiDialogItem AiDialogItem--hidden">
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <p class="AiDialogItem__message">
+            Welcome to the Reliably Assistant experiment builder.
+          </p>
+        </div>
+      </div>
+      <div class="AiDialogItem AiDialogItem--hidden">
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <form class="AiDialogItem__form" @keyup.enter.prevent="askQuestion">
+            <div class="AiDialogItem__inputWrapper">
+              <p class="AiDialogItem__message">How can I help you?</p>
+              <label class="screen-reader-text" for="aiDialogQuestion">
+                Ask your question
+              </label>
+              <div class="promptWrapper">
+                <textarea
+                  class="AiDialogItem__input"
+                  name="aiDialogQuestion"
+                  v-model="prompt"
+                  :style="`height: ${promptHeight}px`"
+                  ref="input"
+                  data-enable-grammarly="false"
+                  @keydown.enter.prevent
+                />
+                <button
+                  class="promptButton"
+                  @click.prevent="askQuestion"
+                  ref="questionButton"
+                >
+                  ↵
+                  <span class="screen-reader-text">Submit question</span>
+                </button>
+              </div>
+              <p class="AiDialogItem__help">
+                Describe an experiment idea. The more specific you are about
+                your system, the more useful the results will be.<br />
+                Eg. I need to verify the impact of latency on an application
+                served in Google Cloud Platform Cloud Run behind a GCP Load
+                Balancer
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="AiDialogItem" v-if="isTagsSelectionDisplayed">
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <form class="AiDialogItem__form" @keyup.enter.prevent="askQuestion">
+            <div class="AiDialogItem__inputWrapper">
+              <p class="AiDialogItem__message">
+                Tags help me build an experiment with activities that are more
+                suitable to your system. Select one or more tags and press
+                <span class="key">Enter&nbsp;↵</span> to continue.
+              </p>
+              <div class="AiDialogItem__tags">
+                <div v-for="(tag, index) in tagsList" :key="tag.tag">
+                  <input
+                    type="checkbox"
+                    :id="`aiTag-${index}`"
+                    :value="tag.tag"
+                    v-model="tags"
+                  />
+                  <label :for="`aiTag-${index}`">{{ tag.label }}</label>
+                </div>
+              </div>
+              <p class="AiDialogItem__help">
+                Keep in mind that selecting to many tags might limit the pool of
+                activities the assistant can choose from. Be specific, but not
+                too specific.
+              </p>
+            </div>
+            <button
+              class="promptButton promptButton--hidden"
+              @click.prevent="askQuestion"
+              ref="tagsButton"
+            >
+              ↵
+              <span class="screen-reader-text">Submit tags</span>
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="AiDialogItem" v-if="isTagsWarningDisplayed">
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <form class="AiDialogItem__form">
+            <p class="AiDialogItem__message">
+              Are you sure you want to continue without tags? This might result
+              in an experiment that is not as suited to your system. Select one
+              or more tags above and press
+              <span class="key">Enter&nbsp;↵</span>.<br />
+              Alternatively, you can press
+              <span class="key">Enter&nbsp;↵</span> to continue without tags.
+            </p>
+            <button
+              class="promptButton promptButton--hidden"
+              @click.prevent="askQuestion"
+              ref="warningButton"
+            >
+              ↵
+              <span class="screen-reader-text">Submit without tags</span>
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="AiDialogItem" v-if="isQuestionAsked">
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <p class="AiDialogItem__message">
+            Please wait while I create your experiment.
+          </p>
+        </div>
+      </div>
+      <div class="AiDialogItem" v-if="s">
+        <ol class="list-reset AiDialog__suggestions">
+          <li v-for="(item, index) in s.suggestion.items" :key="item.name">
+            <SuggestionItem
+              :item="(item as ScenarioItem)"
+              :index="index"
+              :total="s.suggestion.items.length"
+            />
+          </li>
+        </ol>
+      </div>
+      <div class="AiDialogItem" v-if="isQuestionAsked && !isAnswerComplete">
+        <div class="AiDialogItem__loader">
+          <LoaderPuff />
+        </div>
+      </div>
+      <div class="AiDialogItem" v-if="isAnswerComplete">
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <p class="AiDialogItem__message">
+            Your experiment is almost ready. Let's fill in some required
+            parameters.
+          </p>
+        </div>
+      </div>
+      <div
+        class="AiDialogItem"
+        v-for="(parameter, index) in displayedParameters"
+        :key="parameter.item_name + index"
+      >
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <ScenarioParamater
+            :parameter="parameter"
+            :index="index"
+            @update-parameter="handleParameter"
+          />
+        </div>
+      </div>
+      <div class="AiDialogItem" v-if="isExperimentBuilding">
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <p class="AiDialogItem__message">
+            Almost there! Please wait while I create your experiment.
+          </p>
+        </div>
+      </div>
+      <div
+        class="AiDialogItem"
+        v-if="isExperimentBuilding && !isExperimentReady"
+      >
+        <div class="AiDialogItem__loader">
+          <LoaderPuff />
+        </div>
+      </div>
+      <div class="AiDialogItem" v-if="isExperimentReady">
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <form
+            class="AiDialogItem__form"
+            @keyup.enter.prevent="saveExperiment"
+          >
+            <div class="AiDialogItem__inputWrapper">
+              <p class="AiDialogItem__message">
+                Your experiment is ready! What do you want to name it?
+              </p>
+              <label class="screen-reader-text" for="aiDialogQuestion">
+                Experiment title
+              </label>
+              <div class="promptWrapper">
+                <textarea
+                  class="AiDialogItem__input"
+                  name="aiDialogQuestion"
+                  v-model="experimentTitle"
+                  :style="`height: ${titleHeight}px`"
+                  ref="title"
+                  data-enable-grammarly="false"
+                  @keydown.enter.prevent
+                />
+                <button
+                  class="promptButton"
+                  @click.prevent="saveExperiment"
+                  ref="titleButton"
+                >
+                  ↵
+                  <span class="screen-reader-text"
+                    >Submit experiment title</span
+                  >
+                </button>
+              </div>
+              <p class="AiDialogItem__help">
+                Use a title that will help you understand what the experiment
+                does, and what was the reason for creating it.<br />
+                Example: Add latency to a network link of a pod to simulate a
+                high traffic on the auth service
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="AiDialogItem" v-if="isExperimentSaving">
+        <div class="AiDialogItem__loader">
+          <LoaderPuff />
+        </div>
+      </div>
+      <div class="AiDialogItem" v-if="isExperimentSaved">
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <p class="AiDialogItem__message">
+            We're all set! What do you want to do now?
+          </p>
+          <ul class="AiDialogItem__options list-reset">
+            <li>
+              <button class="button button--primary button--large">
+                Run experiment
+              </button>
+            </li>
+            <li>
+              <button class="button button--creative button--large">
+                Edit experiment
+              </button>
+            </li>
+            <li>
+              <button class="button button--light button--large">
+                View experiment
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <button
+      class="button button--icon AiDialog__close"
+      @click.prevent="closeAssistant"
+    >
+      <span class="screen-reader-text">Close Assistant</span>
+      <XIcon />
+    </button>
+  </dialog>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, nextTick, watch } from "vue";
+import { useStore } from "@nanostores/vue";
+
+import {
+  scenario,
+  createScenario,
+  fetchScenario,
+  setScenarioExperiment,
+  resetStoredScenario,
+} from "@/stores/scenarios";
+import { template, fetchActionTemplate } from "@/stores/templates";
+import { importExperiment } from "@/stores/experiments";
+
+import SuggestionItem from "@/components/scenarios/SuggestionItem.vue";
+import ScenarioParamater from "@/components/scenarios/ScenarioParameter.vue";
+
+import LoaderPuff from "@/components/svg/LoaderPuff.vue";
+import XIcon from "@/components/svg/XIcon.vue";
+import type {
+  ScenarioItem,
+  ScenarioItemParameter,
+  ScenarioQuery,
+  UiScenarioParameter,
+} from "@/types/scenarios";
+import type {
+  ExperimentDefinition,
+  Action,
+  Probe,
+  PythonProvider,
+  Extension,
+} from "@/types/experiments";
+import type { Template } from "@/types/templates";
+import type { BuilderWorkflow, TemplateActivity } from "@/types/ui-types";
+
+const localMode = ref<boolean>(false);
+
+const aiDialog = ref<HTMLDialogElement | null>(null);
+const aiDialogContent = ref<HTMLElement | null>(null);
+const questionButton = ref<HTMLElement | null>(null);
+const tagsButton = ref<HTMLElement | null>(null);
+const warningButton = ref<HTMLElement | null>(null);
+
+const s = useStore(scenario);
+
+const prompt = ref<string>("");
+
+const tagsList: { tag: string; label: string }[] = [
+  { tag: "aws", label: "AWS" },
+  { tag: "google cloud", label: "Google Cloud" },
+  { tag: "kubernetes", label: "Kubernetes" },
+];
+const tags = ref<string[]>([]);
+const isTagsSelectionDisplayed = ref<boolean>(false);
+const isTagsWarningDisplayed = ref<boolean>(false);
+
+function openAssistant() {
+  if (aiDialog.value !== null) {
+    aiDialog.value.showModal();
+
+    document.body.classList.add("no-scroll");
+
+    setTimeout(() => {
+      aiDialog.value!.classList.remove("reliablyDialog--transparent");
+    }, 100);
+
+    setTimeout(() => {
+      aiDialog.value!.classList.remove("AiDialog__content--hidden");
+    }, 400);
+
+    startAssistant();
+  }
+}
+
+function closeAssistant() {
+  if (aiDialog.value !== null) {
+    aiDialog.value.close();
+
+    handleAssistantClose();
+  }
+}
+
+function startAssistant() {
+  const items = aiDialogContent.value?.querySelectorAll(".AiDialogItem");
+  if (items && items.length) {
+    let index: number = 0;
+    items.forEach((item) => {
+      setTimeout(() => {
+        item.classList.remove("AiDialogItem--hidden");
+      }, index * 800);
+      index++;
+    });
+  }
+}
+
+const isQuestionAsked = ref<boolean>(false);
+const isAnswerComplete = computed<boolean>(() => {
+  if (s.value === null) {
+    return false;
+  } else {
+    return s.value.completed;
+  }
+});
+function askQuestion() {
+  if (prompt.value !== "") {
+    input.value?.setAttribute("disabled", "");
+    aiDialogContent.value?.classList.remove("AiDialog__content--initial");
+    if (!isTagsSelectionDisplayed.value) {
+      isTagsSelectionDisplayed.value = true;
+      nextTick(() => {
+        tagsButton.value?.focus();
+      });
+      // }
+    } else if (tags.value.length) {
+      isQuestionAsked.value = true;
+      sendQuery();
+    } else if (!isTagsWarningDisplayed.value) {
+      isTagsWarningDisplayed.value = true;
+      nextTick(() => {
+        warningButton.value?.focus();
+      });
+    } else {
+      isQuestionAsked.value = true;
+      sendQuery();
+    }
+    nextTick(() => {
+      scrollToBottom();
+    });
+  }
+}
+
+async function sendQuery() {
+  const query: ScenarioQuery = {
+    question: prompt.value,
+    tags: tags.value,
+  };
+  if (localMode.value) {
+    await fetchScenario("1", true);
+  } else {
+    await createScenario(query);
+  }
+  if (s.value !== null) {
+    refreshInterval = setInterval(refreshScenario, 3000);
+  }
+  nextTick(() => {
+    scrollToBottom();
+  });
+}
+
+var refreshInterval: ReturnType<typeof setInterval>;
+async function refreshScenario(): Promise<void> {
+  if (s.value === null || (s.value !== null && s.value.completed)) {
+    clearInterval(refreshInterval);
+  } else {
+    if (localMode.value) {
+      const newId: string = (parseInt(s.value.id) + 1).toString();
+      await fetchScenario(newId, true);
+    }
+    await fetchScenario(s.value.id, true);
+  }
+  nextTick(() => {
+    scrollToBottom();
+  });
+}
+
+watch(isAnswerComplete, () => {
+  if (isAnswerComplete.value) {
+    populateParametersArray();
+    addNextParameter();
+  }
+});
+
+const parametersArray = ref<UiScenarioParameter[]>([]);
+const displayedParameters = ref<UiScenarioParameter[]>([]);
+
+function populateParametersArray() {
+  s.value!.suggestion.items.forEach((item) => {
+    item.parameters.forEach((parameter) => {
+      parametersArray.value.push({
+        item_name: item.name,
+        item_ref: item.ref,
+        item_type: item.type,
+        parameter: parameter,
+        user_value: null,
+      });
+    });
+  });
+}
+
+const isExperimentBuilding = ref<boolean>(false);
+const isExperimentReady = ref<boolean>(false);
+const isExperimentSaving = ref<boolean>(false);
+const isExperimentSaved = ref<boolean>(false);
+
+function addNextParameter() {
+  const next = parametersArray.value.shift();
+  if (next) {
+    displayedParameters.value.push(next);
+  } else {
+    isExperimentBuilding.value = true;
+    buildExperiment();
+  }
+  nextTick(() => {
+    scrollToBottom();
+  });
+}
+
+function handleParameter(value: string, index: number) {
+  displayedParameters.value[index].user_value = value;
+  addNextParameter();
+}
+
+const e = ref<ExperimentDefinition>({
+  version: "1.0.0",
+  title: "",
+  description: "",
+  contributions: {
+    availability: "none",
+    latency: "none",
+    security: "none",
+    errors: "none",
+  },
+  tags: [],
+  configuration: {},
+  extensions: [
+    {
+      name: "reliablyui",
+      workflow: {
+        hypothesis: [],
+        warmup: [],
+        method: [],
+        rollbacks: [],
+      },
+    },
+  ],
+  method: [],
+  "steady-state-hypothesis": {
+    title: "Verification",
+    probes: [],
+  },
+  rollbacks: [],
+});
+const t = useStore(template);
+const experimentTitle = ref<string>("");
+
+const counter = ref<number>(1);
+
+async function buildExperiment() {
+  e.value.description = prompt.value;
+
+  await buildMethod();
+
+  isExperimentReady.value = true;
+
+  nextTick(() => {
+    scrollToBottom();
+  });
+}
+
+async function buildMethod() {
+  for (const item of s.value!.suggestion.items) {
+    await fetchActionTemplate(item.ref);
+    if (t.value) {
+      const suffix: string = `M${counter.value.toString().padStart(3, "0")}`;
+      let workflowTemplate: TemplateActivity = {
+        template: t.value as Template,
+        suffix: suffix,
+        background: false,
+        fieldsStatus: [],
+      };
+      let activity = JSON.parse(
+        JSON.stringify(t.value.manifest.spec.template.method![0])
+      ) as Action | Probe;
+      const args = Object.keys(activity.provider.arguments!);
+      if (args.length) {
+        args.forEach((arg) => {
+          const param = displayedParameters.value.find((p) => {
+            return p.item_name === item.name && p.parameter.key === arg;
+          });
+          if (param) {
+            const suffixedParam = `${arg}_${suffix}`;
+
+            e.value.configuration![suffixedParam] = {
+              type: "env",
+              key: `RELIABLY_${suffixedParam.toUpperCase()}`,
+              default: param.user_value,
+              env_var_type: param.parameter.type,
+            };
+
+            (
+              (activity.provider as PythonProvider).arguments as {
+                [key: string]: string;
+              }
+            )[arg] = "${" + suffixedParam + "}";
+
+            workflowTemplate.fieldsStatus.push(true);
+          } else {
+            delete (
+              (activity.provider as PythonProvider).arguments as {
+                [key: string]: string;
+              }
+            )[arg];
+
+            workflowTemplate.fieldsStatus.push(false);
+          }
+        });
+      }
+      e.value.method!.push(activity);
+      e.value.extensions![0].workflow.method.push(workflowTemplate);
+    }
+    counter.value++;
+  }
+}
+
+async function saveExperiment() {
+  isExperimentSaving.value = true;
+  let experimentId: string | undefined = undefined;
+  if (localMode.value) {
+    console.log("Saved");
+    experimentId = "9";
+  } else {
+    experimentId = await importExperiment(
+      { experiment: JSON.stringify(e.value) },
+      false,
+      true
+    );
+  }
+  if (experimentId) {
+    await setScenarioExperiment(s.value!.id, experimentId);
+    console.log("experimentId is set");
+    isExperimentSaving.value = false;
+    isExperimentSaved.value = true;
+  }
+
+  nextTick(() => {
+    scrollToBottom();
+  });
+}
+
+// Utils
+const input = ref<HTMLElement | null>(null);
+const promptHeight = ref<number>(0);
+function updatePromptHeight() {
+  if (input.value) {
+    input.value.style.height = "5px";
+    input.value.style.height = input.value.scrollHeight + "px";
+  }
+}
+watch(prompt, () => {
+  updatePromptHeight();
+});
+
+const title = ref<HTMLElement | null>(null);
+const titleHeight = ref<number>(0);
+function updateTitleHeight() {
+  if (title.value) {
+    title.value.style.height = "5px";
+    title.value.style.height = title.value.scrollHeight + "px";
+  }
+}
+watch(experimentTitle, () => {
+  updateTitleHeight();
+});
+
+function scrollToBottom() {
+  if (aiDialogContent.value!.scrollHeight > window.innerHeight) {
+    const top = Math.max(
+      aiDialogContent.value!.getBoundingClientRect().bottom,
+      aiDialogContent.value!.scrollHeight
+    );
+    aiDialog.value!.scrollTo({
+      top: top,
+      left: 0,
+      behavior: "smooth",
+    });
+  }
+}
+
+function handleAssistantClose() {
+  console.log("assistant was closed");
+  document.body.classList.remove("no-scroll");
+
+  // Reset values
+  prompt.value = "";
+  tags.value = [];
+
+  parametersArray.value = [];
+  displayedParameters.value = [];
+
+  e.value = {
+    version: "1.0.0",
+    title: "",
+    description: "",
+    contributions: {
+      availability: "none",
+      latency: "none",
+      security: "none",
+      errors: "none",
+    },
+    tags: [],
+    configuration: {},
+    extensions: [
+      {
+        name: "reliablyui",
+        workflow: {
+          hypothesis: [],
+          warmup: [],
+          method: [],
+          rollbacks: [],
+        },
+      },
+    ],
+    method: [],
+    "steady-state-hypothesis": {
+      title: "Verification",
+      probes: [],
+    },
+    rollbacks: [],
+  };
+
+  // Reset states
+  isTagsSelectionDisplayed.value = false;
+  isTagsWarningDisplayed.value = false;
+  isQuestionAsked.value = false;
+
+  isExperimentBuilding.value = false;
+  isExperimentReady.value = false;
+  isExperimentSaving.value = false;
+  isExperimentSaved.value = false;
+
+  experimentTitle.value = "";
+  counter.value = 1;
+
+  // Reset store
+  resetStoredScenario();
+}
+</script>
+
+<style lang="scss">
+.AiBuilder {
+  position: relative;
+
+  height: 100%;
+  overflow: hidden;
+  padding: 0.5rem;
+
+  background-color: var(--pink-100);
+  border: none;
+  border-radius: var(--border-radius-s);
+  cursor: pointer;
+
+  text-align: left;
+
+  &::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+
+    display: block;
+    height: 100%;
+    width: 100%;
+
+    background: var(--pink-500) url("/images/assistant-button.webp") no-repeat
+      top left / 100% auto;
+    border-radius: var(--border-radius-s);
+
+    transform: translate(-100%, -100%);
+    transition: transform 0.3s ease-in-out;
+  }
+
+  &:hover {
+    &::before {
+      transform: translate(0, 0);
+    }
+
+    .AiIcon {
+      animation: 10s infinite animateIcon ease-in-out;
+    }
+  }
+
+  &__content {
+    position: relative;
+    z-index: 3;
+
+    display: flex;
+    gap: var(--space-small);
+    align-items: center;
+    height: 100%;
+    padding: var(--space-small);
+
+    background-color: var(--pink-100);
+    border: 0.3rem solid transparent;
+    border-radius: calc(var(--border-radius-s) - 0.3rem);
+  }
+
+  &__description {
+    h2 {
+      margin-bottom: 0.6rem;
+
+      color: var(--pink-800);
+    }
+
+    p {
+      color: var(--pink-700);
+      font-size: 1.4rem;
+    }
+  }
+}
+
+.AiIcon {
+  flex: 0 0 auto;
+
+  height: 8rem;
+  width: 8rem;
+
+  background: var(--pink-500) url("/images/assistant-button.webp") no-repeat top
+    left / 200% auto;
+  border-radius: 50%;
+  outline: solid 0.4rem rgba(255, 255, 255, 0.5);
+  outline-offset: -0.4rem;
+
+  &--large {
+    height: 12rem;
+    width: 12rem;
+
+    outline: solid 0.6rem rgba(255, 255, 255, 0.5);
+    outline-offset: -0.6rem;
+  }
+
+  &--small {
+    height: 3rem;
+    width: 3rem;
+
+    outline: solid 0.2rem rgba(255, 255, 255, 0.5);
+    outline-offset: -0.2rem;
+  }
+}
+
+.AiDialog {
+  padding: var(--space-small);
+
+  color: var(--text-color);
+
+  &__content {
+    width: 100%;
+    max-width: 80rem;
+    margin-right: auto;
+    margin-left: auto;
+
+    transform: translateY(0);
+    transition: transform 0.5s ease-in-out;
+
+    &--initial {
+      transform: translateY(calc(50vh - 50%));
+    }
+
+    .AiDialogItem {
+      display: flex;
+      gap: var(--space-small);
+      margin-bottom: var(--space-large);
+
+      opacity: 1;
+
+      font-size: 2.4rem;
+
+      transform: translateY(0);
+      transition: all 0.3s ease-in-out 0.7s;
+
+      &--hidden {
+        opacity: 0;
+
+        transform: translateY(10rem);
+      }
+
+      &__content {
+        width: 100%;
+      }
+
+      &__icon {
+        padding-top: 0.3rem;
+      }
+
+      &__form {
+        position: relative;
+
+        .promptWrapper {
+          position: relative;
+        }
+
+        .promptButton {
+          all: unset;
+
+          position: absolute;
+          right: 0.6rem;
+          bottom: 1.1rem;
+
+          display: block;
+          height: 2.4rem;
+          width: 2.4rem;
+          padding: 0.6rem 0.6rem 0.3rem;
+
+          border: 0.1rem solid var(--grey-400);
+          border-radius: var(--border-radius-s);
+          background-color: var(--grey-200);
+          cursor: pointer;
+
+          color: var(--text-color);
+          font-size: 1.6rem;
+          text-align: center;
+
+          &:hover {
+            background-color: var(--green-400);
+            border-color: var(--green-500);
+
+            color: var(--green-900);
+          }
+
+          &--hidden {
+            position: absolute;
+
+            height: 0;
+            width: 0;
+
+            opacity: 0;
+          }
+
+          &:focus {
+            outline: 0.2rem solid red;
+          }
+        }
+      }
+
+      &__input {
+        overflow: hidden;
+        padding: 0.6rem 1rem;
+        min-height: 4.8rem;
+        width: 100%;
+
+        background-color: var(--grey-100);
+        border: 0.1rem solid var(--grey-400);
+        border-radius: var(--border-radius-s);
+        resize: none;
+
+        font-family: var(--body-font);
+        font-size: 2.4rem;
+        line-height: 1.5;
+      }
+
+      &__tags {
+        display: flex;
+        gap: var(--space-small);
+
+        label {
+          padding: 0.3rem 0.6rem;
+
+          background-color: var(--grey-100);
+          border: 0.1rem solid var(--grey-400);
+          border-radius: var(--border-radius-s);
+
+          font-size: 2rem;
+        }
+
+        input {
+          position: absolute;
+
+          height: 0;
+          width: 0;
+
+          opacity: 0;
+
+          &:checked + label {
+            background-color: var(--pink-100);
+            border-color: var(--pink-400);
+
+            color: var(--pink-800);
+          }
+        }
+      }
+
+      &__help {
+        color: var(--text-color-dim);
+        font-size: 1.6rem;
+      }
+
+      &__options {
+        display: flex;
+        gap: var(--space-small);
+        margin-top: var(--space-small);
+      }
+
+      &__loader {
+        display: grid;
+        place-items: center;
+        width: 100%;
+
+        svg {
+          stroke: var(--grey-700);
+        }
+      }
+    }
+  }
+
+  &__suggestions {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-large);
+    margin-right: auto !important;
+    margin-left: auto !important;
+
+    > li + li {
+      position: relative;
+
+      &::before {
+        content: "";
+
+        position: absolute;
+        top: 0;
+        left: 50%;
+
+        display: block;
+        height: var(--space-large);
+        width: 0.2rem;
+
+        background-color: var(--grey-400);
+
+        transform: translate(-50%, -100%);
+      }
+    }
+  }
+
+  &__close {
+    position: fixed;
+    top: var(--space-small);
+    right: var(--space-small);
+  }
+}
+
+.key {
+  padding: 0.1em 0.2em;
+
+  background-color: var(--blue-100);
+  border: 0.1rem solid var(--blue-400);
+  border-radius: var(--border-radius-s);
+
+  color: var(--blue-600);
+  font-size: 0.8em;
+}
+
+@keyframes animateIcon {
+  0% {
+    transform: rotate(0) scale(1);
+  }
+
+  2% {
+    transform: rotate(360deg) scale(1);
+  }
+
+  4% {
+    transform: rotate(360deg) scale(1.1);
+  }
+
+  6% {
+    transform: rotate(360deg) scale(0.9);
+  }
+
+  8% {
+    transform: rotate(360deg) scale(1);
+  }
+
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+</style>
