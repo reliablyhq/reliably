@@ -45,6 +45,9 @@ async def generate(scenario_id: UUID4, query: str, tags: List[str]) -> None:
                 spanit.set_attribute("enabled", "false")
                 return None
 
+            # force Reliably related activities to be taken into account
+            tags.append("reliability")
+
             @chatprompt(
                 get_initial_system_message(tags),
                 *get_assistant_examples(),
