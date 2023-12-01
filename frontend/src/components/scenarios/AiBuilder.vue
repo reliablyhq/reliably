@@ -185,6 +185,7 @@
           <ScenarioParamater
             :parameter="parameter"
             :index="index"
+            :history="parametersHistory[parameter.parameter.key]"
             @update-parameter="handleParameter"
           />
         </div>
@@ -472,6 +473,7 @@ watch(isAnswerComplete, () => {
 
 const parametersArray = ref<UiScenarioParameter[]>([]);
 const displayedParameters = ref<UiScenarioParameter[]>([]);
+const parametersHistory = ref<{ [key: string]: string[] }>({});
 
 function populateParametersArray() {
   s.value!.suggestion.items.forEach((item) => {
@@ -505,8 +507,19 @@ function addNextParameter() {
   });
 }
 
-function handleParameter(value: string, index: number) {
+function handleParameter(value: string, key: string, index: number) {
   displayedParameters.value[index].user_value = value;
+  if (parametersHistory.value[key]) {
+    const index = parametersHistory.value[key].findIndex((el) => {
+      return el === value;
+    });
+    console.log(`index`, index);
+    if (index === -1) {
+      parametersHistory.value[key].push(value);
+    }
+  } else {
+    parametersHistory.value[key] = [value];
+  }
   addNextParameter();
 }
 
@@ -691,6 +704,7 @@ function handleAssistantClose() {
 
   parametersArray.value = [];
   displayedParameters.value = [];
+  parametersHistory.value = {};
 
   e.value = {
     version: "1.0.0",

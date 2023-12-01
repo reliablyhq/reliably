@@ -37,6 +37,20 @@
           <span class="screen-reader-text">Submit question</span>
         </button>
       </div>
+      <p
+        v-if="isActive && history && history.length"
+        class="AiDialogItem__help"
+      >
+        Values used for similarly named parameters:
+        <button
+          v-for="item in history"
+          :key="item"
+          @click.prevent="setValue(item)"
+          class="scenarioParameter__historyItem"
+        >
+          {{ item }}
+        </button>
+      </p>
       <p class="AiDialogItem__help">
         Expected parameter type: {{ parameter.parameter.type }}
       </p>
@@ -52,19 +66,32 @@ import type { UiScenarioParameter } from "@/types/scenarios";
 const props = defineProps<{
   parameter: UiScenarioParameter;
   index: number;
+  history?: string[] | null | undefined;
 }>();
 
 const { parameter, index } = toRefs(props);
 
 const emit = defineEmits<{
-  (e: "update-parameter", value: string, index: number): void;
+  (e: "update-parameter", value: string, key: string, index: number): void;
 }>();
 
+const isActive = ref<boolean>(false);
 const value = ref<string>("");
 
+function setValue(v: string) {
+  value.value = v;
+  input.value?.focus();
+}
+
 function submitParameter() {
-  emit("update-parameter", value.value, index.value);
+  emit(
+    "update-parameter",
+    value.value,
+    parameter.value.parameter.key,
+    index.value
+  );
   input.value!.setAttribute("disabled", "");
+  isActive.value = false;
 }
 
 // Utils
@@ -88,6 +115,7 @@ const breakableName = computed<string>(() => {
 });
 
 onMounted(() => {
+  isActive.value = true;
   input.value?.focus();
 });
 </script>
@@ -194,6 +222,30 @@ onMounted(() => {
     font-family: var(--body-font);
     font-size: 2.4rem;
     line-height: 1.5;
+  }
+
+  &__historyItem {
+    all: unset;
+
+    cursor: pointer;
+
+    color: var(--blue-500);
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:not(:last-child) {
+      &::after {
+        content: ", ";
+
+        display: inline-block;
+
+        color: var(--text-color-dim);
+        text-decoration: none !important;
+        white-space: pre;
+      }
+    }
   }
 }
 </style>
