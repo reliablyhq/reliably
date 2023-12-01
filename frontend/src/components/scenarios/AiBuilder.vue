@@ -300,6 +300,7 @@
 <script setup lang="ts">
 import { ref, computed, nextTick, watch } from "vue";
 import { useStore } from "@nanostores/vue";
+import dayjs from "dayjs";
 
 import {
   scenario,
@@ -332,7 +333,7 @@ import type {
 import type { Template } from "@/types/templates";
 import type { BuilderWorkflow, TemplateActivity } from "@/types/ui-types";
 
-const localMode = ref<boolean>(false);
+const localMode = ref<boolean>(true);
 
 const aiDialog = ref<HTMLDialogElement | null>(null);
 const aiDialogContent = ref<HTMLElement | null>(null);
@@ -613,6 +614,11 @@ async function buildMethod() {
 
 async function saveExperiment() {
   isExperimentSaving.value = true;
+  let title = `Experiment - ${dayjs().format()}`;
+  if (experimentTitle.value !== "") {
+    title = experimentTitle.value;
+  }
+  e.value.title = title;
   let experimentId: string | undefined = undefined;
   if (localMode.value) {
     console.log("Saved");
