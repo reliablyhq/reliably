@@ -83,14 +83,14 @@
                 <span class="key">Enter&nbsp;↵</span> to continue.
               </p>
               <div class="AiDialogItem__tags">
-                <div v-for="(label, index) in tagsList" :key="label">
+                <div v-for="(tag, index) in tagsList" :key="tag.tag">
                   <input
                     type="checkbox"
                     :id="`aiTag-${index}`"
-                    :value="label"
+                    :value="tag.tag"
                     v-model="tags"
                   />
-                  <label :for="`aiTag-${index}`">{{ label }}</label>
+                  <label :for="`aiTag-${index}`">{{ tag.label }}</label>
                 </div>
               </div>
               <p class="AiDialogItem__help">
@@ -253,6 +253,38 @@
           </form>
         </div>
       </div>
+      <div class="AiDialogItem" v-if="isExperimentSaving">
+        <div class="AiDialogItem__loader">
+          <LoaderPuff />
+        </div>
+      </div>
+      <div class="AiDialogItem" v-if="isExperimentSaved">
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <p class="AiDialogItem__message">
+            We're all set! What do you want to do now?
+          </p>
+          <ul class="AiDialogItem__options list-reset">
+            <li>
+              <button class="button button--primary button--large">
+                Run experiment
+              </button>
+            </li>
+            <li>
+              <button class="button button--creative button--large">
+                Edit experiment
+              </button>
+            </li>
+            <li>
+              <button class="button button--light button--large">
+                View experiment
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
     </div>
     <button class="button button--icon AiDialog__close">
       <span class="screen-reader-text">Close Assistant</span>
@@ -265,7 +297,12 @@
 import { ref, computed, nextTick, watch } from "vue";
 import { useStore } from "@nanostores/vue";
 
-import { scenario, createScenario, fetchScenario } from "@/stores/scenarios";
+import {
+  scenario,
+  createScenario,
+  fetchScenario,
+  setScenarioExperiment,
+} from "@/stores/scenarios";
 import { template, fetchActionTemplate } from "@/stores/templates";
 import { importExperiment } from "@/stores/experiments";
 
@@ -302,7 +339,11 @@ const s = useStore(scenario);
 
 const prompt = ref<string>("");
 
-const tagsList: string[] = ["AWS", "Azure", "Google Cloud", "Kubernetes"];
+const tagsList: { tag: string; label: string }[] = [
+  { tag: "aws", label: "AWS" },
+  { tag: "google cloud", label: "Google Cloud" },
+  { tag: "kubernetes", label: "Kubernetes" },
+];
 const tags = ref<string[]>([]);
 const isTagsSelectionDisplayed = ref<boolean>(false);
 const isTagsWarningDisplayed = ref<boolean>(false);
@@ -495,9 +536,11 @@ async function buildExperiment() {
 
   await buildMethod();
 
-  console.log("experiment");
-  console.log(e.value);
   isExperimentReady.value = true;
+
+  nextTick(() => {
+    scrollToBottom();
+  });
 }
 
 async function buildMethod() {
@@ -556,6 +599,7 @@ async function buildMethod() {
 }
 
 async function saveExperiment() {
+  isExperimentSaving.value = true;
   let experimentId: string | undefined = undefined;
   if (localMode.value) {
     console.log("Saved");
@@ -568,8 +612,15 @@ async function saveExperiment() {
     );
   }
   if (experimentId) {
-    // isEx
+    await setScenarioExperiment(s.value!.id, experimentId);
+    console.log("experimentId is set");
+    isExperimentSaving.value = false;
+    isExperimentSaved.value = true;
   }
+
+  nextTick(() => {
+    scrollToBottom();
+  });
 }
 
 // Utils
@@ -859,6 +910,12 @@ function scrollToBottom() {
       &__help {
         color: var(--text-color-dim);
         font-size: 1.6rem;
+      }
+
+      &__options {
+        display: flex;
+        gap: var(--space-small);
+        margin-top: var(--space-small);
       }
 
       &__loader {

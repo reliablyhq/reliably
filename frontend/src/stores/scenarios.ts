@@ -92,3 +92,22 @@ export const fetchScenario = async (id: string, dialog: boolean) => {
     decreaseLoaderCounter();
   }
 };
+
+export const setScenarioExperiment = async (id: string, experimentId: string) => {
+  const url = `${baseApiUrl}/organization/${context.value}/${endpoint}/${id}/experiment/${experimentId}`;
+  try {
+    const response = await fetch(url, {
+      method: "PUT"
+    });
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const s: Scenario = await response.json();
+      updateScenario(s);
+    }
+  } catch(e) {
+    // Handle error
+  }
+}
