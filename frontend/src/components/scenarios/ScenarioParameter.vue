@@ -1,5 +1,10 @@
 <template>
-  <form class="scenarioParameter" @keyup.enter.prevent="submitParameter">
+  <form
+    class="scenarioParameter"
+    :class="{ 'scenarioParameter--inactive': !isActive }"
+    @click.prevent="reactivate"
+    @keyup.enter.prevent="submitParameter"
+  >
     <div class="scenarioParameter__inputWrapper">
       <label
         class="scenarioParameterLabel"
@@ -72,10 +77,17 @@ const props = defineProps<{
 const { parameter, index } = toRefs(props);
 
 const emit = defineEmits<{
-  (e: "update-parameter", value: string, key: string, index: number): void;
+  (
+    e: "update-parameter",
+    value: string,
+    key: string,
+    index: number,
+    reactivated?: boolean
+  ): void;
 }>();
 
 const isActive = ref<boolean>(false);
+const wasReactivated = ref<boolean>(false);
 const value = ref<string>("");
 
 function setValue(v: string) {
@@ -84,14 +96,32 @@ function setValue(v: string) {
 }
 
 function submitParameter() {
-  emit(
-    "update-parameter",
-    value.value,
-    parameter.value.parameter.key,
-    index.value
-  );
+  if (wasReactivated.value) {
+    emit(
+      "update-parameter",
+      value.value,
+      parameter.value.parameter.key,
+      index.value,
+      true
+    );
+  } else {
+    emit(
+      "update-parameter",
+      value.value,
+      parameter.value.parameter.key,
+      index.value
+    );
+  }
   input.value!.setAttribute("disabled", "");
   isActive.value = false;
+}
+
+function reactivate() {
+  if (!isActive.value) {
+    isActive.value = true;
+    wasReactivated.value = true;
+    input.value!.removeAttribute("disabled");
+  }
 }
 
 // Utils
@@ -123,6 +153,19 @@ onMounted(() => {
 <style lang="scss" scoped>
 .scenarioParameter {
   position: relative;
+
+  &--inactive {
+    cursor: pointer;
+    opacity: 0.5;
+
+    * {
+      pointer-events: none;
+    }
+
+    &:hover {
+      opacity: 1;
+    }
+  }
 
   .scenarioParameterLabel {
     color: var(--text-color-dim);

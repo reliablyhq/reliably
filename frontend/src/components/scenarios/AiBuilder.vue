@@ -174,7 +174,7 @@
         </div>
       </div>
       <div
-        class="AiDialogItem"
+        class="AiDialogItem AiDialogItem--parameter"
         v-for="(parameter, index) in displayedParameters"
         :key="parameter.item_name + index"
       >
@@ -411,7 +411,6 @@ function askQuestion() {
       nextTick(() => {
         tagsButton.value?.focus();
       });
-      // }
     } else if (tags.value.length) {
       isQuestionAsked.value = true;
       sendQuery();
@@ -507,7 +506,12 @@ function addNextParameter() {
   });
 }
 
-function handleParameter(value: string, key: string, index: number) {
+function handleParameter(
+  value: string,
+  key: string,
+  index: number,
+  reactivated?: boolean
+) {
   displayedParameters.value[index].user_value = value;
   if (parametersHistory.value[key]) {
     const index = parametersHistory.value[key].findIndex((el) => {
@@ -520,7 +524,19 @@ function handleParameter(value: string, key: string, index: number) {
   } else {
     parametersHistory.value[key] = [value];
   }
-  addNextParameter();
+  if (reactivated) {
+    nextTick(() => {
+      scrollToBottom();
+    });
+    const last = aiDialogContent.value!.lastElementChild;
+    if (last!.classList.contains("AiDialogItem--parameter")) {
+      (
+        last!.querySelector(".scenarioParameter__input")! as HTMLTextAreaElement
+      ).focus();
+    }
+  } else {
+    addNextParameter();
+  }
 }
 
 const e = ref<ExperimentDefinition>({
@@ -627,11 +643,12 @@ async function buildMethod() {
 
 async function saveExperiment() {
   isExperimentSaving.value = true;
-  let title = `Experiment - ${dayjs().format()}`;
+  title.value!.setAttribute("disabled", "");
+  let t = `Experiment - ${dayjs().format()}`;
   if (experimentTitle.value !== "") {
-    title = experimentTitle.value;
+    t = experimentTitle.value;
   }
-  e.value.title = title;
+  e.value.title = t;
   let experimentId: string | undefined = undefined;
   if (localMode.value) {
     console.log("Saved");
