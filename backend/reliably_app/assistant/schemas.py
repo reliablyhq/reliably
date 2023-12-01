@@ -21,6 +21,11 @@ class ScenarioItemParameter(BaseSchema):
     required: bool
 
 
+class ScenarioItemRelated(BaseSchema):
+    block: str
+    name: str
+
+
 class ScenarioItem(BaseSchema):
     name: str
     ref: str
@@ -29,6 +34,7 @@ class ScenarioItem(BaseSchema):
     purpose: str
     background: bool = False
     parameters: List[ScenarioItemParameter]
+    related: List[ScenarioItemRelated] | None = None
 
 
 class ScenarioSuggestion(BaseSchema):

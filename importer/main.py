@@ -363,8 +363,14 @@ def export(
             "tags": labels,
             "purpose": meta["description"],
             "background": md.renderer.background,
-            "parameters": []
+            "parameters": [],
+            "related": None
         }
+
+        related = get_related(meta)
+        if related:
+            t["related"] = related
+
         lib.append(t)
 
         for arg in args:

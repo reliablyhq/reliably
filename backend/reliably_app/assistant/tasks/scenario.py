@@ -132,6 +132,7 @@ def get_initial_system_message(tags: List[str]) -> SystemMessage:
                 * use the purpose property to explain the rationale for each operation in the context of the scenario
                 * keep only required parameters of each operation
                 * update the name property so it reflects the purpose of the operation
+                * use the related operations, when an operation declares any, to help you complete the scenario. Notably the rollbacks.
                 """  # noqa E501
             )
         )
