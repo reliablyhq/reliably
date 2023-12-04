@@ -32,22 +32,24 @@ class SnapshotResourceItem(BaseSchema):
         match value_type:  # noqa
             case "string":
                 if not isinstance(v, str):
-                    raise TypeError("value should be a string")
+                    raise ValueError("value should be a string")
             case "integer":
                 if not isinstance(v, int):
-                    raise TypeError("value should be an integer")
+                    raise ValueError("value should be an integer")
             case "number":
                 if not isinstance(v, float):
-                    raise TypeError("value should be a number")
+                    raise ValueError("value should be a number")
             case "float":
                 if not isinstance(v, float):
-                    raise TypeError("value should be a float")
+                    raise ValueError("value should be a float")
             case "boolean":
                 if not isinstance(v, bool):
-                    raise TypeError("value should be a boolean")
+                    raise ValueError("value should be a boolean")
             case "object":
-                if not (isinstance(v, dict) or isinstance(v, list)):
-                    raise TypeError("value should be an object")
+                if not (
+                    v is None or isinstance(v, dict) or isinstance(v, list)
+                ):
+                    raise ValueError("value should be an object")
             case _:
                 raise ValueError(f"unknown value type: {value_type}")
         return v
