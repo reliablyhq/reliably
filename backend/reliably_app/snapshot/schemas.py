@@ -6,8 +6,9 @@ from pydantic import UUID4, ConfigDict, ValidationInfo, field_validator
 from reliably_app.schemas import BaseSchema
 
 __all__ = [
-    "SnaphotService",
-    "SnapshotServiceItem",
+    "SnaphotResource",
+    "SnaphotResourceMeta",
+    "SnapshotResourceItem",
     "SnapshotState",
     "Snapshot",
     "SnapshotCreate",
@@ -15,10 +16,12 @@ __all__ = [
 ]
 
 
-class SnapshotServiceItem(BaseSchema):
+class SnapshotResourceItem(BaseSchema):
     name: str
     argument_name: str | None = None
-    type: Literal["string", "int", "float", "mapping", "list"] = "string"
+    type: Literal[
+        "string", "number", "integer", "float", "boolean", "object"
+    ] = "string"
     value: Any
 
     @field_validator("value")
@@ -31,26 +34,34 @@ class SnapshotServiceItem(BaseSchema):
             case "string":
                 if not isinstance(v, str):
                     raise TypeError("value should be a string")
-            case "int":
+            case "integer":
                 if not isinstance(v, int):
                     raise TypeError("value should be an integer")
+            case "number":
+                if not isinstance(v, float):
+                    raise TypeError("value should be a number")
             case "float":
                 if not isinstance(v, float):
                     raise TypeError("value should be a float")
-            case "mapping":
-                if not isinstance(v, dict):
-                    raise TypeError("value should be a mapping")
-            case "list":
-                if not isinstance(v, list):
-                    raise TypeError("value should be a sequence")
+            case "boolean":
+                if not isinstance(v, bool):
+                    raise TypeError("value should be a boolean")
+            case "object":
+                if not isinstance(v, object):
+                    raise TypeError("value should be an object")
             case _:
                 raise ValueError(f"unknown value type: {value_type}")
         return v
 
 
-class SnaphotService(BaseSchema):
-    service: str
-    data: List[SnapshotServiceItem]
+class SnaphotResourceMeta(BaseSchema):
+    type: str
+    name: str
+
+
+class SnaphotResource(BaseSchema):
+    meta: SnaphotResourceMeta
+    spec: List[SnapshotResourceItem]
 
 
 class SnapshotState(BaseSchema):
@@ -58,11 +69,11 @@ class SnapshotState(BaseSchema):
     collect_start_date: datetime
     collect_end_date: datetime
     collect_duration: float
-    services: List[SnaphotService]
+    resources: List[SnaphotResource]
 
 
 class SnapshotCreate(BaseSchema):
-    agent_id: UUID4
+    agent_id: UUID4 | None = None
     snapshot: SnapshotState
 
 
@@ -71,7 +82,7 @@ class Snapshot(BaseSchema):
 
     id: UUID4
     org_id: UUID4
-    agent_id: UUID4
+    agent_id: UUID4 | None = None
     user_id: UUID4
     created_date: datetime
     snapshot: SnapshotState

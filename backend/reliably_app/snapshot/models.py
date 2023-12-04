@@ -22,5 +22,5 @@ class Snapshot(Base):
     created_date = Column(DateTime(timezone=True), server_default=func.now())
     org_id = Column(UUID, nullable=False, index=True)
     user_id = Column(UUID, nullable=False, index=True)
-    agent_id = Column(UUID, nullable=False, index=True)
+    agent_id = Column(UUID, nullable=True, index=True)
     snapshot = Column(JSONB, nullable=True)

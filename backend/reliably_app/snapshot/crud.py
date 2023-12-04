@@ -29,13 +29,13 @@ async def create_snapshot(
     db: AsyncSession,
     org_id: UUID4,
     user_id: UUID4,
-    agent_id: UUID4,
+    agent_id: UUID4 | None,
     snapshot: schemas.SnapshotState,
 ) -> models.Snapshot:
     db_snapshot = models.Snapshot(
         org_id=str(org_id),
         user_id=str(user_id),
-        agent_id=str(agent_id),
+        agent_id=str(agent_id) if agent_id else None,
         snapshot=orjson.loads(snapshot.json()),
     )
     db.add(db_snapshot)

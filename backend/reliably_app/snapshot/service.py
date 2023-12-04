@@ -5,7 +5,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from reliably_app import agent, organization
+from reliably_app import account, agent, organization
+from reliably_app.dependencies.auth import with_user_in_org
 from reliably_app.dependencies.database import get_db
 from reliably_app.dependencies.org import valid_org
 from reliably_app.snapshot import crud, models, schemas, validators
@@ -105,12 +106,15 @@ async def current_arg_values(
 )
 async def create(
     snapshot: schemas.SnapshotCreate,
+    user: account.models.User = Depends(with_user_in_org),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> models.Snapshot:
-    ag = await agent.validators.valid_agent(snapshot.agent_id, org, db)
+    if snapshot.agent_id:
+        await agent.validators.valid_agent(snapshot.agent_id, org, db)
+
     return await crud.create_snapshot(
-        db, ag.org_id, ag.user_id, ag.id, snapshot.snapshot  # type: ignore
+        db, org.id, user.id, snapshot.agent_id, snapshot.snapshot  # type: ignore
     )
 
 
