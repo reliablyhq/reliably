@@ -3,7 +3,7 @@
     class="scenarioParameter"
     :class="{ 'scenarioParameter--inactive': !isActive }"
     @click.prevent="reactivate"
-    @keyup.enter.prevent="submitParameter"
+    @keyup.enter.exact.prevent="submitParameter"
   >
     <div class="scenarioParameter__inputWrapper">
       <label
@@ -32,7 +32,6 @@
           ref="input"
           data-enable-grammarly="false"
           @keydown.enter.exact.prevent
-          @keydown.alt.enter.prevent="insertNewLine"
         />
         <button
           class="promptButton"
@@ -139,10 +138,6 @@ function updateTextareaHeight() {
     input.value.style.height = "5px";
     input.value.style.height = input.value.scrollHeight + "px";
   }
-}
-
-function insertNewLine() {
-  console.log("insert new line. maybe");
 }
 
 watch(value, () => {
