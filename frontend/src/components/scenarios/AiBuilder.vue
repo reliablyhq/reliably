@@ -641,6 +641,7 @@ async function buildExperiment() {
   isExperimentReady.value = true;
 
   nextTick(() => {
+    title.value!.focus();
     scrollToBottom();
   });
 }
