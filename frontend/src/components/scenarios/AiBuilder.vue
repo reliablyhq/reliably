@@ -713,6 +713,7 @@ async function saveExperiment() {
   e.value.title = t;
   let experimentId: string | undefined = undefined;
   if (localMode.value) {
+    console.log(e.value);
     experimentId = "9";
   } else {
     experimentId = await importExperiment(
