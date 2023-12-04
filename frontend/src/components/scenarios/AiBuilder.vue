@@ -439,7 +439,7 @@ function askQuestion() {
       });
     } else {
       isQuestionAsked.value = true;
-      experimentDefinition.value += prompt.value;
+      experimentDescription.value += prompt.value;
       sendQuery();
     }
     nextTick(() => {
@@ -514,6 +514,8 @@ function populateParametersArray() {
       });
     });
     activityCounter++;
+    // Use this oppportunity to update the experiment description
+    experimentDescription.value += ` ${activityCounter}. ${item.purpose}`;
   });
 }
 
@@ -627,12 +629,12 @@ const e = ref<ExperimentDefinition>({
 });
 const t = useStore(template);
 const experimentTitle = ref<string>("");
-const experimentDefinition = ref<string>("");
+const experimentDescription = ref<string>("");
 
 const counter = ref<number>(1);
 
 async function buildExperiment() {
-  e.value.description = prompt.value;
+  e.value.description = experimentDescription.value;
 
   await buildMethod();
 
