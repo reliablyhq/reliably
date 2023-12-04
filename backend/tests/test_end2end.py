@@ -30,6 +30,7 @@ async def test_experiment_generation(
     await refresh_snapshot(client, authed, org_id, agent_id)
     experiment = await build_experiment_from_catalog_and_snapshot(
         client, authed, org_id
+
     )
 
     args = experiment["method"][0]["provider"]["arguments"]
@@ -175,7 +176,7 @@ async def create_snapshot(
                         "spec": [
                             {
                                 "argument_name": "label_selector",
-                                "type": "object",
+                                "type": "mapping",
                                 "value": {
                                     "app": "consumer",
                                     "age": "2"
@@ -216,7 +217,7 @@ async def refresh_snapshot(
                         "spec": [
                             {
                                 "argument_name": "label_selector",
-                                "type": "object",
+                                "type": "mapping",
                                 "value": {
                                     "app": "consumer",
                                     "age": "3"

@@ -19,7 +19,7 @@ __all__ = [
 class SnapshotResourceItem(BaseSchema):
     argument_name: str | None = None
     type: Literal[
-        "string", "number", "integer", "float", "boolean", "object"
+        "string", "number", "integer", "float", "boolean", "mapping", "list"
     ] = "string"
     value: Any
 
@@ -36,20 +36,18 @@ class SnapshotResourceItem(BaseSchema):
             case "integer":
                 if not isinstance(v, int):
                     raise ValueError("value should be an integer")
-            case "number":
-                if not isinstance(v, float):
-                    raise ValueError("value should be a number")
             case "float":
                 if not isinstance(v, float):
                     raise ValueError("value should be a float")
             case "boolean":
                 if not isinstance(v, bool):
                     raise ValueError("value should be a boolean")
-            case "object":
-                if not (
-                    v is None or isinstance(v, dict) or isinstance(v, list)
-                ):
-                    raise ValueError("value should be an object")
+            case "mapping":
+                if not isinstance(v, dict):
+                    raise ValueError("value should be a mapping")
+            case "list":
+                if not isinstance(v, list):
+                    raise ValueError("value should be a list")
             case _:
                 raise ValueError(f"unknown value type: {value_type}")
         return v

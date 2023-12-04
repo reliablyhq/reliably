@@ -58,12 +58,12 @@ def test_item_as_float():
 
 def test_item_as_object():
     assert SnapshotResourceItem.model_validate(
-        {"type": "object", "value": {"key": "value"}}
+        {"type": "mapping", "value": {"key": "value"}}
     ).value == {"key": "value"}
 
     with pytest.raises(ValueError):
         SnapshotResourceItem.model_validate(
-            {"type": "object", "value": "boom"}
+            {"type": "mapping", "value": "boom"}
         )
 
 

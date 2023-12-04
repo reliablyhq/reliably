@@ -40,7 +40,7 @@ async def test_get_snapshots_return_all_snapshots(stack_ready, fake: Faker):
                 spec=[
                     schemas.SnapshotResourceItem(
                         argument_name="label_selector",
-                        type="object",
+                        type="mapping",
                         value={"app": "mystuff"},
                     )
                 ],
@@ -83,7 +83,7 @@ async def test_count_snapshots(stack_ready, fake: Faker):
                 spec=[
                     schemas.SnapshotResourceItem(
                         argument_name="label_selector",
-                        type="object",
+                        type="mapping",
                         value={"app": "mystuff"},
                     )
                 ],
@@ -124,7 +124,7 @@ async def test_get_snapshot(stack_ready, fake: Faker):
                 spec=[
                     schemas.SnapshotResourceItem(
                         argument_name="label_selector",
-                        type="object",
+                        type="mapping",
                         value={"app": "mystuff"},
                     )
                 ],
@@ -174,7 +174,7 @@ async def test_delete_snapshot(stack_ready, fake: Faker):
                 spec=[
                     schemas.SnapshotResourceItem(
                         argument_name="label_selector",
-                        type="object",
+                        type="mapping",
                         value={"app": "mystuff"},
                     )
                 ],
@@ -229,7 +229,7 @@ async def test_does_snapshot_belong_to_org(stack_ready, fake: Faker):
                 spec=[
                     schemas.SnapshotResourceItem(
                         argument_name="label_selector",
-                        type="object",
+                        type="mapping",
                         value={"app": "mystuff"},
                     )
                 ],
@@ -285,7 +285,7 @@ async def test_set_snapshot(stack_ready, fake: Faker):
                 spec=[
                     schemas.SnapshotResourceItem(
                         argument_name="label_selector",
-                        type="object",
+                        type="mapping",
                         value={"app": "mystuff"},
                     )
                 ],
@@ -321,7 +321,7 @@ async def test_set_snapshot(stack_ready, fake: Faker):
                 spec=[
                     schemas.SnapshotResourceItem(
                         argument_name="label_selector",
-                        type="object",
+                        type="mapping",
                         value={"app": "mystuff"},
                     )
                 ],
