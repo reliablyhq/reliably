@@ -523,18 +523,15 @@ const isExperimentSaving = ref<boolean>(false);
 const isExperimentSaved = ref<boolean>(false);
 
 function addNextParameter() {
-  console.log("addNextParameter");
-  console.log("current suggestion");
-  console.log(currentSuggestion.value);
   let shouldProceed: boolean = false;
   if (
     currentSuggestion.value === null ||
     currentSuggestion.value.parameters.length === 0
   ) {
-    console.log("Let's add a suggestion");
+    // Try adding a suggestion
     const nextItem = parametersArray.value.shift();
     if (nextItem) {
-      console.log("a new suggestion exists");
+      // A new suggestion exists
       currentSuggestion.value = nextItem;
       displayedSuggestions.value.push({
         name: currentSuggestion.value.name,
@@ -543,9 +540,9 @@ function addNextParameter() {
         parameters: [],
       });
       shouldProceed = true;
-      console.log("suggestion added. proceed");
+      // Suggestion added: proceed
     } else {
-      console.log("no more suggestions, build");
+      // No more suggestions: build
       isExperimentBuilding.value = true;
       buildExperiment();
     }
@@ -553,12 +550,11 @@ function addNextParameter() {
     shouldProceed = true;
   }
   if (shouldProceed) {
-    console.log("let's get next param in current suggestion");
+    //L et's get next parameter in current suggestion
     const next = currentSuggestion.value!.parameters.shift();
     displayedSuggestions.value[
       displayedSuggestions.value.length - 1
     ].parameters.push(next!);
-    console.log("param added");
   }
   nextTick(() => {
     scrollToBottom();
@@ -572,23 +568,19 @@ function handleParameter(
   paramIndex: number,
   reactivated?: boolean
 ) {
-  console.log("handleParameter");
   displayedSuggestions.value[itemIndex].parameters[paramIndex].user_value =
     value;
   if (parametersHistory.value[key]) {
     const index = parametersHistory.value[key].findIndex((el) => {
       return el === value;
     });
-    console.log(`index`, index);
     if (index === -1) {
       parametersHistory.value[key].push(value);
     }
   } else {
     parametersHistory.value[key] = [value];
   }
-  console.log("done. what next?");
   if (reactivated) {
-    console.log("was reactivated");
     nextTick(() => {
       scrollToBottom();
     });
@@ -599,7 +591,6 @@ function handleParameter(
       ).focus();
     }
   } else {
-    console.log("call addNextParameter()");
     addNextParameter();
   }
 }
@@ -717,7 +708,6 @@ async function saveExperiment() {
   e.value.title = t;
   let experimentId: string | undefined = undefined;
   if (localMode.value) {
-    console.log("Saved");
     experimentId = "9";
   } else {
     experimentId = await importExperiment(
@@ -728,7 +718,6 @@ async function saveExperiment() {
   }
   if (experimentId) {
     await setScenarioExperiment(s.value!.id, experimentId);
-    console.log("experimentId is set");
     isExperimentSaving.value = false;
     isExperimentSaved.value = true;
   }
@@ -778,7 +767,6 @@ function scrollToBottom() {
 }
 
 function handleAssistantClose() {
-  console.log("assistant was closed");
   document.body.classList.remove("no-scroll");
 
   // Reset values

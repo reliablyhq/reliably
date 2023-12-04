@@ -100,7 +100,6 @@ function setValue(v: string) {
 }
 
 function submitParameter() {
-  console.log("[ScenarioParameter.vue] submit");
   if (wasReactivated.value) {
     emit(
       "update-parameter",
@@ -111,11 +110,6 @@ function submitParameter() {
       true
     );
   } else {
-    console.log("[ScenarioParameter.vue] emitting with values");
-    console.log(value.value);
-    console.log(parameter.value.parameter.key);
-    console.log(itemIndex.value);
-    console.log(paramIndex.value);
     emit(
       "update-parameter",
       value.value,
@@ -123,7 +117,6 @@ function submitParameter() {
       itemIndex.value,
       paramIndex.value
     );
-    console.log("emit done");
   }
   input.value!.setAttribute("disabled", "");
   isActive.value = false;
@@ -152,7 +145,6 @@ watch(value, () => {
 });
 
 onMounted(() => {
-  console.log("ScenarioParameter.vue mounted");
   isActive.value = true;
   input.value?.focus();
 });
