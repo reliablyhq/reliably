@@ -25,7 +25,7 @@ async def test_experiment_generation(
     )
 
     args = experiment["method"][0]["provider"]["arguments"]
-    assert args["label_selector"] == "app=consumer"
+    assert args["label_selector"] == {'age': '2', 'app': 'consumer'}
 
     await refresh_snapshot(client, authed, org_id, agent_id)
     experiment = await build_experiment_from_catalog_and_snapshot(
@@ -33,7 +33,7 @@ async def test_experiment_generation(
     )
 
     args = experiment["method"][0]["provider"]["arguments"]
-    assert args["label_selector"] == "app=producer"
+    assert args["label_selector"] == {'age': '3', 'app': 'consumer'}
 
 
 ###############################################################################
@@ -165,15 +165,20 @@ async def create_snapshot(
                 "collect_start_date": now.isoformat(),
                 "collect_end_date": later.isoformat(),
                 "collect_duration": 60.0,
-                "services": [
+                "resources": [
                     {
-                        "service": "pod",
-                        "data": [
+                        "meta": {
+                            "type": "pod",
+                            "name": "mypod"
+                        },
+                        "spec": [
                             {
-                                "name": "selector",
                                 "argument_name": "label_selector",
-                                "type": "string",
-                                "value": "app=consumer",
+                                "type": "object",
+                                "value": {
+                                    "app": "consumer",
+                                    "age": "2"
+                                },
                             }
                         ],
                     }
@@ -200,15 +205,20 @@ async def refresh_snapshot(
                 "collect_start_date": now.isoformat(),
                 "collect_end_date": later.isoformat(),
                 "collect_duration": 60.0,
-                "services": [
+                "resources": [
                     {
-                        "service": "pod",
-                        "data": [
+                        "meta": {
+                            "type": "pod",
+                            "name": "mypod"
+                        },
+                        "spec": [
                             {
-                                "name": "selector",
                                 "argument_name": "label_selector",
-                                "type": "string",
-                                "value": "app=producer",
+                                "type": "object",
+                                "value": {
+                                    "app": "consumer",
+                                    "age": "3"
+                                },
                             }
                         ],
                     }
@@ -228,7 +238,7 @@ async def get_most_recent_snapshot_values(
         headers=auth_header(authed),
         params={
             "provider": "kubernetes",
-            "service": "pod",
+            "resource_type": "pod",
             "argname": "label_selector",
         },
     )

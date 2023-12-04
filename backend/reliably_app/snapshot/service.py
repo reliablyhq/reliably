@@ -81,7 +81,7 @@ async def latest_snaphot(
 async def current_arg_values(
     provider: str = Query(),
     resource_type: str = Query(),
-    resource_name: str = Query(),
+    resource_name: str | None = Query(None),
     argname: str = Query(),
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
