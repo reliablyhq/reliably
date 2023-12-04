@@ -60,7 +60,7 @@ async def index(
 async def latest_snaphot(
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
-) -> Dict[str, int | List[models.Snapshot]]:
+) -> models.Snapshot | None:
     return await crud.get_latest_snapshot(db, org.id)  # type: ignore
 
 

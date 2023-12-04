@@ -71,7 +71,7 @@ async def get_latest_snapshot(
         .order_by(desc(models.Snapshot.created_date))
         .limit(1)
     )
-    return results.scalar_one()
+    return results.scalars().first()
 
 
 async def get_snapshots(
