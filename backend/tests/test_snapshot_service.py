@@ -36,6 +36,7 @@ async def test_create_snapshot(
                 "resources": [
                     {
                         "meta": {
+                            "ref": "1",
                             "type": "cloudrun",
                             "name": "mysvc"
                         },
@@ -94,6 +95,7 @@ async def test_list_snapshots(
                 "resources": [
                     {
                         "meta": {
+                            "ref": "1",
                             "type": "cloudrun",
                             "name": "mysvc"
                         },
@@ -148,6 +150,7 @@ async def test_paginate_snapshots(
                 "resources": [
                     {
                         "meta": {
+                            "ref": "1",
                             "type": "cloudrun",
                             "name": "mysvc"
                         },
@@ -174,6 +177,7 @@ async def test_paginate_snapshots(
                 "resources": [
                     {
                         "meta": {
+                            "ref": "1",
                             "type": "cloudrun",
                             "name": "mysvc"
                         },
@@ -200,6 +204,7 @@ async def test_paginate_snapshots(
                 "resources": [
                     {
                         "meta": {
+                            "ref": "1",
                             "type": "cloudrun",
                             "name": "mysvc"
                         },
@@ -263,6 +268,7 @@ async def test_delete_snapshot(
                 "resources": [
                     {
                         "meta": {
+                            "ref": "1",
                             "type": "cloudrun",
                             "name": "mysvc"
                         },
@@ -326,6 +332,7 @@ async def test_cannot_get_snapshot_from_another_org(
                 "resources": [
                     {
                         "meta": {
+                            "ref": "1",
                             "type": "cloudrun",
                             "name": "mysvc"
                         },
@@ -388,6 +395,7 @@ async def test_cannot_delete_token_from_another_org(
                 "resources": [
                     {
                         "meta": {
+                            "ref": "1",
                             "type": "cloudrun",
                             "name": "mysvc"
                         },
@@ -485,6 +493,7 @@ async def test_get_latest_snapshot(
                 "resources": [
                     {
                         "meta": {
+                            "ref": "1",
                             "type": "cloudrun",
                             "name": "mysvc"
                         },
@@ -518,6 +527,7 @@ async def test_get_latest_snapshot(
                 "resources": [
                     {
                         "meta": {
+                            "ref": "1",
                             "type": "cloudrun",
                             "name": "mysvc"
                         },

@@ -168,6 +168,7 @@ async def create_snapshot(
                 "resources": [
                     {
                         "meta": {
+                            "ref": "1",
                             "type": "pod",
                             "name": "mypod"
                         },
@@ -208,6 +209,7 @@ async def refresh_snapshot(
                 "resources": [
                     {
                         "meta": {
+                            "ref": "1",
                             "type": "pod",
                             "name": "mypod"
                         },

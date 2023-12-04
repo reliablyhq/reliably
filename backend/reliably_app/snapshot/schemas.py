@@ -61,6 +61,7 @@ class ModuleScope(BaseSchema):
 
 
 class SnaphotResourceMeta(BaseSchema):
+    ref: str
     type: str
     name: str
     scopes: List[ModuleScope] | None = None

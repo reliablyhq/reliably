@@ -33,6 +33,7 @@ async def test_get_snapshots_return_all_snapshots(stack_ready, fake: Faker):
         resources=[
             schemas.SnaphotResource(
                 meta=schemas.SnaphotResourceMeta(
+                    ref="1",
                     type="cloudrun",
                     name="mysvc"
                 ),
@@ -75,6 +76,7 @@ async def test_count_snapshots(stack_ready, fake: Faker):
         resources=[
             schemas.SnaphotResource(
                 meta=schemas.SnaphotResourceMeta(
+                    ref="1",
                     type="cloudrun",
                     name="mysvc"
                 ),
@@ -115,6 +117,7 @@ async def test_get_snapshot(stack_ready, fake: Faker):
         resources=[
             schemas.SnaphotResource(
                 meta=schemas.SnaphotResourceMeta(
+                    ref="1",
                     type="cloudrun",
                     name="mysvc"
                 ),
@@ -164,6 +167,7 @@ async def test_delete_snapshot(stack_ready, fake: Faker):
         resources=[
             schemas.SnaphotResource(
                 meta=schemas.SnaphotResourceMeta(
+                    ref="1",
                     type="cloudrun",
                     name="mysvc"
                 ),
@@ -218,6 +222,7 @@ async def test_does_snapshot_belong_to_org(stack_ready, fake: Faker):
         resources=[
             schemas.SnaphotResource(
                 meta=schemas.SnaphotResourceMeta(
+                    ref="1",
                     type="cloudrun",
                     name="mysvc"
                 ),
@@ -273,6 +278,7 @@ async def test_set_snapshot(stack_ready, fake: Faker):
         resources=[
             schemas.SnaphotResource(
                 meta=schemas.SnaphotResourceMeta(
+                    ref="1",
                     type="cloudrun",
                     name="mysvc"
                 ),
@@ -308,6 +314,7 @@ async def test_set_snapshot(stack_ready, fake: Faker):
         resources=[
             schemas.SnaphotResource(
                 meta=schemas.SnaphotResourceMeta(
+                    ref="1",
                     type="cloudrun",
                     name="mysvc"
                 ),
