@@ -230,3 +230,8 @@ export function generateKey(len: number) {
 export function dateAsId(date: string) {
   return date.replaceAll(".", "-");
 }
+
+// Make activity name breakable at "_" and "-" characters
+export function breakableName(name: string) {
+  return name.replaceAll("_", "_<wbr>").replaceAll("-", "-<wbr>");
+}

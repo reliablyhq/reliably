@@ -43,3 +43,10 @@ export interface UiScenarioParameter {
   parameter: ScenarioItemParameter;
   user_value: string | null;
 }
+
+export interface UiScenarioActivity {
+  name: string;
+  type: string;
+  count: number;
+  parameters: UiScenarioParameter[];
+}

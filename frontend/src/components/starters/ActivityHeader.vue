@@ -35,7 +35,7 @@
         </button>
       </h2>
       <h2 v-else class="activityHeader__title handle">
-        <code v-html="breakableName"></code>&nbsp;<button
+        <code v-html="breakableName(newTitle)"></code>&nbsp;<button
           v-if="isEditable"
           @click.prevent="openEdit"
           class="activityHeader__edit button button--icon"
@@ -54,6 +54,8 @@
 <script setup lang="ts">
 import { toRefs, computed, ref, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
+
+import { breakableName } from "@/utils/strings";
 
 import { experiment } from "@/stores/experiments";
 
@@ -76,10 +78,6 @@ const { activity, isBackground, isEditable, editInfo } = toRefs(props);
 const emit = defineEmits<{
   (e: "update-title", title: string, block: string, index: number): void;
 }>();
-
-const breakableName = computed<string>(() => {
-  return newTitle.value.replaceAll("_", "_<wbr>").replaceAll("-", "-<wbr>");
-});
 
 const classType = computed<string>(() => {
   return `activityHeader__type activityHeader__type--${activity.value.type}`;

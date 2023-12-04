@@ -8,7 +8,7 @@
     <div class="scenarioParameter__inputWrapper">
       <label
         class="scenarioParameterLabel"
-        :for="`scenarioParameterInput-${index}`"
+        :for="`scenarioParameterInput-${itemIndex}-${paramIndex}`"
       >
         <span class="scenarioParameterLabel__title">{{
           parameter.parameter.title
@@ -20,13 +20,13 @@
         >&nbsp;
         <span
           class="scenarioParameterLabel__item"
-          v-html="breakableName"
+          v-html="breakableName(parameter.item_name)"
         ></span>
       </label>
       <div class="promptWrapper">
         <textarea
           class="scenarioParameter__input"
-          :name="`scenarioParameterInput-${index}`"
+          :name="`scenarioParameterInput-${itemIndex}-${paramIndex}`"
           v-model="value"
           :style="`height: ${textareaHeight}px`"
           ref="input"
@@ -64,24 +64,28 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, watch, computed, onMounted } from "vue";
+import { toRefs, ref, watch, onMounted } from "vue";
 
 import type { UiScenarioParameter } from "@/types/scenarios";
 
+import { breakableName } from "@/utils/strings";
+
 const props = defineProps<{
   parameter: UiScenarioParameter;
-  index: number;
+  itemIndex: number;
+  paramIndex: number;
   history?: string[] | null | undefined;
 }>();
 
-const { parameter, index } = toRefs(props);
+const { parameter, itemIndex, paramIndex, history } = toRefs(props);
 
 const emit = defineEmits<{
   (
     e: "update-parameter",
     value: string,
     key: string,
-    index: number,
+    itemIndex: number,
+    paramIndex: number,
     reactivated?: boolean
   ): void;
 }>();
@@ -96,21 +100,30 @@ function setValue(v: string) {
 }
 
 function submitParameter() {
+  console.log("[ScenarioParameter.vue] submit");
   if (wasReactivated.value) {
     emit(
       "update-parameter",
       value.value,
       parameter.value.parameter.key,
-      index.value,
+      itemIndex.value,
+      paramIndex.value,
       true
     );
   } else {
+    console.log("[ScenarioParameter.vue] emitting with values");
+    console.log(value.value);
+    console.log(parameter.value.parameter.key);
+    console.log(itemIndex.value);
+    console.log(paramIndex.value);
     emit(
       "update-parameter",
       value.value,
       parameter.value.parameter.key,
-      index.value
+      itemIndex.value,
+      paramIndex.value
     );
+    console.log("emit done");
   }
   input.value!.setAttribute("disabled", "");
   isActive.value = false;
@@ -138,13 +151,8 @@ watch(value, () => {
   updateTextareaHeight();
 });
 
-const breakableName = computed<string>(() => {
-  return parameter.value.item_name
-    .replaceAll("_", "_<wbr>")
-    .replaceAll("-", "-<wbr>");
-});
-
 onMounted(() => {
+  console.log("ScenarioParameter.vue mounted");
   isActive.value = true;
   input.value?.focus();
 });

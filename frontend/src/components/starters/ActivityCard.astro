@@ -1,6 +1,6 @@
 ---
 import ActivityLogo from "@/components/starters/ActivityLogo.astro";
-import { addTrailingSlash } from "@/utils/strings";
+import { addTrailingSlash, breakableName } from "@/utils/strings";
 
 export interface Props {
   post: Object;
@@ -12,7 +12,7 @@ const fm = post.frontmatter;
 const url = addTrailingSlash(post.url);
 const param = url.split("/")[3];
 const destinatation = `/experiments/workflows/build/?activity=${param}`;
-const breakableName = fm.name.replaceAll("_", "_<wbr>");
+const bn = breakableName(fm.name);
 
 const moduleArray = fm.module.split(".");
 ---
@@ -35,7 +35,7 @@ const moduleArray = fm.module.split(".");
     </div>
     <h2 class="activityCard__title">
       <a href={destinatation}>
-        <code set:html={breakableName}></code>
+        <code set:html={bn}></code>
       </a>
     </h2>
     <div class="activityCard__description">

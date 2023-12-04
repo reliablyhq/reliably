@@ -173,23 +173,39 @@
           </p>
         </div>
       </div>
-      <div
-        class="AiDialogItem AiDialogItem--parameter"
-        v-for="(parameter, index) in displayedParameters"
-        :key="parameter.item_name + index"
+      <template
+        v-for="(item, itemIndex) in displayedSuggestions"
+        :key="item.name"
       >
-        <div class="AiDialogItem__icon">
-          <div class="AiIcon AiIcon--small"></div>
+        <div class="AiDialogItem">
+          <div class="AiDialogItem__icon">
+            <div class="AiIcon AiIcon--small"></div>
+          </div>
+          <div class="AiDialogItem__content">
+            I need
+            <strong>{{ item.count }}</strong>
+            parameters for <ScenarioActivityInfo :activity="item" />.
+          </div>
         </div>
-        <div class="AiDialogItem__content">
-          <ScenarioParamater
-            :parameter="parameter"
-            :index="index"
-            :history="parametersHistory[parameter.parameter.key]"
-            @update-parameter="handleParameter"
-          />
+        <div
+          class="AiDialogItem AiDialogItem--parameter"
+          v-for="(parameter, paramIndex) in item.parameters"
+          :key="parameter.item_name + paramIndex"
+        >
+          <div class="AiDialogItem__icon">
+            <div class="AiIcon AiIcon--small"></div>
+          </div>
+          <div class="AiDialogItem__content">
+            <ScenarioParamater
+              :parameter="parameter"
+              :item-index="itemIndex"
+              :param-index="paramIndex"
+              :history="parametersHistory[parameter.parameter.key]"
+              @update-parameter="handleParameter"
+            />
+          </div>
         </div>
-      </div>
+      </template>
       <div class="AiDialogItem" v-if="isExperimentBuilding">
         <div class="AiDialogItem__icon">
           <div class="AiIcon AiIcon--small"></div>
@@ -315,6 +331,7 @@ import { importExperiment } from "@/stores/experiments";
 
 import SuggestionItem from "@/components/scenarios/SuggestionItem.vue";
 import ScenarioParamater from "@/components/scenarios/ScenarioParameter.vue";
+import ScenarioActivityInfo from "@/components/scenarios/ScenarioActivityInfo.vue";
 
 import LoaderPuff from "@/components/svg/LoaderPuff.vue";
 import XIcon from "@/components/svg/XIcon.vue";
@@ -323,6 +340,7 @@ import type {
   ScenarioItemParameter,
   ScenarioQuery,
   UiScenarioParameter,
+  UiScenarioActivity,
 } from "@/types/scenarios";
 import type {
   ExperimentDefinition,
@@ -421,6 +439,7 @@ function askQuestion() {
       });
     } else {
       isQuestionAsked.value = true;
+      experimentDefinition.value += prompt.value;
       sendQuery();
     }
     nextTick(() => {
@@ -470,14 +489,23 @@ watch(isAnswerComplete, () => {
   }
 });
 
-const parametersArray = ref<UiScenarioParameter[]>([]);
+const parametersArray = ref<UiScenarioActivity[]>([]);
+const currentSuggestion = ref<UiScenarioActivity | null>(null);
+const displayedSuggestions = ref<UiScenarioActivity[]>([]);
 const displayedParameters = ref<UiScenarioParameter[]>([]);
 const parametersHistory = ref<{ [key: string]: string[] }>({});
 
 function populateParametersArray() {
+  let activityCounter: number = 0;
   s.value!.suggestion.items.forEach((item) => {
+    parametersArray.value.push({
+      name: item.name,
+      type: item.type,
+      count: item.parameters.length,
+      parameters: [],
+    });
     item.parameters.forEach((parameter) => {
-      parametersArray.value.push({
+      parametersArray.value[activityCounter].parameters.push({
         item_name: item.name,
         item_ref: item.ref,
         item_type: item.type,
@@ -485,6 +513,7 @@ function populateParametersArray() {
         user_value: null,
       });
     });
+    activityCounter++;
   });
 }
 
@@ -494,12 +523,42 @@ const isExperimentSaving = ref<boolean>(false);
 const isExperimentSaved = ref<boolean>(false);
 
 function addNextParameter() {
-  const next = parametersArray.value.shift();
-  if (next) {
-    displayedParameters.value.push(next);
+  console.log("addNextParameter");
+  console.log("current suggestion");
+  console.log(currentSuggestion.value);
+  let shouldProceed: boolean = false;
+  if (
+    currentSuggestion.value === null ||
+    currentSuggestion.value.parameters.length === 0
+  ) {
+    console.log("Let's add a suggestion");
+    const nextItem = parametersArray.value.shift();
+    if (nextItem) {
+      console.log("a new suggestion exists");
+      currentSuggestion.value = nextItem;
+      displayedSuggestions.value.push({
+        name: currentSuggestion.value.name,
+        type: currentSuggestion.value.type,
+        count: currentSuggestion.value.count,
+        parameters: [],
+      });
+      shouldProceed = true;
+      console.log("suggestion added. proceed");
+    } else {
+      console.log("no more suggestions, build");
+      isExperimentBuilding.value = true;
+      buildExperiment();
+    }
   } else {
-    isExperimentBuilding.value = true;
-    buildExperiment();
+    shouldProceed = true;
+  }
+  if (shouldProceed) {
+    console.log("let's get next param in current suggestion");
+    const next = currentSuggestion.value!.parameters.shift();
+    displayedSuggestions.value[
+      displayedSuggestions.value.length - 1
+    ].parameters.push(next!);
+    console.log("param added");
   }
   nextTick(() => {
     scrollToBottom();
@@ -509,10 +568,13 @@ function addNextParameter() {
 function handleParameter(
   value: string,
   key: string,
-  index: number,
+  itemIndex: number,
+  paramIndex: number,
   reactivated?: boolean
 ) {
-  displayedParameters.value[index].user_value = value;
+  console.log("handleParameter");
+  displayedSuggestions.value[itemIndex].parameters[paramIndex].user_value =
+    value;
   if (parametersHistory.value[key]) {
     const index = parametersHistory.value[key].findIndex((el) => {
       return el === value;
@@ -524,7 +586,9 @@ function handleParameter(
   } else {
     parametersHistory.value[key] = [value];
   }
+  console.log("done. what next?");
   if (reactivated) {
+    console.log("was reactivated");
     nextTick(() => {
       scrollToBottom();
     });
@@ -535,6 +599,7 @@ function handleParameter(
       ).focus();
     }
   } else {
+    console.log("call addNextParameter()");
     addNextParameter();
   }
 }
@@ -571,6 +636,7 @@ const e = ref<ExperimentDefinition>({
 });
 const t = useStore(template);
 const experimentTitle = ref<string>("");
+const experimentDefinition = ref<string>("");
 
 const counter = ref<number>(1);
 
