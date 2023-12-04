@@ -58,6 +58,8 @@ class SnapshotResourceItem(BaseSchema):
 class SnaphotResourceMeta(BaseSchema):
     type: str
     name: str
+    mod: str | None = None
+    func: str | None = None
 
 
 class SnaphotResource(BaseSchema):
