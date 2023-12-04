@@ -55,11 +55,15 @@ class SnapshotResourceItem(BaseSchema):
         return v
 
 
+class ModuleScope(BaseSchema):
+    mod: str
+    func: str
+
+
 class SnaphotResourceMeta(BaseSchema):
     type: str
     name: str
-    mod: str | None = None
-    func: str | None = None
+    scopes: List[ModuleScope] | None = None
 
 
 class SnaphotResource(BaseSchema):
