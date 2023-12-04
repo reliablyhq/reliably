@@ -659,6 +659,7 @@ async function buildMethod() {
       let activity = JSON.parse(
         JSON.stringify(t.value.manifest.spec.template.method![0])
       ) as Action | Probe;
+      activity.name = item.name;
       const args = Object.keys(activity.provider.arguments!);
       if (args.length) {
         args.forEach((arg) => {
