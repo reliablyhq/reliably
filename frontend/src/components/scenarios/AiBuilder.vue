@@ -646,7 +646,7 @@ async function buildExperiment() {
 }
 
 async function buildMethod() {
-  for (const item of s.value!.suggestion.items) {
+  for (const [index, item] of s.value!.suggestion.items.entries()) {
     await fetchActionTemplate(item.ref);
     if (t.value) {
       const suffix: string = `M${counter.value.toString().padStart(3, "0")}`;
@@ -663,9 +663,11 @@ async function buildMethod() {
       const args = Object.keys(activity.provider.arguments!);
       if (args.length) {
         args.forEach((arg) => {
-          const param = displayedParameters.value.find((p) => {
-            return p.item_name === item.name && p.parameter.key === arg;
-          });
+          const param = displayedSuggestions.value[index].parameters.find(
+            (p) => {
+              return p.item_name === item.name && p.parameter.key === arg;
+            }
+          );
           if (param) {
             const suffixedParam = `${arg}_${suffix}`;
 
@@ -777,6 +779,8 @@ function handleAssistantClose() {
   tags.value = [];
 
   parametersArray.value = [];
+  currentSuggestion.value = null;
+  displayedSuggestions.value = [];
   displayedParameters.value = [];
   parametersHistory.value = {};
 
