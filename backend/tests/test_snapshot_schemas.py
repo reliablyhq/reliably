@@ -12,7 +12,7 @@ def test_item_as_string():
         == "hello"
     )
 
-    with pytest.raises(TypeError):
+    with pytest.raises(ValueError):
         SnapshotResourceItem.model_validate(
             {"type": "string", "value": 98}
         )
@@ -26,12 +26,12 @@ def test_item_as_int():
         == 90
     )
 
-    with pytest.raises(TypeError):
+    with pytest.raises(ValueError):
         SnapshotResourceItem.model_validate(
             {"type": "integer", "value": "boom"}
         )
 
-    with pytest.raises(TypeError):
+    with pytest.raises(ValueError):
         SnapshotResourceItem.model_validate(
             {"type": "integer", "value": 90.9}
         )
@@ -45,12 +45,12 @@ def test_item_as_float():
         == 90.0
     )
 
-    with pytest.raises(TypeError):
+    with pytest.raises(ValueError):
         SnapshotResourceItem.model_validate(
             {"type": "float", "value": "boom"}
         )
 
-    with pytest.raises(TypeError):
+    with pytest.raises(ValueError):
         SnapshotResourceItem.model_validate(
             {"type": "float", "value": 90}
         )
@@ -61,7 +61,7 @@ def test_item_as_object():
         {"type": "object", "value": {"key": "value"}}
     ).value == {"key": "value"}
 
-    with pytest.raises(TypeError):
+    with pytest.raises(ValueError):
         SnapshotResourceItem.model_validate(
             {"type": "object", "value": "boom"}
         )
