@@ -30,14 +30,16 @@ async def test_get_snapshots_return_all_snapshots(stack_ready, fake: Faker):
         collect_start_date=now,
         collect_end_date=later,
         collect_duration=60.0,
-        services=[
-            schemas.SnaphotService(
-                service="cloudrun",
-                data=[
-                    schemas.SnapshotServiceItem(
-                        name="labels",
+        resources=[
+            schemas.SnaphotResource(
+                meta=schemas.SnaphotResourceMeta(
+                    type="cloudrun",
+                    name="mysvc"
+                ),
+                spec=[
+                    schemas.SnapshotResourceItem(
                         argument_name="label_selector",
-                        type="mapping",
+                        type="object",
                         value={"app": "mystuff"},
                     )
                 ],
@@ -70,14 +72,16 @@ async def test_count_snapshots(stack_ready, fake: Faker):
         collect_start_date=now,
         collect_end_date=later,
         collect_duration=60.0,
-        services=[
-            schemas.SnaphotService(
-                service="cloudrun",
-                data=[
-                    schemas.SnapshotServiceItem(
-                        name="labels",
+        resources=[
+            schemas.SnaphotResource(
+                meta=schemas.SnaphotResourceMeta(
+                    type="cloudrun",
+                    name="mysvc"
+                ),
+                spec=[
+                    schemas.SnapshotResourceItem(
                         argument_name="label_selector",
-                        type="mapping",
+                        type="object",
                         value={"app": "mystuff"},
                     )
                 ],
@@ -108,14 +112,16 @@ async def test_get_snapshot(stack_ready, fake: Faker):
         collect_start_date=now,
         collect_end_date=later,
         collect_duration=60.0,
-        services=[
-            schemas.SnaphotService(
-                service="cloudrun",
-                data=[
-                    schemas.SnapshotServiceItem(
-                        name="labels",
+        resources=[
+            schemas.SnaphotResource(
+                meta=schemas.SnaphotResourceMeta(
+                    type="cloudrun",
+                    name="mysvc"
+                ),
+                spec=[
+                    schemas.SnapshotResourceItem(
                         argument_name="label_selector",
-                        type="mapping",
+                        type="object",
                         value={"app": "mystuff"},
                     )
                 ],
@@ -155,14 +161,16 @@ async def test_delete_snapshot(stack_ready, fake: Faker):
         collect_start_date=now,
         collect_end_date=later,
         collect_duration=60.0,
-        services=[
-            schemas.SnaphotService(
-                service="cloudrun",
-                data=[
-                    schemas.SnapshotServiceItem(
-                        name="labels",
+        resources=[
+            schemas.SnaphotResource(
+                meta=schemas.SnaphotResourceMeta(
+                    type="cloudrun",
+                    name="mysvc"
+                ),
+                spec=[
+                    schemas.SnapshotResourceItem(
                         argument_name="label_selector",
-                        type="mapping",
+                        type="object",
                         value={"app": "mystuff"},
                     )
                 ],
@@ -207,14 +215,16 @@ async def test_does_snapshot_belong_to_org(stack_ready, fake: Faker):
         collect_start_date=now,
         collect_end_date=later,
         collect_duration=60.0,
-        services=[
-            schemas.SnaphotService(
-                service="cloudrun",
-                data=[
-                    schemas.SnapshotServiceItem(
-                        name="labels",
+        resources=[
+            schemas.SnaphotResource(
+                meta=schemas.SnaphotResourceMeta(
+                    type="cloudrun",
+                    name="mysvc"
+                ),
+                spec=[
+                    schemas.SnapshotResourceItem(
                         argument_name="label_selector",
-                        type="mapping",
+                        type="object",
                         value={"app": "mystuff"},
                     )
                 ],
@@ -260,14 +270,16 @@ async def test_set_snapshot(stack_ready, fake: Faker):
         collect_start_date=now,
         collect_end_date=later,
         collect_duration=60.0,
-        services=[
-            schemas.SnaphotService(
-                service="cloudrun",
-                data=[
-                    schemas.SnapshotServiceItem(
-                        name="labels",
+        resources=[
+            schemas.SnaphotResource(
+                meta=schemas.SnaphotResourceMeta(
+                    type="cloudrun",
+                    name="mysvc"
+                ),
+                spec=[
+                    schemas.SnapshotResourceItem(
                         argument_name="label_selector",
-                        type="mapping",
+                        type="object",
                         value={"app": "mystuff"},
                     )
                 ],
@@ -293,14 +305,16 @@ async def test_set_snapshot(stack_ready, fake: Faker):
         collect_start_date=now,
         collect_end_date=later,
         collect_duration=50.0,
-        services=[
-            schemas.SnaphotService(
-                service="cloudrun",
-                data=[
-                    schemas.SnapshotServiceItem(
-                        name="labels",
+        resources=[
+            schemas.SnaphotResource(
+                meta=schemas.SnaphotResourceMeta(
+                    type="cloudrun",
+                    name="mysvc"
+                ),
+                spec=[
+                    schemas.SnapshotResourceItem(
                         argument_name="label_selector",
-                        type="mapping",
+                        type="object",
                         value={"app": "mystuff"},
                     )
                 ],
@@ -320,6 +334,12 @@ async def test_set_snapshot(stack_ready, fake: Faker):
 
     async with SessionLocal() as db:
         snapshots = await crud.get_snapshot_item_values(
-            db, org_id, "gcp", "cloudrun", "label_selector"
+            db, org_id, "gcp", "cloudrun", "label_selector", "mysvc"
+        )
+        assert snapshots == [{"app": "mystuff"}]
+
+    async with SessionLocal() as db:
+        snapshots = await crud.get_snapshot_item_values(
+            db, org_id, "gcp", "cloudrun", argument_name="label_selector"
         )
         assert snapshots == [{"app": "mystuff"}]

@@ -33,10 +33,13 @@ async def test_create_snapshot(
                 "collect_start_date": now.isoformat(),
                 "collect_end_date": later.isoformat(),
                 "collect_duration": 60.0,
-                "services": [
+                "resources": [
                     {
-                        "service": "cloudrun",
-                        "data": [{"name": "boom", "value": "hey there"}],
+                        "meta": {
+                            "type": "cloudrun",
+                            "name": "mysvc"
+                        },
+                        "spec": [{"argument_name": "boom", "type": "string", "value": "hey there"}],
                     }
                 ],
             },
@@ -88,10 +91,13 @@ async def test_list_snapshots(
                 "collect_start_date": now.isoformat(),
                 "collect_end_date": later.isoformat(),
                 "collect_duration": 60.0,
-                "services": [
+                "resources": [
                     {
-                        "service": "cloudrun",
-                        "data": [{"name": "boom", "value": "hey there"}],
+                        "meta": {
+                            "type": "cloudrun",
+                            "name": "mysvc"
+                        },
+                        "spec": [{"argument_name": "boom", "type": "string", "value": "hey there"}],
                     }
                 ],
             },
@@ -139,10 +145,13 @@ async def test_paginate_snapshots(
                 "collect_start_date": now.isoformat(),
                 "collect_end_date": later.isoformat(),
                 "collect_duration": 60.0,
-                "services": [
+                "resources": [
                     {
-                        "service": "cloudrun",
-                        "data": [{"name": "boom", "value": "hey there"}],
+                        "meta": {
+                            "type": "cloudrun",
+                            "name": "mysvc"
+                        },
+                        "spec": [{"argument_name": "boom", "type": "string", "value": "hey there"}],
                     }
                 ],
             },
@@ -162,10 +171,13 @@ async def test_paginate_snapshots(
                 "collect_start_date": now.isoformat(),
                 "collect_end_date": later.isoformat(),
                 "collect_duration": 60.0,
-                "services": [
+                "resources": [
                     {
-                        "service": "cloudrun",
-                        "data": [{"name": "boom", "value": "hey there"}],
+                        "meta": {
+                            "type": "cloudrun",
+                            "name": "mysvc"
+                        },
+                        "spec": [{"argument_name": "boom", "type": "string", "value": "hey there"}],
                     }
                 ],
             },
@@ -185,10 +197,13 @@ async def test_paginate_snapshots(
                 "collect_start_date": now.isoformat(),
                 "collect_end_date": later.isoformat(),
                 "collect_duration": 60.0,
-                "services": [
+                "resources": [
                     {
-                        "service": "cloudrun",
-                        "data": [{"name": "boom", "value": "hey there"}],
+                        "meta": {
+                            "type": "cloudrun",
+                            "name": "mysvc"
+                        },
+                        "spec": [{"argument_name": "boom", "type": "string", "value": "hey there"}],
                     }
                 ],
             },
@@ -245,10 +260,13 @@ async def test_delete_snapshot(
                 "collect_start_date": now.isoformat(),
                 "collect_end_date": later.isoformat(),
                 "collect_duration": 60.0,
-                "services": [
+                "resources": [
                     {
-                        "service": "cloudrun",
-                        "data": [{"name": "boom", "value": "hey there"}],
+                        "meta": {
+                            "type": "cloudrun",
+                            "name": "mysvc"
+                        },
+                        "spec": [{"argument_name": "boom", "type": "string", "value": "hey there"}],
                     }
                 ],
             },
@@ -305,10 +323,13 @@ async def test_cannot_get_snapshot_from_another_org(
                 "collect_start_date": now.isoformat(),
                 "collect_end_date": later.isoformat(),
                 "collect_duration": 60.0,
-                "services": [
+                "resources": [
                     {
-                        "service": "cloudrun",
-                        "data": [{"name": "boom", "value": "hey there"}],
+                        "meta": {
+                            "type": "cloudrun",
+                            "name": "mysvc"
+                        },
+                        "spec": [{"argument_name": "boom", "type": "string", "value": "hey there"}],
                     }
                 ],
             },
@@ -364,10 +385,13 @@ async def test_cannot_delete_token_from_another_org(
                 "collect_start_date": now.isoformat(),
                 "collect_end_date": later.isoformat(),
                 "collect_duration": 60.0,
-                "services": [
+                "resources": [
                     {
-                        "service": "cloudrun",
-                        "data": [{"name": "boom", "value": "hey there"}],
+                        "meta": {
+                            "type": "cloudrun",
+                            "name": "mysvc"
+                        },
+                        "spec": [{"argument_name": "boom", "type": "string", "value": "hey there"}],
                     }
                 ],
             },
@@ -458,17 +482,13 @@ async def test_get_latest_snapshot(
                 "collect_start_date": now.isoformat(),
                 "collect_end_date": later.isoformat(),
                 "collect_duration": 60.0,
-                "services": [
+                "resources": [
                     {
-                        "service": "cloudrun",
-                        "data": [
-                            {
-                                "name": "boom",
-                                "argument_name": "selector",
-                                "type": "string",
-                                "value": "burp there",
-                            }
-                        ],
+                        "meta": {
+                            "type": "cloudrun",
+                            "name": "mysvc"
+                        },
+                        "spec": [{"argument_name": "selector", "type": "string", "value": "hey there"}],
                     }
                 ],
             },
@@ -495,17 +515,13 @@ async def test_get_latest_snapshot(
                 "collect_start_date": now.isoformat(),
                 "collect_end_date": later.isoformat(),
                 "collect_duration": 60.0,
-                "services": [
+                "resources": [
                     {
-                        "service": "cloudrun",
-                        "data": [
-                            {
-                                "name": "boom",
-                                "argument_name": "selector",
-                                "type": "string",
-                                "value": "hey there",
-                            }
-                        ],
+                        "meta": {
+                            "type": "cloudrun",
+                            "name": "mysvc"
+                        },
+                        "spec": [{"argument_name": "selector", "type": "string", "value": "hey there"}],
                     }
                 ],
             },
@@ -527,7 +543,8 @@ async def test_get_latest_snapshot(
         headers=headers,
         params={
             "provider": "gcp",
-            "service": "cloudrun",
+            "resource_type": "cloudrun",
+            "resource_name": "mysvc",
             "argname": "selector",
         },
     )

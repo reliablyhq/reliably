@@ -80,13 +80,14 @@ async def latest_snaphot(
 )
 async def current_arg_values(
     provider: str = Query(),
-    service: str = Query(),
+    resource_type: str = Query(),
+    resource_name: str = Query(),
     argname: str = Query(),
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> List[Any]:
     return await crud.get_snapshot_item_values(
-        db, org.id, provider, service, argname  # type: ignore
+        db, org.id, provider, resource_type, argname, resource_name  # type: ignore
     )
 
 

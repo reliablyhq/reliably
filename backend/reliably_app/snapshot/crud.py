@@ -111,20 +111,24 @@ async def get_snapshot_item_values(
     db: AsyncSession,
     org_id: UUID4,
     target: str,
-    service: str,
+    resource_type: str,
     argument_name: str,
+    resource_name: str | None = None,
 ) -> List[Any]:
+    p = "'$ ? (@.provider == $provider).resources[*] ? (@.meta.type == $resource_type).spec[*] ? (@.argument_name == $argname).value'::jsonpath"  # noqa
+    if resource_name is not None:
+        p = "'$ ? (@.provider == $provider).resources[*] ? ((@.meta.type == $resource_type) || (@.meta.name == $resource_name)).spec[*] ? (@.argument_name == $argname).value'::jsonpath"  # noqa
+
     q = select(
         [
             func.jsonb_path_query(
                 sa_cast(models.Snapshot.snapshot, JSONB),
-                literal_column(
-                    "'$ ? (@.provider == $provider).services[*] ? (@.service == $svc).data ? (@.argument_name == $argname).value'::jsonpath"  # noqa
-                ),
+                literal_column(p),
                 sa_cast(  # type: ignore
                     {
                         "provider": target,  # noqa
-                        "svc": service,  # noqa
+                        "resource_type": resource_type,  # noqa
+                        "resource_name": resource_name,  # noqa
                         "argname": argument_name,  # noqa
                     },
                     JSONB,

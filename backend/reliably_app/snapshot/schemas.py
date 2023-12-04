@@ -17,7 +17,6 @@ __all__ = [
 
 
 class SnapshotResourceItem(BaseSchema):
-    name: str
     argument_name: str | None = None
     type: Literal[
         "string", "number", "integer", "float", "boolean", "object"
@@ -47,7 +46,7 @@ class SnapshotResourceItem(BaseSchema):
                 if not isinstance(v, bool):
                     raise TypeError("value should be a boolean")
             case "object":
-                if not isinstance(v, object):
+                if not (isinstance(v, dict) or isinstance(v, list)):
                     raise TypeError("value should be an object")
             case _:
                 raise ValueError(f"unknown value type: {value_type}")
