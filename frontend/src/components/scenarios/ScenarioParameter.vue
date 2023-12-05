@@ -84,7 +84,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, computed, watch, onMounted } from "vue";
+import { toRefs, ref, computed, watch, onMounted, nextTick } from "vue";
 
 import type { UiScenarioParameter } from "@/types/scenarios";
 
@@ -127,6 +127,9 @@ const value = ref<string>("");
 function setValue(v: string) {
   value.value = v;
   input.value?.focus();
+  nextTick(() => {
+    updateTextareaHeight();
+  });
 }
 
 const filteredHistory = computed<string[]>(() => {
@@ -145,7 +148,7 @@ const isJSONInvalid = ref<boolean>(false);
 
 function submitParameter() {
   if (parameter.value.parameter.type === "object") {
-    isJSONInvalid.value = isStringSerializedJson(value.value);
+    isJSONInvalid.value = !isStringSerializedJson(value.value);
   }
   if (isJSONInvalid.value === false) {
     if (wasReactivated.value) {
