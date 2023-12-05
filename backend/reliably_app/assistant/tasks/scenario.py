@@ -15,7 +15,7 @@ from pydantic import UUID4
 
 from reliably_app import background
 from reliably_app.assistant import crud
-from reliably_app.assistant.schemas import ScenarioItem
+from reliably_app.assistant.schemas import ScenarioItem, ScenarioItemParameter
 from reliably_app.config import get_settings
 from reliably_app.database import SessionLocal
 from reliably_app.observability import span
@@ -154,18 +154,18 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     background=True,
                     purpose="Load traffic into our application using a typical Monday morning shape",
                     parameters=[
-                        {
-                            "key": "url",
-                            "type": "string",
-                            "title": "URL under Test",
-                            "required": True,
-                        },
-                        {
-                            "key": "duration",
-                            "type": "integer",
-                            "title": "Duration of Test",
-                            "required": True,
-                        },
+                        ScenarioItemParameter(
+                            key="url",
+                            type="string",
+                            title="URL under Test",
+                            required=True,
+                        ),
+                        ScenarioItemParameter(
+                            key="duration",
+                            type="integer",
+                            title="Duration of Test",
+                            required=True,
+                        ),
                     ],
                 ),
                 ScenarioItem(
@@ -176,12 +176,12 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     background=False,
                     purpose="Give our system a chance to warm up",
                     parameters=[
-                        {
-                            "key": "duration",
-                            "type": "integer",
-                            "title": "Pause Duration",
-                            "required": True,
-                        }
+                        ScenarioItemParameter(
+                            key="duration",
+                            type="integer",
+                            title="Pause Duration",
+                            required=True,
+                        )
                     ],
                 ),
                 ScenarioItem(
@@ -192,36 +192,36 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     background=False,
                     purpose="Add/set delay for a percentage of requests going through a url map on a given path",
                     parameters=[
-                        {
-                            "key": "url_map",
-                            "type": "string",
-                            "title": "Name of the URL map to add the fault to",
-                            "required": True,
-                        },
-                        {
-                            "key": "target_name",
-                            "type": "string",
-                            "title": "Name of the patch matcher to add the fault to",
-                            "required": True,
-                        },
-                        {
-                            "key": "target_path",
-                            "type": "string",
-                            "title": "Path to impact with the fault. Must already exist in the path matcher definition",
-                            "required": True,
-                        },
-                        {
-                            "key": "impacted_percentage",
-                            "type": "float",
-                            "title": "Volume of requests to impact with the delay",
-                            "required": True,
-                        },
-                        {
-                            "key": "delay_in_seconds",
-                            "type": "integer",
-                            "title": "Delay to add in seconds",
-                            "required": True,
-                        },
+                        ScenarioItemParameter(
+                            key="url_map",
+                            type="string",
+                            title="Name of the URL map to add the fault to",
+                            required=True,
+                        ),
+                        ScenarioItemParameter(
+                            key="target_name",
+                            type="string",
+                            title="Name of the patch matcher to add the fault to",
+                            required=True,
+                        ),
+                        ScenarioItemParameter(
+                            key="target_path",
+                            type="string",
+                            title="Path to impact with the fault. Must already exist in the path matcher definition",
+                            required=True,
+                        ),
+                        ScenarioItemParameter(
+                            key="impacted_percentage",
+                            type="float",
+                            title="Volume of requests to impact with the delay",
+                            required=True,
+                        ),
+                        ScenarioItemParameter(
+                            key="delay_in_seconds",
+                            type="integer",
+                            title="Delay to add in seconds",
+                            required=True,
+                        ),
                     ],
                 ),
             ]
@@ -236,18 +236,18 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     background=True,
                     purpose="Load traffic into our application using a typical Monday morning shape",
                     parameters=[
-                        {
-                            "key": "url",
-                            "type": "string",
-                            "title": "URL under Test",
-                            "required": True,
-                        },
-                        {
-                            "key": "duration",
-                            "type": "integer",
-                            "title": "Duration of Test",
-                            "required": True,
-                        },
+                        ScenarioItemParameter(
+                            key="url",
+                            type="string",
+                            title="URL under Test",
+                            required=True,
+                        ),
+                        ScenarioItemParameter(
+                            key="duration",
+                            type="integer",
+                            title="Duration of Test",
+                            required=True,
+                        ),
                     ],
                 ),
                 ScenarioItem(
@@ -258,12 +258,12 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     background=False,
                     purpose="Give our system a chance to warm up",
                     parameters=[
-                        {
-                            "key": "duration",
-                            "type": "integer",
-                            "title": "Pause Duration",
-                            "required": True,
-                        }
+                        ScenarioItemParameter(
+                            key="duration",
+                            type="integer",
+                            title="Pause Duration",
+                            required=True,
+                        )
                     ],
                 ),
                 ScenarioItem(
@@ -274,12 +274,12 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     background=False,
                     purpose="Move our workload from 5% of our cluster somewhere else",
                     parameters=[
-                        {
-                            "key": "label_selector",
-                            "type": "string",
-                            "title": "Target Node Label Selector",
-                            "required": True,
-                        }
+                        ScenarioItemParameter(
+                            key="label_selector",
+                            type="string",
+                            title="Target Node Label Selector",
+                            required=True,
+                        )
                     ],
                 ),
                 ScenarioItem(
@@ -290,12 +290,12 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     background=False,
                     purpose="Let's wait for the system to settle",
                     parameters=[
-                        {
-                            "key": "duration",
-                            "type": "integer",
-                            "title": "Pause Duration",
-                            "required": True,
-                        }
+                        ScenarioItemParameter(
+                            key="duration",
+                            type="integer",
+                            title="Pause Duration",
+                            required=True,
+                        )
                     ],
                 ),
                 ScenarioItem(
@@ -306,12 +306,12 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     background=False,
                     purpose="Move our workload from another 10% of our cluster somewhere else",
                     parameters=[
-                        {
-                            "key": "label_selector",
-                            "type": "string",
-                            "title": "Target Node Label Selector",
-                            "required": True,
-                        }
+                        ScenarioItemParameter(
+                            key="label_selector",
+                            type="string",
+                            title="Target Node Label Selector",
+                            required=True,
+                        )
                     ],
                 ),
                 ScenarioItem(
@@ -322,12 +322,12 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     background=False,
                     purpose="Let's wait for the system to settle",
                     parameters=[
-                        {
-                            "key": "duration",
-                            "type": "integer",
-                            "title": "Pause Duration",
-                            "required": True,
-                        }
+                        ScenarioItemParameter(
+                            key="duration",
+                            type="integer",
+                            title="Pause Duration",
+                            required=True,
+                        )
                     ],
                 ),
             ]
