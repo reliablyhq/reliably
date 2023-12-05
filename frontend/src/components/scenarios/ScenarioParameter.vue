@@ -1,7 +1,10 @@
 <template>
   <form
     class="scenarioParameter"
-    :class="{ 'scenarioParameter--inactive': !isActive }"
+    :class="{
+      'scenarioParameter--inactive': !isActive,
+      'scenarioParameter--error': isJSONInvalid,
+    }"
     @click.prevent="reactivate"
     @keyup.enter.exact.prevent="submitParameter"
   >
@@ -53,8 +56,28 @@
           {{ item }}
         </button>
       </p>
-      <p class="AiDialogItem__help">
-        Expected parameter type: {{ parameter.parameter.type }}
+      <p
+        class="AiDialogItem__help"
+        v-if="parameter.parameter.type === 'boolean'"
+      >
+        Expected parameter type: <strong>boolean</strong>. Type 'true' or
+        'false'. All other values will be considered as a boolean 'false'.
+      </p>
+      <p
+        class="AiDialogItem__help"
+        v-if="parameter.parameter.type === 'object'"
+      >
+        Expected parameter type: <strong>JSON object or array</strong>. Use
+        shift + enter for a new line. Enter to submit.
+      </p>
+      <p class="AiDialogItem__help" v-else>
+        Expected parameter type: <strong>{{ parameter.parameter.type }}</strong>
+      </p>
+      <p
+        class="AiDialogItem__help AiDialogItem__help--error"
+        v-if="isJSONInvalid"
+      >
+        Input is not valid JSON.
       </p>
     </div>
   </form>
@@ -114,27 +137,38 @@ const filteredHistory = computed<string[]>(() => {
   return filtered;
 });
 
+const isJSONInvalid = ref<boolean>(false);
+
 function submitParameter() {
-  if (wasReactivated.value) {
-    emit(
-      "update-parameter",
-      stringToTyped(value.value),
-      parameter.value.parameter.key,
-      itemIndex.value,
-      paramIndex.value,
-      true
-    );
-  } else {
-    emit(
-      "update-parameter",
-      stringToTyped(value.value),
-      parameter.value.parameter.key,
-      itemIndex.value,
-      paramIndex.value
-    );
+  if (parameter.value.parameter.type === "object") {
+    try {
+      JSON.parse(value.value);
+    } catch (e) {
+      isJSONInvalid.value = true;
+    }
   }
-  input.value!.setAttribute("disabled", "");
-  isActive.value = false;
+  if (isJSONInvalid.value === false) {
+    if (wasReactivated.value) {
+      emit(
+        "update-parameter",
+        stringToTyped(value.value),
+        parameter.value.parameter.key,
+        itemIndex.value,
+        paramIndex.value,
+        true
+      );
+    } else {
+      emit(
+        "update-parameter",
+        stringToTyped(value.value),
+        parameter.value.parameter.key,
+        itemIndex.value,
+        paramIndex.value
+      );
+    }
+    input.value!.setAttribute("disabled", "");
+    isActive.value = false;
+  }
 }
 
 function reactivate() {
@@ -223,6 +257,13 @@ onMounted(() => {
 
     &:hover {
       opacity: 1;
+    }
+  }
+
+  &--error {
+    textarea {
+      outline: 0.3rem solid var(--statusColor-ko);
+      outline-offset: 0.2rem;
     }
   }
 

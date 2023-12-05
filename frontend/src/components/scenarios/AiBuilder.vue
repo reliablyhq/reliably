@@ -1102,6 +1102,10 @@ function handleAssistantClose() {
       &__help {
         color: var(--text-color-dim);
         font-size: 1.6rem;
+
+        &--error {
+          color: var(--statusColor-ko);
+        }
       }
 
       &__options {
