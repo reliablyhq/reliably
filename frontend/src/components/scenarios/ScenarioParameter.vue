@@ -39,18 +39,15 @@
           ref="questionButton"
         >
           ↵
-          <span class="screen-reader-text">Submit question</span>
+          <span class="screen-reader-text">Submit parameter</span>
         </button>
       </div>
-      <p
-        v-if="isActive && history && history.length"
-        class="AiDialogItem__help"
-      >
+      <p v-if="isActive && filteredHistory.length" class="AiDialogItem__help">
         Values used for similarly named parameters:
         <button
-          v-for="(item, index) in history"
-          :key="index"
-          @click.prevent="setValue(typedToString(item))"
+          v-for="item in filteredHistory"
+          :key="item"
+          @click.prevent="setValue(item)"
           class="scenarioParameter__historyItem"
         >
           {{ item }}
@@ -64,7 +61,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, watch, onMounted } from "vue";
+import { toRefs, ref, computed, watch, onMounted } from "vue";
 
 import type { UiScenarioParameter } from "@/types/scenarios";
 
@@ -74,7 +71,13 @@ const props = defineProps<{
   parameter: UiScenarioParameter;
   itemIndex: number;
   paramIndex: number;
-  history?: (string | number | boolean | object)[] | null | undefined;
+  history?:
+    | {
+        value: string | number | boolean | object;
+        type: "string" | "integer" | "float" | "number" | "boolean" | "object";
+      }[]
+    | null
+    | undefined;
 }>();
 
 const { parameter, itemIndex, paramIndex, history } = toRefs(props);
@@ -98,6 +101,18 @@ function setValue(v: string) {
   value.value = v;
   input.value?.focus();
 }
+
+const filteredHistory = computed<string[]>(() => {
+  const filtered: string[] = [];
+  if (history && history.value && history.value.length) {
+    history.value.forEach((h) => {
+      if (h.type === parameter.value.parameter.type) {
+        filtered.push(typedToString(h.value));
+      }
+    });
+  }
+  return filtered;
+});
 
 function submitParameter() {
   if (wasReactivated.value) {

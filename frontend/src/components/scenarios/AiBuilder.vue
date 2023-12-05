@@ -575,13 +575,23 @@ function handleParameter(
     value;
   if (parametersHistory.value[key]) {
     const index = parametersHistory.value[key].findIndex((el) => {
-      return el === value;
+      return el.value === value;
     });
     if (index === -1) {
-      parametersHistory.value[key].push(value);
+      parametersHistory.value[key].push({
+        value: value,
+        type: displayedSuggestions.value[itemIndex].parameters[paramIndex]
+          .parameter.type,
+      });
     }
   } else {
-    parametersHistory.value[key] = [value];
+    parametersHistory.value[key] = [
+      {
+        value: value,
+        type: displayedSuggestions.value[itemIndex].parameters[paramIndex]
+          .parameter.type,
+      },
+    ];
   }
   if (reactivated) {
     nextTick(() => {

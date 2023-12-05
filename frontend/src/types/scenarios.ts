@@ -52,5 +52,8 @@ export interface UiScenarioActivity {
 }
 
 export interface ParameterHistory {
-  [key: string]: (string | number | boolean | object)[];
+  [key: string]: {
+    value: string | number | boolean | object;
+    type: "string" | "integer" | "float" | "number" | "boolean" | "object";
+  }[];
 }
