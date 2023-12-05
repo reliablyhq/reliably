@@ -148,6 +148,38 @@ async def delete(
     await crud.delete_scenario(db, scenario_id)
 
 
+@router.get(
+    "/scenario/by/experiment/{experiment_id}",
+    response_model=schemas.ScenarioLight,
+    status_code=status.HTTP_200_OK,
+    description="Get a scenario by experiment",
+    tags=["Assistant"],
+    summary="Get a scenario by experiment",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.ScenarioLight,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Scenario was not found",
+        },
+    },
+)
+async def get_by_experiment_id(
+    experiment_id: UUID4,
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> models.AssistantScenario | None:
+    if not await experiment.crud.does_experiment_belong_to_org(
+        db, org.id, experiment_id  # type: ignore
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    return await crud.get_scenario_by_experiment(
+        db, org.id, experiment_id  # type: ignore
+    )
+
+
 @router.put(
     "/scenario/{scenario_id}/experiment/{experiment_id}",
     response_model=None,

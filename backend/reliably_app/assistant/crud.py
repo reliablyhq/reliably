@@ -23,6 +23,7 @@ __all__ = [
     "get_scenarios",
     "store_scenario",
     "store_scenario_experiment",
+    "get_scenario_by_experiment",
 ]
 logger = logging.getLogger("reliably_app")
 
@@ -157,6 +158,18 @@ async def count_scenarios(db: AsyncSession, org_id: UUID4) -> int:
             )
         )
     ).scalar_one()
+
+
+async def get_scenario_by_experiment(
+    db: AsyncSession, org_id: UUID4, experiment_id: UUID4
+) -> models.AssistantScenario | None:
+    results = await db.execute(
+        select(models.AssistantScenario)
+        .where(models.AssistantScenario.org_id == str(org_id))
+        .where(models.AssistantScenario.experiment_id.is_not(None))
+        .where(models.AssistantScenario.experiment_id == str(experiment_id))
+    )
+    return results.scalars().first()
 
 
 async def get_scenarios(
