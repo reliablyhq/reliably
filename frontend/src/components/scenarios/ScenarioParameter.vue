@@ -65,7 +65,7 @@
       </p>
       <p
         class="AiDialogItem__help"
-        v-if="parameter.parameter.type === 'object'"
+        v-else-if="parameter.parameter.type === 'object'"
       >
         Expected parameter type: <strong>JSON object or array</strong>. Use
         shift + enter for a new line. Enter to submit.
@@ -88,7 +88,7 @@ import { toRefs, ref, computed, watch, onMounted } from "vue";
 
 import type { UiScenarioParameter } from "@/types/scenarios";
 
-import { breakableName } from "@/utils/strings";
+import { breakableName, isStringSerializedJson } from "@/utils/strings";
 
 const props = defineProps<{
   parameter: UiScenarioParameter;
@@ -141,11 +141,7 @@ const isJSONInvalid = ref<boolean>(false);
 
 function submitParameter() {
   if (parameter.value.parameter.type === "object") {
-    try {
-      JSON.parse(value.value);
-    } catch (e) {
-      isJSONInvalid.value = true;
-    }
+    isJSONInvalid.value = isStringSerializedJson(value.value);
   }
   if (isJSONInvalid.value === false) {
     if (wasReactivated.value) {
