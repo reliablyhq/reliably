@@ -334,6 +334,7 @@ import {
 } from "@/stores/scenarios";
 import { template, fetchActionTemplate } from "@/stores/templates";
 import { importExperiment } from "@/stores/experiments";
+import { integrations, fetchIntegrations } from "@/stores/integrations";
 
 import SuggestionItem from "@/components/scenarios/SuggestionItem.vue";
 import ScenarioParamater from "@/components/scenarios/ScenarioParameter.vue";
@@ -357,6 +358,7 @@ import type {
   Extension,
 } from "@/types/experiments";
 import type { Template } from "@/types/templates";
+import type { Integration } from "@/types/integrations";
 import type { BuilderWorkflow, TemplateActivity } from "@/types/ui-types";
 
 const localMode = ref<boolean>(true);
@@ -366,6 +368,13 @@ const aiDialogContent = ref<HTMLElement | null>(null);
 const questionButton = ref<HTMLElement | null>(null);
 const tagsButton = ref<HTMLElement | null>(null);
 const warningButton = ref<HTMLElement | null>(null);
+
+const hasChatGpt = ref<boolean>(false);
+async function lookForChatGpt() {
+  let page: number = 1;
+  let ints = useStore(integrations);
+  await fetchIntegrations(1);
+}
 
 const s = useStore(scenario);
 
