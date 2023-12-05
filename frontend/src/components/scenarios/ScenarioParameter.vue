@@ -48,9 +48,9 @@
       >
         Values used for similarly named parameters:
         <button
-          v-for="item in history"
-          :key="item"
-          @click.prevent="setValue(item)"
+          v-for="(item, index) in history"
+          :key="index"
+          @click.prevent="setValue(typedToString(item))"
           class="scenarioParameter__historyItem"
         >
           {{ item }}
@@ -74,7 +74,7 @@ const props = defineProps<{
   parameter: UiScenarioParameter;
   itemIndex: number;
   paramIndex: number;
-  history?: string[] | null | undefined;
+  history?: (string | number | boolean | object)[] | null | undefined;
 }>();
 
 const { parameter, itemIndex, paramIndex, history } = toRefs(props);
@@ -82,7 +82,7 @@ const { parameter, itemIndex, paramIndex, history } = toRefs(props);
 const emit = defineEmits<{
   (
     e: "update-parameter",
-    value: string,
+    value: string | number | boolean | object,
     key: string,
     itemIndex: number,
     paramIndex: number,
@@ -103,7 +103,7 @@ function submitParameter() {
   if (wasReactivated.value) {
     emit(
       "update-parameter",
-      value.value,
+      stringToTyped(value.value),
       parameter.value.parameter.key,
       itemIndex.value,
       paramIndex.value,
@@ -112,7 +112,7 @@ function submitParameter() {
   } else {
     emit(
       "update-parameter",
-      value.value,
+      stringToTyped(value.value),
       parameter.value.parameter.key,
       itemIndex.value,
       paramIndex.value
@@ -137,6 +137,50 @@ function updateTextareaHeight() {
   if (input.value) {
     input.value.style.height = "5px";
     input.value.style.height = input.value.scrollHeight + "px";
+  }
+}
+
+function stringToTyped(value: string): string | number | boolean | object {
+  const t = parameter.value.parameter.type;
+  if (t === "string") {
+    return value;
+  } else if (t === "boolean") {
+    if (value === "true") {
+      return true;
+    } else if (value === "false") {
+      return false;
+    } else {
+      return false;
+    }
+  } else if (t === "float" || t === "number") {
+    return parseFloat(value);
+  } else if (t === "integer") {
+    return parseInt(value);
+  } else if (t === "object") {
+    return JSON.parse(value);
+  } else {
+    return value;
+  }
+}
+
+function typedToString(value: string | number | boolean | object): string {
+  const t = parameter.value.parameter.type;
+  if (t === "string") {
+    return value as string;
+  } else if (t === "boolean") {
+    if (value === true) {
+      return "true";
+    } else if (value === false) {
+      return "false";
+    } else {
+      return "false";
+    }
+  } else if (t === "float" || t === "number" || t === "integer") {
+    return value.toString();
+  } else if (t === "object") {
+    return JSON.stringify(value);
+  } else {
+    return value.toString();
   }
 }
 

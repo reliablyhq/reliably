@@ -341,6 +341,7 @@ import type {
   ScenarioQuery,
   UiScenarioParameter,
   UiScenarioActivity,
+  ParameterHistory,
 } from "@/types/scenarios";
 import type {
   ExperimentDefinition,
@@ -493,7 +494,7 @@ const parametersArray = ref<UiScenarioActivity[]>([]);
 const currentSuggestion = ref<UiScenarioActivity | null>(null);
 const displayedSuggestions = ref<UiScenarioActivity[]>([]);
 const displayedParameters = ref<UiScenarioParameter[]>([]);
-const parametersHistory = ref<{ [key: string]: string[] }>({});
+const parametersHistory = ref<ParameterHistory>({});
 
 function populateParametersArray() {
   let activityCounter: number = 0;
@@ -564,7 +565,7 @@ function addNextParameter() {
 }
 
 function handleParameter(
-  value: string,
+  value: string | number | boolean | object,
   key: string,
   itemIndex: number,
   paramIndex: number,
