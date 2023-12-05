@@ -53,7 +53,7 @@
           @click.prevent="setValue(item)"
           class="scenarioParameter__historyItem"
         >
-          {{ item }}
+          {{ trimString(item, 64) }}
         </button>
       </p>
       <p
@@ -88,7 +88,11 @@ import { toRefs, ref, computed, watch, onMounted } from "vue";
 
 import type { UiScenarioParameter } from "@/types/scenarios";
 
-import { breakableName, isStringSerializedJson } from "@/utils/strings";
+import {
+  breakableName,
+  isStringSerializedJson,
+  trimString,
+} from "@/utils/strings";
 
 const props = defineProps<{
   parameter: UiScenarioParameter;
