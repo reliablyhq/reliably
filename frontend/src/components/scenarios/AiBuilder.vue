@@ -291,14 +291,20 @@
               </button>
             </li>
             <li>
-              <button class="button button--creative button--large">
+              <a
+                :href="`/experiments/workflows/build/?edit=${returnedId}`"
+                class="button button--creative button--large"
+              >
                 Edit experiment
-              </button>
+              </a>
             </li>
             <li>
-              <button class="button button--light button--large">
+              <a
+                :href="`/experiments/view/?id=${returnedId}`"
+                class="button button--light button--large"
+              >
                 View experiment
-              </button>
+              </a>
             </li>
           </ul>
         </div>
@@ -715,6 +721,8 @@ async function buildMethod() {
   }
 }
 
+const returnedId = ref<string>("");
+
 async function saveExperiment() {
   isExperimentSaving.value = true;
   title.value!.setAttribute("disabled", "");
@@ -726,7 +734,7 @@ async function saveExperiment() {
   let experimentId: string | undefined = undefined;
   if (localMode.value) {
     console.log(e.value);
-    experimentId = "9";
+    experimentId = "7";
   } else {
     experimentId = await importExperiment(
       { experiment: JSON.stringify(e.value) },
@@ -735,6 +743,7 @@ async function saveExperiment() {
     );
   }
   if (experimentId) {
+    returnedId.value = experimentId;
     await setScenarioExperiment(s.value!.id, experimentId);
     isExperimentSaving.value = false;
     isExperimentSaved.value = true;
