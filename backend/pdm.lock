@@ -5,7 +5,7 @@
 groups = ["default", "cleaner", "dev", "gcp", "onpremise", "publisher", "bot_slack"]
 strategy = ["cross_platform"]
 lock_version = "4.4"
-content_hash = "sha256:ce1c479b80886cf4266d65f710561152b7a2b67527b056a970eb459f4229b199"
+content_hash = "sha256:7ba0d879f02f868251cbb6bf359c577ed64b31fdc9372e59629c2e81e280d6fc"
 
 [[package]]
 name = "alembic"
