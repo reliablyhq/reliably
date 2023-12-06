@@ -1,11 +1,6 @@
 import logging
 import textwrap
-from typing import (
-    Any,
-    AsyncIterable,
-    Dict,
-    List,
-)
+from typing import Any, AsyncIterable, Dict, List
 
 import orjson
 from magentic import (
