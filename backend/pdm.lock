@@ -5,7 +5,7 @@
 groups = ["default", "cleaner", "dev", "gcp", "onpremise", "publisher", "bot_slack"]
 strategy = ["cross_platform"]
 lock_version = "4.4"
-content_hash = "sha256:7ba0d879f02f868251cbb6bf359c577ed64b31fdc9372e59629c2e81e280d6fc"
+content_hash = "sha256:ce1c479b80886cf4266d65f710561152b7a2b67527b056a970eb459f4229b199"
 
 [[package]]
 name = "alembic"
@@ -683,7 +683,7 @@ files = [
 
 [[package]]
 name = "google-auth"
-version = "2.24.0"
+version = "2.25.1"
 requires_python = ">=3.7"
 summary = "Google Authentication Library"
 dependencies = [
@@ -692,8 +692,8 @@ dependencies = [
     "rsa<5,>=3.1.4",
 ]
 files = [
-    {file = "google-auth-2.24.0.tar.gz", hash = "sha256:2ec7b2a506989d7dbfdbe81cb8d0ead8876caaed14f86d29d34483cbe99c57af"},
-    {file = "google_auth-2.24.0-py2.py3-none-any.whl", hash = "sha256:9b82d5c8d3479a5391ea0a46d81cca698d328459da31d4a459d4e901a5d927e0"},
+    {file = "google-auth-2.25.1.tar.gz", hash = "sha256:d5d66b8f4f6e3273740d7bb73ddefa6c2d1ff691704bd407d51c6b5800e7c97b"},
+    {file = "google_auth-2.25.1-py2.py3-none-any.whl", hash = "sha256:dfd7b44935d498e106c08883b2dac0ad36d8aa10402a6412e9a1c9d74b4773f1"},
 ]
 
 [[package]]
@@ -1166,7 +1166,7 @@ files = [
 
 [[package]]
 name = "magentic"
-version = "0.12.0"
+version = "0.13.0"
 requires_python = ">=3.10,<4.0"
 summary = "Seamlessly integrate LLMs as Python functions"
 dependencies = [
@@ -1175,8 +1175,8 @@ dependencies = [
     "pydantic>=2.0.0",
 ]
 files = [
-    {file = "magentic-0.12.0-py3-none-any.whl", hash = "sha256:fc28e05e8bc6d3d4264ce7241b681c8e067240ce272bab75b026e7abd2ed366f"},
-    {file = "magentic-0.12.0.tar.gz", hash = "sha256:a1ef6dd2a6752001b2738abf050cf64e5006f62394a1fade29b17561494e37b3"},
+    {file = "magentic-0.13.0-py3-none-any.whl", hash = "sha256:9ba6f65fedb69cda81750d7756c3fcacdbd1bb2a74e47159971d5c9ae8d95819"},
+    {file = "magentic-0.13.0.tar.gz", hash = "sha256:93dda609a7ebb69ef788643096479d09ce0ba0480964a069dc90052f7b520fc8"},
 ]
 
 [[package]]
