@@ -102,7 +102,7 @@
       </div>
       <div
         class="AiDialogItem AiDialogItem--hidden"
-        v-else-if="assistantIntegrationsList.length > 1"
+        v-if="assistantIntegrationsList.length > 1"
       >
         <div class="AiDialogItem__icon">
           <div class="AiIcon AiIcon--small"></div>
@@ -556,9 +556,7 @@ const isIntegrationCreating = ref<boolean>(false);
 async function submitOpenAiKey() {
   if (secretKey.value !== "") {
     isSecretInvalid.value = false;
-    console.log("secret is valid");
     isIntegrationCreating.value = true;
-    console.log("submit OpenAI key");
     const d: string = dayjs().format("YYYY-MM-DDTHH:mm:ssZ");
     const int: Integration = {
       name: "Assistant integration - " + d,
@@ -582,8 +580,12 @@ async function submitOpenAiKey() {
       },
     };
     const newIntegration = await createIntegration(int, true);
-    if (newIntegration) {
+    if (localMode.value) {
+      assistantId.value = "azerty";
+      revealPromptWrapper();
+    } else if (newIntegration) {
       assistantId.value = newIntegration.id!;
+      revealPromptWrapper();
     }
     isIntegrationCreating.value = false;
   } else {
