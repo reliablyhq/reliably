@@ -38,18 +38,28 @@
           <div class="AiIcon AiIcon--small"></div>
         </div>
         <div class="AiDialogItem__content">
+          <p class="AiDialogItem__message">
+            You don't have an Assistant integration set up yet. Reliably
+            Assistant requires an OpenAI account. Let's set up the
+            integration now.
+          </p>
+        </div>
+      </div>
+      <div
+        class="AiDialogItem AiDialogItem--hidden"
+        v-if="isIntegrationRequired"
+      >
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
           <form
             class="AiDialogItem__form"
             :class="{ 'AiDialogItem__form--error': isSecretInvalid }"
             @keyup.enter.prevent="submitOpenAiKey"
           >
             <div class="AiDialogItem__inputWrapper">
-              <p class="AiDialogItem__message">
-                You don't have an Assistant integration set up yet. Reliably
-                Assistant requires an OpenAI account. Let's set up the
-                integration now.
-              </p>
-              <label class="screen-reader-text" for="aiDialogQuestion">
+              <label for="aiDialogQuestion">
                 OpenAI secret key
               </label>
               <div class="promptWrapper">
@@ -68,7 +78,7 @@
                   ref="secretKeyButton"
                 >
                   ↵
-                  <span class="screen-reader-text">Submit question</span>
+                  <span class="screen-reader-text">Submit OpenAI key</span>
                 </button>
               </div>
               <p class="AiDialogItem__help">
@@ -92,7 +102,7 @@
       </div>
       <div
         class="AiDialogItem AiDialogItem--hidden"
-        v-else-if="assistantIntegrationsList.length > 1"
+        v-if="assistantIntegrationsList.length > 1"
       >
         <div class="AiDialogItem__icon">
           <div class="AiIcon AiIcon--small"></div>
@@ -547,7 +557,6 @@ async function submitOpenAiKey() {
   if (secretKey.value !== "") {
     isSecretInvalid.value = false;
     isIntegrationCreating.value = true;
-    console.log("submit OpenAI key");
     const d: string = dayjs().format("YYYY-MM-DDTHH:mm:ssZ");
     const int: Integration = {
       name: "Assistant integration - " + d,
@@ -571,8 +580,12 @@ async function submitOpenAiKey() {
       },
     };
     const newIntegration = await createIntegration(int, true);
-    if (newIntegration) {
+    if (localMode.value) {
+      assistantId.value = "azerty";
+      revealPromptWrapper();
+    } else if (newIntegration) {
       assistantId.value = newIntegration.id!;
+      revealPromptWrapper();
     }
     isIntegrationCreating.value = false;
   } else {
