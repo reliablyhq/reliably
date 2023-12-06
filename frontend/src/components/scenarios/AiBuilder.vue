@@ -81,6 +81,12 @@
                   <span class="screen-reader-text">Submit OpenAI key</span>
                 </button>
               </div>
+              <p
+                v-if="isSecretStored"
+                class="AiDialogItem__help AiDialogItem__help--good"
+              >
+                <LockIcon /> Your OpenAI key is now safely stored!
+              </p>
               <p class="AiDialogItem__help">
                 Reliably Assistant uses ChatGPT-4 1106 Preview ("ChatGPT-4
                 Turbo"). Using the Assistant does not result in additional
@@ -456,6 +462,7 @@ import ScenarioParamater from "@/components/scenarios/ScenarioParameter.vue";
 import ScenarioActivityInfo from "@/components/scenarios/ScenarioActivityInfo.vue";
 
 import LoaderPuff from "@/components/svg/LoaderPuff.vue";
+import LockIcon from "@/components/svg/LockIcon.vue";
 import XIcon from "@/components/svg/XIcon.vue";
 import type {
   ScenarioItem,
@@ -553,6 +560,7 @@ const secretKeyInput = ref<HTMLElement | null>(null);
 const secretKey = ref<string>("");
 const isSecretInvalid = ref<boolean>(false);
 const isIntegrationCreating = ref<boolean>(false);
+const isSecretStored = ref<boolean>(false);
 async function submitOpenAiKey() {
   if (secretKey.value !== "") {
     isSecretInvalid.value = false;
@@ -587,6 +595,9 @@ async function submitOpenAiKey() {
       assistantId.value = newIntegration.id!;
       revealPromptWrapper();
     }
+    secretKey.value = secretKey.value.replace(/./g, '•');
+    secretKeyInput.value!.setAttribute("disabled", "");
+    isSecretStored.value = true;
     isIntegrationCreating.value = false;
   } else {
     isSecretInvalid.value = true;
@@ -1353,6 +1364,15 @@ function handleAssistantClose() {
 
         &--error {
           color: var(--statusColor-ko);
+        }
+
+        &--good {
+          color: var(--statusColor-ok);
+
+          svg {
+            height: 1.6rem;
+            margin-top: .2rem;
+          }
         }
       }
 
