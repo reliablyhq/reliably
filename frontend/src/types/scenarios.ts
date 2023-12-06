@@ -18,6 +18,7 @@ export interface Scenario {
 export interface ScenarioQuery {
   question: string;
   tags: string[];
+  environment_id: string;
 }
 
 export interface ScenarioItem {

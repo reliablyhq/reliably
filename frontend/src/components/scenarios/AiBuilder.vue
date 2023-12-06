@@ -32,13 +32,56 @@
       </div>
       <div
         class="AiDialogItem AiDialogItem--hidden"
-        v-if="!hasAssistantIntegration"
+        v-if="isIntegrationRequired"
       >
         <div class="AiDialogItem__icon">
           <div class="AiIcon AiIcon--small"></div>
         </div>
         <div class="AiDialogItem__content">
-          <p>No assistant</p>
+          <form
+            class="AiDialogItem__form"
+            @keyup.enter.prevent="submitOpenAiKey"
+          >
+            <div class="AiDialogItem__inputWrapper">
+              <p class="AiDialogItem__message">
+                You don't have an Assistant integration set up yet. Reliably
+                Assistant requires an OpenAI account. Let's set up the
+                integration now.
+              </p>
+              <label class="screen-reader-text" for="aiDialogQuestion">
+                OpenAI secret key
+              </label>
+              <div class="promptWrapper">
+                <textarea
+                  class="AiDialogItem__input"
+                  name="aiSecretKey"
+                  v-model="secretKey"
+                  :style="`height: ${secretKeyHeight}px`"
+                  ref="secretKeyInput"
+                  data-enable-grammarly="false"
+                  @keydown.enter.prevent
+                />
+                <button
+                  class="promptButton"
+                  @click.prevent="submitOpenAiKey"
+                  ref="secretKeyButton"
+                >
+                  ↵
+                  <span class="screen-reader-text">Submit question</span>
+                </button>
+              </div>
+              <p class="AiDialogItem__help">
+                Reliably Assistant uses ChatGPT-4 1106 Preview ("ChatGPT-4
+                Turbo"). Using the Assistant does not result in additional
+                billing from Reliably but uses OpenAI tokens.
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="AiDialogItem" v-if="isIntegrationCreating">
+        <div class="AiDialogItem__loader">
+          <LoaderPuff />
         </div>
       </div>
       <div
@@ -201,7 +244,7 @@
         <ol class="list-reset AiDialog__suggestions">
           <li v-for="(item, index) in s.suggestion.items" :key="item.name">
             <SuggestionItem
-              :item="item"
+              :item="(item as ScenarioItem)"
               :index="index"
               :total="s.suggestion.items.length"
             />
@@ -385,7 +428,11 @@ import {
 } from "@/stores/scenarios";
 import { template, fetchActionTemplate } from "@/stores/templates";
 import { importExperiment } from "@/stores/experiments";
-import { integrations, fetchIntegrations } from "@/stores/integrations";
+import {
+  integrations,
+  fetchIntegrations,
+  createIntegration,
+} from "@/stores/integrations";
 
 import SuggestionItem from "@/components/scenarios/SuggestionItem.vue";
 import ScenarioParamater from "@/components/scenarios/ScenarioParameter.vue";
@@ -424,6 +471,7 @@ const warningButton = ref<HTMLElement | null>(null);
 const hasAssistantIntegration = computed<boolean>(() => {
   return assistantIntegrationsList.value.length > 0;
 });
+const isIntegrationRequired = ref<boolean>(false);
 const assistantIntegrationsList = ref<Integration[]>([]);
 const intsTotal = ref<number>(0);
 const intsArray = ref<number[]>([]);
@@ -467,13 +515,52 @@ async function lookForMoreAssistantIntegrations() {
     });
   }
   if (assistantIntegrationsList.value.length === 0) {
-    // Create one
+    isIntegrationRequired.value = true;
+    nextTick(() => {
+      secretKeyInput.value!.focus();
+    });
   } else if (assistantIntegrationsList.value.length === 1) {
     assistantEnvironmentId.value =
       assistantIntegrationsList.value[0].environment_id!;
     promptWrapper.value!.classList.remove("AiDialogItem--hidden");
-  } else {
-    // Select one
+  }
+  // assistantIntegrationsList.value.length > 1 is handled in the template
+}
+
+const secretKeyInput = ref<HTMLElement | null>(null);
+const secretKey = ref<string>("");
+const isIntegrationCreating = ref<boolean>(false);
+async function submitOpenAiKey() {
+  if (secretKey.value !== "") {
+    isIntegrationCreating.value = true;
+    console.log("submit OpenAI key");
+    const d: string = dayjs().format("YYYY-MM-DDTHH:mm:ssZ");
+    const int: Integration = {
+      name: "Assistant integration - " + d,
+      provider: "assistant",
+      vendor: "reliably",
+      environment: {
+        name: "openai",
+        envvars: [
+          {
+            var_name: "OPENAI_MODEL",
+            value: "gpt-4-1106-preview",
+          },
+        ],
+        secrets: [
+          {
+            key: "openai-key",
+            var_name: "OPENAI_API_KEY",
+            value: secretKey.value,
+          },
+        ],
+      },
+    };
+    const newIntegration = await createIntegration(int, true);
+    if (newIntegration) {
+      assistantEnvironmentId.value = newIntegration.environment_id!;
+    }
+    isIntegrationCreating.value = true;
   }
 }
 
@@ -571,6 +658,7 @@ async function sendQuery() {
   const query: ScenarioQuery = {
     question: prompt.value,
     tags: tags.value,
+    environment_id: assistantEnvironmentId.value,
   };
   if (localMode.value) {
     await fetchScenario("1", true);
@@ -671,7 +759,7 @@ function addNextParameter() {
     shouldProceed = true;
   }
   if (shouldProceed) {
-    //L et's get next parameter in current suggestion
+    // Let's get next parameter in current suggestion
     const next = currentSuggestion.value!.parameters.shift();
     displayedSuggestions.value[
       displayedSuggestions.value.length - 1
@@ -877,6 +965,18 @@ function updatePromptHeight() {
 }
 watch(prompt, () => {
   updatePromptHeight();
+});
+
+const secretKeyHeight = ref<number>(0);
+function updateSecretKeyHeight() {
+  if (secretKeyInput.value) {
+    secretKeyInput.value.style.height = "5px";
+    secretKeyInput.value.style.height =
+      secretKeyInput.value.scrollHeight + "px";
+  }
+}
+watch(secretKey, () => {
+  updateSecretKeyHeight();
 });
 
 const title = ref<HTMLElement | null>(null);
