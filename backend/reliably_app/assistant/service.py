@@ -20,6 +20,7 @@ from reliably_app.dependencies.auth import with_user_in_org
 from reliably_app.dependencies.billing import must_be_within_billing_limits
 from reliably_app.dependencies.database import get_db
 from reliably_app.dependencies.org import valid_org
+from reliably_app.observability import span
 
 __all__ = ["router"]
 
@@ -55,36 +56,49 @@ async def scenario_new(
 ) -> models.AssistantScenario | None:
     await must_be_within_billing_limits("assistant.scenario.new", org)
 
-    async with SessionLocal() as s:
-        intg = await integration.crud.get_integration(s, query.integration_id)
+    api_key: str | None = None
 
-        if not intg:
+    with span("new-scenario"):
+        with span("lookup-openai-key-from-integration"):
+            async with SessionLocal() as s:
+                intg = await integration.crud.get_integration(
+                    s, query.integration_id
+                )
+
+                if not intg:
+                    raise HTTPException(
+                        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY
+                    )
+
+                env = await environment.crud.get_environment(
+                    s, intg.environment_id  # type: ignore
+                )
+
+                if not env:
+                    raise HTTPException(
+                        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY
+                    )
+
+                e = environment.schemas.Environment.model_validate(env)
+                for sec in e.secrets:
+                    if sec.key == "openai-key":
+                        api_key = sec.value.get_secret_value()
+                        break
+
+        if not api_key:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY
             )
 
-        env = await environment.crud.get_environment(s, intg.environment_id)  # type: ignore
+        scenario = await crud.store_scenario(
+            db, org.id, user.id, query  # type: ignore
+        )
 
-        if not env:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY
-            )
+        tasks.scenario.generate_scenario(
+            scenario.id, api_key, query.question, query.tags  # type: ignore
+        )
 
-        e = environment.schemas.Environment.model_validate(env)
-        for sec in e.secrets:
-            if sec.key == "openai-key":
-                api_key = sec.value.get_secret_value()
-                break
-
-    scenario = await crud.store_scenario(
-        db, org.id, user.id, query  # type: ignore
-    )
-
-    tasks.scenario.generate_scenario(
-        scenario.id, api_key, query.question, query.tags  # type: ignore
-    )
-
-    return scenario
+        return scenario
 
 
 @router.get(
