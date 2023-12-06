@@ -38,17 +38,27 @@
           <div class="AiIcon AiIcon--small"></div>
         </div>
         <div class="AiDialogItem__content">
+          <p class="AiDialogItem__message">
+            You don't have an Assistant integration set up yet. Reliably
+            Assistant requires an OpenAI account. Let's set up the
+            integration now.
+          </p>
+        </div>
+      </div>
+      <div
+        class="AiDialogItem AiDialogItem--hidden"
+        v-if="isIntegrationRequired"
+      >
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
           <form
             class="AiDialogItem__form"
             :class="{ 'AiDialogItem__form--error': isSecretInvalid }"
             @keyup.enter.prevent="submitOpenAiKey"
           >
             <div class="AiDialogItem__inputWrapper">
-              <p class="AiDialogItem__message">
-                You don't have an Assistant integration set up yet. Reliably
-                Assistant requires an OpenAI account. Let's set up the
-                integration now.
-              </p>
               <label for="aiDialogQuestion">
                 OpenAI secret key
               </label>
@@ -546,6 +556,7 @@ const isIntegrationCreating = ref<boolean>(false);
 async function submitOpenAiKey() {
   if (secretKey.value !== "") {
     isSecretInvalid.value = false;
+    console.log("secret is valid");
     isIntegrationCreating.value = true;
     console.log("submit OpenAI key");
     const d: string = dayjs().format("YYYY-MM-DDTHH:mm:ssZ");
