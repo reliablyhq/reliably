@@ -49,7 +49,7 @@
                 Assistant requires an OpenAI account. Let's set up the
                 integration now.
               </p>
-              <label class="screen-reader-text" for="aiDialogQuestion">
+              <label for="aiDialogQuestion">
                 OpenAI secret key
               </label>
               <div class="promptWrapper">
