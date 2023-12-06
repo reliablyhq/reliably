@@ -68,7 +68,7 @@
                   ref="secretKeyButton"
                 >
                   ↵
-                  <span class="screen-reader-text">Submit question</span>
+                  <span class="screen-reader-text">Submit OpenAI key</span>
                 </button>
               </div>
               <p class="AiDialogItem__help">
