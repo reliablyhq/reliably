@@ -51,7 +51,7 @@ type: action
 
 | Name              | Type   | Default | Required | Title         | Description               |
 | ----------------- | ------ | ------- | -------- | ------------- | ------------------------- |
-| **tags** | mapping |         | Yes      | Tags | Tags used to identify experiments to stop |
+| **tags** | string |         | Yes      | Tags | Comma separated list of tags used to identify experiments to stop |
 
 **Signature**
 
@@ -59,7 +59,7 @@ type: action
 def stop_experiments_by_tags(
         tags: Dict[str, str],
         configuration: Dict[str, Dict[str, str]] = None,
-        secrets: Dict[str, Dict[str, str]] = None) -> List[Dict[str, Any]]:
+        secrets: Union[str, Dict[str, str]] = None) -> List[Dict[str, Any]]:
     pass
 
 ```

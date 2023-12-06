@@ -298,12 +298,8 @@
     },
     "related": [
       {
-        "block": "method",
-        "name": "aws-fis-get_experiment"
-      },
-      {
         "block": "rollbacks",
-        "name": "aws-fis-stop_experiments_by_tags"
+        "name": "aws-fis-stop_experiment_by_tags"
       }
     ]
   }

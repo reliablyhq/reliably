@@ -2,8 +2,8 @@
   "metadata": {
     "name": "stop_experiments_by_tags",
     "labels": [
-      "AWS",
-      "Fault Injection Simulator"
+      "Fault Injection Simulator",
+      "AWS"
     ],
     "annotations": null
   },
@@ -15,10 +15,10 @@
         {
           "title": "Tags",
           "key": "tags",
-          "help": "Tags used to identify experiments to stop",
+          "help": "Comma separated list of tags used to identify experiments to stop",
           "placeholder": null,
-          "default": null,
-          "type": "object",
+          "default": "",
+          "type": "string",
           "required": true
         }
       ]
@@ -29,14 +29,15 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "AWS",
-        "Fault Injection Simulator"
+        "Fault Injection Simulator",
+        "AWS"
       ],
       "configuration": {
         "tags": {
           "type": "env",
           "key": "RELIABLY_PARAM_TAGS",
-          "env_var_type": "json"
+          "default": "",
+          "env_var_type": "str"
         }
       },
       "extensions": [],
@@ -44,6 +45,7 @@
         {
           "name": "stop-experiments-by-tags",
           "type": "action",
+          "background": false,
           "provider": {
             "type": "python",
             "module": "chaosaws.fis.actions",

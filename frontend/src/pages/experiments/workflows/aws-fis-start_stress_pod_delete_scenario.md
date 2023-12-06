@@ -7,8 +7,7 @@ module: chaosaws.fis.actions
 description: Run the 'EKS Stress - Pod Delete' scenario
 layout: src/layouts/ActivityLayout.astro
 related: |
-    - method:aws-fis-get_experiment
-    - rollbacks:aws-fis-stop_experiments_by_tags
+    - rollbacks:aws-fis-stop_experiment_by_tags
 ---
 
 |            |                      |
