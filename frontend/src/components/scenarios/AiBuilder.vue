@@ -466,7 +466,7 @@ import type { Template } from "@/types/templates";
 import type { Integration } from "@/types/integrations";
 import type { BuilderWorkflow, TemplateActivity } from "@/types/ui-types";
 
-const localMode = ref<boolean>(true);
+const localMode = ref<boolean>(false);
 
 const aiDialog = ref<HTMLDialogElement | null>(null);
 const aiDialogContent = ref<HTMLElement | null>(null);
