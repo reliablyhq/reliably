@@ -130,7 +130,7 @@ const AWSCATEGORIES = [
   },
   {
     name: "fis",
-    displayName: "Fault Injection Simulator",
+    displayName: "FIS",
   },
   {
     name: "iam",
