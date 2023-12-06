@@ -30,6 +30,10 @@
         autocomplete="off"
         required
       />
+      <p class="inputWrapper__help">
+        Reliably Assistant currently uses ChatGPT-4 1106 Preview (AKA ChatGPT-4
+        Turbo).
+      </p>
       <p
         v-if="!isKeyValid"
         class="inputWrapper__help inputWrapper__help--error"
@@ -42,50 +46,6 @@
           >OpenAI API key</a
         >
         is required.
-      </p>
-    </div>
-    <div
-      class="inputWrapper"
-      :class="{ 'inputWrapper--error': !isOrganizationValid }"
-    >
-      <label for="organization">
-        OpenAI organization name <span class="required">Required</span>
-      </label>
-      <input
-        type="text"
-        name="organization"
-        id="organization"
-        v-model="organization"
-        @blur="onOrganizationBlur"
-        required
-      />
-      <p
-        v-if="!isOrganizationValid"
-        class="inputWrapper__help inputWrapper__help--error"
-      >
-        An OpenAI organization name is required.
-      </p>
-    </div>
-    <div class="inputWrapper">
-      <label for="model">
-        OpenAI model <span class="required">Required</span>
-      </label>
-      <select
-        name="model"
-        id="model"
-        v-model="model"
-        @blur="onModelBlur"
-        required
-      >
-        <option value="">Select GPT model</option>
-        <option value="gpt-3.5-turbo">GPT-3.5</option>
-        <option value="gpt-4">GPT-4</option>
-      </select>
-      <p
-        v-if="!isModelValid"
-        class="inputWrapper__help inputWrapper__help--error"
-      >
-        Please select a GPT model to use.
       </p>
     </div>
     <div class="inputWrapper">
@@ -126,25 +86,7 @@ function onKeyBlur(): void {
   }
 }
 
-const organization = ref<string>("");
-const isOrganizationValid = ref<boolean>(true);
-function onOrganizationBlur(): void {
-  if (organization.value === "") {
-    isOrganizationValid.value = false;
-  } else {
-    isOrganizationValid.value = true;
-  }
-}
-
-const model = ref<string>("");
-const isModelValid = ref<boolean>(true);
-function onModelBlur(): void {
-  if (model.value === "") {
-    isModelValid.value = false;
-  } else {
-    isModelValid.value = true;
-  }
-}
+const model = ref<string>("gpt-4-1106-preview");
 
 const isCreating = ref<boolean>(false);
 const isSubmitDisabled = computed<boolean>(() => {
@@ -154,9 +96,6 @@ const isSubmitDisabled = computed<boolean>(() => {
     name.value === "" ||
     !isKeyValid.value ||
     key.value === "" ||
-    !isOrganizationValid.value ||
-    organization.value === "" ||
-    !isModelValid.value ||
     model.value === ""
   );
 });
@@ -166,8 +105,8 @@ async function create(): Promise<void> {
     isCreating.value = true;
     const int: Integration = {
       name: name.value,
-      provider: "chatgpt",
-      vendor: "openai",
+      provider: "assistant",
+      vendor: "reliably",
       environment: {
         name: "openai",
         envvars: [
@@ -181,11 +120,6 @@ async function create(): Promise<void> {
             key: "openai-key",
             var_name: "OPENAI_API_KEY",
             value: key.value,
-          },
-          {
-            key: "openai-organization",
-            var_name: "OPENAI_ORG",
-            value: organization.value,
           },
         ],
       },

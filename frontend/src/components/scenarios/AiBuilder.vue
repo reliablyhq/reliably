@@ -30,7 +30,58 @@
           </p>
         </div>
       </div>
-      <div class="AiDialogItem AiDialogItem--hidden">
+      <div
+        class="AiDialogItem AiDialogItem--hidden"
+        v-if="!hasAssistantIntegration"
+      >
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <p>No assistant</p>
+        </div>
+      </div>
+      <div
+        class="AiDialogItem AiDialogItem--hidden"
+        v-else-if="assistantIntegrationsList.length > 1"
+      >
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <form class="AiDialogItem__form">
+            <div class="AiDialogItem__inputWrapper">
+              <label for="aiDialogAssistantSelect">
+                Select an Assistant Integration
+              </label>
+              <div class="promptWrapper">
+                <select
+                  class="AiDialogItem__input AiDialogItem__input--select"
+                  name="aiDialogAssistantSelect"
+                  v-model="assistantEnvironmentId"
+                >
+                  <option
+                    v-for="int in assistantIntegrationsList"
+                    :key="int.name"
+                    :value="int.environment_id"
+                  >
+                    {{ int.name }}
+                  </option>
+                </select>
+              </div>
+              <p class="AiDialogItem__help">
+                The Assistant will use your OpenAI key declared in this
+                integration.
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div
+        class="AiDialogItem AiDialogItem--hidden"
+        v-if="assistantEnvironmentId !== ''"
+        ref="promptWrapper"
+      >
         <div class="AiDialogItem__icon">
           <div class="AiIcon AiIcon--small"></div>
         </div>
@@ -150,7 +201,7 @@
         <ol class="list-reset AiDialog__suggestions">
           <li v-for="(item, index) in s.suggestion.items" :key="item.name">
             <SuggestionItem
-              :item="(item as ScenarioItem)"
+              :item="item"
               :index="index"
               :total="s.suggestion.items.length"
             />
@@ -321,7 +372,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick, watch } from "vue";
+import { ref, computed, nextTick, watch, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
 import dayjs from "dayjs";
 
@@ -365,15 +416,65 @@ const localMode = ref<boolean>(true);
 
 const aiDialog = ref<HTMLDialogElement | null>(null);
 const aiDialogContent = ref<HTMLElement | null>(null);
+const promptWrapper = ref<HTMLElement | null>(null);
 const questionButton = ref<HTMLElement | null>(null);
 const tagsButton = ref<HTMLElement | null>(null);
 const warningButton = ref<HTMLElement | null>(null);
 
-const hasChatGpt = ref<boolean>(false);
-async function lookForChatGpt() {
-  let page: number = 1;
-  let ints = useStore(integrations);
+const hasAssistantIntegration = computed<boolean>(() => {
+  return assistantIntegrationsList.value.length > 0;
+});
+const assistantIntegrationsList = ref<Integration[]>([]);
+const intsTotal = ref<number>(0);
+const intsArray = ref<number[]>([]);
+const totalPages = ref<number>(1);
+const ints = useStore(integrations);
+const assistantEnvironmentId = ref<string>("");
+
+async function getInitialIntegrations() {
   await fetchIntegrations(1);
+  intsTotal.value = ints.value.total;
+  totalPages.value = Math.ceil(intsTotal.value / 10);
+  ints.value.integrations.forEach((int) => {
+    if (
+      int.vendor &&
+      int.vendor === "reliably" &&
+      int.provider === "assistant"
+    ) {
+      assistantIntegrationsList.value.push(int as Integration);
+    }
+  });
+  await lookForMoreAssistantIntegrations();
+}
+async function lookForMoreAssistantIntegrations() {
+  if (totalPages.value > 1) {
+    intsArray.value = Array.from(Array(totalPages.value + 1), (x, i) => i);
+    // Returns [0, 1, ..., totalPages.value]
+    intsArray.value.shift();
+    intsArray.value.shift(); // Faster than splice!
+    // Now we have [2, 3, ... totalPages.value]
+  }
+  for (let page of intsArray.value) {
+    await fetchIntegrations(page);
+    ints.value.integrations.forEach((int) => {
+      if (
+        int.vendor &&
+        int.vendor === "reliably" &&
+        int.provider === "assistant"
+      ) {
+        assistantIntegrationsList.value.push(int as Integration);
+      }
+    });
+  }
+  if (assistantIntegrationsList.value.length === 0) {
+    // Create one
+  } else if (assistantIntegrationsList.value.length === 1) {
+    assistantEnvironmentId.value =
+      assistantIntegrationsList.value[0].environment_id!;
+    promptWrapper.value!.classList.remove("AiDialogItem--hidden");
+  } else {
+    // Select one
+  }
 }
 
 const s = useStore(scenario);
@@ -389,11 +490,13 @@ const tags = ref<string[]>([]);
 const isTagsSelectionDisplayed = ref<boolean>(false);
 const isTagsWarningDisplayed = ref<boolean>(false);
 
-function openAssistant() {
+async function openAssistant() {
   if (aiDialog.value !== null) {
     aiDialog.value.showModal();
 
     document.body.classList.add("no-scroll");
+
+    await getInitialIntegrations();
 
     setTimeout(() => {
       aiDialog.value!.classList.remove("reliablyDialog--transparent");

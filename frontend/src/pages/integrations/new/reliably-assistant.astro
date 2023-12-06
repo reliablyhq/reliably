@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PageHeader from "@/components/_ui/PageHeader.astro";
-import OpenAIGPTIntegrationForm from "@/components/integrations/forms/OpenAIGPTIntegrationForm.vue";
+import ReliablyAssistantIntegrationForm from "@/components/integrations/forms/ReliablyAssistantIntegrationForm.vue";
 ---
 
 <BaseLayout
@@ -10,9 +10,8 @@ import OpenAIGPTIntegrationForm from "@/components/integrations/forms/OpenAIGPTI
 >
   <div class="container">
     <PageHeader
-      title="OpenAI GPT integration"
-      icon="openai-mark"
-      alpha={true}
+      title="Reliably Assistant integration"
+      icon="reliably-assistant"
     />
     <section class="newIntegration">
       <p class="newIntegration__intro">
@@ -24,13 +23,17 @@ import OpenAIGPTIntegrationForm from "@/components/integrations/forms/OpenAIGPTI
           <div
             class="newIntegration__infoWrapper newIntegration__infoWrapper--assistant"
           >
+            <p>Let the Assistant write experiments for you.</p>
             <p>
-              Get tips and advice from OpenAI GPT related to your current
-              experiment.
+              Ask a question, and Reliably Assistant will create a full
+              experiment. Fill in some required parameters and you're good to
+              go. Run it as-is or edit it in the builder for additional
+              fine-tuning.
             </p>
             <p>
-              Please note that as everything related to GPT and language models
-              in general, all answers from GPT should be taken with caution.
+              Using Reliably Assistant requires an OpenAI key, as the Assistant
+              uses ChatGPT-4 Turbo in the background, to provide reliable
+              results in a reasonable amount of time.
             </p>
             <p>
               <a
@@ -44,7 +47,7 @@ import OpenAIGPTIntegrationForm from "@/components/integrations/forms/OpenAIGPTI
             </p>
           </div>
         </div>
-        <OpenAIGPTIntegrationForm client:load />
+        <ReliablyAssistantIntegrationForm client:load />
       </section>
     </section>
   </div>
