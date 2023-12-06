@@ -107,13 +107,13 @@
                 <select
                   class="AiDialogItem__input AiDialogItem__input--select"
                   name="aiDialogAssistantSelect"
-                  v-model="assistantEnvironmentId"
+                  v-model="assistantId"
                   @change="revealPromptWrapper"
                 >
                   <option
                     v-for="int in assistantIntegrationsList"
                     :key="int.name"
-                    :value="int.environment_id"
+                    :value="int.id"
                   >
                     {{ int.name }}
                   </option>
@@ -129,7 +129,7 @@
       </div>
       <div
         class="AiDialogItem AiDialogItem--hidden"
-        v-if="assistantEnvironmentId !== ''"
+        v-if="assistantId !== ''"
         ref="promptWrapper"
       >
         <div class="AiDialogItem__icon">
@@ -475,16 +475,13 @@ const questionButton = ref<HTMLElement | null>(null);
 const tagsButton = ref<HTMLElement | null>(null);
 const warningButton = ref<HTMLElement | null>(null);
 
-const hasAssistantIntegration = computed<boolean>(() => {
-  return assistantIntegrationsList.value.length > 0;
-});
 const isIntegrationRequired = ref<boolean>(false);
 const assistantIntegrationsList = ref<Integration[]>([]);
 const intsTotal = ref<number>(0);
 const intsArray = ref<number[]>([]);
 const totalPages = ref<number>(1);
 const ints = useStore(integrations);
-const assistantEnvironmentId = ref<string>("");
+const assistantId = ref<string>("");
 
 async function getInitialIntegrations() {
   await fetchIntegrations(1);
@@ -527,8 +524,8 @@ async function lookForMoreAssistantIntegrations() {
       secretKeyInput.value!.focus();
     });
   } else if (assistantIntegrationsList.value.length === 1) {
-    assistantEnvironmentId.value =
-      assistantIntegrationsList.value[0].environment_id!;
+    assistantId.value =
+      assistantIntegrationsList.value[0].id!;
     nextTick(() => {
       input.value!.focus();
     })
@@ -575,7 +572,7 @@ async function submitOpenAiKey() {
     };
     const newIntegration = await createIntegration(int, true);
     if (newIntegration) {
-      assistantEnvironmentId.value = newIntegration.environment_id!;
+      assistantId.value = newIntegration.id!;
     }
     isIntegrationCreating.value = false;
   } else {
@@ -677,7 +674,7 @@ async function sendQuery() {
   const query: ScenarioQuery = {
     question: prompt.value,
     tags: tags.value,
-    environment_id: assistantEnvironmentId.value,
+    integration_id: assistantId.value,
   };
   if (localMode.value) {
     await fetchScenario("1", true);
