@@ -76,7 +76,7 @@ export const fetchIntegrations = async (page: number) => {
   }
 };
 
-export const createIntegration = async (integration: Integration) => {
+export const createIntegration = async (integration: Integration, inPlace?: boolean) => {
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/integrations`;
   try {
@@ -94,8 +94,12 @@ export const createIntegration = async (integration: Integration) => {
       throw new Error(response.statusText);
     } else {
       const newIntegration: Integration = await response.json();
-      // window.location.assign(`/environments/view/?id=${newEnvironment.id}`);
-      window.location.assign("/integrations/");
+      if (inPlace !== undefined && inPlace === true) {
+        return newIntegration;
+      } else {
+        // window.location.assign(`/environments/view/?id=${newEnvironment.id`);
+        window.location.assign("/integrations/");
+      }
     }
   } catch (e) {
     const n: Notification = {

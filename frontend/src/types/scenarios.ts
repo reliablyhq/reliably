@@ -18,6 +18,7 @@ export interface Scenario {
 export interface ScenarioQuery {
   question: string;
   tags: string[];
+  environment_id: string;
 }
 
 export interface ScenarioItem {
@@ -32,7 +33,7 @@ export interface ScenarioItem {
 export interface ScenarioItemParameter {
   key: string;
   title: string;
-  type: string;
+  type: "string" | "integer" | "float" | "number" | "boolean" | "object";
   required: boolean;
 }
 
@@ -41,5 +42,19 @@ export interface UiScenarioParameter {
   item_ref: string;
   item_type: string;
   parameter: ScenarioItemParameter;
-  user_value: string | null;
+  user_value: string | number | boolean | object | null;
+}
+
+export interface UiScenarioActivity {
+  name: string;
+  type: string;
+  count: number;
+  parameters: UiScenarioParameter[];
+}
+
+export interface ParameterHistory {
+  [key: string]: {
+    value: string | number | boolean | object;
+    type: "string" | "integer" | "float" | "number" | "boolean" | "object";
+  }[];
 }

@@ -1,9 +1,17 @@
 <template>
-  <form class="scenarioParameter" @keyup.enter.prevent="submitParameter">
+  <form
+    class="scenarioParameter"
+    :class="{
+      'scenarioParameter--inactive': !isActive,
+      'scenarioParameter--error': isJSONInvalid,
+    }"
+    @click.prevent="reactivate"
+    @keyup.enter.exact.prevent="submitParameter"
+  >
     <div class="scenarioParameter__inputWrapper">
       <label
         class="scenarioParameterLabel"
-        :for="`scenarioParameterInput-${index}`"
+        :for="`scenarioParameterInput-${itemIndex}-${paramIndex}`"
       >
         <span class="scenarioParameterLabel__title">{{
           parameter.parameter.title
@@ -15,18 +23,18 @@
         >&nbsp;
         <span
           class="scenarioParameterLabel__item"
-          v-html="breakableName"
+          v-html="breakableName(parameter.item_name)"
         ></span>
       </label>
       <div class="promptWrapper">
         <textarea
           class="scenarioParameter__input"
-          :name="`scenarioParameterInput-${index}`"
+          :name="`scenarioParameterInput-${itemIndex}-${paramIndex}`"
           v-model="value"
           :style="`height: ${textareaHeight}px`"
           ref="input"
           data-enable-grammarly="false"
-          @keydown.enter.prevent
+          @keydown.enter.exact.prevent
         />
         <button
           class="promptButton"
@@ -34,37 +42,144 @@
           ref="questionButton"
         >
           ↵
-          <span class="screen-reader-text">Submit question</span>
+          <span class="screen-reader-text">Submit parameter</span>
         </button>
       </div>
-      <p class="AiDialogItem__help">
-        Expected parameter type: {{ parameter.parameter.type }}
+      <p v-if="isActive && filteredHistory.length" class="AiDialogItem__help">
+        Values used for similarly named parameters:
+        <button
+          v-for="item in filteredHistory"
+          :key="item"
+          @click.prevent="setValue(item)"
+          class="scenarioParameter__historyItem"
+        >
+          {{ trimString(item, 64) }}
+        </button>
+      </p>
+      <p
+        class="AiDialogItem__help"
+        v-if="parameter.parameter.type === 'boolean'"
+      >
+        Expected parameter type: <strong>boolean</strong>. Type 'true' or
+        'false'. All other values will be considered as a boolean 'false'.
+      </p>
+      <p
+        class="AiDialogItem__help"
+        v-else-if="parameter.parameter.type === 'object'"
+      >
+        Expected parameter type: <strong>JSON object or array</strong>. Use
+        shift + enter for a new line. Enter to submit.
+      </p>
+      <p class="AiDialogItem__help" v-else>
+        Expected parameter type: <strong>{{ parameter.parameter.type }}</strong>
+      </p>
+      <p
+        class="AiDialogItem__help AiDialogItem__help--error"
+        v-if="isJSONInvalid"
+      >
+        Input is not valid JSON.
       </p>
     </div>
   </form>
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, watch, computed, onMounted } from "vue";
+import { toRefs, ref, computed, watch, onMounted, nextTick } from "vue";
 
 import type { UiScenarioParameter } from "@/types/scenarios";
 
+import {
+  breakableName,
+  isStringSerializedJson,
+  trimString,
+} from "@/utils/strings";
+
 const props = defineProps<{
   parameter: UiScenarioParameter;
-  index: number;
+  itemIndex: number;
+  paramIndex: number;
+  history?:
+    | {
+        value: string | number | boolean | object;
+        type: "string" | "integer" | "float" | "number" | "boolean" | "object";
+      }[]
+    | null
+    | undefined;
 }>();
 
-const { parameter, index } = toRefs(props);
+const { parameter, itemIndex, paramIndex, history } = toRefs(props);
 
 const emit = defineEmits<{
-  (e: "update-parameter", value: string, index: number): void;
+  (
+    e: "update-parameter",
+    value: string | number | boolean | object,
+    key: string,
+    itemIndex: number,
+    paramIndex: number,
+    reactivated?: boolean
+  ): void;
 }>();
 
+const isActive = ref<boolean>(false);
+const wasReactivated = ref<boolean>(false);
 const value = ref<string>("");
 
+function setValue(v: string) {
+  value.value = v;
+  input.value?.focus();
+  nextTick(() => {
+    updateTextareaHeight();
+  });
+}
+
+const filteredHistory = computed<string[]>(() => {
+  const filtered: string[] = [];
+  if (history && history.value && history.value.length) {
+    history.value.forEach((h) => {
+      if (h.type === parameter.value.parameter.type) {
+        filtered.push(typedToString(h.value));
+      }
+    });
+  }
+  return filtered;
+});
+
+const isJSONInvalid = ref<boolean>(false);
+
 function submitParameter() {
-  emit("update-parameter", value.value, index.value);
-  input.value!.setAttribute("disabled", "");
+  if (parameter.value.parameter.type === "object") {
+    isJSONInvalid.value = !isStringSerializedJson(value.value);
+  }
+  if (isJSONInvalid.value === false) {
+    if (wasReactivated.value) {
+      emit(
+        "update-parameter",
+        stringToTyped(value.value),
+        parameter.value.parameter.key,
+        itemIndex.value,
+        paramIndex.value,
+        true
+      );
+    } else {
+      emit(
+        "update-parameter",
+        stringToTyped(value.value),
+        parameter.value.parameter.key,
+        itemIndex.value,
+        paramIndex.value
+      );
+    }
+    input.value!.setAttribute("disabled", "");
+    isActive.value = false;
+  }
+}
+
+function reactivate() {
+  if (!isActive.value) {
+    isActive.value = true;
+    wasReactivated.value = true;
+    input.value!.removeAttribute("disabled");
+  }
 }
 
 // Utils
@@ -77,17 +192,56 @@ function updateTextareaHeight() {
   }
 }
 
+function stringToTyped(value: string): string | number | boolean | object {
+  const t = parameter.value.parameter.type;
+  if (t === "string") {
+    return value;
+  } else if (t === "boolean") {
+    if (value === "true") {
+      return true;
+    } else if (value === "false") {
+      return false;
+    } else {
+      return false;
+    }
+  } else if (t === "float" || t === "number") {
+    return parseFloat(value);
+  } else if (t === "integer") {
+    return parseInt(value);
+  } else if (t === "object") {
+    return JSON.parse(value);
+  } else {
+    return value;
+  }
+}
+
+function typedToString(value: string | number | boolean | object): string {
+  const t = parameter.value.parameter.type;
+  if (t === "string") {
+    return value as string;
+  } else if (t === "boolean") {
+    if (value === true) {
+      return "true";
+    } else if (value === false) {
+      return "false";
+    } else {
+      return "false";
+    }
+  } else if (t === "float" || t === "number" || t === "integer") {
+    return value.toString();
+  } else if (t === "object") {
+    return JSON.stringify(value);
+  } else {
+    return value.toString();
+  }
+}
+
 watch(value, () => {
   updateTextareaHeight();
 });
 
-const breakableName = computed<string>(() => {
-  return parameter.value.item_name
-    .replaceAll("_", "_<wbr>")
-    .replaceAll("-", "-<wbr>");
-});
-
 onMounted(() => {
+  isActive.value = true;
   input.value?.focus();
 });
 </script>
@@ -95,6 +249,26 @@ onMounted(() => {
 <style lang="scss" scoped>
 .scenarioParameter {
   position: relative;
+
+  &--inactive {
+    cursor: pointer;
+    opacity: 0.5;
+
+    * {
+      pointer-events: none;
+    }
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  &--error {
+    textarea {
+      outline: 0.3rem solid var(--statusColor-ko);
+      outline-offset: 0.2rem;
+    }
+  }
 
   .scenarioParameterLabel {
     color: var(--text-color-dim);
@@ -194,6 +368,30 @@ onMounted(() => {
     font-family: var(--body-font);
     font-size: 2.4rem;
     line-height: 1.5;
+  }
+
+  &__historyItem {
+    all: unset;
+
+    cursor: pointer;
+
+    color: var(--blue-500);
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:not(:last-child) {
+      &::after {
+        content: ", ";
+
+        display: inline-block;
+
+        color: var(--text-color-dim);
+        text-decoration: none !important;
+        white-space: pre;
+      }
+    }
   }
 }
 </style>

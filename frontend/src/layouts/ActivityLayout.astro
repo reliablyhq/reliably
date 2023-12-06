@@ -1,4 +1,6 @@
 ---
+import { breakableName } from "@/utils/strings";
+
 import Head from "@/components/astro/Head.astro";
 import SiteHeader from "@/components/_ui/SiteHeader.astro";
 import ActivityLogo from "@/components/starters/ActivityLogo.astro";
@@ -26,7 +28,7 @@ const image = new URL("social.png", Astro.url.origin);
 
 const templateParam = canonical.pathname.split("/")[3];
 
-const breakableName = content.name.replaceAll("_", "_<wbr>");
+const bn = breakableName(content.name);
 
 const relatedAll = await Astro.glob("../pages/experiments/workflows/*.md");
 const relatedClose = relatedAll.filter((a) => {
@@ -103,7 +105,7 @@ if (related.length < 3) {
             </span>
             <span class="activity__type">{content.category}</span>
           </div>
-          <h1 set:html={breakableName}></h1>
+          <h1 set:html={bn}></h1>
           <p class="activity__description">{content.description}</p>
           <div class="activity__try">
             <button class="button button--light" id="openDetails">

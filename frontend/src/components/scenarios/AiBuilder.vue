@@ -30,7 +30,108 @@
           </p>
         </div>
       </div>
-      <div class="AiDialogItem AiDialogItem--hidden">
+      <div
+        class="AiDialogItem AiDialogItem--hidden"
+        v-if="isIntegrationRequired"
+      >
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <form
+            class="AiDialogItem__form"
+            :class="{ 'AiDialogItem__form--error': isSecretInvalid }"
+            @keyup.enter.prevent="submitOpenAiKey"
+          >
+            <div class="AiDialogItem__inputWrapper">
+              <p class="AiDialogItem__message">
+                You don't have an Assistant integration set up yet. Reliably
+                Assistant requires an OpenAI account. Let's set up the
+                integration now.
+              </p>
+              <label class="screen-reader-text" for="aiDialogQuestion">
+                OpenAI secret key
+              </label>
+              <div class="promptWrapper">
+                <textarea
+                  class="AiDialogItem__input"
+                  name="aiSecretKey"
+                  v-model="secretKey"
+                  :style="`height: ${secretKeyHeight}px`"
+                  ref="secretKeyInput"
+                  data-enable-grammarly="false"
+                  @keydown.enter.prevent
+                />
+                <button
+                  class="promptButton"
+                  @click.prevent="submitOpenAiKey"
+                  ref="secretKeyButton"
+                >
+                  ↵
+                  <span class="screen-reader-text">Submit question</span>
+                </button>
+              </div>
+              <p class="AiDialogItem__help">
+                Reliably Assistant uses ChatGPT-4 1106 Preview ("ChatGPT-4
+                Turbo"). Using the Assistant does not result in additional
+                billing from Reliably but uses OpenAI tokens.
+              </p>
+              <p
+                v-if="isSecretInvalid"
+                class="AiDialogItem__help AiDialogItem__help--error">
+                OpenAI secret key can't be empty.
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="AiDialogItem" v-if="isIntegrationCreating">
+        <div class="AiDialogItem__loader">
+          <LoaderPuff />
+        </div>
+      </div>
+      <div
+        class="AiDialogItem AiDialogItem--hidden"
+        v-else-if="assistantIntegrationsList.length > 1"
+      >
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <form class="AiDialogItem__form">
+            <div class="AiDialogItem__inputWrapper">
+              <label for="aiDialogAssistantSelect">
+                Select an Assistant Integration
+              </label>
+              <div class="promptWrapper">
+                <select
+                  class="AiDialogItem__input AiDialogItem__input--select"
+                  name="aiDialogAssistantSelect"
+                  v-model="assistantEnvironmentId"
+                  @change="revealPromptWrapper"
+                >
+                  <option
+                    v-for="int in assistantIntegrationsList"
+                    :key="int.name"
+                    :value="int.environment_id"
+                  >
+                    {{ int.name }}
+                  </option>
+                </select>
+              </div>
+              <p class="AiDialogItem__help">
+                The Assistant will use your OpenAI key declared in this
+                integration.
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div
+        class="AiDialogItem AiDialogItem--hidden"
+        v-if="assistantEnvironmentId !== ''"
+        ref="promptWrapper"
+      >
         <div class="AiDialogItem__icon">
           <div class="AiIcon AiIcon--small"></div>
         </div>
@@ -173,22 +274,39 @@
           </p>
         </div>
       </div>
-      <div
-        class="AiDialogItem"
-        v-for="(parameter, index) in displayedParameters"
-        :key="parameter.item_name + index"
+      <template
+        v-for="(item, itemIndex) in displayedSuggestions"
+        :key="item.name"
       >
-        <div class="AiDialogItem__icon">
-          <div class="AiIcon AiIcon--small"></div>
+        <div class="AiDialogItem">
+          <div class="AiDialogItem__icon">
+            <div class="AiIcon AiIcon--small"></div>
+          </div>
+          <div class="AiDialogItem__content">
+            I need
+            <strong>{{ item.count }}</strong>
+            parameters for <ScenarioActivityInfo :activity="item" />.
+          </div>
         </div>
-        <div class="AiDialogItem__content">
-          <ScenarioParamater
-            :parameter="parameter"
-            :index="index"
-            @update-parameter="handleParameter"
-          />
+        <div
+          class="AiDialogItem AiDialogItem--parameter"
+          v-for="(parameter, paramIndex) in item.parameters"
+          :key="parameter.item_name + paramIndex"
+        >
+          <div class="AiDialogItem__icon">
+            <div class="AiIcon AiIcon--small"></div>
+          </div>
+          <div class="AiDialogItem__content">
+            <ScenarioParamater
+              :parameter="parameter"
+              :item-index="itemIndex"
+              :param-index="paramIndex"
+              :history="parametersHistory[parameter.parameter.key]"
+              @update-parameter="handleParameter"
+            />
+          </div>
         </div>
-      </div>
+      </template>
       <div class="AiDialogItem" v-if="isExperimentBuilding">
         <div class="AiDialogItem__icon">
           <div class="AiIcon AiIcon--small"></div>
@@ -274,14 +392,20 @@
               </button>
             </li>
             <li>
-              <button class="button button--creative button--large">
+              <a
+                :href="`/experiments/workflows/build/?edit=${returnedId}`"
+                class="button button--creative button--large"
+              >
                 Edit experiment
-              </button>
+              </a>
             </li>
             <li>
-              <button class="button button--light button--large">
+              <a
+                :href="`/experiments/view/?id=${returnedId}`"
+                class="button button--light button--large"
+              >
                 View experiment
-              </button>
+              </a>
             </li>
           </ul>
         </div>
@@ -298,8 +422,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick, watch } from "vue";
+import { ref, computed, nextTick, watch, onMounted } from "vue";
 import { useStore } from "@nanostores/vue";
+import dayjs from "dayjs";
 
 import {
   scenario,
@@ -310,9 +435,15 @@ import {
 } from "@/stores/scenarios";
 import { template, fetchActionTemplate } from "@/stores/templates";
 import { importExperiment } from "@/stores/experiments";
+import {
+  integrations,
+  fetchIntegrations,
+  createIntegration,
+} from "@/stores/integrations";
 
 import SuggestionItem from "@/components/scenarios/SuggestionItem.vue";
 import ScenarioParamater from "@/components/scenarios/ScenarioParameter.vue";
+import ScenarioActivityInfo from "@/components/scenarios/ScenarioActivityInfo.vue";
 
 import LoaderPuff from "@/components/svg/LoaderPuff.vue";
 import XIcon from "@/components/svg/XIcon.vue";
@@ -321,6 +452,8 @@ import type {
   ScenarioItemParameter,
   ScenarioQuery,
   UiScenarioParameter,
+  UiScenarioActivity,
+  ParameterHistory,
 } from "@/types/scenarios";
 import type {
   ExperimentDefinition,
@@ -330,15 +463,125 @@ import type {
   Extension,
 } from "@/types/experiments";
 import type { Template } from "@/types/templates";
+import type { Integration } from "@/types/integrations";
 import type { BuilderWorkflow, TemplateActivity } from "@/types/ui-types";
 
-const localMode = ref<boolean>(false);
+const localMode = ref<boolean>(true);
 
 const aiDialog = ref<HTMLDialogElement | null>(null);
 const aiDialogContent = ref<HTMLElement | null>(null);
+const promptWrapper = ref<HTMLElement | null>(null);
 const questionButton = ref<HTMLElement | null>(null);
 const tagsButton = ref<HTMLElement | null>(null);
 const warningButton = ref<HTMLElement | null>(null);
+
+const hasAssistantIntegration = computed<boolean>(() => {
+  return assistantIntegrationsList.value.length > 0;
+});
+const isIntegrationRequired = ref<boolean>(false);
+const assistantIntegrationsList = ref<Integration[]>([]);
+const intsTotal = ref<number>(0);
+const intsArray = ref<number[]>([]);
+const totalPages = ref<number>(1);
+const ints = useStore(integrations);
+const assistantEnvironmentId = ref<string>("");
+
+async function getInitialIntegrations() {
+  await fetchIntegrations(1);
+  intsTotal.value = ints.value.total;
+  totalPages.value = Math.ceil(intsTotal.value / 10);
+  ints.value.integrations.forEach((int) => {
+    if (
+      int.vendor &&
+      int.vendor === "reliably" &&
+      int.provider === "assistant"
+    ) {
+      assistantIntegrationsList.value.push(int as Integration);
+    }
+  });
+  await lookForMoreAssistantIntegrations();
+}
+async function lookForMoreAssistantIntegrations() {
+  if (totalPages.value > 1) {
+    intsArray.value = Array.from(Array(totalPages.value + 1), (x, i) => i);
+    // Returns [0, 1, ..., totalPages.value]
+    intsArray.value.shift();
+    intsArray.value.shift(); // Faster than splice!
+    // Now we have [2, 3, ... totalPages.value]
+  }
+  for (let page of intsArray.value) {
+    await fetchIntegrations(page);
+    ints.value.integrations.forEach((int) => {
+      if (
+        int.vendor &&
+        int.vendor === "reliably" &&
+        int.provider === "assistant"
+      ) {
+        assistantIntegrationsList.value.push(int as Integration);
+      }
+    });
+  }
+  if (assistantIntegrationsList.value.length === 0) {
+    isIntegrationRequired.value = true;
+    nextTick(() => {
+      secretKeyInput.value!.focus();
+    });
+  } else if (assistantIntegrationsList.value.length === 1) {
+    assistantEnvironmentId.value =
+      assistantIntegrationsList.value[0].environment_id!;
+    nextTick(() => {
+      input.value!.focus();
+    })
+  }
+  // assistantIntegrationsList.value.length > 1 is handled in the template
+}
+
+function revealPromptWrapper() {
+  nextTick(() => {
+    promptWrapper.value!.classList.remove("AiDialogItem--hidden");
+  });
+}
+
+const secretKeyInput = ref<HTMLElement | null>(null);
+const secretKey = ref<string>("");
+const isSecretInvalid = ref<boolean>(false);
+const isIntegrationCreating = ref<boolean>(false);
+async function submitOpenAiKey() {
+  if (secretKey.value !== "") {
+    isSecretInvalid.value = false;
+    isIntegrationCreating.value = true;
+    console.log("submit OpenAI key");
+    const d: string = dayjs().format("YYYY-MM-DDTHH:mm:ssZ");
+    const int: Integration = {
+      name: "Assistant integration - " + d,
+      provider: "assistant",
+      vendor: "reliably",
+      environment: {
+        name: "openai",
+        envvars: [
+          {
+            var_name: "OPENAI_MODEL",
+            value: "gpt-4-1106-preview",
+          },
+        ],
+        secrets: [
+          {
+            key: "openai-key",
+            var_name: "OPENAI_API_KEY",
+            value: secretKey.value,
+          },
+        ],
+      },
+    };
+    const newIntegration = await createIntegration(int, true);
+    if (newIntegration) {
+      assistantEnvironmentId.value = newIntegration.environment_id!;
+    }
+    isIntegrationCreating.value = false;
+  } else {
+    isSecretInvalid.value = true;
+  }
+}
 
 const s = useStore(scenario);
 
@@ -353,11 +596,13 @@ const tags = ref<string[]>([]);
 const isTagsSelectionDisplayed = ref<boolean>(false);
 const isTagsWarningDisplayed = ref<boolean>(false);
 
-function openAssistant() {
+async function openAssistant() {
   if (aiDialog.value !== null) {
     aiDialog.value.showModal();
 
     document.body.classList.add("no-scroll");
+
+    await getInitialIntegrations();
 
     setTimeout(() => {
       aiDialog.value!.classList.remove("reliablyDialog--transparent");
@@ -409,7 +654,6 @@ function askQuestion() {
       nextTick(() => {
         tagsButton.value?.focus();
       });
-      // }
     } else if (tags.value.length) {
       isQuestionAsked.value = true;
       sendQuery();
@@ -420,6 +664,7 @@ function askQuestion() {
       });
     } else {
       isQuestionAsked.value = true;
+      experimentDescription.value += prompt.value;
       sendQuery();
     }
     nextTick(() => {
@@ -432,6 +677,7 @@ async function sendQuery() {
   const query: ScenarioQuery = {
     question: prompt.value,
     tags: tags.value,
+    environment_id: assistantEnvironmentId.value,
   };
   if (localMode.value) {
     await fetchScenario("1", true);
@@ -469,13 +715,23 @@ watch(isAnswerComplete, () => {
   }
 });
 
-const parametersArray = ref<UiScenarioParameter[]>([]);
+const parametersArray = ref<UiScenarioActivity[]>([]);
+const currentSuggestion = ref<UiScenarioActivity | null>(null);
+const displayedSuggestions = ref<UiScenarioActivity[]>([]);
 const displayedParameters = ref<UiScenarioParameter[]>([]);
+const parametersHistory = ref<ParameterHistory>({});
 
 function populateParametersArray() {
+  let activityCounter: number = 0;
   s.value!.suggestion.items.forEach((item) => {
+    parametersArray.value.push({
+      name: item.name,
+      type: item.type,
+      count: item.parameters.length,
+      parameters: [],
+    });
     item.parameters.forEach((parameter) => {
-      parametersArray.value.push({
+      parametersArray.value[activityCounter].parameters.push({
         item_name: item.name,
         item_ref: item.ref,
         item_type: item.type,
@@ -483,6 +739,9 @@ function populateParametersArray() {
         user_value: null,
       });
     });
+    activityCounter++;
+    // Use this oppportunity to update the experiment description
+    experimentDescription.value += ` ${activityCounter}. ${item.purpose}`;
   });
 }
 
@@ -492,21 +751,86 @@ const isExperimentSaving = ref<boolean>(false);
 const isExperimentSaved = ref<boolean>(false);
 
 function addNextParameter() {
-  const next = parametersArray.value.shift();
-  if (next) {
-    displayedParameters.value.push(next);
+  let shouldProceed: boolean = false;
+  if (
+    currentSuggestion.value === null ||
+    currentSuggestion.value.parameters.length === 0
+  ) {
+    // Try adding a suggestion
+    const nextItem = parametersArray.value.shift();
+    if (nextItem) {
+      // A new suggestion exists
+      currentSuggestion.value = nextItem;
+      displayedSuggestions.value.push({
+        name: currentSuggestion.value.name,
+        type: currentSuggestion.value.type,
+        count: currentSuggestion.value.count,
+        parameters: [],
+      });
+      shouldProceed = true;
+      // Suggestion added: proceed
+    } else {
+      // No more suggestions: build
+      isExperimentBuilding.value = true;
+      buildExperiment();
+    }
   } else {
-    isExperimentBuilding.value = true;
-    buildExperiment();
+    shouldProceed = true;
+  }
+  if (shouldProceed) {
+    // Let's get next parameter in current suggestion
+    const next = currentSuggestion.value!.parameters.shift();
+    displayedSuggestions.value[
+      displayedSuggestions.value.length - 1
+    ].parameters.push(next!);
   }
   nextTick(() => {
     scrollToBottom();
   });
 }
 
-function handleParameter(value: string, index: number) {
-  displayedParameters.value[index].user_value = value;
-  addNextParameter();
+function handleParameter(
+  value: string | number | boolean | object,
+  key: string,
+  itemIndex: number,
+  paramIndex: number,
+  reactivated?: boolean
+) {
+  displayedSuggestions.value[itemIndex].parameters[paramIndex].user_value =
+    value;
+  if (parametersHistory.value[key]) {
+    const index = parametersHistory.value[key].findIndex((el) => {
+      return el.value === value;
+    });
+    if (index === -1) {
+      parametersHistory.value[key].push({
+        value: value,
+        type: displayedSuggestions.value[itemIndex].parameters[paramIndex]
+          .parameter.type,
+      });
+    }
+  } else {
+    parametersHistory.value[key] = [
+      {
+        value: value,
+        type: displayedSuggestions.value[itemIndex].parameters[paramIndex]
+          .parameter.type,
+      },
+    ];
+  }
+  if (reactivated) {
+    nextTick(() => {
+      scrollToBottom();
+    });
+    const last = aiDialogContent.value!.lastElementChild;
+    if (last!.classList.contains("AiDialogItem--parameter")) {
+      (
+        last!.querySelector(".scenarioParameter__input")! as HTMLTextAreaElement
+      ).focus();
+    }
+  } else {
+    addNextParameter();
+  }
 }
 
 const e = ref<ExperimentDefinition>({
@@ -541,23 +865,25 @@ const e = ref<ExperimentDefinition>({
 });
 const t = useStore(template);
 const experimentTitle = ref<string>("");
+const experimentDescription = ref<string>("");
 
 const counter = ref<number>(1);
 
 async function buildExperiment() {
-  e.value.description = prompt.value;
+  e.value.description = experimentDescription.value;
 
   await buildMethod();
 
   isExperimentReady.value = true;
 
   nextTick(() => {
+    title.value!.focus();
     scrollToBottom();
   });
 }
 
 async function buildMethod() {
-  for (const item of s.value!.suggestion.items) {
+  for (const [index, item] of s.value!.suggestion.items.entries()) {
     await fetchActionTemplate(item.ref);
     if (t.value) {
       const suffix: string = `M${counter.value.toString().padStart(3, "0")}`;
@@ -570,12 +896,15 @@ async function buildMethod() {
       let activity = JSON.parse(
         JSON.stringify(t.value.manifest.spec.template.method![0])
       ) as Action | Probe;
+      activity.name = item.name;
       const args = Object.keys(activity.provider.arguments!);
       if (args.length) {
         args.forEach((arg) => {
-          const param = displayedParameters.value.find((p) => {
-            return p.item_name === item.name && p.parameter.key === arg;
-          });
+          const param = displayedSuggestions.value[index].parameters.find(
+            (p) => {
+              return p.item_name === item.name && p.parameter.key === arg;
+            }
+          );
           if (param) {
             const suffixedParam = `${arg}_${suffix}`;
 
@@ -611,12 +940,20 @@ async function buildMethod() {
   }
 }
 
+const returnedId = ref<string>("");
+
 async function saveExperiment() {
   isExperimentSaving.value = true;
+  title.value!.setAttribute("disabled", "");
+  let t = `Experiment - ${dayjs().format()}`;
+  if (experimentTitle.value !== "") {
+    t = experimentTitle.value;
+  }
+  e.value.title = t;
   let experimentId: string | undefined = undefined;
   if (localMode.value) {
-    console.log("Saved");
-    experimentId = "9";
+    console.log(e.value);
+    experimentId = "7";
   } else {
     experimentId = await importExperiment(
       { experiment: JSON.stringify(e.value) },
@@ -625,8 +962,8 @@ async function saveExperiment() {
     );
   }
   if (experimentId) {
+    returnedId.value = experimentId;
     await setScenarioExperiment(s.value!.id, experimentId);
-    console.log("experimentId is set");
     isExperimentSaving.value = false;
     isExperimentSaved.value = true;
   }
@@ -647,6 +984,18 @@ function updatePromptHeight() {
 }
 watch(prompt, () => {
   updatePromptHeight();
+});
+
+const secretKeyHeight = ref<number>(0);
+function updateSecretKeyHeight() {
+  if (secretKeyInput.value) {
+    secretKeyInput.value.style.height = "5px";
+    secretKeyInput.value.style.height =
+      secretKeyInput.value.scrollHeight + "px";
+  }
+}
+watch(secretKey, () => {
+  updateSecretKeyHeight();
 });
 
 const title = ref<HTMLElement | null>(null);
@@ -676,7 +1025,6 @@ function scrollToBottom() {
 }
 
 function handleAssistantClose() {
-  console.log("assistant was closed");
   document.body.classList.remove("no-scroll");
 
   // Reset values
@@ -684,7 +1032,10 @@ function handleAssistantClose() {
   tags.value = [];
 
   parametersArray.value = [];
+  currentSuggestion.value = null;
+  displayedSuggestions.value = [];
   displayedParameters.value = [];
+  parametersHistory.value = {};
 
   e.value = {
     version: "1.0.0",
@@ -930,6 +1281,13 @@ function handleAssistantClose() {
             outline: 0.2rem solid red;
           }
         }
+
+        &--error {
+          textarea {
+            outline: 0.3rem solid var(--statusColor-ko);
+            outline-offset: 0.2rem;
+          }
+        }
       }
 
       &__input {
@@ -982,6 +1340,10 @@ function handleAssistantClose() {
       &__help {
         color: var(--text-color-dim);
         font-size: 1.6rem;
+
+        &--error {
+          color: var(--statusColor-ko);
+        }
       }
 
       &__options {

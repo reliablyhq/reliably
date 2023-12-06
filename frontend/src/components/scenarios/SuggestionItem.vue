@@ -5,7 +5,7 @@
         {{ item.type }}
       </span>
     </div>
-    <div class="suggestionItem__name" v-html="breakableName"></div>
+    <div class="suggestionItem__name" v-html="breakableName(item.name)"></div>
     <div class="suggestionItem__description">{{ item.purpose }}</div>
     <div
       v-if="index > 0"
@@ -19,9 +19,11 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, computed } from "vue";
+import { toRefs } from "vue";
 
 import type { ScenarioItem } from "@/types/scenarios";
+
+import { breakableName } from "@/utils/strings";
 
 const props = defineProps<{
   item: ScenarioItem;
@@ -30,10 +32,6 @@ const props = defineProps<{
 }>();
 
 const { item, index, total } = toRefs(props);
-
-const breakableName = computed<string>(() => {
-  return item.value.name.replaceAll("_", "_<wbr>").replaceAll("-", "-<wbr>");
-});
 </script>
 
 <style lang="scss" scoped>
