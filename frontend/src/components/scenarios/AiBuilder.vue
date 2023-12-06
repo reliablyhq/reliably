@@ -40,6 +40,7 @@
         <div class="AiDialogItem__content">
           <form
             class="AiDialogItem__form"
+            :class="{ 'AiDialogItem__form--error': isSecretInvalid }"
             @keyup.enter.prevent="submitOpenAiKey"
           >
             <div class="AiDialogItem__inputWrapper">
@@ -75,6 +76,11 @@
                 Turbo"). Using the Assistant does not result in additional
                 billing from Reliably but uses OpenAI tokens.
               </p>
+              <p
+                v-if="isSecretInvalid"
+                class="AiDialogItem__help AiDialogItem__help--error">
+                OpenAI secret key can't be empty.
+              </p>
             </div>
           </form>
         </div>
@@ -102,6 +108,7 @@
                   class="AiDialogItem__input AiDialogItem__input--select"
                   name="aiDialogAssistantSelect"
                   v-model="assistantEnvironmentId"
+                  @change="revealPromptWrapper"
                 >
                   <option
                     v-for="int in assistantIntegrationsList"
@@ -522,16 +529,26 @@ async function lookForMoreAssistantIntegrations() {
   } else if (assistantIntegrationsList.value.length === 1) {
     assistantEnvironmentId.value =
       assistantIntegrationsList.value[0].environment_id!;
-    promptWrapper.value!.classList.remove("AiDialogItem--hidden");
+    nextTick(() => {
+      input.value!.focus();
+    })
   }
   // assistantIntegrationsList.value.length > 1 is handled in the template
 }
 
+function revealPromptWrapper() {
+  nextTick(() => {
+    promptWrapper.value!.classList.remove("AiDialogItem--hidden");
+  });
+}
+
 const secretKeyInput = ref<HTMLElement | null>(null);
 const secretKey = ref<string>("");
+const isSecretInvalid = ref<boolean>(false);
 const isIntegrationCreating = ref<boolean>(false);
 async function submitOpenAiKey() {
   if (secretKey.value !== "") {
+    isSecretInvalid.value = false;
     isIntegrationCreating.value = true;
     console.log("submit OpenAI key");
     const d: string = dayjs().format("YYYY-MM-DDTHH:mm:ssZ");
@@ -560,7 +577,9 @@ async function submitOpenAiKey() {
     if (newIntegration) {
       assistantEnvironmentId.value = newIntegration.environment_id!;
     }
-    isIntegrationCreating.value = true;
+    isIntegrationCreating.value = false;
+  } else {
+    isSecretInvalid.value = true;
   }
 }
 
@@ -1260,6 +1279,13 @@ function handleAssistantClose() {
 
           &:focus {
             outline: 0.2rem solid red;
+          }
+        }
+
+        &--error {
+          textarea {
+            outline: 0.3rem solid var(--statusColor-ko);
+            outline-offset: 0.2rem;
           }
         }
       }
