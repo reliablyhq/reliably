@@ -24,6 +24,7 @@ class IntegrationBase(BaseSchema):
         "safeguards",
         "autopause",
         "chatgpt",
+        "assistant",
     ]
     vendor: Literal[
         "dynatrace",

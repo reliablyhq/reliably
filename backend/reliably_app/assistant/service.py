@@ -6,8 +6,16 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from reliably_app import account, experiment, organization, plan
+from reliably_app import (
+    account,
+    environment,
+    experiment,
+    integration,
+    organization,
+    plan,
+)
 from reliably_app.assistant import crud, models, schemas, tasks, validators
+from reliably_app.database import SessionLocal
 from reliably_app.dependencies.auth import with_user_in_org
 from reliably_app.dependencies.billing import must_be_within_billing_limits
 from reliably_app.dependencies.database import get_db
@@ -47,12 +55,33 @@ async def scenario_new(
 ) -> models.AssistantScenario | None:
     await must_be_within_billing_limits("assistant.scenario.new", org)
 
+    async with SessionLocal() as s:
+        intg = await integration.crud.get_integration(s, query.integration_id)
+
+        if not intg:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY
+            )
+
+        env = await environment.crud.get_environment(s, intg.environment_id)  # type: ignore
+
+        if not env:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY
+            )
+
+        e = environment.schemas.Environment.model_validate(env)
+        for sec in e.secrets:
+            if sec.key == "openai-key":
+                api_key = sec.value.get_secret_value()
+                break
+
     scenario = await crud.store_scenario(
         db, org.id, user.id, query  # type: ignore
     )
 
     tasks.scenario.generate_scenario(
-        scenario.id, query.question, query.tags  # type: ignore
+        scenario.id, api_key, query.question, query.tags  # type: ignore
     )
 
     return scenario

@@ -29,6 +29,7 @@ class AssistantScenario(Base):
     user_id = Column(UUID, nullable=False, index=True)
     experiment_id = Column(UUID, nullable=True, index=True)
     plan_id = Column(UUID, nullable=True, index=True)
+    integration_id = Column(UUID, nullable=True, index=True)
     completed = Column(Boolean, nullable=False, default=False)
     query = Column(JSONB, nullable=False)
     suggestion = Column(JSONB, nullable=True)

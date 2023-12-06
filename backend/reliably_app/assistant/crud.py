@@ -37,6 +37,7 @@ async def store_scenario(
     scenario = models.AssistantScenario(
         org_id=org_id,
         user_id=user_id,
+        integration_id=str(query.integration_id),
         query=query.model_dump(),
         suggestion={"items": []},
         completed=False,
