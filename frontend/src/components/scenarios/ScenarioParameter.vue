@@ -359,7 +359,7 @@ onMounted(() => {
 
   &__input {
     overflow: hidden;
-    padding: 0.6rem 1rem;
+    padding: 0.6rem 4.6rem 0.6rem 1rem;
     min-height: 4.8rem;
     width: 100%;
 

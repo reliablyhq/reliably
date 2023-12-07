@@ -572,7 +572,7 @@ import type { Deployment, DeploymentForPlanForm } from "@/types/deployments";
 import type { PlanCreate } from "@/types/plans";
 import type { TemplateActivity } from "@/types/ui-types";
 
-const localMode = ref<boolean>(true);
+const localMode = ref<boolean>(false);
 
 const aiDialog = ref<HTMLDialogElement | null>(null);
 const aiDialogContent = ref<HTMLElement | null>(null);
@@ -1562,7 +1562,7 @@ function handleAssistantClose() {
 
       &__input {
         overflow: hidden;
-        padding: 0.6rem 1rem;
+        padding: 0.6rem 4.6rem 0.6rem 1rem;
         min-height: 4.8rem;
         width: 100%;
 
