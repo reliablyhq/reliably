@@ -310,18 +310,21 @@ onMounted(() => {
 
   .promptWrapper {
     position: relative;
+
+    display: flex;
   }
 
   .promptButton {
     all: unset;
 
     position: absolute;
-    right: 0.6rem;
-    bottom: 1.1rem;
+    right: 0.7rem;
+    bottom: 0.8rem;
 
+    box-sizing: border-box;
     display: block;
-    height: 2.4rem;
-    width: 2.4rem;
+    height: 3.4rem;
+    width: 3.4rem;
     padding: 0.6rem 0.6rem 0.3rem;
 
     border: 0.1rem solid var(--grey-400);
