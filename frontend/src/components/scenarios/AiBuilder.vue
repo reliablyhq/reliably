@@ -100,11 +100,6 @@
           </form>
         </div>
       </div>
-      <div class="AiDialogItem" v-if="isIntegrationCreating">
-        <div class="AiDialogItem__loader">
-          <LoaderPuff />
-        </div>
-      </div>
       <div
         class="AiDialogItem AiDialogItem--hidden"
         v-if="assistantIntegrationsList.length > 1"
@@ -273,11 +268,6 @@
           </li>
         </ol>
       </div>
-      <div class="AiDialogItem" v-if="isQuestionAsked && !isAnswerComplete">
-        <div class="AiDialogItem__loader">
-          <LoaderPuff />
-        </div>
-      </div>
       <div class="AiDialogItem" v-if="isAnswerComplete">
         <div class="AiDialogItem__icon">
           <div class="AiIcon AiIcon--small"></div>
@@ -332,14 +322,6 @@
           </p>
         </div>
       </div>
-      <div
-        class="AiDialogItem"
-        v-if="isExperimentBuilding && !isExperimentReady"
-      >
-        <div class="AiDialogItem__loader">
-          <LoaderPuff />
-        </div>
-      </div>
       <div class="AiDialogItem" v-if="isExperimentReady">
         <div class="AiDialogItem__icon">
           <div class="AiIcon AiIcon--small"></div>
@@ -387,11 +369,6 @@
           </form>
         </div>
       </div>
-      <div class="AiDialogItem" v-if="isExperimentSaving">
-        <div class="AiDialogItem__loader">
-          <LoaderPuff />
-        </div>
-      </div>
       <div class="AiDialogItem" v-if="isExperimentSaved">
         <div class="AiDialogItem__icon">
           <div class="AiIcon AiIcon--small"></div>
@@ -426,11 +403,6 @@
               </a>
             </li>
           </ul>
-        </div>
-      </div>
-      <div class="AiDialogItem" v-if="isPlanDataFetching">
-        <div class="AiDialogItem__loader">
-          <LoaderPuff />
         </div>
       </div>
       <div class="AiDialogItem" v-if="isDeploymentSelectDisplayed">
@@ -533,6 +505,11 @@
           </ul>
         </div>
       </div>
+      <div class="AiDialogItem" v-if="isLoaderDisplayed">
+        <div class="AiDialogItem__loader">
+          <LoaderPuff />
+        </div>
+      </div>
     </div>
     <button
       class="button button--icon AiDialog__close"
@@ -603,6 +580,20 @@ const promptWrapper = ref<HTMLElement | null>(null);
 const questionButton = ref<HTMLElement | null>(null);
 const tagsButton = ref<HTMLElement | null>(null);
 const warningButton = ref<HTMLElement | null>(null);
+
+const isLoaderDisplayed = computed<boolean>(() => {
+  if (
+    isIntegrationCreating.value || 
+    (isQuestionAsked.value && !isAnswerComplete.value) ||
+    (isExperimentBuilding.value && !isExperimentReady.value) ||
+    isExperimentSaving.value ||
+    isPlanDataFetching.value
+  ) {
+    return true;
+  } else {
+    return false;
+  }
+});
 
 const isIntegrationRequired = ref<boolean>(false);
 const assistantIntegrationsList = ref<Integration[]>([]);
