@@ -403,7 +403,9 @@
           </p>
           <ul class="AiDialogItem__options list-reset">
             <li>
-              <button class="button button--primary button--large">
+              <button
+                @click.prevent="startCreatingPlan"
+                class="button button--primary button--large">
                 Run experiment
               </button>
             </li>
@@ -425,6 +427,115 @@
             </li>
           </ul>
         </div>
+      </div>
+      <div class="AiDialogItem" v-if="isPlanDataFetching">
+        <div class="AiDialogItem__loader">
+          <LoaderPuff />
+        </div>
+      </div>
+    </div>
+    <div
+      class="AiDialogItem"
+      v-if="isDeploymentSelectDisplayed"
+    >
+      <div class="AiDialogItem__icon">
+        <div class="AiIcon AiIcon--small"></div>
+      </div>
+      <div class="AiDialogItem__content">
+        <form class="AiDialogItem__form">
+          <div class="AiDialogItem__inputWrapper">
+            <label for="aiDialogDeploymentSelect">
+              Select a deployment
+            </label>
+            <div class="promptWrapper">
+              <select
+                class="AiDialogItem__input AiDialogItem__input--select"
+                name="aiDialogDeploymentSelect"
+                v-model="deploymentId"
+                @change="displayEnvironmentSelect"
+              >
+                <option
+                  v-for="d in deploys"
+                  :key="d.id"
+                  :value="d.id"
+                >
+                  {{ `${formatDeploymentType(d.type)} ${d.name}` }}
+                </option>
+              </select>
+            </div>
+            <p class="AiDialogItem__help">
+              This is where your experiment will run.
+            </p>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div
+      class="AiDialogItem"
+      v-if="isEnvironmentSelectDisplayed"
+    >
+      <div class="AiDialogItem__icon">
+        <div class="AiIcon AiIcon--small"></div>
+      </div>
+      <div class="AiDialogItem__content">
+        <form class="AiDialogItem__form">
+          <div class="AiDialogItem__inputWrapper">
+            <label for="aiDialogEnironmentSelect">
+              Select an environment
+            </label>
+            <div class="promptWrapper">
+              <select
+                class="AiDialogItem__input AiDialogItem__input--select"
+                name="aiDialogEnvironmentSelect"
+                v-model="environmentId"
+                @change="displayRun"
+              >
+                <option
+                  v-for="e in environmentsList"
+                  :key="e.id"
+                  :value="e.id"
+                >
+                  {{ e.name }}
+                </option>
+              </select>
+            </div>
+            <p class="AiDialogItem__help">
+              This is where your environment variables and secrets are stored.
+            </p>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="AiDialogItem" v-if="isRunDisplayed">
+      <div class="AiDialogItem__icon">
+        <div class="AiIcon AiIcon--small"></div>
+      </div>
+      <div class="AiDialogItem__content">
+        <ul class="AiDialogItem__options list-reset">
+          <li>
+            <button
+              @click.prevent="savePlan"
+              class="button button--primary button--large">
+              Run experiment now
+            </button>
+          </li>
+          <li>
+            <a
+              :href="`/experiments/workflows/build/?edit=${returnedId}`"
+              class="button button--creative button--large"
+            >
+              Edit experiment
+            </a>
+          </li>
+          <li>
+            <a
+              :href="`/experiments/view/?id=${returnedId}`"
+              class="button button--light button--large"
+            >
+              View experiment
+            </a>
+          </li>
+        </ul>
       </div>
     </div>
     <button
@@ -456,6 +567,11 @@ import {
   fetchIntegrations,
   createIntegration,
 } from "@/stores/integrations";
+import { deployments, fetchDeployments } from "@/stores/deployments";
+import { environments, fetchEnvironments } from "@/stores/environments";
+import { createPlan } from "@/stores/plans";
+
+import { formatDeploymentType } from "@/utils/deployments";
 
 import SuggestionItem from "@/components/scenarios/SuggestionItem.vue";
 import ScenarioParamater from "@/components/scenarios/ScenarioParameter.vue";
@@ -481,6 +597,8 @@ import type {
 } from "@/types/experiments";
 import type { Template } from "@/types/templates";
 import type { Integration } from "@/types/integrations";
+import type { Deployment, DeploymentForPlanForm } from "@/types/deployments";
+import type { PlanCreate } from "@/types/plans";
 import type { BuilderWorkflow, TemplateActivity } from "@/types/ui-types";
 
 const localMode = ref<boolean>(false);
@@ -992,6 +1110,108 @@ async function saveExperiment() {
   nextTick(() => {
     scrollToBottom();
   });
+}
+
+// When creating plan
+const isPlanDataFetching = ref<boolean>(false);
+const isPlanDataReady = ref<boolean>(false);
+const isDeploymentSelectDisplayed = ref<boolean>(false);
+const isEnvironmentSelectDisplayed = ref<boolean>(false);
+const isRunDisplayed = ref<boolean>(false);
+const deploymentId = ref<string>("");
+const environmentId = ref<string>("");
+
+const deploys = ref<DeploymentForPlanForm[]>([]);
+const totalDeploys = ref<number>(0);
+const deploysPage = ref<number>(1);
+const getDeployments = async () => {
+  await fetchDeployments(deploysPage.value);
+  let latestDeploys = useStore(deployments);
+  totalDeploys.value = latestDeploys.value.total;
+  latestDeploys.value.deployments.forEach((d: Deployment) => {
+    if (d.definition.type !== "github") {
+      deploys.value.push({
+        name: d.name,
+        id: d.id!,
+        type: d.definition.type,
+      });
+    }
+  });
+  deploysPage.value++;
+};
+const getMoreDeployments = async () => {
+  for (let i: number = 1; 10 * i < totalDeploys.value; i++) {
+    await getDeployments();
+  }
+};
+
+const environmentsList = ref<{ name: string; id: string }[]>([]);
+
+async function getEnvironments() {
+  let fetched: { name: string; id: string }[] = [];
+  await fetchEnvironments(1);
+  let stored = useStore(environments);
+  stored.value.environments.forEach((e) => {
+    fetched.push({ name: e.name, id: e.id! });
+  });
+  if (stored.value.total > 10) {
+    let rounds = Math.floor(stored.value.total / 10);
+    if (stored.value.total % 10 > 0) {
+      rounds++;
+    }
+    let pages: number[] = [];
+    for (var i = 2; i <= rounds; i++) {
+      pages.push(i);
+    }
+    for (const page of pages) {
+      await fetchEnvironments(page);
+      let stored = useStore(environments);
+      stored.value.environments.forEach((e) => {
+        fetched.push({ name: e.name, id: e.id! });
+      });
+    }
+  }
+  environmentsList.value = [...fetched];
+}
+
+async function startCreatingPlan() {
+  isPlanDataFetching.value = true;
+  await getDeployments();
+  await getMoreDeployments();
+  await getEnvironments();
+  isPlanDataFetching.value = false;
+  isPlanDataReady.value = true;
+}
+
+function displayEnvironmentSelect() {
+  if (isEnvironmentSelectDisplayed.value === false) {
+    isEnvironmentSelectDisplayed.value = true;
+  }
+}
+
+function displayRun() {
+  if (isRunDisplayed.value === false) {
+    isRunDisplayed.value = true;
+  }
+}
+
+async function savePlan() {
+  let newPlan: PlanCreate = {
+    title: e.value.title,
+    environment: {
+      provider: "reliably_cloud",
+      id: environmentId.value,
+    },
+    deployment: {
+      deployment_id: deploymentId.value,
+    },
+    schedule: {
+      type: "now"
+    },
+    experiments: [returnedId.value],
+    integrations: [],
+  };
+  createPlan(newPlan);
 }
 
 // Utils
