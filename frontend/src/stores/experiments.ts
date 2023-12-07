@@ -311,11 +311,10 @@ export const fetchAllExperiments = async () => {
 export function getActivityActualTitle(block: string, index: number): string | null {
   const exp = experiment.get();
   if (exp) {
-    
     let actualTitle: string = "";
     if (block === "warmup") {
       actualTitle = exp.definition.method![index].name;
-    } else if (block === "turbulence") {
+    } else if (block === "turbulence" || block === "method") {
       let numberOfWarmupActivities: number = 0;
       const reliablyui = getReliablyUiExtension(exp.definition);
       if (reliablyui) {
@@ -323,7 +322,7 @@ export function getActivityActualTitle(block: string, index: number): string | n
       }
       actualTitle =
         exp.definition.method![index + numberOfWarmupActivities].name;
-    } else if (block === "verification") {
+    } else if (block === "verification" || block === "hypothesis") {
       actualTitle =
         exp.definition["steady-state-hypothesis"]!.probes![index].name;
     } else if (block === "rollbacks") {
