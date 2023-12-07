@@ -121,26 +121,25 @@ def get_initial_system_message(tags: List[str]) -> SystemMessage:
                 f"""
                 [no prose] [Output JSON Only]
 
-                You are senior engineering manager and you are tasked to respond to leadership new objectives.
+                You are senior engineering manager and you are tasked to respond to leadership new objectives or risks assessments.
                                     
                 You want to output a series of operations from the list below that create a
                 scenario appropriate for performing an analysis on when things will start
                 degrading.
 
-                Here is the list, in json format. Use only items from this list for your reply.
+                Here is the list, in json format. Use only items from this list for your reply. Never create your own operation.
 
                 ```json
                 {catalog}
                 ```
 
-                Be smart about it, try to decrease incrementally. Assume the following:
+                Be smart about it. Assume the following:
 
                 * run load traffic that spans across the entire scenario
-                * always use an incremental approach, I want to learn how my system to a gradual change or degradation
-                * ideally break the scenario down to ramp up the degradation
+                * always use an incremental approach, I want to learn how my system to a gradual change or by ramping up the degradation
                 * use the purpose property to explain the rationale for each operation in the context of the scenario
                 * keep only required parameters of each operation
-                * update the name property so it reflects the purpose of the operation
+                * update the name property so it reflects the purpose of the operation, but make the title human oriented. It should neatly convey the reason for this operation at this time
                 * use the related operations, when an operation declares any, to help you complete the scenario. Notably the rollbacks.
                 """  # noqa E501
             )
@@ -334,6 +333,108 @@ def get_assistant_examples() -> List[AssistantMessage]:
                             title="Pause Duration",
                             required=True,
                         )
+                    ],
+                ),
+            ]
+        ),
+        AssistantMessage(
+            [
+                ScenarioItem(
+                    name="Run typical user traffic",
+                    ref="reliably-load-inject_gradual_traffic_into_endpoint",
+                    tags=["performance"],
+                    type="action",
+                    background=True,
+                    purpose="Load traffic into our application using a typical traffic of an intense peak day",
+                    parameters=[
+                        ScenarioItemParameter(
+                            key="url",
+                            type="string",
+                            title="URL under Test",
+                            required=True,
+                        ),
+                        ScenarioItemParameter(
+                            key="duration",
+                            type="integer",
+                            title="Duration of Test",
+                            required=True,
+                        ),
+                    ],
+                ),
+                ScenarioItem(
+                    name="Let system warm-up",
+                    ref="reliably-pauses-pause_execution",
+                    tags=["workflow"],
+                    type="action",
+                    background=False,
+                    purpose="Give our system a chance to warm up",
+                    parameters=[
+                        ScenarioItemParameter(
+                            key="duration",
+                            type="integer",
+                            title="Pause Duration",
+                            required=True,
+                        )
+                    ],
+                ),
+                ScenarioItem(
+                    name="Simulate the complete loss of an AWS Availability Zone",
+                    ref="aws-fis-start_availability_zone_power_interruption_scenario",
+                    tags=["aws", "fis"],
+                    type="action",
+                    background=False,
+                    purpose="Shutdown or remove resources in a various set of AWS services (EC2, ASG, subnets...) so that we can simulate a power loss of an AZ",
+                    parameters=[
+                        ScenarioItemParameter(
+                            key="az",
+                            type="string",
+                            title="Availability-Zone",
+                            required=True,
+                        ),
+                        ScenarioItemParameter(
+                            key="tags",
+                            type="string",
+                            title="Tags to identify the experiment within AWS FIS",
+                            required=True,
+                        ),
+                        ScenarioItemParameter(
+                            key="role_arn",
+                            type="string",
+                            title="ARN of the role with the permissions to perform the operations on AWS resources",
+                            required=True,
+                        ),
+                    ],
+                ),
+                ScenarioItem(
+                    name="Observe our system while disruption takes places",
+                    ref="reliably-pauses-pause_execution",
+                    tags=["workflow"],
+                    type="action",
+                    background=False,
+                    purpose="We allow time to observe and investigate the system while it is degraded",
+                    parameters=[
+                        ScenarioItemParameter(
+                            key="duration",
+                            type="integer",
+                            title="Pause Duration",
+                            required=True,
+                        )
+                    ],
+                ),
+                ScenarioItem(
+                    name="Terminate the degradation and come back to a steady state",
+                    ref="aws-fis-stop_experiments_by_tags",
+                    tags=["aws", "fis"],
+                    type="action",
+                    background=False,
+                    purpose="",
+                    parameters=[
+                        ScenarioItemParameter(
+                            key="tags",
+                            type="string",
+                            title="Tags identifing the experiment within AWS FIS",
+                            required=True,
+                        ),
                     ],
                 ),
             ]
