@@ -12,6 +12,7 @@ export function getExecutionStatusObject(
       if (state.deviated) {
         return { label: "Deviated", type: "ko" };
       } else if (
+        execution.result["steady_states"].before &&
         execution.result["steady_states"].before["steady_state_met"] === false
       ) {
         return { label: "Initial system condition not met", type: "ko" };
