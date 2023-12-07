@@ -100,11 +100,6 @@
           </form>
         </div>
       </div>
-      <div class="AiDialogItem" v-if="isIntegrationCreating">
-        <div class="AiDialogItem__loader">
-          <LoaderPuff />
-        </div>
-      </div>
       <div
         class="AiDialogItem AiDialogItem--hidden"
         v-if="assistantIntegrationsList.length > 1"
@@ -273,11 +268,6 @@
           </li>
         </ol>
       </div>
-      <div class="AiDialogItem" v-if="isQuestionAsked && !isAnswerComplete">
-        <div class="AiDialogItem__loader">
-          <LoaderPuff />
-        </div>
-      </div>
       <div class="AiDialogItem" v-if="isAnswerComplete">
         <div class="AiDialogItem__icon">
           <div class="AiIcon AiIcon--small"></div>
@@ -332,14 +322,6 @@
           </p>
         </div>
       </div>
-      <div
-        class="AiDialogItem"
-        v-if="isExperimentBuilding && !isExperimentReady"
-      >
-        <div class="AiDialogItem__loader">
-          <LoaderPuff />
-        </div>
-      </div>
       <div class="AiDialogItem" v-if="isExperimentReady">
         <div class="AiDialogItem__icon">
           <div class="AiIcon AiIcon--small"></div>
@@ -387,11 +369,6 @@
           </form>
         </div>
       </div>
-      <div class="AiDialogItem" v-if="isExperimentSaving">
-        <div class="AiDialogItem__loader">
-          <LoaderPuff />
-        </div>
-      </div>
       <div class="AiDialogItem" v-if="isExperimentSaved">
         <div class="AiDialogItem__icon">
           <div class="AiIcon AiIcon--small"></div>
@@ -426,11 +403,6 @@
               </a>
             </li>
           </ul>
-        </div>
-      </div>
-      <div class="AiDialogItem" v-if="isPlanDataFetching">
-        <div class="AiDialogItem__loader">
-          <LoaderPuff />
         </div>
       </div>
       <div class="AiDialogItem" v-if="isDeploymentSelectDisplayed">
@@ -533,6 +505,11 @@
           </ul>
         </div>
       </div>
+      <div class="AiDialogItem" v-if="isLoaderDisplayed">
+        <div class="AiDialogItem__loader">
+          <LoaderPuff />
+        </div>
+      </div>
     </div>
     <button
       class="button button--icon AiDialog__close"
@@ -545,7 +522,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick, watch, onMounted } from "vue";
+import { ref, computed, nextTick, watch } from "vue";
 import { useStore } from "@nanostores/vue";
 import dayjs from "dayjs";
 
@@ -578,7 +555,6 @@ import LockIcon from "@/components/svg/LockIcon.vue";
 import XIcon from "@/components/svg/XIcon.vue";
 import type {
   ScenarioItem,
-  ScenarioItemParameter,
   ScenarioQuery,
   UiScenarioParameter,
   UiScenarioActivity,
@@ -589,15 +565,14 @@ import type {
   Action,
   Probe,
   PythonProvider,
-  Extension,
 } from "@/types/experiments";
 import type { Template } from "@/types/templates";
 import type { Integration } from "@/types/integrations";
 import type { Deployment, DeploymentForPlanForm } from "@/types/deployments";
 import type { PlanCreate } from "@/types/plans";
-import type { BuilderWorkflow, TemplateActivity } from "@/types/ui-types";
+import type { TemplateActivity } from "@/types/ui-types";
 
-const localMode = ref<boolean>(false);
+const localMode = ref<boolean>(true);
 
 const aiDialog = ref<HTMLDialogElement | null>(null);
 const aiDialogContent = ref<HTMLElement | null>(null);
@@ -605,6 +580,20 @@ const promptWrapper = ref<HTMLElement | null>(null);
 const questionButton = ref<HTMLElement | null>(null);
 const tagsButton = ref<HTMLElement | null>(null);
 const warningButton = ref<HTMLElement | null>(null);
+
+const isLoaderDisplayed = computed<boolean>(() => {
+  if (
+    isIntegrationCreating.value || 
+    (isQuestionAsked.value && !isAnswerComplete.value) ||
+    (isExperimentBuilding.value && !isExperimentReady.value) ||
+    isExperimentSaving.value ||
+    isPlanDataFetching.value
+  ) {
+    return true;
+  } else {
+    return false;
+  }
+});
 
 const isIntegrationRequired = ref<boolean>(false);
 const assistantIntegrationsList = ref<Integration[]>([]);
@@ -1109,7 +1098,6 @@ async function saveExperiment() {
 
 // When creating plan
 const isPlanDataFetching = ref<boolean>(false);
-const isPlanDataReady = ref<boolean>(false);
 const isDeploymentSelectDisplayed = ref<boolean>(false);
 const isEnvironmentSelectDisplayed = ref<boolean>(false);
 const isRunDisplayed = ref<boolean>(false);
@@ -1183,7 +1171,6 @@ async function startCreatingPlan() {
     deploySelect.value!.focus();
     scrollToBottom();
   });
-  // isPlanDataReady.value = true;
 }
 
 function displayEnvironmentSelect() {
@@ -1279,6 +1266,19 @@ function scrollToBottom() {
 function handleAssistantClose() {
   document.body.classList.remove("no-scroll");
 
+  // Integration
+  isIntegrationRequired.value = false;
+  assistantIntegrationsList.value = [];
+  intsTotal.value = 0;
+  intsArray.value = [];
+  totalPages.value = 1;
+  assistantId.value = "";
+
+  secretKey.value = "";
+  isSecretInvalid.value = false;
+  isIntegrationCreating.value = false;
+  isSecretStored.value = false;
+
   // Reset values
   prompt.value = "";
   tags.value = [];
@@ -1332,6 +1332,21 @@ function handleAssistantClose() {
 
   experimentTitle.value = "";
   counter.value = 1;
+  returnedId.value = "";
+
+  // Plan
+  isPlanDataFetching.value = false;
+  isDeploymentSelectDisplayed.value = false;
+  isEnvironmentSelectDisplayed.value = false;
+  isRunDisplayed.value = false;
+  deploymentId.value = "";
+  environmentId.value = "";
+
+  deploys.value = [];
+  totalDeploys.value = 0;
+  deploysPage.value = 1;
+
+  environmentsList.value = [];
 
   // Reset store
   resetStoredScenario();
@@ -1654,7 +1669,7 @@ function handleAssistantClose() {
     }
   }
 
-  &__close {
+  .AiDialog__close {
     position: fixed;
     top: var(--space-small);
     right: var(--space-small);
