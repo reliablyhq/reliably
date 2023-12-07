@@ -545,7 +545,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick, watch, onMounted } from "vue";
+import { ref, computed, nextTick, watch } from "vue";
 import { useStore } from "@nanostores/vue";
 import dayjs from "dayjs";
 
@@ -578,7 +578,6 @@ import LockIcon from "@/components/svg/LockIcon.vue";
 import XIcon from "@/components/svg/XIcon.vue";
 import type {
   ScenarioItem,
-  ScenarioItemParameter,
   ScenarioQuery,
   UiScenarioParameter,
   UiScenarioActivity,
@@ -589,13 +588,12 @@ import type {
   Action,
   Probe,
   PythonProvider,
-  Extension,
 } from "@/types/experiments";
 import type { Template } from "@/types/templates";
 import type { Integration } from "@/types/integrations";
 import type { Deployment, DeploymentForPlanForm } from "@/types/deployments";
 import type { PlanCreate } from "@/types/plans";
-import type { BuilderWorkflow, TemplateActivity } from "@/types/ui-types";
+import type { TemplateActivity } from "@/types/ui-types";
 
 const localMode = ref<boolean>(false);
 
@@ -1183,7 +1181,6 @@ async function startCreatingPlan() {
     deploySelect.value!.focus();
     scrollToBottom();
   });
-  // isPlanDataReady.value = true;
 }
 
 function displayEnvironmentSelect() {
