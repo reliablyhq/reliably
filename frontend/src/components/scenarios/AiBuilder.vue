@@ -40,8 +40,8 @@
         <div class="AiDialogItem__content">
           <p class="AiDialogItem__message">
             You don't have an Assistant integration set up yet. Reliably
-            Assistant requires an OpenAI account. Let's set up the
-            integration now.
+            Assistant requires an OpenAI account. Let's set up the integration
+            now.
           </p>
         </div>
       </div>
@@ -59,9 +59,7 @@
             @keyup.enter.prevent="submitOpenAiKey"
           >
             <div class="AiDialogItem__inputWrapper">
-              <label for="aiDialogQuestion">
-                OpenAI secret key
-              </label>
+              <label for="aiDialogQuestion"> OpenAI secret key </label>
               <div class="promptWrapper">
                 <textarea
                   class="AiDialogItem__input"
@@ -94,7 +92,8 @@
               </p>
               <p
                 v-if="isSecretInvalid"
-                class="AiDialogItem__help AiDialogItem__help--error">
+                class="AiDialogItem__help AiDialogItem__help--error"
+              >
                 OpenAI secret key can't be empty.
               </p>
             </div>
@@ -405,7 +404,8 @@
             <li>
               <button
                 @click.prevent="startCreatingPlan"
-                class="button button--primary button--large">
+                class="button button--primary button--large"
+              >
                 Run experiment
               </button>
             </li>
@@ -433,109 +433,105 @@
           <LoaderPuff />
         </div>
       </div>
-    </div>
-    <div
-      class="AiDialogItem"
-      v-if="isDeploymentSelectDisplayed"
-    >
-      <div class="AiDialogItem__icon">
-        <div class="AiIcon AiIcon--small"></div>
-      </div>
-      <div class="AiDialogItem__content">
-        <form class="AiDialogItem__form">
-          <div class="AiDialogItem__inputWrapper">
-            <label for="aiDialogDeploymentSelect">
-              Select a deployment
-            </label>
-            <div class="promptWrapper">
-              <select
-                class="AiDialogItem__input AiDialogItem__input--select"
-                name="aiDialogDeploymentSelect"
-                v-model="deploymentId"
-                @change="displayEnvironmentSelect"
-              >
-                <option
-                  v-for="d in deploys"
-                  :key="d.id"
-                  :value="d.id"
+      <div class="AiDialogItem" v-if="isDeploymentSelectDisplayed">
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <form class="AiDialogItem__form">
+            <div class="AiDialogItem__inputWrapper">
+              <label for="aiDialogDeploymentSelect">
+                Select a deployment
+              </label>
+              <div class="promptWrapper">
+                <select
+                  class="AiDialogItem__input AiDialogItem__input--select"
+                  name="aiDialogDeploymentSelect"
+                  v-model="deploymentId"
+                  ref="deploySelect"
+                  @change="displayEnvironmentSelect"
                 >
-                  {{ `${formatDeploymentType(d.type)} ${d.name}` }}
-                </option>
-              </select>
+                  <option v-for="d in deploys" :key="d.id" :value="d.id">
+                    {{ `${formatDeploymentType(d.type)} ${d.name}` }}
+                  </option>
+                </select>
+              </div>
+              <p class="AiDialogItem__help">
+                This is where your experiment will run.
+              </p>
             </div>
-            <p class="AiDialogItem__help">
-              This is where your experiment will run.
-            </p>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
-    </div>
-    <div
-      class="AiDialogItem"
-      v-if="isEnvironmentSelectDisplayed"
-    >
-      <div class="AiDialogItem__icon">
-        <div class="AiIcon AiIcon--small"></div>
-      </div>
-      <div class="AiDialogItem__content">
-        <form class="AiDialogItem__form">
-          <div class="AiDialogItem__inputWrapper">
-            <label for="aiDialogEnironmentSelect">
-              Select an environment
-            </label>
-            <div class="promptWrapper">
-              <select
-                class="AiDialogItem__input AiDialogItem__input--select"
-                name="aiDialogEnvironmentSelect"
-                v-model="environmentId"
-                @change="displayRun"
-              >
-                <option
-                  v-for="e in environmentsList"
-                  :key="e.id"
-                  :value="e.id"
+      <div class="AiDialogItem" v-if="isEnvironmentSelectDisplayed">
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <form class="AiDialogItem__form">
+            <div class="AiDialogItem__inputWrapper">
+              <label for="aiDialogEnironmentSelect">
+                Select an environment
+              </label>
+              <div class="promptWrapper">
+                <select
+                  class="AiDialogItem__input AiDialogItem__input--select"
+                  name="aiDialogEnvironmentSelect"
+                  v-model="environmentId"
+                  ref="envSelect"
+                  @change="displayRun"
                 >
-                  {{ e.name }}
-                </option>
-              </select>
+                  <option
+                    v-for="e in environmentsList"
+                    :key="e.id"
+                    :value="e.id"
+                  >
+                    {{ e.name }}
+                  </option>
+                </select>
+              </div>
+              <p class="AiDialogItem__help">
+                This is where your environment variables and secrets are stored.
+              </p>
             </div>
-            <p class="AiDialogItem__help">
-              This is where your environment variables and secrets are stored.
-            </p>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
-    </div>
-    <div class="AiDialogItem" v-if="isRunDisplayed">
-      <div class="AiDialogItem__icon">
-        <div class="AiIcon AiIcon--small"></div>
-      </div>
-      <div class="AiDialogItem__content">
-        <ul class="AiDialogItem__options list-reset">
-          <li>
-            <button
-              @click.prevent="savePlan"
-              class="button button--primary button--large">
-              Run experiment now
-            </button>
-          </li>
-          <li>
-            <a
-              :href="`/experiments/workflows/build/?edit=${returnedId}`"
-              class="button button--creative button--large"
-            >
-              Edit experiment
-            </a>
-          </li>
-          <li>
-            <a
-              :href="`/experiments/view/?id=${returnedId}`"
-              class="button button--light button--large"
-            >
-              View experiment
-            </a>
-          </li>
-        </ul>
+      <div class="AiDialogItem" v-if="isRunDisplayed">
+        <div class="AiDialogItem__icon">
+          <div class="AiIcon AiIcon--small"></div>
+        </div>
+        <div class="AiDialogItem__content">
+          <p class="AiDialogItem__message">
+            Your experiment is ready to run!
+          </p>
+          <ul class="AiDialogItem__options list-reset">
+            <li>
+              <button
+                @click.prevent="savePlan"
+                class="button button--primary button--large"
+              >
+                Run experiment now
+              </button>
+            </li>
+            <li>
+              <a
+                :href="`/experiments/workflows/build/?edit=${returnedId}`"
+                class="button button--creative button--large"
+              >
+                Edit experiment
+              </a>
+            </li>
+            <li>
+              <a
+                :href="`/experiments/view/?id=${returnedId}`"
+                class="button button--light button--large"
+              >
+                View experiment
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
     <button
@@ -659,11 +655,10 @@ async function lookForMoreAssistantIntegrations() {
       secretKeyInput.value!.focus();
     });
   } else if (assistantIntegrationsList.value.length === 1) {
-    assistantId.value =
-      assistantIntegrationsList.value[0].id!;
+    assistantId.value = assistantIntegrationsList.value[0].id!;
     nextTick(() => {
       input.value!.focus();
-    })
+    });
   }
   // assistantIntegrationsList.value.length > 1 is handled in the template
 }
@@ -713,7 +708,7 @@ async function submitOpenAiKey() {
       assistantId.value = newIntegration.id!;
       revealPromptWrapper();
     }
-    secretKey.value = secretKey.value.replace(/./g, '•');
+    secretKey.value = secretKey.value.replace(/./g, "•");
     secretKeyInput.value!.setAttribute("disabled", "");
     isSecretStored.value = true;
     isIntegrationCreating.value = false;
@@ -1121,6 +1116,9 @@ const isRunDisplayed = ref<boolean>(false);
 const deploymentId = ref<string>("");
 const environmentId = ref<string>("");
 
+const deploySelect = ref<HTMLElement | null>(null);
+const envSelect = ref<HTMLElement | null>(null);
+
 const deploys = ref<DeploymentForPlanForm[]>([]);
 const totalDeploys = ref<number>(0);
 const deploysPage = ref<number>(1);
@@ -1180,18 +1178,31 @@ async function startCreatingPlan() {
   await getMoreDeployments();
   await getEnvironments();
   isPlanDataFetching.value = false;
-  isPlanDataReady.value = true;
+  isDeploymentSelectDisplayed.value = true;
+  nextTick(() => {
+    deploySelect.value!.focus();
+    scrollToBottom();
+  });
+  // isPlanDataReady.value = true;
 }
 
 function displayEnvironmentSelect() {
   if (isEnvironmentSelectDisplayed.value === false) {
     isEnvironmentSelectDisplayed.value = true;
+    nextTick(() => {
+      envSelect.value!.focus();
+      scrollToBottom();
+    });
   }
 }
 
 function displayRun() {
   if (isRunDisplayed.value === false) {
     isRunDisplayed.value = true;
+    nextTick(() => {
+      deploySelect.value!.focus();
+      scrollToBottom();
+    });
   }
 }
 
@@ -1206,7 +1217,7 @@ async function savePlan() {
       deployment_id: deploymentId.value,
     },
     schedule: {
-      type: "now"
+      type: "now",
     },
     experiments: [returnedId.value],
     integrations: [],
@@ -1591,7 +1602,7 @@ function handleAssistantClose() {
 
           svg {
             height: 1.6rem;
-            margin-top: .2rem;
+            margin-top: 0.2rem;
           }
         }
       }
