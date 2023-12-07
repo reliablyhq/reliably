@@ -1107,7 +1107,6 @@ async function saveExperiment() {
 
 // When creating plan
 const isPlanDataFetching = ref<boolean>(false);
-const isPlanDataReady = ref<boolean>(false);
 const isDeploymentSelectDisplayed = ref<boolean>(false);
 const isEnvironmentSelectDisplayed = ref<boolean>(false);
 const isRunDisplayed = ref<boolean>(false);
@@ -1276,6 +1275,19 @@ function scrollToBottom() {
 function handleAssistantClose() {
   document.body.classList.remove("no-scroll");
 
+  // Integration
+  isIntegrationRequired.value = false;
+  assistantIntegrationsList.value = [];
+  intsTotal.value = 0;
+  intsArray.value = [];
+  totalPages.value = 1;
+  assistantId.value = "";
+
+  secretKey.value = "";
+  isSecretInvalid.value = false;
+  isIntegrationCreating.value = false;
+  isSecretStored.value = false;
+
   // Reset values
   prompt.value = "";
   tags.value = [];
@@ -1329,6 +1341,21 @@ function handleAssistantClose() {
 
   experimentTitle.value = "";
   counter.value = 1;
+  returnedId.value = "";
+
+  // Plan
+  isPlanDataFetching.value = false;
+  isDeploymentSelectDisplayed.value = false;
+  isEnvironmentSelectDisplayed.value = false;
+  isRunDisplayed.value = false;
+  deploymentId.value = "";
+  environmentId.value = "";
+
+  deploys.value = [];
+  totalDeploys.value = 0;
+  deploysPage.value = 1;
+
+  environmentsList.value = [];
 
   // Reset store
   resetStoredScenario();
