@@ -570,7 +570,7 @@ import type { Deployment, DeploymentForPlanForm } from "@/types/deployments";
 import type { PlanCreate } from "@/types/plans";
 import type { TemplateActivity } from "@/types/ui-types";
 
-const localMode = ref<boolean>(false);
+const localMode = ref<boolean>(true);
 
 const aiDialog = ref<HTMLDialogElement | null>(null);
 const aiDialogContent = ref<HTMLElement | null>(null);
@@ -815,9 +815,7 @@ async function sendQuery() {
 
 var refreshInterval: ReturnType<typeof setInterval>;
 async function refreshScenario(): Promise<void> {
-  if (s.value === null || (s.value !== null && s.value.completed)) {
-    clearInterval(refreshInterval);
-  } else {
+  if (s.value !== null) {
     if (localMode.value) {
       const newId: string = (parseInt(s.value.id) + 1).toString();
       await fetchScenario(newId, true);
@@ -831,6 +829,7 @@ async function refreshScenario(): Promise<void> {
 
 watch(isAnswerComplete, () => {
   if (isAnswerComplete.value) {
+    clearInterval(refreshInterval);
     populateParametersArray();
     addNextParameter();
   }
@@ -1257,7 +1256,10 @@ watch(experimentTitle, () => {
   updateTitleHeight();
 });
 
-function scrollToBottom() {
+function scrollToBottom(str?: string) {
+  if (str) {
+    console.log(`scrollToBottom triggered by ${str}`);
+  }
   if (aiDialogContent.value!.scrollHeight > window.innerHeight) {
     const top = Math.max(
       aiDialogContent.value!.getBoundingClientRect().bottom,
