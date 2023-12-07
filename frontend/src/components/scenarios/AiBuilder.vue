@@ -572,7 +572,7 @@ import type { Deployment, DeploymentForPlanForm } from "@/types/deployments";
 import type { PlanCreate } from "@/types/plans";
 import type { TemplateActivity } from "@/types/ui-types";
 
-const localMode = ref<boolean>(true);
+const localMode = ref<boolean>(false);
 
 const aiDialog = ref<HTMLDialogElement | null>(null);
 const aiDialogContent = ref<HTMLElement | null>(null);
@@ -1505,18 +1505,21 @@ function handleAssistantClose() {
 
         .promptWrapper {
           position: relative;
+
+          display: flex;
         }
 
         .promptButton {
           all: unset;
 
           position: absolute;
-          right: 0.6rem;
-          bottom: 1.1rem;
+          right: 0.7rem;
+          bottom: 0.8rem;
 
+          box-sizing: border-box;
           display: block;
-          height: 2.4rem;
-          width: 2.4rem;
+          height: 3.4rem;
+          width: 3.4rem;
           padding: 0.6rem 0.6rem 0.3rem;
 
           border: 0.1rem solid var(--grey-400);
@@ -1559,7 +1562,7 @@ function handleAssistantClose() {
 
       &__input {
         overflow: hidden;
-        padding: 0.6rem 1rem;
+        padding: 0.6rem 4.6rem 0.6rem 1rem;
         min-height: 4.8rem;
         width: 100%;
 
