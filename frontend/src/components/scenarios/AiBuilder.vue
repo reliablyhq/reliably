@@ -474,9 +474,7 @@
           <div class="AiIcon AiIcon--small"></div>
         </div>
         <div class="AiDialogItem__content">
-          <p class="AiDialogItem__message">
-            Your experiment is ready to run!
-          </p>
+          <p class="AiDialogItem__message">Your experiment is ready to run!</p>
           <ul class="AiDialogItem__options list-reset">
             <li>
               <button
@@ -583,7 +581,7 @@ const warningButton = ref<HTMLElement | null>(null);
 
 const isLoaderDisplayed = computed<boolean>(() => {
   if (
-    isIntegrationCreating.value || 
+    isIntegrationCreating.value ||
     (isQuestionAsked.value && !isAnswerComplete.value) ||
     (isExperimentBuilding.value && !isExperimentReady.value) ||
     isExperimentSaving.value ||
@@ -985,6 +983,16 @@ const e = ref<ExperimentDefinition>({
     probes: [],
   },
   rollbacks: [],
+  runtime: {
+    hypothesis: {
+      strategy: "default",
+      frequency: 1,
+      fail_fast: false,
+    },
+    rollbacks: {
+      strategy: "default",
+    },
+  },
 });
 const t = useStore(template);
 const experimentTitle = ref<string>("");
@@ -1105,7 +1113,7 @@ const deploymentId = ref<string>("");
 const environmentId = ref<string>("");
 
 const deploySelect = ref<HTMLElement | null>(null);
-const envSelect = ref<HTMLElement | null>(null);
+const envSelect = ref<HTMLElement | null>(null);
 
 const deploys = ref<DeploymentForPlanForm[]>([]);
 const totalDeploys = ref<number>(0);
@@ -1318,6 +1326,16 @@ function handleAssistantClose() {
       probes: [],
     },
     rollbacks: [],
+    runtime: {
+      hypothesis: {
+        strategy: "default",
+        frequency: 1,
+        fail_fast: false,
+      },
+      rollbacks: {
+        strategy: "default",
+      },
+    },
   };
 
   // Reset states
