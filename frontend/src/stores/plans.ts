@@ -259,7 +259,7 @@ export const fetchPlanExecutions = async (id: string, page: number) => {
   }
 };
 
-export const createPlan = async (plan: PlanCreate) => {
+export const createPlan = async (plan: PlanCreate, preventRedirect?: boolean) => {
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/plans`;
   try {
@@ -277,7 +277,11 @@ export const createPlan = async (plan: PlanCreate) => {
       throw new Error(response.statusText);
     } else {
       const newPlan: Plan = await response.json();
-      window.location.assign(`/plans/view/?id=${newPlan.id}`);
+      if (preventRedirect && preventRedirect === true) {
+        return newPlan.id;
+      } else {
+        window.location.assign(`/plans/view/?id=${newPlan.id}`);
+      }
     }
   } catch (e) {
     const n: Notification = {

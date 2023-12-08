@@ -1,0 +1,245 @@
+<template>
+  <div class="scenarioExecution">
+    <div class="scenarioExecution__status text-center">
+      {{ displayedStatus }}
+    </div>
+    <div
+      v-if="loaderClass !== ''"
+      class="scenarioExecution__loader"
+      :class="loaderClass"
+    >
+      <LoaderPuff />
+    </div>
+    <div
+      class="scenarioExecution__result text-center"
+      ref="scenarioExecutionEmoji"
+    >
+      <span v-if="hasPlanError" class="scenarioExecution__emoji"> ⛔ </span>
+      <span
+        v-else-if="status.label === 'completed'"
+        class="scenarioExecution__emoji"
+      >
+        🎉
+      </span>
+      <span
+        v-else-if="status.label === 'deviated'"
+        class="scenarioExecution__emoji"
+      >
+        💥
+      </span>
+      <span
+        v-else-if="status.label === 'aborted'"
+        class="scenarioExecution__emoji"
+      >
+        &#10060;
+      </span>
+      <span
+        v-else-if="status.label === 'failed'"
+        class="scenarioExecution__emoji"
+      >
+        &#8265;&#65039;
+      </span>
+    </div>
+    <div v-if="isLinkDisplayed" class="scenarioExecution__link text-center">
+      <a :href="`/executions/view/?id=${id}&exp=${expId}`">
+        View execution details and timeline
+      </a>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { toRefs, ref, computed, onMounted, nextTick } from "vue";
+import { useStore } from "@nanostores/vue";
+
+import {
+  plan,
+  fetchPlan,
+  planExecutions,
+  fetchPlanExecutions,
+} from "@/stores/plans";
+import { execution, fetchExecution } from "@/stores/executions";
+
+import { getExecutionStatusObject } from "@/utils/executions";
+
+import type { Execution } from "@/types/executions";
+import type { ExecutionUiStatus } from "@/types/ui-types";
+
+import LoaderPuff from "@/components/svg/LoaderPuff.vue";
+
+const props = defineProps<{
+  planId: string;
+}>();
+
+const { planId } = toRefs(props);
+
+const scenarioExecutionResult = ref<HTMLElement | null>(null);
+
+const p = useStore(plan);
+const loaderClass = ref<string>("");
+const hasPlanError = ref<boolean>(false);
+let refreshPlanInterval: ReturnType<typeof setInterval>;
+
+const id = ref<string>("");
+const expId = ref<string>("");
+const currentExecution = useStore(execution);
+
+const displayedStatus = ref<string>("");
+
+async function refreshPlan() {
+  if (
+    p.value?.status === "creating" ||
+    p.value?.status === "created" ||
+    p.value?.status === "scheduled"
+  ) {
+    loaderClass.value = "scenarioExecution__loader--creating";
+    displayedStatus.value = "Your experiment is scheduled and will start soon";
+    await fetchPlan(planId.value);
+  } else if (p.value?.status === "creation error") {
+    loaderClass.value = "";
+    displayedStatus.value =
+      "We encountered an error while scheduling your experiment";
+    clearInterval(refreshPlanInterval);
+    hasPlanError.value = true;
+    makeEmojiLargeAgain();
+  } else if (p.value?.status === "error") {
+    loaderClass.value = "";
+    displayedStatus.value =
+      "We encountered an error while running your experiment";
+    clearInterval(refreshPlanInterval);
+    hasPlanError.value = true;
+    makeEmojiLargeAgain();
+  } else if (p.value?.status === "running") {
+    loaderClass.value = "scenarioExecution__loader--running";
+    displayedStatus.value = "Your experiment is running";
+    clearInterval(refreshPlanInterval);
+    await fetchPlanExecutions(planId.value, 1);
+    const planExecs = useStore(planExecutions);
+    id.value = planExecs.value.executions[0].id;
+    expId.value = planExecs.value.executions[0].experiment_id!;
+
+    await fetchExecution(id.value!, expId.value!);
+    refreshExecutionInterval = setInterval(refreshExecution, 5000);
+  } else {
+    loaderClass.value = "scenarioExecution__loader--creating";
+    displayedStatus.value = "Your experiment is scheduled and will start soon";
+    await fetchPlan(planId.value);
+  }
+}
+
+const status = ref<ExecutionUiStatus>({ label: "Unknown", type: "unknown" });
+function setStatus(s: ExecutionUiStatus): void {
+  status.value = s;
+}
+function getStatus(): void {
+  const s = getExecutionStatusObject(currentExecution.value! as Execution);
+  setStatus(s);
+}
+
+let refreshExecutionInterval: ReturnType<typeof setInterval>;
+async function refreshExecution(): Promise<void> {
+  if (
+    currentExecution.value!.user_state &&
+    currentExecution.value!.user_state.current === "finished"
+  ) {
+    getStatus();
+    loaderClass.value = "";
+    clearInterval(refreshExecutionInterval);
+    if (status.value.label === "completed") {
+      displayedStatus.value = "Experiment completed!";
+    } else if (status.value.label === "deviated") {
+      displayedStatus.value = "Experiment deviated...";
+    } else if (status.value.label === "aborted") {
+      displayedStatus.value = "Experiment aborted...";
+    } else if (status.value.label === "failed") {
+      displayedStatus.value = "Experiment failed...";
+    }
+    makeEmojiLargeAgain();
+  } else {
+    loaderClass.value = "scenarioExecution__loader--running";
+    displayedStatus.value = "Your experiment is running";
+    await fetchExecution(id.value, expId.value);
+    // getStatus();
+  }
+}
+
+const isLinkDisplayed = computed<boolean>(() => {
+  return (
+    !hasPlanError.value &&
+    (status.value.label === "completed" ||
+      status.value.label === "deviated" ||
+      status.value.label === "aborted" ||
+      status.value.label === "failed")
+  );
+});
+
+function makeEmojiLargeAgain() {
+  nextTick(() => {
+    if (scenarioExecutionResult.value) {
+      scenarioExecutionResult.value.classList.add(
+        "scenarioExecution__result--large"
+      );
+    }
+  });
+}
+
+onMounted(async () => {
+  await fetchPlan(planId.value);
+
+  refreshPlanInterval = setInterval(refreshPlan, 5000);
+});
+</script>
+
+<style lang="scss">
+.scenarioExecution {
+  display: flex;
+  flex-direction: column;
+  gap: var(-space-medium);
+  align-items: center;
+  height: 30rem;
+  margin-top: var(--space-large);
+
+  &__status {
+    margin-bottom: var(--space-medium);
+  }
+
+  &__loader {
+    display: grid;
+    place-items: center;
+    width: 100%;
+
+    svg {
+      height: 8.8rem;
+    }
+
+    &--creating {
+      svg {
+        stroke: var(--sand-500);
+      }
+    }
+
+    &--running {
+      svg {
+        stroke: var(--statusColor-ok);
+      }
+    }
+  }
+
+  &__result {
+    transition: font-size 0.3s ease-in-out;
+
+    &--large {
+      font-size: 9.6rem;
+    }
+  }
+
+  &__link {
+    margin-top: auto;
+
+    a {
+      color: var(--text-color-dim);
+      font-size: 1.6rem;
+    }
+  }
+}
+</style>
