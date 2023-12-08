@@ -1,6 +1,7 @@
 <template>
   <section class="dashboardActions">
     <h2 class="screen-reader-text">Suggestions</h2>
+    <AiBuilder :is-small="true" />
     <a
       href="/experiments/workflows/"
       class="dashboardAction dashboardAction--starter"
@@ -28,20 +29,12 @@
       </div>
       <div class="dashboardAction__icon"><SettingsIcon /></div>
     </a>
-    <a
-      href="/settings/organization/"
-      class="dashboardAction dashboardAction--invite"
-    >
-      <div class="dashboardAction__content">
-        <h3>Invite teammates</h3>
-        <p>Share experiments and findings to learn faster</p>
-      </div>
-      <div class="dashboardAction__icon"><UserPlus /></div>
-    </a>
   </section>
 </template>
 
 <script setup lang="ts">
+import AiBuilder from "@/components/scenarios/AiBuilder.vue";
+
 import UserPlus from "@/components/svg/UserPlus.vue";
 import ZapIcon from "@/components/svg/ZapIcon.vue";
 import CalendarIcon from "@/components/svg/CalendarIcon.vue";
