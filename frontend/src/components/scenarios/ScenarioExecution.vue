@@ -164,14 +164,13 @@ async function refreshExecution(): Promise<void> {
 }
 
 const isLinkDisplayed = computed<boolean>(() => {
-  // return (
-  //   !hasPlanError.value &&
-  //   (status.value.label === "completed" ||
-  //     status.value.label === "deviated" ||
-  //     status.value.label === "aborted" ||
-  //     status.value.label === "failed")
-  // );
-  return true;
+  return (
+    !hasPlanError.value &&
+    (status.value.label === "completed" ||
+      status.value.label === "deviated" ||
+      status.value.label === "aborted" ||
+      status.value.label === "failed")
+  );
 });
 
 function makeEmojiLargeAgain() {
@@ -193,6 +192,11 @@ onMounted(async () => {
 
 <style lang="scss">
 .scenarioExecution {
+  display: flex;
+  flex-direction: column;
+  gap: var(-space-medium);
+  align-items: center;
+  height: 30rem;
   margin-top: var(--space-large);
 
   &__status {
@@ -230,7 +234,8 @@ onMounted(async () => {
   }
 
   &__link {
-    margin-top: var(--space-large);
+    margin-top: auto;
+
     a {
       color: var(--text-color-dim);
       font-size: 1.6rem;
