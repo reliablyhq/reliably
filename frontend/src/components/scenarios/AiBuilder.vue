@@ -1,10 +1,16 @@
 <template>
   <button @click.prevent="openAssistant" class="AiBuilder">
     <div class="AiBuilder__content">
-      <div class="AiIcon"></div>
-      <div class="AiBuilder__description">
+      <div class="AiIcon" :class="{ 'AiIcon--small': isSmall }"></div>
+      <div
+        class="AiBuilder__description"
+        :class="{ 'AiBuilder__description--small': isSmall }"
+      >
         <h2>Builder Assistant</h2>
-        <p>
+        <p v-if="isSmall">
+          Let the Assistant build your experiments.
+        </p>
+        <p v-else>
           Tell the Reliably Assistant what you want to investigate, and let it
           build an experiment for you.
         </p>
@@ -526,7 +532,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick, watch } from "vue";
+import { toRefs, ref, computed, nextTick, watch } from "vue";
 import { useStore } from "@nanostores/vue";
 import dayjs from "dayjs";
 
@@ -575,6 +581,11 @@ import type { Integration } from "@/types/integrations";
 import type { Deployment, DeploymentForPlanForm } from "@/types/deployments";
 import type { PlanCreate } from "@/types/plans";
 import type { TemplateActivity } from "@/types/ui-types";
+
+const props = defineProps<{
+  isSmall?: boolean;
+}>();
+const { isSmall } = toRefs(props);
 
 const localMode = ref<boolean>(true);
 
