@@ -30,6 +30,7 @@
         <textarea
           class="scenarioParameter__input"
           :name="`scenarioParameterInput-${itemIndex}-${paramIndex}`"
+          :id="`scenarioParameterInput-${itemIndex}-${paramIndex}`"
           v-model="value"
           :style="`height: ${textareaHeight}px`"
           ref="input"
