@@ -587,7 +587,7 @@ const props = defineProps<{
 }>();
 const { isSmall } = toRefs(props);
 
-const localMode = ref<boolean>(true);
+const localMode = ref<boolean>(false);
 
 const aiDialog = ref<HTMLDialogElement | null>(null);
 const aiDialogContent = ref<HTMLElement | null>(null);
