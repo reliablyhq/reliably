@@ -158,17 +158,12 @@ onMounted(async () => {
   }
 
   &__content {
+    height: 0;
     visibility: hidden;
 
     &.displayed {
+      height: auto;
       visibility: visible;
-    }
-
-    &--yaml {
-      position: absolute;
-      top: 4rem;
-
-      width: 100%;
     }
   }
 
