@@ -353,6 +353,7 @@ activities.sort((a, b) => {
 
   function handleTargetChange(target) {
     let catSelect = document.getElementById("afCategory");
+
     // First clear all options
     for (let i = catSelect.options.length; i >= 0; i--) {
       catSelect.remove(i);
@@ -394,7 +395,7 @@ activities.sort((a, b) => {
         act.classList.remove("hidden");
       } else {
         let card = act.querySelector(".activityCard");
-        if (card.dataset.target !== target) {
+        if (card && card.dataset.target !== target) {
           act.classList.add("hidden");
         } else {
           act.classList.remove("hidden");
@@ -433,7 +434,7 @@ activities.sort((a, b) => {
         act.classList.remove("hiddenCategory");
       } else {
         let card = act.querySelector(".activityCard");
-        if (card.dataset.category !== category) {
+        if (card && card.dataset.category !== category) {
           act.classList.add("hiddenCategory");
         } else {
           act.classList.remove("hiddenCategory");
@@ -463,7 +464,7 @@ activities.sort((a, b) => {
         act.classList.remove("hiddenType");
       } else {
         let card = act.querySelector(".activityCard");
-        if (card.dataset.type !== type) {
+        if (card && card.dataset.type !== type) {
           act.classList.add("hiddenType");
         } else {
           act.classList.remove("hiddenType");
