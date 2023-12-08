@@ -252,6 +252,7 @@ onMounted(async () => {
       gap: 0.6rem;
 
       svg {
+        flex-shrink: 0;
         height: 1.6rem;
       }
     }
