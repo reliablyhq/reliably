@@ -59,11 +59,12 @@
             @keyup.enter.prevent="submitOpenAiKey"
           >
             <div class="AiDialogItem__inputWrapper">
-              <label for="aiDialogQuestion"> OpenAI secret key </label>
+              <label for="aiSecretKey"> OpenAI secret key </label>
               <div class="promptWrapper">
                 <textarea
                   class="AiDialogItem__input"
                   name="aiSecretKey"
+                  id="aiSecretKey"
                   v-model="secretKey"
                   :style="`height: ${secretKeyHeight}px`"
                   ref="secretKeyInput"
@@ -117,6 +118,7 @@
                 <select
                   class="AiDialogItem__input AiDialogItem__input--select"
                   name="aiDialogAssistantSelect"
+                  id="aiDialogAssistantSelect"
                   v-model="assistantId"
                   @change="revealPromptWrapper"
                 >
@@ -156,6 +158,7 @@
                 <textarea
                   class="AiDialogItem__input"
                   name="aiDialogQuestion"
+                  id="aiDialogQuestion"
                   v-model="prompt"
                   :style="`height: ${promptHeight}px`"
                   ref="input"
@@ -342,6 +345,7 @@
                 <textarea
                   class="AiDialogItem__input"
                   name="aiDialogQuestion"
+                  id="aiDialogQuestion"
                   v-model="experimentTitle"
                   :style="`height: ${titleHeight}px`"
                   ref="title"
@@ -419,6 +423,7 @@
                 <select
                   class="AiDialogItem__input AiDialogItem__input--select"
                   name="aiDialogDeploymentSelect"
+                  id="aiDialogDeploymentSelect"
                   v-model="deploymentId"
                   ref="deploySelect"
                   @change="displayEnvironmentSelect"
@@ -449,6 +454,7 @@
                 <select
                   class="AiDialogItem__input AiDialogItem__input--select"
                   name="aiDialogEnvironmentSelect"
+                  id="aiDialogEnvironmentSelect"
                   v-model="environmentId"
                   ref="envSelect"
                   @change="displayRun"
