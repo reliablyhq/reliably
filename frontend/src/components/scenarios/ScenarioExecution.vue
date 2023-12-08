@@ -10,7 +10,10 @@
     >
       <LoaderPuff />
     </div>
-    <div class="scenarioExecution__result" ref="scenarioExecutionEmoji">
+    <div
+      class="scenarioExecution__result text-center"
+      ref="scenarioExecutionEmoji"
+    >
       <span v-if="hasPlanError" class="scenarioExecution__emoji"> ⛔ </span>
       <span
         v-else-if="status.label === 'completed'"
@@ -37,11 +40,16 @@
         &#8265;&#65039;
       </span>
     </div>
+    <div v-if="isLinkDisplayed" class="scenarioExecution__link text-center">
+      <a :href="`/executions/view/?id=${id}&exp=${expId}`">
+        View execution details and timeline
+      </a>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref, onMounted, nextTick } from "vue";
+import { toRefs, ref, computed, onMounted, nextTick } from "vue";
 import { useStore } from "@nanostores/vue";
 
 import {
@@ -155,6 +163,17 @@ async function refreshExecution(): Promise<void> {
   }
 }
 
+const isLinkDisplayed = computed<boolean>(() => {
+  // return (
+  //   !hasPlanError.value &&
+  //   (status.value.label === "completed" ||
+  //     status.value.label === "deviated" ||
+  //     status.value.label === "aborted" ||
+  //     status.value.label === "failed")
+  // );
+  return true;
+});
+
 function makeEmojiLargeAgain() {
   nextTick(() => {
     if (scenarioExecutionResult.value) {
@@ -207,6 +226,14 @@ onMounted(async () => {
 
     &--large {
       font-size: 9.6rem;
+    }
+  }
+
+  &__link {
+    margin-top: var(--space-large);
+    a {
+      color: var(--text-color-dim);
+      font-size: 1.6rem;
     }
   }
 }
