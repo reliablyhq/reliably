@@ -515,6 +515,16 @@
           </ul>
         </div>
       </div>
+      <div
+        class="AiDialogItem"
+        v-if="isPlanScheduled"
+      >
+        <div class="AiDialogItem__content">
+          <ScenarioExecution
+            :plan-id="planId"
+          />
+        </div>
+      </div>
       <div class="AiDialogItem" v-if="isLoaderDisplayed">
         <div class="AiDialogItem__loader">
           <LoaderPuff />
@@ -552,12 +562,15 @@ import {
 } from "@/stores/integrations";
 import { deployments, fetchDeployments } from "@/stores/deployments";
 import { environments, fetchEnvironments } from "@/stores/environments";
-import { createPlan, planExecutions } from "@/stores/plans";
+import { 
+  createPlan,
+} from "@/stores/plans";
 
 import { formatDeploymentType } from "@/utils/deployments";
 
 import SuggestionItem from "@/components/scenarios/SuggestionItem.vue";
 import ScenarioParamater from "@/components/scenarios/ScenarioParameter.vue";
+import ScenarioExecution from "@/components/scenarios/ScenarioExecution.vue";
 import ScenarioActivityInfo from "@/components/scenarios/ScenarioActivityInfo.vue";
 
 import LoaderPuff from "@/components/svg/LoaderPuff.vue";
@@ -581,13 +594,14 @@ import type { Integration } from "@/types/integrations";
 import type { Deployment, DeploymentForPlanForm } from "@/types/deployments";
 import type { PlanCreate } from "@/types/plans";
 import type { TemplateActivity } from "@/types/ui-types";
+import { Execution } from "@/types/executions";
 
 const props = defineProps<{
   isSmall?: boolean;
 }>();
 const { isSmall } = toRefs(props);
 
-const localMode = ref<boolean>(false);
+const localMode = ref<boolean>(true);
 
 const aiDialog = ref<HTMLDialogElement | null>(null);
 const aiDialogContent = ref<HTMLElement | null>(null);
@@ -1218,6 +1232,7 @@ function displayRun() {
 }
 
 const planId = ref<string>("");
+const isPlanScheduled = ref<boolean>(false)
 
 async function savePlan() {
   let newPlan: PlanCreate = {
@@ -1238,6 +1253,11 @@ async function savePlan() {
   const p = await createPlan(newPlan, true);
   if (p) {
     planId.value = p;
+    console.log(planId.value);
+    isPlanScheduled.value = true;
+    nextTick(() => {
+      scrollToBottom();
+    })
   }
 }
 
@@ -1679,6 +1699,8 @@ function handleAssistantClose() {
         width: 100%;
 
         svg {
+          height: 4.4rem;
+
           stroke: var(--grey-700);
         }
       }
