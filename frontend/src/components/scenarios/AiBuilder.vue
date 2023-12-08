@@ -552,7 +552,7 @@ import {
 } from "@/stores/integrations";
 import { deployments, fetchDeployments } from "@/stores/deployments";
 import { environments, fetchEnvironments } from "@/stores/environments";
-import { createPlan } from "@/stores/plans";
+import { createPlan, planExecutions } from "@/stores/plans";
 
 import { formatDeploymentType } from "@/utils/deployments";
 
@@ -1217,6 +1217,8 @@ function displayRun() {
   }
 }
 
+const planId = ref<string>("");
+
 async function savePlan() {
   let newPlan: PlanCreate = {
     title: e.value.title,
@@ -1233,7 +1235,10 @@ async function savePlan() {
     experiments: [returnedId.value],
     integrations: [],
   };
-  createPlan(newPlan);
+  const p = await createPlan(newPlan, true);
+  if (p) {
+    planId.value = p;
+  }
 }
 
 // Utils
