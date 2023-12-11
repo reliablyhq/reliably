@@ -269,3 +269,9 @@ export interface ChartTooltipContext {
   };
   [key: string]: any;
 }
+
+export interface FilterableSelectOption {
+  val: string;
+  label: string;
+  [key: string]: string;
+}

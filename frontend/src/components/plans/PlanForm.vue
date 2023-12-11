@@ -18,22 +18,13 @@
         </p>
       </div>
       <div class="inputWrapper">
-        <label v-if="deploys.length" for="type">
-          Deployment <span class="required">Required</span>
-        </label>
-        <select
+        <FilterableSelect
           v-if="deploys.length"
-          name="deployment"
-          id="deployment"
+          :options="deploys"
           v-model="planDeploymentId"
-          @change="onPlanDeploymentChange"
-          required
-        >
-          <option value="">Select a deployment</option>
-          <option v-for="d in deploys" :value="d.id">
-            {{ `${formatDeploymentType(d.type)} ${d.name}` }}
-          </option>
-        </select>
+          label="Deployment"
+          :is-required="true"
+        />
         <p v-else>
           You don't seem to have created Deployments yet. Deployments are
           required to run plans.
@@ -209,6 +200,7 @@ import type { PlanCreate } from "@/types/plans";
 import type { Deployment, DeploymentForPlanForm } from "@/types/deployments";
 import type { Integration, IntegrationForPlanForm } from "@/types/integrations";
 import type { ExperimentShortForm } from "@/types/experiments";
+import type { FilterableSelectOption } from "@/types/ui-types";
 import { deployments, fetchDeployments } from "@/stores/deployments";
 import { integrations, fetchIntegrations } from "@/stores/integrations";
 import { allExperiments, fetchAllExperiments } from "@/stores/experiments";
@@ -217,6 +209,7 @@ import { environments, fetchEnvironments } from "@/stores/environments";
 import { formatDeploymentType } from "@/utils/deployments";
 
 import IntegrationVendorIcon from "@/components/integrations/IntegrationVendorIcon.vue";
+import FilterableSelect from "@/components/_ui/FilterableSelect.vue";
 
 // const sourceId = ref<string | null>(null);
 
@@ -229,9 +222,16 @@ const planDeploymentId = ref<string>("");
 const targetDeployment = ref<DeploymentForPlanForm | undefined>(undefined);
 const planEnvName = ref<string>("");
 const onPlanDeploymentChange = async (): Promise<void> => {
-  targetDeployment.value = deploys.value.find((d) => {
+  const t = deploys.value.find((d) => {
     return d.id === planDeploymentId.value;
   });
+  if (t) {
+    targetDeployment.value = {
+      name: t.label,
+      id: t.val,
+      type: t.type,
+    };
+  }
   if (environmentsList.value.length === 0) {
     await getEnvironments();
   }
@@ -323,7 +323,7 @@ const isSubmitDisabled = computed<boolean>(() => {
   );
 });
 
-const deploys = ref<DeploymentForPlanForm[]>([]);
+const deploys = ref<FilterableSelectOption[]>([]);
 const totalDeploys = ref<number>(0);
 const deploysPage = ref<number>(1);
 const getDeployments = async () => {
@@ -332,8 +332,8 @@ const getDeployments = async () => {
   totalDeploys.value = latestDeploys.value.total;
   latestDeploys.value.deployments.forEach((d: Deployment) => {
     deploys.value.push({
-      name: d.name,
-      id: d.id!,
+      label: `${formatDeploymentType(d.definition.type)} ${d.name}`,
+      val: d.id!,
       type: d.definition.type,
     });
   });
