@@ -234,6 +234,10 @@ const onPlanDeploymentChange = async (): Promise<void> => {
   }
 };
 
+watch(planDeploymentId, () => {
+  onPlanDeploymentChange();
+});
+
 const planEnvId = ref<string>("");
 const environmentsList = ref<{ label: string; val: string }[]>([]);
 
