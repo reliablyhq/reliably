@@ -43,6 +43,16 @@
         @change="emitUpdate"
       >
         <li
+          v-if="allowEmpty"
+          role="option"
+          aria-selected="false"
+          class="filterableSelect__option"
+          value=""
+          @click.prevent="setValue({ label: 'None', val: '' })"
+        >
+          None
+        </li>
+        <li
           role="option"
           aria-selected="false"
           class="filterableSelect__option"
@@ -70,9 +80,12 @@ const props = defineProps<{
   label: string;
   options: FilterableSelectOption[];
   isRequired?: boolean;
+  allowEmpty?: boolean;
+  defaultMessage?: string;
 }>();
 
-const { label, options, modelValue } = toRefs(props);
+const { label, options, isRequired, allowEmpty, defaultMessage, modelValue } =
+  toRefs(props);
 
 const emit = defineEmits<{
   (e: "update:modelValue", value: string | null): void;
@@ -89,7 +102,7 @@ const list = ref<HTMLElement | null>(null);
 
 const isListDisplayed = ref<boolean>(false);
 const optionFilter = ref<string>("");
-const chosenText = ref<string>("Select a deployment");
+const chosenText = ref<string>("");
 const chosenVal = ref<string>("");
 
 const elements = ref<HTMLCollection>();
@@ -107,7 +120,6 @@ function displayList() {
   for (const el of elements.value!) {
     const v: string | null = el.getAttribute("value");
     if (v === chosenVal.value) {
-      console.log(i);
       el.classList.add("filterableSelect__option--current");
       el.setAttribute("aria-select", "true");
       activeElementIndex.value = i;
@@ -204,6 +216,14 @@ onClickOutside(list, () => {
 onMounted(() => {
   id.value = uuid();
   elements.value = list.value!.children;
+  if (defaultMessage && defaultMessage.value && defaultMessage.value !== "") {
+    chosenText.value = defaultMessage.value;
+  }
+  if (allowEmpty?.value) {
+    setValue({ label: "None", val: "" });
+    activeElementIndex.value = 0;
+    setActiveElement(activeElementIndex.value);
+  }
 });
 </script>
 

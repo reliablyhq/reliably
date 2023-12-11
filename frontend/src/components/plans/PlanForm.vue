@@ -24,6 +24,7 @@
           v-model="planDeploymentId"
           label="Deployment"
           :is-required="true"
+          default-message="Select a deployment"
         />
         <p v-else>
           You don't seem to have created Deployments yet. Deployments are
@@ -32,17 +33,13 @@
         </p>
       </div>
       <div class="inputWrapper">
-        <label for="type">Reliably Environment</label>
-        <select name="type" id="type" v-model="planEnvId">
-          <option value="">None</option>
-          <option
-            v-for="(e, index) in environmentsList"
-            :value="e.id"
-            :key="index"
-          >
-            {{ e.name }}
-          </option>
-        </select>
+        {{ planEnvId }}
+        <FilterableSelect
+          :options="environmentsList"
+          v-model="planEnvId"
+          label="Reliably Environment"
+          :allow-empty="true"
+        />
         <p class="inputWrapper__help">
           Name of the Reliably Environment where your secrets and variables are
           stored
@@ -238,14 +235,14 @@ const onPlanDeploymentChange = async (): Promise<void> => {
 };
 
 const planEnvId = ref<string>("");
-const environmentsList = ref<{ name: string; id: string }[]>([]);
+const environmentsList = ref<{ label: string; val: string }[]>([]);
 
 async function getEnvironments() {
-  let fetched: { name: string; id: string }[] = [];
+  let fetched: { label: string; val: string }[] = [];
   await fetchEnvironments(1);
   let stored = useStore(environments);
   stored.value.environments.forEach((e) => {
-    fetched.push({ name: e.name, id: e.id! });
+    fetched.push({ label: e.name, val: e.id! });
   });
   if (stored.value.total > 10) {
     let rounds = Math.floor(stored.value.total / 10);
@@ -260,7 +257,7 @@ async function getEnvironments() {
       await fetchEnvironments(page);
       let stored = useStore(environments);
       stored.value.environments.forEach((e) => {
-        fetched.push({ name: e.name, id: e.id! });
+        fetched.push({ label: e.name, val: e.id! });
       });
     }
   }
