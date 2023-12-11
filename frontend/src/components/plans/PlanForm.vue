@@ -33,7 +33,6 @@
         </p>
       </div>
       <div class="inputWrapper">
-        {{ planEnvId }}
         <FilterableSelect
           :options="environmentsList"
           v-model="planEnvId"
