@@ -286,6 +286,7 @@ onMounted(() => {
     color: var(--text-color);
     font-family: var(--body-font);
     font-size: 1.6rem;
+    line-height: 1;
 
     &:focus {
       outline: 2px solid var(--form-input-focus);
