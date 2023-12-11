@@ -67,6 +67,13 @@
         justify-content: flex-start;
       }
 
+      label {
+        overflow: hidden;
+
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
       + .inputWrapper--tick {
         margin-top: 0.4rem;
       }
