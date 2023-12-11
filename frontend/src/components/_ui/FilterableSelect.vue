@@ -10,6 +10,12 @@
         v-model="optionFilter"
         placeholder="Type to filter"
         ref="filter"
+        :aria-activedescendant="`listbox-${id}`"
+        @keyup.esc="hideList"
+        @keydown.up="handleKeyUp"
+        @keydown.down="handleKeyDown"
+        @keyup.tab="setValueByIndex"
+        @keyup.space="setValueByIndex"
       />
       <div
         v-else
@@ -17,7 +23,9 @@
         aria-expanded="false"
         aria-haspop="listbox"
         class="filterableSelect__chosen"
+        aria-activedescendant=""
         @click.prevent="displayList"
+        ref="chosen"
       >
         {{ chosenText }}
       </div>
@@ -33,6 +41,7 @@
         <li
           role="option"
           aria-selected="false"
+          class="filterableSelect__option"
           v-for="opt in filteredOptions"
           :key="opt.val"
           :value="opt.val"
@@ -71,12 +80,16 @@ function emitUpdate() {
 
 const id = ref<string>("");
 const filter = ref<HTMLElement | null>(null);
+const chosen = ref<HTMLElement | null>(null);
 const list = ref<HTMLElement | null>(null);
 
 const isListDisplayed = ref<boolean>(false);
 const optionFilter = ref<string>("");
 const chosenText = ref<string>("Select a deployment");
 const chosenVal = ref<string>("");
+
+const elements = ref<HTMLCollection>();
+const activeElementIndex = ref<number | null>(null);
 
 const filteredOptions = computed<FilterableSelectOption[]>(() => {
   return options.value.filter((opt) => {
@@ -86,6 +99,19 @@ const filteredOptions = computed<FilterableSelectOption[]>(() => {
 
 function displayList() {
   isListDisplayed.value = true;
+  for (const el of elements.value!) {
+    let i: number = 0;
+    const v: string | null = el.getAttribute("value");
+    if (v === chosenVal.value) {
+      el.classList.add("filterableSelect__option--current");
+      el.setAttribute("aria-select", "true");
+      activeElementIndex.value = i;
+    } else {
+      el.classList.remove("filterableSelect__option--current");
+      el.setAttribute("aria-select", "false");
+    }
+    i++;
+  }
   nextTick(() => {
     filter.value!.focus();
   });
@@ -93,6 +119,10 @@ function displayList() {
 
 function hideList() {
   isListDisplayed.value = false;
+  nextTick(() => {
+    chosen.value!.classList.add("filterableSelect__chosen--focused");
+  });
+  resetFilter();
 }
 
 const listClass = computed<string>(() => {
@@ -104,11 +134,57 @@ const listClass = computed<string>(() => {
 });
 
 function setValue(opt: FilterableSelectOption) {
-  console.log(opt.val);
   chosenText.value = opt.label;
   chosenVal.value = opt.val;
   emitUpdate();
   hideList();
+  resetFilter();
+}
+
+function resetFilter() {
+  optionFilter.value = "";
+}
+
+function handleKeyUp() {
+  if (activeElementIndex.value === null) {
+    activeElementIndex.value = 0;
+  } else if (activeElementIndex.value > 0) {
+    activeElementIndex.value--;
+  }
+  setActiveElement(activeElementIndex.value);
+}
+
+function handleKeyDown() {
+  if (activeElementIndex.value === null) {
+    activeElementIndex.value = 0;
+  } else {
+    if (activeElementIndex.value < filteredOptions.value.length - 1) {
+      activeElementIndex.value++;
+    }
+  }
+  setActiveElement(activeElementIndex.value);
+}
+
+function setActiveElement(index: number) {
+  let i: number = 0;
+  for (const el of elements.value!) {
+    // const v: string | null = el.getAttribute("value");
+    if (i === index) {
+      el.classList.add("filterableSelect__option--current");
+      el.setAttribute("aria-select", "true");
+    } else {
+      el.classList.remove("filterableSelect__option--current");
+      el.setAttribute("aria-select", "false");
+    }
+    i++;
+  }
+}
+
+function setValueByIndex() {
+  if (activeElementIndex.value) {
+    const opt = filteredOptions.value[activeElementIndex.value];
+    setValue(opt);
+  }
 }
 
 onClickOutside(list, () => {
@@ -117,7 +193,7 @@ onClickOutside(list, () => {
 
 onMounted(() => {
   id.value = uuid();
-  // chosenText.value = label.value;
+  elements.value = list.value!.children;
 });
 </script>
 
@@ -146,16 +222,22 @@ onMounted(() => {
     &--visible {
       display: block;
     }
+  }
 
-    li {
-      margin-bottom: 0;
-      padding: 0.6rem;
+  &__option {
+    margin-bottom: 0;
+    padding: 0.6rem;
 
-      cursor: default;
+    cursor: default;
 
-      &:hover {
-        background-color: var(--pink-100);
-      }
+    &:hover {
+      background-color: var(--pink-100);
+    }
+
+    &--current {
+      background-color: var(--pink-100);
+      outline: 0.2rem solid var(--pink-500);
+      outline-offset: -0.2rem;
     }
   }
 
@@ -169,6 +251,10 @@ onMounted(() => {
     color: var(--text-color);
     font-family: var(--body-font);
     font-size: 1.6rem;
+
+    &--focused {
+      outline: 2px solid var(--form-input-focus);
+    }
   }
 }
 </style>
