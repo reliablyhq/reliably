@@ -210,7 +210,9 @@ function setValueByIndex() {
 }
 
 onClickOutside(list, () => {
-  hideList();
+  if (isListDisplayed.value) {
+    hideList();
+  }
 });
 
 onMounted(() => {
@@ -273,11 +275,14 @@ onMounted(() => {
 
   &__chosen {
     display: block;
+    height: 3.6rem;
     width: 100%;
     padding: 0.5em;
+
     background-color: var(--form-input-background);
     border: 0.1rem solid var(--form-input-border);
     border-radius: var(--border-radius-m);
+
     color: var(--text-color);
     font-family: var(--body-font);
     font-size: 1.6rem;
