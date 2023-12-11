@@ -89,6 +89,7 @@ const { label, options, isRequired, allowEmpty, defaultMessage, modelValue } =
 
 const emit = defineEmits<{
   (e: "update:modelValue", value: string | null): void;
+  (e: "emit-object", object: FilterableSelectOption): void;
 }>();
 
 function emitUpdate() {
@@ -154,6 +155,7 @@ function setValue(opt: FilterableSelectOption) {
   chosenText.value = opt.label;
   chosenVal.value = opt.val;
   emitUpdate();
+  emit("emit-object", opt);
   hideList();
   resetFilter();
 }

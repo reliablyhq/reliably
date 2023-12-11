@@ -59,29 +59,15 @@
           Name of the GitHub Environment where your secrets are stored
         </p>
       </div>
-    </fieldset>
-    <fieldset>
-      <legend>Select one experiment</legend>
-      <div class="planForm__experiments">
-        <div>
-          <div
-            v-for="(e, index) in exps"
-            :index="index"
-            class="inputWrapper inputWrapper--tick"
-          >
-            <div>
-              <input
-                type="radio"
-                :value="e.id"
-                :id="`exp-${index}`"
-                :name="`exp-${index}`"
-                v-model="planExperiments"
-                @change="handleExperimentsChange(e.title)"
-              />
-              <label :for="`exp-${index}`">{{ e.title }}</label>
-            </div>
-          </div>
-        </div>
+      <div class="inputWrapper">
+        <FilterableSelect
+          :options="exps"
+          v-model="planExperiments"
+          label="Experiment"
+          :is-required="true"
+          default-message="Select an experiment"
+          @emit-object="handleExperimentsChange"
+        />
       </div>
     </fieldset>
     <fieldset class="noLegend">
@@ -283,16 +269,16 @@ function handleTitleBlur() {
   }
 }
 
-function handleExperimentsChange(title: string) {
+function handleExperimentsChange(exp: FilterableSelectOption) {
   if (
     planTitle.value === "" ||
-    planTitle.value === title ||
+    planTitle.value === exp.label ||
     isTitleSetAutomatically.value.status === true
   ) {
-    planTitle.value = title;
+    planTitle.value = exp.label;
     isTitleSetAutomatically.value = {
       status: true,
-      value: title,
+      value: exp.label,
     };
   }
 }
@@ -352,10 +338,10 @@ const populateFromParams = () => {
     const exp = params.get("exp")!;
     planExperiments.value = exp;
     const selected = exps.value.find((e) => {
-      return e.id === exp;
+      return e.val === exp;
     });
     if (selected) {
-      planTitle.value = selected.title;
+      planTitle.value = selected.label;
     }
   }
   if (params.has("s")) {
@@ -402,12 +388,12 @@ const populateFromParams = () => {
   }
 };
 
-const exps = ref<{ title: string; id: string }[]>([]);
+const exps = ref<{ label: string; val: string }[]>([]);
 const getExperiments = async () => {
   await fetchAllExperiments();
   let allExps = useStore(allExperiments);
   allExps.value.forEach((e: ExperimentShortForm) => {
-    exps.value.push(e);
+    exps.value.push({ label: e.title, val: e.id });
   });
   // TODO add message in form when no experiments exist
 };
