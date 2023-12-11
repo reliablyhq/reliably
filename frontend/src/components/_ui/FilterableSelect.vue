@@ -14,8 +14,9 @@
         @keyup.esc="hideList"
         @keydown.up="handleKeyUp"
         @keydown.down="handleKeyDown"
-        @keyup.tab="setValueByIndex"
-        @keyup.space="setValueByIndex"
+        @keyup.tab.prevent="setValueByIndex"
+        @keyup.enter.prevent="setValueByIndex"
+        @keydown.tab.prevent
       />
       <div
         v-else
@@ -25,7 +26,10 @@
         class="filterableSelect__chosen"
         aria-activedescendant=""
         @click.prevent="displayList"
+        @keydown.up="handleKeyUp"
+        @keydown.down="handleKeyDown"
         ref="chosen"
+        tabindex="0"
       >
         {{ chosenText }}
       </div>
@@ -99,10 +103,11 @@ const filteredOptions = computed<FilterableSelectOption[]>(() => {
 
 function displayList() {
   isListDisplayed.value = true;
+  let i: number = 0;
   for (const el of elements.value!) {
-    let i: number = 0;
     const v: string | null = el.getAttribute("value");
     if (v === chosenVal.value) {
+      console.log(i);
       el.classList.add("filterableSelect__option--current");
       el.setAttribute("aria-select", "true");
       activeElementIndex.value = i;
@@ -120,7 +125,7 @@ function displayList() {
 function hideList() {
   isListDisplayed.value = false;
   nextTick(() => {
-    chosen.value!.classList.add("filterableSelect__chosen--focused");
+    chosen.value?.focus();
   });
   resetFilter();
 }
@@ -146,6 +151,9 @@ function resetFilter() {
 }
 
 function handleKeyUp() {
+  if (!isListDisplayed.value) {
+    displayList();
+  }
   if (activeElementIndex.value === null) {
     activeElementIndex.value = 0;
   } else if (activeElementIndex.value > 0) {
@@ -155,6 +163,9 @@ function handleKeyUp() {
 }
 
 function handleKeyDown() {
+  if (!isListDisplayed.value) {
+    displayList();
+  }
   if (activeElementIndex.value === null) {
     activeElementIndex.value = 0;
   } else {
@@ -168,7 +179,6 @@ function handleKeyDown() {
 function setActiveElement(index: number) {
   let i: number = 0;
   for (const el of elements.value!) {
-    // const v: string | null = el.getAttribute("value");
     if (i === index) {
       el.classList.add("filterableSelect__option--current");
       el.setAttribute("aria-select", "true");
@@ -181,7 +191,7 @@ function setActiveElement(index: number) {
 }
 
 function setValueByIndex() {
-  if (activeElementIndex.value) {
+  if (activeElementIndex.value !== null) {
     const opt = filteredOptions.value[activeElementIndex.value];
     setValue(opt);
   }
@@ -252,7 +262,7 @@ onMounted(() => {
     font-family: var(--body-font);
     font-size: 1.6rem;
 
-    &--focused {
+    &:focus {
       outline: 2px solid var(--form-input-focus);
     }
   }
