@@ -17,7 +17,6 @@ from reliably_app import (
 from reliably_app.assistant import crud, models, schemas, tasks, validators
 from reliably_app.database import SessionLocal
 from reliably_app.dependencies.auth import with_user_in_org
-from reliably_app.dependencies.billing import must_be_within_billing_limits
 from reliably_app.dependencies.database import get_db
 from reliably_app.dependencies.org import valid_org
 from reliably_app.observability import span
@@ -54,8 +53,6 @@ async def scenario_new(
     ),
     db: AsyncSession = Depends(get_db),
 ) -> models.AssistantScenario | None:
-    await must_be_within_billing_limits("assistant.scenario.new", org)
-
     api_key: str | None = None
 
     with span("new-scenario"):
