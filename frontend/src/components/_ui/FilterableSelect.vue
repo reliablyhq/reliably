@@ -111,7 +111,9 @@ const activeElementIndex = ref<number | null>(null);
 
 const filteredOptions = computed<FilterableSelectOption[]>(() => {
   return options.value.filter((opt) => {
-    return opt.label.toLowerCase().match(optionFilter.value.toLowerCase());
+    return opt.label
+      .toLowerCase()
+      .match(optionFilter.value.trim().toLowerCase());
   });
 });
 
