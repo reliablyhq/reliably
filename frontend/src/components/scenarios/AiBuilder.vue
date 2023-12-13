@@ -806,14 +806,7 @@ const isAnswerComplete = computed<boolean>(() => {
     console.log("suggestion (s) is null => return false");
     return false;
   } else {
-    const isComplete: boolean = s.value.completed;
-    if (isComplete) {
-      console.log("complete: stop refreshing");
-      clearInterval(refreshInterval);
-      populateParametersArray();
-      addNextParameter();
-    }
-    return isComplete;
+    return s.value.completed;
   }
 });
 function askQuestion() {
@@ -877,14 +870,14 @@ async function refreshScenario(): Promise<void> {
   });
 }
 
-// watch(isAnswerComplete, () => {
-//   console.log("watch: isAnswerComplete");
-//   if (isAnswerComplete.value) {
-//     clearInterval(refreshInterval);
-//     populateParametersArray();
-//     addNextParameter();
-//   }
-// });
+watch(isAnswerComplete, () => {
+  console.log("watch: isAnswerComplete changed");
+  if (isAnswerComplete.value) {
+    clearInterval(refreshInterval);
+    populateParametersArray();
+    addNextParameter();
+  }
+});
 
 const parametersArray = ref<UiScenarioActivity[]>([]);
 const currentSuggestion = ref<UiScenarioActivity | null>(null);
