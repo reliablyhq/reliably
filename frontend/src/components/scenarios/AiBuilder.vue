@@ -850,7 +850,9 @@ async function sendQuery() {
     await createScenario(query);
   }
   if (s.value !== null) {
+    console.log("setting interval");
     refreshInterval = setInterval(refreshScenario, 3000);
+    console.log(refreshInterval);
   }
   nextTick(() => {
     scrollToBottom("scrollToBottom: sendQuery");
@@ -859,14 +861,20 @@ async function sendQuery() {
 
 var refreshInterval: ReturnType<typeof setInterval>;
 async function refreshScenario(): Promise<void> {
+  console.log("refreshScenario");
   if (s.value !== null) {
+    console.log("scenario is not null");
     if (localMode.value) {
       const newId: string = (parseInt(s.value.id) + 1).toString();
       await fetchScenario(newId, true);
     }
     await fetchScenario(s.value.id, true);
     if (s.value.completed) {
+      console.log("scenario is completed");
+      console.log("clearing interval");
       clearInterval(refreshInterval);
+      console.log("interval cleared");
+      console.log(refreshInterval);
       populateParametersArray();
       addNextParameter();
       isAnswerComplete.value = true;
