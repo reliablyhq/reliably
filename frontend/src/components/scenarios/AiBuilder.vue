@@ -800,6 +800,8 @@ function startAssistant() {
 
 const isQuestionAsked = ref<boolean>(false);
 const isAnswerComplete = computed<boolean>(() => {
+  console.log("computing isAnswerComplete");
+  console.log(s.value);
   if (s.value === null) {
     return false;
   } else {
@@ -829,7 +831,7 @@ function askQuestion() {
       sendQuery();
     }
     nextTick(() => {
-      scrollToBottom();
+      scrollToBottom("scrollToBottom: askQuestion");
     });
   }
 }
@@ -849,7 +851,7 @@ async function sendQuery() {
     refreshInterval = setInterval(refreshScenario, 3000);
   }
   nextTick(() => {
-    scrollToBottom();
+    scrollToBottom("scrollToBottom: sendQuery");
   });
 }
 
@@ -863,7 +865,7 @@ async function refreshScenario(): Promise<void> {
     await fetchScenario(s.value.id, true);
   }
   nextTick(() => {
-    scrollToBottom();
+    scrollToBottom("scrollToBottom: refreshInterval");
   });
 }
 
