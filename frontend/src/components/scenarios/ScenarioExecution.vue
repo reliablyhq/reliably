@@ -142,7 +142,9 @@ async function refreshExecution(): Promise<void> {
     currentExecution.value!.user_state &&
     currentExecution.value!.user_state.current === "finished"
   ) {
+    console.log("experiment is finished");
     getStatus();
+    console.log("status", status.value);
     loaderClass.value = "";
     clearInterval(refreshExecutionInterval);
     if (status.value.label === "completed") {
