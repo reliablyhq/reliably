@@ -618,17 +618,8 @@ const isLoaderDisplayed = computed<boolean>(() => {
     isExperimentSaving.value ||
     isPlanDataFetching.value
   ) {
-    console.log("loader is displayed");
-    console.log("isIntegrationCreating", isIntegrationCreating.value);
-    console.log("isQuestionAsked", isQuestionAsked.value);
-    console.log("isAnswerComplete", isAnswerComplete.value);
-    console.log("isExperimentBuilding", isExperimentBuilding.value);
-    console.log("isExperimentReady", isExperimentReady.value);
-    console.log("isExperimentSaving", isExperimentSaving.value);
-    console.log("isPlanDataFetching", isPlanDataFetching.value)
     return true;
   } else {
-    console.log("loader is not displayed");
     return false;
   }
 });
@@ -800,16 +791,6 @@ function startAssistant() {
 
 const isQuestionAsked = ref<boolean>(false);
 const isAnswerComplete = ref<boolean>(false);
-// const isAnswerComplete = computed<boolean>(() => {
-//   console.log("computing isAnswerComplete");
-//   console.log(s.value);
-//   if (s.value === null) {
-//     console.log("suggestion (s) is null => return false");
-//     return false;
-//   } else {
-//     return s.value.completed;
-//   }
-// });
 function askQuestion() {
   if (prompt.value !== "") {
     input.value?.setAttribute("disabled", "");
@@ -833,7 +814,7 @@ function askQuestion() {
       sendQuery();
     }
     nextTick(() => {
-      scrollToBottom("scrollToBottom: askQuestion");
+      scrollToBottom();
     });
   }
 }
@@ -850,49 +831,32 @@ async function sendQuery() {
     await createScenario(query);
   }
   if (s.value !== null) {
-    console.log("setting interval");
     refreshInterval = setInterval(refreshScenario, 3000);
-    console.log(refreshInterval);
   }
   nextTick(() => {
-    scrollToBottom("scrollToBottom: sendQuery");
+    scrollToBottom();
   });
 }
 
 var refreshInterval: ReturnType<typeof setInterval>;
 async function refreshScenario(): Promise<void> {
-  console.log("refreshScenario");
   if (s.value !== null) {
-    console.log("scenario is not null");
     if (localMode.value) {
       const newId: string = (parseInt(s.value.id) + 1).toString();
       await fetchScenario(newId, true);
     }
     await fetchScenario(s.value.id, true);
     if (s.value.completed) {
-      console.log("scenario is completed");
-      console.log("clearing interval");
       clearInterval(refreshInterval);
-      console.log("interval cleared");
-      console.log(refreshInterval);
       populateParametersArray();
       addNextParameter();
       isAnswerComplete.value = true;
     }
   }
   nextTick(() => {
-    scrollToBottom("scrollToBottom: refreshInterval");
+    scrollToBottom();
   });
 }
-
-// watch(isAnswerComplete, () => {
-//   console.log("watch: isAnswerComplete changed");
-//   if (isAnswerComplete.value) {
-//     clearInterval(refreshInterval);
-//     populateParametersArray();
-//     addNextParameter();
-//   }
-// });
 
 const parametersArray = ref<UiScenarioActivity[]>([]);
 const currentSuggestion = ref<UiScenarioActivity | null>(null);
@@ -1281,7 +1245,6 @@ async function savePlan() {
   const p = await createPlan(newPlan, true);
   if (p) {
     planId.value = p;
-    console.log(planId.value);
     isPlanScheduled.value = true;
     nextTick(() => {
       scrollToBottom();
