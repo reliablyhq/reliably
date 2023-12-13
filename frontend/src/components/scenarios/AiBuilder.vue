@@ -840,6 +840,7 @@ async function sendQuery() {
 
 var refreshInterval: ReturnType<typeof setInterval>;
 async function refreshScenario(): Promise<void> {
+  console.log("refreshScenario");
   if (s.value !== null) {
     if (localMode.value) {
       const newId: string = (parseInt(s.value.id) + 1).toString();
@@ -847,7 +848,9 @@ async function refreshScenario(): Promise<void> {
     }
     await fetchScenario(s.value.id, true);
     if (s.value.completed) {
+      console.log("suggestion is completed");
       clearInterval(refreshInterval);
+      console.log("interval is cleared");
       populateParametersArray();
       addNextParameter();
       isAnswerComplete.value = true;
