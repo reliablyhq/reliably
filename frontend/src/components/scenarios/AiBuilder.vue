@@ -799,16 +799,17 @@ function startAssistant() {
 }
 
 const isQuestionAsked = ref<boolean>(false);
-const isAnswerComplete = computed<boolean>(() => {
-  console.log("computing isAnswerComplete");
-  console.log(s.value);
-  if (s.value === null) {
-    console.log("suggestion (s) is null => return false");
-    return false;
-  } else {
-    return s.value.completed;
-  }
-});
+const isAnswerComplete = ref<boolean>(false);
+// const isAnswerComplete = computed<boolean>(() => {
+//   console.log("computing isAnswerComplete");
+//   console.log(s.value);
+//   if (s.value === null) {
+//     console.log("suggestion (s) is null => return false");
+//     return false;
+//   } else {
+//     return s.value.completed;
+//   }
+// });
 function askQuestion() {
   if (prompt.value !== "") {
     input.value?.setAttribute("disabled", "");
@@ -864,20 +865,26 @@ async function refreshScenario(): Promise<void> {
       await fetchScenario(newId, true);
     }
     await fetchScenario(s.value.id, true);
+    if (s.value.completed) {
+      clearInterval(refreshInterval);
+      populateParametersArray();
+      addNextParameter();
+      isAnswerComplete.value = true;
+    }
   }
   nextTick(() => {
     scrollToBottom("scrollToBottom: refreshInterval");
   });
 }
 
-watch(isAnswerComplete, () => {
-  console.log("watch: isAnswerComplete changed");
-  if (isAnswerComplete.value) {
-    clearInterval(refreshInterval);
-    populateParametersArray();
-    addNextParameter();
-  }
-});
+// watch(isAnswerComplete, () => {
+//   console.log("watch: isAnswerComplete changed");
+//   if (isAnswerComplete.value) {
+//     clearInterval(refreshInterval);
+//     populateParametersArray();
+//     addNextParameter();
+//   }
+// });
 
 const parametersArray = ref<UiScenarioActivity[]>([]);
 const currentSuggestion = ref<UiScenarioActivity | null>(null);
