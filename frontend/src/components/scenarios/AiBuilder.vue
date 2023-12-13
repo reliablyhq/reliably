@@ -831,6 +831,7 @@ async function sendQuery() {
     await createScenario(query);
   }
   if (s.value !== null) {
+    console.log("Setting interval in sendQuery. This should only happen once.")
     refreshInterval = setInterval(refreshScenario, 3000);
   }
   nextTick(() => {
