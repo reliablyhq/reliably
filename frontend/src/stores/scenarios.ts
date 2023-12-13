@@ -75,6 +75,9 @@ export const fetchScenario = async (id: string, dialog: boolean) => {
       throw new Error(response.statusText);
     } else {
       const s: Scenario = await response.json();
+      console.log("updating scenario in store fetchScenario");
+      console.log("scenario:");
+      console.log(s);
       updateScenario(s);
     }
   } catch (e) {
