@@ -164,7 +164,7 @@ async function refreshExecutionsList() {
 let refreshExecutionInterval: ReturnType<typeof setInterval>;
 async function refreshExecution(): Promise<void> {
   if (
-    currentExecution.value!.user_state &&
+    currentExecution.value!.user_state !== null &&
     currentExecution.value!.user_state.current === "finished"
   ) {
     console.log("experiment is finished");
@@ -199,12 +199,17 @@ async function refreshExecution(): Promise<void> {
 }
 
 const isLinkDisplayed = computed<boolean>(() => {
+  // return (
+  //   !hasPlanError.value &&
+  //   (status.value.label === "completed" ||
+  //     status.value.label === "deviated" ||
+  //     status.value.label === "aborted" ||
+  //     status.value.label === "failed")
+  // );
   return (
     !hasPlanError.value &&
-    (status.value.label === "completed" ||
-      status.value.label === "deviated" ||
-      status.value.label === "aborted" ||
-      status.value.label === "failed")
+    currentExecution.value!.user_state !== null &&
+    currentExecution.value!.user_state.current === "finished"
   );
 });
 
