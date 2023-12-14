@@ -16,29 +16,35 @@
     >
       <span v-if="hasPlanError" class="scenarioExecution__emoji"> ⛔ </span>
       <span
-        v-else-if="status.label === 'completed'"
+        v-else-if="status.label === 'Completed'"
         class="scenarioExecution__emoji"
       >
         🎉
       </span>
       <span
-        v-else-if="status.label === 'deviated'"
+        v-else-if="
+          status.label === 'Deviated' || status.label === 'Rollbacks failed'
+        "
         class="scenarioExecution__emoji"
       >
         💥
       </span>
       <span
-        v-else-if="status.label === 'aborted'"
+        v-else-if="
+          status.label === 'Aborted' ||
+          status.label === 'Initial system condition not met'
+        "
+        class="scenarioExecution__emoji"
+      >
+        ⛔
+      </span>
+      <span
+        v-else-if="status.label === 'Failed'"
         class="scenarioExecution__emoji"
       >
         &#10060;
       </span>
-      <span
-        v-else-if="status.label === 'failed'"
-        class="scenarioExecution__emoji"
-      >
-        &#8265;&#65039;
-      </span>
+      <span v-else class="scenarioExecution__emoji">🔮</span>
     </div>
     <div v-if="isLinkDisplayed" class="scenarioExecution__link text-center">
       <a :href="`/executions/view/?id=${id}&exp=${expId}`">
@@ -166,14 +172,22 @@ async function refreshExecution(): Promise<void> {
     console.log("status", status.value);
     loaderClass.value = "";
     clearInterval(refreshExecutionInterval);
-    if (status.value.label === "completed") {
+    if (status.value.label === "Completed") {
       displayedStatus.value = "Experiment completed!";
-    } else if (status.value.label === "deviated") {
+    } else if (status.value.label === "Rollbacks failed") {
+      displayedStatus.value = "Experiment is finished, but rollbacks failed";
+    } else if (status.value.label === "Initial system condition not met") {
+      displayedStatus.value =
+        "Experiment did not run as initial condition was not met";
+    } else if (status.value.label === "Deviated") {
       displayedStatus.value = "Experiment deviated...";
-    } else if (status.value.label === "aborted") {
+    } else if (status.value.label === "Aborted") {
       displayedStatus.value = "Experiment aborted...";
-    } else if (status.value.label === "failed") {
+    } else if (status.value.label === "Failed") {
       displayedStatus.value = "Experiment failed...";
+    } else {
+      displayedStatus.value =
+        "Experiment is finished, but its status is unknown";
     }
     makeEmojiLargeAgain();
   } else {
