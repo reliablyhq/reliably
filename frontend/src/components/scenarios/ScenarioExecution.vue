@@ -44,7 +44,9 @@
       >
         &#10060;
       </span>
-      <span v-else class="scenarioExecution__emoji">🔮</span>
+      <span v-else-if="isExecutionFinished" class="scenarioExecution__emoji"
+        >🔮</span
+      >
     </div>
     <div v-if="isLinkDisplayed" class="scenarioExecution__link text-center">
       <a :href="`/executions/view/?id=${id}&exp=${expId}`">
@@ -89,6 +91,13 @@ let refreshPlanInterval: ReturnType<typeof setInterval>;
 const id = ref<string>("");
 const expId = ref<string>("");
 const currentExecution = useStore(execution);
+
+const isExecutionFinished = computed<boolean>(() => {
+  return (
+    currentExecution.value!.user_state !== null &&
+    currentExecution.value!.user_state.current === "finished"
+  );
+});
 
 const displayedStatus = ref<string>("Your experiment is being scheduled");
 
@@ -163,10 +172,7 @@ async function refreshExecutionsList() {
 
 let refreshExecutionInterval: ReturnType<typeof setInterval>;
 async function refreshExecution(): Promise<void> {
-  if (
-    currentExecution.value!.user_state !== null &&
-    currentExecution.value!.user_state.current === "finished"
-  ) {
+  if (isExecutionFinished.value) {
     console.log("experiment is finished");
     getStatus();
     console.log("status", status.value);
