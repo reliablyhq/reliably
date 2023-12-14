@@ -44,7 +44,9 @@
       >
         &#10060;
       </span>
-      <span v-else class="scenarioExecution__emoji">🔮</span>
+      <span v-else-if="isExecutionFinished" class="scenarioExecution__emoji"
+        >❓</span
+      >
     </div>
     <div v-if="isLinkDisplayed" class="scenarioExecution__link text-center">
       <a :href="`/executions/view/?id=${id}&exp=${expId}`">
@@ -79,7 +81,7 @@ const props = defineProps<{
 
 const { planId } = toRefs(props);
 
-const scenarioExecutionResult = ref<HTMLElement | null>(null);
+const scenarioExecutionEmoji = ref<HTMLElement | null>(null);
 
 const p = useStore(plan);
 const loaderClass = ref<string>("scenarioExecution__loader--creating");
@@ -89,6 +91,15 @@ let refreshPlanInterval: ReturnType<typeof setInterval>;
 const id = ref<string>("");
 const expId = ref<string>("");
 const currentExecution = useStore(execution);
+
+const isExecutionFinished = computed<boolean>(() => {
+  return (
+    currentExecution.value !== null &&
+    currentExecution.value !== undefined &&
+    currentExecution.value.user_state !== null &&
+    currentExecution.value.user_state.current === "finished"
+  );
+});
 
 const displayedStatus = ref<string>("Your experiment is being scheduled");
 
@@ -163,10 +174,7 @@ async function refreshExecutionsList() {
 
 let refreshExecutionInterval: ReturnType<typeof setInterval>;
 async function refreshExecution(): Promise<void> {
-  if (
-    currentExecution.value!.user_state !== null &&
-    currentExecution.value!.user_state.current === "finished"
-  ) {
+  if (isExecutionFinished.value) {
     console.log("experiment is finished");
     getStatus();
     console.log("status", status.value);
@@ -206,17 +214,13 @@ const isLinkDisplayed = computed<boolean>(() => {
   //     status.value.label === "aborted" ||
   //     status.value.label === "failed")
   // );
-  return (
-    !hasPlanError.value &&
-    currentExecution.value!.user_state !== null &&
-    currentExecution.value!.user_state.current === "finished"
-  );
+  return !hasPlanError.value && isExecutionFinished.value;
 });
 
 function makeEmojiLargeAgain() {
   nextTick(() => {
-    if (scenarioExecutionResult.value) {
-      scenarioExecutionResult.value.classList.add(
+    if (scenarioExecutionEmoji.value) {
+      scenarioExecutionEmoji.value.classList.add(
         "scenarioExecution__result--large"
       );
     }
