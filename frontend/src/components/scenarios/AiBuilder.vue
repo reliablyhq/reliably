@@ -222,11 +222,11 @@
             </div>
             <button
               class="promptButton promptButton--hidden"
-              @click.prevent.stop="askQuestion('askQuestion: tags button')"
+              @click.prevent.stop="doNothing"
               ref="tagsButton"
             >
               ↵
-              <span class="screen-reader-text">Submit tags</span>
+              <span class="screen-reader-text"></span>
             </button>
           </form>
         </div>
@@ -791,6 +791,8 @@ function startAssistant() {
 
 const isQuestionAsked = ref<boolean>(false);
 const isAnswerComplete = ref<boolean>(false);
+function doNothing() {
+}
 function askQuestion(str?: string) {
   console.log(str);
   if (prompt.value !== "") {
@@ -1635,8 +1637,10 @@ function handleAssistantClose() {
       }
 
       &__tags {
+        position: relative;
         display: flex;
-        gap: var(--space-small);
+        flex-wrap: wrap;
+        gap: .6rem var(--space-small);
 
         label {
           padding: 0.3rem 0.6rem;
@@ -1661,6 +1665,18 @@ function handleAssistantClose() {
             border-color: var(--pink-400);
 
             color: var(--pink-800);
+          }
+        }
+
+        button {
+          visibility: hidden;
+          outline: .2rem solid red;
+        }
+
+        &:hover {
+          button {
+            visibility: visible;
+            outline: .2rem solid red;
           }
         }
       }
