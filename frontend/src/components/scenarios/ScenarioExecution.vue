@@ -45,7 +45,7 @@
         &#10060;
       </span>
       <span v-else-if="isExecutionFinished" class="scenarioExecution__emoji"
-        >🔮</span
+        >❓</span
       >
     </div>
     <div v-if="isLinkDisplayed" class="scenarioExecution__link text-center">
