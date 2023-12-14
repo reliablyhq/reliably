@@ -132,16 +132,6 @@ async function refreshPlan() {
     loaderClass.value = "scenarioExecution__loader--running";
     displayedStatus.value = "Your experiment is running";
     clearInterval(refreshPlanInterval);
-
-    console.log("plan started");
-
-    // await fetchPlanExecutions(planId.value, 1);
-    // const planExecs = useStore(planExecutions);
-    // id.value = planExecs.value.executions[0].id;
-    // expId.value = planExecs.value.executions[0].experiment_id!;
-
-    // await fetchExecution(id.value!, expId.value!);
-    // refreshExecutionInterval = setInterval(refreshExecution, 5000);
     refreshExecutionsListInterval = setInterval(refreshExecutionsList, 5000);
   } else {
     loaderClass.value = "scenarioExecution__loader--creating";
@@ -162,11 +152,9 @@ function getStatus(): void {
 
 let refreshExecutionsListInterval: ReturnType<typeof setInterval>;
 async function refreshExecutionsList() {
-  console.log("fetch executions list");
   await fetchPlanExecutions(planId.value, 1);
   const planExecs = useStore(planExecutions);
   if (planExecs.value.total > 0) {
-    console.log("execution found");
     clearInterval(refreshExecutionsListInterval);
     id.value = planExecs.value.executions[0].id;
     expId.value = planExecs.value.executions[0].experiment_id!;
@@ -178,9 +166,7 @@ async function refreshExecutionsList() {
 let refreshExecutionInterval: ReturnType<typeof setInterval>;
 async function refreshExecution(): Promise<void> {
   if (isExecutionFinished.value) {
-    console.log("experiment is finished");
     getStatus();
-    console.log("status", status.value);
     loaderClass.value = "";
     clearInterval(refreshExecutionInterval);
     if (status.value.label === "Completed") {
@@ -206,18 +192,10 @@ async function refreshExecution(): Promise<void> {
     loaderClass.value = "scenarioExecution__loader--running";
     displayedStatus.value = "Your experiment is running";
     await fetchExecution(id.value, expId.value);
-    // getStatus();
   }
 }
 
 const isLinkDisplayed = computed<boolean>(() => {
-  // return (
-  //   !hasPlanError.value &&
-  //   (status.value.label === "completed" ||
-  //     status.value.label === "deviated" ||
-  //     status.value.label === "aborted" ||
-  //     status.value.label === "failed")
-  // );
   return !hasPlanError.value && isExecutionFinished.value;
 });
 
