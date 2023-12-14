@@ -154,7 +154,7 @@
           <div class="AiIcon AiIcon--small"></div>
         </div>
         <div class="AiDialogItem__content">
-          <form class="AiDialogItem__form" @keyup.enter.prevent="askQuestion('askQuestion: for action 1')">
+          <form class="AiDialogItem__form" @keyup.enter.prevent="askQuestion()">
             <div class="AiDialogItem__inputWrapper">
               <p class="AiDialogItem__message">How can I help you?</p>
               <label class="screen-reader-text" for="aiDialogQuestion">
@@ -173,7 +173,7 @@
                 />
                 <button
                   class="promptButton"
-                  @click.prevent.stop="askQuestion('askQuestion: for action 2')"
+                  @click.prevent.stop="askQuestion()"
                   ref="questionButton"
                 >
                   ↵
@@ -196,7 +196,7 @@
           <div class="AiIcon AiIcon--small"></div>
         </div>
         <div class="AiDialogItem__content">
-          <form class="AiDialogItem__form" @keyup.enter.prevent="askQuestion('askQuestion: tags form')">
+          <form class="AiDialogItem__form" @keyup.enter.prevent="askQuestion()">
             <div class="AiDialogItem__inputWrapper">
               <p class="AiDialogItem__message">
                 Tags help me build an experiment with activities that are more
@@ -247,7 +247,7 @@
             </p>
             <button
               class="promptButton promptButton--hidden"
-              @click.prevent.stop="askQuestion('askQuestion: no tags button')"
+              @click.prevent.stop="askQuestion()"
               ref="warningButton"
             >
               ↵
@@ -794,7 +794,9 @@ const isAnswerComplete = ref<boolean>(false);
 function doNothing() {
 }
 function askQuestion(str?: string) {
-  console.log(str);
+  if (str) {
+    console.log(`askQuestion(): ${str}`);
+  }
   if (prompt.value !== "") {
     input.value?.setAttribute("disabled", "");
     aiDialogContent.value?.classList.remove("AiDialog__content--initial");
@@ -834,7 +836,6 @@ async function sendQuery() {
     await createScenario(query);
   }
   if (s.value !== null) {
-    console.log("Setting interval in sendQuery. This should only happen once.")
     refreshInterval = setInterval(refreshScenario, 3000);
   }
   nextTick(() => {
@@ -844,7 +845,6 @@ async function sendQuery() {
 
 var refreshInterval: ReturnType<typeof setInterval>;
 async function refreshScenario(): Promise<void> {
-  console.log("refreshScenario");
   if (s.value !== null) {
     if (localMode.value) {
       const newId: string = (parseInt(s.value.id) + 1).toString();
@@ -852,9 +852,7 @@ async function refreshScenario(): Promise<void> {
     }
     await fetchScenario(s.value.id, true);
     if (s.value.completed) {
-      console.log("suggestion is completed");
       clearInterval(refreshInterval);
-      console.log("interval is cleared");
       populateParametersArray();
       addNextParameter();
       isAnswerComplete.value = true;
