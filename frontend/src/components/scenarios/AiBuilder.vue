@@ -154,7 +154,7 @@
           <div class="AiIcon AiIcon--small"></div>
         </div>
         <div class="AiDialogItem__content">
-          <form class="AiDialogItem__form" @keyup.enter.prevent="askQuestion">
+          <form class="AiDialogItem__form" @keyup.enter.prevent="askQuestion('askQuestion: for action 1')">
             <div class="AiDialogItem__inputWrapper">
               <p class="AiDialogItem__message">How can I help you?</p>
               <label class="screen-reader-text" for="aiDialogQuestion">
@@ -173,7 +173,7 @@
                 />
                 <button
                   class="promptButton"
-                  @click.prevent="askQuestion"
+                  @click.prevent="askQuestion('askQuestion: for action 2')"
                   ref="questionButton"
                 >
                   ↵
@@ -196,7 +196,7 @@
           <div class="AiIcon AiIcon--small"></div>
         </div>
         <div class="AiDialogItem__content">
-          <form class="AiDialogItem__form" @keyup.enter.prevent="askQuestion">
+          <form class="AiDialogItem__form" @keyup.enter.prevent="askQuestion('askQuestion: tags form')">
             <div class="AiDialogItem__inputWrapper">
               <p class="AiDialogItem__message">
                 Tags help me build an experiment with activities that are more
@@ -222,7 +222,7 @@
             </div>
             <button
               class="promptButton promptButton--hidden"
-              @click.prevent="askQuestion"
+              @click.prevent="askQuestion('askQuestion: tags button')"
               ref="tagsButton"
             >
               ↵
@@ -247,7 +247,7 @@
             </p>
             <button
               class="promptButton promptButton--hidden"
-              @click.prevent="askQuestion"
+              @click.prevent="askQuestion('askQuestion: no tags button')"
               ref="warningButton"
             >
               ↵
@@ -791,7 +791,8 @@ function startAssistant() {
 
 const isQuestionAsked = ref<boolean>(false);
 const isAnswerComplete = ref<boolean>(false);
-function askQuestion() {
+function askQuestion(str?: string) {
+  console.log(str);
   if (prompt.value !== "") {
     input.value?.setAttribute("disabled", "");
     aiDialogContent.value?.classList.remove("AiDialog__content--initial");
