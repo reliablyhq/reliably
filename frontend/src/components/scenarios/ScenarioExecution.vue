@@ -79,7 +79,7 @@ const props = defineProps<{
 
 const { planId } = toRefs(props);
 
-const scenarioExecutionResult = ref<HTMLElement | null>(null);
+const scenarioExecutionEmoji = ref<HTMLElement | null>(null);
 
 const p = useStore(plan);
 const loaderClass = ref<string>("scenarioExecution__loader--creating");
@@ -215,8 +215,8 @@ const isLinkDisplayed = computed<boolean>(() => {
 
 function makeEmojiLargeAgain() {
   nextTick(() => {
-    if (scenarioExecutionResult.value) {
-      scenarioExecutionResult.value.classList.add(
+    if (scenarioExecutionEmoji.value) {
+      scenarioExecutionEmoji.value.classList.add(
         "scenarioExecution__result--large"
       );
     }
