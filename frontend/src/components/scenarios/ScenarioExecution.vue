@@ -76,7 +76,7 @@ const { planId } = toRefs(props);
 const scenarioExecutionResult = ref<HTMLElement | null>(null);
 
 const p = useStore(plan);
-const loaderClass = ref<string>("");
+const loaderClass = ref<string>("scenarioExecution__loader--creating");
 const hasPlanError = ref<boolean>(false);
 let refreshPlanInterval: ReturnType<typeof setInterval>;
 
@@ -84,7 +84,7 @@ const id = ref<string>("");
 const expId = ref<string>("");
 const currentExecution = useStore(execution);
 
-const displayedStatus = ref<string>("");
+const displayedStatus = ref<string>("Your experiment is being scheduled");
 
 async function refreshPlan() {
   if (
@@ -113,13 +113,17 @@ async function refreshPlan() {
     loaderClass.value = "scenarioExecution__loader--running";
     displayedStatus.value = "Your experiment is running";
     clearInterval(refreshPlanInterval);
-    await fetchPlanExecutions(planId.value, 1);
-    const planExecs = useStore(planExecutions);
-    id.value = planExecs.value.executions[0].id;
-    expId.value = planExecs.value.executions[0].experiment_id!;
 
-    await fetchExecution(id.value!, expId.value!);
-    refreshExecutionInterval = setInterval(refreshExecution, 5000);
+    console.log("plan started");
+
+    // await fetchPlanExecutions(planId.value, 1);
+    // const planExecs = useStore(planExecutions);
+    // id.value = planExecs.value.executions[0].id;
+    // expId.value = planExecs.value.executions[0].experiment_id!;
+
+    // await fetchExecution(id.value!, expId.value!);
+    // refreshExecutionInterval = setInterval(refreshExecution, 5000);
+    refreshExecutionsListInterval = setInterval(refreshExecutionsList, 5000);
   } else {
     loaderClass.value = "scenarioExecution__loader--creating";
     displayedStatus.value = "Your experiment is scheduled and will start soon";
@@ -134,6 +138,21 @@ function setStatus(s: ExecutionUiStatus): void {
 function getStatus(): void {
   const s = getExecutionStatusObject(currentExecution.value! as Execution);
   setStatus(s);
+}
+
+let refreshExecutionsListInterval: ReturnType<typeof setInterval>;
+async function refreshExecutionsList() {
+  console.log("fetch executions list");
+  await fetchPlanExecutions(planId.value, 1);
+  const planExecs = useStore(planExecutions);
+  if (planExecs.value.total > 0) {
+    console.log("execution found");
+    clearInterval(refreshExecutionsListInterval);
+    id.value = planExecs.value.executions[0].id;
+    expId.value = planExecs.value.executions[0].experiment_id!;
+    await fetchExecution(id.value!, expId.value!);
+    refreshExecutionInterval = setInterval(refreshExecution, 5000);
+  }
 }
 
 let refreshExecutionInterval: ReturnType<typeof setInterval>;
