@@ -94,8 +94,10 @@ const currentExecution = useStore(execution);
 
 const isExecutionFinished = computed<boolean>(() => {
   return (
-    currentExecution.value!.user_state !== null &&
-    currentExecution.value!.user_state.current === "finished"
+    currentExecution.value !== null &&
+    currentExecution.value !== undefined &&
+    currentExecution.value.user_state !== null &&
+    currentExecution.value.user_state.current === "finished"
   );
 });
 
@@ -212,11 +214,7 @@ const isLinkDisplayed = computed<boolean>(() => {
   //     status.value.label === "aborted" ||
   //     status.value.label === "failed")
   // );
-  return (
-    !hasPlanError.value &&
-    currentExecution.value!.user_state !== null &&
-    currentExecution.value!.user_state.current === "finished"
-  );
+  return !hasPlanError.value && isExecutionFinished.value;
 });
 
 function makeEmojiLargeAgain() {
