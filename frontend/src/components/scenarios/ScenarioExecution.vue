@@ -44,7 +44,9 @@
       >
         &#10060;
       </span>
-      <span v-else-if="isExecutionFinished" class="scenarioExecution__emoji"
+      <span
+        v-else-if="isExecutionFinished && isUnknownEmojiDisplayed"
+        class="scenarioExecution__emoji"
         >❓</span
       >
     </div>
@@ -149,6 +151,7 @@ async function refreshPlan() {
 }
 
 const status = ref<ExecutionUiStatus>({ label: "Unknown", type: "unknown" });
+const isUnknownEmojiDisplayed = ref<boolean>(false);
 function setStatus(s: ExecutionUiStatus): void {
   status.value = s;
 }
@@ -196,6 +199,7 @@ async function refreshExecution(): Promise<void> {
     } else {
       displayedStatus.value =
         "Experiment is finished, but its status is unknown";
+      isUnknownEmojiDisplayed.value = true;
     }
     makeEmojiLargeAgain();
   } else {
