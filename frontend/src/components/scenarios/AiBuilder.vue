@@ -1,5 +1,5 @@
 <template>
-  <button @click.prevent="openAssistant" class="AiBuilder">
+  <button @click.prevent.stop="openAssistant" class="AiBuilder">
     <div class="AiBuilder__content">
       <div class="AiIcon" :class="{ 'AiIcon--small': isSmall }"></div>
       <div
@@ -79,7 +79,7 @@
                 />
                 <button
                   class="promptButton"
-                  @click.prevent="submitOpenAiKey"
+                  @click.prevent.stop="submitOpenAiKey"
                   ref="secretKeyButton"
                 >
                   ↵
@@ -173,7 +173,7 @@
                 />
                 <button
                   class="promptButton"
-                  @click.prevent="askQuestion('askQuestion: for action 2')"
+                  @click.prevent.stop="askQuestion('askQuestion: for action 2')"
                   ref="questionButton"
                 >
                   ↵
@@ -222,7 +222,7 @@
             </div>
             <button
               class="promptButton promptButton--hidden"
-              @click.prevent="askQuestion('askQuestion: tags button')"
+              @click.prevent.stop="askQuestion('askQuestion: tags button')"
               ref="tagsButton"
             >
               ↵
@@ -247,7 +247,7 @@
             </p>
             <button
               class="promptButton promptButton--hidden"
-              @click.prevent="askQuestion('askQuestion: no tags button')"
+              @click.prevent.stop="askQuestion('askQuestion: no tags button')"
               ref="warningButton"
             >
               ↵
@@ -360,7 +360,7 @@
                 />
                 <button
                   class="promptButton"
-                  @click.prevent="saveExperiment"
+                  @click.prevent.stop="saveExperiment"
                   ref="titleButton"
                 >
                   ↵
@@ -390,7 +390,7 @@
           <ul class="AiDialogItem__options list-reset">
             <li>
               <button
-                @click.prevent="startCreatingPlan"
+                @click.prevent.stop="startCreatingPlan"
                 class="button button--primary button--large"
               >
                 Run experiment
@@ -490,7 +490,7 @@
           <ul class="AiDialogItem__options list-reset">
             <li>
               <button
-                @click.prevent="savePlan"
+                @click.prevent.stop="savePlan"
                 class="button button--primary button--large"
               >
                 Run experiment now
@@ -533,7 +533,7 @@
     </div>
     <button
       class="button button--icon AiDialog__close"
-      @click.prevent="closeAssistant"
+      @click.prevent.stop="closeAssistant"
     >
       <span class="screen-reader-text">Close Assistant</span>
       <XIcon />
