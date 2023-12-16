@@ -44,7 +44,7 @@
           "key": "jitter",
           "help": "How much jitter to set, for instance 1ms",
           "placeholder": null,
-          "default": "",
+          "default": "20ms",
           "type": "string",
           "required": false
         },
@@ -53,7 +53,7 @@
           "key": "correlation",
           "help": "How much correlation between two pass of latency injection. Between 0 and 100",
           "placeholder": null,
-          "default": "",
+          "default": "50",
           "type": "string",
           "required": false
         },
@@ -67,7 +67,7 @@
           "required": false
         },
         {
-          "title": "Namespaces Selectors",
+          "title": "Source Namespaces Selectors",
           "key": "namespaces_selectors",
           "help": "Comma-separated list of namespaces to scope the pod which is submitted to latency",
           "placeholder": null,
@@ -76,16 +76,16 @@
           "required": false
         },
         {
-          "title": "Label Selectors",
+          "title": "Source Label Selectors",
           "key": "label_selectors",
           "help": "Comma-separated list of key=value pairs to scope the pod which is submitted to latency",
           "placeholder": null,
           "default": "",
           "type": "string",
-          "required": false
+          "required": true
         },
         {
-          "title": "Annotation Selectors",
+          "title": "Source Annotation Selectors",
           "key": "annotations_selectors",
           "help": "Comma-separated list of key=value pairs to scope the  pod which is submitted to latency",
           "placeholder": null,
@@ -98,7 +98,7 @@
           "key": "mode",
           "help": "Mode of fault injection: one, all, fixed, fixed-percent, random-max-percent",
           "placeholder": null,
-          "default": "one",
+          "default": "all",
           "type": "string",
           "required": false
         },
@@ -136,7 +136,7 @@
           "placeholder": null,
           "default": "",
           "type": "string",
-          "required": false
+          "required": true
         },
         {
           "title": "Target Annotation Selectors",
@@ -152,7 +152,7 @@
           "key": "target_mode",
           "help": "Target Mode of fault injection: one, all, fixed, fixed-percent, random-max-percent",
           "placeholder": null,
-          "default": "one",
+          "default": "all",
           "type": "string",
           "required": false
         },
@@ -198,13 +198,13 @@
         "jitter": {
           "type": "env",
           "key": "RELIABLY_PARAM_JITTER",
-          "default": "",
+          "default": "20ms",
           "env_var_type": "str"
         },
         "correlation": {
           "type": "env",
           "key": "RELIABLY_PARAM_CORRELATION",
-          "default": "",
+          "default": "50",
           "env_var_type": "str"
         },
         "ns": {
@@ -234,7 +234,7 @@
         "mode": {
           "type": "env",
           "key": "RELIABLY_PARAM_MODE",
-          "default": "one",
+          "default": "all",
           "env_var_type": "str"
         },
         "mode_value": {
@@ -270,7 +270,7 @@
         "target_mode": {
           "type": "env",
           "key": "RELIABLY_PARAM_TARGET_MODE",
-          "default": "one",
+          "default": "all",
           "env_var_type": "str"
         },
         "target_mode_value": {
@@ -303,6 +303,7 @@
         {
           "name": "add-latency",
           "type": "action",
+          "background": false,
           "provider": {
             "type": "python",
             "module": "chaosk8s.chaosmesh.network.actions",
