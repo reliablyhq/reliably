@@ -772,32 +772,32 @@ files = [
 
 [[package]]
 name = "chaostoolkit-opentracing"
-version = "0.15.0"
+version = "0.16.1"
 requires_python = ">=3.6"
 summary = "Chaos Toolkit OpenTracing Extension"
 dependencies = [
-    "chaostoolkit-lib~=1.37",
+    "chaostoolkit-lib>=1.41",
     "logzero",
     "opentelemetry-api>=1.15.0",
-    "opentelemetry-exporter-gcp-trace>=1.4.0",
+    "opentelemetry-exporter-gcp-trace>=1.6.0",
     "opentelemetry-exporter-otlp-proto-http>=1.15.0",
-    "opentelemetry-exporter-prometheus>=0.36b0",
-    "opentelemetry-instrumentation-botocore>=0.36b0",
-    "opentelemetry-instrumentation-httpx>=0.36b0",
-    "opentelemetry-instrumentation-requests>=0.36b0",
-    "opentelemetry-instrumentation-urllib3>=0.36b0",
+    "opentelemetry-exporter-prometheus>=0.42b0",
+    "opentelemetry-instrumentation-botocore>=0.42b0",
+    "opentelemetry-instrumentation-httpx>=0.42b0",
+    "opentelemetry-instrumentation-requests>=0.42b0",
+    "opentelemetry-instrumentation-urllib3>=0.42b0",
     "opentelemetry-propagator-aws-xray>=1.0",
     "opentelemetry-propagator-b3>=1.15.0",
-    "opentelemetry-propagator-gcp>=1.4.0",
-    "opentelemetry-resourcedetector-gcp>=1.4.0a0",
+    "opentelemetry-propagator-gcp>=1.6.0",
+    "opentelemetry-resourcedetector-gcp>=1.6.0a0",
     "opentelemetry-sdk-extension-aws>=2.0",
     "opentelemetry-sdk>=1.15.0",
-    "opentelemetry-semantic-conventions>=0.36b0",
+    "opentelemetry-semantic-conventions>=0.42b0",
     "opentracing~=2.2",
 ]
 files = [
-    {file = "chaostoolkit-opentracing-0.15.0.tar.gz", hash = "sha256:09ff73a0b4d9937ceb92c6bf2f6ecb983a825d34038614a5e86635fba8a2cb5a"},
-    {file = "chaostoolkit_opentracing-0.15.0-py3-none-any.whl", hash = "sha256:6cada0a7c133b4cec97821a1e650bd699b013864a921393e68eae65a9eb8b1e7"},
+    {file = "chaostoolkit-opentracing-0.16.1.tar.gz", hash = "sha256:5e5b617770c95743ac2f6d42067e425cd126c9b06f1cf9f4fe3b6d1b56bd859e"},
+    {file = "chaostoolkit_opentracing-0.16.1-py3-none-any.whl", hash = "sha256:659f292192d4d05e100228c28ae575abf532a3ba134a88324964fe5c633a95c8"},
 ]
 
 [[package]]
