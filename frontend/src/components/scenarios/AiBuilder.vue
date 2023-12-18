@@ -7,9 +7,7 @@
         :class="{ 'AiBuilder__description--small': isSmall }"
       >
         <h2>Builder Assistant</h2>
-        <p v-if="isSmall">
-          Let the Assistant build your experiments.
-        </p>
+        <p v-if="isSmall">Let the Assistant build your experiments.</p>
         <p v-else>
           Tell the Reliably Assistant what you want to investigate, and let it
           build an experiment for you.
@@ -266,7 +264,7 @@
           </p>
         </div>
       </div>
-      <div class="AiDialogItem" v-if="s">
+      <div class="AiDialogItem" v-if="s && s.suggestion">
         <ol class="list-reset AiDialog__suggestions">
           <li v-for="(item, index) in s.suggestion.items" :key="item.name">
             <SuggestionItem
@@ -515,14 +513,9 @@
           </ul>
         </div>
       </div>
-      <div
-        class="AiDialogItem"
-        v-if="isPlanScheduled"
-      >
+      <div class="AiDialogItem" v-if="isPlanScheduled">
         <div class="AiDialogItem__content">
-          <ScenarioExecution
-            :plan-id="planId"
-          />
+          <ScenarioExecution :plan-id="planId" />
         </div>
       </div>
       <div class="AiDialogItem" v-if="isLoaderDisplayed">
@@ -538,6 +531,7 @@
       <span class="screen-reader-text">Close Assistant</span>
       <XIcon />
     </button>
+    <ScenarioNotificationHandler @place-error="placeError" />
   </dialog>
 </template>
 
@@ -552,6 +546,7 @@ import {
   fetchScenario,
   setScenarioExperiment,
   resetStoredScenario,
+  pushError,
 } from "@/stores/scenarios";
 import { template, fetchActionTemplate } from "@/stores/templates";
 import { importExperiment } from "@/stores/experiments";
@@ -562,9 +557,7 @@ import {
 } from "@/stores/integrations";
 import { deployments, fetchDeployments } from "@/stores/deployments";
 import { environments, fetchEnvironments } from "@/stores/environments";
-import { 
-  createPlan,
-} from "@/stores/plans";
+import { createPlan } from "@/stores/plans";
 
 import { formatDeploymentType } from "@/utils/deployments";
 
@@ -572,6 +565,7 @@ import SuggestionItem from "@/components/scenarios/SuggestionItem.vue";
 import ScenarioParamater from "@/components/scenarios/ScenarioParameter.vue";
 import ScenarioExecution from "@/components/scenarios/ScenarioExecution.vue";
 import ScenarioActivityInfo from "@/components/scenarios/ScenarioActivityInfo.vue";
+import ScenarioNotificationHandler from "@/components/scenarios/ScenarioNotificationHandler.vue";
 
 import LoaderPuff from "@/components/svg/LoaderPuff.vue";
 import LockIcon from "@/components/svg/LockIcon.vue";
@@ -582,6 +576,7 @@ import type {
   UiScenarioParameter,
   UiScenarioActivity,
   ParameterHistory,
+  ScenarioError,
 } from "@/types/scenarios";
 import type {
   ExperimentDefinition,
@@ -594,7 +589,6 @@ import type { Integration } from "@/types/integrations";
 import type { Deployment, DeploymentForPlanForm } from "@/types/deployments";
 import type { PlanCreate } from "@/types/plans";
 import type { TemplateActivity } from "@/types/ui-types";
-import { Execution } from "@/types/executions";
 
 const props = defineProps<{
   isSmall?: boolean;
@@ -836,7 +830,14 @@ async function sendQuery() {
     await createScenario(query);
   }
   if (s.value !== null) {
-    refreshInterval = setInterval(refreshScenario, 3000);
+    if (s.value.suggestion === undefined) {
+      pushError({
+        title: "Something went wrong when creating your experiment",
+        message: "Improper server response.",
+      });
+    } else {
+      refreshInterval = setInterval(refreshScenario, 3000);
+    }
   }
   nextTick(() => {
     scrollToBottom();
@@ -1229,7 +1230,7 @@ function displayRun() {
 }
 
 const planId = ref<string>("");
-const isPlanScheduled = ref<boolean>(false)
+const isPlanScheduled = ref<boolean>(false);
 
 async function savePlan() {
   let newPlan: PlanCreate = {
@@ -1253,7 +1254,7 @@ async function savePlan() {
     isPlanScheduled.value = true;
     nextTick(() => {
       scrollToBottom();
-    })
+    });
   }
 }
 
@@ -1409,6 +1410,28 @@ function handleAssistantClose() {
   // Reset store
   resetStoredScenario();
 }
+
+function placeError(e: ScenarioError) {
+  const errorAsString: string = `<div class="AiDialogItem AiDialogItem--error">
+    <div class="AiDialogItem__content">
+      <p>
+        <strong>${e.title}</strong><br/>
+        ${e.message}<br/>
+        Please try again later.
+      </p>
+    </div>
+  </div>`;
+  const lastItem: Element | null = aiDialogContent.value!.lastElementChild;
+  if (lastItem === null) {
+    aiDialogContent.value!.insertAdjacentHTML("beforeend", errorAsString);
+  } else if (lastItem.querySelector(".AiDialogItem__loader") !== null) {
+    // lastItem is a loader: insert before
+    lastItem.insertAdjacentHTML("beforebegin", errorAsString);
+  } else {
+    // No loader: insert after current lastItem
+    lastItem.insertAdjacentHTML("afterend", errorAsString);
+  }
+}
 </script>
 
 <style lang="scss">
@@ -1548,6 +1571,19 @@ function handleAssistantClose() {
         opacity: 0;
 
         transform: translateY(10rem);
+      }
+
+      &--error {
+        padding: var(--space-small);
+
+        background-color: var(--red-100);
+        border-radius: var(--border-radius-m);
+
+        color: var(--red-600);
+
+        strong {
+          color: var(--statusColor-ko-bright);
+        }
       }
 
       &__content {

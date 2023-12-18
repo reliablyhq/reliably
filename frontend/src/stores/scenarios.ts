@@ -1,8 +1,10 @@
 
 // Do not remove the (empty) line above it helps with code coverage in c8
 import { atom, map, action } from "nanostores";
+import { uuid } from "vue-uuid";
+import  dayjs  from "dayjs";
 
-import type { Scenario, ScenarioQuery, ScenarioItem } from "@/types/scenarios";
+import type { Scenario, ScenarioQuery, ScenarioError } from "@/types/scenarios";
 import type { Notification } from "@/types/ui-types";
 
 import { handleError403 } from "../utils/user";
@@ -58,7 +60,12 @@ export const createScenario = async (query: ScenarioQuery) => {
       updateScenario(newScenario);
     }
   } catch (e) {
-    // Handle fetch errors
+    pushError(
+      {
+        title: "Something went wrong when creating your experiment",
+        message: (e as Error).message,
+      }
+    );
   }
 }
 
@@ -79,14 +86,19 @@ export const fetchScenario = async (id: string, dialog: boolean) => {
     }
   } catch (e) {
     if (dialog) {
-      // Handle fetch error in dialog
+      pushError(
+        {
+          title: "Something went wrong when retrieving actions for your experiment",
+          message: (e as Error).message,
+        }
+      );
     } else {
-          const n: Notification = {
-      title: "Experiment couldn't be fetched",
-      message: (e as Error).message,
-      type: "error",
-    }
-    addNotification(n);
+      const n: Notification = {
+        title: "Something went wrong when retrieving actions for your experiment",
+        message: (e as Error).message,
+        type: "error",
+      }
+      addNotification(n);
     }
   } finally {
     decreaseLoaderCounter();
@@ -115,3 +127,34 @@ export const setScenarioExperiment = async (id: string, experimentId: string) =>
 export const resetStoredScenario = () => {
   updateScenario(null);
 }
+
+// Errors
+export const errors = atom<ScenarioError[]>([]);
+
+export const pushError = action(
+  errors,
+  "pushError",
+  (store, e: ScenarioError) => {
+    const error: ScenarioError = {
+      title: e.title,
+      message: e.message,
+      created_at: dayjs().format(),
+      id: uuid.v4(),
+    };
+    store.set([...store.get(), error]);
+    return store.get();
+  }
+);
+
+export const shiftError = action(
+  errors,
+  "ShiftError",
+  (store) => {
+    let arr: ScenarioError[] = store.get();
+    if (arr.length > 1) {
+      arr.splice(0, 1);
+      store.set([...arr]);
+      return store.get();
+    }
+  }
+);
