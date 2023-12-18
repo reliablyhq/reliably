@@ -1044,55 +1044,82 @@ async function buildMethod() {
   for (const [index, item] of s.value!.suggestion.items.entries()) {
     await fetchActionTemplate(item.ref);
     if (t.value) {
-      const suffix: string = `M${counter.value.toString().padStart(3, "0")}`;
-      let workflowTemplate: TemplateActivity = {
-        template: t.value as Template,
-        suffix: suffix,
-        background: false,
-        fieldsStatus: [],
-      };
-      let activity = JSON.parse(
-        JSON.stringify(t.value.manifest.spec.template.method![0])
-      ) as Action | Probe;
-      activity.name = item.name;
-      const args = Object.keys(activity.provider.arguments!);
-      if (args.length) {
-        args.forEach((arg) => {
-          const param = displayedSuggestions.value[index].parameters.find(
-            (p) => {
-              return p.item_name === item.name && p.parameter.key === arg;
-            }
-          );
-          if (param) {
-            const suffixedParam = `${arg}_${suffix}`;
-
-            e.value.configuration![suffixedParam] = {
-              type: "env",
-              key: `RELIABLY_${suffixedParam.toUpperCase()}`,
-              default: param.user_value,
-              env_var_type: param.parameter.type,
-            };
-
-            (
-              (activity.provider as PythonProvider).arguments as {
-                [key: string]: string;
-              }
-            )[arg] = "${" + suffixedParam + "}";
-
-            workflowTemplate.fieldsStatus.push(true);
-          } else {
-            delete (
-              (activity.provider as PythonProvider).arguments as {
-                [key: string]: string;
-              }
-            )[arg];
-
-            workflowTemplate.fieldsStatus.push(false);
-          }
-        });
+      const temp = t.value.manifest.spec.template;
+      let suffix: string | null = null;
+      let activity: Action | Probe | null = null;
+      if (temp.method && temp.method.length > 0) {
+        suffix = `M${counter.value.toString().padStart(3, "0")}`;
+        activity = JSON.parse(JSON.stringify(temp.method[0])) as Action | Probe;
+      } else if (
+        temp["steady-state-hypothesis"] &&
+        temp["steady-state-hypothesis"].probes &&
+        temp["steady-state-hypothesis"].probes.length > 0
+      ) {
+        suffix = `H${counter.value.toString().padStart(3, "0")}`;
+        activity = JSON.parse(
+          JSON.stringify(temp["steady-state-hypothesis"].probes[0])
+        ) as Action | Probe;
+      } else if (temp.rollbacks && temp.rollbacks.length > 0) {
+        suffix = `R${counter.value.toString().padStart(3, "0")}`;
+        activity = JSON.parse(JSON.stringify(temp.rollbacks[0])) as
+          | Action
+          | Probe;
       }
-      e.value.method!.push(activity);
-      e.value.extensions![0].workflow.method.push(workflowTemplate);
+      if (suffix !== null) {
+        let workflowTemplate: TemplateActivity = {
+          template: t.value as Template,
+          suffix: suffix,
+          background: false,
+          fieldsStatus: [],
+        };
+        activity!.name = item.name;
+        const args = Object.keys(activity!.provider.arguments!);
+        if (args.length) {
+          args.forEach((arg) => {
+            const param = displayedSuggestions.value[index].parameters.find(
+              (p) => {
+                return p.item_name === item.name && p.parameter.key === arg;
+              }
+            );
+            if (param) {
+              const suffixedParam = `${arg}_${suffix}`;
+
+              e.value.configuration![suffixedParam] = {
+                type: "env",
+                key: `RELIABLY_${suffixedParam.toUpperCase()}`,
+                default: param.user_value,
+                env_var_type: param.parameter.type,
+              };
+
+              (
+                (activity!.provider as PythonProvider).arguments as {
+                  [key: string]: string;
+                }
+              )[arg] = "${" + suffixedParam + "}";
+
+              workflowTemplate.fieldsStatus.push(true);
+            } else {
+              delete (
+                (activity!.provider as PythonProvider).arguments as {
+                  [key: string]: string;
+                }
+              )[arg];
+
+              workflowTemplate.fieldsStatus.push(false);
+            }
+          });
+        }
+        if (suffix.startsWith("M")) {
+          e.value.method!.push(activity!);
+          e.value.extensions![0].workflow.method.push(workflowTemplate);
+        } else if (suffix.startsWith("H")) {
+          e.value["steady-state-hypothesis"]!.probes!.push(activity! as Probe);
+          e.value.extensions![0].workflow.hypothesis.push(workflowTemplate);
+        } else if (suffix.startsWith("R")) {
+          e.value.rollbacks!.push(activity! as Action);
+          e.value.extensions![0].workflow.rollbacks.push(workflowTemplate);
+        }
+      }
     }
     counter.value++;
   }
