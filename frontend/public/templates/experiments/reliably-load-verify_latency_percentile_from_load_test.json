@@ -97,7 +97,7 @@
     "related": [
       {
         "block": "hypothesis",
-        "name": "reliably-run_load_test"
+        "name": "reliably-load-run_load_test"
       },
       {
         "block": "method",
