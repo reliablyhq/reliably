@@ -145,6 +145,11 @@ function hideList() {
   resetFilter();
 }
 
+function hideListWithoutFocus() {
+  isListDisplayed.value = false;
+  resetFilter();
+}
+
 const listClass = computed<string>(() => {
   if (isListDisplayed.value) {
     return "filterableSelect__list filterableSelect__list--visible";
@@ -153,12 +158,16 @@ const listClass = computed<string>(() => {
   }
 });
 
-function setValue(opt: FilterableSelectOption) {
+function setValue(opt: FilterableSelectOption, preventFocus?: boolean) {
   chosenText.value = opt.label;
   chosenVal.value = opt.val;
   emitUpdate();
   emit("emit-object", opt);
-  hideList();
+  if (preventFocus) {
+    hideListWithoutFocus();
+  } else {
+    hideList();
+  }
   resetFilter();
 }
 
@@ -226,7 +235,7 @@ onMounted(() => {
     chosenText.value = defaultMessage.value;
   }
   if (allowEmpty?.value) {
-    setValue({ label: "None", val: "" });
+    setValue({ label: "None", val: "" }, true);
     activeElementIndex.value = 0;
     setActiveElement(activeElementIndex.value);
   }

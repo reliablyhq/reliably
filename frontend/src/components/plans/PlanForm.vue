@@ -10,7 +10,9 @@
           name="planTitle"
           id="planTitle"
           v-model="planTitle"
+          ref="planTitleInput"
           required
+          data-form-type="other"
           @blur="handleTitleBlur"
         />
         <p class="inputWrapper__help">
@@ -175,7 +177,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from "vue";
+import { ref, computed, watch, onMounted, nextTick } from "vue";
 import { useStore } from "@nanostores/vue";
 import { isValidCron } from "cron-validator";
 import type { PlanCreate } from "@/types/plans";
@@ -196,6 +198,7 @@ import FilterableSelect from "@/components/_ui/FilterableSelect.vue";
 // const sourceId = ref<string | null>(null);
 
 const planTitle = ref<string>("");
+const planTitleInput = ref<HTMLElement | null>(null);
 const isTitleSetAutomatically = ref<{ status: boolean; value: string }>({
   status: false,
   value: "",
@@ -204,16 +207,20 @@ const planDeploymentId = ref<string>("");
 const targetDeployment = ref<DeploymentForPlanForm | undefined>(undefined);
 const planEnvName = ref<string>("");
 const onPlanDeploymentChange = async (): Promise<void> => {
+  console.log("planDeploymentChange");
   const t = deploys.value.find((d) => {
     return d.id === planDeploymentId.value;
   });
+  console.log(t);
   if (t) {
+    console.log("A");
     targetDeployment.value = {
       name: t.label,
       id: t.val,
       type: t.type,
     };
   }
+  console.log(targetDeployment);
   if (environmentsList.value.length === 0) {
     await getEnvironments();
   }
@@ -477,6 +484,9 @@ onMounted(async () => {
   await getMoreIntegrations();
   await getExperiments();
   populateFromParams();
+  nextTick(() => {
+    planTitleInput.value!.focus();
+  });
 });
 </script>
 
