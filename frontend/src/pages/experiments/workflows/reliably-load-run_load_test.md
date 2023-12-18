@@ -9,7 +9,7 @@ description: Run a load test against a URL
 layout: src/layouts/ActivityLayout.astro
 related: |
     - method:reliably-pauses-pause_execution
-    - hypothesis:verify_latency_percentile_from_load_test
+    - hypothesis:reliably-verify_latency_percentile_from_load_test
 ---
 
 |            |                                     |

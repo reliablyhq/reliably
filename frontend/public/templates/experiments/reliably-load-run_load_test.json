@@ -224,7 +224,7 @@
       },
       {
         "block": "hypothesis",
-        "name": "verify_latency_percentile_from_load_test"
+        "name": "reliably-verify_latency_percentile_from_load_test"
       }
     ]
   }

@@ -7,7 +7,7 @@ module: chaosreliably.activities.load.probes
 description: Verify the latency of responses during a load test for a given percentile
 layout: src/layouts/ActivityLayout.astro
 related: |
-    - hypothesis:run_load_test
+    - hypothesis:reliably-run_load_test
     - method:reliably-pauses-pause_execution
 block: hypothesis
 tolerance: true
