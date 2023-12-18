@@ -32,6 +32,10 @@ RUN apt-get update && apt-get install -y curl python3.11 python3-distutils && \
     chmod +x ./aws-iam-authenticator && \
     chown svc:svc ./aws-iam-authenticator && \
     mv ./aws-iam-authenticator /home/svc/aws-iam-authenticator && \
+    curl -Lo oha https://github.com/hatoo/oha/releases/download/v1.0.0/oha-linux-amd64 && \
+    chmod +x ./oha && \
+    chown svc:svc ./oha && \
+    mv ./oha /home/svc/oha && \
     apt-get remove -y curl && \
     apt-get remove --auto-remove -y golang-go && \
     apt-get clean && \
@@ -43,7 +47,8 @@ COPY --chown=svc:svc settings.yaml /home/svc/.chaostoolkit/settings.yaml
 USER 1001
 
 RUN mkdir -p /home/svc/bin && \
-    mv ./aws-iam-authenticator /home/svc/bin/aws-iam-authenticator
+    mv ./aws-iam-authenticator /home/svc/bin/aws-iam-authenticator && \
+    mv ./oha /home/svc/bin/oha
 
 ENV PATH="$PATH:/home/svc/bin:/home/svc/.venv/bin"
 
