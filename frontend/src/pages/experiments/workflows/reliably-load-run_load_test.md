@@ -7,12 +7,15 @@ module: chaosreliably.activities.load.actions
 background: true
 description: Run a load test against a URL
 layout: src/layouts/ActivityLayout.astro
+related: |
+    - method:reliably-pauses-pause_execution
+    - hypothesis:verify_latency_percentile_from_load_test
 ---
 
 |            |                                     |
 | ---------- | ----------------------------------- |
 | **Type**   | action                              |
-| **Module** | chaosreliably.activities.load.probes |
+| **Module** | chaosreliably.activities.load.actions |
 | **Name**   | run_load_test                        |
 | **Return** | mapping                                |
 
@@ -54,6 +57,7 @@ type: action
 | ---------------- | ------- | ------- | -------- | ----------------- | ----------------------------------------------------------------------------------------------------------- |
 | **url**     | string  |         | Yes      | Target URL          |                                                                  |
 | **duration**         | integer | 30    | No      | Test Duration              | Duration of the entire load test                                                    |
+| **test_name**    | string    |  load test   | No       | Test Name | Unique name for this particular test.                                                      |
 | **qps**         | integer | 5     | No      | QPS              | Query per second rate                                                    |
 | **test_duration**    | integer    | 30    | No       | Load Test Duration | Total duration of the load test                                                     |
 | **insecure**    | boolean    | false    | No       | Insecure Connection | Allow connection to an insecure HTTPS server                                                     |

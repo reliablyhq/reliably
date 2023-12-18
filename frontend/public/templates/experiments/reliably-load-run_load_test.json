@@ -31,6 +31,15 @@
           "required": false
         },
         {
+          "title": "Test Name",
+          "key": "test_name",
+          "help": "Unique name for this particular test.",
+          "placeholder": null,
+          "default": "load test",
+          "type": "string",
+          "required": false
+        },
+        {
           "title": "QPS",
           "key": "qps",
           "help": "Query per second rate",
@@ -126,6 +135,12 @@
           "default": 30,
           "env_var_type": "int"
         },
+        "test_name": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_TEST_NAME",
+          "default": "load test",
+          "env_var_type": "str"
+        },
         "qps": {
           "type": "env",
           "key": "RELIABLY_PARAM_QPS",
@@ -188,6 +203,7 @@
             "arguments": {
               "url": "${url}",
               "duration": "${duration}",
+              "test_name": "${test_name}",
               "qps": "${qps}",
               "test_duration": "${test_duration}",
               "insecure": "${insecure}",
@@ -200,6 +216,16 @@
           }
         }
       ]
-    }
+    },
+    "related": [
+      {
+        "block": "method",
+        "name": "reliably-pauses-pause_execution"
+      },
+      {
+        "block": "hypothesis",
+        "name": "verify_latency_percentile_from_load_test"
+      }
+    ]
   }
 }
