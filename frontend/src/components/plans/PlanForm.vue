@@ -10,7 +10,9 @@
           name="planTitle"
           id="planTitle"
           v-model="planTitle"
+          ref="planTitleInput"
           required
+          data-form-type="other"
           @blur="handleTitleBlur"
         />
         <p class="inputWrapper__help">
@@ -175,7 +177,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from "vue";
+import { ref, computed, watch, onMounted, nextTick } from "vue";
 import { useStore } from "@nanostores/vue";
 import { isValidCron } from "cron-validator";
 import type { PlanCreate } from "@/types/plans";
@@ -196,6 +198,7 @@ import FilterableSelect from "@/components/_ui/FilterableSelect.vue";
 // const sourceId = ref<string | null>(null);
 
 const planTitle = ref<string>("");
+const planTitleInput = ref<HTMLElement | null>(null);
 const isTitleSetAutomatically = ref<{ status: boolean; value: string }>({
   status: false,
   value: "",
@@ -477,6 +480,9 @@ onMounted(async () => {
   await getMoreIntegrations();
   await getExperiments();
   populateFromParams();
+  nextTick(() => {
+    planTitleInput.value!.focus();
+  });
 });
 </script>
 
