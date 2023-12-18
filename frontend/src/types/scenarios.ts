@@ -58,3 +58,10 @@ export interface ParameterHistory {
     type: "string" | "integer" | "float" | "number" | "boolean" | "object";
   }[];
 }
+
+export interface ScenarioError {
+  title: string;
+  message: string;
+  id?: string;
+  created_at?: string;
+}
