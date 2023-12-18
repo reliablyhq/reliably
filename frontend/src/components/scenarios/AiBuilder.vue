@@ -785,8 +785,7 @@ function startAssistant() {
 
 const isQuestionAsked = ref<boolean>(false);
 const isAnswerComplete = ref<boolean>(false);
-function doNothing() {
-}
+function doNothing() {}
 function askQuestion(str?: string) {
   if (str) {
     console.log(`askQuestion(): ${str}`);
@@ -1431,6 +1430,8 @@ function placeError(e: ScenarioError) {
     // No loader: insert after current lastItem
     lastItem.insertAdjacentHTML("afterend", errorAsString);
   }
+  // Stop builder resfresh, as we probably won't recover
+  clearInterval(refreshInterval);
 }
 </script>
 
@@ -1674,7 +1675,7 @@ function placeError(e: ScenarioError) {
         position: relative;
         display: flex;
         flex-wrap: wrap;
-        gap: .6rem var(--space-small);
+        gap: 0.6rem var(--space-small);
 
         label {
           padding: 0.3rem 0.6rem;
@@ -1704,13 +1705,13 @@ function placeError(e: ScenarioError) {
 
         button {
           visibility: hidden;
-          outline: .2rem solid red;
+          outline: 0.2rem solid red;
         }
 
         &:hover {
           button {
             visibility: visible;
-            outline: .2rem solid red;
+            outline: 0.2rem solid red;
           }
         }
       }
