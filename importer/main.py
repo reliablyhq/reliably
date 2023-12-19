@@ -345,7 +345,8 @@ def export(
         "reliably-load-inject_gradual_traffic_into_endpoint",
         "reliably-load-load_test_result_field_should_be_greater_than",
         "reliably-load-load_test_result_field_should_be_greater_than",
-        "reliably-load-load_test_result_field_should_be"
+        "reliably-load-load_test_result_field_should_be",
+        "reliably-slo-compute_slo"
     ]
 
     for doc in source_dir.glob("*.md"):
