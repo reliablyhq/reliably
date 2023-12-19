@@ -1045,27 +1045,24 @@ async function buildMethod() {
     await fetchActionTemplate(item.ref);
     if (t.value) {
       const temp = t.value.manifest.spec.template;
-      let suffix: string | null = null;
+      const suffix = `M${counter.value.toString().padStart(3, "0")}`;
       let activity: Action | Probe | null = null;
       if (temp.method && temp.method.length > 0) {
-        suffix = `M${counter.value.toString().padStart(3, "0")}`;
         activity = JSON.parse(JSON.stringify(temp.method[0])) as Action | Probe;
       } else if (
         temp["steady-state-hypothesis"] &&
         temp["steady-state-hypothesis"].probes &&
         temp["steady-state-hypothesis"].probes.length > 0
       ) {
-        suffix = `H${counter.value.toString().padStart(3, "0")}`;
         activity = JSON.parse(
           JSON.stringify(temp["steady-state-hypothesis"].probes[0])
         ) as Action | Probe;
       } else if (temp.rollbacks && temp.rollbacks.length > 0) {
-        suffix = `R${counter.value.toString().padStart(3, "0")}`;
         activity = JSON.parse(JSON.stringify(temp.rollbacks[0])) as
           | Action
           | Probe;
       }
-      if (suffix !== null) {
+      if (activity !== null) {
         let workflowTemplate: TemplateActivity = {
           template: t.value as Template,
           suffix: suffix,
@@ -1109,16 +1106,8 @@ async function buildMethod() {
             }
           });
         }
-        if (suffix.startsWith("M")) {
-          e.value.method!.push(activity!);
-          e.value.extensions![0].workflow.method.push(workflowTemplate);
-        } else if (suffix.startsWith("H")) {
-          e.value["steady-state-hypothesis"]!.probes!.push(activity! as Probe);
-          e.value.extensions![0].workflow.hypothesis.push(workflowTemplate);
-        } else if (suffix.startsWith("R")) {
-          e.value.rollbacks!.push(activity! as Action);
-          e.value.extensions![0].workflow.rollbacks.push(workflowTemplate);
-        }
+        e.value.method!.push(activity!);
+        e.value.extensions![0].workflow.method.push(workflowTemplate);
       }
     }
     counter.value++;
