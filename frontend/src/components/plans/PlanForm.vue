@@ -207,20 +207,16 @@ const planDeploymentId = ref<string>("");
 const targetDeployment = ref<DeploymentForPlanForm | undefined>(undefined);
 const planEnvName = ref<string>("");
 const onPlanDeploymentChange = async (): Promise<void> => {
-  console.log("planDeploymentChange");
   const t = deploys.value.find((d) => {
-    return d.id === planDeploymentId.value;
+    return d.val === planDeploymentId.value;
   });
-  console.log(t);
   if (t) {
-    console.log("A");
     targetDeployment.value = {
       name: t.label,
       id: t.val,
       type: t.type,
     };
   }
-  console.log(targetDeployment);
   if (environmentsList.value.length === 0) {
     await getEnvironments();
   }
