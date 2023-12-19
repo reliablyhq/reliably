@@ -341,7 +341,17 @@ def export(
 ) -> None:
     lib = []
 
+    exclude = [
+        "reliably-load-inject_gradual_traffic_into_endpoint",
+        "reliably-load-load_test_result_field_should_be_greater_than",
+        "reliably-load-load_test_result_field_should_be_greater_than",
+        "reliably-load-load_test_result_field_should_be"
+    ]
+
     for doc in source_dir.glob("*.md"):
+        if doc.stem in exclude:
+            continue
+
         print(f"Parsing {doc}")
         c = doc.read_text()
 

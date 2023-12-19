@@ -4,7 +4,7 @@ target: Kubernetes
 category: Pod
 type: action
 module: chaosk8s.pod.actions
-description: Terminate a pod gracefully
+description: Terminate a pod gracefully, to simulate a failing condition
 layout: src/layouts/ActivityLayout.astro
 assistant: |
   How to limit the blast radius of a restarting Kubernetes pod?

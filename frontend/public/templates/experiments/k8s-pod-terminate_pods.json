@@ -16,7 +16,7 @@
           "title": "Namespace",
           "key": "ns",
           "help": "",
-          "placeholder": "",
+          "placeholder": null,
           "default": "default",
           "type": "string",
           "required": true
@@ -25,7 +25,7 @@
           "title": "Label Selector",
           "key": "label_selector",
           "help": "Selectors to target the appropriate pods",
-          "placeholder": "",
+          "placeholder": null,
           "default": null,
           "type": "string",
           "required": true
@@ -34,7 +34,7 @@
           "title": "Number of Pods to Terminate",
           "key": "qty",
           "help": "The number of pods to terminate",
-          "placeholder": "",
+          "placeholder": null,
           "default": 1,
           "type": "integer",
           "required": false
@@ -43,7 +43,7 @@
           "title": "Quantity Selection Mode",
           "key": "mode",
           "help": "Either fixed or percentage. With fixed, the quantity is used as the number of pods. With percentage terminates a volume of pods between 1 and 100",
-          "placeholder": "",
+          "placeholder": null,
           "default": "fixed",
           "type": "string",
           "required": false
@@ -52,7 +52,7 @@
           "title": "Select All Pods",
           "key": "all",
           "help": "Terminate all pods matching the selector",
-          "placeholder": "",
+          "placeholder": null,
           "default": false,
           "type": "boolean",
           "required": false
@@ -61,7 +61,7 @@
           "title": "Random Selection",
           "key": "rand",
           "help": "Terminate the number of pods defined by quantity at random within the selected pool of pods",
-          "placeholder": "",
+          "placeholder": null,
           "default": false,
           "type": "boolean",
           "required": false
@@ -70,7 +70,7 @@
           "title": "Label Selector",
           "key": "order",
           "help": "How candidate pods are selected: alphabetic or oldest",
-          "placeholder": "",
+          "placeholder": null,
           "default": "alphabetic",
           "type": "string",
           "required": false
@@ -79,7 +79,7 @@
           "title": "Grace Period",
           "key": "grace_period",
           "help": "Grace period for pods to complete their shutdown. Leave -1 for the default behavior",
-          "placeholder": "",
+          "placeholder": null,
           "default": -1,
           "type": "integer",
           "required": false
@@ -88,7 +88,7 @@
     },
     "template": {
       "version": "1.0.0",
-      "title": "Terminate a pod gracefully",
+      "title": "Terminate a pod gracefully, to simulate a failing condition",
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
@@ -159,6 +159,7 @@
         {
           "name": "terminate-pods",
           "type": "action",
+          "background": false,
           "provider": {
             "type": "python",
             "module": "chaosk8s.pod.actions",
