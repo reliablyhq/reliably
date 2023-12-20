@@ -89,16 +89,23 @@ def add_activity_from_starter(
 def create_base_experiment(
     context: schemas.ScenarioExperimentCreate,
 ) -> Dict[str, Any]:
-    return {
-        "title": "",
-        "description": "",
-        "tags": context.tags,
+    x = {
+        "title": context.title,
+        "description": context.description,
         "runtime": {"rollbacks": {"strategy": "always"}},
         "configuration": fill_configuration(context.items),
         "steady-state-hypothesis": {"title": "", "probes": []},
         "method": [],
         "rollbacks": [],
     }
+
+    if context.tags:
+        x["tags"] = deepcopy(context.tags)
+
+    if context.contributions:
+        x["contributions"] = deepcopy(context.contributions)
+
+    return x
 
 
 def cleanup_experiment(experiment: Dict[str, Any]) -> None:

@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any, List, Literal
+from typing import Any, Dict, List, Literal
 
 from pydantic import UUID4
 
@@ -69,7 +69,12 @@ class ScenarioCreateItem(BaseSchema):
 
 
 class ScenarioExperimentCreate(BaseSchema):
+    title: str
+    description: str
     tags: List[str]
+    contributions: Dict[
+        str, Literal["none", "low", "medium", "high"]
+    ] | None = None
     items: List[ScenarioCreateItem]
 
 
