@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import List, Literal
+from typing import Any, List, Literal
 
 from pydantic import UUID4
 
@@ -50,6 +50,27 @@ class ScenarioQuery(BaseSchema):
 
 class ScenarioMeta(BaseSchema):
     error: str | None = None
+
+
+class ScenarioExperiment(BaseSchema):
+    experiment_id: UUID4
+
+
+class ScenarioItemCreateParameter(BaseSchema):
+    name: str
+    type: Literal["string", "number", "integer", "float", "boolean", "object"]
+    value: Any
+
+
+class ScenarioCreateItem(BaseSchema):
+    name: str
+    parameters: List[ScenarioItemCreateParameter]
+    target: Literal["method", "rollbacks", "hypothesis"]
+
+
+class ScenarioExperimentCreate(BaseSchema):
+    tags: List[str]
+    items: List[ScenarioCreateItem]
 
 
 class ScenarioLight(BaseSchema):

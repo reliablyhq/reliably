@@ -294,3 +294,47 @@ async def set_plan_id(
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
     await crud.set_plan_id(db, scenario_id, plan_id)
+
+
+@router.post(
+    "/scenario/{scenario_id}/experiment",
+    response_model=schemas.ScenarioExperiment,
+    status_code=status.HTTP_200_OK,
+    description="Create an experiment from a scenario",
+    tags=["Assistant"],
+    summary="Create an experiment from a scenario",
+    responses={
+        status.HTTP_200_OK: {
+            "model": schemas.ScenarioExperiment,
+            "description": "Ok Response",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Scenario was not found",
+        },
+    },
+)
+async def add_experiment_from_scenario(
+    scenario_id: UUID4,
+    context: schemas.ScenarioExperimentCreate,
+    user: account.models.User = Depends(with_user_in_org),
+    org: organization.models.Organization = Depends(valid_org),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, str]:
+    if not await crud.does_scenario_belong_to_org(
+        db,
+        org.id,  # type: ignore
+        scenario_id,
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    x = await tasks.experiment.create_experiment_from_scenario(
+        str(user.id), context
+    )
+
+    x_db = await experiment.crud.create_experiment(
+        db,
+        org.id,  # type: ignore
+        experiment.schemas.ExperimentCreate(definition=x, template_id=None),
+    )
+
+    return {"experiment_id": str(x_db.id)}

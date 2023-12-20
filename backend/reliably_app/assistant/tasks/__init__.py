@@ -1,1 +1,1 @@
-from reliably_app.assistant.tasks import scenario  # noqa
+from reliably_app.assistant.tasks import experiment, scenario  # noqa
