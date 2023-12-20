@@ -43,7 +43,7 @@
           <TracingIcon />
         </span>
         <span
-          v-if="hasLoadTest"
+          v-if="hasLoadTest || hasOhaLoadTest"
           class="hasTooltip hasTooltip--bottom-center"
           aria-label="Includes Load Test"
           label="Includes Load Test"
@@ -203,6 +203,15 @@
               <dd v-else>Activity output is not available yet.</dd>
             </div>
           </dl>
+          <dl v-if="hasOhaLoadTest">
+            <div>
+              <dt>Load Test Summary</dt>
+              <dd v-if="event.details.output">
+                <OhaLoadTestSummary :source="event.details.output.summary" />
+              </dd>
+              <dd v-else>Activity output is not available yet.</dd>
+            </div>
+          </dl>
           <dl>
             <div v-if="hasPodsLogs">
               <PodsLogs :logs="event.details.output" />
@@ -272,6 +281,7 @@ import XrayTrace from "@/components/executions/XrayTrace.vue";
 import LoadTestRequestStatus from "@/components/executions/LoadTestRequestStatus.vue";
 import LoadTestRequestsTimeline from "@/components/executions/LoadTestRequestsTimeline.vue";
 import LoadTestResponseTimeDistribution from "@/components/executions/LoadTestResponseTimeDistribution.vue";
+import OhaLoadTestSummary from "@/components/executions/OhaLoadTestSummary.vue";
 import SlackMessage from "@/components/executions/SlackMessage.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import MaximizeIcon from "@/components/svg/MaximizeIcon.vue";
@@ -332,6 +342,18 @@ const hasLoadTest = computed<boolean>(() => {
         "chaosreliably.activities.load.actions" &&
       event.value.details.activity.provider.func ===
         "inject_gradual_traffic_into_endpoint"
+    );
+  }
+});
+
+const hasOhaLoadTest = computed<boolean>(() => {
+  if (event.value.details === undefined) {
+    return false;
+  } else {
+    return (
+      event.value.details.activity.provider.module ===
+        "chaosreliably.activities.load.actions" &&
+      event.value.details.activity.provider.func === "run_load_test"
     );
   }
 });
