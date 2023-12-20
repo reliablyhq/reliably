@@ -1,7 +1,7 @@
 import logging
 import sys
 from typing import Dict, List
-from urllib.parse import urlencode
+from urllib.parse import quote_plus, urlencode
 
 import stripe
 from fastapi import (
@@ -218,7 +218,7 @@ async def get_checkout_session(
                 f"{str(org.id)}: {session.url}"
             )
 
-            session_id = stripe.util.sanitize_id(session.id)
+            session_id = quote_plus(session.id)
             async with SessionLocal() as d:
                 await crud.update_checkout_session(
                     d,
