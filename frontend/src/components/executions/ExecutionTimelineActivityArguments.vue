@@ -43,10 +43,17 @@ function buildList() {
           });
         } else {
           const trimmedValue = value.slice(2, -1);
-          argsList.value.push({
-            key: key,
-            value: (conf[trimmedValue]! as EnvConfiguration).default,
-          });
+          if (conf[trimmedValue]) {
+            argsList.value.push({
+              key: key,
+              value: (conf[trimmedValue] as EnvConfiguration).default,
+            });
+          } else {
+            argsList.value.push({
+              key: key,
+              value: value,
+            });
+          }
         }
       } else {
         argsList.value.push({
