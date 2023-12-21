@@ -9,3 +9,14 @@ export interface OhaSummary {
   requestsPerSec: number;
   sizePerRequest: number;
 }
+
+export interface OhaResponseTimeHistogram {
+  [key: string]: number;
+}
+
+export interface OhaOutput {
+  summary: OhaSummary;
+  responseTimeHistogram: OhaResponseTimeHistogram;
+  responseTimeHistogramSuccessful: OhaResponseTimeHistogram;
+  responseTimeHistogramNotSuccessful: OhaResponseTimeHistogram;
+}

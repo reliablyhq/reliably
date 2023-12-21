@@ -207,7 +207,22 @@
             <div>
               <dt>Load Test Summary</dt>
               <dd v-if="event.details.output">
-                <OhaLoadTestSummary :source="event.details.output.summary" />
+                <OhaSummary
+                  :source="(event.details.output as OhaOutput).summary"
+                />
+              </dd>
+              <dd v-else>Activity output is not available yet.</dd>
+            </div>
+          </dl>
+          <dl v-if="hasOhaLoadTest">
+            <div>
+              <dt>Response Time Distribution</dt>
+              <dd v-if="event.details.output">
+                <OhaResponseTimeHistogram
+                  :source="{ all: (event.details.output as OhaOutput).responseTimeHistogram, successful:
+                (event.details.output as OhaOutput).responseTimeHistogramSuccessful,
+                notSuccessful: (event.details.output as OhaOutput).responseTimeHistogramNotSuccessful }"
+                />
               </dd>
               <dd v-else>Activity output is not available yet.</dd>
             </div>
@@ -281,7 +296,8 @@ import XrayTrace from "@/components/executions/XrayTrace.vue";
 import LoadTestRequestStatus from "@/components/executions/LoadTestRequestStatus.vue";
 import LoadTestRequestsTimeline from "@/components/executions/LoadTestRequestsTimeline.vue";
 import LoadTestResponseTimeDistribution from "@/components/executions/LoadTestResponseTimeDistribution.vue";
-import OhaLoadTestSummary from "@/components/executions/OhaLoadTestSummary.vue";
+import OhaSummary from "@/components/executions/OhaSummary.vue";
+import OhaResponseTimeHistogram from "@/components/executions/OhaResponseTimeHistogram.vue";
 import SlackMessage from "@/components/executions/SlackMessage.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import MaximizeIcon from "@/components/svg/MaximizeIcon.vue";
@@ -292,6 +308,7 @@ import TrendingUp from "@/components/svg/TrendingUp.vue";
 import HelpCircle from "@/components/svg/HelpCircle.vue";
 
 import type { ExecutionTimelineEvent } from "@/types/executions";
+import type { OhaOutput } from "@/types/oha";
 
 const props = defineProps<{
   event: ExecutionTimelineEvent;
