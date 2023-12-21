@@ -30,6 +30,10 @@ export interface OhaStatusCodeDistribution {
   [key: string]: number;
 }
 
+export interface OhaErrorDistribution {
+  [key: string]: number;
+}
+
 export interface OhaOutput {
   summary: OhaSummary;
   statusCodeDistribution: OhaStatusCodeDistribution;
@@ -39,4 +43,5 @@ export interface OhaOutput {
   latencyPercentiles: OhaLatencyPercentiles;
   latencyPercentilesSuccessful: OhaLatencyPercentiles;
   latencyPercentilesNotSuccessful: OhaLatencyPercentiles;
+  errorDistribution: OhaErrorDistribution;
 }

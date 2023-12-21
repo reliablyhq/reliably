@@ -216,17 +216,6 @@
           </dl>
           <dl v-if="hasOhaLoadTest">
             <div>
-              <dt>Status Code Distribution</dt>
-              <dd v-if="event.details.output">
-                <OhaStatusCodeDistribution
-                  :source="(event.details.output as OhaOutput).statusCodeDistribution"
-                />
-              </dd>
-              <dd v-else>Activity output is not available yet.</dd>
-            </div>
-          </dl>
-          <dl v-if="hasOhaLoadTest">
-            <div>
               <dt>Response Time Distribution</dt>
               <dd v-if="event.details.output">
                 <OhaResponseTimeHistogram
@@ -246,6 +235,28 @@
                   :source="{ all: (event.details.output as OhaOutput).latencyPercentiles, successful:
                 (event.details.output as OhaOutput).latencyPercentilesSuccessful,
                 notSuccessful: (event.details.output as OhaOutput).latencyPercentilesNotSuccessful }"
+                />
+              </dd>
+              <dd v-else>Activity output is not available yet.</dd>
+            </div>
+          </dl>
+          <dl v-if="hasOhaLoadTest">
+            <div>
+              <dt>Status Code Distribution</dt>
+              <dd v-if="event.details.output">
+                <OhaStatusCodeDistribution
+                  :source="(event.details.output as OhaOutput).statusCodeDistribution"
+                />
+              </dd>
+              <dd v-else>Activity output is not available yet.</dd>
+            </div>
+          </dl>
+          <dl v-if="hasOhaLoadTest">
+            <div>
+              <dt>Error Distribution</dt>
+              <dd v-if="event.details.output">
+                <OhaErrorDistribution
+                  :source="(event.details.output as OhaOutput).errorDistribution"
                 />
               </dd>
               <dd v-else>Activity output is not available yet.</dd>
@@ -324,6 +335,7 @@ import OhaSummary from "@/components/executions/OhaSummary.vue";
 import OhaResponseTimeHistogram from "@/components/executions/OhaResponseTimeHistogram.vue";
 import OhaLatencyPercentiles from "@/components/executions/OhaLatencyPercentiles.vue";
 import OhaStatusCodeDistribution from "@/components/executions/OhaStatusCodeDistribution.vue";
+import OhaErrorDistribution from "@/components/executions/OhaErrorDistribution.vue";
 import SlackMessage from "@/components/executions/SlackMessage.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import MaximizeIcon from "@/components/svg/MaximizeIcon.vue";
