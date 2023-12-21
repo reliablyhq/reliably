@@ -227,6 +227,19 @@
               <dd v-else>Activity output is not available yet.</dd>
             </div>
           </dl>
+          <dl v-if="hasOhaLoadTest">
+            <div>
+              <dt>Latency Percentiles</dt>
+              <dd v-if="event.details.output">
+                <OhaLatencyPercentiles
+                  :source="{ all: (event.details.output as OhaOutput).latencyPercentiles, successful:
+                (event.details.output as OhaOutput).latencyPercentilesSuccessful,
+                notSuccessful: (event.details.output as OhaOutput).latencyPercentilesNotSuccessful }"
+                />
+              </dd>
+              <dd v-else>Activity output is not available yet.</dd>
+            </div>
+          </dl>
           <dl>
             <div v-if="hasPodsLogs">
               <PodsLogs :logs="event.details.output" />
@@ -298,6 +311,7 @@ import LoadTestRequestsTimeline from "@/components/executions/LoadTestRequestsTi
 import LoadTestResponseTimeDistribution from "@/components/executions/LoadTestResponseTimeDistribution.vue";
 import OhaSummary from "@/components/executions/OhaSummary.vue";
 import OhaResponseTimeHistogram from "@/components/executions/OhaResponseTimeHistogram.vue";
+import OhaLatencyPercentiles from "@/components/executions/OhaLatencyPercentiles.vue";
 import SlackMessage from "@/components/executions/SlackMessage.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import MaximizeIcon from "@/components/svg/MaximizeIcon.vue";

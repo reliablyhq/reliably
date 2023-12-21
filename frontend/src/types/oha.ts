@@ -14,9 +14,24 @@ export interface OhaResponseTimeHistogram {
   [key: string]: number;
 }
 
+export interface OhaLatencyPercentiles {
+  p10: number;
+  p25: number;
+  p50: number;
+  p75: number;
+  p90: number;
+  p95: number;
+  p99: number;
+  "p99.9": number;
+  "p99.99": number;
+}
+
 export interface OhaOutput {
   summary: OhaSummary;
   responseTimeHistogram: OhaResponseTimeHistogram;
   responseTimeHistogramSuccessful: OhaResponseTimeHistogram;
   responseTimeHistogramNotSuccessful: OhaResponseTimeHistogram;
+  latencyPercentiles: OhaLatencyPercentiles;
+  latencyPercentilesSuccessful: OhaLatencyPercentiles;
+  latencyPercentilesNotSuccessful: OhaLatencyPercentiles;
 }
