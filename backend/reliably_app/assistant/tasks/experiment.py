@@ -94,7 +94,7 @@ def create_base_experiment(
         "description": context.description,
         "runtime": {"rollbacks": {"strategy": "always"}},
         "configuration": fill_configuration(context.items),
-        "steady-state-hypothesis": {"title": "", "probes": []},
+        "steady-state-hypothesis": {"title": context.title, "probes": []},
         "method": [],
         "rollbacks": [],
     }
