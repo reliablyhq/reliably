@@ -242,6 +242,17 @@
           </dl>
           <dl v-if="hasOhaLoadTest">
             <div>
+              <dt>Details</dt>
+              <dd v-if="event.details.output">
+                <OhaDnsDetails
+                  :source="(event.details.output as OhaOutput).details"
+                />
+              </dd>
+              <dd v-else>Activity output is not available yet.</dd>
+            </div>
+          </dl>
+          <dl v-if="hasOhaLoadTest">
+            <div>
               <dt>Status Code Distribution</dt>
               <dd v-if="event.details.output">
                 <OhaStatusCodeDistribution
@@ -336,6 +347,7 @@ import OhaResponseTimeHistogram from "@/components/executions/OhaResponseTimeHis
 import OhaLatencyPercentiles from "@/components/executions/OhaLatencyPercentiles.vue";
 import OhaStatusCodeDistribution from "@/components/executions/OhaStatusCodeDistribution.vue";
 import OhaErrorDistribution from "@/components/executions/OhaErrorDistribution.vue";
+import OhaDnsDetails from "@/components/executions/OhaDnsDetails.vue";
 import SlackMessage from "@/components/executions/SlackMessage.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import MaximizeIcon from "@/components/svg/MaximizeIcon.vue";

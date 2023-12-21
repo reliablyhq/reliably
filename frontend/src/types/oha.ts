@@ -34,8 +34,20 @@ export interface OhaErrorDistribution {
   [key: string]: number;
 }
 
+export interface OhaDetailsDNS {
+  average: number;
+  fastest: number;
+  slowest: number;
+}
+
+export interface OhaDetails {
+  DNSDialup: OhaDetailsDNS;
+  DNSLookup: OhaDetailsDNS;
+}
+
 export interface OhaOutput {
   summary: OhaSummary;
+  details: OhaDetails;
   statusCodeDistribution: OhaStatusCodeDistribution;
   responseTimeHistogram: OhaResponseTimeHistogram;
   responseTimeHistogramSuccessful: OhaResponseTimeHistogram;
