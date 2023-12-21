@@ -92,6 +92,12 @@ def create_base_experiment(
     x = {
         "title": context.title,
         "description": context.description,
+        "contributions": {
+            "errors": "none",
+            "latency": "none",
+            "security": "none",
+            "availability": "none",
+        },
         "runtime": {"rollbacks": {"strategy": "always"}},
         "configuration": fill_configuration(context.items),
         "steady-state-hypothesis": {"title": context.title, "probes": []},
@@ -124,9 +130,24 @@ def fill_configuration(
 ) -> Dict[str, Any]:
     c = {}
 
+    indices = {"R": 0, "M": 0, "H": 0}
+
     for item in items:
+        suffix: str
+        match item.target:
+            case "hypothesis":
+                suffix = "H"
+            case "method":
+                suffix = "M"
+            case "rollbacks":
+                suffix = "R"
+
         for p in item.parameters:
-            c[p.name] = {"type": "env", "key": "", "env_var_type": p.type}
+            c[p.name] = {
+                "type": "env",
+                "key": f"RELIABLY_{p.name.upper()}_{suffix}{str(indices[suffix]).zfill(2)}",
+                "env_var_type": p.type,
+            }
 
             if p.value is not None and p.type in (
                 "string",
