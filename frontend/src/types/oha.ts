@@ -26,8 +26,13 @@ export interface OhaLatencyPercentiles {
   "p99.99": number;
 }
 
+export interface OhaStatusCodeDistribution {
+  [key: string]: number;
+}
+
 export interface OhaOutput {
   summary: OhaSummary;
+  statusCodeDistribution: OhaStatusCodeDistribution;
   responseTimeHistogram: OhaResponseTimeHistogram;
   responseTimeHistogramSuccessful: OhaResponseTimeHistogram;
   responseTimeHistogramNotSuccessful: OhaResponseTimeHistogram;

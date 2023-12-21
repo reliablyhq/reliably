@@ -12,8 +12,6 @@ import { toRefs, ref, onMounted } from "vue";
 import { Line } from "vue-chartjs";
 import * as ChartImport from "chart.js";
 
-import { toFixedIfNecessary } from "@/utils/numbers";
-
 import type { OhaLatencyPercentiles } from "@/types/oha";
 import type { StackBarsChartData } from "@/types/ui-types";
 
@@ -93,17 +91,8 @@ function setData() {
   const keys: (keyof OhaLatencyPercentiles)[] = (
     Object.keys(source.value.all) as (keyof OhaLatencyPercentiles)[]
   ).sort();
-  // const dataKeys: ["all", "successful", "notSuccessful"] = [
-  //   "all",
-  //   "successful",
-  //   "notSuccessful",
-  // ];
 
   keys.forEach((k, index) => {
-    // const orderedKeys = Object.keys(source.value[d]).sort();
-    // const goodBound = Math.ceil(orderedKeys.length / 4);
-    // const badBound = orderedKeys.length - goodBound;
-    // let counter: number = 1;
     let dataset = {
       label: k,
       fill: true,
@@ -118,16 +107,6 @@ function setData() {
     chartData.value.datasets.push(dataset);
   });
 }
-
-// function updateChartData() {
-//   if (dataType.value === "all") {
-//     chartData.value = chartDataAll.value;
-//   } else if (dataType.value === "successful") {
-//     chartData.value = chartDataSuccessfull.value;
-//   } else if (dataType.value === "notSuccessful") {
-//     chartData.value = chartDataNotSuccessfull.value;
-//   }
-// }
 
 onMounted(() => {
   isLoading.value = true;
