@@ -785,7 +785,7 @@ const buildTimeline = () => {
   }
 
   // Experiment Ends
-  if (execution.value.user_state.current === "finished") {
+  if (execution.value.user_state!.current === "finished") {
     // Wrap up
     if (!isSSHBeforeComplete.value) {
       addSSHBeforeEndedEvent();

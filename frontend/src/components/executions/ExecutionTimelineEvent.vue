@@ -43,7 +43,7 @@
           <TracingIcon />
         </span>
         <span
-          v-if="hasLoadTest"
+          v-if="hasLoadTest || hasOhaLoadTest"
           class="hasTooltip hasTooltip--bottom-center"
           aria-label="Includes Load Test"
           label="Includes Load Test"
@@ -203,6 +203,76 @@
               <dd v-else>Activity output is not available yet.</dd>
             </div>
           </dl>
+          <dl v-if="hasOhaLoadTest">
+            <div>
+              <dt>Load Test Summary</dt>
+              <dd v-if="event.details.output">
+                <OhaSummary
+                  :source="(event.details.output as OhaOutput).summary"
+                />
+              </dd>
+              <dd v-else>Activity output is not available yet.</dd>
+            </div>
+          </dl>
+          <dl v-if="hasOhaLoadTest">
+            <div>
+              <dt>Response Time Distribution</dt>
+              <dd v-if="event.details.output">
+                <OhaResponseTimeHistogram
+                  :source="{ all: (event.details.output as OhaOutput).responseTimeHistogram, successful:
+                (event.details.output as OhaOutput).responseTimeHistogramSuccessful,
+                notSuccessful: (event.details.output as OhaOutput).responseTimeHistogramNotSuccessful }"
+                />
+              </dd>
+              <dd v-else>Activity output is not available yet.</dd>
+            </div>
+          </dl>
+          <dl v-if="hasOhaLoadTest">
+            <div>
+              <dt>Latency Percentiles</dt>
+              <dd v-if="event.details.output">
+                <OhaLatencyPercentiles
+                  :source="{ all: (event.details.output as OhaOutput).latencyPercentiles, successful:
+                (event.details.output as OhaOutput).latencyPercentilesSuccessful,
+                notSuccessful: (event.details.output as OhaOutput).latencyPercentilesNotSuccessful }"
+                />
+              </dd>
+              <dd v-else>Activity output is not available yet.</dd>
+            </div>
+          </dl>
+          <dl v-if="hasOhaLoadTest">
+            <div>
+              <dt>Details</dt>
+              <dd v-if="event.details.output">
+                <OhaDnsDetails
+                  :source="(event.details.output as OhaOutput).details"
+                />
+              </dd>
+              <dd v-else>Activity output is not available yet.</dd>
+            </div>
+          </dl>
+          <dl v-if="hasOhaLoadTest">
+            <div>
+              <dt>Status Code Distribution</dt>
+              <dd v-if="event.details.output">
+                <OhaStatusCodeDistribution
+                  :source="(event.details.output as OhaOutput).statusCodeDistribution"
+                />
+              </dd>
+              <dd v-else>Activity output is not available yet.</dd>
+            </div>
+          </dl>
+          <dl v-if="hasOhaLoadTest">
+            <div>
+              <dt>Error Distribution</dt>
+              <dd v-if="event.details.output">
+                <OhaErrorDistribution
+                  :source="(event.details.output as OhaOutput).errorDistribution"
+                />
+              </dd>
+              <dd v-else>Activity output is not available yet.</dd>
+            </div>
+          </dl>
           <dl>
             <div v-if="hasPodsLogs">
               <PodsLogs :logs="event.details.output" />
@@ -272,6 +342,12 @@ import XrayTrace from "@/components/executions/XrayTrace.vue";
 import LoadTestRequestStatus from "@/components/executions/LoadTestRequestStatus.vue";
 import LoadTestRequestsTimeline from "@/components/executions/LoadTestRequestsTimeline.vue";
 import LoadTestResponseTimeDistribution from "@/components/executions/LoadTestResponseTimeDistribution.vue";
+import OhaSummary from "@/components/executions/OhaSummary.vue";
+import OhaResponseTimeHistogram from "@/components/executions/OhaResponseTimeHistogram.vue";
+import OhaLatencyPercentiles from "@/components/executions/OhaLatencyPercentiles.vue";
+import OhaStatusCodeDistribution from "@/components/executions/OhaStatusCodeDistribution.vue";
+import OhaErrorDistribution from "@/components/executions/OhaErrorDistribution.vue";
+import OhaDnsDetails from "@/components/executions/OhaDnsDetails.vue";
 import SlackMessage from "@/components/executions/SlackMessage.vue";
 import JsonViewer from "@/components/_ui/JsonViewer.vue";
 import MaximizeIcon from "@/components/svg/MaximizeIcon.vue";
@@ -282,6 +358,7 @@ import TrendingUp from "@/components/svg/TrendingUp.vue";
 import HelpCircle from "@/components/svg/HelpCircle.vue";
 
 import type { ExecutionTimelineEvent } from "@/types/executions";
+import type { OhaOutput } from "@/types/oha";
 
 const props = defineProps<{
   event: ExecutionTimelineEvent;
@@ -332,6 +409,18 @@ const hasLoadTest = computed<boolean>(() => {
         "chaosreliably.activities.load.actions" &&
       event.value.details.activity.provider.func ===
         "inject_gradual_traffic_into_endpoint"
+    );
+  }
+});
+
+const hasOhaLoadTest = computed<boolean>(() => {
+  if (event.value.details === undefined) {
+    return false;
+  } else {
+    return (
+      event.value.details.activity.provider.module ===
+        "chaosreliably.activities.load.actions" &&
+      event.value.details.activity.provider.func === "run_load_test"
     );
   }
 });
