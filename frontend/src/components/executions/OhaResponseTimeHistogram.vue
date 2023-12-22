@@ -69,7 +69,7 @@ const chartDataAll = ref<StackBarsChartData>({
   ],
 });
 
-const chartDataSuccessfull = ref<StackBarsChartData>({
+const chartDataSuccessful = ref<StackBarsChartData>({
   labels: [],
   datasets: [
     {
@@ -80,7 +80,7 @@ const chartDataSuccessfull = ref<StackBarsChartData>({
   ],
 });
 
-const chartDataNotSuccessfull = ref<StackBarsChartData>({
+const chartDataNotSuccessful = ref<StackBarsChartData>({
   labels: [],
   datasets: [
     {
@@ -154,9 +154,9 @@ function setData() {
     if (d === "all") {
       chartDataAll.value = chartData.value;
     } else if (d === "successful") {
-      chartDataSuccessfull.value = chartData.value;
+      chartDataSuccessful.value = chartData.value;
     } else if (d === "notSuccessful") {
-      chartDataNotSuccessfull.value = chartData.value;
+      chartDataNotSuccessful.value = chartData.value;
     }
 
     chartData.value = {
@@ -176,9 +176,9 @@ function updateChartData() {
   if (dataType.value === "all") {
     chartData.value = chartDataAll.value;
   } else if (dataType.value === "successful") {
-    chartData.value = chartDataSuccessfull.value;
+    chartData.value = chartDataSuccessful.value;
   } else if (dataType.value === "notSuccessful") {
-    chartData.value = chartDataNotSuccessfull.value;
+    chartData.value = chartDataNotSuccessful.value;
   }
 }
 

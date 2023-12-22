@@ -66,7 +66,7 @@ const COLORS: string[] = [
 ];
 
 const chartData = ref<StackBarsChartData>({
-  labels: ["Successfull Requests", "Failed Requests", "All Requests"],
+  labels: ["Successful Requests", "Failed Requests", "All Requests"],
   datasets: [],
 });
 
