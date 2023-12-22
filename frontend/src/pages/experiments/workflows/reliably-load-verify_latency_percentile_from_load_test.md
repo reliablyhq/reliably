@@ -56,7 +56,7 @@ type: probe
 
 | Name             | Type    | Default | Required | Title             | Description                                                                                                 |
 | ---------------- | ------- | ------- | -------- | ----------------- | ----------------------------------------------------------------------------------------------------------- |
-| **lower_than**     | float  |         | Yes      | Latency must be lower than this value for the given percentile          |                                                                  |
+| **lower_than**     | float  |   0.2      | Yes      | Lower Than | Latency must be lower than this value for the percentile below          |                                                                  |
 | **percentile**         | string | p99    | No      | Percentile              | Percentile to verify                                                    |
 | **test_name**         | string | load test     | No      | Test Name              | Name of the test that generated the result to verify                                                    |
 

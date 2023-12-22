@@ -59,7 +59,6 @@ type: action
 | **duration**         | integer | 30    | No      | Test Duration              | Duration of the entire load test                                                    |
 | **test_name**    | string    |  load test   | No       | Test Name | Unique name for this particular test.                                                      |
 | **qps**         | integer | 5     | No      | QPS              | Query per second rate                                                    |
-| **test_duration**    | integer    | 30    | No       | Load Test Duration | Total duration of the load test                                                     |
 | **insecure**    | boolean    | false    | No       | Insecure Connection | Allow connection to an insecure HTTPS server                                                     |
 | **host**    | string    |     | No       | Host Header | Force this Host header value                                                      |
 | **method**    | string    | GET | No       | Method | Use this HTTP method                                                      |

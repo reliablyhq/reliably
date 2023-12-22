@@ -2,8 +2,8 @@
   "metadata": {
     "name": "run_load_test",
     "labels": [
-      "load",
-      "reliability"
+      "reliability",
+      "load"
     ],
     "annotations": null
   },
@@ -45,15 +45,6 @@
           "help": "Query per second rate",
           "placeholder": null,
           "default": 5,
-          "type": "integer",
-          "required": false
-        },
-        {
-          "title": "Load Test Duration",
-          "key": "test_duration",
-          "help": "Total duration of the load test",
-          "placeholder": null,
-          "default": 30,
           "type": "integer",
           "required": false
         },
@@ -119,8 +110,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "load",
-        "reliability"
+        "reliability",
+        "load"
       ],
       "configuration": {
         "url": {
@@ -145,12 +136,6 @@
           "type": "env",
           "key": "RELIABLY_PARAM_QPS",
           "default": 5,
-          "env_var_type": "int"
-        },
-        "test_duration": {
-          "type": "env",
-          "key": "RELIABLY_PARAM_TEST_DURATION",
-          "default": 30,
           "env_var_type": "int"
         },
         "insecure": {
@@ -205,7 +190,6 @@
               "duration": "${duration}",
               "test_name": "${test_name}",
               "qps": "${qps}",
-              "test_duration": "${test_duration}",
               "insecure": "${insecure}",
               "host": "${host}",
               "method": "${method}",
