@@ -7,7 +7,7 @@ module: chaosreliably.activities.load.probes
 description: Verify the latency of responses during a load test for a given percentile
 layout: src/layouts/ActivityLayout.astro
 related: |
-    - hypothesis:reliably-load-run_load_test
+    - method:reliably-load-run_load_test
     - method:reliably-pauses-pause_execution
 block: hypothesis
 tolerance: true
@@ -56,7 +56,7 @@ type: probe
 
 | Name             | Type    | Default | Required | Title             | Description                                                                                                 |
 | ---------------- | ------- | ------- | -------- | ----------------- | ----------------------------------------------------------------------------------------------------------- |
-| **lower_than**     | float  |   0.2      | Yes      | Lower Than | Latency must be lower than this value for the percentile below          |                                                                  |
+| **lower_than**     | float  |   0.2   | Yes      | Lower Than | Latency must be lower than this value for the percentile below          |
 | **percentile**         | string | p99    | No      | Percentile              | Percentile to verify                                                    |
 | **test_name**         | string | load test     | No      | Test Name              | Name of the test that generated the result to verify                                                    |
 
