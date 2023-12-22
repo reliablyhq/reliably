@@ -66,7 +66,7 @@ const COLORS: string[] = [
 ];
 
 const chartData = ref<StackBarsChartData>({
-  labels: ["Successful Requests", "Failed Requests", "All Requests"],
+  labels: ["All Requests", "Successful Requests", "Failed Requests"],
   datasets: [],
 });
 
@@ -102,9 +102,9 @@ function setData() {
       backgroundColor: COLORS[index],
       borderColor: COLORS[index],
       data: [
+        source.value.all[k],
         source.value.successful[k],
         source.value.notSuccessful[k],
-        source.value.all[k],
       ],
     };
     chartData.value.datasets.push(dataset);
