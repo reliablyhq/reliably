@@ -45,9 +45,29 @@ export interface OhaDetails {
   DNSLookup: OhaDetailsDNS;
 }
 
+export interface OhaRpsPercentiles {
+  p10: number;
+  p25: number;
+  p50: number;
+  p75: number;
+  p90: number;
+  p95: number;
+  p99: number;
+  "p99.9": number;
+  "p99.99": number;
+}
+
+export interface OhaRps {
+  max: number;
+  mean: number;
+  stddev: number;
+  percentiles: OhaRpsPercentiles;
+}
+
 export interface OhaOutput {
   summary: OhaSummary;
   details: OhaDetails;
+  rps: OhaRps;
   statusCodeDistribution: OhaStatusCodeDistribution;
   responseTimeHistogram: OhaResponseTimeHistogram;
   responseTimeHistogramSuccessful: OhaResponseTimeHistogram;
