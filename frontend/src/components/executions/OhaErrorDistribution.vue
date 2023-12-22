@@ -1,7 +1,10 @@
 <template>
   <div class="ohaErrorDistribution">
     <div class="ohaErrorDistribution__chart" v-if="!isLoading">
-      <Pie :chart-data="pieData" :chart-options="pieOptions" />
+      <p v-if="totalErrors === 0" class="text-center">
+        No errors detected during load test
+      </p>
+      <Pie v-else :chart-data="pieData" :chart-options="pieOptions" />
     </div>
   </div>
 </template>
@@ -21,6 +24,8 @@ const props = defineProps<{
 const { source } = toRefs(props);
 
 const isLoading = ref<boolean>(true);
+
+const totalErrors = ref<number>(0);
 
 const COLORS: string[] = [
   "#a6f19b",
@@ -84,6 +89,7 @@ function setData() {
     );
 
     pieData.value.datasets[0].data.push(source.value[k]);
+    totalErrors.value += source.value[k];
   });
 }
 
