@@ -20,6 +20,7 @@ const {
   CategoryScale,
   TimeScale,
   LinearScale,
+  LogarithmicScale,
   PointElement,
   LineElement,
   Title,
@@ -32,6 +33,7 @@ Chart.register(
   CategoryScale,
   TimeScale,
   LinearScale,
+  LogarithmicScale,
   PointElement,
   LineElement,
   Title,
@@ -79,6 +81,7 @@ const chartOptions = ref({
   scales: {
     y: {
       min: 0,
+      type: "logarithmic",
       title: {
         display: true,
         text: "Latency (in seconds)",
