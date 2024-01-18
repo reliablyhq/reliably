@@ -28,11 +28,11 @@ LABEL org.opencontainers.image.licenses="Apache-2.0"
 
 RUN apt-get update && apt-get install -y curl python3.11 python3-distutils && \
     groupadd -g 1001 svc && useradd -m -u 1001 -g svc svc && \
-    curl -Lo aws-iam-authenticator https://github.com/kubernetes-sigs/aws-iam-authenticator/releases/download/v0.6.11/aws-iam-authenticator_0.6.11_linux_amd64 && \
+    curl -Lo aws-iam-authenticator https://github.com/kubernetes-sigs/aws-iam-authenticator/releases/download/v0.6.14/aws-iam-authenticator_0.6.14_linux_amd64 && \
     chmod +x ./aws-iam-authenticator && \
     chown svc:svc ./aws-iam-authenticator && \
     mv ./aws-iam-authenticator /home/svc/aws-iam-authenticator && \
-    curl -Lo oha https://github.com/hatoo/oha/releases/download/v1.0.0/oha-linux-amd64 && \
+    curl -Lo oha https://github.com/hatoo/oha/releases/download/v1.1.0/oha-linux-amd64 && \
     chmod +x ./oha && \
     chown svc:svc ./oha && \
     mv ./oha /home/svc/oha && \
