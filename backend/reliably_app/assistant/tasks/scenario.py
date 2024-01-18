@@ -136,11 +136,11 @@ def get_initial_system_message(tags: List[str]) -> SystemMessage:
                 Be smart about it. Assume the following:
 
                 * run load traffic that spans across the entire scenario
-                * always use an incremental approach, I want to learn how my system to a gradual change or by ramping up the degradation
+                * try to use an incremental approach when appropriate, I want to learn how my system to a gradual change or by ramping up the degradation
                 * use the purpose property to explain the rationale for each operation in the context of the scenario
                 * keep only required parameters of each operation
                 * update the name property so it reflects the purpose of the operation, but make the title human oriented. It should neatly convey the reason for this operation at this time
-                * use the related operations, when an operation declares any, to help you complete the scenario. Notably the rollbacks.
+                * use the related operations, when an operation declares any, to help you complete the scenario. Notably the rollbacks. Make sure you match the number of rollbacks with the number of operations you introduced.
                 """  # noqa E501
             )
         )
@@ -153,7 +153,181 @@ def get_assistant_examples() -> List[AssistantMessage]:
             [
                 ScenarioItem(
                     name="Run typical user traffic",
-                    ref="reliably-load-inject_gradual_traffic_into_endpoint",
+                    ref="reliably-load-run_load_test",
+                    tags=["performance"],
+                    type="action",
+                    background=True,
+                    purpose="Load traffic into our application using a typical Monday morning shape",
+                    parameters=[
+                        ScenarioItemParameter(
+                            key="url",
+                            type="string",
+                            title="URL under Test",
+                            required=True,
+                        ),
+                        ScenarioItemParameter(
+                            key="duration",
+                            type="integer",
+                            title="Duration of Test",
+                            required=True,
+                        ),
+                    ],
+                ),
+                ScenarioItem(
+                    name="Let system warm-up",
+                    ref="reliably-pauses-pause_execution",
+                    tags=["workflow"],
+                    type="action",
+                    background=False,
+                    purpose="Give our system a chance to warm up",
+                    parameters=[
+                        ScenarioItemParameter(
+                            key="duration",
+                            type="integer",
+                            title="Pause Duration",
+                            required=True,
+                        )
+                    ],
+                ),
+                ScenarioItem(
+                    name="Introduce latency into Kubernetes service",
+                    ref="k8s-chaosmesh-add_latency",
+                    tags=["k8s"],
+                    type="action",
+                    background=False,
+                    purpose="Inject latency between source and target services",
+                    parameters=[
+                        ScenarioItemParameter(
+                            key="name",
+                            type="string",
+                            title="First Fault Name",
+                            required=True,
+                        ),
+                        ScenarioItemParameter(
+                            key="latency",
+                            type="string",
+                            title="Latency Amount",
+                            required=True,
+                        ),
+                        ScenarioItemParameter(
+                            key="label_selectors",
+                            type="string",
+                            title="Source Label Selector",
+                            required=True,
+                        ),
+                        ScenarioItemParameter(
+                            key="target_label_selectors",
+                            type="string",
+                            title="Target Label Selector",
+                            required=True,
+                        ),
+                    ],
+                ),
+                ScenarioItem(
+                    name="Let system degrade for a while",
+                    ref="reliably-pauses-pause_execution",
+                    tags=["workflow"],
+                    type="action",
+                    background=False,
+                    purpose="Observe system degradation",
+                    parameters=[
+                        ScenarioItemParameter(
+                            key="duration",
+                            type="integer",
+                            title="Pause Duration",
+                            required=True,
+                        )
+                    ],
+                ),
+                ScenarioItem(
+                    name="Increase latency between services",
+                    ref="k8s-chaosmesh-add_latency",
+                    tags=["k8s"],
+                    type="action",
+                    background=False,
+                    purpose="degrade the system even further",
+                    parameters=[
+                        ScenarioItemParameter(
+                            key="name",
+                            type="string",
+                            title="Second Fault Name",
+                            required=True,
+                        ),
+                        ScenarioItemParameter(
+                            key="latency",
+                            type="string",
+                            title="Latency Amount",
+                            required=True,
+                        ),
+                        ScenarioItemParameter(
+                            key="label_selectors",
+                            type="string",
+                            title="Source Label Selector",
+                            required=True,
+                        ),
+                        ScenarioItemParameter(
+                            key="target_label_selectors",
+                            type="string",
+                            title="Target Label Selector",
+                            required=True,
+                        ),
+                    ],
+                ),
+                ScenarioItem(
+                    name="System is now fully degraded",
+                    ref="reliably-pauses-pause_execution",
+                    tags=["workflow"],
+                    type="action",
+                    background=False,
+                    purpose="Observe system degradation",
+                    parameters=[
+                        ScenarioItemParameter(
+                            key="duration",
+                            type="integer",
+                            title="Pause Duration",
+                            required=True,
+                        )
+                    ],
+                ),
+                ScenarioItem(
+                    name="Increase latency between services",
+                    ref="k8s-chaosmesh-delete_network_fault",
+                    tags=["k8s"],
+                    type="action",
+                    background=False,
+                    purpose="Remove first system degradation",
+                    parameters=[
+                        ScenarioItemParameter(
+                            key="name",
+                            type="string",
+                            title="First Fault Name",
+                            required=True,
+                        ),
+                    ],
+                ),
+                ScenarioItem(
+                    name="Increase latency between services",
+                    ref="k8s-chaosmesh-delete_network_fault",
+                    tags=["k8s"],
+                    type="action",
+                    background=False,
+                    purpose="Remove second system degradation",
+                    parameters=[
+                        ScenarioItemParameter(
+                            key="name",
+                            type="string",
+                            title="Second Fault Name",
+                            required=True,
+                        ),
+                    ],
+                ),
+            ],
+        ),
+        AssistantMessage(
+            [
+                ScenarioItem(
+                    name="Run typical user traffic",
+                    ref="reliably-load-run_load_test",
                     tags=["performance"],
                     type="action",
                     background=True,
@@ -235,7 +409,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
             [
                 ScenarioItem(
                     name="Run typical user traffic",
-                    ref="reliably-load-inject_gradual_traffic_into_endpoint",
+                    ref="reliably-load-run_load_test",
                     tags=["performance"],
                     type="action",
                     background=True,
@@ -341,7 +515,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
             [
                 ScenarioItem(
                     name="Run typical user traffic",
-                    ref="reliably-load-inject_gradual_traffic_into_endpoint",
+                    ref="reliably-load-run_load_test",
                     tags=["performance"],
                     type="action",
                     background=True,
