@@ -565,18 +565,6 @@ def get_assistant_examples() -> List[AssistantMessage]:
                             title="Availability-Zone",
                             required=True,
                         ),
-                        ScenarioItemParameter(
-                            key="tags",
-                            type="string",
-                            title="Tags to identify the experiment within AWS FIS",
-                            required=True,
-                        ),
-                        ScenarioItemParameter(
-                            key="role_arn",
-                            type="string",
-                            title="ARN of the role with the permissions to perform the operations on AWS resources",
-                            required=True,
-                        ),
                     ],
                 ),
                 ScenarioItem(
@@ -597,19 +585,12 @@ def get_assistant_examples() -> List[AssistantMessage]:
                 ),
                 ScenarioItem(
                     name="Terminate the degradation and come back to a steady state",
-                    ref="aws-fis-stop_experiments_by_tags",
+                    ref="aws-fis-restore_availability_zone_power_after_interruption",
                     tags=["aws", "fis"],
                     type="action",
                     background=False,
-                    purpose="",
-                    parameters=[
-                        ScenarioItemParameter(
-                            key="tags",
-                            type="string",
-                            title="Tags identifing the experiment within AWS FIS",
-                            required=True,
-                        ),
-                    ],
+                    purpose="Restore the Availability-Zone and all services after its interruption",
+                    parameters=[],
                 ),
             ]
         ),
