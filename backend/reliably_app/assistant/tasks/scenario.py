@@ -552,6 +552,51 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     ],
                 ),
                 ScenarioItem(
+                    name="Simulate the impact of a complete loss of an AWS Availability Zone on Users",
+                    ref="aws-fis-start_availability_zone_power_interruption_scenario",
+                    tags=["aws", "fis"],
+                    type="action",
+                    background=False,
+                    purpose="Shutdown or remove resources in a various set of AWS services (EC2, ASG, subnets...) so that we can simulate a power loss of an AZ",
+                    parameters=[
+                        ScenarioItemParameter(
+                            key="az",
+                            type="string",
+                            title="Availability-Zone",
+                            required=True,
+                        ),
+                    ],
+                ),
+                ScenarioItem(
+                    name="Observe our system while disruption takes places",
+                    ref="reliably-pauses-pause_execution",
+                    tags=["workflow"],
+                    type="action",
+                    background=False,
+                    purpose="We allow time to observe and investigate the system while it is degraded",
+                    parameters=[
+                        ScenarioItemParameter(
+                            key="duration",
+                            type="integer",
+                            title="Pause Duration",
+                            required=True,
+                        )
+                    ],
+                ),
+                ScenarioItem(
+                    name="Terminate the degradation and come back to a steady state",
+                    ref="aws-fis-restore_availability_zone_power_after_interruption",
+                    tags=["aws", "fis"],
+                    type="action",
+                    background=False,
+                    purpose="Restore the Availability-Zone and all services after its interruption",
+                    parameters=[],
+                ),
+            ]
+        ),
+        AssistantMessage(
+            [
+                ScenarioItem(
                     name="Simulate the complete loss of an AWS Availability Zone",
                     ref="aws-fis-start_availability_zone_power_interruption_scenario",
                     tags=["aws", "fis"],
