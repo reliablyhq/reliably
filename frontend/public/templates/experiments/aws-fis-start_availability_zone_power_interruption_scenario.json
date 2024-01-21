@@ -2,8 +2,8 @@
   "metadata": {
     "name": "start_availability_zone_power_interruption_scenario",
     "labels": [
-      "Fault Injection Simulator",
-      "AWS"
+      "AWS",
+      "Fault Injection Simulator"
     ],
     "annotations": null
   },
@@ -24,11 +24,20 @@
         {
           "title": "Tags",
           "key": "tags",
-          "help": "Comma-separated list of tags that will be used to  identify this particular experiment. Make sure to pass at least one tag that is fairly unique.",
+          "help": "Comma-separated list of tags that will be used to help you identify this particular experiment",
           "placeholder": null,
           "default": "reliably=true,chaoseengineering=true",
           "type": "string",
           "required": true
+        },
+        {
+          "title": "Create Necessary Role & Policies",
+          "key": "autocreate_necessary_role",
+          "help": "Let Reliably create the role and policies required for the experiment. If checked, leave the Role ARN field empty",
+          "placeholder": null,
+          "default": true,
+          "type": "boolean",
+          "required": false
         },
         {
           "title": "Role ARN",
@@ -37,7 +46,7 @@
           "placeholder": null,
           "default": "",
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Power loss duration",
@@ -164,8 +173,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Fault Injection Simulator",
-        "AWS"
+        "AWS",
+        "Fault Injection Simulator"
       ],
       "configuration": {
         "az": {
@@ -179,6 +188,12 @@
           "key": "RELIABLY_PARAM_TAGS",
           "default": "reliably=true,chaoseengineering=true",
           "env_var_type": "str"
+        },
+        "autocreate_necessary_role": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_AUTOCREATE_NECESSARY_ROLE",
+          "default": true,
+          "env_var_type": "bool"
         },
         "role_arn": {
           "type": "env",
@@ -277,6 +292,7 @@
             "arguments": {
               "az": "${az}",
               "tags": "${tags}",
+              "autocreate_necessary_role": "${autocreate_necessary_role}",
               "role_arn": "${role_arn}",
               "duration": "${duration}",
               "target_iam_roles": "${target_iam_roles}",
@@ -299,7 +315,7 @@
     "related": [
       {
         "block": "rollbacks",
-        "name": "aws-fis-stop_experiment_by_tags"
+        "name": "aws-fis-restore_availability_zone_power_after_interruption"
       }
     ]
   }

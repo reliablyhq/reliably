@@ -7,7 +7,7 @@ module: chaosaws.fis.actions
 description: Run the 'AZ Availability - Power Interruption' scenario
 layout: src/layouts/ActivityLayout.astro
 related: |
-    - rollbacks:aws-fis-stop_experiment_by_tags
+    - rollbacks:aws-fis-restore_availability_zone_power_after_interruption
 ---
 
 |            |                      |
@@ -31,8 +31,7 @@ JSON
     "func": "start_availability_zone_power_interruption_scenario",
     "arguments": {
       "az": "",
-      "tags": null,
-      "role_arn": ""
+      "tags": null
     }
   }
 }
@@ -45,7 +44,6 @@ name: start-availability-zone-power-interruption-scenario
 provider:
   arguments:
     az: ''
-    role_arn: ''
     tags: null
   func: start_availability_zone_power_interruption_scenario
   module: chaosaws.fis.actions
@@ -58,8 +56,9 @@ type: action
 | Name                       | Type    | Default | Required | Title                  | Description                        |
 | -------------------------- | ------- | ------- | -------- | ---------------------- | ---------------------------------- |
 | **az**                     | string  |         | Yes      | Target Availability-Zone | Availability zone to disrupt with a simulation of a complet power loss |
-| **tags**                   | string  | reliably=true,chaoseengineering=true | Yes      | Tags | Comma-separated list of tags that will be used to  identify this particular experiment. Make sure to pass at least one tag that is fairly unique. |
-| **role_arn**                     | string  |  | Yes      | Role ARN | Role used to trigger the experiment, with sufficient permissions for all the enabled disruptions |
+| **tags**                   | string  | reliably=true,chaoseengineering=true | Yes      | Tags | Comma-separated list of tags that will be used to help you identify this particular experiment |
+| **autocreate_necessary_role** | boolean | true    | false    | Create Necessary Role & Policies | Let Reliably create the role and policies required for the experiment. If checked, leave the Role ARN field empty |
+| **role_arn**                     | string  |  | No      | Role ARN | Role used to trigger the experiment, with sufficient permissions for all the enabled disruptions |
 | **duration**                     | string  | PT30M | No      | Power loss duration | Duration of the disruption, using an ISO 8601 format |
 | **target_iam_roles**                     | boolean  | false | No      | Enable IAM Roles Disruption | Disrupt IAM Roles. If this is enabled, the next field must also be set |
 | **iam_roles**                     | string  | | No      | IAM Roles to Disrupt | Comma separated list of role ARNs to impact |
@@ -80,7 +79,8 @@ type: action
 def start_availability_zone_power_interruption_scenario(
         az: str,
         tags: Union[str, Dict[str, str]],
-        role_arn: str,
+        role_arn: Optional[str] = '',
+        autocreate_necessary_role: bool = True,
         duration: str = 'PT30M',
         target_iam_roles: bool = False,
         iam_roles: Optional[List[str]] = None,
