@@ -28,7 +28,7 @@
           "placeholder": null,
           "default": "reliably=true,chaoseengineering=true",
           "type": "string",
-          "required": true
+          "required": false
         },
         {
           "title": "Create Necessary Role & Policies",

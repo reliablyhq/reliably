@@ -606,7 +606,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-aws"
-version = "0.31.0"
+version = "0.31.1"
 requires_python = ">=3.7"
 summary = "Chaos Toolkit Extension for AWS"
 dependencies = [
@@ -616,8 +616,8 @@ dependencies = [
     "requests",
 ]
 files = [
-    {file = "chaostoolkit-aws-0.31.0.tar.gz", hash = "sha256:4a2045f5ca54fa84546906bbee7512ec64b19834471e7d30650e1e0a368ad9c0"},
-    {file = "chaostoolkit_aws-0.31.0-py3-none-any.whl", hash = "sha256:372fd258ed7fe5ba86fdb15a1906c07f626be6663fa9cd38921d7807342bafb4"},
+    {file = "chaostoolkit-aws-0.31.1.tar.gz", hash = "sha256:50879f3485e1795cc354f2d7c8a65e9cf6d0d3f3b8495b089cb0cba2766d0da6"},
+    {file = "chaostoolkit_aws-0.31.1-py3-none-any.whl", hash = "sha256:129bd8e3a2264118b18cd354b1cbeb1db9847c1aba7a575ab955d4e0ff73d5c3"},
 ]
 
 [[package]]

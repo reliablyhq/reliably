@@ -56,8 +56,8 @@ type: action
 | Name                       | Type    | Default | Required | Title                  | Description                        |
 | -------------------------- | ------- | ------- | -------- | ---------------------- | ---------------------------------- |
 | **az**                     | string  |         | Yes      | Target Availability-Zone | Availability zone to disrupt with a simulation of a complet power loss |
-| **tags**                   | string  | reliably=true,chaoseengineering=true | Yes      | Tags | Comma-separated list of tags that will be used to help you identify this particular experiment |
-| **autocreate_necessary_role** | boolean | true    | false    | Create Necessary Role & Policies | Let Reliably create the role and policies required for the experiment. If checked, leave the Role ARN field empty |
+| **tags**                   | string  | reliably=true,chaoseengineering=true | No      | Tags | Comma-separated list of tags that will be used to help you identify this particular experiment |
+| **autocreate_necessary_role** | boolean | true    | No    | Create Necessary Role & Policies | Let Reliably create the role and policies required for the experiment. If checked, leave the Role ARN field empty |
 | **role_arn**                     | string  |  | No      | Role ARN | Role used to trigger the experiment, with sufficient permissions for all the enabled disruptions |
 | **duration**                     | string  | PT30M | No      | Power loss duration | Duration of the disruption, using an ISO 8601 format |
 | **target_iam_roles**                     | boolean  | false | No      | Enable IAM Roles Disruption | Disrupt IAM Roles. If this is enabled, the next field must also be set |
