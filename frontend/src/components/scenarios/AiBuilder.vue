@@ -290,34 +290,36 @@
         v-for="(item, itemIndex) in displayedSuggestions"
         :key="item.name"
       >
-        <div class="AiDialogItem">
-          <div class="AiDialogItem__icon">
-            <div class="AiIcon AiIcon--small"></div>
+        <template v-if="shouldDisplay(item.count)">
+          <div class="AiDialogItem">
+            <div class="AiDialogItem__icon">
+              <div class="AiIcon AiIcon--small"></div>
+            </div>
+            <div class="AiDialogItem__content">
+              I need
+              <strong>{{ item.count }}</strong>
+              parameters for <ScenarioActivityInfo :activity="item" />.
+            </div>
           </div>
-          <div class="AiDialogItem__content">
-            I need
-            <strong>{{ item.count }}</strong>
-            parameters for <ScenarioActivityInfo :activity="item" />.
+          <div
+            class="AiDialogItem AiDialogItem--parameter"
+            v-for="(parameter, paramIndex) in item.parameters"
+            :key="parameter.item_name + paramIndex"
+          >
+            <div class="AiDialogItem__icon">
+              <div class="AiIcon AiIcon--small"></div>
+            </div>
+            <div class="AiDialogItem__content">
+              <ScenarioParamater
+                :parameter="parameter"
+                :item-index="itemIndex"
+                :param-index="paramIndex"
+                :history="parametersHistory[parameter.parameter.key]"
+                @update-parameter="handleParameter"
+              />
+            </div>
           </div>
-        </div>
-        <div
-          class="AiDialogItem AiDialogItem--parameter"
-          v-for="(parameter, paramIndex) in item.parameters"
-          :key="parameter.item_name + paramIndex"
-        >
-          <div class="AiDialogItem__icon">
-            <div class="AiIcon AiIcon--small"></div>
-          </div>
-          <div class="AiDialogItem__content">
-            <ScenarioParamater
-              :parameter="parameter"
-              :item-index="itemIndex"
-              :param-index="paramIndex"
-              :history="parametersHistory[parameter.parameter.key]"
-              @update-parameter="handleParameter"
-            />
-          </div>
-        </div>
+        </template>
       </template>
       <div class="AiDialogItem" v-if="isExperimentBuilding">
         <div class="AiDialogItem__icon">
@@ -897,6 +899,16 @@ const isExperimentBuilding = ref<boolean>(false);
 const isExperimentReady = ref<boolean>(false);
 const isExperimentSaving = ref<boolean>(false);
 const isExperimentSaved = ref<boolean>(false);
+
+function shouldDisplay(count: number): boolean {
+  // Should the assistant ask for parameters, or proceed to next item
+  if (count > 0) {
+    return true;
+  } else {
+    addNextParameter();
+    return false;
+  }
+}
 
 function addNextParameter() {
   let shouldProceed: boolean = false;
