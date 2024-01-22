@@ -88,13 +88,49 @@ export const fetchScenario = async (id: string, dialog: boolean) => {
     if (dialog) {
       pushError(
         {
-          title: "Something went wrong when retrieving actions for your experiment",
+          title: "Something went wrong when retrieving a scenario",
           message: (e as Error).message,
         }
       );
     } else {
       const n: Notification = {
-        title: "Something went wrong when retrieving actions for your experiment",
+        title: "Something went wrong when retrieving a scenario",
+        message: (e as Error).message,
+        type: "error",
+      }
+      addNotification(n);
+    }
+  } finally {
+    decreaseLoaderCounter();
+  }
+};
+
+export const fetchScenarioByExperiment = async (id: string, dialog: boolean) => {
+  if (!dialog) {
+    increaseLoaderCounter();
+  }
+  const url = `${baseApiUrl}/organization/${context.value}/${endpoint}/by/experiment/${id}`;
+  try {
+    const response = await fetch(url);
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const s: Scenario = await response.json();
+      updateScenario(s);
+    }
+  } catch (e) {
+    if (dialog) {
+      pushError(
+        {
+          title: "Something went wrong when retrieving a scenario",
+          message: (e as Error).message,
+        }
+      );
+    } else {
+      const n: Notification = {
+        title: "Something went wrong when retrieving a scenario",
         message: (e as Error).message,
         type: "error",
       }

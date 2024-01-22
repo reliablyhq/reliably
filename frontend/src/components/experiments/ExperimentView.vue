@@ -186,6 +186,7 @@ import { useStore } from "@nanostores/vue";
 
 import { experiment, fetchExperiment } from "@/stores/experiments";
 import { experimentStatus, fetchExperimentStatus } from "@/stores/executions";
+import { scenario, fetchScenarioByExperiment } from "@/stores/scenarios";
 
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
@@ -310,6 +311,12 @@ const getStatus = async () => {
   }
 };
 
+const s = useStore(scenario);
+async function getScenario() {
+  await fetchScenarioByExperiment(id.value!, false);
+  console.log(s.value);
+}
+
 const hasTags = computed<boolean>(() => {
   if (exp.value === undefined || exp.value.definition.tags === undefined) {
     return false;
@@ -413,6 +420,7 @@ onMounted(async () => {
   setMetaData();
   await getStatus();
   updateManageActions();
+  await getScenario();
   isLoading.value = false;
 });
 </script>
