@@ -290,7 +290,7 @@
         v-for="(item, itemIndex) in displayedSuggestions"
         :key="item.name"
       >
-        <template v-if="item.count">
+        <template v-if="shouldDisplay(item.count)">
           <div class="AiDialogItem">
             <div class="AiDialogItem__icon">
               <div class="AiIcon AiIcon--small"></div>
@@ -899,6 +899,16 @@ const isExperimentBuilding = ref<boolean>(false);
 const isExperimentReady = ref<boolean>(false);
 const isExperimentSaving = ref<boolean>(false);
 const isExperimentSaved = ref<boolean>(false);
+
+function shouldDisplay(count: number): boolean {
+  // Should the assistant ask for parameters, or proceed to next item
+  if (count > 0) {
+    return true;
+  } else {
+    addNextParameter();
+    return false;
+  }
+}
 
 function addNextParameter() {
   let shouldProceed: boolean = false;
