@@ -41,7 +41,7 @@
       </div>
       <div v-if="s!.query.tags.length" class="experimentAssistantInfo__tags">
         <p class="experimentAssistantInfo__heading">Tags</p>
-        <p class="experimentAssistantInfo__question pills">
+        <p class="experimentAssistantInfo__details pills">
           <span v-for="t in s!.query.tags" :key="t" class="pill">{{ t }}</span>
         </p>
       </div>
@@ -331,7 +331,7 @@ const getStatus = async () => {
 };
 
 const s = useStore(scenario);
-const question = ref<string>("terminate a single pod");
+const question = ref<string>("");
 async function getScenario() {
   await fetchScenarioByExperiment(id.value!, false, true);
   if (s.value) {
@@ -464,7 +464,7 @@ onMounted(async () => {
       text-transform: uppercase;
     }
 
-    &__question {
+    &__details {
       margin-top: 0;
 
       font-size: 2.4rem;
@@ -472,6 +472,12 @@ onMounted(async () => {
       &:first-letter {
         text-transform: capitalize;
       }
+    }
+
+    &__question {
+      padding-left: var(--space-small);
+
+      border-left: 0.1rem solid var(--section-separator-color);
     }
   }
 
