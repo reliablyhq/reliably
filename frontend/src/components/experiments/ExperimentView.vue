@@ -313,7 +313,7 @@ const getStatus = async () => {
 
 const s = useStore(scenario);
 async function getScenario() {
-  await fetchScenarioByExperiment(id.value!, false);
+  await fetchScenarioByExperiment(id.value!, false, true);
   console.log(s.value);
 }
 

@@ -105,7 +105,7 @@ export const fetchScenario = async (id: string, dialog: boolean) => {
   }
 };
 
-export const fetchScenarioByExperiment = async (id: string, dialog: boolean) => {
+export const fetchScenarioByExperiment = async (id: string, dialog: boolean, silent: boolean) => {
   if (!dialog) {
     increaseLoaderCounter();
   }
@@ -129,12 +129,14 @@ export const fetchScenarioByExperiment = async (id: string, dialog: boolean) => 
         }
       );
     } else {
-      const n: Notification = {
-        title: "Something went wrong when retrieving a scenario",
-        message: (e as Error).message,
-        type: "error",
+      if (!silent) {
+        const n: Notification = {
+          title: "Something went wrong when retrieving a scenario",
+          message: (e as Error).message,
+          type: "error",
+        }
+        addNotification(n);
       }
-      addNotification(n);
     }
   } finally {
     decreaseLoaderCounter();
