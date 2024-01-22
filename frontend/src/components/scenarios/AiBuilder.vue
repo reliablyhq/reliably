@@ -1002,6 +1002,9 @@ const e = ref<ExperimentDefinition>({
         method: [],
         rollbacks: [],
       },
+      builder: {
+        question: "",
+      },
     },
   ],
   method: [],
@@ -1373,6 +1376,9 @@ function handleAssistantClose() {
           warmup: [],
           method: [],
           rollbacks: [],
+        },
+        builder: {
+          question: "",
         },
       },
     ],
