@@ -474,7 +474,7 @@ onMounted(async () => {
       }
     }
 
-    &__question {
+    > div:not(-first-child) {
       padding-left: var(--space-small);
 
       border-left: 0.1rem solid var(--section-separator-color);
