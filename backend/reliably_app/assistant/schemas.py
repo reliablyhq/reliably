@@ -48,8 +48,12 @@ class ScenarioQuery(BaseSchema):
     integration_id: UUID4
 
 
+class ScenarioMetaError(BaseSchema):
+    message: str
+
+
 class ScenarioMeta(BaseSchema):
-    error: str | None = None
+    error: ScenarioMetaError | None = None
 
 
 class ScenarioExperiment(BaseSchema):
