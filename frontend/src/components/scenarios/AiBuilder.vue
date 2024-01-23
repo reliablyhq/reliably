@@ -1072,6 +1072,12 @@ async function buildMethod() {
   console.log("build method");
   console.log("scenario:");
   console.log(s.value);
+  // We start by resetting, because if the user edits a value in a parameter
+  // field, it calls buildExperiment() again, thus resulting in all activities
+  // being added another time
+  // Resetting prevents this behavior
+  e.value.method = [];
+  e.value.extensions![0].workflow.method = [];
   for (const [index, item] of s.value!.suggestion.items.entries()) {
     await fetchActionTemplate(item.ref);
     if (t.value) {
