@@ -1090,7 +1090,11 @@ async function buildMethod() {
           args.forEach((arg) => {
             const param = displayedSuggestions.value[index].parameters.find(
               (p) => {
-                return p.item_name === item.name && p.parameter.key === arg;
+                if (p.item_name === undefined) {
+                  return false;
+                } else {
+                  return p.item_name === item.name && p.parameter.key === arg;
+                }
               }
             );
             if (param) {
