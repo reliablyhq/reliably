@@ -1,7 +1,18 @@
-<template></template>
+<template>
+  <div><strong>HERE IS A PLACEHOLDER</strong></div>
+  <div>{{ item }}</div>
+</template>
 
 <script setup lang="ts">
-import { onMounted } from "vue";
+import { onMounted, toRefs } from "vue";
+
+import type { UiScenarioActivity } from "@/types/scenarios";
+
+const props = defineProps<{
+  item: UiScenarioActivity;
+}>();
+
+const { item } = toRefs(props);
 
 const emit = defineEmits<{
   (e: "go-to-next"): void;
