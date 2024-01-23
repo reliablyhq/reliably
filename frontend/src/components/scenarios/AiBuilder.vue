@@ -290,7 +290,7 @@
         v-for="(item, itemIndex) in displayedSuggestions"
         :key="item.name"
       >
-        <template v-if="shouldDisplay(item)">
+        <template v-if="item.count">
           <div class="AiDialogItem">
             <div class="AiDialogItem__icon">
               <div class="AiIcon AiIcon--small"></div>
@@ -310,7 +310,7 @@
               <div class="AiIcon AiIcon--small"></div>
             </div>
             <div class="AiDialogItem__content">
-              <ScenarioParamater
+              <ScenarioParameter
                 :parameter="parameter"
                 :item-index="itemIndex"
                 :param-index="paramIndex"
@@ -320,6 +320,7 @@
             </div>
           </div>
         </template>
+        <NoParameterPlaceholder @go-to-next="addNextParameter" />
       </template>
       <div class="AiDialogItem" v-if="isExperimentBuilding">
         <div class="AiDialogItem__icon">
@@ -564,7 +565,8 @@ import { createPlan } from "@/stores/plans";
 import { formatDeploymentType } from "@/utils/deployments";
 
 import SuggestionItem from "@/components/scenarios/SuggestionItem.vue";
-import ScenarioParamater from "@/components/scenarios/ScenarioParameter.vue";
+import ScenarioParameter from "@/components/scenarios/ScenarioParameter.vue";
+import NoParameterPlaceholder from "@/components/scenarios/NoParameterPlaceholder.vue";
 import ScenarioExecution from "@/components/scenarios/ScenarioExecution.vue";
 import ScenarioActivityInfo from "@/components/scenarios/ScenarioActivityInfo.vue";
 import ScenarioNotificationHandler from "@/components/scenarios/ScenarioNotificationHandler.vue";
