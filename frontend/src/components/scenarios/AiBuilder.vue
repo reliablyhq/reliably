@@ -908,21 +908,7 @@ const isExperimentReady = ref<boolean>(false);
 const isExperimentSaving = ref<boolean>(false);
 const isExperimentSaved = ref<boolean>(false);
 
-function shouldDisplay(item: UiScenarioActivity): boolean {
-  console.log("shouldDisplay() has been called for item");
-  console.log(item);
-  // Should the assistant ask for parameters, or proceed to next item
-  if (item.count > 0) {
-    return true;
-  } else {
-    console.log("shouldDisplay() - else");
-    addNextParameter();
-    return false;
-  }
-}
-
 function addNextParameter() {
-  console.log("addNextParameter() has been called");
   let shouldProceed: boolean = false;
   if (
     currentSuggestion.value === null ||
@@ -942,7 +928,6 @@ function addNextParameter() {
       shouldProceed = true;
       // Suggestion added: proceed
     } else {
-      console.log("shouldDisplay() - no more suggestions");
       // No more suggestions: build
       isExperimentBuilding.value = true;
       buildExperiment();
@@ -1059,7 +1044,6 @@ const experimentDescription = ref<string>("");
 const counter = ref<number>(1);
 
 async function buildExperiment() {
-  console.log("buildExperiment() has been called");
   e.value.description = experimentDescription.value;
 
   await buildMethod();
@@ -1073,9 +1057,6 @@ async function buildExperiment() {
 }
 
 async function buildMethod() {
-  console.log("build method");
-  console.log("scenario:");
-  console.log(s.value);
   // We start by resetting, because if the user edits a value in a parameter
   // field, it calls buildExperiment() again, thus resulting in all activities
   // being added another time
