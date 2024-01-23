@@ -290,7 +290,7 @@
         v-for="(item, itemIndex) in displayedSuggestions"
         :key="item.name"
       >
-        <template v-if="shouldDisplay(item.count)">
+        <template v-if="shouldDisplay(item)">
           <div class="AiDialogItem">
             <div class="AiDialogItem__icon">
               <div class="AiIcon AiIcon--small"></div>
@@ -902,17 +902,21 @@ const isExperimentReady = ref<boolean>(false);
 const isExperimentSaving = ref<boolean>(false);
 const isExperimentSaved = ref<boolean>(false);
 
-function shouldDisplay(count: number): boolean {
+function shouldDisplay(item: UiScenarioActivity): boolean {
+  console.log("shouldDisplay() has been called for item");
+  console.log(item);
   // Should the assistant ask for parameters, or proceed to next item
-  if (count > 0) {
+  if (item.count > 0) {
     return true;
   } else {
+    console.log("shouldDisplay() - else");
     addNextParameter();
     return false;
   }
 }
 
 function addNextParameter() {
+  console.log("addNextParameter() has been called");
   let shouldProceed: boolean = false;
   if (
     currentSuggestion.value === null ||
@@ -932,6 +936,7 @@ function addNextParameter() {
       shouldProceed = true;
       // Suggestion added: proceed
     } else {
+      console.log("shouldDisplay() - no more suggestions");
       // No more suggestions: build
       isExperimentBuilding.value = true;
       buildExperiment();
@@ -1048,6 +1053,7 @@ const experimentDescription = ref<string>("");
 const counter = ref<number>(1);
 
 async function buildExperiment() {
+  console.log("buildExperiment() has been called");
   e.value.description = experimentDescription.value;
 
   await buildMethod();
