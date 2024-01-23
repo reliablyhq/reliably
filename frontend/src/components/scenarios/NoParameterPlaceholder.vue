@@ -1,13 +1,14 @@
 <template></template>
 
 <script setup lang="ts">
-import { toRefs, ref, computed, watch, onMounted, nextTick } from "vue";
+import { onMounted } from "vue";
 
 const emit = defineEmits<{
   (e: "go-to-next"): void;
 }>();
 
 onMounted(() => {
+  console.log("Force go-to-next");
   emit("go-to-next");
 });
 </script>
