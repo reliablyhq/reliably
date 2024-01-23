@@ -1088,15 +1088,16 @@ async function buildMethod() {
         const args = Object.keys(activity!.provider.arguments!);
         if (args.length) {
           args.forEach((arg) => {
-            const param = displayedSuggestions.value[index].parameters.find(
-              (p) => {
+            let param = undefined;
+            if (displayedSuggestions.value[index].parameters.length) {
+              param = displayedSuggestions.value[index].parameters.find((p) => {
                 if (p.item_name === undefined) {
                   return false;
                 } else {
                   return p.item_name === item.name && p.parameter.key === arg;
                 }
-              }
-            );
+              });
+            }
             if (param) {
               const suffixedParam = `${arg}_${suffix}`;
 
