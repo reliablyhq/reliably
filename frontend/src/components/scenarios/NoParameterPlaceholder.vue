@@ -19,7 +19,7 @@ const emit = defineEmits<{
 }>();
 
 onMounted(() => {
-  console.log("Force go-to-next");
+  console.log(`Force go-to-next for item ${item.value.name}`);
   emit("go-to-next");
 });
 </script>
