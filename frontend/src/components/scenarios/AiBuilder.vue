@@ -320,7 +320,7 @@
             </div>
           </div>
         </template>
-        <NoParameterPlaceholder @go-to-next="addNextParameter" />
+        <NoParameterPlaceholder :item="item" @go-to-next="addNextParameter" />
       </template>
       <div class="AiDialogItem" v-if="isExperimentBuilding">
         <div class="AiDialogItem__icon">
