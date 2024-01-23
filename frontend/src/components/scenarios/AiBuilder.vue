@@ -880,15 +880,17 @@ function populateParametersArray() {
       count: item.parameters.length,
       parameters: [],
     });
-    item.parameters.forEach((parameter) => {
-      parametersArray.value[activityCounter].parameters.push({
-        item_name: item.name,
-        item_ref: item.ref,
-        item_type: item.type,
-        parameter: parameter,
-        user_value: null,
+    if (item.parameters.length) {
+      item.parameters.forEach((parameter) => {
+        parametersArray.value[activityCounter].parameters.push({
+          item_name: item.name,
+          item_ref: item.ref,
+          item_type: item.type,
+          parameter: parameter,
+          user_value: null,
+        });
       });
-    });
+    }
     activityCounter++;
     // Use this oppportunity to update the experiment description
     experimentDescription.value += ` ${activityCounter}. ${item.purpose}`;
@@ -940,9 +942,12 @@ function addNextParameter() {
   if (shouldProceed) {
     // Let's get next parameter in current suggestion
     const next = currentSuggestion.value!.parameters.shift();
-    displayedSuggestions.value[
-      displayedSuggestions.value.length - 1
-    ].parameters.push(next!);
+    // Next is undefined if suggestion requires no parameters
+    if (next !== undefined) {
+      displayedSuggestions.value[
+        displayedSuggestions.value.length - 1
+      ].parameters.push(next!);
+    }
   }
   nextTick(() => {
     scrollToBottom();
