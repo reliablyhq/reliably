@@ -1056,7 +1056,11 @@ async function buildExperiment() {
 }
 
 async function buildMethod() {
+  console.log("A");
   for (const [index, item] of s.value!.suggestion.items.entries()) {
+    console.log("B");
+    console.log(index);
+    console.log(item);
     await fetchActionTemplate(item.ref);
     if (t.value) {
       const temp = t.value.manifest.spec.template;
@@ -1087,10 +1091,14 @@ async function buildMethod() {
         activity!.name = item.name;
         const args = Object.keys(activity!.provider.arguments!);
         if (args.length) {
+          console.log("has args");
           args.forEach((arg) => {
+            console.log(arg);
             let param = undefined;
             if (displayedSuggestions.value[index].parameters.length) {
+              console.log("has params");
               param = displayedSuggestions.value[index].parameters.find((p) => {
+                console.log(p);
                 if (p.item_name === undefined) {
                   return false;
                 } else {
