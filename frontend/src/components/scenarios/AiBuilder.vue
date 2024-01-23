@@ -1097,8 +1097,11 @@ async function buildMethod() {
             let param = undefined;
             if (displayedSuggestions.value[index].parameters.length) {
               console.log("has params");
+              console.log(displayedSuggestions.value[index].parameters);
               param = displayedSuggestions.value[index].parameters.find((p) => {
                 console.log(p);
+                // Possible Fix
+                // if ( p === undefined || p.item_name === undefined) {
                 if (p.item_name === undefined) {
                   return false;
                 } else {
