@@ -1061,6 +1061,9 @@ async function buildExperiment() {
 }
 
 async function buildMethod() {
+  console.log("build method");
+  console.log("scenario:");
+  console.log(s.value);
   for (const [index, item] of s.value!.suggestion.items.entries()) {
     await fetchActionTemplate(item.ref);
     if (t.value) {
