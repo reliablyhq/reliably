@@ -81,21 +81,12 @@ function cancelEdit() {
 }
 async function saveEdit() {
   isSaving.value = true;
-  console.log(`trying to save new value ${newValue.value}`);
   if (exp.value?.id === experimentId?.value) {
     let newExp = JSON.parse(JSON.stringify(exp.value?.definition));
     const target = newExp.configuration![item.value.key];
-    console.log("target is found");
-    console.log(target);
     if (target.default) {
-      console.log("target has a default");
       if (target.env_var_type === "str" || target.env_var_type === "string") {
-        console.log("type is string");
         newExp.configuration![item.value.key].default = newValue.value;
-        console.log("new value:");
-        console.log(newExp.configuration![item.value.key].default);
-        console.log("new experiment definition:");
-        console.log(newExp);
       } else if (target.env_var_type === "int") {
         const v = parseInt(newValue.value);
         if (!Number.isNaN(v)) {
@@ -159,9 +150,6 @@ async function saveEdit() {
       newExp.configuration![item.value.key] = newValue.value;
     }
     if (!hasError.value) {
-      console.log("Saving");
-      console.log("Here is the new experiment definition:");
-      console.log(newExp);
       await overwriteExperiment(
         experimentId!.value!,
         { experiment: JSON.stringify(newExp) },
