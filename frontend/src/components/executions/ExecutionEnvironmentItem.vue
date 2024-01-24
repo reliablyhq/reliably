@@ -89,7 +89,7 @@ async function saveEdit() {
     console.log(target);
     if (target.default) {
       console.log("target has a default");
-      if (target.env_var_type === "str") {
+      if (target.env_var_type === "str" || target.env_var_type === "string") {
         console.log("type is string");
         newExp.configuration![item.value.key].default = newValue.value;
         console.log("new value:");
@@ -109,7 +109,10 @@ async function saveEdit() {
           };
           addNotification(n);
         }
-      } else if (target.env_var_type === "float") {
+      } else if (
+        target.env_var_type === "float" ||
+        target.env_var_type === "number"
+      ) {
         const v = parseFloat(newValue.value);
         if (!Number.isNaN(v)) {
           newExp.configuration![item.value.key].default = v;
