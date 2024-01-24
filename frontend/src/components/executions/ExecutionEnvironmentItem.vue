@@ -89,7 +89,7 @@ async function saveEdit() {
     console.log(target);
     if (target.default) {
       console.log("target has a default");
-      if (target.env_var_type === "str") {
+      if (target.env_var_type === "str" || target.env_var_type === "string") {
         console.log("type is string");
         newExp.configuration![item.value.key].default = newValue.value;
         console.log("new value:");
