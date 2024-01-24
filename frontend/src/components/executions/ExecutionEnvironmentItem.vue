@@ -156,6 +156,7 @@ async function saveEdit() {
       newExp.configuration![item.value.key] = newValue.value;
     }
     if (!hasError.value) {
+      console.log("Saving");
       console.log("Here is the new experiment definition:");
       console.log(newExp);
       await overwriteExperiment(
