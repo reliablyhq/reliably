@@ -171,8 +171,6 @@ async def get_checkout_session(
                 plan_id = settings.STRIPE_SCALE_PLAN_ID.get_secret_value()
 
             base_url = settings.RELIABLY_DOMAIN
-            if not base_url.startswith("http"):
-                base_url = f"https://{base_url}"
 
             success_params = {
                 "sid": str(checkout.id),

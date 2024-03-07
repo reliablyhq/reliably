@@ -2,7 +2,7 @@ import sys
 from datetime import datetime
 from typing import Annotated, Any, Dict, Iterator, List, Literal
 
-from pydantic import UUID4, AnyUrl, ConfigDict, PositiveInt, RootModel, constr
+from pydantic import UUID4, AnyUrl, ConfigDict, Field, PositiveInt, RootModel
 
 from reliably_app.schemas import BaseSchema
 
@@ -60,7 +60,7 @@ class BillingSubscriptionCheckout(BaseSchema):
     org_name: (
         Annotated[
             str,
-            constr(  # type: ignore
+            Field(  # type: ignore
                 strip_whitespace=True, strict=True, min_length=3, max_length=64
             ),
         ]
