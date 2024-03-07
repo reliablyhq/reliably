@@ -399,6 +399,78 @@ def export(
 
 
 @cli.command()
+def gen(
+    source_dir: Path = typer.Option(
+        Path("."),
+        help="The directory where to read all information"
+    ),
+    target_file: Path = typer.Option(
+        Path("./catalog.json"),
+        help="The catalog file where to write all templates"
+    ),
+) -> None:
+    lib = []
+
+    exclude = [
+        "reliably-load-inject_gradual_traffic_into_endpoint",
+        "reliably-load-load_test_result_field_should_be_greater_than",
+        "reliably-load-load_test_result_field_should_be_greater_than",
+        "reliably-load-load_test_result_field_should_be",
+        "reliably-slo-compute_slo"
+    ]
+
+    for doc in source_dir.glob("*.md"):
+        if doc.stem in exclude:
+            continue
+
+        print(f"Parsing {doc}")
+        c = doc.read_text()
+
+        md = mistune.create_markdown(
+            renderer=ReliablyCatalogRenderer(),
+            plugins=[catalog]
+        )
+        md.parse(c)
+
+        meta = md.renderer.metadata
+        args = md.renderer.arguments
+
+        labels = list(set([meta["target"].lower(), meta["category"].lower()]))
+
+        t = {
+            "name": meta["name"],
+            "ref": doc.stem,
+            "type": meta["type"],
+            "tags": labels,
+            "purpose": meta["description"],
+            "background": md.renderer.background,
+            "parameters": [],
+            "module": meta["module"],
+            "func": meta["name"],
+            "related": None
+        }
+
+        related = get_related(meta)
+        if related:
+            t["related"] = related
+
+        lib.append(t)
+
+        for arg in args:
+            ctk_type = arg["type"]
+            title = arg["title"] if arg["title"] is not None else arg["name"].replace("_", " ").title()
+            t["parameters"].append({
+                "title": title,
+                "type": ctk_type,
+                "key": arg["name"],
+                "required": False if arg["required"].lower() in ("false", "no") else True
+            })
+
+    target_file.write_bytes(orjson.dumps(lib))
+    print(f"Wrote {target_file}")
+
+
+@cli.command()
 def run(
     source_dir: Path = typer.Option(
         Path("."),
