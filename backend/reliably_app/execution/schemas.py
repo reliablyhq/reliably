@@ -31,9 +31,9 @@ class ExecutionFinishedState(BaseSchema):
     finished_on: datetime = Field(
         default_factory=lambda: datetime.utcnow().replace(tzinfo=timezone.utc)
     )
-    status: Literal[
-        "interrupted", "aborted", "completed", "failed"
-    ] | None = None
+    status: Literal["interrupted", "aborted", "completed", "failed"] | None = (
+        None
+    )
     deviated: bool = False
 
 

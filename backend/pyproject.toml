@@ -114,7 +114,7 @@ excludes = ["migrations/", "tests/", "scripts/"]
 
 [tool.pdm.scripts.lint]
 composite = [
-    "ruff reliably_app/",
+    "ruff check reliably_app/",
     "isort --check-only --profile black reliably_app/",
     "black --check --diff reliably_app/",
     "mypy reliably_app/",
@@ -124,7 +124,7 @@ composite = [
 composite = [
     "isort --profile black reliably_app/",
     "black reliably_app/",
-    "ruff reliably_app/ --fix",
+    "ruff check reliably_app/ --fix",
 ]
 
 [tool.pdm.scripts.sec]

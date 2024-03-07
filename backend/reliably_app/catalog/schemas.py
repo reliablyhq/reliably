@@ -57,9 +57,9 @@ class CatalogStarterCardItemSpec(BaseSchema):
 
 
 class CatalogStarterDefinitionItemSpec(BaseSchema):
-    provider: Literal[
+    provider: Literal["reliably/starter-definition"] = (
         "reliably/starter-definition"
-    ] = "reliably/starter-definition"
+    )
     item_schema: CatalogChaostoolkitItemSpecSchema = Field(alias="schema")
     template: Dict[str, Any]
     related: List[CatalogItemSpecRelatedTarget] | None = None
@@ -75,9 +75,11 @@ class CatalogChaostoolkitItemSpec(BaseSchema):
 
 class CatalogItemManifest(BaseSchema):
     metadata: CatalogItemMetadata
-    spec: CatalogChaostoolkitItemSpec | CatalogStarterCardItemSpec | CatalogStarterDefinitionItemSpec = Field(
-        ..., discriminator="provider"
-    )
+    spec: (
+        CatalogChaostoolkitItemSpec
+        | CatalogStarterCardItemSpec
+        | CatalogStarterDefinitionItemSpec
+    ) = Field(..., discriminator="provider")
 
 
 class CatalogItemCreate(CatalogItemManifest):

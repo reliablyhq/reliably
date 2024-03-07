@@ -76,9 +76,9 @@ class ScenarioExperimentCreate(BaseSchema):
     title: str
     description: str
     tags: List[str]
-    contributions: Dict[
-        str, Literal["none", "low", "medium", "high"]
-    ] | None = None
+    contributions: (
+        Dict[str, Literal["none", "low", "medium", "high"]] | None
+    ) = None
     items: List[ScenarioCreateItem]
 
 

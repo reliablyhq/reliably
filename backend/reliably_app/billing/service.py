@@ -86,9 +86,11 @@ async def get_checkout_session(
             billing_name = subscription.plan_name
 
             if not subscription.upgrade and not subscription.org_id:
-                limits: schemas.BillingStartUpPlanLimits | schemas.BillingScaleUpPlanLimits | None = (  # noqa
-                    None
-                )
+                limits: (
+                    schemas.BillingStartUpPlanLimits
+                    | schemas.BillingScaleUpPlanLimits
+                    | None
+                ) = None  # noqa
                 if billing_name == "start":
                     limits = schemas.BillingStartUpPlanLimits()
                 elif billing_name == "scale":

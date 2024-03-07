@@ -26,15 +26,18 @@ class IntegrationBase(BaseSchema):
         "chatgpt",
         "assistant",
     ]
-    vendor: Literal[
-        "dynatrace",
-        "honeycomb",
-        "gcp",
-        "slack",
-        "reliably",
-        "openai",
-        "grafana",
-    ] | None = None
+    vendor: (
+        Literal[
+            "dynatrace",
+            "honeycomb",
+            "gcp",
+            "slack",
+            "reliably",
+            "openai",
+            "grafana",
+        ]
+        | None
+    ) = None
 
 
 class Integration(IntegrationBase):

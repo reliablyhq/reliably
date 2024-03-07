@@ -84,9 +84,9 @@ class ExecutionMetricsPerUserCurrentWeek(BaseSchema):
     username: str
     execution_id: UUID4
     started_on: datetime
-    status: Literal[
-        "interrupted", "aborted", "completed", "failed"
-    ] | None = None
+    status: Literal["interrupted", "aborted", "completed", "failed"] | None = (
+        None
+    )
     deviated: bool = False
     plan_title: str | None = None
     plan_id: UUID4

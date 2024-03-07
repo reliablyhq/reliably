@@ -1,6 +1,6 @@
 import sys
 from datetime import datetime
-from typing import Any, Dict, Iterator, List, Literal
+from typing import Annotated, Any, Dict, Iterator, List, Literal
 
 from pydantic import UUID4, AnyUrl, ConfigDict, PositiveInt, RootModel, constr
 
@@ -57,9 +57,15 @@ class BillingSubscriptionCheckout(BaseSchema):
     plan_name: Literal["start", "scale"]
     org_id: UUID4 | None = None
     upgrade: bool = False
-    org_name: constr(  # type: ignore
-        strip_whitespace=True, strict=True, min_length=3, max_length=64
-    ) | None = None
+    org_name: (
+        Annotated[
+            str,
+            constr(  # type: ignore
+                strip_whitespace=True, strict=True, min_length=3, max_length=64
+            ),
+        ]
+        | None
+    ) = None
 
 
 class BillingSubscription(BillingSubscriptionCreate):
