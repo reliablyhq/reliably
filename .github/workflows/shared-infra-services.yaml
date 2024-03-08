@@ -171,4 +171,4 @@ jobs:
         -var assistant_lib_file="${{ inputs.ASSISTANT_LIBRARY_FILE }}"
     - name: terraform apply
       working-directory: ${{ env.TF_DIR }}
-      run: terraform apply -refresh-only -auto-approve ".tfplan"
+      run: terraform apply ".tfplan"

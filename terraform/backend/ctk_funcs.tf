@@ -1,5 +1,10 @@
 resource "random_id" "default" {
   byte_length = 8
+
+  // force recreating everytime
+  keepers = {
+    uuid = "${uuid()}"
+  }
 }
 
 resource "google_storage_bucket" "default" {
