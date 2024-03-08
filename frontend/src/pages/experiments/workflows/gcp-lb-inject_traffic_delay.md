@@ -60,10 +60,13 @@ provider:
 | ----------------------- | ------- | ------- | -------- | -------------------- | ---------------------------------- |
 | **url_map**        | string  |         | Yes      | URL Map Name| Name of the URL map to add the fault to     |
 | **target_name** | string |     | Yes       | Path Matcher Name  | Name of the patch matcher to add the fault to |
-| **target_path** | string |     | Yes       | Path  | Path to impact with the fault. Must already exist in the path matcher definition |
+| **target_path** | string |    | Yes       | Path  | Path to impact with the fault. Must already exist in the path matcher definition |
 | **impacted_percentage** | float |  50.0   | No       | Percentage of Impacted Requests  | Volume of requests to impact with the delay |
 | **delay_in_seconds** | integer |  1   | No       | Delay in Seconds  | Delay to add in seconds |
 | **delay_in_nanos** | integer |  0   | No       | Delay in Nanoseconds  | Delay to add in nanoseconds |
+| **project_id** | string |     | No       | Project  | Name of the GCP project in which the resource is running |
+| **regional** | boolean | false | No       | Regional  | Set this if the project is regional |
+| **region** | string |  | No       | Regional  | Set this to the correct region if it is regional |
 
 This does not work with classic load balancer. Note also the fault may take
 a couple of minutes to propagated through GCP infrastructure and may not

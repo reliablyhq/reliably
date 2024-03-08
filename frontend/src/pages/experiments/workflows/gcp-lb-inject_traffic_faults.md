@@ -65,6 +65,9 @@ type: action
 | **target_path** | string |     | Yes       | Path  | Path to impact with the fault. Must already exist in the path matcher definition |
 | **impacted_percentage** | float |  50.0   | No       | Percentage of Impacted Requests  | Volume of requests to impact with the fault |
 | **http_status** | integer |  400   | No       | HTTP Status Code  | HTTP status code to set on requests |
+| **project_id** | string |     | No       | Project  | Name of the GCP project in which the resource is running |
+| **regional** | boolean | false | No       | Regional  | Set this if the project is regional |
+| **region** | string |  | No       | Regional  | Set this to the correct region if it is regional |
 
 This does not work with classic load balancer. Note also the fault may take
 a couple of minutes to propagated through GCP infrastructure and may not
