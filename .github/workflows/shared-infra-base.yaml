@@ -72,7 +72,3 @@ jobs:
         -var domain=${{ inputs.DOMAIN }}
         -var db_tier=${{ inputs.DB_TIER }}
         -var db_allow_ip=${{ steps.ip.outputs.ipv4 }}
-
-    - name: terraform apply
-      working-directory: ${{ env.TF_DIR }}
-      run: terraform apply .tfplan
