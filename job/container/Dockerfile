@@ -26,7 +26,7 @@ LABEL org.opencontainers.image.vendor="Reliably"
 LABEL org.opencontainers.image.url="https://reliably.com"
 LABEL org.opencontainers.image.licenses="Apache-2.0"
 
-RUN apt-get update && apt-get install -y curl python3.11 python3-distutils && \
+RUN apt-get update && apt-get install -y curl python3.11 python3-distutils google-cloud-sdk-gke-gcloud-auth-plugin && \
     groupadd -g 1001 svc && useradd -m -u 1001 -g svc svc && \
     curl -Lo aws-iam-authenticator https://github.com/kubernetes-sigs/aws-iam-authenticator/releases/download/v0.6.14/aws-iam-authenticator_0.6.14_linux_amd64 && \
     chmod +x ./aws-iam-authenticator && \
