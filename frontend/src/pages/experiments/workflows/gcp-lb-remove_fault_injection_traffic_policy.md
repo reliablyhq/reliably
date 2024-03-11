@@ -59,6 +59,8 @@ type: action
 | **url_map**        | string  |         | Yes      | URL Map Name| Name of the URL map to remove the fault from   |
 | **target_name** | string |     | Yes       | Path Matcher Name  | Name of the patch matcher to remove the fault from |
 | **target_path** | string | | Yes       | Path  | Path impacted with the fault |
+| **project_id** | string |     | No       | Project  | Name of the GCP project in which the resource is running |
+| **regional** | boolean | false | No       | Regional  | Set this if the project is regional |
 
 This does not work with classic load balancer. Note also the fault may take
 a couple of minutes to propagated through GCP infrastructure and may not
