@@ -36,7 +36,7 @@ RUN apt-get update && apt-get install -y apt-transport-https ca-certificates gnu
     chmod +x ./aws-iam-authenticator && \
     chown svc:svc ./aws-iam-authenticator && \
     mv ./aws-iam-authenticator /home/svc/aws-iam-authenticator && \
-    curl -Lo oha https://github.com/hatoo/oha/releases/download/v1.1.0/oha-linux-amd64 && \
+    curl -Lo oha https://github.com/hatoo/oha/releases/download/v1.4.0/oha-linux-amd64 && \
     chmod +x ./oha && \
     chown svc:svc ./oha && \
     mv ./oha /home/svc/oha && \
