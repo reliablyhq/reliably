@@ -21,6 +21,8 @@ RUN apt-get update && \
 
 FROM ubuntu:23.10
 
+ARG DEBIAN_FRONTEND=noninteractive
+
 LABEL org.opencontainers.image.authors="Reliably <contact@reliably.com>"
 LABEL org.opencontainers.image.vendor="Reliably"
 LABEL org.opencontainers.image.url="https://reliably.com"
