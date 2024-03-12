@@ -29,9 +29,10 @@ LABEL org.opencontainers.image.url="https://reliably.com"
 LABEL org.opencontainers.image.licenses="Apache-2.0"
 
 RUN apt-get update && apt-get install -y apt-transport-https ca-certificates gnupg curl python3.11 python3-distutils && \
-    curl https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg && \
-    echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" | tee -a /etc/apt/sources.list.d/google-cloud-sdk.list && \
-    apt-get update && apt-get install -y google-cloud-cli google-cloud-sdk-gke-gcloud-auth-plugin && \
+    # next three lines whould be enabled for gcloud support
+    #curl https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg && \
+    #echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" | tee -a /etc/apt/sources.list.d/google-cloud-sdk.list && \
+    #apt-get update && apt-get install -y nano google-cloud-cli google-cloud-sdk-gke-gcloud-auth-plugin && \
     groupadd -g 1001 svc && useradd -m -u 1001 -g svc svc && \
     curl -Lo aws-iam-authenticator https://github.com/kubernetes-sigs/aws-iam-authenticator/releases/download/v0.6.14/aws-iam-authenticator_0.6.14_linux_amd64 && \
     chmod +x ./aws-iam-authenticator && \
@@ -41,7 +42,7 @@ RUN apt-get update && apt-get install -y apt-transport-https ca-certificates gnu
     chmod +x ./oha && \
     chown svc:svc ./oha && \
     mv ./oha /home/svc/oha && \
-    apt-get remove -y curl && \
+    apt-get remove -y curl gnupg apt-transport-https && \
     apt-get remove --auto-remove -y golang-go && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
