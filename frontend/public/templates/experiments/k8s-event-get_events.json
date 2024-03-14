@@ -25,7 +25,7 @@
           "title": "Field Selector",
           "key": "field_selector",
           "help": "Reduce the returned list of events to the matching selector",
-          "placeholder": "involvedObject.kind=Pod,involvedObject.name=my-pod",
+          "placeholder": "regarding.kind=Pod,regarding.name=my-pod",
           "default": "",
           "type": "string",
           "required": false
