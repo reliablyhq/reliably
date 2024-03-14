@@ -44,10 +44,11 @@ type: probe
 
 **Arguments**
 
-| Name          | Type   | Default   | Required | Title         | Description                                 |
-| ------------- | ------ | --------- | -------- | ------------- | ------------------------------------------- |
-| **label_selector**        | string |  | No       | Label Selector     | Reduce the returned list of events to the matching selector                                        |
-| **limit** | integer |  100 | No      | Limit | Limit to that number of events |
+| Name          | Type   | Default   | Required | Title         | Description                                 | Placeholder |
+| ------------- | ------ | --------- | -------- | ------------- | ------------------------------------------- | ------------ |
+| **label_selector**        | string |  | No       | Label Selector     | Reduce the returned list of events to the matching selector                                        | |
+| **field_selector**        | string |  | No       | Field Selector     | Reduce the returned list of events to the matching selector                                        | involvedObject.kind=Pod,involvedObject.name=my-pod |
+| **limit** | integer |  100 | No      | Limit | Limit to that number of events | |
 
 Retrieve Kubernetes events across all namespaces. If a `label_selector` is set, filter to that selector only.
 

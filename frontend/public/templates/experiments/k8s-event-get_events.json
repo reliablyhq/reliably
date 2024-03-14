@@ -16,7 +16,16 @@
           "title": "Label Selector",
           "key": "label_selector",
           "help": "Reduce the returned list of events to the matching selector",
-          "placeholder": null,
+          "placeholder": "",
+          "default": "",
+          "type": "string",
+          "required": false
+        },
+        {
+          "title": "Field Selector",
+          "key": "field_selector",
+          "help": "Reduce the returned list of events to the matching selector",
+          "placeholder": "involvedObject.kind=Pod,involvedObject.name=my-pod",
           "default": "",
           "type": "string",
           "required": false
@@ -25,7 +34,7 @@
           "title": "Limit",
           "key": "limit",
           "help": "Limit to that number of events",
-          "placeholder": null,
+          "placeholder": "",
           "default": 100,
           "type": "integer",
           "required": false
@@ -48,6 +57,12 @@
           "default": "",
           "env_var_type": "str"
         },
+        "field_selector": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_FIELD_SELECTOR",
+          "default": "",
+          "env_var_type": "str"
+        },
         "limit": {
           "type": "env",
           "key": "RELIABLY_PARAM_LIMIT",
@@ -60,12 +75,14 @@
         {
           "name": "get-events",
           "type": "probe",
+          "background": false,
           "provider": {
             "type": "python",
             "module": "chaosk8s.event.probes",
             "func": "get_events",
             "arguments": {
               "label_selector": "${label_selector}",
+              "field_selector": "${field_selector}",
               "limit": "${limit}"
             }
           }
