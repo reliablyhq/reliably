@@ -409,12 +409,14 @@ const getIntegrations = async () => {
   let latestInts = useStore(integrations);
   totalInts.value = latestInts.value.total;
   latestInts.value.integrations.forEach((i) => {
-    ints.value.push({
-      name: i.name,
-      provider: i.provider,
-      id: i.id!,
-      vendor: i.vendor!,
-    });
+    if (!((i.vendor == "reliably") && (i.provider == "assistant"))) {
+      ints.value.push({
+        name: i.name,
+        provider: i.provider,
+        id: i.id!,
+        vendor: i.vendor!,
+      });
+    }
   });
   intsPage.value++;
 };
