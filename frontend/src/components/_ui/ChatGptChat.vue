@@ -75,6 +75,8 @@ function gptModel(model: string): string {
     return "GPT-3.5 Turbo";
   } else if (model.startsWith("gpt-3.5")) {
     return "GPT-3.5";
+  } else if (model.startsWith("gpt-4-")) {
+    return "GPT-4 Turbo";
   } else if (model.startsWith("gpt-4")) {
     return "GPT-4";
   } else {
