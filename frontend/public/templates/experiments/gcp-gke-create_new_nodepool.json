@@ -16,7 +16,7 @@
           "title": "Definition",
           "key": "body",
           "help": "Nodepool definition",
-          "placeholder": "",
+          "placeholder": null,
           "default": null,
           "type": "object",
           "required": true
@@ -25,7 +25,7 @@
           "title": "Wait Until Complete",
           "key": "wait_until_complete",
           "help": "Wait until operation has completed",
-          "placeholder": "",
+          "placeholder": null,
           "default": true,
           "type": "boolean",
           "required": false
@@ -59,9 +59,10 @@
         {
           "name": "create-new-nodepool",
           "type": "action",
+          "background": false,
           "provider": {
             "type": "python",
-            "module": "chaosgcp.gke.actions",
+            "module": "chaosgcp.gke.nodepool.actions",
             "func": "create_new_nodepool",
             "arguments": {
               "body": "${body}",

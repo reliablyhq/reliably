@@ -16,7 +16,7 @@
           "title": "Current Node Pool Identifier",
           "key": "old_node_pool_id",
           "help": "Name of the current nodepool to swap from",
-          "placeholder": "",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": true
@@ -25,7 +25,7 @@
           "title": "New Node Pool Identifier",
           "key": "new_nodepool_body",
           "help": "Name of the new nodepool",
-          "placeholder": "",
+          "placeholder": null,
           "default": null,
           "type": "object",
           "required": true
@@ -34,7 +34,7 @@
           "title": "Delete Current Node Pool",
           "key": "delete_old_node_pool",
           "help": "Whether to also delete the current nodepool",
-          "placeholder": "",
+          "placeholder": null,
           "default": false,
           "type": "boolean",
           "required": false
@@ -43,7 +43,7 @@
           "title": "Drain Timeout",
           "key": "drain_timeout",
           "help": "Time allowed to drain the nodes",
-          "placeholder": "",
+          "placeholder": null,
           "default": 120,
           "type": "integer",
           "required": false
@@ -52,7 +52,7 @@
           "title": "Wait Until Complete",
           "key": "wait_until_complete",
           "help": "Wait until operation has completed",
-          "placeholder": "",
+          "placeholder": null,
           "default": true,
           "type": "boolean",
           "required": false
@@ -104,9 +104,10 @@
         {
           "name": "swap-nodepool",
           "type": "action",
+          "background": false,
           "provider": {
             "type": "python",
-            "module": "chaosgcp.gke.actions",
+            "module": "chaosgcp.gke.nodepool.actions",
             "func": "swap_nodepool",
             "arguments": {
               "old_node_pool_id": "${old_node_pool_id}",

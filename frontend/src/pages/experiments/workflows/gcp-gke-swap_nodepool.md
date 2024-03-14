@@ -3,7 +3,7 @@ name: swap_nodepool
 target: Google Cloud
 category: GKE
 type: action
-module: chaosgcp.gke.actions
+module: chaosgcp.gke.nodepool.actions
 description: |
   Create a new nodepool, drain the old one so pods can be rescheduled on the new pool
 layout: src/layouts/ActivityLayout.astro

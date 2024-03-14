@@ -78,7 +78,7 @@
           "background": false,
           "provider": {
             "type": "python",
-            "module": "chaosgcp.gke.actions",
+            "module": "chaosgcp.gke.nodepool.actions",
             "func": "resize_nodepool",
             "arguments": {
               "node_pool_id": "${node_pool_id}",

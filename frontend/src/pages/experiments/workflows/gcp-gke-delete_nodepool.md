@@ -3,7 +3,7 @@ name: delete_nodepool
 target: Google Cloud
 category: GKE
 type: action
-module: chaosgcp.gke.actions
+module: chaosgcp.gke.nodepool.actions
 description: |
   Delete node pool from the given cluster/zone of the provided project
 layout: src/layouts/ActivityLayout.astro

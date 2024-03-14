@@ -3,7 +3,7 @@ name: resize_nodepool
 target: Google Cloud
 category: GKE
 type: action
-module: chaosgcp.gke.actions
+module: chaosgcp.gke.nodepool.actions
 description: |
   Resize a node pool
 layout: src/layouts/ActivityLayout.astro

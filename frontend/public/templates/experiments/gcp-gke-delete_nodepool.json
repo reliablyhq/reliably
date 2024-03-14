@@ -16,7 +16,7 @@
           "title": "Node Pool Identifier",
           "key": "node_pool_id",
           "help": "Name of the nodepool to delete",
-          "placeholder": "",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": true
@@ -25,7 +25,7 @@
           "title": "Wait Until Complete",
           "key": "wait_until_complete",
           "help": "Wait until operation has completed",
-          "placeholder": "",
+          "placeholder": null,
           "default": true,
           "type": "boolean",
           "required": false
@@ -60,9 +60,10 @@
         {
           "name": "delete-nodepool",
           "type": "action",
+          "background": false,
           "provider": {
             "type": "python",
-            "module": "chaosgcp.gke.actions",
+            "module": "chaosgcp.gke.nodepool.actions",
             "func": "delete_nodepool",
             "arguments": {
               "node_pool_id": "${node_pool_id}",
