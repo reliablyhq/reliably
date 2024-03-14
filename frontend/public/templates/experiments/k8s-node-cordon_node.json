@@ -2,8 +2,8 @@
   "metadata": {
     "name": "cordon_node",
     "labels": [
-      "Kubernetes",
-      "Node"
+      "Node",
+      "Kubernetes"
     ],
     "annotations": null
   },
@@ -26,7 +26,7 @@
           "key": "label_selector",
           "help": "Selectors to target the appropriate nodes",
           "placeholder": null,
-          "default": null,
+          "default": "",
           "type": "string",
           "required": false
         }
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Kubernetes",
-        "Node"
+        "Node",
+        "Kubernetes"
       ],
       "configuration": {
         "name": {
@@ -51,6 +51,7 @@
         "label_selector": {
           "type": "env",
           "key": "RELIABLY_PARAM_LABEL_SELECTOR",
+          "default": "",
           "env_var_type": "str"
         }
       },
@@ -59,6 +60,7 @@
         {
           "name": "cordon-node",
           "type": "action",
+          "background": false,
           "provider": {
             "type": "python",
             "module": "chaosk8s.node.actions",

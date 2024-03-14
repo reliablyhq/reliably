@@ -2,8 +2,8 @@
   "metadata": {
     "name": "get_nodes",
     "labels": [
-      "Kubernetes",
-      "Node"
+      "Node",
+      "Kubernetes"
     ],
     "annotations": null
   },
@@ -16,8 +16,8 @@
           "title": "Label Selector",
           "key": "label_selector",
           "help": "Selectors to target the appropriate nodes",
-          "placeholder": "",
-          "default": null,
+          "placeholder": null,
+          "default": "",
           "type": "string",
           "required": false
         }
@@ -29,13 +29,14 @@
       "contributions": {},
       "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "Kubernetes",
-        "Node"
+        "Node",
+        "Kubernetes"
       ],
       "configuration": {
         "label_selector": {
           "type": "env",
           "key": "RELIABLY_PARAM_LABEL_SELECTOR",
+          "default": "",
           "env_var_type": "str"
         }
       },
@@ -44,6 +45,7 @@
         {
           "name": "get-nodes",
           "type": "probe",
+          "background": false,
           "provider": {
             "type": "python",
             "module": "chaosk8s.node.probes",

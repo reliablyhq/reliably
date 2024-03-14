@@ -28,6 +28,7 @@
         {
           "name": "all-nodes-must-be-ready-to-schedule",
           "type": "probe",
+          "background": false,
           "provider": {
             "type": "python",
             "module": "chaosk8s.node.probes",

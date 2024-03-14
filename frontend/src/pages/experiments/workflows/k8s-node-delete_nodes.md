@@ -46,13 +46,13 @@ type: action
 
 | Name                     | Type    | Default | Required | Title             | Description                                          |
 | ------------------------ | ------- | ------- | -------- | ----------------- | ---------------------------------------------------- |
-| **label_selector**       | string  | null    | Yes      | Label Selector    | Selectors to target the appropriate nodes            |
+| **label_selector**       | string  |     | Yes      | Label Selector    | Selectors to target the appropriate nodes            |
 | **all**                  | boolean | false   | No       | All Nodes         | Delete all nodes matching the selector               |
 | **rand**                 | boolean | false   | No       | Random Selection  | Delete only a random selection matching the selector |
-| **count**                | integer | null    | No       | Deletion Amount   | Amount of nodes to delete                            |
-| **grace_period_seconds** | integer | null    | No       | Grace Period      | Grace period for node termination                    |
-| **pod_label_selector**   | string  | null    | No       | Per Pod Selection | Select nodes running the matching pods selection     |
-| **pod_namespace**        | string  | null    | No       | Pod Namespace     | Pods selection namespace                             |
+| **count**                | integer | 1    | No       | Deletion Amount   | Amount of nodes to delete                            |
+| **grace_period_seconds** | integer |     | No       | Grace Period      | Grace period for node termination                    |
+| **pod_label_selector**   | string  |     | No       | Per Pod Selection | Select nodes running the matching pods selection     |
+| **pod_namespace**        | string  |     | No       | Pod Namespace     | Pods selection namespace                             |
 
 Select the appropriate nodes by label.
 

@@ -46,7 +46,7 @@ type: probe
 
 | Name               | Type   | Default | Required | Title          | Description                               |
 | ------------------ | ------ | ------- | -------- | -------------- | ----------------------------------------- |
-| **label_selector** | string | null    | No       | Label Selector | Selectors to target the appropriate nodes |
+| **label_selector** | string |     | No       | Label Selector | Selectors to target the appropriate nodes |
 
 You may filter nodes by specifying a label selector.
 

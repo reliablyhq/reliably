@@ -2,8 +2,8 @@
   "metadata": {
     "name": "delete_nodes",
     "labels": [
-      "Kubernetes",
-      "Node"
+      "Node",
+      "Kubernetes"
     ],
     "annotations": null
   },
@@ -16,8 +16,8 @@
           "title": "Label Selector",
           "key": "label_selector",
           "help": "Selectors to target the appropriate nodes",
-          "placeholder": "",
-          "default": null,
+          "placeholder": null,
+          "default": "",
           "type": "string",
           "required": true
         },
@@ -25,7 +25,7 @@
           "title": "All Nodes",
           "key": "all",
           "help": "Delete all nodes matching the selector",
-          "placeholder": "",
+          "placeholder": null,
           "default": false,
           "type": "boolean",
           "required": false
@@ -34,7 +34,7 @@
           "title": "Random Selection",
           "key": "rand",
           "help": "Delete only a random selection matching the selector",
-          "placeholder": "",
+          "placeholder": null,
           "default": false,
           "type": "boolean",
           "required": false
@@ -43,7 +43,8 @@
           "title": "Deletion Amount",
           "key": "count",
           "help": "Amount of nodes to delete",
-          "placeholder": "",
+          "placeholder": null,
+          "default": 1,
           "type": "integer",
           "required": false
         },
@@ -51,7 +52,8 @@
           "title": "Grace Period",
           "key": "grace_period_seconds",
           "help": "Grace period for node termination",
-          "placeholder": "",
+          "placeholder": null,
+          "default": "",
           "type": "integer",
           "required": false
         },
@@ -59,8 +61,8 @@
           "title": "Per Pod Selection",
           "key": "pod_label_selector",
           "help": "Select nodes running the matching pods selection",
-          "placeholder": "",
-          "default": null,
+          "placeholder": null,
+          "default": "",
           "type": "string",
           "required": false
         },
@@ -68,8 +70,8 @@
           "title": "Pod Namespace",
           "key": "pod_namespace",
           "help": "Pods selection namespace",
-          "placeholder": "",
-          "default": null,
+          "placeholder": null,
+          "default": "",
           "type": "string",
           "required": false
         }
@@ -81,13 +83,14 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Kubernetes",
-        "Node"
+        "Node",
+        "Kubernetes"
       ],
       "configuration": {
         "label_selector": {
           "type": "env",
           "key": "RELIABLY_PARAM_LABEL_SELECTOR",
+          "default": "",
           "env_var_type": "str"
         },
         "all": {
@@ -105,21 +108,25 @@
         "count": {
           "type": "env",
           "key": "RELIABLY_PARAM_COUNT",
+          "default": 1,
           "env_var_type": "int"
         },
         "grace_period_seconds": {
           "type": "env",
           "key": "RELIABLY_PARAM_GRACE_PERIOD_SECONDS",
+          "default": "",
           "env_var_type": "int"
         },
         "pod_label_selector": {
           "type": "env",
           "key": "RELIABLY_PARAM_POD_LABEL_SELECTOR",
+          "default": "",
           "env_var_type": "str"
         },
         "pod_namespace": {
           "type": "env",
           "key": "RELIABLY_PARAM_POD_NAMESPACE",
+          "default": "",
           "env_var_type": "str"
         }
       },
@@ -128,6 +135,7 @@
         {
           "name": "delete-nodes",
           "type": "action",
+          "background": false,
           "provider": {
             "type": "python",
             "module": "chaosk8s.node.actions",

@@ -51,7 +51,7 @@ type: action
 | Name               | Type   | Default | Required | Title          | Description                                    |
 | ------------------ | ------ | ------- | -------- | -------------- | ---------------------------------------------- |
 | **name**           | string |         | No       | Name           | Specifiy a node name or a label selector below |
-| **label_selector** | string | null    | No       | Label Selector | Selectors to target the appropriate nodes      |
+| **label_selector** | string |     | No       | Label Selector | Selectors to target the appropriate nodes      |
 
 **Signature**
 

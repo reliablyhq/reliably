@@ -28,6 +28,7 @@
         {
           "name": "get-all-node-status-conditions",
           "type": "probe",
+          "background": false,
           "provider": {
             "type": "python",
             "module": "chaosk8s.node.probes",

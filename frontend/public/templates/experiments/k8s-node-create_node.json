@@ -2,8 +2,8 @@
   "metadata": {
     "name": "create_node",
     "labels": [
-      "Kubernetes",
-      "Node"
+      "Node",
+      "Kubernetes"
     ],
     "annotations": null
   },
@@ -16,7 +16,7 @@
           "title": "Metadata",
           "key": "meta",
           "help": "The metadata payload for the new node",
-          "placeholder": "",
+          "placeholder": null,
           "default": null,
           "type": "object",
           "required": false
@@ -25,7 +25,7 @@
           "title": "Specification",
           "key": "spec",
           "help": "The specification payload for the new node",
-          "placeholder": "",
+          "placeholder": null,
           "default": null,
           "type": "object",
           "required": false
@@ -38,8 +38,8 @@
       "contributions": {},
       "description": "This experiment will perform an operation against your system. As this action may cause issues, we suggest you play it against a non-production environment first. These kind of experiments allow you to learn how your system reacts to a given change in its state.",
       "tags": [
-        "Kubernetes",
-        "Node"
+        "Node",
+        "Kubernetes"
       ],
       "configuration": {
         "meta": {
@@ -58,6 +58,7 @@
         {
           "name": "create-node",
           "type": "action",
+          "background": false,
           "provider": {
             "type": "python",
             "module": "chaosk8s.node.actions",
