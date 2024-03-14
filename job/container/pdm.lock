@@ -204,20 +204,20 @@ files = [
 
 [[package]]
 name = "awscli"
-version = "1.32.59"
+version = "1.32.62"
 requires_python = ">= 3.8"
 summary = "Universal Command Line Environment for AWS."
 dependencies = [
     "PyYAML<6.1,>=3.10",
-    "botocore==1.34.59",
+    "botocore==1.34.62",
     "colorama<0.4.5,>=0.2.5",
     "docutils<0.17,>=0.10",
     "rsa<4.8,>=3.1.2",
     "s3transfer<0.11.0,>=0.10.0",
 ]
 files = [
-    {file = "awscli-1.32.59-py3-none-any.whl", hash = "sha256:b6290b3a0a54206853f90daf7e8f4a971ffe063fcb80cc475336bde0bab7293a"},
-    {file = "awscli-1.32.59.tar.gz", hash = "sha256:5861be75beecf5bff41efa591c44b8e05d564465490cb8469da5dde06920673e"},
+    {file = "awscli-1.32.62-py3-none-any.whl", hash = "sha256:7645336ef2d465d8991e074535322e22a60ebc97e0cd6aab4ca670962104e3a6"},
+    {file = "awscli-1.32.62.tar.gz", hash = "sha256:f6a5e420f1a4f70fe4577d2c33ffb1071d10b93890f928613dcbeffd49d66098"},
 ]
 
 [[package]]
@@ -428,22 +428,22 @@ files = [
 
 [[package]]
 name = "boto3"
-version = "1.34.59"
+version = "1.34.62"
 requires_python = ">= 3.8"
 summary = "The AWS SDK for Python"
 dependencies = [
-    "botocore<1.35.0,>=1.34.59",
+    "botocore<1.35.0,>=1.34.62",
     "jmespath<2.0.0,>=0.7.1",
     "s3transfer<0.11.0,>=0.10.0",
 ]
 files = [
-    {file = "boto3-1.34.59-py3-none-any.whl", hash = "sha256:004e67b078be58d34469406f93cc8b95bc43becef4bbe44523a0b8e51f84c668"},
-    {file = "boto3-1.34.59.tar.gz", hash = "sha256:162edf182e53c198137a28432a626dba103f787a8f5000ed4758b73ccd203fa0"},
+    {file = "boto3-1.34.62-py3-none-any.whl", hash = "sha256:a464a2fd519a9939357822f0538e7b56023dab26742bcae5131b9aa89603ba91"},
+    {file = "boto3-1.34.62.tar.gz", hash = "sha256:7373e50b97e27f55c5b2a15a095e7bb45a7d962ced4d1468650dced57087c56b"},
 ]
 
 [[package]]
 name = "botocore"
-version = "1.34.59"
+version = "1.34.62"
 requires_python = ">= 3.8"
 summary = "Low-level, data-driven core of boto 3."
 dependencies = [
@@ -452,8 +452,8 @@ dependencies = [
     "urllib3<2.1,>=1.25.4; python_version >= \"3.10\"",
 ]
 files = [
-    {file = "botocore-1.34.59-py3-none-any.whl", hash = "sha256:4bc112dafb1679ab571117593f7656604726a3da0e5ae5bad00ea772fa40e75c"},
-    {file = "botocore-1.34.59.tar.gz", hash = "sha256:24edb4d21d7c97dea0c6c4a80d36b3809b1443a30b0bd5e317d6c319dfac823f"},
+    {file = "botocore-1.34.62-py3-none-any.whl", hash = "sha256:7d215bb6c47e26a2b2b07a39769060c301d15186a302fba12260529870d64d64"},
+    {file = "botocore-1.34.62.tar.gz", hash = "sha256:7e97e7237c50d50850fef0d2cc6c8c42965d236a13abf18b29e5b8bb427514d7"},
 ]
 
 [[package]]
@@ -566,21 +566,18 @@ files = [
 
 [[package]]
 name = "chaostoolkit"
-version = "1.18.0"
+version = "1.19.0"
 requires_python = ">=3.8"
 summary = "Chaos Engineering Toolkit for everyone"
 dependencies = [
-    "chaostoolkit-lib>=1.33",
+    "chaostoolkit-lib>=1.42",
     "click-plugins>=1.1",
     "click>=8.0",
     "importlib-metadata>=6.0",
-    "logzero>=1.5.0",
-    "python-json-logger>=2.0",
-    "pyyaml>=6.0",
-    "requests>=2.28",
+    "pyyaml>=6.0.1",
 ]
 files = [
-    {file = "chaostoolkit-1.18.0-py3-none-any.whl", hash = "sha256:4fe09a9ab4dd6405e41453ee2f545946f07b44d08de827781bb94e22361b732f"},
+    {file = "chaostoolkit-1.19.0-py3-none-any.whl", hash = "sha256:c83e54ead31322f444b708a9d26d1558690ac10043f7768ff06f4c39784d2b57"},
 ]
 
 [[package]]
@@ -595,18 +592,18 @@ files = [
 
 [[package]]
 name = "chaostoolkit-aws"
-version = "0.31.1"
-requires_python = ">=3.7"
-summary = "Chaos Toolkit Extension for AWS"
+version = "0.32.1"
+requires_python = ">=3.8"
+summary = "AWS extension for the Chaos Toolkit"
 dependencies = [
-    "aws-requests-auth",
-    "boto3",
-    "chaostoolkit-lib>=0.13.0",
-    "requests",
+    "aws-requests-auth>=0.4.3",
+    "boto3>=1.34.48",
+    "chaostoolkit-lib>=1.42.0",
+    "requests>=2.31.0",
 ]
 files = [
-    {file = "chaostoolkit-aws-0.31.1.tar.gz", hash = "sha256:50879f3485e1795cc354f2d7c8a65e9cf6d0d3f3b8495b089cb0cba2766d0da6"},
-    {file = "chaostoolkit_aws-0.31.1-py3-none-any.whl", hash = "sha256:129bd8e3a2264118b18cd354b1cbeb1db9847c1aba7a575ab955d4e0ff73d5c3"},
+    {file = "chaostoolkit_aws-0.32.1-py3-none-any.whl", hash = "sha256:af85388d8133fdabca22f536643b5fc8e9b37e282dcb6027e46abffab3796715"},
+    {file = "chaostoolkit_aws-0.32.1.tar.gz", hash = "sha256:f4c28355bc059bf4cc4a74c2445cef9a9009512084a2dd8f9ef806bb1614d4dc"},
 ]
 
 [[package]]
@@ -807,7 +804,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-reliably"
-version = "0.75.0"
+version = "0.76.0"
 requires_python = ">=3.7"
 summary = "Reliably CLI"
 dependencies = [
@@ -822,8 +819,8 @@ dependencies = [
     "slo-generator[cloud_monitoring,datadog,dynatrace,prometheus]>=2.3.4",
 ]
 files = [
-    {file = "chaostoolkit_reliably-0.75.0-py3-none-any.whl", hash = "sha256:3436c18547f533baf58464968dd70eee9d7ceaa26626eb3cf20a4a65e5142d69"},
-    {file = "chaostoolkit_reliably-0.75.0.tar.gz", hash = "sha256:7f258d4eada001c0f1ed92ad051cb3d654596070413a175f85619e2ee2edc2da"},
+    {file = "chaostoolkit_reliably-0.76.0-py3-none-any.whl", hash = "sha256:d4ecb52932369a8c0e789faae4daad5abf49389e1b9345c2df13f548248ea0bb"},
+    {file = "chaostoolkit_reliably-0.76.0.tar.gz", hash = "sha256:dffe95405ef5cb6ba6e296b496043077578323a31fcc0e6ed5818b87677bee9e"},
 ]
 
 [[package]]
@@ -1323,7 +1320,7 @@ files = [
 
 [[package]]
 name = "google-api-python-client"
-version = "2.121.0"
+version = "2.122.0"
 requires_python = ">=3.7"
 summary = "Google API Client Library for Python"
 dependencies = [
@@ -1334,8 +1331,8 @@ dependencies = [
     "uritemplate<5,>=3.0.1",
 ]
 files = [
-    {file = "google-api-python-client-2.121.0.tar.gz", hash = "sha256:df863ece4db8b36ce1053ebd983e43fbc5b664209eed78e82cc84ae56ddac6c0"},
-    {file = "google_api_python_client-2.121.0-py2.py3-none-any.whl", hash = "sha256:bb4da677150dd16c45818620baca8a63208c6f4180a0691ad1c1708b384c10be"},
+    {file = "google-api-python-client-2.122.0.tar.gz", hash = "sha256:77447bf2d6b6ea9e686fd66fc2f12ee7a63e3889b7427676429ebf09fcb5dcf9"},
+    {file = "google_api_python_client-2.122.0-py2.py3-none-any.whl", hash = "sha256:a5953e60394b77b98bcc7ff7c4971ed784b3b693e9a569c176eaccb1549330f2"},
 ]
 
 [[package]]
@@ -1623,30 +1620,30 @@ files = [
 
 [[package]]
 name = "googleapis-common-protos"
-version = "1.62.0"
+version = "1.63.0"
 requires_python = ">=3.7"
 summary = "Common protobufs used in Google APIs"
 dependencies = [
     "protobuf!=3.20.0,!=3.20.1,!=4.21.1,!=4.21.2,!=4.21.3,!=4.21.4,!=4.21.5,<5.0.0.dev0,>=3.19.5",
 ]
 files = [
-    {file = "googleapis-common-protos-1.62.0.tar.gz", hash = "sha256:83f0ece9f94e5672cced82f592d2a5edf527a96ed1794f0bab36d5735c996277"},
-    {file = "googleapis_common_protos-1.62.0-py2.py3-none-any.whl", hash = "sha256:4750113612205514f9f6aa4cb00d523a94f3e8c06c5ad2fee466387dc4875f07"},
+    {file = "googleapis-common-protos-1.63.0.tar.gz", hash = "sha256:17ad01b11d5f1d0171c06d3ba5c04c54474e883b66b949722b4938ee2694ef4e"},
+    {file = "googleapis_common_protos-1.63.0-py2.py3-none-any.whl", hash = "sha256:ae45f75702f7c08b541f750854a678bd8f534a1a6bace6afe975f1d0a82d6632"},
 ]
 
 [[package]]
 name = "googleapis-common-protos"
-version = "1.62.0"
+version = "1.63.0"
 extras = ["grpc"]
 requires_python = ">=3.7"
 summary = "Common protobufs used in Google APIs"
 dependencies = [
-    "googleapis-common-protos==1.62.0",
+    "googleapis-common-protos==1.63.0",
     "grpcio<2.0.0.dev0,>=1.44.0",
 ]
 files = [
-    {file = "googleapis-common-protos-1.62.0.tar.gz", hash = "sha256:83f0ece9f94e5672cced82f592d2a5edf527a96ed1794f0bab36d5735c996277"},
-    {file = "googleapis_common_protos-1.62.0-py2.py3-none-any.whl", hash = "sha256:4750113612205514f9f6aa4cb00d523a94f3e8c06c5ad2fee466387dc4875f07"},
+    {file = "googleapis-common-protos-1.63.0.tar.gz", hash = "sha256:17ad01b11d5f1d0171c06d3ba5c04c54474e883b66b949722b4938ee2694ef4e"},
+    {file = "googleapis_common_protos-1.63.0-py2.py3-none-any.whl", hash = "sha256:ae45f75702f7c08b541f750854a678bd8f534a1a6bace6afe975f1d0a82d6632"},
 ]
 
 [[package]]
@@ -2836,7 +2833,7 @@ files = [
 
 [[package]]
 name = "pydantic"
-version = "2.6.3"
+version = "2.6.4"
 requires_python = ">=3.8"
 summary = "Data validation using Python type hints"
 dependencies = [
@@ -2845,8 +2842,8 @@ dependencies = [
     "typing-extensions>=4.6.1",
 ]
 files = [
-    {file = "pydantic-2.6.3-py3-none-any.whl", hash = "sha256:72c6034df47f46ccdf81869fddb81aade68056003900a8724a4f160700016a2a"},
-    {file = "pydantic-2.6.3.tar.gz", hash = "sha256:e07805c4c7f5c6826e33a1d4c9d47950d7eaf34868e2690f8594d2e30241f11f"},
+    {file = "pydantic-2.6.4-py3-none-any.whl", hash = "sha256:cc46fce86607580867bdc3361ad462bab9c222ef042d3da86f2fb333e1d916c5"},
+    {file = "pydantic-2.6.4.tar.gz", hash = "sha256:b1704e0847db01817624a6b86766967f552dd9dbf3afba4004409f908dcc84e6"},
 ]
 
 [[package]]
@@ -3200,15 +3197,15 @@ files = [
 
 [[package]]
 name = "reliably-cli"
-version = "0.25.2"
+version = "0.26.0"
 requires_python = ">=3.10"
 summary = "Reliably CLI"
 dependencies = [
     "anyio[trio]>=3.6.2",
     "chaostoolkit-addons>=0.4.0",
-    "chaostoolkit-lib>=1.33.1",
+    "chaostoolkit-lib>=1.42.0",
     "chaostoolkit-reliably>=0.22.0",
-    "chaostoolkit>=1.15.0",
+    "chaostoolkit>=1.19.0",
     "httpx[http2]>=0.23.0",
     "orjson>=3.8.10",
     "pydantic-settings>=2.0.0",
@@ -3219,7 +3216,7 @@ dependencies = [
     "typer>=0.6.1",
 ]
 files = [
-    {file = "reliably_cli-0.25.2-py3-none-any.whl", hash = "sha256:1dd0fdb44b67f8a5c8f40b40a7a4c3678a25c16a58f725860e6660319b505a8d"},
+    {file = "reliably_cli-0.26.0-py3-none-any.whl", hash = "sha256:9f23dad4b61c62158b1d98d7fda0b753d0163b491022a324adf475108cd506b6"},
 ]
 
 [[package]]
@@ -3382,12 +3379,12 @@ files = [
 
 [[package]]
 name = "setuptools"
-version = "69.1.1"
+version = "69.2.0"
 requires_python = ">=3.8"
 summary = "Easily download, build, install, upgrade, and uninstall Python packages"
 files = [
-    {file = "setuptools-69.1.1-py3-none-any.whl", hash = "sha256:02fa291a0471b3a18b2b2481ed902af520c69e8ae0919c13da936542754b4c56"},
-    {file = "setuptools-69.1.1.tar.gz", hash = "sha256:5c0806c7d9af348e6dd3777b4f4dbb42c7ad85b190104837488eab9a7c945cf8"},
+    {file = "setuptools-69.2.0-py3-none-any.whl", hash = "sha256:c21c49fb1042386df081cb5d86759792ab89efca84cf114889191cd09aacc80c"},
+    {file = "setuptools-69.2.0.tar.gz", hash = "sha256:0ff4183f8f42cd8fa3acea16c45205521a4ef28f73c6391d8a25e92893134f2e"},
 ]
 
 [[package]]
@@ -3768,12 +3765,12 @@ files = [
 
 [[package]]
 name = "zipp"
-version = "3.17.0"
+version = "3.18.0"
 requires_python = ">=3.8"
 summary = "Backport of pathlib-compatible object wrapper for zip files"
 files = [
-    {file = "zipp-3.17.0-py3-none-any.whl", hash = "sha256:0e923e726174922dce09c53c59ad483ff7bbb8e572e00c7f7c46b88556409f31"},
-    {file = "zipp-3.17.0.tar.gz", hash = "sha256:84e64a1c28cf7e91ed2078bb8cc8c259cb19b76942096c8d7b84947690cabaf0"},
+    {file = "zipp-3.18.0-py3-none-any.whl", hash = "sha256:c1bb803ed69d2cce2373152797064f7e79bc43f0a3748eb494096a867e0ebf79"},
+    {file = "zipp-3.18.0.tar.gz", hash = "sha256:df8d042b02765029a09b157efd8e820451045890acc30f8e37dd2f94a060221f"},
 ]
 
 [[package]]
