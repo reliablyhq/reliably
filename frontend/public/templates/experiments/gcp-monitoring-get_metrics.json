@@ -26,8 +26,8 @@
           "key": "metric_labels_filters",
           "help": "",
           "placeholder": null,
-          "default": null,
-          "type": "object",
+          "default": "",
+          "type": "string",
           "required": false
         },
         {
@@ -35,8 +35,8 @@
           "key": "resource_labels_filters",
           "help": "",
           "placeholder": null,
-          "default": null,
-          "type": "object",
+          "default": "",
+          "type": "string",
           "required": false
         },
         {
@@ -114,12 +114,14 @@
         "metric_labels_filters": {
           "type": "env",
           "key": "RELIABLY_PARAM_METRIC_LABELS_FILTERS",
-          "env_var_type": "json"
+          "default": "",
+          "env_var_type": "str"
         },
         "resource_labels_filters": {
           "type": "env",
           "key": "RELIABLY_PARAM_RESOURCE_LABELS_FILTERS",
-          "env_var_type": "json"
+          "default": "",
+          "env_var_type": "str"
         },
         "end_time": {
           "type": "env",

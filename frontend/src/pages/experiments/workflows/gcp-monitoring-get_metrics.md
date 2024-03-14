@@ -52,8 +52,8 @@ type: probe
 | Name                    | Type    | Default | Required | Title               | Description                               |
 | ----------------------- | ------- | ------- | -------- | ------------------- | ----------------------------------------- |
 | **metric_type**         | string  |         | Yes      | Type         | The metric type |
-| **metric_labels_filters** | mapping | null | No       | Metrics Labels Filter | |
-| **resource_labels_filters** | mapping | null | No       | Resource Labels Filter| |
+| **metric_labels_filters** | string |  | No       | Metrics Labels Filter | |
+| **resource_labels_filters** | string |  | No       | Resource Labels Filter| |
 | **end_time** | string | now    | No       | End Time |  |
 | **window** | string | 5 minutes    | No       | Window |  |
 | **aligner** | integer | 0    | No       | Aligner |  |
