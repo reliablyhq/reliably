@@ -13,7 +13,7 @@ layout: src/layouts/ActivityLayout.astro
 | **Type**   | probe               |
 | **Module** | chaosgcp.lb.probes |
 | **Name**   | get_backend_service_health     |
-| **Return** | mapping              |
+| **Return** | list              |
 
 **Usage**
 
@@ -63,6 +63,6 @@ def get_backend_service_health(
     region: str = None,
     configuration: Configuration = None,
     secrets: Secrets = None,
-) -> Dict[str, Any]:
+) -> List[Dict[str, Any]]:
     pass
 ```
