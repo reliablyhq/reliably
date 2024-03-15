@@ -26,7 +26,11 @@ JSON
   "provider": {
     "type": "python",
     "module": "chaosgcp.monitoring.probes",
-    "func": "run_mql_query"
+    "func": "run_mql_query",
+    "arguments": {
+      "project": "",
+      "mql": ""
+    }
   }
 }
 ```
@@ -36,6 +40,9 @@ YAML
 ```yaml
 name: run-mql-query
 provider:
+  arguments:
+    mql: ''
+    project: ''
   func: run_mql_query
   module: chaosgcp.monitoring.probes
   type: python
@@ -56,7 +63,6 @@ def run_mql_query(
         project: str,
         mql: str,
         configuration: Dict[str, Dict[str, str]] = None,
-        secrets: Dict[str, Dict[str, str]] = None
-) -> List[Dict[str, Any]]:
+        secrets: Dict[str, Dict[str, str]] = None) -> List[Dict[str, Any]]:
     pass
 ```
