@@ -11,7 +11,17 @@
     "provider": "chaostoolkit",
     "type": "experiment",
     "schema": {
-      "configuration": []
+      "configuration": [
+        {
+          "title": "Label Selector",
+          "key": "label_selector",
+          "help": "Target a subset of all the nodes only",
+          "placeholder": null,
+          "default": "",
+          "type": "string",
+          "required": false
+        }
+      ]
     },
     "template": {
       "version": "1.0.0",
@@ -22,7 +32,14 @@
         "Node",
         "Kubernetes"
       ],
-      "configuration": {},
+      "configuration": {
+        "label_selector": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_LABEL_SELECTOR",
+          "default": "",
+          "env_var_type": "str"
+        }
+      },
       "extensions": [],
       "method": [
         {
@@ -33,7 +50,9 @@
             "type": "python",
             "module": "chaosk8s.node.probes",
             "func": "get_all_node_status_conditions",
-            "arguments": {}
+            "arguments": {
+              "label_selector": "${label_selector}"
+            }
           }
         }
       ]

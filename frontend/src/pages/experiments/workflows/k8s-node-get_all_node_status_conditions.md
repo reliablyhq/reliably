@@ -46,6 +46,7 @@ type: probe
 
 | Name          | Type   | Default   | Required | Title         | Description                                 |
 | ------------- | ------ | --------- | -------- | ------------- | ------------------------------------------- |
+| **label_selector** | string |     | No       | Label Selector | Target a subset of all the nodes only      |
 
 Retrieve all nodes conditions and statuses.
 
@@ -53,6 +54,7 @@ Retrieve all nodes conditions and statuses.
 
 ```python
 def get_all_node_status_conditions(
+        label_selector: str = None,
         configuration: Dict[str, Dict[str, str]] = None,
         secrets: Dict[str, Dict[str, str]] = None) -> List[Dict[str, str]]:
     pass
