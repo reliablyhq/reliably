@@ -204,20 +204,20 @@ files = [
 
 [[package]]
 name = "awscli"
-version = "1.32.63"
-requires_python = ">= 3.8"
+version = "1.32.68"
+requires_python = ">=3.8"
 summary = "Universal Command Line Environment for AWS."
 dependencies = [
     "PyYAML<6.1,>=3.10",
-    "botocore==1.34.63",
+    "botocore==1.34.68",
     "colorama<0.4.5,>=0.2.5",
     "docutils<0.17,>=0.10",
     "rsa<4.8,>=3.1.2",
     "s3transfer<0.11.0,>=0.10.0",
 ]
 files = [
-    {file = "awscli-1.32.63-py3-none-any.whl", hash = "sha256:e40fd088c2239250578224bae8d628886aa440b72107df37ea9582c73aaa0905"},
-    {file = "awscli-1.32.63.tar.gz", hash = "sha256:9987d2d43c51684dd26bbee2152a78268169c29c23c07c091c6eba1c9f049ff4"},
+    {file = "awscli-1.32.68-py3-none-any.whl", hash = "sha256:782e12b2cd143368493f91d6bd877fb4ee61fab558f24b359e87319a03b39b34"},
+    {file = "awscli-1.32.68.tar.gz", hash = "sha256:af18c4bcbeeccdd7acac91331353a17e569aeb133008521119a21e8dcd000cda"},
 ]
 
 [[package]]
@@ -320,8 +320,8 @@ files = [
 
 [[package]]
 name = "azure-mgmt-netapp"
-version = "11.0.0"
-requires_python = ">=3.7"
+version = "12.0.0"
+requires_python = ">=3.8"
 summary = "Microsoft Azure NetApp Files Management Client Library for Python"
 dependencies = [
     "azure-common~=1.1",
@@ -329,8 +329,8 @@ dependencies = [
     "isodate<1.0.0,>=0.6.1",
 ]
 files = [
-    {file = "azure-mgmt-netapp-11.0.0.tar.gz", hash = "sha256:d34703147a5a11c89140b1ccf8ab77b8eb70fe078e9f9fa89eb63b95abfa11e5"},
-    {file = "azure_mgmt_netapp-11.0.0-py3-none-any.whl", hash = "sha256:8cb549a066e09beb58c51dd173a6638ebc5b51c0dc475fdcab56f8476d9b4f05"},
+    {file = "azure-mgmt-netapp-12.0.0.tar.gz", hash = "sha256:6c2ec767321e50ae04e87710820b81fec0ebd46d643e44bf038df167aa41a72c"},
+    {file = "azure_mgmt_netapp-12.0.0-py3-none-any.whl", hash = "sha256:2eefd8337ea37c9b14d74cbada69d34b300a93df76626e3edcef29e76c3695d1"},
 ]
 
 [[package]]
@@ -428,23 +428,23 @@ files = [
 
 [[package]]
 name = "boto3"
-version = "1.34.63"
-requires_python = ">= 3.8"
+version = "1.34.68"
+requires_python = ">=3.8"
 summary = "The AWS SDK for Python"
 dependencies = [
-    "botocore<1.35.0,>=1.34.63",
+    "botocore<1.35.0,>=1.34.68",
     "jmespath<2.0.0,>=0.7.1",
     "s3transfer<0.11.0,>=0.10.0",
 ]
 files = [
-    {file = "boto3-1.34.63-py3-none-any.whl", hash = "sha256:617174f9051b564a57fb1079186ad15db6519ab3bb0d1fb22cb54767b0c4f46e"},
-    {file = "boto3-1.34.63.tar.gz", hash = "sha256:e14f3866f6f372aadc5457ff9a052a45d9e2dd93466122ba86cdd5351cfeafaf"},
+    {file = "boto3-1.34.68-py3-none-any.whl", hash = "sha256:14f1e23b3f83ec365628a6ef849f1038b4c7338c4fabff159007c711b8147efc"},
+    {file = "boto3-1.34.68.tar.gz", hash = "sha256:00a7cff4887e8a46c8b2ce438f33d5f87cf7812f303227adc0266f28338af6d5"},
 ]
 
 [[package]]
 name = "botocore"
-version = "1.34.63"
-requires_python = ">= 3.8"
+version = "1.34.68"
+requires_python = ">=3.8"
 summary = "Low-level, data-driven core of boto 3."
 dependencies = [
     "jmespath<2.0.0,>=0.7.1",
@@ -452,8 +452,8 @@ dependencies = [
     "urllib3!=2.2.0,<3,>=1.25.4; python_version >= \"3.10\"",
 ]
 files = [
-    {file = "botocore-1.34.63-py3-none-any.whl", hash = "sha256:8a6cbc3a5c5988725c00815f8f7f6baf81980b19d9a2ee414b031e726759dba9"},
-    {file = "botocore-1.34.63.tar.gz", hash = "sha256:2237743fc3ed68319bc358b451e7c13a02110242b1522b839806fd64fcee45fb"},
+    {file = "botocore-1.34.68-py3-none-any.whl", hash = "sha256:3ad0ec67f78beecc039c3c31c93a83181e30b6f789261bdbb9f5c8e8dc551812"},
+    {file = "botocore-1.34.68.tar.gz", hash = "sha256:e7ae9d69cc3e7b31d926e6a1a9ae673ba02da263e35cf12ff2bae35a21755cc6"},
 ]
 
 [[package]]
@@ -582,12 +582,14 @@ files = [
 
 [[package]]
 name = "chaostoolkit-addons"
-version = "0.9.0"
-requires_python = ">=3.7"
+version = "0.11.0"
+requires_python = ">=3.8"
 summary = "Addons for your Chaos Toolkit experiments"
+dependencies = [
+    "chaostoolkit-lib>=1.42.1",
+]
 files = [
-    {file = "chaostoolkit-addons-0.9.0.tar.gz", hash = "sha256:7388479ae6bda452a18097626b141dd61b0714315540f8ce98ab7ed5a1f53218"},
-    {file = "chaostoolkit_addons-0.9.0-py2.py3-none-any.whl", hash = "sha256:4c0c4347acdf807c22d1636a4a8434a1f48cec9cecbfcdaafda7fcb65b3b3382"},
+    {file = "chaostoolkit_addons-0.11.0-py3-none-any.whl", hash = "sha256:2ffbb3b85fee15ee32838cc898254782b300db15abc3a39cfa15ad166a61e6f9"},
 ]
 
 [[package]]
@@ -722,19 +724,17 @@ files = [
 
 [[package]]
 name = "chaostoolkit-kubernetes"
-version = "0.35.0"
-requires_python = ">=3.7"
+version = "0.37.0"
+requires_python = ">=3.8"
 summary = "Chaos Toolkit Extension for Kubernetes"
 dependencies = [
-    "chaostoolkit-lib>=1.30",
-    "dateparser",
-    "kubernetes",
-    "logzero",
-    "pyyaml",
+    "chaostoolkit-lib>=1.42.1",
+    "dateparser>=1.2.0",
+    "kubernetes>=29.0.0",
+    "pyyaml>=6.0.1",
 ]
 files = [
-    {file = "chaostoolkit-kubernetes-0.35.0.tar.gz", hash = "sha256:7f3aeab29062b71d7e573f692032634bf59ee4c41695586b26fd12e3936bb27a"},
-    {file = "chaostoolkit_kubernetes-0.35.0-py3-none-any.whl", hash = "sha256:ed3e4e9193d37bb1386028755b7bfce33a219d1f93f93e449ed991242c3c7ffa"},
+    {file = "chaostoolkit_kubernetes-0.37.0-py3-none-any.whl", hash = "sha256:3719ce5d816150ac19e9c1ecbecc5e7a403baae4218e9069fa99a48527d5bcca"},
 ]
 
 [[package]]
@@ -804,8 +804,8 @@ files = [
 
 [[package]]
 name = "chaostoolkit-reliably"
-version = "0.77.0"
-requires_python = ">=3.7"
+version = "0.78.0"
+requires_python = ">=3.8"
 summary = "Reliably CLI"
 dependencies = [
     "boltons>=23.0.0",
@@ -819,8 +819,8 @@ dependencies = [
     "slo-generator[cloud_monitoring,datadog,dynatrace,prometheus]>=2.3.4",
 ]
 files = [
-    {file = "chaostoolkit_reliably-0.77.0-py3-none-any.whl", hash = "sha256:166b3c235d2686599d1495456a20560e64a1e5c59b5f9631b989a7c70930e230"},
-    {file = "chaostoolkit_reliably-0.77.0.tar.gz", hash = "sha256:7e59b0f5b1eee681be75d29c1552166aca924a0ea44387e13e10ef419c97441e"},
+    {file = "chaostoolkit_reliably-0.78.0-py3-none-any.whl", hash = "sha256:2e73648c6bb444e49d7bc75e5db22cb6e0142848fb9267d6d9063181c7577971"},
+    {file = "chaostoolkit_reliably-0.78.0.tar.gz", hash = "sha256:061b4cfd393ae01d039f1a3cabdaed8fb41f6a019b067a6cce0346b4aff42a9a"},
 ]
 
 [[package]]
@@ -1286,41 +1286,42 @@ files = [
 
 [[package]]
 name = "google-api-core"
-version = "2.17.1"
+version = "2.18.0"
 requires_python = ">=3.7"
 summary = "Google API client core library"
 dependencies = [
     "google-auth<3.0.dev0,>=2.14.1",
     "googleapis-common-protos<2.0.dev0,>=1.56.2",
+    "proto-plus<2.0.0dev,>=1.22.3",
     "protobuf!=3.20.0,!=3.20.1,!=4.21.0,!=4.21.1,!=4.21.2,!=4.21.3,!=4.21.4,!=4.21.5,<5.0.0.dev0,>=3.19.5",
     "requests<3.0.0.dev0,>=2.18.0",
 ]
 files = [
-    {file = "google-api-core-2.17.1.tar.gz", hash = "sha256:9df18a1f87ee0df0bc4eea2770ebc4228392d8cc4066655b320e2cfccb15db95"},
-    {file = "google_api_core-2.17.1-py3-none-any.whl", hash = "sha256:610c5b90092c360736baccf17bd3efbcb30dd380e7a6dc28a71059edb8bd0d8e"},
+    {file = "google-api-core-2.18.0.tar.gz", hash = "sha256:62d97417bfc674d6cef251e5c4d639a9655e00c45528c4364fbfebb478ce72a9"},
+    {file = "google_api_core-2.18.0-py3-none-any.whl", hash = "sha256:5a63aa102e0049abe85b5b88cb9409234c1f70afcda21ce1e40b285b9629c1d6"},
 ]
 
 [[package]]
 name = "google-api-core"
-version = "2.17.1"
+version = "2.18.0"
 extras = ["grpc"]
 requires_python = ">=3.7"
 summary = "Google API client core library"
 dependencies = [
-    "google-api-core==2.17.1",
+    "google-api-core==2.18.0",
     "grpcio-status<2.0.dev0,>=1.33.2",
     "grpcio-status<2.0.dev0,>=1.49.1; python_version >= \"3.11\"",
     "grpcio<2.0dev,>=1.33.2",
     "grpcio<2.0dev,>=1.49.1; python_version >= \"3.11\"",
 ]
 files = [
-    {file = "google-api-core-2.17.1.tar.gz", hash = "sha256:9df18a1f87ee0df0bc4eea2770ebc4228392d8cc4066655b320e2cfccb15db95"},
-    {file = "google_api_core-2.17.1-py3-none-any.whl", hash = "sha256:610c5b90092c360736baccf17bd3efbcb30dd380e7a6dc28a71059edb8bd0d8e"},
+    {file = "google-api-core-2.18.0.tar.gz", hash = "sha256:62d97417bfc674d6cef251e5c4d639a9655e00c45528c4364fbfebb478ce72a9"},
+    {file = "google_api_core-2.18.0-py3-none-any.whl", hash = "sha256:5a63aa102e0049abe85b5b88cb9409234c1f70afcda21ce1e40b285b9629c1d6"},
 ]
 
 [[package]]
 name = "google-api-python-client"
-version = "2.122.0"
+version = "2.123.0"
 requires_python = ">=3.7"
 summary = "Google API Client Library for Python"
 dependencies = [
@@ -1331,13 +1332,13 @@ dependencies = [
     "uritemplate<5,>=3.0.1",
 ]
 files = [
-    {file = "google-api-python-client-2.122.0.tar.gz", hash = "sha256:77447bf2d6b6ea9e686fd66fc2f12ee7a63e3889b7427676429ebf09fcb5dcf9"},
-    {file = "google_api_python_client-2.122.0-py2.py3-none-any.whl", hash = "sha256:a5953e60394b77b98bcc7ff7c4971ed784b3b693e9a569c176eaccb1549330f2"},
+    {file = "google-api-python-client-2.123.0.tar.gz", hash = "sha256:a17226b02f71de581afe045437b441844110a9cd91580b73549d41108cf1b9f0"},
+    {file = "google_api_python_client-2.123.0-py2.py3-none-any.whl", hash = "sha256:1c2bcaa846acf5bac4d6f244d8373d4de9de73d64eb6e77b56767ab4cf681419"},
 ]
 
 [[package]]
 name = "google-auth"
-version = "2.28.2"
+version = "2.29.0"
 requires_python = ">=3.7"
 summary = "Google Authentication Library"
 dependencies = [
@@ -1346,8 +1347,8 @@ dependencies = [
     "rsa<5,>=3.1.4",
 ]
 files = [
-    {file = "google-auth-2.28.2.tar.gz", hash = "sha256:80b8b4969aa9ed5938c7828308f20f035bc79f9d8fb8120bf9dc8db20b41ba30"},
-    {file = "google_auth-2.28.2-py2.py3-none-any.whl", hash = "sha256:9fd67bbcd40f16d9d42f950228e9cf02a2ded4ae49198b27432d0cded5a74c38"},
+    {file = "google-auth-2.29.0.tar.gz", hash = "sha256:672dff332d073227550ffc7457868ac4218d6c500b155fe6cc17d2b13602c360"},
+    {file = "google_auth-2.29.0-py2.py3-none-any.whl", hash = "sha256:d452ad095688cd52bae0ad6fafe027f6a6d6f560e810fec20914e17a09526415"},
 ]
 
 [[package]]
@@ -1530,7 +1531,7 @@ files = [
 
 [[package]]
 name = "google-cloud-storage"
-version = "2.15.0"
+version = "2.16.0"
 requires_python = ">=3.7"
 summary = "Google Cloud Storage API client library"
 dependencies = [
@@ -1542,8 +1543,8 @@ dependencies = [
     "requests<3.0.0dev,>=2.18.0",
 ]
 files = [
-    {file = "google-cloud-storage-2.15.0.tar.gz", hash = "sha256:7560a3c48a03d66c553dc55215d35883c680fe0ab44c23aa4832800ccc855c74"},
-    {file = "google_cloud_storage-2.15.0-py2.py3-none-any.whl", hash = "sha256:5d9237f88b648e1d724a0f20b5cde65996a37fe51d75d17660b1404097327dd2"},
+    {file = "google-cloud-storage-2.16.0.tar.gz", hash = "sha256:dda485fa503710a828d01246bd16ce9db0823dc51bbca742ce96a6817d58669f"},
+    {file = "google_cloud_storage-2.16.0-py2.py3-none-any.whl", hash = "sha256:91a06b96fb79cf9cdfb4e759f178ce11ea885c79938f89590344d079305f5852"},
 ]
 
 [[package]]
@@ -1982,7 +1983,7 @@ files = [
 
 [[package]]
 name = "locust"
-version = "2.24.0"
+version = "2.24.1"
 requires_python = ">=3.8"
 summary = "Developer friendly load testing framework"
 dependencies = [
@@ -2002,8 +2003,8 @@ dependencies = [
     "tomli>=1.1.0; python_version < \"3.11\"",
 ]
 files = [
-    {file = "locust-2.24.0-py3-none-any.whl", hash = "sha256:1b6b878b4fd0108fec956120815e69775d2616c8f4d1e9f365c222a7a5c17d9a"},
-    {file = "locust-2.24.0.tar.gz", hash = "sha256:6cffa378d995244a7472af6be1d6139331f19aee44e907deee73e0281252804d"},
+    {file = "locust-2.24.1-py3-none-any.whl", hash = "sha256:7f6ed4dc289aad66c304582e6d25e4de5d7c3b175b580332442ab2be35b9d916"},
+    {file = "locust-2.24.1.tar.gz", hash = "sha256:094161d44d94839bf1120fd7898b7abb9c143833743ba7c096beb470a236b9a7"},
 ]
 
 [[package]]
@@ -2099,8 +2100,8 @@ files = [
 
 [[package]]
 name = "msal"
-version = "1.27.0"
-requires_python = ">=2.7"
+version = "1.28.0"
+requires_python = ">=3.7"
 summary = "The Microsoft Authentication Library (MSAL) for Python library enables your app to access the Microsoft Cloud by supporting authentication of users with Microsoft Azure Active Directory accounts (AAD) and Microsoft Accounts (MSA) using industry standard OAuth2 and OpenID Connect."
 dependencies = [
     "PyJWT[crypto]<3,>=1.0.0",
@@ -2108,8 +2109,8 @@ dependencies = [
     "requests<3,>=2.0.0",
 ]
 files = [
-    {file = "msal-1.27.0-py2.py3-none-any.whl", hash = "sha256:572d07149b83e7343a85a3bcef8e581167b4ac76befcbbb6eef0c0e19643cdc0"},
-    {file = "msal-1.27.0.tar.gz", hash = "sha256:3109503c038ba6b307152b0e8d34f98113f2e7a78986e28d0baf5b5303afda52"},
+    {file = "msal-1.28.0-py3-none-any.whl", hash = "sha256:3064f80221a21cd535ad8c3fafbb3a3582cd9c7e9af0bb789ae14f726a0ca99b"},
+    {file = "msal-1.28.0.tar.gz", hash = "sha256:80bbabe34567cb734efd2ec1869b2d98195c927455369d8077b3c542088c5c9d"},
 ]
 
 [[package]]
@@ -3198,7 +3199,7 @@ files = [
 
 [[package]]
 name = "reliably-cli"
-version = "0.26.0"
+version = "0.27.0"
 requires_python = ">=3.10"
 summary = "Reliably CLI"
 dependencies = [
@@ -3217,7 +3218,7 @@ dependencies = [
     "typer>=0.6.1",
 ]
 files = [
-    {file = "reliably_cli-0.26.0-py3-none-any.whl", hash = "sha256:9f23dad4b61c62158b1d98d7fda0b753d0163b491022a324adf475108cd506b6"},
+    {file = "reliably_cli-0.27.0-py3-none-any.whl", hash = "sha256:40f2307df18626aede001e2c0279c9e27c160a7a5bf38feb35385249ce54bfe0"},
 ]
 
 [[package]]
