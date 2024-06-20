@@ -43,6 +43,10 @@ resource "google_service_account" "release_checher_sa" {
 }
 
 resource "google_cloudfunctions2_function" "relchecker" {
+  depends_on = [
+    google_service_account.release_checher_sa
+  ]
+
   name        = "ctk-release-checker"
   location    = var.google_region
   description = "Release checker for the Chaos Toolkit"
@@ -77,6 +81,10 @@ resource "google_cloudfunctions2_function" "relchecker" {
 }
 
 resource "google_cloud_run_service_iam_member" "public_access" {
+  depends_on = [
+    google_cloudfunctions2_function.relchecker
+  ]
+
   location = google_cloudfunctions2_function.relchecker.location
   service  = google_cloudfunctions2_function.relchecker.name
   role     = "roles/run.invoker"
