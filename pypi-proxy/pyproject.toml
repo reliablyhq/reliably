@@ -31,8 +31,8 @@ license = {text = "Commercial"}
 
 [project.optional-dependencies]
 migrations = [
-    "psycopg2>=2.9.6",
     "alembic>=1.11.1",
+    "psycopg2-binary>=2.9.9",
 ]
 
 [project.urls]
