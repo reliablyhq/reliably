@@ -15,7 +15,7 @@ RUN apt-get update && \
     apt-get install -y python3.11 python3.11-dev python3-pip python3.11-venv && \
     curl -sSL https://raw.githubusercontent.com/pdm-project/pdm/main/install-pdm.py | python3 - && \
     export PATH=/root/.local/bin:$PATH && \
-    pdm config python.use_venv true && \
+    pdm venv create `which python3.11` && \
     pdm install -v --prod -G gcp -G bot_slack --no-lock --no-editable && \
     chown --recursive svc:svc /home/svc && \
     apt-get remove -y build-essential git gcc && \

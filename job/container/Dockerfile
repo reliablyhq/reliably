@@ -12,7 +12,7 @@ RUN apt-get update && \
     export PATH="$PATH:/root/.local/bin" && \
     pdm self update && \
     cd /home/svc/ && \
-    pdm venv create  && \
+    pdm venv create `which python3.11` && \
     pdm use .venv && \
     pdm install -v --no-editable --no-self && \
     chown --recursive svc:svc /home/svc/.venv  && \
