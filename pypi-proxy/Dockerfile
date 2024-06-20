@@ -1,4 +1,4 @@
-FROM ubuntu:rolling AS build-venv
+FROM ubuntu:23.10 AS build-venv
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -11,7 +11,6 @@ COPY reliably_proxy/ /home/svc/reliably_proxy
 RUN apt-get update && \
     apt-get install -y --no-install-recommends build-essential curl libpq-dev gcc && \
     apt-get install -y python3.11 python3.11-dev python3-pip python3.11-venv && \
-    export PDM_VERSION=2.7.4 && \
     curl -sSL https://raw.githubusercontent.com/pdm-project/pdm/main/install-pdm.py | python3 - && \
     export PATH=/root/.local/bin:$PATH && \
     pdm config python.use_venv true && \
@@ -20,7 +19,7 @@ RUN apt-get update && \
     apt-get remove -y build-essential gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
-FROM ubuntu:rolling
+FROM ubuntu:23.10
 
 LABEL org.opencontainers.image.authors="Sylvain Hellegouarch <sylvain@reliably.com>"
 LABEL org.opencontainers.image.vendor="Reliably"
