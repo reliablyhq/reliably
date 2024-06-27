@@ -1,7 +1,7 @@
 from typing import Any, List, Literal
 
 from lueur.rules import iter_resource
-from lueur.serializer import to_string
+from lueur.serializer import serialize
 from pydantic import UUID4
 
 from reliably_app.environment.schemas import Environment
@@ -35,5 +35,5 @@ async def generate_snapshot(
 
 
 def query_snapshot(snapshot: Snapshot, path: str) -> List[Any]:
-    serialized = to_string(snapshot.snapshot)
+    serialized = serialize(snapshot.snapshot)
     return list(m.value for m in iter_resource(serialized, path))
