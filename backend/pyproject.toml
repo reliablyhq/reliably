@@ -53,6 +53,7 @@ dependencies = [
     "magentic>=0.11.1",
     "lueur>=0.1.0",
     "python-jsonpath>=1.1.1",
+    "msgspec>=0.18.6",
 ]
 
 [project.license]
@@ -231,6 +232,7 @@ DEP002 = [
     "keyrings-google-artifactregistry-auth",
     "Secweb",
     "aiohttp",
+    "python-jsonpath",
 ]
 DEP003 = [
     "starlette",
