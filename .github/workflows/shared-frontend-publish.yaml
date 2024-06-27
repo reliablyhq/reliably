@@ -18,28 +18,28 @@ on:
 jobs:
   build_and_push:
     name: build and push
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: ${{ inputs.PROJECT_ENV }}
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
       with:
         fetch-depth: 0
     - name: Set up GCP Authentication
       id: auth
-      uses: google-github-actions/auth@v1
+      uses: google-github-actions/auth@v2
       with:
         project_id: ${{ secrets.RELIABLY_PROJECT_ID }}
         credentials_json: ${{ secrets.GCP_SA_KEY }}
         export_environment_variables: true
     - name: Set up Cloud SDK
-      uses: google-github-actions/setup-gcloud@v1
+      uses: google-github-actions/setup-gcloud@v2
     - name: set up Docker Buildx
-      uses: docker/setup-buildx-action@v2
+      uses: docker/setup-buildx-action@v3
     - name: configure docker
       run: gcloud auth configure-docker europe-docker.pkg.dev,us-docker.pkg.dev
     - name: meta for the frontend image
       id: meta_frontend
-      uses: docker/metadata-action@v4
+      uses: docker/metadata-action@v5
       with:
         flavor: |
           prefix=
