@@ -5,11 +5,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from reliably_app import account, agent, organization
+from reliably_app import account, agent, environment, integration, organization
 from reliably_app.dependencies.auth import with_user_in_org
 from reliably_app.dependencies.database import get_db
 from reliably_app.dependencies.org import valid_org
 from reliably_app.snapshot import crud, models, schemas, validators
+from reliably_app.snapshot.tasks import generate_snapshot, query_snapshot
 
 __all__ = ["router"]
 
@@ -68,9 +69,9 @@ async def latest_snaphot(
     "/current",
     response_model=List[Any],
     status_code=status.HTTP_200_OK,
-    description="Get current values for an argument name",
+    description="Query the latest snapshot",
     tags=["Snapshot"],
-    summary="Get current values for an argument name",
+    summary="Query the latest snapshot",
     responses={
         status.HTTP_200_OK: {
             "model": List[Any],
@@ -78,17 +79,16 @@ async def latest_snaphot(
         }
     },
 )
-async def current_arg_values(
-    provider: str = Query(),
-    resource_type: str = Query(),
-    resource_name: str | None = Query(None),
-    argname: str = Query(),
+async def current_resource_value(
+    path: str = Query(),
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> List[Any]:
-    return await crud.get_snapshot_item_values(
-        db, org.id, provider, resource_type, argname, resource_name  # type: ignore
-    )
+    snapshot = await crud.get_latest_snapshot(db, org.id)  # type: ignore
+    if not snapshot:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    return query_snapshot(snapshot, path)
 
 
 @router.post(
@@ -106,16 +106,34 @@ async def current_arg_values(
     },
 )
 async def create(
-    snapshot: schemas.SnapshotCreate,
+    create: schemas.SnapshotCreate,
     user: account.models.User = Depends(with_user_in_org),
     org: organization.models.Organization = Depends(valid_org),
     db: AsyncSession = Depends(get_db),
 ) -> models.Snapshot:
-    if snapshot.agent_id:
-        await agent.validators.valid_agent(snapshot.agent_id, org, db)
+    if create.agent_id:
+        await agent.validators.valid_agent(create.agent_id, org, db)
+
+    integration_id = create.integration_id
+
+    intg = await integration.crud.get_integration(db, integration_id)
+    if not intg:  # pragma: no cover
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+
+    intg = integration.schemas.Integration.model_validate(
+        intg, from_attributes=True
+    )
+    env = await environment.crud.get_environment(db, intg.environment_id)
+    e = environment.schemas.Environment.model_validate(
+        env, from_attributes=True
+    )
+
+    snapshot = await generate_snapshot(
+        intg.vendor, environment=e, org_id=org.id, user_id=user.id
+    )
 
     return await crud.create_snapshot(
-        db, org.id, user.id, snapshot.agent_id, snapshot.snapshot  # type: ignore
+        db, org.id, user.id, snapshot.agent_id, snapshot  # type: ignore
     )
 
 

@@ -1,16 +1,8 @@
-from typing import Any, List, cast
+from typing import List, cast
 
 import orjson
 from pydantic import UUID4
-from sqlalchemy import (
-    cast as sa_cast,
-    delete,
-    desc,
-    func,
-    literal_column,
-    select,
-)
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import delete, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from reliably_app.snapshot import models, schemas
@@ -30,13 +22,13 @@ async def create_snapshot(
     org_id: UUID4,
     user_id: UUID4,
     agent_id: UUID4 | None,
-    snapshot: schemas.SnapshotState,
+    snapshot: schemas.SnapshotBase,
 ) -> models.Snapshot:
     db_snapshot = models.Snapshot(
         org_id=str(org_id),
         user_id=str(user_id),
         agent_id=str(agent_id) if agent_id else None,
-        snapshot=orjson.loads(snapshot.json()),
+        snapshot=orjson.loads(snapshot.snapshot.model_dump_json()),
     )
     db.add(db_snapshot)
     await db.commit()
@@ -105,44 +97,3 @@ async def does_snapshot_belong_to_org(
         .where(models.Snapshot.org_id == str(org_id))
     )
     return result.scalar() is not None
-
-
-async def get_snapshot_item_values(
-    db: AsyncSession,
-    org_id: UUID4,
-    target: str,
-    resource_type: str,
-    argument_name: str,
-    resource_name: str | None = None,
-) -> List[Any]:
-    p = "'$ ? (@.provider == $provider).resources[*] ? (@.meta.type == $resource_type).spec[*] ? (@.argument_name == $argname).value'::jsonpath"  # noqa
-    if resource_name is not None:
-        p = "'$ ? (@.provider == $provider).resources[*] ? ((@.meta.type == $resource_type) || (@.meta.name == $resource_name)).spec[*] ? (@.argument_name == $argname).value'::jsonpath"  # noqa
-
-    q = select(
-        [
-            func.jsonb_path_query(
-                sa_cast(models.Snapshot.snapshot, JSONB),
-                literal_column(p),
-                sa_cast(  # type: ignore
-                    {
-                        "provider": target,  # noqa
-                        "resource_type": resource_type,  # noqa
-                        "resource_name": resource_name,  # noqa
-                        "argname": argument_name,  # noqa
-                    },
-                    JSONB,
-                ),
-            )
-        ]
-    ).where(
-        models.Snapshot.id
-        == select(models.Snapshot.id)
-        .where(models.Snapshot.org_id == str(org_id))
-        .order_by(desc(models.Snapshot.created_date))
-        .limit(1)
-    )
-
-    results = await db.execute(q)
-
-    return results.scalars().all()

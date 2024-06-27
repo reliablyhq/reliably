@@ -1,15 +1,23 @@
+import json
 from copy import deepcopy
 from datetime import datetime, timedelta
 from typing import Any, Dict
+from unittest.mock import patch
 
 import pytest
+import trustme
 from faker import Faker
 from httpx import AsyncClient
+from lueur.models import Discovery, Meta
+
+ca = trustme.CA()
+server_cert = ca.issue_cert("example.com")
 
 
 @pytest.mark.anyio
+@patch("reliably_app.snapshot.tasks.snapshot_gcp.explore", autospec=True)
 async def test_experiment_generation(
-    client: AsyncClient, authed: None, fake: Faker
+    explore_gcp, client: AsyncClient, authed: None, fake: Faker
 ):
     org = await create_org(client, authed, fake)
     org_id = org["id"]
@@ -18,7 +26,7 @@ async def test_experiment_generation(
     agent_id = agent["id"]
 
     await create_catalog(client, authed, org_id)
-    await create_snapshot(client, authed, org_id, agent_id)
+    await create_snapshot(explore_gcp, client, authed, org_id, agent_id)
 
     experiment = await build_experiment_from_catalog_and_snapshot(
         client, authed, org_id
@@ -27,7 +35,7 @@ async def test_experiment_generation(
     args = experiment["method"][0]["provider"]["arguments"]
     assert args["label_selector"] == {'age': '2', 'app': 'consumer'}
 
-    await refresh_snapshot(client, authed, org_id, agent_id)
+    await refresh_snapshot(explore_gcp, client, authed, org_id, agent_id)
     experiment = await build_experiment_from_catalog_and_snapshot(
         client, authed, org_id
 
@@ -152,40 +160,76 @@ async def create_catalog(
 
 
 async def create_snapshot(
-    client: AsyncClient, authed: None, org_id: str, agent_id: str
+    explore_gcp, client: AsyncClient, authed: None, org_id: str, agent_id: str,
 ) -> Dict[str, Any]:
-    now = datetime.utcnow()
-    later = now + timedelta(minutes=1)
+    fake = Faker()
+    explore_gcp.return_value = Discovery(
+        id="test",
+        meta=Meta(
+            name="snapshot-yesterday",
+            display="GCP",
+            kind="gcp"
+        ),
+        resources=[
+            {
+                "id": "lb",
+                "links": [],
+                "meta": {
+                    "kind": "loadbalancer",
+                    "name": "lb6",
+                    "display": "load balancer 6"
+                },
+                "struct": {
+                    "labels": {'age': '2', 'app': 'consumer'}
+                }
+            }
+        ]
+    )
+
+    authed_org, _, authed_token = authed
+    headers = auth_header(authed)
+
     response = await client.post(
-        f"/api/v1/organization/{org_id}/snapshots",
-        headers=auth_header(authed),
+        f"/api/v1/organization/{str(authed_org.id)}/integrations",
+        headers=headers,
         json={
-            "agent_id": agent_id,
-            "snapshot": {
-                "provider": "kubernetes",
-                "collect_start_date": now.isoformat(),
-                "collect_end_date": later.isoformat(),
-                "collect_duration": 60.0,
-                "resources": [
+            "name": fake.name(),
+            "provider": "snapshot",
+            "vendor": "gcp",
+            "environment": {
+                "name": fake.name(),
+                "envvars": [
+                    {"var_name": "LUEUR_GOOGLE_PROJECT", "value": "fake"},
+                    {"var_name": "LUEUR_GOOGLE_REGION", "value": "us-east1"},
                     {
-                        "meta": {
-                            "ref": "1",
-                            "type": "pod",
-                            "name": "mypod"
-                        },
-                        "spec": [
-                            {
-                                "argument_name": "label_selector",
-                                "type": "mapping",
-                                "value": {
-                                    "app": "consumer",
-                                    "age": "2"
-                                },
-                            }
-                        ],
+                        "var_name": "LUEUR_GOOGLE_CREDENTIALS",
+                        "value": json.dumps({
+                            "type": "service_account",
+                            "project_id": "fakeproject",
+                            "client_email": "a@example.com",
+                            "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                            "token_uri": "https://oauth2.googleapis.com/token",
+                            "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+                            "universe_domain": "googleapis.com",
+                            "private_key_id": "085a3066f9a48b5dc241c4d13b4df7c83848f0d5",
+                            "private_key": server_cert.private_key_pem.bytes().decode('utf-8')
+                        })
                     }
                 ],
-            },
+                "secrets": [],
+            }
+        }
+    )
+    assert response.status_code == 201
+    intg = response.json()
+    assert "id" in intg
+
+    response = await client.post(
+        f"/api/v1/organization/{org_id}/snapshots",
+        headers=headers,
+        json={
+            "agent_id": agent_id,
+            "integration_id": intg["id"]
         },
     )
     assert response.status_code == 201, response.json()
@@ -193,40 +237,76 @@ async def create_snapshot(
 
 
 async def refresh_snapshot(
-    client: AsyncClient, authed: None, org_id: str, agent_id: str
+    explore_gcp, client: AsyncClient, authed: None, org_id: str, agent_id: str,
 ) -> Dict[str, Any]:
-    now = datetime.utcnow()
-    later = now + timedelta(minutes=1)
+    fake = Faker()
+    explore_gcp.return_value = Discovery(
+        id="test",
+        meta=Meta(
+            name="snapshot-yesterday",
+            display="GCP",
+            kind="gcp"
+        ),
+        resources=[
+            {
+                "id": "lb",
+                "links": [],
+                "meta": {
+                    "kind": "loadbalancer",
+                    "name": "lb6",
+                    "display": "load balancer 6"
+                },
+                "struct": {
+                    "labels": {'age': '3', 'app': 'consumer'}
+                }
+            }
+        ]
+    )
+
+    authed_org, _, authed_token = authed
+    headers = auth_header(authed)
+
     response = await client.post(
-        f"/api/v1/organization/{org_id}/snapshots",
-        headers=auth_header(authed),
+        f"/api/v1/organization/{org_id}/integrations",
+        headers=headers,
         json={
-            "agent_id": agent_id,
-            "snapshot": {
-                "provider": "kubernetes",
-                "collect_start_date": now.isoformat(),
-                "collect_end_date": later.isoformat(),
-                "collect_duration": 60.0,
-                "resources": [
+            "name": fake.name(),
+            "provider": "snapshot",
+            "vendor": "gcp",
+            "environment": {
+                "name": fake.name(),
+                "envvars": [
+                    {"var_name": "LUEUR_GOOGLE_PROJECT", "value": "fake"},
+                    {"var_name": "LUEUR_GOOGLE_REGION", "value": "us-east1"},
                     {
-                        "meta": {
-                            "ref": "1",
-                            "type": "pod",
-                            "name": "mypod"
-                        },
-                        "spec": [
-                            {
-                                "argument_name": "label_selector",
-                                "type": "mapping",
-                                "value": {
-                                    "app": "consumer",
-                                    "age": "3"
-                                },
-                            }
-                        ],
+                        "var_name": "LUEUR_GOOGLE_CREDENTIALS",
+                        "value": json.dumps({
+                            "type": "service_account",
+                            "project_id": "fakeproject",
+                            "client_email": "a@example.com",
+                            "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                            "token_uri": "https://oauth2.googleapis.com/token",
+                            "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+                            "universe_domain": "googleapis.com",
+                            "private_key_id": "085a3066f9a48b5dc241c4d13b4df7c83848f0d5",
+                            "private_key": server_cert.private_key_pem.bytes().decode('utf-8')
+                        })
                     }
                 ],
-            },
+                "secrets": [],
+            }
+        }
+    )
+    assert response.status_code == 201
+    intg = response.json()
+    assert "id" in intg
+
+    response = await client.post(
+        f"/api/v1/organization/{org_id}/snapshots",
+        headers=headers,
+        json={
+            "agent_id": agent_id,
+            "integration_id": intg["id"]
         },
     )
     assert response.status_code == 201, response.json()
@@ -240,9 +320,7 @@ async def get_most_recent_snapshot_values(
         f"/api/v1/organization/{org_id}/snapshots/current",
         headers=auth_header(authed),
         params={
-            "provider": "kubernetes",
-            "resource_type": "pod",
-            "argname": "label_selector",
+            "path": "$.resources[?@.meta.kind=='loadbalancer'].struct.labels"
         },
     )
     assert response.status_code == 200
@@ -264,6 +342,7 @@ async def build_experiment_from_catalog_and_snapshot(
     template = deepcopy(action["manifest"]["spec"]["template"])
 
     values = await get_most_recent_snapshot_values(client, authed, org_id)
+    print(values)
 
     template["provider"]["arguments"] = {"label_selector": values[0]}
 

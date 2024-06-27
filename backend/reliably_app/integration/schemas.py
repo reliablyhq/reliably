@@ -25,6 +25,7 @@ class IntegrationBase(BaseSchema):
         "autopause",
         "chatgpt",
         "assistant",
+        "snapshot",
     ]
     vendor: (
         Literal[
@@ -35,6 +36,7 @@ class IntegrationBase(BaseSchema):
             "reliably",
             "openai",
             "grafana",
+            "gcp",
         ]
         | None
     ) = None

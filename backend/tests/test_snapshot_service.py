@@ -1,17 +1,70 @@
+import json
 import uuid
 from datetime import datetime, timedelta
+from unittest.mock import patch
 
 import pytest
+import trustme
 from faker import Faker
+from lueur.models import Discovery, Resource, Meta
 from httpx import AsyncClient
+
+ca = trustme.CA()
+server_cert = ca.issue_cert("example.com")
 
 
 @pytest.mark.anyio
+@patch("reliably_app.snapshot.tasks.snapshot_gcp.explore", autospec=True)
 async def test_create_snapshot(
-    client: AsyncClient, authed: None, fake: Faker
+    explore_gcp, client: AsyncClient, authed: None, fake: Faker
 ) -> None:
+    explore_gcp.return_value = Discovery(
+        id="test",
+        meta=Meta(
+            name="snapshot-yesterday",
+            display="GCP",
+            kind="gcp"
+        ),
+        resources=[]
+    )
+
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/integrations",
+        headers=headers,
+        json={
+            "name": fake.name(),
+            "provider": "snapshot",
+            "vendor": "gcp",
+            "environment": {
+                "name": fake.name(),
+                "envvars": [
+                    {"var_name": "LUEUR_GOOGLE_PROJECT", "value": "fake"},
+                    {"var_name": "LUEUR_GOOGLE_REGION", "value": "us-east1"},
+                    {
+                        "var_name": "LUEUR_GOOGLE_CREDENTIALS",
+                        "value": json.dumps({
+                            "type": "service_account",
+                            "project_id": "fakeproject",
+                            "client_email": "a@example.com",
+                            "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                            "token_uri": "https://oauth2.googleapis.com/token",
+                            "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+                            "universe_domain": "googleapis.com",
+                            "private_key_id": "085a3066f9a48b5dc241c4d13b4df7c83848f0d5",
+                            "private_key": server_cert.private_key_pem.bytes().decode('utf-8')
+                        })
+                    }
+                ],
+                "secrets": [],
+            }
+        }
+    )
+    assert response.status_code == 201
+    intg = response.json()
+    assert "id" in intg
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/agents",
@@ -21,29 +74,12 @@ async def test_create_snapshot(
     agent = response.json()
     assert "id" in agent
 
-    now = datetime.utcnow()
-    later = now + timedelta(minutes=1)
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/snapshots",
         headers=headers,
         json={
             "agent_id": agent["id"],
-            "snapshot": {
-                "provider": "gcp",
-                "collect_start_date": now.isoformat(),
-                "collect_end_date": later.isoformat(),
-                "collect_duration": 60.0,
-                "resources": [
-                    {
-                        "meta": {
-                            "ref": "1",
-                            "type": "cloudrun",
-                            "name": "mysvc"
-                        },
-                        "spec": [{"argument_name": "boom", "type": "string", "value": "hey there"}],
-                    }
-                ],
-            },
+            "integration_id": intg["id"]
         },
     )
     assert response.status_code == 201, response.json()
@@ -66,11 +102,57 @@ async def test_cannot_get_invalid_snapshot(
 
 
 @pytest.mark.anyio
+@patch("reliably_app.snapshot.tasks.snapshot_gcp.explore", autospec=True)
 async def test_list_snapshots(
-    client: AsyncClient, authed: None, fake: Faker
+    explore_gcp, client: AsyncClient, authed: None, fake: Faker
 ) -> None:
+    explore_gcp.return_value = Discovery(
+        id="test",
+        meta=Meta(
+            name="snapshot-yesterday",
+            display="GCP",
+            kind="gcp"
+        ),
+        resources=[]
+    )
+
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/integrations",
+        headers=headers,
+        json={
+            "name": fake.name(),
+            "provider": "snapshot",
+            "vendor": "gcp",
+            "environment": {
+                "name": fake.name(),
+                "envvars": [
+                    {"var_name": "LUEUR_GOOGLE_PROJECT", "value": "fake"},
+                    {"var_name": "LUEUR_GOOGLE_REGION", "value": "us-east1"},
+                    {
+                        "var_name": "LUEUR_GOOGLE_CREDENTIALS",
+                        "value": json.dumps({
+                            "type": "service_account",
+                            "project_id": "fakeproject",
+                            "client_email": "a@example.com",
+                            "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                            "token_uri": "https://oauth2.googleapis.com/token",
+                            "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+                            "universe_domain": "googleapis.com",
+                            "private_key_id": "085a3066f9a48b5dc241c4d13b4df7c83848f0d5",
+                            "private_key": server_cert.private_key_pem.bytes().decode('utf-8')
+                        })
+                    }
+                ],
+                "secrets": [],
+            }
+        }
+    )
+    assert response.status_code == 201
+    intg = response.json()
+    assert "id" in intg
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/agents",
@@ -80,29 +162,12 @@ async def test_list_snapshots(
     agent = response.json()
     assert "id" in agent
 
-    now = datetime.utcnow()
-    later = now + timedelta(minutes=1)
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/snapshots",
         headers=headers,
         json={
             "agent_id": agent["id"],
-            "snapshot": {
-                "provider": "gcp",
-                "collect_start_date": now.isoformat(),
-                "collect_end_date": later.isoformat(),
-                "collect_duration": 60.0,
-                "resources": [
-                    {
-                        "meta": {
-                            "ref": "1",
-                            "type": "cloudrun",
-                            "name": "mysvc"
-                        },
-                        "spec": [{"argument_name": "boom", "type": "string", "value": "hey there"}],
-                    }
-                ],
-            },
+            "integration_id": intg["id"]
         },
     )
     assert response.status_code == 201, response.json()
@@ -121,11 +186,57 @@ async def test_list_snapshots(
 
 
 @pytest.mark.anyio
+@patch("reliably_app.snapshot.tasks.snapshot_gcp.explore", autospec=True)
 async def test_paginate_snapshots(
-    client: AsyncClient, authed: None, fake: Faker
+    explore_gcp, client: AsyncClient, authed: None, fake: Faker
 ) -> None:
+    explore_gcp.return_value = Discovery(
+        id="test",
+        meta=Meta(
+            name="snapshot-yesterday",
+            display="GCP",
+            kind="gcp"
+        ),
+        resources=[]
+    )
+
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/integrations",
+        headers=headers,
+        json={
+            "name": fake.name(),
+            "provider": "snapshot",
+            "vendor": "gcp",
+            "environment": {
+                "name": fake.name(),
+                "envvars": [
+                    {"var_name": "LUEUR_GOOGLE_PROJECT", "value": "fake"},
+                    {"var_name": "LUEUR_GOOGLE_REGION", "value": "us-east1"},
+                    {
+                        "var_name": "LUEUR_GOOGLE_CREDENTIALS",
+                        "value": json.dumps({
+                            "type": "service_account",
+                            "project_id": "fakeproject",
+                            "client_email": "a@example.com",
+                            "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                            "token_uri": "https://oauth2.googleapis.com/token",
+                            "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+                            "universe_domain": "googleapis.com",
+                            "private_key_id": "085a3066f9a48b5dc241c4d13b4df7c83848f0d5",
+                            "private_key": server_cert.private_key_pem.bytes().decode('utf-8')
+                        })
+                    }
+                ],
+                "secrets": [],
+            }
+        }
+    )
+    assert response.status_code == 201
+    intg = response.json()
+    assert "id" in intg
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/agents",
@@ -135,83 +246,32 @@ async def test_paginate_snapshots(
     agent = response.json()
     assert "id" in agent
 
-    now = datetime.utcnow()
-    later = now + timedelta(minutes=1)
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/snapshots",
         headers=headers,
         json={
             "agent_id": agent["id"],
-            "snapshot": {
-                "provider": "gcp",
-                "collect_start_date": now.isoformat(),
-                "collect_end_date": later.isoformat(),
-                "collect_duration": 60.0,
-                "resources": [
-                    {
-                        "meta": {
-                            "ref": "1",
-                            "type": "cloudrun",
-                            "name": "mysvc"
-                        },
-                        "spec": [{"argument_name": "boom", "type": "string", "value": "hey there"}],
-                    }
-                ],
-            },
+            "integration_id": intg["id"]
         },
     )
     assert response.status_code == 201
 
-    now = datetime.utcnow()
-    later = now + timedelta(minutes=1)
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/snapshots",
         headers=headers,
         json={
             "agent_id": agent["id"],
-            "snapshot": {
-                "provider": "gcp",
-                "collect_start_date": now.isoformat(),
-                "collect_end_date": later.isoformat(),
-                "collect_duration": 60.0,
-                "resources": [
-                    {
-                        "meta": {
-                            "ref": "1",
-                            "type": "cloudrun",
-                            "name": "mysvc"
-                        },
-                        "spec": [{"argument_name": "boom", "type": "string", "value": "hey there"}],
-                    }
-                ],
-            },
+            "integration_id": intg["id"]
         },
     )
     assert response.status_code == 201
 
-    now = datetime.utcnow()
-    later = now + timedelta(minutes=1)
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/snapshots",
         headers=headers,
         json={
             "agent_id": agent["id"],
-            "snapshot": {
-                "provider": "gcp",
-                "collect_start_date": now.isoformat(),
-                "collect_end_date": later.isoformat(),
-                "collect_duration": 60.0,
-                "resources": [
-                    {
-                        "meta": {
-                            "ref": "1",
-                            "type": "cloudrun",
-                            "name": "mysvc"
-                        },
-                        "spec": [{"argument_name": "boom", "type": "string", "value": "hey there"}],
-                    }
-                ],
-            },
+            "integration_id": intg["id"]
         },
     )
     assert response.status_code == 201
@@ -239,11 +299,57 @@ async def test_paginate_snapshots(
 
 
 @pytest.mark.anyio
+@patch("reliably_app.snapshot.tasks.snapshot_gcp.explore", autospec=True)
 async def test_delete_snapshot(
-    client: AsyncClient, authed: None, fake: Faker
+    explore_gcp, client: AsyncClient, authed: None, fake: Faker
 ) -> None:
+    explore_gcp.return_value = Discovery(
+        id="test",
+        meta=Meta(
+            name="snapshot-yesterday",
+            display="GCP",
+            kind="gcp"
+        ),
+        resources=[]
+    )
+
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/integrations",
+        headers=headers,
+        json={
+            "name": fake.name(),
+            "provider": "snapshot",
+            "vendor": "gcp",
+            "environment": {
+                "name": fake.name(),
+                "envvars": [
+                    {"var_name": "LUEUR_GOOGLE_PROJECT", "value": "fake"},
+                    {"var_name": "LUEUR_GOOGLE_REGION", "value": "us-east1"},
+                    {
+                        "var_name": "LUEUR_GOOGLE_CREDENTIALS",
+                        "value": json.dumps({
+                            "type": "service_account",
+                            "project_id": "fakeproject",
+                            "client_email": "a@example.com",
+                            "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                            "token_uri": "https://oauth2.googleapis.com/token",
+                            "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+                            "universe_domain": "googleapis.com",
+                            "private_key_id": "085a3066f9a48b5dc241c4d13b4df7c83848f0d5",
+                            "private_key": server_cert.private_key_pem.bytes().decode('utf-8')
+                        })
+                    }
+                ],
+                "secrets": [],
+            }
+        }
+    )
+    assert response.status_code == 201
+    intg = response.json()
+    assert "id" in intg
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/agents",
@@ -253,29 +359,12 @@ async def test_delete_snapshot(
     agent = response.json()
     assert "id" in agent
 
-    now = datetime.utcnow()
-    later = now + timedelta(minutes=1)
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/snapshots",
         headers=headers,
         json={
             "agent_id": agent["id"],
-            "snapshot": {
-                "provider": "gcp",
-                "collect_start_date": now.isoformat(),
-                "collect_end_date": later.isoformat(),
-                "collect_duration": 60.0,
-                "resources": [
-                    {
-                        "meta": {
-                            "ref": "1",
-                            "type": "cloudrun",
-                            "name": "mysvc"
-                        },
-                        "spec": [{"argument_name": "boom", "type": "string", "value": "hey there"}],
-                    }
-                ],
-            },
+            "integration_id": intg["id"]
         },
     )
     assert response.status_code == 201
@@ -296,11 +385,57 @@ async def test_delete_snapshot(
 
 
 @pytest.mark.anyio
+@patch("reliably_app.snapshot.tasks.snapshot_gcp.explore", autospec=True)
 async def test_cannot_get_snapshot_from_another_org(
-    client: AsyncClient, authed: None, fake: Faker
+    explore_gcp, client: AsyncClient, authed: None, fake: Faker
 ) -> None:
+    explore_gcp.return_value = Discovery(
+        id="test",
+        meta=Meta(
+            name="snapshot-yesterday",
+            display="GCP",
+            kind="gcp"
+        ),
+        resources=[]
+    )
+
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/integrations",
+        headers=headers,
+        json={
+            "name": fake.name(),
+            "provider": "snapshot",
+            "vendor": "gcp",
+            "environment": {
+                "name": fake.name(),
+                "envvars": [
+                    {"var_name": "LUEUR_GOOGLE_PROJECT", "value": "fake"},
+                    {"var_name": "LUEUR_GOOGLE_REGION", "value": "us-east1"},
+                    {
+                        "var_name": "LUEUR_GOOGLE_CREDENTIALS",
+                        "value": json.dumps({
+                            "type": "service_account",
+                            "project_id": "fakeproject",
+                            "client_email": "a@example.com",
+                            "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                            "token_uri": "https://oauth2.googleapis.com/token",
+                            "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+                            "universe_domain": "googleapis.com",
+                            "private_key_id": "085a3066f9a48b5dc241c4d13b4df7c83848f0d5",
+                            "private_key": server_cert.private_key_pem.bytes().decode('utf-8')
+                        })
+                    }
+                ],
+                "secrets": [],
+            }
+        }
+    )
+    assert response.status_code == 201
+    intg = response.json()
+    assert "id" in intg
 
     name = fake.company()
     response = await client.post(
@@ -317,29 +452,12 @@ async def test_cannot_get_snapshot_from_another_org(
     agent = response.json()
     assert "id" in agent
 
-    now = datetime.utcnow()
-    later = now + timedelta(minutes=1)
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/snapshots",
         headers=headers,
         json={
             "agent_id": agent["id"],
-            "snapshot": {
-                "provider": "gcp",
-                "collect_start_date": now.isoformat(),
-                "collect_end_date": later.isoformat(),
-                "collect_duration": 60.0,
-                "resources": [
-                    {
-                        "meta": {
-                            "ref": "1",
-                            "type": "cloudrun",
-                            "name": "mysvc"
-                        },
-                        "spec": [{"argument_name": "boom", "type": "string", "value": "hey there"}],
-                    }
-                ],
-            },
+            "integration_id": intg["id"]
         },
     )
     assert response.status_code == 201
@@ -359,11 +477,57 @@ async def test_cannot_get_snapshot_from_another_org(
 
 
 @pytest.mark.anyio
+@patch("reliably_app.snapshot.tasks.snapshot_gcp.explore", autospec=True)
 async def test_cannot_delete_token_from_another_org(
-    client: AsyncClient, authed: None, fake: Faker
+    explore_gcp, client: AsyncClient, authed: None, fake: Faker
 ) -> None:
+    explore_gcp.return_value = Discovery(
+        id="test",
+        meta=Meta(
+            name="snapshot-yesterday",
+            display="GCP",
+            kind="gcp"
+        ),
+        resources=[]
+    )
+
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/integrations",
+        headers=headers,
+        json={
+            "name": fake.name(),
+            "provider": "snapshot",
+            "vendor": "gcp",
+            "environment": {
+                "name": fake.name(),
+                "envvars": [
+                    {"var_name": "LUEUR_GOOGLE_PROJECT", "value": "fake"},
+                    {"var_name": "LUEUR_GOOGLE_REGION", "value": "us-east1"},
+                    {
+                        "var_name": "LUEUR_GOOGLE_CREDENTIALS",
+                        "value": json.dumps({
+                            "type": "service_account",
+                            "project_id": "fakeproject",
+                            "client_email": "a@example.com",
+                            "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                            "token_uri": "https://oauth2.googleapis.com/token",
+                            "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+                            "universe_domain": "googleapis.com",
+                            "private_key_id": "085a3066f9a48b5dc241c4d13b4df7c83848f0d5",
+                            "private_key": server_cert.private_key_pem.bytes().decode('utf-8')
+                        })
+                    }
+                ],
+                "secrets": [],
+            }
+        }
+    )
+    assert response.status_code == 201
+    intg = response.json()
+    assert "id" in intg
 
     name = fake.company()
     response = await client.post(
@@ -380,29 +544,12 @@ async def test_cannot_delete_token_from_another_org(
     agent = response.json()
     assert "id" in agent
 
-    now = datetime.utcnow()
-    later = now + timedelta(minutes=1)
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/snapshots",
         headers=headers,
         json={
             "agent_id": agent["id"],
-            "snapshot": {
-                "provider": "gcp",
-                "collect_start_date": now.isoformat(),
-                "collect_end_date": later.isoformat(),
-                "collect_duration": 60.0,
-                "resources": [
-                    {
-                        "meta": {
-                            "ref": "1",
-                            "type": "cloudrun",
-                            "name": "mysvc"
-                        },
-                        "spec": [{"argument_name": "boom", "type": "string", "value": "hey there"}],
-                    }
-                ],
-            },
+            "integration_id": intg["id"]
         },
     )
     assert response.status_code == 201
@@ -464,11 +611,68 @@ async def test_snapshot_limit_cannot_be_greater_than_10(
 
 
 @pytest.mark.anyio
+@patch("reliably_app.snapshot.tasks.snapshot_gcp.explore", autospec=True)
 async def test_get_latest_snapshot(
-    client: AsyncClient, authed: None, fake: Faker
+    explore_gcp, client: AsyncClient, authed: None, fake: Faker
 ) -> None:
+    explore_gcp.return_value = Discovery(
+        id="test",
+        meta=Meta(
+            name="snapshot-yesterday",
+            display="GCP",
+            kind="gcp"
+        ),
+        resources=[
+            {
+                "id": "lb",
+                "links": [],
+                "meta": {
+                    "kind": "loadbalancer",
+                    "name": "lb6",
+                    "display": "load balancer 6"
+                },
+                "struct": {}
+            }
+        ]
+    )
+
     authed_org, _, authed_token = authed
     headers = {"Authorization": f"Bearer {authed_token.token.decode('utf-8')}"}
+
+    response = await client.post(
+        f"/api/v1/organization/{str(authed_org.id)}/integrations",
+        headers=headers,
+        json={
+            "name": fake.name(),
+            "provider": "snapshot",
+            "vendor": "gcp",
+            "environment": {
+                "name": fake.name(),
+                "envvars": [
+                    {"var_name": "LUEUR_GOOGLE_PROJECT", "value": "fake"},
+                    {"var_name": "LUEUR_GOOGLE_REGION", "value": "us-east1"},
+                    {
+                        "var_name": "LUEUR_GOOGLE_CREDENTIALS",
+                        "value": json.dumps({
+                            "type": "service_account",
+                            "project_id": "fakeproject",
+                            "client_email": "a@example.com",
+                            "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                            "token_uri": "https://oauth2.googleapis.com/token",
+                            "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+                            "universe_domain": "googleapis.com",
+                            "private_key_id": "085a3066f9a48b5dc241c4d13b4df7c83848f0d5",
+                            "private_key": server_cert.private_key_pem.bytes().decode('utf-8')
+                        })
+                    }
+                ],
+                "secrets": [],
+            }
+        }
+    )
+    assert response.status_code == 201
+    intg = response.json()
+    assert "id" in intg
 
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/agents",
@@ -478,63 +682,22 @@ async def test_get_latest_snapshot(
     agent = response.json()
     assert "id" in agent
 
-    now = datetime.utcnow()
-    later = now + timedelta(minutes=1)
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/snapshots",
         headers=headers,
         json={
             "agent_id": agent["id"],
-            "snapshot": {
-                "provider": "gcp",
-                "collect_start_date": now.isoformat(),
-                "collect_end_date": later.isoformat(),
-                "collect_duration": 60.0,
-                "resources": [
-                    {
-                        "meta": {
-                            "ref": "1",
-                            "type": "cloudrun",
-                            "name": "mysvc"
-                        },
-                        "spec": [{"argument_name": "selector", "type": "string", "value": "hey there"}],
-                    }
-                ],
-            },
+            "integration_id": intg["id"]
         },
     )
     assert response.status_code == 201, response.json()
 
-    now = datetime.utcnow()
-
-    # daft workaround for https://github.com/pydantic/pydantic/issues/6761
-    # which leads to test failing on line 522 (asserting collect_end_date)
-    if str(now.microsecond).endswith("0"):
-        now = now + timedelta(microseconds=1)
-
-    later = now + timedelta(minutes=1)
-
     response = await client.post(
         f"/api/v1/organization/{str(authed_org.id)}/snapshots",
         headers=headers,
         json={
             "agent_id": agent["id"],
-            "snapshot": {
-                "provider": "gcp",
-                "collect_start_date": now.isoformat(),
-                "collect_end_date": later.isoformat(),
-                "collect_duration": 60.0,
-                "resources": [
-                    {
-                        "meta": {
-                            "ref": "1",
-                            "type": "cloudrun",
-                            "name": "mysvc"
-                        },
-                        "spec": [{"argument_name": "selector", "type": "string", "value": "hey there"}],
-                    }
-                ],
-            },
+            "integration_id": intg["id"]
         },
     )
     assert response.status_code == 201, response.json()
@@ -544,21 +707,15 @@ async def test_get_latest_snapshot(
         headers=headers,
     )
     assert response.status_code == 200
-    snapshot = response.json()
-    assert snapshot["snapshot"]["collect_start_date"] == now.isoformat()
-    assert snapshot["snapshot"]["collect_end_date"] == later.isoformat()
 
     response = await client.get(
         f"/api/v1/organization/{str(authed_org.id)}/snapshots/current",
         headers=headers,
         params={
-            "provider": "gcp",
-            "resource_type": "cloudrun",
-            "resource_name": "mysvc",
-            "argname": "selector",
+            "path": "$.resources[?@.meta.kind=='loadbalancer'].meta.name"
         },
     )
     assert response.status_code == 200
     items = response.json()
     assert len(items) == 1
-    assert items[0] == "hey there"
+    assert items[0] == "lb6"

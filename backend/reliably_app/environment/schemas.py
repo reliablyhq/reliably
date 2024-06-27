@@ -32,6 +32,11 @@ class EnvironmentVars(RootModel):
     def __getitem__(self, item: int) -> EnvironmentVar:
         return self.root[item]
 
+    def get(self, varname: str) -> str:
+        for envvar in self:
+            if envvar.var_name == varname:
+                return envvar.value
+
 
 class EnvironmentSecret(BaseSchema):
     key: str
@@ -70,6 +75,11 @@ class EnvironmentSecrets(RootModel):
         self, item: int
     ) -> EnvironmentSecretAsFile | EnvironmentSecret:  # noqa
         return self.root[item]
+
+    def get(self, varname: str) -> str:
+        for secretvar in self:
+            if secretvar.var_name == varname:
+                return secretvar.value.get_secret_value()
 
 
 class EnvironmentBase(BaseSchema):

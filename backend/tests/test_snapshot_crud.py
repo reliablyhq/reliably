@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 
 import pytest
 from faker import Faker
+from lueur.models import Discovery, Meta
 
 from reliably_app.database import SessionLocal
 from reliably_app.snapshot import crud, schemas
@@ -23,29 +24,19 @@ async def test_get_snapshots_return_all_snapshots(stack_ready, fake: Faker):
     user_id = str(uuid.uuid4())
     agent_id = str(uuid.uuid4())
 
-    now = datetime.utcnow()
-    later = now + timedelta(minutes=1)
-    pl = schemas.SnapshotState(
-        provider="gcp",
-        collect_start_date=now,
-        collect_end_date=later,
-        collect_duration=60.0,
-        resources=[
-            schemas.SnaphotResource(
-                meta=schemas.SnaphotResourceMeta(
-                    ref="1",
-                    type="cloudrun",
-                    name="mysvc"
-                ),
-                spec=[
-                    schemas.SnapshotResourceItem(
-                        argument_name="label_selector",
-                        type="mapping",
-                        value={"app": "mystuff"},
-                    )
-                ],
-            )
-        ],
+    pl = schemas.SnapshotBase(
+        org_id=org_id,
+        user_id=user_id,
+        agent_id=agent_id,
+        snapshot=Discovery(
+            id="test",
+            meta=Meta(
+                name="test",
+                display="Test",
+                kind="aws"
+            ),
+            resources=[]
+        )
     )
 
     async with SessionLocal() as db:
@@ -66,29 +57,19 @@ async def test_count_snapshots(stack_ready, fake: Faker):
     user_id = str(uuid.uuid4())
     agent_id = str(uuid.uuid4())
 
-    now = datetime.utcnow()
-    later = now + timedelta(minutes=1)
-    pl = schemas.SnapshotState(
-        provider="gcp",
-        collect_start_date=now,
-        collect_end_date=later,
-        collect_duration=60.0,
-        resources=[
-            schemas.SnaphotResource(
-                meta=schemas.SnaphotResourceMeta(
-                    ref="1",
-                    type="cloudrun",
-                    name="mysvc"
-                ),
-                spec=[
-                    schemas.SnapshotResourceItem(
-                        argument_name="label_selector",
-                        type="mapping",
-                        value={"app": "mystuff"},
-                    )
-                ],
-            )
-        ],
+    pl = schemas.SnapshotBase(
+        org_id=org_id,
+        user_id=user_id,
+        agent_id=agent_id,
+        snapshot=Discovery(
+            id="test",
+            meta=Meta(
+                name="test",
+                display="Test",
+                kind="aws"
+            ),
+            resources=[]
+        )
     )
 
     async with SessionLocal() as db:
@@ -107,29 +88,19 @@ async def test_get_snapshot(stack_ready, fake: Faker):
     user_id = str(uuid.uuid4())
     agent_id = str(uuid.uuid4())
 
-    now = datetime.utcnow()
-    later = now + timedelta(minutes=1)
-    pl = schemas.SnapshotState(
-        provider="gcp",
-        collect_start_date=now,
-        collect_end_date=later,
-        collect_duration=60.0,
-        resources=[
-            schemas.SnaphotResource(
-                meta=schemas.SnaphotResourceMeta(
-                    ref="1",
-                    type="cloudrun",
-                    name="mysvc"
-                ),
-                spec=[
-                    schemas.SnapshotResourceItem(
-                        argument_name="label_selector",
-                        type="mapping",
-                        value={"app": "mystuff"},
-                    )
-                ],
-            )
-        ],
+    pl = schemas.SnapshotBase(
+        org_id=org_id,
+        user_id=user_id,
+        agent_id=agent_id,
+        snapshot=Discovery(
+            id="test",
+            meta=Meta(
+                name="test",
+                display="Test",
+                kind="aws"
+            ),
+            resources=[]
+        )
     )
 
     async with SessionLocal() as db:
@@ -157,29 +128,19 @@ async def test_delete_snapshot(stack_ready, fake: Faker):
     user_id = str(uuid.uuid4())
     agent_id = str(uuid.uuid4())
 
-    now = datetime.utcnow()
-    later = now + timedelta(minutes=1)
-    pl = schemas.SnapshotState(
-        provider="gcp",
-        collect_start_date=now,
-        collect_end_date=later,
-        collect_duration=60.0,
-        resources=[
-            schemas.SnaphotResource(
-                meta=schemas.SnaphotResourceMeta(
-                    ref="1",
-                    type="cloudrun",
-                    name="mysvc"
-                ),
-                spec=[
-                    schemas.SnapshotResourceItem(
-                        argument_name="label_selector",
-                        type="mapping",
-                        value={"app": "mystuff"},
-                    )
-                ],
-            )
-        ],
+    pl = schemas.SnapshotBase(
+        org_id=org_id,
+        user_id=user_id,
+        agent_id=agent_id,
+        snapshot=Discovery(
+            id="test",
+            meta=Meta(
+                name="test",
+                display="Test",
+                kind="aws"
+            ),
+            resources=[]
+        )
     )
 
     async with SessionLocal() as db:
@@ -212,29 +173,19 @@ async def test_does_snapshot_belong_to_org(stack_ready, fake: Faker):
     user_id = str(uuid.uuid4())
     agent_id = str(uuid.uuid4())
 
-    now = datetime.utcnow()
-    later = now + timedelta(minutes=1)
-    pl = schemas.SnapshotState(
-        provider="gcp",
-        collect_start_date=now,
-        collect_end_date=later,
-        collect_duration=60.0,
-        resources=[
-            schemas.SnaphotResource(
-                meta=schemas.SnaphotResourceMeta(
-                    ref="1",
-                    type="cloudrun",
-                    name="mysvc"
-                ),
-                spec=[
-                    schemas.SnapshotResourceItem(
-                        argument_name="label_selector",
-                        type="mapping",
-                        value={"app": "mystuff"},
-                    )
-                ],
-            )
-        ],
+    pl = schemas.SnapshotBase(
+        org_id=org_id,
+        user_id=user_id,
+        agent_id=agent_id,
+        snapshot=Discovery(
+            id="test",
+            meta=Meta(
+                name="test",
+                display="Test",
+                kind="aws"
+            ),
+            resources=[]
+        )
     )
 
     async with SessionLocal() as db:
@@ -268,85 +219,44 @@ async def test_set_snapshot(stack_ready, fake: Faker):
     user_id = str(uuid.uuid4())
     agent_id = str(uuid.uuid4())
 
-    now = datetime.utcnow()
-    later = now + timedelta(minutes=1)
-    pl = schemas.SnapshotState(
-        provider="gcp",
-        collect_start_date=now,
-        collect_end_date=later,
-        collect_duration=60.0,
-        resources=[
-            schemas.SnaphotResource(
-                meta=schemas.SnaphotResourceMeta(
-                    ref="1",
-                    type="cloudrun",
-                    name="mysvc"
-                ),
-                spec=[
-                    schemas.SnapshotResourceItem(
-                        argument_name="label_selector",
-                        type="mapping",
-                        value={"app": "mystuff"},
-                    )
-                ],
-            )
-        ],
+    pl = schemas.SnapshotBase(
+        org_id=org_id,
+        user_id=user_id,
+        agent_id=agent_id,
+        snapshot=Discovery(
+            id="test",
+            meta=Meta(
+                name="test",
+                display="Test",
+                kind="aws"
+            ),
+            resources=[]
+        )
     )
 
     async with SessionLocal() as db:
         snapshot = await crud.create_snapshot(db, org_id, user_id, agent_id, pl)
         assert snapshot.id is not None
 
-    now = datetime.utcnow()
-
-    # daft workaround for https://github.com/pydantic/pydantic/issues/6761
-    # which leads to test failing on line 522 (asserting collect_end_date)
-    if str(now.microsecond).endswith("0"):
-        now = now + timedelta(microseconds=1)
-
-    later = now + timedelta(seconds=50)
-
-    pl = schemas.SnapshotState(
-        provider="gcp",
-        collect_start_date=now,
-        collect_end_date=later,
-        collect_duration=50.0,
-        resources=[
-            schemas.SnaphotResource(
-                meta=schemas.SnaphotResourceMeta(
-                    ref="1",
-                    type="cloudrun",
-                    name="mysvc"
-                ),
-                spec=[
-                    schemas.SnapshotResourceItem(
-                        argument_name="label_selector",
-                        type="mapping",
-                        value={"app": "mystuff"},
-                    )
-                ],
-            )
-        ],
+    pl = schemas.SnapshotBase(
+        org_id=org_id,
+        user_id=user_id,
+        agent_id=agent_id,
+        snapshot=Discovery(
+            id="test",
+            meta=Meta(
+                name="test",
+                display="Test",
+                kind="aws"
+            ),
+            resources=[]
+        )
     )
+
     async with SessionLocal() as db:
         snapshot = await crud.create_snapshot(db, org_id, user_id, agent_id, pl)
         assert snapshot.id is not None
 
     async with SessionLocal() as db:
         snapshot = await crud.get_latest_snapshot(db, org_id)
-        assert snapshot.snapshot["provider"] == "gcp"
-        assert snapshot.snapshot["collect_start_date"] == now.isoformat()
-        assert snapshot.snapshot["collect_end_date"] == later.isoformat()
-        assert snapshot.snapshot["collect_duration"] == 50.0
-
-    async with SessionLocal() as db:
-        snapshots = await crud.get_snapshot_item_values(
-            db, org_id, "gcp", "cloudrun", "label_selector", "mysvc"
-        )
-        assert snapshots == [{"app": "mystuff"}]
-
-    async with SessionLocal() as db:
-        snapshots = await crud.get_snapshot_item_values(
-            db, org_id, "gcp", "cloudrun", argument_name="label_selector"
-        )
-        assert snapshots == [{"app": "mystuff"}]
+        assert snapshot is not None
