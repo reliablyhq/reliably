@@ -43,7 +43,10 @@ async def test_create_snapshot(
                 "envvars": [
                     {"var_name": "LUEUR_GOOGLE_PROJECT", "value": "fake"},
                     {"var_name": "LUEUR_GOOGLE_REGION", "value": "us-east1"},
+                ],
+                "secrets": [
                     {
+                        "key": "creds",
                         "var_name": "LUEUR_GOOGLE_CREDENTIALS",
                         "value": json.dumps({
                             "type": "service_account",
@@ -58,7 +61,6 @@ async def test_create_snapshot(
                         })
                     }
                 ],
-                "secrets": [],
             }
         }
     )
@@ -131,7 +133,10 @@ async def test_list_snapshots(
                 "envvars": [
                     {"var_name": "LUEUR_GOOGLE_PROJECT", "value": "fake"},
                     {"var_name": "LUEUR_GOOGLE_REGION", "value": "us-east1"},
+                ],
+                "secrets": [
                     {
+                        "key": "creds",
                         "var_name": "LUEUR_GOOGLE_CREDENTIALS",
                         "value": json.dumps({
                             "type": "service_account",
@@ -146,7 +151,6 @@ async def test_list_snapshots(
                         })
                     }
                 ],
-                "secrets": [],
             }
         }
     )
@@ -215,7 +219,10 @@ async def test_paginate_snapshots(
                 "envvars": [
                     {"var_name": "LUEUR_GOOGLE_PROJECT", "value": "fake"},
                     {"var_name": "LUEUR_GOOGLE_REGION", "value": "us-east1"},
+                ],
+                "secrets": [
                     {
+                        "key": "creds",
                         "var_name": "LUEUR_GOOGLE_CREDENTIALS",
                         "value": json.dumps({
                             "type": "service_account",
@@ -230,7 +237,6 @@ async def test_paginate_snapshots(
                         })
                     }
                 ],
-                "secrets": [],
             }
         }
     )
@@ -328,7 +334,10 @@ async def test_delete_snapshot(
                 "envvars": [
                     {"var_name": "LUEUR_GOOGLE_PROJECT", "value": "fake"},
                     {"var_name": "LUEUR_GOOGLE_REGION", "value": "us-east1"},
+                ],
+                "secrets": [
                     {
+                        "key": "creds",
                         "var_name": "LUEUR_GOOGLE_CREDENTIALS",
                         "value": json.dumps({
                             "type": "service_account",
@@ -343,7 +352,6 @@ async def test_delete_snapshot(
                         })
                     }
                 ],
-                "secrets": [],
             }
         }
     )
@@ -414,7 +422,10 @@ async def test_cannot_get_snapshot_from_another_org(
                 "envvars": [
                     {"var_name": "LUEUR_GOOGLE_PROJECT", "value": "fake"},
                     {"var_name": "LUEUR_GOOGLE_REGION", "value": "us-east1"},
+                ],
+                "secrets": [
                     {
+                        "key": "creds",
                         "var_name": "LUEUR_GOOGLE_CREDENTIALS",
                         "value": json.dumps({
                             "type": "service_account",
@@ -429,7 +440,6 @@ async def test_cannot_get_snapshot_from_another_org(
                         })
                     }
                 ],
-                "secrets": [],
             }
         }
     )
@@ -506,7 +516,10 @@ async def test_cannot_delete_token_from_another_org(
                 "envvars": [
                     {"var_name": "LUEUR_GOOGLE_PROJECT", "value": "fake"},
                     {"var_name": "LUEUR_GOOGLE_REGION", "value": "us-east1"},
+                ],
+                "secrets": [
                     {
+                        "key": "creds",
                         "var_name": "LUEUR_GOOGLE_CREDENTIALS",
                         "value": json.dumps({
                             "type": "service_account",
@@ -521,7 +534,6 @@ async def test_cannot_delete_token_from_another_org(
                         })
                     }
                 ],
-                "secrets": [],
             }
         }
     )
@@ -651,7 +663,10 @@ async def test_get_latest_snapshot(
                 "envvars": [
                     {"var_name": "LUEUR_GOOGLE_PROJECT", "value": "fake"},
                     {"var_name": "LUEUR_GOOGLE_REGION", "value": "us-east1"},
+                ],
+                "secrets": [
                     {
+                        "key": "creds",
                         "var_name": "LUEUR_GOOGLE_CREDENTIALS",
                         "value": json.dumps({
                             "type": "service_account",
@@ -666,7 +681,6 @@ async def test_get_latest_snapshot(
                         })
                     }
                 ],
-                "secrets": [],
             }
         }
     )

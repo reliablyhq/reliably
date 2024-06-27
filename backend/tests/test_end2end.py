@@ -201,7 +201,10 @@ async def create_snapshot(
                 "envvars": [
                     {"var_name": "LUEUR_GOOGLE_PROJECT", "value": "fake"},
                     {"var_name": "LUEUR_GOOGLE_REGION", "value": "us-east1"},
+                ],
+                "secrets": [
                     {
+                        "key": "creds",
                         "var_name": "LUEUR_GOOGLE_CREDENTIALS",
                         "value": json.dumps({
                             "type": "service_account",
@@ -216,7 +219,6 @@ async def create_snapshot(
                         })
                     }
                 ],
-                "secrets": [],
             }
         }
     )
@@ -278,7 +280,10 @@ async def refresh_snapshot(
                 "envvars": [
                     {"var_name": "LUEUR_GOOGLE_PROJECT", "value": "fake"},
                     {"var_name": "LUEUR_GOOGLE_REGION", "value": "us-east1"},
+                ],
+                "secrets": [
                     {
+                        "key": "creds",
                         "var_name": "LUEUR_GOOGLE_CREDENTIALS",
                         "value": json.dumps({
                             "type": "service_account",
@@ -293,7 +298,6 @@ async def refresh_snapshot(
                         })
                     }
                 ],
-                "secrets": [],
             }
         }
     )
