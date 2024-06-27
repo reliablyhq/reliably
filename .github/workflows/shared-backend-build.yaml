@@ -18,16 +18,16 @@ on:
 jobs:
   lint-and-test:
     name: lint-and-test
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     environment: staging
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
       with:
         fetch-depth: 0
     - name: Set up PDM
-      uses: pdm-project/setup-pdm@v3
+      uses: pdm-project/setup-pdm@v4
       with:
-        python-version: "3.11"
+        python-version: "3.12"
         cache: true
         prerelease: true
         cache-dependency-path: |
