@@ -382,7 +382,7 @@ You can stop the service as follows:
 And disable the service like this:
 
     sudo systemctl disable reliably.service
-        """
+        """  # noqa E501
         )
 
 

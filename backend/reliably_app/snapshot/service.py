@@ -88,7 +88,9 @@ async def current_resource_value(
     if not snapshot:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
-    return query_snapshot(snapshot, path)
+    return query_snapshot(
+        schemas.Snapshot.model_validate(snapshot, from_attributes=True), path
+    )
 
 
 @router.post(
@@ -120,17 +122,23 @@ async def create(
     if not intg:  # pragma: no cover
         raise HTTPException(status.HTTP_404_NOT_FOUND)
 
-    intg = integration.schemas.Integration.model_validate(
+    intr = integration.schemas.Integration.model_validate(
         intg, from_attributes=True
     )
-    env = await environment.crud.get_environment(db, intg.environment_id)
+    env = await environment.crud.get_environment(db, intr.environment_id)
     e = environment.schemas.Environment.model_validate(
         env, from_attributes=True
     )
 
     snapshot = await generate_snapshot(
-        intg.vendor, environment=e, org_id=org.id, user_id=user.id
+        intr.vendor,  # type: ignore
+        environment=e,
+        org_id=org.id,  # type: ignore
+        user_id=user.id,  # type: ignore
     )
+
+    if not snapshot:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST)
 
     return await crud.create_snapshot(
         db, org.id, user.id, snapshot.agent_id, snapshot  # type: ignore

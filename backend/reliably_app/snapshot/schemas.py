@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import List
 
 from lueur.models import Discovery
@@ -15,7 +15,7 @@ __all__ = [
 
 
 def now() -> datetime:
-    return datetime.now().astimezone(UTC)
+    return datetime.now().astimezone(timezone.utc)
 
 
 class SnapshotBase(BaseSchema):

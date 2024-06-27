@@ -131,7 +131,7 @@ async def must_be_within_billing_limits(
                         status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                         detail={
                             "code": 429,
-                            "message": "Assistant cannot generate a scenario in free plan.",
+                            "message": "Assistant cannot generate a scenario in free plan.",  # noqa E501
                             "error": {
                                 "limits_reached": True,
                                 "resource": "assistant",

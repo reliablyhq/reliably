@@ -145,7 +145,7 @@ def fill_configuration(
         for p in item.parameters:
             c[p.name] = {
                 "type": "env",
-                "key": f"RELIABLY_{p.name.upper()}_{suffix}{str(indices[suffix]).zfill(2)}",
+                "key": f"RELIABLY_{p.name.upper()}_{suffix}{str(indices[suffix]).zfill(2)}",  # noqa E501
                 "env_var_type": p.type,
             }
 

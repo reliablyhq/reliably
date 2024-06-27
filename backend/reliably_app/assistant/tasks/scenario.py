@@ -75,7 +75,7 @@ async def generate(
         except Exception as x:
             spanit.record_exception(x)
             logger.error(
-                f"Failed to generate assistant response for scenario {scenario_id}",
+                f"Failed to generate assistant response for scenario {scenario_id}",  # noqa E501
                 exc_info=True,
             )
             async with SessionLocal() as db:
@@ -157,7 +157,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     tags=["performance"],
                     type="action",
                     background=True,
-                    purpose="Load traffic into our application using a typical Monday morning shape",
+                    purpose="Load traffic into our application using a typical Monday morning shape",  # noqa E501
                     parameters=[
                         ScenarioItemParameter(
                             key="url",
@@ -331,7 +331,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     tags=["performance"],
                     type="action",
                     background=True,
-                    purpose="Load traffic into our application using a typical Monday morning shape",
+                    purpose="Load traffic into our application using a typical Monday morning shape",  # noqa E501
                     parameters=[
                         ScenarioItemParameter(
                             key="url",
@@ -369,7 +369,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     tags=["google cloud", "load balancer"],
                     type="action",
                     background=False,
-                    purpose="Add/set delay for a percentage of requests going through a url map on a given path",
+                    purpose="Add/set delay for a percentage of requests going through a url map on a given path",  # noqa E501
                     parameters=[
                         ScenarioItemParameter(
                             key="url_map",
@@ -380,13 +380,13 @@ def get_assistant_examples() -> List[AssistantMessage]:
                         ScenarioItemParameter(
                             key="target_name",
                             type="string",
-                            title="Name of the patch matcher to add the fault to",
+                            title="Name of the patch matcher to add the fault to",  # noqa E501
                             required=True,
                         ),
                         ScenarioItemParameter(
                             key="target_path",
                             type="string",
-                            title="Path to impact with the fault. Must already exist in the path matcher definition",
+                            title="Path to impact with the fault. Must already exist in the path matcher definition",  # noqa E501
                             required=True,
                         ),
                         ScenarioItemParameter(
@@ -413,7 +413,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     tags=["performance"],
                     type="action",
                     background=True,
-                    purpose="Load traffic into our application using a typical Monday morning shape",
+                    purpose="Load traffic into our application using a typical Monday morning shape",  # noqa E501
                     parameters=[
                         ScenarioItemParameter(
                             key="url",
@@ -451,7 +451,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     tags=["kubernetes"],
                     type="action",
                     background=False,
-                    purpose="Move our workload from 5% of our cluster somewhere else",
+                    purpose="Move our workload from 5% of our cluster somewhere else",  # noqa E501
                     parameters=[
                         ScenarioItemParameter(
                             key="label_selector",
@@ -483,7 +483,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     tags=["kubernetes"],
                     type="action",
                     background=False,
-                    purpose="Move our workload from another 10% of our cluster somewhere else",
+                    purpose="Move our workload from another 10% of our cluster somewhere else",  # noqa E501
                     parameters=[
                         ScenarioItemParameter(
                             key="label_selector",
@@ -519,7 +519,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     tags=["performance"],
                     type="action",
                     background=True,
-                    purpose="Load traffic into our application using a typical traffic of an intense peak day",
+                    purpose="Load traffic into our application using a typical traffic of an intense peak day",  # noqa E501
                     parameters=[
                         ScenarioItemParameter(
                             key="url",
@@ -552,12 +552,12 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     ],
                 ),
                 ScenarioItem(
-                    name="Simulate the impact of a complete loss of an AWS Availability Zone on Users",
-                    ref="aws-fis-start_availability_zone_power_interruption_scenario",
+                    name="Simulate the impact of a complete loss of an AWS Availability Zone on Users",  # noqa E501
+                    ref="aws-fis-start_availability_zone_power_interruption_scenario",  # noqa E501
                     tags=["aws", "fis"],
                     type="action",
                     background=False,
-                    purpose="Shutdown or remove resources in a various set of AWS services (EC2, ASG, subnets...) so that we can simulate a power loss of an AZ",
+                    purpose="Shutdown or remove resources in a various set of AWS services (EC2, ASG, subnets...) so that we can simulate a power loss of an AZ",  # noqa E501
                     parameters=[
                         ScenarioItemParameter(
                             key="az",
@@ -573,7 +573,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     tags=["workflow"],
                     type="action",
                     background=False,
-                    purpose="We allow time to observe and investigate the system while it is degraded",
+                    purpose="We allow time to observe and investigate the system while it is degraded",  # noqa E501
                     parameters=[
                         ScenarioItemParameter(
                             key="duration",
@@ -584,12 +584,12 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     ],
                 ),
                 ScenarioItem(
-                    name="Terminate the degradation and come back to a steady state",
-                    ref="aws-fis-restore_availability_zone_power_after_interruption",
+                    name="Terminate the degradation and come back to a steady state",  # noqa E501
+                    ref="aws-fis-restore_availability_zone_power_after_interruption",  # noqa E501
                     tags=["aws", "fis"],
                     type="action",
                     background=False,
-                    purpose="Restore the Availability-Zone and all services after its interruption",
+                    purpose="Restore the Availability-Zone and all services after its interruption",  # noqa E501
                     parameters=[],
                 ),
             ]
@@ -597,12 +597,12 @@ def get_assistant_examples() -> List[AssistantMessage]:
         AssistantMessage(
             [
                 ScenarioItem(
-                    name="Simulate the complete loss of an AWS Availability Zone",
-                    ref="aws-fis-start_availability_zone_power_interruption_scenario",
+                    name="Simulate the complete loss of an AWS Availability Zone",  # noqa E501
+                    ref="aws-fis-start_availability_zone_power_interruption_scenario",  # noqa E501
                     tags=["aws", "fis"],
                     type="action",
                     background=False,
-                    purpose="Shutdown or remove resources in a various set of AWS services (EC2, ASG, subnets...) so that we can simulate a power loss of an AZ",
+                    purpose="Shutdown or remove resources in a various set of AWS services (EC2, ASG, subnets...) so that we can simulate a power loss of an AZ",  # noqa E501
                     parameters=[
                         ScenarioItemParameter(
                             key="az",
@@ -618,7 +618,7 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     tags=["workflow"],
                     type="action",
                     background=False,
-                    purpose="We allow time to observe and investigate the system while it is degraded",
+                    purpose="We allow time to observe and investigate the system while it is degraded",  # noqa E501
                     parameters=[
                         ScenarioItemParameter(
                             key="duration",
@@ -629,12 +629,12 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     ],
                 ),
                 ScenarioItem(
-                    name="Terminate the degradation and come back to a steady state",
-                    ref="aws-fis-restore_availability_zone_power_after_interruption",
+                    name="Terminate the degradation and come back to a steady state",  # noqa E501
+                    ref="aws-fis-restore_availability_zone_power_after_interruption",  # noqa E501
                     tags=["aws", "fis"],
                     type="action",
                     background=False,
-                    purpose="Restore the Availability-Zone and all services after its interruption",
+                    purpose="Restore the Availability-Zone and all services after its interruption",  # noqa E501
                     parameters=[],
                 ),
             ]

@@ -32,10 +32,12 @@ class EnvironmentVars(RootModel):
     def __getitem__(self, item: int) -> EnvironmentVar:
         return self.root[item]
 
-    def get(self, varname: str) -> str:
+    def get(self, varname: str) -> str | None:
         for envvar in self:
             if envvar.var_name == varname:
                 return envvar.value
+
+        return None
 
 
 class EnvironmentSecret(BaseSchema):
@@ -76,10 +78,16 @@ class EnvironmentSecrets(RootModel):
     ) -> EnvironmentSecretAsFile | EnvironmentSecret:  # noqa
         return self.root[item]
 
-    def get(self, varname: str) -> str:
+    def get(self, varname_or_path: str) -> str | None:
         for secretvar in self:
-            if secretvar.var_name == varname:
-                return secretvar.value.get_secret_value()
+            if isinstance(secretvar, EnvironmentSecret):
+                if secretvar.var_name == varname_or_path:
+                    return secretvar.value.get_secret_value()
+            elif isinstance(secretvar, EnvironmentSecretAsFile):
+                if secretvar.path == varname_or_path:
+                    return secretvar.value.get_secret_value()
+
+        return None
 
 
 class EnvironmentBase(BaseSchema):

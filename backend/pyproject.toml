@@ -84,6 +84,25 @@ reliably-server = "reliably_app.cli:cli"
 [tool.ruff]
 line-length = 80
 target-version = "py311"
+exclude = [
+    ".eggs",
+    ".git",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".venv",
+    ".vscode",
+    "__pypackages__",
+    "build",
+    "dist",
+]
+
+[tool.ruff.lint]
+select = [
+    "F",
+    "E",
+    "W",
+]
 
 [tool.black]
 color = true
@@ -127,7 +146,6 @@ composite = [
 composite = [
     "isort --profile black reliably_app/",
     "black reliably_app/",
-    "ruff check reliably_app/ --fix",
 ]
 
 [tool.pdm.scripts.sec]
