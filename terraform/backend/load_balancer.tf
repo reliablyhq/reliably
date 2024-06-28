@@ -194,7 +194,7 @@ resource "google_compute_url_map" "default" {
   }
 
   host_rule {
-    hosts        = [var.chaosiq_domain]
+    hosts        = [var.proxy_domain]
     path_matcher = "chaosiqiopaths"
   }
 
