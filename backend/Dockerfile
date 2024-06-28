@@ -52,8 +52,8 @@ USER 1001
 
 ENV PATH="/home/svc/bin:/home/svc/.venv/bin:${PATH}"
 ENV PYTHONPATH="/home/svc/.venv/lib"
-ENV HOST "0.0.0.0"
-ENV PORT 8090
+ENV HOST="0.0.0.0"
+ENV PORT=8090
 
 ENTRYPOINT ["./entrypoint.sh"]
 CMD ["reliably-server", "run", "--no-pid-file"]
