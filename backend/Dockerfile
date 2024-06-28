@@ -1,4 +1,4 @@
-FROM ubuntu:23.10 AS build-venv
+FROM ubuntu:24.04 AS build-venv
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -12,16 +12,16 @@ COPY docs/ /home/svc/docs
 COPY reliably_app/ /home/svc/reliably_app
 RUN apt-get update && \
     apt-get install -y --no-install-recommends build-essential curl git libpq-dev gcc && \
-    apt-get install -y python3.11 python3.11-dev python3-pip python3.11-venv && \
+    apt-get install -y python3.12 python3.12-dev python3-pip python3.12-venv && \
     curl -sSL https://raw.githubusercontent.com/pdm-project/pdm/main/install-pdm.py | python3 - && \
     export PATH=/root/.local/bin:$PATH && \
-    pdm venv create `which python3.11` && \
+    pdm venv create `which python3.12` && \
     pdm install -v --prod -G gcp -G bot_slack --no-lock --no-editable && \
     chown --recursive svc:svc /home/svc && \
     apt-get remove -y build-essential git gcc && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
-FROM ubuntu:23.10
+FROM ubuntu:24.04
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -32,7 +32,7 @@ LABEL org.opencontainers.image.source="https://gtihub.com/reliablyhq/reliably/ba
 
 RUN apt-get update && \
     groupadd -g 1001 svc && useradd -r -u 1001 -g svc svc && \
-    apt-get install -y --no-install-recommends python3.11 libpq5 curl ca-certificates && \
+    apt-get install -y --no-install-recommends python3.12 libpq5 curl ca-certificates && \
     mkdir -p /home/svc/bin && \
     chown svc:svc /home/svc/bin && \
     curl -Lo aws-iam-authenticator https://github.com/kubernetes-sigs/aws-iam-authenticator/releases/download/v0.6.10/aws-iam-authenticator_0.6.10_linux_amd64 && \
