@@ -410,7 +410,6 @@ def get_assistant_examples() -> List[AssistantMessage]:
                             type="integer",
                             title="Pause Duration",
                             required=True,
-                            
                         )
                     ],
                 ),
