@@ -446,11 +446,7 @@ const hasPodsLogs = computed<boolean>(() => {
 });
 
 const dateWithTimeZone = computed<string>(() => {
-  if (event.value.date !== "") {
-    return `${event.value.date}+00:00`;
-  } else {
-    return "";
-  }
+  return event.value.date;
 });
 
 const fullTime = computed<string>(() => {
