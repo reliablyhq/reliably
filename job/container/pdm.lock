@@ -189,20 +189,20 @@ files = [
 
 [[package]]
 name = "awscli"
-version = "1.33.18"
+version = "1.33.19"
 requires_python = ">=3.8"
 summary = "Universal Command Line Environment for AWS."
 dependencies = [
     "PyYAML<6.1,>=3.10",
-    "botocore==1.34.136",
+    "botocore==1.34.137",
     "colorama<0.4.7,>=0.2.5",
     "docutils<0.17,>=0.10",
     "rsa<4.8,>=3.1.2",
     "s3transfer<0.11.0,>=0.10.0",
 ]
 files = [
-    {file = "awscli-1.33.18-py3-none-any.whl", hash = "sha256:4065a0c9ee7bd2281e0b04616242693abbe17cd9d7be966abc7a850d5044226d"},
-    {file = "awscli-1.33.18.tar.gz", hash = "sha256:800cae2c020dae7e86877e2b53dee637c19acc62de8084bc67e3434ac174ca35"},
+    {file = "awscli-1.33.19-py3-none-any.whl", hash = "sha256:88a9aa08d1da8b37953abd0655c6074735c1f44a39beed27525ae88d623aabee"},
+    {file = "awscli-1.33.19.tar.gz", hash = "sha256:a0d63886f5830a81a6d529f06d811dbe328d7ffcbaa8e37da86af8a94a7cc09f"},
 ]
 
 [[package]]
@@ -415,22 +415,22 @@ files = [
 
 [[package]]
 name = "boto3"
-version = "1.34.136"
+version = "1.34.137"
 requires_python = ">=3.8"
 summary = "The AWS SDK for Python"
 dependencies = [
-    "botocore<1.35.0,>=1.34.136",
+    "botocore<1.35.0,>=1.34.137",
     "jmespath<2.0.0,>=0.7.1",
     "s3transfer<0.11.0,>=0.10.0",
 ]
 files = [
-    {file = "boto3-1.34.136-py3-none-any.whl", hash = "sha256:d41037e2c680ab8d6c61a0a4ee6bf1fdd9e857f43996672830a95d62d6f6fa79"},
-    {file = "boto3-1.34.136.tar.gz", hash = "sha256:0314e6598f59ee0f34eb4e6d1a0f69fa65c146d2b88a6e837a527a9956ec2731"},
+    {file = "boto3-1.34.137-py3-none-any.whl", hash = "sha256:7cb697d67fd138ceebc6f789919ae370c092a50c6b0ccc4ef483027935502eab"},
+    {file = "boto3-1.34.137.tar.gz", hash = "sha256:0b21b84db4619b3711a6f643d465a5a25e81231ee43615c55a20ff6b89c6cc3c"},
 ]
 
 [[package]]
 name = "botocore"
-version = "1.34.136"
+version = "1.34.137"
 requires_python = ">=3.8"
 summary = "Low-level, data-driven core of boto 3."
 dependencies = [
@@ -439,8 +439,8 @@ dependencies = [
     "urllib3!=2.2.0,<3,>=1.25.4; python_version >= \"3.10\"",
 ]
 files = [
-    {file = "botocore-1.34.136-py3-none-any.whl", hash = "sha256:c63fe9032091fb9e9477706a3ebfa4d0c109b807907051d892ed574f9b573e61"},
-    {file = "botocore-1.34.136.tar.gz", hash = "sha256:7f7135178692b39143c8f152a618d2a3b71065a317569a7102d2306d4946f42f"},
+    {file = "botocore-1.34.137-py3-none-any.whl", hash = "sha256:a980fa4adec4bfa23fff70a3512622e9412c69c791898a52cafc2458b0be6040"},
+    {file = "botocore-1.34.137.tar.gz", hash = "sha256:e29c8e9bfda0b20a1997792968e85868bfce42fefad9730f633a81adcff3f2ef"},
 ]
 
 [[package]]
@@ -654,7 +654,7 @@ files = [
 
 [[package]]
 name = "chaostoolkit-google-cloud-platform"
-version = "0.35.0"
+version = "0.36.0"
 requires_python = ">=3.8"
 summary = "Google Cloud Platform extension for the Chaos Toolkit"
 dependencies = [
@@ -676,8 +676,8 @@ dependencies = [
     "grafeas>=1.9.1",
 ]
 files = [
-    {file = "chaostoolkit_google_cloud_platform-0.35.0-py3-none-any.whl", hash = "sha256:ef0098927f75e916996a578a5c745d68b59757c8e083c6281d06ae92ad7a805f"},
-    {file = "chaostoolkit_google_cloud_platform-0.35.0.tar.gz", hash = "sha256:9ab95a4892302fd406e0f13bcf133085b46d961185b984e2207bcc65b65955ff"},
+    {file = "chaostoolkit_google_cloud_platform-0.36.0-py3-none-any.whl", hash = "sha256:827b27a6ef623faa67a6318d79c7e0ca6b2d20438739304e5260d935a6ce8cd5"},
+    {file = "chaostoolkit_google_cloud_platform-0.36.0.tar.gz", hash = "sha256:14d7bc0ea4b7596a0bf57b666e50e5ef94b916d7a9055b4f174a49db2a955621"},
 ]
 
 [[package]]
@@ -1316,7 +1316,7 @@ files = [
 
 [[package]]
 name = "google-auth"
-version = "2.30.0"
+version = "2.31.0"
 requires_python = ">=3.7"
 summary = "Google Authentication Library"
 dependencies = [
@@ -1325,8 +1325,8 @@ dependencies = [
     "rsa<5,>=3.1.4",
 ]
 files = [
-    {file = "google-auth-2.30.0.tar.gz", hash = "sha256:ab630a1320f6720909ad76a7dbdb6841cdf5c66b328d690027e4867bdfb16688"},
-    {file = "google_auth-2.30.0-py2.py3-none-any.whl", hash = "sha256:8df7da660f62757388b8a7f249df13549b3373f24388cb5d2f1dd91cc18180b5"},
+    {file = "google-auth-2.31.0.tar.gz", hash = "sha256:87805c36970047247c8afe614d4e3af8eceafc1ebba0c679fe75ddd1d575e871"},
+    {file = "google_auth-2.31.0-py2.py3-none-any.whl", hash = "sha256:042c4702efa9f7d3c48d3a69341c209381b125faa6dbf3ebe56bc7e40ae05c23"},
 ]
 
 [[package]]
@@ -3358,12 +3358,12 @@ files = [
 
 [[package]]
 name = "setuptools"
-version = "70.1.1"
+version = "70.2.0"
 requires_python = ">=3.8"
 summary = "Easily download, build, install, upgrade, and uninstall Python packages"
 files = [
-    {file = "setuptools-70.1.1-py3-none-any.whl", hash = "sha256:a58a8fde0541dab0419750bcc521fbdf8585f6e5cb41909df3a472ef7b81ca95"},
-    {file = "setuptools-70.1.1.tar.gz", hash = "sha256:937a48c7cdb7a21eb53cd7f9b59e525503aa8abaf3584c730dc5f7a5bec3a650"},
+    {file = "setuptools-70.2.0-py3-none-any.whl", hash = "sha256:b8b8060bb426838fbe942479c90296ce976249451118ef566a5a0b7d8b78fb05"},
+    {file = "setuptools-70.2.0.tar.gz", hash = "sha256:bd63e505105011b25c3c11f753f7e3b8465ea739efddaccef8f0efac2137bac1"},
 ]
 
 [[package]]
