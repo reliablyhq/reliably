@@ -7,6 +7,8 @@ module: chaosgcp.lb.actions
 description: Add latency to a particular URL served by your load balancer
 layout: src/layouts/ActivityLayout.astro
 related: |
+    - method:reliably-pauses-pause_execution
+    - method:gcp-monitoring-get_slo_health
     - rollbacks:gcp-lb-remove_latency_from_endpoint
 ---
 

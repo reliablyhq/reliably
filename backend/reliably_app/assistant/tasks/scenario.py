@@ -365,42 +365,69 @@ def get_assistant_examples() -> List[AssistantMessage]:
                 ),
                 ScenarioItem(
                     name="Add delay from service response",
-                    ref="gcp-lb-inject_traffic_delay",
+                    ref="gcp-lb-add-latency-to-endpoint",
                     tags=["google cloud", "load balancer"],
                     type="action",
                     background=False,
-                    purpose="Add/set delay for a percentage of requests going through a url map on a given path",  # noqa E501
+                    purpose="Set latency to URL",
                     parameters=[
                         ScenarioItemParameter(
-                            key="url_map",
+                            key="url",
                             type="string",
-                            title="Name of the URL map to add the fault to",
+                            title="Endpoint to add the latency to",
                             required=True,
                         ),
                         ScenarioItemParameter(
-                            key="target_name",
+                            key="project_id",
                             type="string",
-                            title="Name of the patch matcher to add the fault to",  # noqa E501
+                            title="GCP project where the load balancer resides",
                             required=True,
                         ),
                         ScenarioItemParameter(
-                            key="target_path",
-                            type="string",
-                            title="Path to impact with the fault. Must already exist in the path matcher definition",  # noqa E501
+                            key="latency",
+                            type="float",
+                            title="Latency to set in seconds",
                             required=True,
                         ),
                         ScenarioItemParameter(
-                            key="impacted_percentage",
+                            key="percentage",
                             type="float",
                             title="Volume of requests to impact with the delay",
                             required=True,
                         ),
+                    ],
+                ),
+                ScenarioItem(
+                    name="Keep system under duress for a while",
+                    ref="reliably-pauses-pause_execution",
+                    tags=["workflow"],
+                    type="action",
+                    background=False,
+                    purpose="Give ourself a chance to observe the impacts",
+                    parameters=[
                         ScenarioItemParameter(
-                            key="delay_in_seconds",
+                            key="duration",
                             type="integer",
-                            title="Delay to add in seconds",
+                            title="Pause Duration",
                             required=True,
-                        ),
+                            
+                        )
+                    ],
+                ),
+                ScenarioItem(
+                    name="Fetch SLO for healths",
+                    ref="gcp-monitoring-get_slo_health",
+                    tags=["workflow"],
+                    type="action",
+                    background=False,
+                    purpose="Have we impacted our users?",
+                    parameters=[
+                        ScenarioItemParameter(
+                            key="duration",
+                            type="integer",
+                            title="Pause Duration",
+                            required=True,
+                        )
                     ],
                 ),
             ]

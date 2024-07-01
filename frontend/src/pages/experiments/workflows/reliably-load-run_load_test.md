@@ -56,7 +56,7 @@ type: action
 | Name             | Type    | Default | Required | Title             | Description                                                                                                 |
 | ---------------- | ------- | ------- | -------- | ----------------- | ----------------------------------------------------------------------------------------------------------- |
 | **url**     | string  |         | Yes      | Target URL          |                                                                  |
-| **duration**         | integer | 30    | No      | Test Duration              | Duration of the entire load test                                                    |
+| **duration**         | integer | 30    | Yes      | Test Duration              | Duration of the entire load test                                                    |
 | **test_name**    | string    |  load test   | No       | Test Name | Unique name for this particular test.                                                      |
 | **qps**         | integer | 5     | No      | QPS              | Query per second rate                                                    |
 | **insecure**    | boolean    | false    | No       | Insecure Connection | Allow connection to an insecure HTTPS server                                                     |
