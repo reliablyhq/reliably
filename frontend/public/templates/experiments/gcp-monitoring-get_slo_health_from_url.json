@@ -2,8 +2,8 @@
   "metadata": {
     "name": "get_slo_health_from_url",
     "labels": [
-      "Monitoring",
-      "Google Cloud"
+      "Google Cloud",
+      "Monitoring"
     ],
     "annotations": null
   },
@@ -12,6 +12,15 @@
     "type": "experiment",
     "schema": {
       "configuration": [
+        {
+          "title": "Project",
+          "key": "project_id",
+          "help": "Name of the GCP project holding the SLO",
+          "placeholder": null,
+          "default": "",
+          "type": "string",
+          "required": true
+        },
         {
           "title": "URL",
           "key": "url",
@@ -83,10 +92,16 @@
       "contributions": {},
       "description": "This experiment should perform a non-destructive operation against your system. Still we recommend you try it against a non-production environment. This kind of experiment is useful when you want to measure how your system is performing.",
       "tags": [
-        "Monitoring",
-        "Google Cloud"
+        "Google Cloud",
+        "Monitoring"
       ],
       "configuration": {
+        "project_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PROJECT_ID",
+          "default": "",
+          "env_var_type": "str"
+        },
         "url": {
           "type": "env",
           "key": "RELIABLY_PARAM_URL",
@@ -141,6 +156,7 @@
             "module": "chaosgcp.monitoring.probes",
             "func": "get_slo_health_from_url",
             "arguments": {
+              "project_id": "${project_id}",
               "url": "${url}",
               "end_time": "${end_time}",
               "window": "${window}",

@@ -13,10 +13,19 @@
     "schema": {
       "configuration": [
         {
+          "title": "Project",
+          "key": "project_id",
+          "help": "Name of the GCP project holding the SLO",
+          "placeholder": null,
+          "default": "",
+          "type": "string",
+          "required": true
+        },
+        {
           "title": "Name",
           "key": "name",
           "help": "The full path to the SLO name such as projects/PROJECT_ID/services/SVC_NAME/serviceLevelObjectives/SLO_ID",
-          "placeholder": "",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": true
@@ -25,7 +34,7 @@
           "title": "End Window",
           "key": "end_time",
           "help": "",
-          "placeholder": "",
+          "placeholder": null,
           "default": "now",
           "type": "string",
           "required": false
@@ -34,7 +43,7 @@
           "title": "Window Length",
           "key": "window",
           "help": "",
-          "placeholder": "",
+          "placeholder": null,
           "default": "5 minutes",
           "type": "string",
           "required": false
@@ -43,7 +52,7 @@
           "title": "Alignment Period",
           "key": "alignment_period",
           "help": "Interval, in seconds, that is used to divide the data into consistent blocks of time",
-          "placeholder": "",
+          "placeholder": null,
           "default": 60,
           "type": "integer",
           "required": false
@@ -52,7 +61,7 @@
           "title": "Per Series Aligner",
           "key": "per_series_aligner",
           "help": "Describes how to bring the data points in a single time series into temporal alignment",
-          "placeholder": "",
+          "placeholder": null,
           "default": "ALIGN_MEAN",
           "type": "string",
           "required": false
@@ -61,7 +70,7 @@
           "title": "Cross Series Reducer",
           "key": "cross_series_reducer",
           "help": "Reduction operation to be used to combine time series into a single time series",
-          "placeholder": "",
+          "placeholder": null,
           "default": "REDUCE_MEAN",
           "type": "string",
           "required": false
@@ -70,7 +79,7 @@
           "title": "Group By Fields",
           "key": "group_by_fields",
           "help": "Comma-separated set of fields to preserve when Cross Series Reducer is specified",
-          "placeholder": "",
+          "placeholder": null,
           "default": "",
           "type": "string",
           "required": false
@@ -87,6 +96,12 @@
         "Monitoring"
       ],
       "configuration": {
+        "project_id": {
+          "type": "env",
+          "key": "RELIABLY_PARAM_PROJECT_ID",
+          "default": "",
+          "env_var_type": "str"
+        },
         "name": {
           "type": "env",
           "key": "RELIABLY_PARAM_NAME",
@@ -135,11 +150,13 @@
         {
           "name": "get-slo-health",
           "type": "probe",
+          "background": false,
           "provider": {
             "type": "python",
             "module": "chaosgcp.monitoring.probes",
             "func": "get_slo_health",
             "arguments": {
+              "project_id": "${project_id}",
               "name": "${name}",
               "end_time": "${end_time}",
               "window": "${window}",

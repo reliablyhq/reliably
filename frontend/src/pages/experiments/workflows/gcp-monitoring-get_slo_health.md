@@ -51,6 +51,7 @@ type: probe
 
 | Name                    | Type    | Default | Required | Title               | Description                               |
 | ----------------------- | ------- | ------- | -------- | ------------------- | ----------------------------------------- |
+| **project_id** | string |     | Yes       | Project  | Name of the GCP project holding the SLO |
 | **name**         | string  |         | Yes      | Name         | The full path to the SLO name such as `projects/PROJECT_ID/services/SVC_NAME/serviceLevelObjectives/SLO_ID` |
 | **end_time** | string | now    | No       | End Window | |
 | **window** | string | 5 minutes    | No       | Window Length | |
@@ -75,6 +76,8 @@ def get_slo_health(
         per_series_aligner: str = 'ALIGN_MEAN',
         cross_series_reducer: int = 'REDUCE_COUNT',
         group_by_fields: Union[str, List[str], NoneType] = None,
+        project_id: str = None,
+        region: str = None,
         configuration: Dict[str, Dict[str, str]] = None,
         secrets: Dict[str, Dict[str, str]] = None) -> List[Dict[str, Any]]:
     pass

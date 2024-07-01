@@ -348,7 +348,8 @@ def export(
         "reliably-load-load_test_result_field_should_be",
         "reliably-slo-compute_slo",
         "gcp-lb-inject_traffic_delay",
-        "gcp-lb-remove_fault_injection_traffic_policy"
+        "gcp-lb-remove_fault_injection_traffic_policy",
+        "gcp-monitoring-get_slo_health"
     ]
 
     for doc in source_dir.glob("*.md"):

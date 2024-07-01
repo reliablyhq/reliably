@@ -51,6 +51,7 @@ type: probe
 
 | Name                    | Type    | Default | Required | Title               | Description                               |
 | ----------------------- | ------- | ------- | -------- | ------------------- | ----------------------------------------- |
+| **project_id** | string |     | Yes       | Project  | Name of the GCP project holding the SLO |
 | **url**         | string  |         | Yes      | URL         | Full URL managed by a GCP load balancer |
 | **end_time** | string | now    | No       | End Window | |
 | **window** | string | 5 minutes    | No       | Window Length | |
