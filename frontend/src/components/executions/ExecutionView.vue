@@ -420,7 +420,7 @@ function handleExtras() {
 const executionEndDate = computed<string>(() => {
   if (exec.value) {
     if (exec.value.result.end) {
-      return humanReadableTime(`${exec.value.result.end}+00:00`, "short");
+      return humanReadableTime(exec.value.result.end, "short");
     } else {
       return "-";
     }

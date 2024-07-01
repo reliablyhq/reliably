@@ -826,7 +826,7 @@ const buildTimeline = () => {
     }
     let end: ExecutionTimelineEvent = {
       title: "Experiment Ends",
-      date: `${execution.value.result.end}+00:00`,
+      date: execution.value.result.end,
       type: "experiment",
       execution_status: status,
     };
