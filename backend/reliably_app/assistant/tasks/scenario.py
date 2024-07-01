@@ -414,17 +414,17 @@ def get_assistant_examples() -> List[AssistantMessage]:
                     ],
                 ),
                 ScenarioItem(
-                    name="Fetch SLO for healths",
-                    ref="gcp-monitoring-get_slo_health",
+                    name="Get SLO healths for URl endpoint",
+                    ref="gcp-monitoring-get_slo_health_from_url",
                     tags=["workflow"],
                     type="action",
                     background=False,
                     purpose="Have we impacted our users?",
                     parameters=[
                         ScenarioItemParameter(
-                            key="duration",
-                            type="integer",
-                            title="Pause Duration",
+                            key="url",
+                            type="string",
+                            title="URL",
                             required=True,
                         )
                     ],
