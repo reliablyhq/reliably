@@ -11,6 +11,7 @@ __all__ = [
     "Snapshot",
     "SnapshotCreate",
     "Snapshots",
+    "SnapshotSummaries"
 ]
 
 
@@ -32,6 +33,13 @@ class Snapshot(SnapshotBase):
     created_date: datetime
 
 
+class SnapshotSummary(SnapshotBase):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID4
+    created_date: datetime
+
+
 class SnapshotCreate(BaseSchema):
     integration_id: UUID4
     agent_id: UUID4 | None = None
@@ -40,3 +48,8 @@ class SnapshotCreate(BaseSchema):
 class Snapshots(BaseSchema):
     count: int
     items: List[Snapshot]
+
+
+class SnapshotSummaries(BaseSchema):
+    count: int
+    items: List[SnapshotSummary]
