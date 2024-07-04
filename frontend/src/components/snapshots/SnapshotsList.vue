@@ -15,7 +15,7 @@
     </li>
     <SnapshotPreview
       v-for="snapshot in exps.snapshots"
-      :experiment="(snapshot as SimpleSnapshot)"
+      :experiment="(snapshot as SnapshotSummary)"
       :page="page!"
       :key="snapshot.id"
       class="tableList__row"
@@ -26,7 +26,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import type { SimpleExperiment } from "@/types/snapshots";
+import type { SnapshotSummary } from "@/types/snapshots";
 import type { PagerData } from "@/types/pager";
 
 import { snapshots, fetchSnapshots } from "@/stores/snapshots";
@@ -34,7 +34,7 @@ import { useStore } from "@nanostores/vue";
 
 import EntityFilter from "@/components/_ui/EntityFilter.vue";
 import NoData from "@/components/_ui/NoData.vue";
-import SnapshotPreview from "@/components/snapshot/SnapshotPreview.vue";
+import SnapshotPreview from "@/components/snapshots/SnapshotPreview.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import Pager from "@/components/_ui/Pager.vue";
 
@@ -46,7 +46,7 @@ const pagerData = ref<PagerData>({
   lastPage: 1,
   urlBase: "",
 });
-const exps = useStore(experiments);
+const exps = useStore(snapshots);
 
 const getParams = () => {
   let location = window.location;
