@@ -11,7 +11,7 @@ __all__ = [
     "Snapshot",
     "SnapshotCreate",
     "Snapshots",
-    "SnapshotSummaries"
+    "SnapshotSummaries",
 ]
 
 
