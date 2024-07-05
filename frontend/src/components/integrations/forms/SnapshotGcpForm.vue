@@ -98,7 +98,7 @@ async function create(): Promise<void> {
     const identifier: string = generateKey(32);
     const int: Integration = {
       name: name.value,
-      provider: "opentelemetry",
+      provider: "snapshot",
       vendor: "gcp",
       environment: {
         name: "otel",
@@ -113,11 +113,6 @@ async function create(): Promise<void> {
             key: "gcp-creds",
             var_name: "CHAOSTOOLKIT_OTEL_GCP_SA",
             value: `/home/svc/.chaostoolkit/integrations/${identifier}/sa.json`,
-          },
-          {
-            key: "service-account",
-            path: `/home/svc/.chaostoolkit/integrations/${identifier}/sa.json`,
-            value: serviceAccount.value,
           },
         ],
       },
