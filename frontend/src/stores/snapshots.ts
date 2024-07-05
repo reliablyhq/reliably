@@ -3,6 +3,7 @@
 import { atom, map, action } from "nanostores";
 
 import type {
+  NewSnapshot,
   Snapshot,
   SnapshotSummary,
   SnapshotsPage,
@@ -45,7 +46,6 @@ const context = useStore(organizationToken);
 // Snapshots List
 export const snapshots = map<SnapshotsPage>({
   page: 0,
-  experiments: [],
   total: 0,
   isReady: false,
 });
@@ -77,7 +77,6 @@ export const fetchSnapshots = async (page: number, term?: string) => {
       const e: SnapshotsSummaryApiJsonResponse = await response.json();
       let data: SnapshotsPage = {
         page: page,
-        experiments: e.items,
         total: e.count,
         isReady: true,
       };
@@ -163,5 +162,37 @@ export const deleteSnapshot = async (id: string) => {
   } finally {
     decreaseLoaderCounter();
     return success;
+  }
+};
+
+export const createSnapshot = async (snapshot: NewSnapshot) => {
+  increaseLoaderCounter();
+  const url = `${baseApiUrl}/organization/${context.value}/snapshots`;
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        Accept: "application/json, text/plain, */*",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(snapshot),
+    });
+    if (response.status === 403) {
+      handleError403(context.value);
+    } else if (!response.ok) {
+      throw new Error(response.statusText);
+    } else {
+      const newSnapshot: Snapshot = await response.json();
+      window.location.assign(`/snapshots/view/?id=${newSnapshot.id}`);
+    }
+  } catch (e) {
+    const n: Notification = {
+      title: "Snapshot couldn't be generated",
+      message: (e as Error).message,
+      type: "error",
+    };
+    addNotification(n);
+  } finally {
+    decreaseLoaderCounter();
   }
 };

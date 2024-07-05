@@ -25,7 +25,11 @@ export interface SnapshotSummary {
 
 export interface SnapshotsPage {
     page: number;
-    experiments: SnapshotSummary[];
     total: number;
     isReady: boolean;
 }
+
+export interface NewSnapshot {
+    integration_id: string;
+}
+

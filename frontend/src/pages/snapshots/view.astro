@@ -1,0 +1,10 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SnapshotView from "@/components/snapshots/SnapshotView.vue";
+---
+
+<BaseLayout title="Snapshot · Reliably" description="A Reliably snapshot">
+  <div class="container">
+    <SnapshotView client:load />
+  </div>
+</BaseLayout>
