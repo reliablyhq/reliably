@@ -9,7 +9,7 @@
           v-model="integrationId"
           label="Target"
           :is-required="true"
-          default-message="Select a taregt"
+          default-message="Select a target"
         />
         <p v-else>
           You don't seem to have declared a target yet. A target is
@@ -39,6 +39,7 @@ import type {
 import { createSnapshot } from "@/stores/snapshots";
 import type { IntegrationForPlanForm } from "@/types/integrations";
 import { integrations, fetchIntegrations } from "@/stores/integrations";
+import FilterableSelect from "@/components/_ui/FilterableSelect.vue";
 
 const integrationId = ref<string>("");
 
