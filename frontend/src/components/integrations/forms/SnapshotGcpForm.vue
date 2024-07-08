@@ -161,7 +161,7 @@ async function create(): Promise<void> {
       provider: "snapshot",
       vendor: "gcp",
       environment: {
-        name: "otel",
+        name: "gcp-snapshot",
         envvars: [
           {
             var_name: "LUEUR_GOOGLE_PROJECT",
