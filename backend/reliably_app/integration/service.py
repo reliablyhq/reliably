@@ -67,9 +67,9 @@ async def index(
 
     integrations = await crud.get_integrations(
         db,
-        org.id,
+        org.id,  # type: ignore
         provider=provider,
-        page=limit * page,  # type: ignore
+        page=limit * page,
         limit=limit,
     )
 
