@@ -44,7 +44,7 @@ import FilterableSelect from "@/components/_ui/FilterableSelect.vue";
 const integrationId = ref<string>("");
 
 const isSubmitDisabled = computed<boolean>(() => {
-    return true;
+    return integrationId.value === "";
 });
 
 const ints = ref<{ label: string; val: string }[]>([]);
