@@ -25,6 +25,9 @@ async def generate_snapshot(environment: Environment) -> Discovery | None:
 
     creds = msgspec.json.decode(sa)
 
-    credentials = Credentials.from_service_account_info(creds)
+    credentials = Credentials.from_service_account_info(
+        creds,
+        scopes=["https://www.googleapis.com/auth/cloud-platform.read-only"],
+    )
 
     return await explore(project_id, region, creds=credentials)
