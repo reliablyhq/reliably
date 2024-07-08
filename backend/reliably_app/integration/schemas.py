@@ -14,19 +14,21 @@ __all__ = [
     "IntegrationControl",
 ]
 
+ProviderType = Literal[
+    "opentelemetry",
+    "slack",
+    "prechecks",
+    "safeguards",
+    "autopause",
+    "chatgpt",
+    "assistant",
+    "snapshot",
+]
+
 
 class IntegrationBase(BaseSchema):
     name: str
-    provider: Literal[
-        "opentelemetry",
-        "slack",
-        "prechecks",
-        "safeguards",
-        "autopause",
-        "chatgpt",
-        "assistant",
-        "snapshot",
-    ]
+    provider: ProviderType
     vendor: (
         Literal[
             "dynatrace",

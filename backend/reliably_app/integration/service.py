@@ -50,6 +50,7 @@ router = APIRouter(prefix="/integrations")
 async def index(
     page: int | None = Query(1, ge=1, le=sys.maxsize),
     limit: int | None = Query(10, gt=0, le=10),
+    provider: schemas.ProviderType | None = Query(None),
     db: AsyncSession = Depends(get_db),
     org: organization.models.Organization = Depends(valid_org),
 ) -> Dict[str, int | List[models.Integration]]:
@@ -65,7 +66,11 @@ async def index(
         return {"count": count, "items": []}
 
     integrations = await crud.get_integrations(
-        db, org.id, page=limit * page, limit=limit  # type: ignore
+        db,
+        org.id,
+        provider=provider,
+        page=limit * page,  # type: ignore
+        limit=limit,
     )
 
     return {"count": count, "items": integrations}

@@ -37,8 +37,8 @@ import type {
   NewSnapshot,
 } from "@/types/snapshots";
 import { createSnapshot } from "@/stores/snapshots";
-import type { IntegrationForPlanForm } from "@/types/integrations";
-import { integrations, fetchIntegrations } from "@/stores/integrations";
+import type { Integration } from "@/types/integrations";
+import { allProviderIntegrations, fetchIntegrationsByProvider } from "@/stores/integrations";
 import FilterableSelect from "@/components/_ui/FilterableSelect.vue";
 
 const integrationId = ref<string>("");
@@ -47,24 +47,16 @@ const isSubmitDisabled = computed<boolean>(() => {
     return true;
 });
 
-const ints = ref<IntegrationForPlanForm[]>([]);
-const totalInts = ref<number>(0);
-const intsPage = ref<number>(1);
+const ints = ref<{ label: string; val: string }[]>([]);
 const getIntegrations = async () => {
-  await fetchIntegrations(intsPage.value);
-  let latestInts = useStore(integrations);
-  totalInts.value = latestInts.value.total;
-  latestInts.value.integrations.forEach((i) => {
+  await fetchIntegrationsByProvider("snapshot");
+  let integrationStore = useStore(allProviderIntegrations);
+  const integrations = integrationStore.value as Integration[];
+  integrations.forEach((i: Integration) => {
     if (i.provider == "snapshot") {
-      ints.value.push({
-        name: i.name,
-        provider: i.provider,
-        id: i.id!,
-        vendor: i.vendor!,
-      });
+      ints.value.push({ label: i.name, val: i.id as string});
     }
   });
-  intsPage.value++;
 };
 
 const proceed = async () => {

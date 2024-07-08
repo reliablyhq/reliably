@@ -69,15 +69,22 @@ async def get_many_integrations(
 
 
 async def get_integrations(
-    db: AsyncSession, org_id: UUID4, page: int = 0, limit: int = 10
+    db: AsyncSession,
+    org_id: UUID4,
+    provider: schemas.ProviderType | None = None,
+    page: int = 0,
+    limit: int = 10,
 ) -> List[models.Integration]:
-    results = await db.execute(
-        select(models.Integration)
-        .where(models.Integration.org_id == str(org_id))
-        .order_by(asc(models.Integration.name))
-        .offset(page)
-        .limit(limit)
+    q = select(models.Integration).where(
+        models.Integration.org_id == str(org_id)
     )
+
+    if provider:
+        q = q.where(models.Integration.provider == provider)
+
+    q = q.order_by(asc(models.Integration.name)).offset(page).limit(limit)
+
+    results = await db.execute(q)
     return results.scalars().all()
 
 
