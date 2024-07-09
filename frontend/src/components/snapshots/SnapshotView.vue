@@ -1,6 +1,6 @@
 <template>
   <LoadingPlaceholder size="large" v-if="isLoading" />
-  <article class="snapshotView" v-else-if="snapshot !== undefined && snapshot.id">
+  <article class="snapshotView" v-else-if="snap !== undefined && snap.id">
     <header class="pageHeader"></header>
     <section class="snapshotInfo"></section>
   </article>
@@ -11,7 +11,7 @@
 import { toRefs, ref, onMounted } from "vue";
 import type {
   Snapshot,
-} from "@/types/deployments";
+} from "@/types/snapshots";
 import type { MultiButtonOption } from "@/types/ui-types";
 
 import { snapshot, fetchSnapshot } from "@/stores/snapshots";
@@ -25,19 +25,9 @@ import ConfirmDeleteSnapshot from "@/components/snapshots/ConfirmDeleteSnapshot.
 
 const isLoading = ref(true);
 const id = ref<string | undefined>(undefined);
-const deploy = ref<Deployment | undefined>(undefined);
+const snap = ref<Snapshot | undefined>(undefined);
 
 const manageActions = ref<MultiButtonOption[]>([
-  {
-    label: "Clone",
-    action: "clone",
-    icon: "copy",
-  },
-  {
-    label: "Edit",
-    action: "edit",
-    icon: "edit",
-  },
   {
     label: "Delete",
     action: "delete",
