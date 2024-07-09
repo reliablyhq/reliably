@@ -46,7 +46,7 @@ const getCurrentId = () => {
 
 const getSnapshot = async () => {
   await fetchSnapshot(id.value!);
-  snapshot.value = snapshot.get() as Snapshot;
+  snap.value = snapshot.get() as Snapshot;
 };
 
 async function handleMultiButtonAction(action: string) {
