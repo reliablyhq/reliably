@@ -32,7 +32,7 @@ async def generate_snapshot(environment: Environment) -> Discovery | None:
             "https://www.googleapis.com/auth/cloud-platform.read-only",
             "https://www.googleapis.com/auth/monitoring.read",
             "https://www.googleapis.com/auth/logging.read",
-            "https://www.googleapis.com/auth/ndev.clouddns.readonly"
+            "https://www.googleapis.com/auth/ndev.clouddns.readonly",
         ],
     )
 
