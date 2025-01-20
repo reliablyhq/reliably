@@ -45,17 +45,6 @@ export const updateIntegrations = action(
   }
 );
 
-export const allProviderIntegrations = atom<Integration[]>([]);
-
-export const updateAllProviderIntegrations = action(
-  allProviderIntegrations,
-  "updateAllProviderIntegrations",
-  async (store, data: Integration[]) => {
-    store.set(data);
-    return store.get();
-  }
-);
-
 export const fetchIntegrations = async (page: number) => {
   increaseLoaderCounter();
   const url = `${baseApiUrl}/organization/${context.value}/integrations?page=${page}${apiUrlPrefix}`;
@@ -74,31 +63,6 @@ export const fetchIntegrations = async (page: number) => {
         isReady: true,
       };
       updateIntegrations(data);
-    }
-  } catch (e) {
-    const n: Notification = {
-      title: "Integrations couldn't be fetched",
-      message: (e as Error).message,
-      type: "error",
-    };
-    addNotification(n);
-  } finally {
-    decreaseLoaderCounter();
-  }
-};
-
-export const fetchIntegrationsByProvider = async (provider: string) => {
-  increaseLoaderCounter();
-  const url = `${baseApiUrl}/organization/${context.value}/integrations?provider=${provider}${apiUrlPrefix}`;
-  try {
-    const response = await fetch(url);
-    if (response.status === 403) {
-      handleError403(context.value);
-    } else if (!response.ok) {
-      throw new Error(response.statusText);
-    } else {
-      const e: IntegrationsApiJsonResponse = await response.json();
-      updateAllProviderIntegrations(e.items);
     }
   } catch (e) {
     const n: Notification = {

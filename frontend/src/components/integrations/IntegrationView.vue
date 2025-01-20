@@ -79,10 +79,6 @@
         v-if="displaySafeguards"
         :settings="(integrationSettings as Environment)"
       />
-      <SnapshotGcpSettings
-        v-if="displaySnapshotGcp"
-        :settings="(integrationSettings as Environment)"
-      />
     </section>
 
     <ModalWindow
@@ -121,7 +117,6 @@ import OpenAiSettings from "@/components/integrations/settings/OpenAiSettings.vu
 import AutoPauseSettings from "@/components/integrations/settings/AutoPauseSettings.vue";
 import PrechecksSettings from "@/components/integrations/settings/PrechecksSettings.vue";
 import SafeguardsSettings from "@/components/integrations/settings/SafeguardsSettings.vue";
-import SnapshotGcpSettings from "@/components/integrations/settings/SnapshotGcpSettings.vue";
 import IntegrationVendorIcon from "@/components/integrations/IntegrationVendorIcon.vue";
 import LoadingPlaceholder from "@/components/_ui/LoadingPlaceholder.vue";
 import NoData from "@/components/_ui/NoData.vue";
@@ -186,11 +181,6 @@ const displayPrechecks = computed<boolean>(() => {
 const displaySafeguards = computed<boolean>(() => {
   return (
     int.value?.provider === "safeguards" && int.value.vendor === "reliably"
-  );
-});
-const displaySnapshotGcp = computed<boolean>(() => {
-  return (
-    int.value?.provider === "snapshot" && int.value.vendor === "gcp"
   );
 });
 

@@ -66,47 +66,6 @@ async def latest_snaphot(
 
 
 @router.get(
-    "/summary",
-    response_model=schemas.SnapshotSummaries,
-    status_code=status.HTTP_200_OK,
-    description="Get a list of snapshots summaries",
-    tags=["Snapshot"],
-    summary="Get a list of snapshots summaries",
-    responses={
-        status.HTTP_200_OK: {
-            "model": schemas.Snapshot,
-            "description": "Ok Response",
-        }
-    },
-)
-async def summaries(
-    page: int | None = Query(1, ge=1, le=sys.maxsize),
-    limit: int | None = Query(10, gt=0, le=10),
-    db: AsyncSession = Depends(get_db),
-    org: organization.models.Organization = Depends(valid_org),
-) -> Dict[str, int | List[models.Snapshot]]:
-    count = await crud.count_snapshots(db, org.id)  # type: ignore
-
-    if not count:
-        return {"count": 0, "items": []}
-
-    page = max((page - 1) if page is not None else 0, 0)
-    limit = max(limit if limit is not None else 10, 0)
-
-    if (limit * page) > count:
-        return {"count": count, "items": []}
-
-    snapshots = await crud.get_snapshots(
-        db,
-        org.id,  # type: ignore
-        page=limit * page,
-        limit=limit,
-    )
-
-    return {"count": count, "items": snapshots}
-
-
-@router.get(
     "/current",
     response_model=List[Any],
     status_code=status.HTTP_200_OK,

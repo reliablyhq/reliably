@@ -8,7 +8,7 @@
         id="name"
         v-model="name"
         @blur="onNameBlur"
-        placeholder="Project pre-prod in region us-east1"
+        placeholder="Send traces to GCP"
         required
       />
       <p
@@ -16,42 +16,6 @@
         class="inputWrapper__help inputWrapper__help--error"
       >
         A name for your integration is required.
-      </p>
-    </div>
-    <div class="inputWrapper" :class="{ 'inputWrapper--error': !isProjectValid }">
-      <label for="project">Project <span class="required">Required</span></label>
-      <input
-        type="text"
-        name="project"
-        id="project"
-        v-model="project"
-        @blur="onProjectBlur"
-        placeholder="Project name"
-        required
-      />
-      <p
-        v-if="!isProjectValid"
-        class="inputWrapper__help inputWrapper__help--error"
-      >
-        A project for your integration is required.
-      </p>
-    </div>
-    <div class="inputWrapper" :class="{ 'inputWrapper--error': !isRegionValid }">
-      <label for="region">Region <span class="required">Required</span></label>
-      <input
-        type="text"
-        name="region"
-        id="region"
-        v-model="region"
-        @blur="onRegionBlur"
-        placeholder="Region to discover resources in"
-        required
-      />
-      <p
-        v-if="!isRegionValid"
-        class="inputWrapper__help inputWrapper__help--error"
-      >
-        A region for your integration is required.
       </p>
     </div>
     <div
@@ -107,26 +71,6 @@ function onNameBlur(): void {
   }
 }
 
-const project = ref<string>("");
-const isProjectValid = ref<boolean>(true);
-function onProjectBlur(): void {
-  if (project.value === "") {
-    isProjectValid.value = false;
-  } else {
-    isProjectValid.value = true;
-  }
-}
-
-const region = ref<string>("");
-const isRegionValid = ref<boolean>(true);
-function onRegionBlur(): void {
-  if (region.value === "") {
-    isRegionValid.value = false;
-  } else {
-    isRegionValid.value = true;
-  }
-}
-
 const serviceAccount = ref<string>("");
 const isServiceAccountValid = ref<boolean>(true);
 function onServiceAccountBlur(): void {
@@ -142,10 +86,6 @@ const isSubmitDisabled = computed<boolean>(() => {
   return (
     isCreating.value ||
     !isNameValid.value ||
-    project.value === "" ||
-    !isProjectValid.value ||
-    region.value === "" ||
-    !isRegionValid.value ||
     name.value === "" ||
     !isServiceAccountValid.value ||
     serviceAccount.value === ""
@@ -158,24 +98,25 @@ async function create(): Promise<void> {
     const identifier: string = generateKey(32);
     const int: Integration = {
       name: name.value,
-      provider: "snapshot",
+      provider: "opentelemetry",
       vendor: "gcp",
       environment: {
-        name: "gcp-snapshot",
+        name: "otel",
         envvars: [
           {
-            var_name: "LUEUR_GOOGLE_PROJECT",
-            value: project.value,
-          },
-          {
-            var_name: "LUEUR_GOOGLE_REGION",
-            value: region.value,
+            var_name: "OTEL_VENDOR",
+            value: "gcp",
           },
         ],
         secrets: [
           {
             key: "gcp-creds",
-            var_name: "LUEUR_GOOGLE_CREDENTIALS",
+            var_name: "CHAOSTOOLKIT_OTEL_GCP_SA",
+            value: `/home/svc/.chaostoolkit/integrations/${identifier}/sa.json`,
+          },
+          {
+            key: "service-account",
+            path: `/home/svc/.chaostoolkit/integrations/${identifier}/sa.json`,
             value: serviceAccount.value,
           },
         ],
