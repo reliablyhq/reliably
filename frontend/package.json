@@ -23,7 +23,7 @@
     "@types/jsdom": "^20.0.0",
     "@types/lodash-es": "^4.17.6",
     "@types/marked": "^4.0.8",
-    "astro": "^1.2.7",
+    "astro": "^1.9.2",
     "c8": "^7.12.0",
     "fetch-mock": "^9.11.0",
     "prettier": "^2.7.1",
